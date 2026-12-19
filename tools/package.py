@@ -129,9 +129,17 @@ TOOL_GLOBS = ("*.js", "*.py", "*.sh", "*.json")
 # archive carries contract tests it cannot run. Only regenerated subsets live there, never a payload.
 # "deploy" ships because a static stand is worthless to a recipient who cannot put it on a host:
 # the vhost, the release/ symlink switch and the link-gated build are part of the product.
+# "fixtures" ships because the v28 corpus and the normative fixture registry are the
+# specification the engine is measured against; without them the archive can run its
+# gates but cannot reproduce a single number. "artifacts" ships the evidence those
+# gates produced (corpus measurement, D28 red/green logs).
 EXTRA_DIRS = ("server", "mathesis-library", "integration", "source-docs", "ui-audit-v9", "data", "captain", "research",
-              "deploy", "tests", "dist", "audits", "s2m_atlas")
+              "deploy", "tests", "dist", "audits", "s2m_atlas", "fixtures", "artifacts", ".github")
 EXTRA_FILES = ("universal.config.json", "atlas.html", "handoff-registry.json", "demo_v22.sh",
+               # The gate suite reads these: the anti-fixture scope manifest, the pinned
+               # environment and the CI definition are part of what a delivery claims.
+               "scope-manifest.json", "package-lock.json", "requirements.txt",
+               "deploy-manifest.json", "assets-manifest.json",
                "v22-synthesis.png", "v22-dist-synthesis.png", ".gitignore",
                "registry.json", "requirements.json", "version.json")
 TOP_HTML = ("index.html", "integration-demo.html", "universal-demo.html", "data-demo.html",
@@ -531,6 +539,11 @@ def stage_tree(dest: Path, include_engines: bool = True) -> None:
     (dest / "tools").mkdir()
     for tool in tool_files():
         shutil.copy2(tool, dest / "tools" / tool.name)
+    # The gate suite reads its forbidden-lexeme manifest from tools/gates, so the
+    # archive carries that directory; without it `s2m_atlas gates` cannot start.
+    gates_dir = ROOT / "tools" / "gates"
+    if gates_dir.is_dir():
+        shutil.copytree(gates_dir, dest / "tools" / "gates", ignore=IGNORE, dirs_exist_ok=True)
     stage_optional_groups(dest)
 
 

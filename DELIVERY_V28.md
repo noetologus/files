@@ -285,6 +285,32 @@ were read as a contradiction. A contradiction needs two assertions, so one
 sentence is a list unless it sets the values against each other with an explicit
 contrast word. Conflict precision is 1.0 again.
 
+### What the archive carries and what it can prove
+
+The first v28 archive could run its own gates but not its own numbers: the corpus,
+the normative fixture registry, the measurement artifact and the gate manifests
+were absent, so `s2m_atlas gates` inside the archive stopped at a missing
+`tools/gates/forbidden.json` and `s2m_atlas.eval.measured` had nothing to measure.
+The archive now ships `fixtures/`, `artifacts/`, `tools/gates/`, `.github/`,
+`scope-manifest.json`, `deploy-manifest.json`, `assets-manifest.json`,
+`package-lock.json` and `requirements.txt`.
+
+Verified by extracting the shipped zip and running it there:
+
+```
+s2m_atlas gates --fast   ->  51 passed, 1 skipped, 0 failed
+s2m_atlas.eval.measured  ->  entity F1 0.6536, run 7a1ab13735048ef2cf09c042
+```
+
+The skip is G-8 coverage: it runs `tests/unit`, which asserts repository state
+(git index, CI wiring, payload presence), so a delivery archive reports SKIP with
+that reason instead of a false FAIL. Budget gates G-28, G-47 and G-48 treat the
+HiGHS payload as absent-by-design in the base archive, which is what "base" means.
+
+`tests/unit` remains a repository suite: 210 of its 278 tests pass in the base
+archive and 68 fail because they verify the repository, not the product. The
+product contract in the archive is `s2m_atlas gates --fast`, not that suite.
+
 ### Defects fixed
 1. **Russian inflections were not units.** `4 линии`, `340 деталей`,
    `3 станка`, `500 изделий`, `2400 шт.`, `48 млн рублей`, `25 мин`, `за смену`

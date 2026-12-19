@@ -139,6 +139,17 @@ network at runtime. Three pages share one runtime:
 - Fixtures F-01…F-18 live in `s2m_atlas/eval/fixtures.py`; gates must pass
   before claiming any improvement.
 
+## Delivery archive invariants (v28.1)
+- The archive must reproduce its own numbers: `fixtures/`, `artifacts/`,
+  `tools/gates/`, `scope-manifest.json`, `deploy-manifest.json`,
+  `assets-manifest.json`, `package-lock.json` and `.github/` ship with it.
+- Extracting the zip and running `python3 -m s2m_atlas gates --fast` must give
+  51 passed, 1 skipped, 0 failed; the skip is G-8 (coverage runs `tests/unit`,
+  a repository suite). Verify this after any packaging change.
+- Budget gates G-28, G-47 and G-48 treat a missing `assets/engines/highs/highs.wasm`
+  as "base archive", not as a failure.
+- G-31 decides on the Python half when `node_modules/acorn` is absent, and says so.
+
 ## Stand and Solver v25 (current)
 - The stand is `index.html` / `u3ve-standalone.html`; the solver is
   `solver.html` / `u3ve-solver-standalone.html`; the optional HiGHS build is
