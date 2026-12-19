@@ -155,7 +155,7 @@ def main(argv: list[str]) -> int:
             print("[STALE] fixtures/golden_corpus.json differs from the authored strata")
             print("        rebuild with: python3 tools/build-golden-corpus.py")
             return 1
-        print("corpus check passed: 400 documents, 17 strata")
+        print("corpus check passed: 400 documents, 16 strata")
         return 0
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(text, encoding="utf-8")

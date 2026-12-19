@@ -260,7 +260,7 @@ def run_corpus_measurement(limit: int | None = None, strata: tuple[str, ...] | N
             "entity_wilson": [round(x, 6) for x in entity_wilson],
             "quantity_wilson": [round(x, 6) for x in quantity_wilson],
         }
-    total = report.get("__total__", {})
+    total = report.pop("__total__", {})
     run_id = hashlib.sha256(canonical_json({
         "corpus": C.corpus_sha256(), "limit": limit,
         "strata": list(strata) if strata else None,

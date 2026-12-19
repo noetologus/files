@@ -959,47 +959,6 @@
   "run_id": "f0c2057558e992fefa6a7e2e",
   "schema": "u3ve.corpus.measurement/1.0",
   "strata": {
-    "__total__": {
-      "attribute_accuracy": 0.829596,
-      "attribute_tp": 370,
-      "conflict": {
-        "f1": 0.980392,
-        "precision": 1.0,
-        "recall": 0.961538
-      },
-      "conflict_fn": 1,
-      "conflict_fp": 0,
-      "conflict_tp": 25,
-      "entity": {
-        "f1": 0.55088,
-        "precision": 0.432173,
-        "recall": 0.759494
-      },
-      "entity_fn": 114,
-      "entity_fp": 473,
-      "entity_tp": 360,
-      "entity_wilson": [
-        0.71903,
-        0.795785
-      ],
-      "frontier_accuracy": 0.945,
-      "frontier_at_least_accuracy": 0.9925,
-      "frontier_at_least_ok": 397,
-      "frontier_ok": 378,
-      "quantity": {
-        "f1": 0.935992,
-        "precision": 0.929167,
-        "recall": 0.942918
-      },
-      "quantity_fn": 27,
-      "quantity_fp": 34,
-      "quantity_tp": 446,
-      "quantity_wilson": [
-        0.918222,
-        0.960476
-      ],
-      "trials": 400
-    },
     "ambiguous": {
       "attribute_accuracy": 0.875,
       "attribute_tp": 14,
