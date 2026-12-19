@@ -25,7 +25,9 @@
     if (UNIT[s.replace(/\.$/, "")]) return UNIT[s.replace(/\.$/, "")];
     return String(raw || "").trim();
   }
-  var PHYSICAL_UNITS = { distance: "km", path: "km", speed: "km/h", time: "h", power: "MW", energy: "MWh", temperature: "K", voltage: "V", mass: "kg" };
+  var PHYSICAL_UNITS = { distance: "km", path: "km", speed: "km/h", time: "h", power: "MW", energy: "MWh", temperature: "K", voltage: "V", mass: "kg",
+    revenue: "CUR/year", cost: "CUR/year", margin: "CUR/year", unit_cost: "CUR/unit", price: "CUR/unit",
+    volume: "unit/year", capacity: "unit/year", demand: "unit/year", headcount: "person" };
   function parseNumber(raw, lang) {
     var s = String(raw == null ? "" : raw).replace(/[\s\u00A0]/g, "");
     var sign = s.charAt(0) === "-" ? -1 : 1;
@@ -74,24 +76,33 @@
   }
   function explicitSymbol(src, index) {
     var before = src.slice(Math.max(0, index - 40), index);
-    var m = /([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|равен|равна|равно|equals?|is)?\s*$/i.exec(before);
+    var m = /([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|равен|равна|равно|equals?|is)\s*$/i.exec(before);
     if (!m) return "";
     var s = m[1];
     if (/^(the|and|for|with|from|this|that|at|as|in|on|of|to|is|are|равен|равна|равно|около|примерно)$/i.test(s)) return "";
+    /* An explicit symbol is a short identifier, not an English noun before
+       "is": "points is 200" is a measurement, not a variable named points. */
+    if (!/^[A-Za-z][A-Za-z0-9]?$/.test(s) && !/^[A-Za-z]_?\d+$/.test(s)) return "";
     return s;
   }
   function nounBefore(src, index, terms, sentences) {
     var sent = null;
     (sentences || []).forEach(function (s) { if (s.start <= index && index <= s.end) sent = s; });
-    var best = null, bestEnd = -1;
+    var candidates = [];
     (terms || []).forEach(function (t) {
       if (!t || t.pos !== "noun" || !t.spans) return;
       t.spans.forEach(function (sp) {
         if (sent && (sp.start < sent.start || sp.end > sent.end)) return;
-        if (sp.end <= index && index - sp.end <= 90 && sp.end > bestEnd) { best = t; bestEnd = sp.end; }
+        if (sp.end <= index && index - sp.end <= 90) candidates.push({ term: t, span: sp });
       });
     });
-    return best;
+    /* The head of "себестоимость единицы" is the role-bearing noun, not the
+       nearest genitive dependent.  Prefer a role-bearing head, then proximity. */
+    var roleHeads = candidates.filter(function (c) { return roleOf(c.term.lemma) !== "variable"; });
+    roleHeads.sort(function (a, b) { return b.span.end - a.span.end; });
+    if (roleHeads.length) return roleHeads[0].term;
+    candidates.sort(function (a, b) { return b.span.end - a.span.end; });
+    return candidates.length ? candidates[0].term : null;
   }
   function roleOf(name) { return U.Archetypes ? U.Archetypes.roleOf(name) : "variable"; }
   function nameFor(role, noun, symbol, ordinal) {
@@ -108,18 +119,22 @@
   function run(text, termsBank) {
     var src = String(text || ""), terms = (termsBank && termsBank.terms) || [], sentences = (termsBank && termsBank.sentences) || [];
     var lang = (termsBank && termsBank.lang) || (U.C1 && U.C1.detectLang ? U.C1.detectLang(src) : "en");
-    var list = [], journal = { numbers: 0, ranges: 0, scales: 0, approx: 0, roleOnly: 0, ambiguous: 0 };
+    var list = [], sawUnit = false;
+    var journal = { numbers: 0, ranges: 0, scales: 0, approx: 0, roleOnly: 0, ambiguous: 0 };
     function add(name, value, unit, start, extra) {
       var u = unitOf(unit), dim = U.Dim ? U.Dim.parse(u || "1") : null;
+      var hasUnit = !!(unit && String(unit).trim());
+      if (hasUnit) sawUnit = true;
+      var declared = !!(extra && extra.dimensionless_declared) || u === "%";
       var q = {
         id: "q" + (list.length + 1), name: name, value: value == null ? null : value,
         unit: u || "1", dim: dim ? dim.format() : "",
         role: (extra && extra.role) || roleOf(name),
-        unit_known: !!(unit && String(unit).trim()),
-        dimensionless_declared: !unit || !String(unit).trim(),
+        unit_known: hasUnit && !!dim,
+        dimensionless_declared: declared,
         locator: { span: [start, start + String(name).length], sourceId: "text" }
       };
-      if (extra) Object.keys(extra).forEach(function (k) { if (k !== "role") q[k] = extra[k]; });
+      if (extra) Object.keys(extra).forEach(function (k) { if (k !== "role" && k !== "dimensionless_declared") q[k] = extra[k]; });
       push(list, q); return q;
     }
     var m;
@@ -184,15 +199,27 @@
       var unit = PHYSICAL_UNITS[role] || "";
       var q = add(role, null, unit, t.spans && t.spans[0] ? t.spans[0].start : 0, {
         role: role, kind: "declared", symbol: null, aliases: [t.lemma], unit_known: !!unit,
-        dimensionless_declared: !unit
+        dimensionless_declared: false
       });
       if (q) journal.roleOnly++;
     });
-    var names = Object.create(null), valueKeys = Object.create(null), unique = [];
+    /* Role units are inherited only when the document actually declares units;
+       otherwise an abstract economic term stays unitless instead of receiving
+       a guessed physical dimension. */
+    if (sawUnit) {
+      list.forEach(function (q) {
+        if (q.unit_known || q.dimensionless_declared) return;
+        var expected = PHYSICAL_UNITS[q.role];
+        if (!expected) return;
+        q.unit = expected; q.unit_known = true;
+        var d = U.Dim ? U.Dim.parse(expected) : null;
+        q.dim = d ? d.format() : "";
+      });
+    }
+    var names = Object.create(null), unique = [];
     list.forEach(function (q) {
-      var vk = q.value == null ? "" : q.value + "|" + q.unit;
-      if (!names[q.name]) { names[q.name] = 1; unique.push(q); if (vk) valueKeys[vk] = 1; }
-      else if (vk && !valueKeys[vk] && q.kind !== "declared") { unique.push(q); valueKeys[vk] = 1; }
+      if (names[q.name]) return;
+      names[q.name] = 1; unique.push(q);
     });
     unique.forEach(function (q) { delete q._key; });
     return {

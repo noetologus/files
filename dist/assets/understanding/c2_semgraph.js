@@ -10,15 +10,11 @@
     { id: "p2a", re: /(generates|generate|produces|produce|supplies|supply|creates|create|обеспечивает|производит|поставляет|созда[её]т)/iu, predicate: "affects+", polarity: 1 },
     { id: "p2b", re: /(consumes|consume|uses|use|потребляет|использует)/iu, predicate: "affects-", polarity: -1 },
     { id: "p4", re: /(зависит\s+от|depends\s+on)/iu, predicate: "correlates", polarity: 0 },
-    { id: "p4b", re: /(equals|equal|balances|matches|равно|равняется|соответствует)/iu, predicate: "balance", polarity: 0 },
+    { id: "p4b", re: /(balance\s+equals|balances|matches|равно|равняется|соответствует)/iu, predicate: "balance", polarity: 0 },
     { id: "p5", re: /(ограничивает|сдерживает|limits|constrains)/iu, predicate: "constrains", polarity: 0 },
     { id: "p8", re: /(минимизировать|сократить|minimize)/iu, predicate: "objective_min", polarity: 0 },
     { id: "p9", re: /(максимизировать|увеличить|maximize)/iu, predicate: "objective_max", polarity: 0 },
     { id: "p10", re: /(состоит\s+из|включает|consists\s+of|contains)/iu, predicate: "contains", polarity: 0 },
-    { id: "p11", re: /(проехал|проезжает|drives|travels|moves)/iu, predicate: "contains-motion", polarity: 1 },
-    { id: "p12", re: /(встретились|meet|meets)/iu, predicate: "meets", polarity: 0 },
-    { id: "p13", re: /(второй|second)\s*[—:-]\s*([a-zA-Z][a-zA-Z0-9_]*)/iu, predicate: "contains-motion", polarity: 1, direct: true },
-    { id: "p14", re: /через\s+([a-zA-Z][a-zA-Z0-9_]*)\s+час\p{L}*/iu, predicate: "meets", polarity: 1, direct: true }
   ];
 
   function mentionsOf(sentence, terms) {
@@ -53,7 +49,13 @@
     return best;
   }
 
-  function run(text, termsBank) {
+  function roleName(value) {
+    var raw = String(value == null ? "" : value);
+    var role = U.Archetypes ? U.Archetypes.roleOf(raw) : "variable";
+    return role !== "variable" ? role : raw;
+  }
+
+  function run(text, termsBank, qualia) {
     var sentences = (termsBank && termsBank.sentences) || [];
     var terms = (termsBank && termsBank.terms) || [];
     var hyperedges = [], vertices = Object.create(null), journal = [];
@@ -98,6 +100,20 @@
           });
         });
       }
+    });
+    /* Role-based signed links come from qualitative monotonicity, never from a
+       subject-specific verb list.  The sign is the constraint direction. */
+    ((qualia && qualia.constraints) || []).forEach(function (c) {
+      if (!c || c.kind !== "monotone") return;
+      var a = roleName(c.subject), b = roleName(c.wrt);
+      if (!a || !b || a === b) return;
+      addVertex({ lemma: a }); addVertex({ lemma: b });
+      var si = sentences.findIndex(function (sent) { return sent.start <= (c.span ? c.span[0] : 0) && (c.span ? c.span[0] : 0) <= sent.end; });
+      hyperedges.push({
+        id: "h" + (hyperedges.length + 1), predicate: "monotone", polarity: c.direction,
+        vertices: [a, b], sentence: si < 0 ? 0 : si, span: c.span || [0, 0],
+        fragment: c.fragment || "", confidence: c.confidence || 0.5
+      });
     });
     var edgeSet = Object.create(null);
     hyperedges.forEach(function (h) {

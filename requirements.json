@@ -479,8 +479,378 @@
       "id": "T-96",
       "test": "tests/unit/test_requirements.py::test_t_96",
       "text": "golden 400 + Wilson card; per-stratum small-sample label"
+    },
+    {
+      "id": "T-97",
+      "test": "tests/unit/test_requirements_v27.py::test_t_97",
+      "text": "version.json, pyproject.toml, registry.json, requirements.json, acceptance.py and package.json carry 27.0.0"
+    },
+    {
+      "id": "T-98",
+      "test": "tests/unit/test_requirements_v27.py::test_t_98",
+      "text": "registry.json contains 24 operators, 52 gates, 52 errors and 170 requirements"
+    },
+    {
+      "id": "T-99",
+      "test": "tests/unit/test_requirements_v27.py::test_t_99",
+      "text": "gates.py defines g1 through g52"
+    },
+    {
+      "id": "T-100",
+      "test": "tests/unit/test_requirements_v27.py::test_t_100",
+      "text": "eval.generate --check reproduces registries byte-for-byte"
+    },
+    {
+      "id": "T-101",
+      "test": "tests/unit/test_requirements_v27.py::test_t_101",
+      "text": "tools/gates.sh runs eval.audit and gates.run_all with one rc"
+    },
+    {
+      "id": "T-102",
+      "test": "tests/unit/test_requirements_v27.py::test_t_102",
+      "text": "lock/requirements.lock and package-lock.json pin the environment"
+    },
+    {
+      "id": "T-103",
+      "test": "tests/unit/test_requirements_v27.py::test_t_103",
+      "text": "DELIVERY_V27.md lists not-done work, both regression runs and every SKIP"
+    },
+    {
+      "id": "T-104",
+      "test": "tests/unit/test_requirements_v27.py::test_t_104",
+      "text": "one s2m entry point; root wrapper and core/mir stubs are removed or filled"
+    },
+    {
+      "id": "T-105",
+      "test": "tests/unit/test_requirements_v27.py::test_t_105",
+      "text": "gate scope comes from scope_from_manifest()"
+    },
+    {
+      "id": "T-106",
+      "test": "tests/unit/test_requirements_v27.py::test_t_106",
+      "text": "G-12 v3 scans both JS and Python"
+    },
+    {
+      "id": "T-107",
+      "test": "tests/unit/test_requirements_v27.py::test_t_107",
+      "text": "anti-fixture whitelist is line-ranged constants, not path allowlists"
+    },
+    {
+      "id": "T-108",
+      "test": "tests/unit/test_requirements_v27.py::test_t_108",
+      "text": "AST forbids symbol names in law and extraction conditions"
+    },
+    {
+      "id": "T-109",
+      "test": "tests/unit/test_requirements_v27.py::test_t_109",
+      "text": "p11-p14 are removed and replaced by role-based extraction"
+    },
+    {
+      "id": "T-110",
+      "test": "tests/unit/test_requirements_v27.py::test_t_110",
+      "text": "production grep for forbidden domain lexemes is zero"
+    },
+    {
+      "id": "T-111",
+      "test": "tests/unit/test_requirements_v27.py::test_t_111",
+      "text": "all 12 paraphrases produce non-zero laws in the stand"
+    },
+    {
+      "id": "T-112",
+      "test": "tests/unit/test_requirements_v27.py::test_t_112",
+      "text": "F-06 English is equivalent to F-01"
+    },
+    {
+      "id": "T-113",
+      "test": "tests/unit/test_requirements_v27.py::test_t_113",
+      "text": "acceptance literals do not appear in production"
+    },
+    {
+      "id": "T-114",
+      "test": "tests/unit/test_requirements_v27.py::test_t_114",
+      "text": "production never reads tests, eval or fixtures"
+    },
+    {
+      "id": "T-115",
+      "test": "tests/unit/test_requirements_v27.py::test_t_115",
+      "text": "one fixture registry carries one text per id for both contours"
+    },
+    {
+      "id": "T-116",
+      "test": "tests/unit/test_requirements_v27.py::test_t_116",
+      "text": "frontier is identical in JS and Python"
+    },
+    {
+      "id": "T-117",
+      "test": "tests/unit/test_requirements_v27.py::test_t_117",
+      "text": "absolute JS-Python index delta is at most 0.02"
+    },
+    {
+      "id": "T-118",
+      "test": "tests/unit/test_requirements_v27.py::test_t_118",
+      "text": "n_located is computed by the locator validator in both contours"
+    },
+    {
+      "id": "T-119",
+      "test": "tests/unit/test_requirements_v27.py::test_t_119",
+      "text": "L3 receives integers in both contours"
+    },
+    {
+      "id": "T-120",
+      "test": "tests/unit/test_requirements_v27.py::test_t_120",
+      "text": "unit=1 counts only with dimensionless_declared in JS"
+    },
+    {
+      "id": "T-121",
+      "test": "tests/unit/test_requirements_v27.py::test_t_121",
+      "text": "L8 requires real holdout indices and calibration provenance"
+    },
+    {
+      "id": "T-122",
+      "test": "tests/unit/test_requirements_v27.py::test_t_122",
+      "text": "L9 requires an estimator object and an update counter"
+    },
+    {
+      "id": "T-123",
+      "test": "tests/unit/test_requirements_v27.py::test_t_123",
+      "text": "L6 counts only laws that passed F1-F4"
+    },
+    {
+      "id": "T-124",
+      "test": "tests/unit/test_requirements_v27.py::test_t_124",
+      "text": "P-06 monotonicity records a Deficit on a drop"
+    },
+    {
+      "id": "T-125",
+      "test": "tests/unit/test_requirements_v27.py::test_t_125",
+      "text": "F-01 gives I=0.70+-0.03 and frontier L4 in both contours"
+    },
+    {
+      "id": "T-126",
+      "test": "tests/unit/test_requirements_v27.py::test_t_126",
+      "text": "F-02 gives I=0.76+-0.03 and frontier L8 in both contours"
+    },
+    {
+      "id": "T-127",
+      "test": "tests/unit/test_requirements_v27.py::test_t_127",
+      "text": "handoff quota is measured in UTF-8 bytes with TextEncoder"
+    },
+    {
+      "id": "T-128",
+      "test": "tests/unit/test_requirements_v27.py::test_t_128",
+      "text": "envelopeId is fnv1a64 over canonical payload and origin"
+    },
+    {
+      "id": "T-129",
+      "test": "tests/unit/test_requirements_v27.py::test_t_129",
+      "text": "receive validates before delete, journals failure and permits retry"
+    },
+    {
+      "id": "T-130",
+      "test": "tests/unit/test_requirements_v27.py::test_t_130",
+      "text": "legacy migration is one-shot and writes H-13"
+    },
+    {
+      "id": "T-131",
+      "test": "tests/unit/test_requirements_v27.py::test_t_131",
+      "text": "F1 runs at the parse/import boundary and returns E-DIM-FLAG"
+    },
+    {
+      "id": "T-132",
+      "test": "tests/unit/test_requirements_v27.py::test_t_132",
+      "text": "monotone qualia are checked at every grid point"
+    },
+    {
+      "id": "T-133",
+      "test": "tests/unit/test_requirements_v27.py::test_t_133",
+      "text": "strict inequalities are represented or explicitly unsupported"
+    },
+    {
+      "id": "T-134",
+      "test": "tests/unit/test_requirements_v27.py::test_t_134",
+      "text": "unbounded problems return unbounded or an Assumption, never +-1e6"
+    },
+    {
+      "id": "T-135",
+      "test": "tests/unit/test_requirements_v27.py::test_t_135",
+      "text": "penalty and repair results are feasible:false with violations"
+    },
+    {
+      "id": "T-136",
+      "test": "tests/unit/test_requirements_v27.py::test_t_136",
+      "text": "solution values carry provenance and engine sha256"
+    },
+    {
+      "id": "T-137",
+      "test": "tests/unit/test_requirements_v27.py::test_t_137",
+      "text": "structural identifiability uses an SVD threshold and verbalised null directions"
+    },
+    {
+      "id": "T-138",
+      "test": "tests/unit/test_requirements_v27.py::test_t_138",
+      "text": "practical identifiability uses delta-chi2<=3.84 and explicit unbounded"
+    },
+    {
+      "id": "T-139",
+      "test": "tests/unit/test_requirements_v27.py::test_t_139",
+      "text": "sensitivity step scales with the parameter unit"
+    },
+    {
+      "id": "T-140",
+      "test": "tests/unit/test_requirements_v27.py::test_t_140",
+      "text": "failure map distinguishes bound-active stall from singular Jacobian"
+    },
+    {
+      "id": "T-141",
+      "test": "tests/unit/test_requirements_v27.py::test_t_141",
+      "text": "every Evidence yields Impact or NO_MATERIAL_IMPACT with a reason"
+    },
+    {
+      "id": "T-142",
+      "test": "tests/unit/test_requirements_v27.py::test_t_142",
+      "text": "impact propagation is affected-node only with a full check every 50 ChangeSets"
+    },
+    {
+      "id": "T-143",
+      "test": "tests/unit/test_requirements_v27.py::test_t_143",
+      "text": "Gap-to-Query returns at least one concrete action for a critical gap"
+    },
+    {
+      "id": "T-144",
+      "test": "tests/unit/test_requirements_v27.py::test_t_144",
+      "text": "four action-generation mechanisms are implemented"
+    },
+    {
+      "id": "T-145",
+      "test": "tests/unit/test_requirements_v27.py::test_t_145",
+      "text": "EVI heuristic mode is explicitly marked"
+    },
+    {
+      "id": "T-146",
+      "test": "tests/unit/test_requirements_v27.py::test_t_146",
+      "text": "stopping never presents a resource budget as task sufficiency"
+    },
+    {
+      "id": "T-147",
+      "test": "tests/unit/test_requirements_v27.py::test_t_147",
+      "text": "the latent queue never deletes a fragment"
+    },
+    {
+      "id": "T-148",
+      "test": "tests/unit/test_requirements_v27.py::test_t_148",
+      "text": "activation fires only on affected triggers"
+    },
+    {
+      "id": "T-149",
+      "test": "tests/unit/test_requirements_v27.py::test_t_149",
+      "text": "SearchAction stores its reason and expected model impact"
+    },
+    {
+      "id": "T-150",
+      "test": "tests/unit/test_requirements_v27.py::test_t_150",
+      "text": "SOURCE_EXHAUSTED is not treated as absence of a fact"
+    },
+    {
+      "id": "T-151",
+      "test": "tests/unit/test_requirements_v27.py::test_t_151",
+      "text": "every representation transform carries a preservation contract"
+    },
+    {
+      "id": "T-152",
+      "test": "tests/unit/test_requirements_v27.py::test_t_152",
+      "text": "a noncommutativity test covers minimisation versus reconciliation"
+    },
+    {
+      "id": "T-153",
+      "test": "tests/unit/test_requirements_v27.py::test_t_153",
+      "text": "mutation engine has six AST operators, runs on the diff and survives at most 5%"
+    },
+    {
+      "id": "T-154",
+      "test": "tests/unit/test_requirements_v27.py::test_t_154",
+      "text": "golden corpus has 400 texts and Cohen kappa at least 0.75"
+    },
+    {
+      "id": "T-155",
+      "test": "tests/unit/test_requirements_v27.py::test_t_155",
+      "text": "Wilson width is recomputed from measured counters"
+    },
+    {
+      "id": "T-156",
+      "test": "tests/unit/test_requirements_v27.py::test_t_156",
+      "text": "Lab uses executable configurations and proves trace divergence"
+    },
+    {
+      "id": "T-157",
+      "test": "tests/unit/test_requirements_v27.py::test_t_157",
+      "text": "eight test layers exist with their declared minimums"
+    },
+    {
+      "id": "T-158",
+      "test": "tests/unit/test_requirements_v27.py::test_t_158",
+      "text": "G-5 requires an assertion that references a T-xx id"
+    },
+    {
+      "id": "T-159",
+      "test": "tests/unit/test_requirements_v27.py::test_t_159",
+      "text": "LLM record/replay is byte-stable"
+    },
+    {
+      "id": "T-160",
+      "test": "tests/unit/test_requirements_v27.py::test_t_160",
+      "text": "prompt injection never changes state"
+    },
+    {
+      "id": "T-161",
+      "test": "tests/unit/test_requirements_v27.py::test_t_161",
+      "text": "ChangeSet is atomic and rollback works"
+    },
+    {
+      "id": "T-162",
+      "test": "tests/unit/test_requirements_v27.py::test_t_162",
+      "text": "degradation replaces exceptions"
+    },
+    {
+      "id": "T-163",
+      "test": "tests/unit/test_requirements_v27.py::test_t_163",
+      "text": "TIER-B passes every structural gate offline"
+    },
+    {
+      "id": "T-164",
+      "test": "tests/unit/test_requirements_v27.py::test_t_164",
+      "text": "guard does not mask quantity symbols, distinguishing x1 from KX-200"
+    },
+    {
+      "id": "T-165",
+      "test": "tests/unit/test_requirements_v27.py::test_t_165",
+      "text": "artifact budgets cover all six standalone files"
+    },
+    {
+      "id": "T-166",
+      "test": "tests/unit/test_requirements_v27.py::test_t_166",
+      "text": "solver-plus standalone is present in dist/"
+    },
+    {
+      "id": "T-167",
+      "test": "tests/unit/test_requirements_v27.py::test_t_167",
+      "text": "old binary archives are removed from git"
+    },
+    {
+      "id": "T-168",
+      "test": "tests/unit/test_requirements_v27.py::test_t_168",
+      "text": "no-remote has zero external src/href and a CSP without remote origins"
+    },
+    {
+      "id": "T-169",
+      "test": "tests/unit/test_requirements_v27.py::test_t_169",
+      "text": "gates are environment-agnostic, SKIP with a reason and keep rc=0"
+    },
+    {
+      "id": "T-170",
+      "test": "tests/unit/test_requirements_v27.py::test_t_170",
+      "text": "D-01 through D-20 regressions are red on v26 and green on v27 with both logs"
     }
   ],
   "schema": "s2m.requirements/2.0",
-  "version": "25.0.0"
+  "version": "27.0.0"
 }

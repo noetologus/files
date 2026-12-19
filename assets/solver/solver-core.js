@@ -278,6 +278,23 @@
     });
     (bank.qualia || []).forEach(function (q) {
       if (!q || !q.subject) return;
+      if (q.kind === "monotone" && q.wrt) {
+        try {
+          var subj = global.Expr.compile(clean(q.subject));
+          var wrt = global.Expr.compile(clean(q.wrt));
+          var base = wrt(scope), step = 1e-5 * Math.max(1, Math.abs(base));
+          var f0 = subj(scope);
+          var plusScope = Object.assign({}, scope); plusScope[q.wrt] = base + step;
+          var minusScope = Object.assign({}, scope); minusScope[q.wrt] = base - step;
+          var slope = (subj(plusScope) - subj(minusScope)) / (2 * step);
+          var direction = Number(q.direction || 1);
+          var monoOk = direction > 0 ? slope >= -1e-7 : slope <= 1e-7;
+          out.push({ id: q.id || ("qualia-" + out.length), kind: "monotone", op: direction > 0 ? ">=" : "<=",
+            lhs: slope, rhs: 0, ok: monoOk, violation: monoOk ? 0 : Math.abs(slope),
+            quote: q.fragment || q.quote || "", locator: q.locator || null, wrt: q.wrt });
+        } catch (e3) { out.push({ id: q.id || "qualia", ok: false, code: "E-QUALIA", error: String(e3 && e3.message || e3) }); }
+        return;
+      }
       var op = q.op || (q.kind === "limit" ? "<=" : q.kind === "bounded" ? "<=" : null);
       if (!op) return;
       var rhs = q.bound != null ? q.bound : q.rhs;
@@ -392,7 +409,7 @@
   }
   function engineStamp(bank) {
     var e = (bank.meta && bank.meta.engine) || {};
-    return { id: e.id || "builtin", version: e.version || "26.0.0", sha256: e.sha256 || null, fallbackFrom: e.fallbackFrom || null };
+    return { id: e.id || "builtin", version: e.version || "27.0.0", sha256: e.sha256 || null, fallbackFrom: e.fallbackFrom || null };
   }
   function homogeneousGate(bank) {
     var rows = bank.equations || [];
@@ -969,7 +986,7 @@
     else if (problem.mode === "explore") result = explore(problem, opts);
     else result = solve(problem, opts);
     if (result && typeof result === "object" && !result.engine) {
-      result.engine = { id: "builtin", version: "v25", adapterVersion: "1.1.0", wasmSha256: "" };
+      result.engine = { id: "builtin", version: "v27", adapterVersion: "1.1.0", wasmSha256: "" };
     }
     if (result && typeof result === "object") result.certificate = certificate(problem, result);
     return result;

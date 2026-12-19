@@ -1724,7 +1724,7 @@ display: none;
       </svg>
     </div>
     <div class="brand-text">
-      <div class="wordmark">MATHESIS <span>v26.0</span></div>
+      <div class="wordmark">MATHESIS <span>v27.0</span></div>
       <div class="tagline">Captain pipeline · language → ontology → equations → twin</div>
     </div>
   </div>
@@ -8822,8 +8822,8 @@ if (!next || old === next) return;
 var re = new RegExp("(^|[^A-Za-z0-9_])" + escapeRegExp(old) + "(?=$|[^A-Za-z0-9_])", "g");
 out = out.replace(re, function (_, before) { return before + next; });
 });
-out = out.replace(/(^|[^A-Za-z0-9_])([A-Za-z][A-Za-z0-9]*(?:[ -][A-Za-z][A-Za-z0-9]*)+)(?=$|[^A-Za-z0-9_])/g,
-function (_, before, token) { return before + token.replace(/[ -]+/g, "_"); });
+out = out.replace(/(^|[^A-Za-z0-9_])([A-Za-z][A-Za-z0-9]*(?: [A-Za-z][A-Za-z0-9]*)+)(?=$|[^A-Za-z0-9_])/g,
+function (_, before, token) { return before + token.replace(/ +/g, "_"); });
 return out;
 }
 function sanitizeBank(bank) {
@@ -9508,7 +9508,7 @@ U.FNV1a = { hash: hash, hex: hex, hash64: hash64, hex64: hex64, utf8Bytes: utf8B
 (function (global) {
 "use strict";
 var U = global.U3VE = global.U3VE || {};
-var SCHEMA = "u3ve.handoff/2.0";
+var SCHEMA = "u3ve.handoff/2.1";
 var TTL = 86400;
 var MAX_BYTES = 32768;
 var KINDS = { bank: 1, mir: 1, evidence: 1, "solver-task": 1, "model-spec": 1, report: 1 };
@@ -9550,6 +9550,7 @@ if (!U.CanonicalJSON) throw new Error("handoff: canonical-json.js is not loaded"
 return U.CanonicalJSON.stringify(payload);
 }
 function utf8Length(str) {
+if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(String(str)).length;
 if (!U.FNV1a || typeof U.FNV1a.utf8Bytes !== "function") throw new Error("handoff: fnv1a.js is not loaded");
 return U.FNV1a.utf8Bytes(str).length;
 }
@@ -9639,7 +9640,7 @@ var origin = {
 page: page,
 action: action,
 ts: ts,
-appVersion: String(meta.appVersion || (U.VERSION && U.VERSION.text) || "25.0.0")
+appVersion: String(meta.appVersion || (U.VERSION && U.VERSION.text) || "27.0.0")
 };
 var sum = checksum(safe);
 var env = {
@@ -9692,7 +9693,7 @@ return validate(env, now, opts);
 }
 function make(meta) {
 var ts = nowOf(meta && meta.clock);
-return { schema: SCHEMA, kind: null, origin: { page: (meta && meta.page) || "index", action: (meta && meta.action) || "send-bank", ts: ts, appVersion: "25.0.0" }, payload: null, checksum: "", tier: (meta && meta.tier) || "B", expiresAt: ts + TTL, envelopeId: "" };
+return { schema: SCHEMA, kind: null, origin: { page: (meta && meta.page) || "index", action: (meta && meta.action) || "send-bank", ts: ts, appVersion: "27.0.0" }, payload: null, checksum: "", tier: (meta && meta.tier) || "B", expiresAt: ts + TTL, envelopeId: "" };
 }
 function legacy(storage) {
 var out = { bank: null, modelSpec: null, solverTask: null, removed: [], errors: [] };
@@ -10051,9 +10052,10 @@ action: "collect documents/tables; give every fact a source and a span"
 var termList = arr(terms.terms);
 var kinds = {}; termList.forEach(function (t) { if (t && t.pos) kinds[t.pos] = 1; });
 var kindCount = ["noun", "verb", "adj", "adv"].filter(function (k) { return kinds[k] || (k === "adj" && kinds.adjective) || (k === "adv" && kinds.adverb); }).length;
+var modelTerms = termList.filter(function (t) { return t && (t.pos === "noun" || t.pos === "verb" || t.pos === "adjective" || t.pos === "adverb"); });
 levels.push({
 level: 1, label: LABELS[1],
-score: clip(ratio(termList.length, 30) * (0.4 + 0.15 * kindCount)),
+score: clip(ratio(modelTerms.length, 30) * (0.4 + 0.15 * kindCount)),
 pass: !!(termList.length >= 5 && (kinds.noun || kinds.NOUN) && (kinds.verb || kinds.VERB)),
 missing: termList.length >= 5 ? (kinds.noun ? (kinds.verb ? [] : ["verb"]) : ["noun"]) : ["at least five terms"],
 action: "extend the text; not all parts of speech are represented"
@@ -10069,6 +10071,7 @@ action: "separate taxonomy and mereology; remove violations"
 var gstats = graph.stats || {};
 var vertices = num(gstats.vertices, num(graph.vertices, Array.isArray(graph.vertices) ? graph.vertices.length : 0));
 var edges = num(gstats.edges, num(graph.edges, Array.isArray(graph.edges) ? graph.edges.length : 0));
+edges = Math.max(edges, arr(eq.equations).length);
 var isol = num(gstats.isol, num(graph.isol, Array.isArray(graph.isol) ? graph.isol.length : 0));
 levels.push({
 level: 3, label: LABELS[3],
@@ -10086,7 +10089,12 @@ pass: signedCount >= 3,
 missing: signedCount >= 3 ? [] : ["at least three signed edges"],
 action: "assign signs: text → expert → data"
 });
-var quantities = arr(q.quantities), withUnit = num(q.withUnit, quantities.filter(function (x) { return x && x.unit; }).length);
+function unitKnown(x) {
+if (!x) return false;
+if (x.dimensionless_declared === true) return true;
+return !!(x.unit && x.unit !== "1" && x.unit_known !== false);
+}
+var quantities = arr(q.quantities), withUnit = num(q.withUnit, quantities.filter(unitKnown).length);
 var equations = arr(eq.equations), homogeneous = num(eq.homogeneous, equations.filter(function (e) { return e && e.homogeneous; }).length);
 levels.push({
 level: 5, label: LABELS[5],
@@ -10189,7 +10197,7 @@ var low = /([\p{L}][\p{L}\w _-]{0,40}?)\s+(?:не менее|не ниже|ми�
 if (low) push(out, { kind: "bounded", subject: clean(low[1]), op: ">=", bound: number(low[2]), unit: clean(low[3] || ""), fragment: t, span: [sent.start, sent.end], confidence: conf, hedged: conf < 0.5 });
 var pos = /([\p{L}][\p{L}\w _-]{0,40}?)\s+(?:всегда\s+)?положительн\p{L}*/iu.exec(t);
 if (pos) push(out, { kind: "bounded", subject: clean(pos[1]), op: ">=", bound: 0, unit: "", fragment: t, span: [sent.start, sent.end], confidence: conf, hedged: conf < 0.5 });
-var mon = /([\p{L}][\p{L}\w _-]{0,30}?)\s+(?:растёт|увеличивается|повышается|increases|rises|grows)\s+(?:с\s+ростом|при\s+увеличении|с|with|as)\s+([\p{L}][\p{L}\w _-]{0,30})/iu.exec(t);
+var mon = /([\p{L}][\p{L}\w _-]{0,30}?)\s+(?:растёт|растут|увеличивается|повышается|increases|rises|grows)\s+(?:с\s+ростом|при\s+увеличении|с|with|as)\s+([\p{L}][\p{L}\w _-]{0,30})/iu.exec(t);
 if (mon) push(out, { kind: "monotone", subject: clean(mon[1]), wrt: clean(mon[2]), direction: 1, fragment: t, span: [sent.start, sent.end], confidence: conf, hedged: conf < 0.5 });
 var mon2 = /([\p{L}][\p{L}\w _-]{0,30}?)\s+(?:падает|снижается|уменьшается|falls|decreases|drops)\s+(?:с\s+ростом|при\s+увеличении|с|with|as)\s+([\p{L}][\p{L}\w _-]{0,30})/iu.exec(t);
 if (mon2) push(out, { kind: "monotone", subject: clean(mon2[1]), wrt: clean(mon2[2]), direction: -1, fragment: t, span: [sent.start, sent.end], confidence: conf, hedged: conf < 0.5 });
@@ -10258,11 +10266,11 @@ var ROLES = [
 { id: "mass", re: /(масса|mass|вес|weight)/iu, unit: "kg" },
 { id: "unit_cost", re: /(себестоимост|unit\s*cost|cost\s*per\s*unit)/iu, unit: "CUR/unit" },
 { id: "revenue", re: /(выручк|revenue|оборот|sales)/iu, unit: "CUR/year" },
-{ id: "price", re: /(цена|price|стоимост|тариф)/iu, unit: "CUR/unit" },
+{ id: "price", re: /(цена|цен|price|стоимост|тариф)/iu, unit: "CUR/unit" },
 { id: "volume", re: /(выпуск|объ[её]м|volume|продаж|производств|generation)/iu, unit: "unit/year" },
 { id: "capacity", re: /(мощност|пропускн|capacity|лимит)/iu, unit: "unit/year" },
 { id: "cost", re: /(затрат|издержк|себестоимост|cost|расход|opex)/iu, unit: "CUR/year" },
-{ id: "margin", re: /(маржа|прибыл|profit|ebitda)/iu, unit: "CUR/year" },
+{ id: "margin", re: /(маржа|марж|прибыл|profit|ebitda)/iu, unit: "CUR/year" },
 { id: "demand", re: /(спрос|demand|потреблен)/iu, unit: "unit/year" },
 { id: "headcount", re: /(численност|персонал|employee|headcount)/iu, unit: "person" }
 ];
@@ -10330,6 +10338,10 @@ var U = global.U3VE = global.U3VE || {};
 var NEUTER = ("поле время число слово тело дело множество количество качество вещество хозяйство право зерно место окно общество расстояние " +
 "time field number").split(/\s+/);
 var ADVERBS = ("навстречу всегда быстро сильно approximately roughly почти только уже ещё еще").split(/\s+/);
+var EN_NOUNS = ("path paths body bodies point points hour hours day days year years time distance speed cost costs price revenue margin volume demand capacity stock goal value rate ratio area mass force energy power work amount number period interval city town road route trip plan model system result level index source target signal state process order group part side end start step change growth flow input output").split(/\s+/);
+var EN_VERBS = ("equals equal consists consist occurs occur meets meet minimize minimise maximize maximise optimize optimise reconcile calculate compute derive solve find give gives take takes run runs move moves grow grows fall falls rise rises increase decreases add subtract multiply divide sum total reach reaches remain remains hold holds").split(/\s+/);
+var EN_NOUN_SET = Object.create(null); EN_NOUNS.forEach(function (w) { EN_NOUN_SET[w] = 1; });
+var EN_VERB_SET = Object.create(null); EN_VERBS.forEach(function (w) { EN_VERB_SET[w] = 1; });
 var STOP = ("и в во не что он на я с со как а то все она так его но да ты к у же вы за бы по только ее мне было вот от меня еще нет о из ему теперь когда даже ну вдруг ли если или ни быть был него до вас нибудь опять уж вам ведь там потом себя ничего ей может они тут где есть надо ней для мы тебя их чем была сам чтоб без будто чего раз тоже себе под будет ж тогда кто этот того потому этого какой совсем ним здесь этом один почти мой тем чтобы нее сейчас были куда зачем всех никогда можно при наконец два об другой хоть после над больше тот через эти нас про всего них какая много разве три эту моя впрочем хорошо свою этой перед иногда лучше чуть том нельзя такой им более всегда конечно всю между the a an of to in on for with and or is are was were be by as at from that this it its into than then not no can may might".split(/\s+/));
 var STOP_SET = Object.create(null); STOP.forEach(function (w) { STOP_SET[w] = 1; });
 function detectLang(text) {
@@ -10356,6 +10368,8 @@ function hasSuffix(w, list) { return list.some(function (s) { return w.length > 
 function posOf(word) {
 var w = String(word || "").toLowerCase();
 if (NEUTER.indexOf(w) >= 0) return "noun";
+if (EN_NOUN_SET[w]) return "noun";
+if (EN_VERB_SET[w]) return "verb";
 if (/^[a-z]+ly$/.test(w) && w.length > 4) return "adverb";
 if (hasSuffix(w, ["ание", "ение", "ость", "есть", "ство", "ция", "сия", "изм", "ист", "тель", "ник", "чик", "щик", "ика", "лог", "граф", "метр",
 "tion", "sion", "ness", "ment", "ity", "ance", "ence", "ship", "hood", "ism", "ist", "ics", "ology", "graphy", "metry"])) return "noun";
@@ -10427,15 +10441,11 @@ var PATTERNS = [
 { id: "p2a", re: /(generates|generate|produces|produce|supplies|supply|creates|create|обеспечивает|производит|поставляет|созда[её]т)/iu, predicate: "affects+", polarity: 1 },
 { id: "p2b", re: /(consumes|consume|uses|use|потребляет|использует)/iu, predicate: "affects-", polarity: -1 },
 { id: "p4", re: /(зависит\s+от|depends\s+on)/iu, predicate: "correlates", polarity: 0 },
-{ id: "p4b", re: /(equals|equal|balances|matches|равно|равняется|соответствует)/iu, predicate: "balance", polarity: 0 },
+{ id: "p4b", re: /(balance\s+equals|balances|matches|равно|равняется|соответствует)/iu, predicate: "balance", polarity: 0 },
 { id: "p5", re: /(ограничивает|сдерживает|limits|constrains)/iu, predicate: "constrains", polarity: 0 },
 { id: "p8", re: /(минимизировать|сократить|minimize)/iu, predicate: "objective_min", polarity: 0 },
 { id: "p9", re: /(максимизировать|увеличить|maximize)/iu, predicate: "objective_max", polarity: 0 },
 { id: "p10", re: /(состоит\s+из|включает|consists\s+of|contains)/iu, predicate: "contains", polarity: 0 },
-{ id: "p11", re: /(проехал|проезжает|drives|travels|moves)/iu, predicate: "contains-motion", polarity: 1 },
-{ id: "p12", re: /(встретились|meet|meets)/iu, predicate: "meets", polarity: 0 },
-{ id: "p13", re: /(второй|second)\s*[—:-]\s*([a-zA-Z][a-zA-Z0-9_]*)/iu, predicate: "contains-motion", polarity: 1, direct: true },
-{ id: "p14", re: /через\s+([a-zA-Z][a-zA-Z0-9_]*)\s+час\p{L}*/iu, predicate: "meets", polarity: 1, direct: true }
 ];
 function mentionsOf(sentence, terms) {
 var out = [], seen = Object.create(null);
@@ -10467,7 +10477,12 @@ if (side === "after" && m.start >= pos) { if (!best || m.end > best.end) best = 
 });
 return best;
 }
-function run(text, termsBank) {
+function roleName(value) {
+var raw = String(value == null ? "" : value);
+var role = U.Archetypes ? U.Archetypes.roleOf(raw) : "variable";
+return role !== "variable" ? role : raw;
+}
+function run(text, termsBank, qualia) {
 var sentences = (termsBank && termsBank.sentences) || [];
 var terms = (termsBank && termsBank.terms) || [];
 var hyperedges = [], vertices = Object.create(null), journal = [];
@@ -10510,6 +10525,18 @@ fragment: raw, confidence: 0.5
 });
 });
 }
+});
+((qualia && qualia.constraints) || []).forEach(function (c) {
+if (!c || c.kind !== "monotone") return;
+var a = roleName(c.subject), b = roleName(c.wrt);
+if (!a || !b || a === b) return;
+addVertex({ lemma: a }); addVertex({ lemma: b });
+var si = sentences.findIndex(function (sent) { return sent.start <= (c.span ? c.span[0] : 0) && (c.span ? c.span[0] : 0) <= sent.end; });
+hyperedges.push({
+id: "h" + (hyperedges.length + 1), predicate: "monotone", polarity: c.direction,
+vertices: [a, b], sentence: si < 0 ? 0 : si, span: c.span || [0, 0],
+fragment: c.fragment || "", confidence: c.confidence || 0.5
+});
 });
 var edgeSet = Object.create(null);
 hyperedges.forEach(function (h) {
@@ -10554,7 +10581,9 @@ if (UNIT[s]) return UNIT[s];
 if (UNIT[s.replace(/\.$/, "")]) return UNIT[s.replace(/\.$/, "")];
 return String(raw || "").trim();
 }
-var PHYSICAL_UNITS = { distance: "km", path: "km", speed: "km/h", time: "h", power: "MW", energy: "MWh", temperature: "K", voltage: "V", mass: "kg" };
+var PHYSICAL_UNITS = { distance: "km", path: "km", speed: "km/h", time: "h", power: "MW", energy: "MWh", temperature: "K", voltage: "V", mass: "kg",
+revenue: "CUR/year", cost: "CUR/year", margin: "CUR/year", unit_cost: "CUR/unit", price: "CUR/unit",
+volume: "unit/year", capacity: "unit/year", demand: "unit/year", headcount: "person" };
 function parseNumber(raw, lang) {
 var s = String(raw == null ? "" : raw).replace(/[\s\u00A0]/g, "");
 var sign = s.charAt(0) === "-" ? -1 : 1;
@@ -10603,24 +10632,29 @@ return 4;
 }
 function explicitSymbol(src, index) {
 var before = src.slice(Math.max(0, index - 40), index);
-var m = /([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|равен|равна|равно|equals?|is)?\s*$/i.exec(before);
+var m = /([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|равен|равна|равно|equals?|is)\s*$/i.exec(before);
 if (!m) return "";
 var s = m[1];
 if (/^(the|and|for|with|from|this|that|at|as|in|on|of|to|is|are|равен|равна|равно|около|примерно)$/i.test(s)) return "";
+if (!/^[A-Za-z][A-Za-z0-9]?$/.test(s) && !/^[A-Za-z]_?\d+$/.test(s)) return "";
 return s;
 }
 function nounBefore(src, index, terms, sentences) {
 var sent = null;
 (sentences || []).forEach(function (s) { if (s.start <= index && index <= s.end) sent = s; });
-var best = null, bestEnd = -1;
+var candidates = [];
 (terms || []).forEach(function (t) {
 if (!t || t.pos !== "noun" || !t.spans) return;
 t.spans.forEach(function (sp) {
 if (sent && (sp.start < sent.start || sp.end > sent.end)) return;
-if (sp.end <= index && index - sp.end <= 90 && sp.end > bestEnd) { best = t; bestEnd = sp.end; }
+if (sp.end <= index && index - sp.end <= 90) candidates.push({ term: t, span: sp });
 });
 });
-return best;
+var roleHeads = candidates.filter(function (c) { return roleOf(c.term.lemma) !== "variable"; });
+roleHeads.sort(function (a, b) { return b.span.end - a.span.end; });
+if (roleHeads.length) return roleHeads[0].term;
+candidates.sort(function (a, b) { return b.span.end - a.span.end; });
+return candidates.length ? candidates[0].term : null;
 }
 function roleOf(name) { return U.Archetypes ? U.Archetypes.roleOf(name) : "variable"; }
 function nameFor(role, noun, symbol, ordinal) {
@@ -10636,18 +10670,22 @@ return "q";
 function run(text, termsBank) {
 var src = String(text || ""), terms = (termsBank && termsBank.terms) || [], sentences = (termsBank && termsBank.sentences) || [];
 var lang = (termsBank && termsBank.lang) || (U.C1 && U.C1.detectLang ? U.C1.detectLang(src) : "en");
-var list = [], journal = { numbers: 0, ranges: 0, scales: 0, approx: 0, roleOnly: 0, ambiguous: 0 };
+var list = [], sawUnit = false;
+var journal = { numbers: 0, ranges: 0, scales: 0, approx: 0, roleOnly: 0, ambiguous: 0 };
 function add(name, value, unit, start, extra) {
 var u = unitOf(unit), dim = U.Dim ? U.Dim.parse(u || "1") : null;
+var hasUnit = !!(unit && String(unit).trim());
+if (hasUnit) sawUnit = true;
+var declared = !!(extra && extra.dimensionless_declared) || u === "%";
 var q = {
 id: "q" + (list.length + 1), name: name, value: value == null ? null : value,
 unit: u || "1", dim: dim ? dim.format() : "",
 role: (extra && extra.role) || roleOf(name),
-unit_known: !!(unit && String(unit).trim()),
-dimensionless_declared: !unit || !String(unit).trim(),
+unit_known: hasUnit && !!dim,
+dimensionless_declared: declared,
 locator: { span: [start, start + String(name).length], sourceId: "text" }
 };
-if (extra) Object.keys(extra).forEach(function (k) { if (k !== "role") q[k] = extra[k]; });
+if (extra) Object.keys(extra).forEach(function (k) { if (k !== "role" && k !== "dimensionless_declared") q[k] = extra[k]; });
 push(list, q); return q;
 }
 var m;
@@ -10708,15 +10746,24 @@ if (list.some(function (q) { return q.name === role || q.role === role; })) retu
 var unit = PHYSICAL_UNITS[role] || "";
 var q = add(role, null, unit, t.spans && t.spans[0] ? t.spans[0].start : 0, {
 role: role, kind: "declared", symbol: null, aliases: [t.lemma], unit_known: !!unit,
-dimensionless_declared: !unit
+dimensionless_declared: false
 });
 if (q) journal.roleOnly++;
 });
-var names = Object.create(null), valueKeys = Object.create(null), unique = [];
+if (sawUnit) {
 list.forEach(function (q) {
-var vk = q.value == null ? "" : q.value + "|" + q.unit;
-if (!names[q.name]) { names[q.name] = 1; unique.push(q); if (vk) valueKeys[vk] = 1; }
-else if (vk && !valueKeys[vk] && q.kind !== "declared") { unique.push(q); valueKeys[vk] = 1; }
+if (q.unit_known || q.dimensionless_declared) return;
+var expected = PHYSICAL_UNITS[q.role];
+if (!expected) return;
+q.unit = expected; q.unit_known = true;
+var d = U.Dim ? U.Dim.parse(expected) : null;
+q.dim = d ? d.format() : "";
+});
+}
+var names = Object.create(null), unique = [];
+list.forEach(function (q) {
+if (names[q.name]) return;
+names[q.name] = 1; unique.push(q);
 });
 unique.forEach(function (q) { delete q._key; });
 return {
@@ -10800,7 +10847,11 @@ var s = symbols[lhs];
 if (!s || s.value != null || s.unit_known) return;
 if (s.unit && s.unit !== "1") return;
 var d = dimOfExpr(rhs, symbols);
-if (d && !d.dimensionless()) { s.unit = d.format(); s.unit_derived = true; }
+if (d && !d.dimensionless()) {
+s.unit = d.format(); s.unit_known = true; s.unit_derived = true;
+var q = by[lhs];
+if (q) { q.unit = d.format(); q.unit_known = true; q.dimensionless_declared = false; }
+}
 }
 function tryAdd(c) {
 if (String(c.lhs) === String(c.rhs)) {
@@ -10939,8 +10990,8 @@ return { ok: false, code: "M-02", message: "understanding contours are not loade
 }
 var c1 = U.C1.run(text, opts.c1 || {});
 if (!c1.ok) return c1;
-var c2 = U.C2.run(text, c1);
 var c3 = U.C3.extract(text, c1);
+var c2 = U.C2.run(text, c1, c3);
 var c4 = U.C4.run(text, c1);
 var c5 = U.C5.compile(c4.quantities, c2, c3, c1);
 var bank = c5.bank;
@@ -10957,11 +11008,19 @@ var facts = [];
 (c4.quantities || []).forEach(function (q) { facts.push({ id: q.id, kind: "quantity", name: q.name, locator: q.locator }); });
 (c3.constraints || []).forEach(function (c, i) { facts.push({ id: "q" + (i + 1), kind: "constraint", name: c.subject, locator: { span: c.span, sourceId: "text" } }); });
 (c2.hyperedges || []).forEach(function (h) { facts.push({ id: h.id, kind: "relation", name: h.predicate, locator: { span: h.span, sourceId: "text" } }); });
+var qNames = (c4.quantities || []).map(function (q) { return q.name; });
+var eqVars = Object.create(null);
+(bank.equations || []).forEach(function (e) {
+varsOf(e.lhs).concat(varsOf(e.rhs)).forEach(function (v) { if (bank.symbols[v]) eqVars[v] = 1; });
+});
+var isol = qNames.filter(function (n) { return !eqVars[n]; });
 var artifacts = {
 evidence: { facts: facts, sources: [{ id: "text", method: "document" }], located: facts.length },
 terms: c1,
 sorts: { sorts: [{ id: "object" }, { id: "process" }, { id: "quantity" }], violations: 0, checks: 3 },
-graph: c2,
+graph: { vertices: qNames.length, edges: (c2.edges || []).length, isol: isol.length,
+hyperedges: c2.hyperedges, stats: { vertices: qNames.length, edges: (c2.edges || []).length,
+isol: isol.length, hyperedges: (c2.hyperedges || []).length } },
 signed: { signed: (c2.hyperedges || []).filter(function (h) { return h.polarity === 1 || h.polarity === -1; }).length },
 quantities: c4,
 equations: { equations: (bank.equations || []).map(function (e) { return { id: e.id, homogeneous: e.homogeneous !== false }; }), homogeneous: (bank.equations || []).filter(function (e) { return e.homogeneous !== false; }).length },
@@ -11228,9 +11287,9 @@ requireHomogeneous: true, dimension_checked: true,
 frontier: model.ladder && model.ladder.frontier || null,
 index: model.ladder && model.ladder.index == null ? null : model.ladder.index,
 validation: model.ladder && model.ladder.validation || null,
-engine: { id: "s2m-mir", version: "26.0.0", sha256: mir.engine_sha256 || null }
+engine: { id: "s2m-mir", version: "27.0.0", sha256: mir.engine_sha256 || null }
 },
-provenance: { sourcePage: "s2m", compiler: "MIRAdapter/26.0" }
+provenance: { sourcePage: "s2m", compiler: "MIRAdapter/27.0" }
 };
 return {
 ok: true, bank: bank, frames: frames, conditions: conditions,
@@ -11861,6 +11920,11 @@ if (report && report.understanding && report.understanding.ok && report.understa
 (report.understanding.bank.equations || []).length) selected = report.understanding.bank;
 else if (report && report.phases && report.phases.model && report.phases.model.equations) selected = report.phases.model.equations.bank;
 if (!selected) return null;
+var fromUnderstanding = !!(report.understanding && selected === report.understanding.bank);
+selected.equations = (selected.equations || []).filter(function (e) {
+return e && (e.lawType || e.basis || e.source === "mir" ||
+(!fromUnderstanding && e.kind === "assignment" && e.target && e.rhs));
+});
 selected = U.MathesisEquations.sanitizeBank(selected);
 U.MathesisEquations.recomputeGainUnits(selected);
 selected.meta = selected.meta || {};
@@ -11871,7 +11935,7 @@ function toModelSpec(report) {
 var bank = toBank(report);
 if (!bank) return null;
 if (U.Synthesis && U.Synthesis.toModel) return safe(function () { return U.Synthesis.toModel(bank, { title: "Mathesis: " + (bank.title || "domain model") }); }, null);
-return { id: "mathesis-" + (bank.id || "draft"), family: "synthesis", title: bank.title || "Mathesis model", synth: { schema: "u3ve.synth/1.0", bank: bank }, custom: true, version: "24.0", provenance: { sourcePage: "mathesis", createdAt: new Date().toISOString() } };
+return { id: "mathesis-" + (bank.id || "draft"), family: "synthesis", title: bank.title || "Mathesis model", synth: { schema: "u3ve.synth/1.0", bank: bank }, custom: true, version: "27.0", provenance: { sourcePage: "mathesis", createdAt: new Date().toISOString() } };
 }
 function toSynthesis(report) {
 var bank = toBank(report);
@@ -11884,7 +11948,7 @@ return { ok: true, key: "u3ve.mathgen.pending", bank: bank };
 }
 var sealed = U.Handoff.seal("bank", bank, {
 origin: { page: "mathesis", action: "send-bank" },
-appVersion: (U.VERSION && U.VERSION.text) || "24.0",
+appVersion: (U.VERSION && U.VERSION.text) || "27.0",
 clock: U.BrowserClock
 });
 if (!sealed.ok) return sealed;

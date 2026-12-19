@@ -47,8 +47,19 @@ F24 = {"schema": "u3ve.bank/1.2", "symbols": {"revenue": {"value": 1.2e6},
        "equations": [{"lhs": "revenue", "rhs": "price*volume + 0.001"}],
        "constraints": []}
 
+F25 = {"valid": "{\"schema\":\"u3ve.bank/1.2\",\"symbols\":{},\"equations\":[],\"constraints\":[]}",
+       "broken": "{broken", "valid2": "{\"schema\":\"u3ve.bank/1.2\",\"symbols\":{},\"equations\":[],\"constraints\":[]}"}
+F26 = F01
+F27 = [F01, F02, F09]
+F28 = {"B": {"llm": "off", "operators": "all", "routing": "fixed", "feedback": False},
+       "C": {"llm": "on", "operators": "all", "routing": "llm", "feedback": True},
+       "D": {"llm": "on", "operators": "all", "routing": "adaptive", "feedback": True}}
+F29 = {"n": 400, "successes": 360, "z": 1.96, "width": 0.0590}
+F30 = "Расстояние между пунктами 200 км. Автомобиль проехал x км."
+
 ALL = {"F-01": F01, "F-02": F02, "F-03": (F03_A, F03_B), "F-04": (F04_A, F04_B),
        "F-05": F05, "F-06": F06, "F-07": F07, "F-08": F08, "F-09": F09,
        "F-10": F10, "F-11": F11, "F-12": F12, "F-13": F13, "F-14": F14,
        "F-15": F15, "F-16": F16, "F-17": F17, "F-18": F18,
-       "F-19": F19, "F-20": F20, "F-21": F21, "F-22": F22, "F-23": F23, "F-24": F24}
+       "F-19": F19, "F-20": F20, "F-21": F21, "F-22": F22, "F-23": F23, "F-24": F24,
+       "F-25": F25, "F-26": F26, "F-27": F27, "F-28": F28, "F-29": F29, "F-30": F30}

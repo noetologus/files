@@ -1,7 +1,7 @@
 {
   "name": "u3ve-model-stand",
-  "version": "26.0.0",
-  "description": "U3VE v26 — S2M Atlas + Mathesis connected model laboratory",
+  "version": "27.0.0",
+  "description": "U3VE v27 — S2M Atlas + Mathesis connected model laboratory",
   "main": "index.js",
   "directories": {
     "test": "tests"

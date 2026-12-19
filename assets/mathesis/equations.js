@@ -64,8 +64,8 @@
     });
     /* Last-resort pass for a compound name that never got a symbol row. It only
        touches letter runs separated by a space or hyphen, never operators. */
-    out = out.replace(/(^|[^A-Za-z0-9_])([A-Za-z][A-Za-z0-9]*(?:[ -][A-Za-z][A-Za-z0-9]*)+)(?=$|[^A-Za-z0-9_])/g,
-      function (_, before, token) { return before + token.replace(/[ -]+/g, "_"); });
+    out = out.replace(/(^|[^A-Za-z0-9_])([A-Za-z][A-Za-z0-9]*(?: [A-Za-z][A-Za-z0-9]*)+)(?=$|[^A-Za-z0-9_])/g,
+      function (_, before, token) { return before + token.replace(/ +/g, "_"); });
     return out;
   }
   /* Draft-bank identifiers are the interface to Synthesis, whose formula parser

@@ -23,7 +23,7 @@ def test_bank_export_never_ranges_an_output():
 def test_bank_export_is_a_v2_envelope():
     pkg = analyze_texts("bank", [("f", F.F01)])
     env = send_bank(pkg, now=100)
-    assert env["schema"] == "u3ve.handoff/2.0"
+    assert env["schema"] == "u3ve.handoff/2.1"
     assert env["kind"] == "bank"
     assert handoff.validate(env, now=101)["ok"]
 

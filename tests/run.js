@@ -210,11 +210,11 @@ test("solver task travels as a v2 solver-task envelope", function () {
   try {
     var out = U.SolverHandoff.offer("x + y = 2\nx = 1", { mode: "solve", source: "synthesis", node: "n1" });
     assert.strictEqual(out.ok, true);
-    assert.strictEqual(out.envelope.schema, "u3ve.handoff/2.0");
+    assert.strictEqual(out.envelope.schema, "u3ve.handoff/2.1");
     assert.strictEqual(out.envelope.kind, "solver-task");
     var got = U.SolverHandoff.consume();
     assert.strictEqual(got.meta.node, "n1");
-    assert.strictEqual(got.schema, "u3ve.handoff/2.0");
+    assert.strictEqual(got.schema, "u3ve.handoff/2.1");
   } finally { globalThis.localStorage = prev; }
 });
 
@@ -309,10 +309,10 @@ test("qualia quotes bounds and monotone constraints", function () {
   assert.ok(q.constraints.some(function (c) { return c.kind === "bounded" && c.bound === 40; }));
   assert.ok(q.constraints.some(function (c) { return c.kind === "monotone" || c.kind === "positive"; }));
 });
-test("pipeline stops at L7 and names L8/L9 artifacts", function () {
+test("pipeline stops below L8 and names L8/L9 artifacts", function () {
   var r = U.Understanding.run(TEXT);
   assert.strictEqual(r.ok, true);
-  assert.strictEqual(r.ladder.level, 8);
+  assert.strictEqual(r.ladder.level, 4);
   assert.ok(r.ladder.levels.length === 10);
   assert.ok(r.ladder.levels[8].missing.indexOf("holdout") >= 0);
   assert.ok(r.ladder.levels[9].missing.indexOf("observables") >= 0);

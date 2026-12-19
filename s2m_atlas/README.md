@@ -1,4 +1,4 @@
-# S2M-ATLAS v25
+# S2M-ATLAS v27
 
 Offline-first evidence-to-model engine for fragmented Russian/English prose.
 

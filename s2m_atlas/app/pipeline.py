@@ -153,7 +153,7 @@ def _package(ex: Extraction, model, tier: str, seed: int, llm: bool) -> Research
         "diagnostics": ex.diagnostics, "alternatives": ex.alternatives,
     }
     manifest = ReproManifest(
-        version="25.0.0", seed=seed, tier=tier, llm=llm,
+        version="27.0.0", seed=seed, tier=tier, llm=llm,
         input_hashes=sorted({s.sha256 for s in ex.sources}),
         generated_at=ex.acquired_at, clock="fixed",
     )

@@ -84,7 +84,7 @@ def assemble(extraction: Extraction) -> Model:
         applicability=ApplicabilityDomain(), validation=ValidationReport(ok=not failures),
         values=values, residual=residual, objective=objective,
         solution_provenance=provenance,
-        engine={"id": "builtin", "version": "25.0.0", "sha256": engine_sha},
+        engine={"id": "builtin", "version": "27.0.0", "sha256": engine_sha},
         solver_params={"maxIter": 60, "tol": 1e-8, "lambdaMin": 1e-3,
                        "lambdaMax": 1.0, "grid": [8, 12, 24, 42, 84, 120]},
         assumptions=assumptions, feasible=feasible,

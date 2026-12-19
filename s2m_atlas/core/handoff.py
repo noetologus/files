@@ -1,4 +1,4 @@
-"""u3ve.handoff/2.0 transport contract.
+"""u3ve.handoff/2.1 transport contract.
 
 The envelope is the only contract between the pipeline and the stand.  It is
 pure: time comes from an injected clock, storage is an injected mapping, and
@@ -13,7 +13,7 @@ from typing import Any, Mapping, Protocol
 from .canonical import canonical_json, fnv1a32, fnv1a64
 from .errors import S2MError
 
-SCHEMA = "u3ve.handoff/2.0"
+SCHEMA = "u3ve.handoff/2.1"
 TTL_SECONDS = 86400
 MAX_BYTES = 32768
 KINDS = {"bank", "mir", "evidence", "report", "model-spec", "solver-task"}
@@ -124,7 +124,7 @@ def validate_payload(kind: str, payload: Any) -> None:
 
 
 def seal(kind: str, payload: Any, *, origin: Mapping[str, Any], clock: Clock | None = None,
-         ttl: int = TTL_SECONDS, tier: str = "B", app_version: str = "25.0.0") -> dict:
+         ttl: int = TTL_SECONDS, tier: str = "B", app_version: str = "27.0.0") -> dict:
     if kind not in KINDS:
         raise S2MError("H-06", message("H-06", kind=kind))
     if tier not in TIERS:

@@ -15,11 +15,11 @@
     { id: "mass", re: /(масса|mass|вес|weight)/iu, unit: "kg" },
     { id: "unit_cost", re: /(себестоимост|unit\s*cost|cost\s*per\s*unit)/iu, unit: "CUR/unit" },
     { id: "revenue", re: /(выручк|revenue|оборот|sales)/iu, unit: "CUR/year" },
-    { id: "price", re: /(цена|price|стоимост|тариф)/iu, unit: "CUR/unit" },
+    { id: "price", re: /(цена|цен|price|стоимост|тариф)/iu, unit: "CUR/unit" },
     { id: "volume", re: /(выпуск|объ[её]м|volume|продаж|производств|generation)/iu, unit: "unit/year" },
     { id: "capacity", re: /(мощност|пропускн|capacity|лимит)/iu, unit: "unit/year" },
     { id: "cost", re: /(затрат|издержк|себестоимост|cost|расход|opex)/iu, unit: "CUR/year" },
-    { id: "margin", re: /(маржа|прибыл|profit|ebitda)/iu, unit: "CUR/year" },
+    { id: "margin", re: /(маржа|марж|прибыл|profit|ebitda)/iu, unit: "CUR/year" },
     { id: "demand", re: /(спрос|demand|потреблен)/iu, unit: "unit/year" },
     { id: "headcount", re: /(численност|персонал|employee|headcount)/iu, unit: "person" }
   ];

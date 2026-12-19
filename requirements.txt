@@ -1,0 +1,10 @@
+pydantic==2.14.4
+numpy==2.5.5
+pytest==9.2.0
+fastapi==0.168.3
+httpx==0.29.0
+sqlalchemy==2.1.10
+sympy==1.14.0
+pint==0.26.2
+python-multipart==0.0.37
+z3-solver==5.5.0.0

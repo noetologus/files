@@ -14,9 +14,9 @@ PKG = Path(__file__).resolve().parents[1]
 
 VERSION = {
     "name": "S2M-ATLAS",
-    "version": "25.0.0",
-    "schema": "s2m.mir/1.0",
-    "release": "v25",
+    "version": "27.0.0",
+    "schema": "s2m.mir/1.1",
+    "release": "v27",
 }
 
 # T-01..T-96, short normative statements from TZ777 §14.
@@ -122,9 +122,95 @@ _REQ_TEXT = [
 # T-77..T-96 are quality/product requirements; the last is a human gate.
 assert len(_REQ_TEXT) == 96
 
+# T-97..T-170: v27 remediation, honesty, parity and research-loop contract.
+_REQ_TEXT_V27 = [
+    "version.json, pyproject.toml, registry.json, requirements.json, acceptance.py and package.json carry 27.0.0",
+    "registry.json contains 24 operators, 52 gates, 52 errors and 170 requirements",
+    "gates.py defines g1 through g52",
+    "eval.generate --check reproduces registries byte-for-byte",
+    "tools/gates.sh runs eval.audit and gates.run_all with one rc",
+    "lock/requirements.lock and package-lock.json pin the environment",
+    "DELIVERY_V27.md lists not-done work, both regression runs and every SKIP",
+    "one s2m entry point; root wrapper and core/mir stubs are removed or filled",
+    "gate scope comes from scope_from_manifest()",
+    "G-12 v3 scans both JS and Python",
+    "anti-fixture whitelist is line-ranged constants, not path allowlists",
+    "AST forbids symbol names in law and extraction conditions",
+    "p11-p14 are removed and replaced by role-based extraction",
+    "production grep for forbidden domain lexemes is zero",
+    "all 12 paraphrases produce non-zero laws in the stand",
+    "F-06 English is equivalent to F-01",
+    "acceptance literals do not appear in production",
+    "production never reads tests, eval or fixtures",
+    "one fixture registry carries one text per id for both contours",
+    "frontier is identical in JS and Python",
+    "absolute JS-Python index delta is at most 0.02",
+    "n_located is computed by the locator validator in both contours",
+    "L3 receives integers in both contours",
+    "unit=1 counts only with dimensionless_declared in JS",
+    "L8 requires real holdout indices and calibration provenance",
+    "L9 requires an estimator object and an update counter",
+    "L6 counts only laws that passed F1-F4",
+    "P-06 monotonicity records a Deficit on a drop",
+    "F-01 gives I=0.70+-0.03 and frontier L4 in both contours",
+    "F-02 gives I=0.76+-0.03 and frontier L8 in both contours",
+    "handoff quota is measured in UTF-8 bytes with TextEncoder",
+    "envelopeId is fnv1a64 over canonical payload and origin",
+    "receive validates before delete, journals failure and permits retry",
+    "legacy migration is one-shot and writes H-13",
+    "F1 runs at the parse/import boundary and returns E-DIM-FLAG",
+    "monotone qualia are checked at every grid point",
+    "strict inequalities are represented or explicitly unsupported",
+    "unbounded problems return unbounded or an Assumption, never +-1e6",
+    "penalty and repair results are feasible:false with violations",
+    "solution values carry provenance and engine sha256",
+    "structural identifiability uses an SVD threshold and verbalised null directions",
+    "practical identifiability uses delta-chi2<=3.84 and explicit unbounded",
+    "sensitivity step scales with the parameter unit",
+    "failure map distinguishes bound-active stall from singular Jacobian",
+    "every Evidence yields Impact or NO_MATERIAL_IMPACT with a reason",
+    "impact propagation is affected-node only with a full check every 50 ChangeSets",
+    "Gap-to-Query returns at least one concrete action for a critical gap",
+    "four action-generation mechanisms are implemented",
+    "EVI heuristic mode is explicitly marked",
+    "stopping never presents a resource budget as task sufficiency",
+    "the latent queue never deletes a fragment",
+    "activation fires only on affected triggers",
+    "SearchAction stores its reason and expected model impact",
+    "SOURCE_EXHAUSTED is not treated as absence of a fact",
+    "every representation transform carries a preservation contract",
+    "a noncommutativity test covers minimisation versus reconciliation",
+    "mutation engine has six AST operators, runs on the diff and survives at most 5%",
+    "golden corpus has 400 texts and Cohen kappa at least 0.75",
+    "Wilson width is recomputed from measured counters",
+    "Lab uses executable configurations and proves trace divergence",
+    "eight test layers exist with their declared minimums",
+    "G-5 requires an assertion that references a T-xx id",
+    "LLM record/replay is byte-stable",
+    "prompt injection never changes state",
+    "ChangeSet is atomic and rollback works",
+    "degradation replaces exceptions",
+    "TIER-B passes every structural gate offline",
+    "guard does not mask quantity symbols, distinguishing x1 from KX-200",
+    "artifact budgets cover all six standalone files",
+    "solver-plus standalone is present in dist/",
+    "old binary archives are removed from git",
+    "no-remote has zero external src/href and a CSP without remote origins",
+    "gates are environment-agnostic, SKIP with a reason and keep rc=0",
+    "D-01 through D-20 regressions are red on v26 and green on v27 with both logs",
+]
+assert len(_REQ_TEXT_V27) == 74
+_REQ_TEXT.extend(_REQ_TEXT_V27)
+assert len(_REQ_TEXT) == 170
+
+def _test_path(i: int) -> str:
+    if i <= 96:
+        return f"tests/unit/test_requirements.py::test_t_{i:02d}"
+    return f"tests/unit/test_requirements_v27.py::test_t_{i}"
+
+
 REQUIREMENTS = [
-    {"id": f"T-{i:02d}", "text": text,
-     "test": f"tests/unit/test_requirements.py::test_t_{i:02d}"}
+    {"id": f"T-{i:02d}", "text": text, "test": _test_path(i)}
     for i, text in enumerate(_REQ_TEXT, 1)
 ]
 
@@ -159,6 +245,28 @@ GATES = [
     {"id": "G-28", "name": "size", "blocking": True},
     {"id": "G-29", "name": "env-agnostic", "blocking": True},
     {"id": "G-30", "name": "golden+Wilson", "blocking": False},
+    {"id": "G-31", "name": "scope-from-manifest", "blocking": True},
+    {"id": "G-32", "name": "measured-only", "blocking": False},
+    {"id": "G-33", "name": "config-divergence", "blocking": True},
+    {"id": "G-34", "name": "unified-ci", "blocking": True},
+    {"id": "G-35", "name": "env-pinned", "blocking": True},
+    {"id": "G-36", "name": "delivery-honesty", "blocking": True},
+    {"id": "G-37", "name": "seam-e2e", "blocking": True},
+    {"id": "G-38", "name": "ladder-parity", "blocking": True},
+    {"id": "G-39", "name": "no-legacy-channel", "blocking": True},
+    {"id": "G-40", "name": "regression-red-on-v26", "blocking": False},
+    {"id": "G-41", "name": "operator-completeness", "blocking": True},
+    {"id": "G-42", "name": "pyramid-complete", "blocking": True},
+    {"id": "G-43", "name": "model-to-research", "blocking": True},
+    {"id": "G-44", "name": "preservation-contracts", "blocking": True},
+    {"id": "G-45", "name": "noncommutativity-checked", "blocking": True},
+    {"id": "G-46", "name": "guard-symbol-safety", "blocking": True},
+    {"id": "G-47", "name": "artifact-budgets", "blocking": True},
+    {"id": "G-48", "name": "deploy-completeness", "blocking": True},
+    {"id": "G-49", "name": "repo-hygiene", "blocking": True},
+    {"id": "G-50", "name": "version-single-source", "blocking": True},
+    {"id": "G-51", "name": "fixture-registry-single", "blocking": True},
+    {"id": "G-52", "name": "latency-budgets", "blocking": True},
 ]
 
 OPERATORS = [
@@ -228,6 +336,19 @@ ERRORS = {
     "H-13": "identity mismatch",
     "H-14": "tier is not declared",
     "H-15": "legacy key migrated",
+    "E-DIM-FLAG": "bank is missing the homogeneous flag",
+    "E-STRICT": "strict inequality is unsupported",
+    "E-PRESERVATION": "preservation contract is missing",
+    "E-GUARD": "guard masked a quantity symbol",
+    "G-SCOPE": "gate scope is not derived from the manifest",
+    "G-METRIC": "metric is not backed by measured counters",
+    "G-CONFIG": "operator configurations are identical",
+    "G-PARITY": "JS and Python contours disagree",
+    "M-01": "ingest failed",
+    "M-02": "contour is not loaded",
+    "M-03": "morphology fallback",
+    "M-04": "syntax fallback",
+    "M-05": "numeric ambiguity is blocking",
 }
 
 

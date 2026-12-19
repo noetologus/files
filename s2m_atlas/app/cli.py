@@ -76,7 +76,7 @@ def _cmd_gates(args) -> int:
 def _cmd_accept(args) -> int:
     result = gates.run_all(fast=True)
     card = {
-        "product": "S2M-ATLAS v25",
+        "product": "S2M-ATLAS v27",
         "structural_gates": "PASS" if result["ok"] else "FAIL",
         "passed": result["passed"], "total": result["total"],
         "golden_corpus": "SKIP: 400-text corpus and 60-text human verification are not bundled",
@@ -108,7 +108,7 @@ def _cmd_audit(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="s2m", description="S2M-ATLAS v25")
+    p = argparse.ArgumentParser(prog="s2m", description="S2M-ATLAS v27")
     sub = p.add_subparsers(dest="command", required=True)
 
     ing = sub.add_parser("ingest")

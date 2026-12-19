@@ -1,11 +1,11 @@
-/* HandoffEnvelope contract (TZ v25 §4). A sealed artifact is self-describing:
+/* HandoffEnvelope contract (TZ v27 §4). A sealed artifact is self-describing:
    schema, kind, origin, payload, checksum, tier and TTL. This module is pure:
    clock and storage are injected. Errors are returned as {ok:false, code:"H-xx"};
    expected refusals never throw. */
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
-  var SCHEMA = "u3ve.handoff/2.0";
+  var SCHEMA = "u3ve.handoff/2.1";
   var TTL = 86400;
   var MAX_BYTES = 32768;
   var KINDS = { bank: 1, mir: 1, evidence: 1, "solver-task": 1, "model-spec": 1, report: 1 };
@@ -49,6 +49,7 @@
     return U.CanonicalJSON.stringify(payload);
   }
   function utf8Length(str) {
+    if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(String(str)).length;
     if (!U.FNV1a || typeof U.FNV1a.utf8Bytes !== "function") throw new Error("handoff: fnv1a.js is not loaded");
     return U.FNV1a.utf8Bytes(str).length;
   }
@@ -145,7 +146,7 @@
       page: page,
       action: action,
       ts: ts,
-      appVersion: String(meta.appVersion || (U.VERSION && U.VERSION.text) || "25.0.0")
+      appVersion: String(meta.appVersion || (U.VERSION && U.VERSION.text) || "27.0.0")
     };
     var sum = checksum(safe);
     var env = {
@@ -201,7 +202,7 @@
 
   function make(meta) {
     var ts = nowOf(meta && meta.clock);
-    return { schema: SCHEMA, kind: null, origin: { page: (meta && meta.page) || "index", action: (meta && meta.action) || "send-bank", ts: ts, appVersion: "25.0.0" }, payload: null, checksum: "", tier: (meta && meta.tier) || "B", expiresAt: ts + TTL, envelopeId: "" };
+    return { schema: SCHEMA, kind: null, origin: { page: (meta && meta.page) || "index", action: (meta && meta.action) || "send-bank", ts: ts, appVersion: "27.0.0" }, payload: null, checksum: "", tier: (meta && meta.tier) || "B", expiresAt: ts + TTL, envelopeId: "" };
   }
 
   /* Migrate v20 keys. Returns the artifacts it found; the caller owns removal. */

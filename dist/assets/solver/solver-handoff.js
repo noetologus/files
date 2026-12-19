@@ -5,7 +5,7 @@
   "use strict";
   var U = global.U3VE = global.U3VE || {};
   var KEY = "u3ve.handoff.solver";
-  var SCHEMA = "u3ve.handoff/2.0";
+  var SCHEMA = "u3ve.handoff/2.1";
   var LEGACY = ["u3ve.solver.pending", "u3ve.mathgen.pending", "u3ve.synth.pending"];
   var JOURNAL_KEY = "u3ve.handoff.journal";
   var MIGRATED_KEY = "u3ve.handoff.solver.migrated";
