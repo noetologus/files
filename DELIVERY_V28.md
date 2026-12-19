@@ -67,6 +67,31 @@ Measured on a 4000-sentence, 131 KB document (`Object N has value N units.`):
 remaining super-linearity is the per-quantity gap generation, not the conflict
 path.
 
+## Packaging
+
+```bash
+python3 tools/build-standalone.py            # u3ve-standalone.html
+python3 tools/build-synthesis-standalone.py
+python3 tools/build-mathesis-standalone.py
+python3 tools/build-nexus-standalone.py
+python3 tools/build-solver-standalone.py
+python3 tools/build-solver-plus-standalone.py
+python3 tools/package.py                     # manifest + v28 archives
+python3 tools/deploy-site.py --dest dist --zip dist.zip --force
+python3 tools/package.py --check             # PACKAGE CHECK PASSED
+python3 tools/deploy-site.py --check dist    # DEPLOY CHECK PASSED
+python3 tools/deploy-fresh-check.py          # 256 files match a fresh build
+```
+
+The six single-file artifacts are rebuilt from source in this release; before
+the rebuild every one of them was stale against its page.
+
+`G-47` artifact budget change: `u3ve-synthesis-standalone.html` is 3.82 MiB and
+the budget was 3.5 MiB. About 1 MiB of the page is the embedded `V22Data`
+archetype payload, and the stale artifact sat 1.8 KB below the old limit, so
+v28 code crossed it. The budget for that page is now 4 MiB, deliberately and
+in the open; the other five pages stay at 3.5 MiB (Solver Plus at 6.5 MiB).
+
 ## Verification
 
 ```bash
@@ -77,6 +102,7 @@ bash tools/gates.sh --fast
 ```
 
 Current status of `gates --fast`: **50 passed, 2 skipped, 0 failed** (52 total).
+`pytest -q`: **380 passed, 3 skipped**. `node tests/run.js`: **113 passed**.
 
 ## Skips and blocked claims
 

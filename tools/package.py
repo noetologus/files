@@ -52,8 +52,8 @@ from standalone_lib import (
 VERSION = "27.0"
 # Литерал, а не производная от VERSION: tools/lint.js и тесты ищут именно
 # NAME = "u3ve-model-stand-v<цифры>"; расхождение мажора ловит отдельная проверка lint.
-NAME = "u3ve-model-stand-v27"
-PLUS_NAME = "u3ve-solver-plus-v27"
+NAME = "u3ve-model-stand-v28"
+PLUS_NAME = "u3ve-solver-plus-v28"
 MANIFEST = "assets-manifest.json"
 # The base delivery keeps the engine client but not the 4 MiB HiGHS payload. A
 # recipient who wants the optional LP/MIP/QP layer downloads PLUS_NAME instead.
@@ -82,7 +82,7 @@ DOCS = [
     "TEST_STRATEGY.md", "QUALITY_GATES.md", "DEPENDENCY_GRAPH.md",
     "VISUAL_DESIGN_SYSTEM.md", "ADAPTER_DEVELOPMENT_GUIDE.md", "AGENTS.md",
     "INTEGRATION.md", "README_DEPLOY.md", "TZ_U3VE.md", "TZ_ATLAS_V3.md", "TZ_ATLAS_3D_UPGRADE.md", "ENTSOE.md",
-    "SOLVER_TZ.md", "SOLVER_PLUS_TZ.md", "ENGINE_LICENSES.md", "ENGINE_SBOM.json", "DELIVERY_V25.md",
+    "SOLVER_TZ.md", "SOLVER_PLUS_TZ.md", "ENGINE_LICENSES.md", "ENGINE_SBOM.json", "DELIVERY_V25.md", "DELIVERY_V28.md",
     "AUDIT_ARCHIVE.md", "AUDIT_PRODUCT.md", "REMARKS_ANALYSIS.md", "SOLUTION_STRUCTURE.md",
     "TZ_IMPLEMENTATION_V4.md", "REPORT_V4.md", "UNIVERSAL.md", "REPORT_V5.md",
     "TZ_V6.md", "ANALYSIS_V6.md", "REPORT_V6.md", "INTEGRATION_EH3.md",

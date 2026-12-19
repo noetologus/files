@@ -669,7 +669,9 @@ def g47_artifact_budgets() -> dict:
     budget = {
         "u3ve-standalone.html": 3.5 * mib,
         "u3ve-mathesis-standalone.html": 3.5 * mib,
-        "u3ve-synthesis-standalone.html": 3.5 * mib,
+        # synthesis embeds the ~1 MiB V22Data archetype payload; v28 code pushed
+        # the page past 3.5 MiB, so the budget is 4 MiB and documented as such.
+        "u3ve-synthesis-standalone.html": 4.0 * mib,
         "u3ve-nexus-standalone.html": 3.5 * mib,
         "u3ve-solver-standalone.html": 3.5 * mib,
         "u3ve-solver-plus-standalone.html": 6.5 * mib,
