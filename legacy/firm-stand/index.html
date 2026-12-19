@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ATLAS — Universal Model Stand</title>
+<meta name="description" content="Working prototype: a universal mathematical-model stand that turns Atlas nodes into firm-specific, interactive demonstrations." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css" />
+<script>
+  window.addEventListener("error", function (e) {
+    var el = document.getElementById("js-error");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "js-error";
+      el.style.cssText = "position:fixed;z-index:99999;left:0;right:0;bottom:0;background:#3a0d14;color:#ffb3c1;font:11px/1.5 monospace;padding:8px 12px;white-space:pre-wrap;border-top:1px solid #ff6b9d";
+      document.body.appendChild(el);
+    }
+    el.textContent += "JS ERROR: " + e.message + " @ " + String(e.filename || "").split("/").pop() + ":" + e.lineno + ":" + e.colno + "\n";
+  });
+</script>
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-noise" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-glyph" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 3 29 27H3Z" fill="none" stroke="currentColor" stroke-width="1.1"/>
+        <circle cx="16" cy="19" r="4.2" fill="none" stroke="currentColor" stroke-width="1.1"/>
+        <path d="M16 3v8M6.6 24.5l5-4.6M25.4 24.5l-5-4.6" stroke="currentColor" stroke-width="1.1"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">ATLAS</span>
+        <span class="brand-sub">universal model stand</span>
+      </div>
+    </div>
+
+    <div class="topbar-status">
+      <span class="live-dot"></span>
+      <span id="top-status">demo runtime · 5 models · 36 atlas nodes</span>
+    </div>
+
+    <div class="topbar-right">
+      <button class="chip" id="firm-chip" title="Switch firm dossier">
+        <span class="chip-label">firm</span>
+        <span id="chip-firm">TenneT</span>
+      </button>
+      <span class="id-chip" id="chip-id">UMS-NL-TENNET-000000</span>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="rail">
+      <nav id="nav" aria-label="Sections">
+        <button class="nav-item" data-view="overview"><span class="nav-num">01</span><span class="nav-label">Overview</span></button>
+        <button class="nav-item" data-view="dossier"><span class="nav-num">02</span><span class="nav-label">Dossier</span></button>
+        <button class="nav-item" data-view="stand"><span class="nav-num">03</span><span class="nav-label">Stand</span></button>
+        <button class="nav-item" data-view="pipeline"><span class="nav-num">04</span><span class="nav-label">Pipeline</span></button>
+        <button class="nav-item" data-view="architecture"><span class="nav-num">05</span><span class="nav-label">Architecture</span></button>
+      </nav>
+      <div class="rail-foot">
+        <div class="rail-metric"><span id="rail-nodes">36</span><small>atlas nodes</small></div>
+        <div class="rail-metric"><span>5</span><small>model modules</small></div>
+        <div class="rail-metric"><span>1</span><small>runtime</small></div>
+        <p class="rail-note">Demonstration prototype. Not the production Atlas. Data is illustrative and source-cited.</p>
+      </div>
+    </aside>
+
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h3 id="modal-title">Offer</h3>
+        <button class="icon-btn" data-close="1" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="assets/expr.js"></script>
+  <script src="assets/atlas.js"></script>
+  <script src="assets/models.js"></script>
+  <script src="assets/firms.js"></script>
+  <script src="assets/charts.js"></script>
+  <script src="assets/scene3d.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+ "built_by": "tools/build-math-defects.js",
+ "at": "2026-12-16",
+ "corpora": [
+  {
+   "corpus": "fr",
+   "forms": 311,
+   "solved": 0,
+   "by_class": {
+    "decision-unbound": 44,
+    "missing-value": 267
+   },
+   "fixable_by_binder": 44,
+   "names_to_declare": 2,
+   "node_samples": [
+    "N2G03",
+    "N2G04",
+    "N29d36435c83",
+    "N2a8d90ea914",
+    "N89656471eb",
+    "N5e22910b24",
+    "Ncf2c8dcd18",
+    "N2df65253fb7",
+    "N2284a01af86",
+    "N2c91b180131",
+    "Ndbd2de349d",
+    "N7f7f2600c0"
+   ]
+  }
+ ]
+}

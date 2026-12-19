@@ -1,0 +1,105 @@
+{
+  "stand": "u3ve-standalone.html",
+  "locale": "en",
+  "brand": {
+    "title": "ACME",
+    "version": "LAB",
+    "tagline": "Operations intelligence · any data, any model",
+    "documentTitle": "ACME Lab",
+    "accent": "#7ef0b0",
+    "accent2": "#ffcf6b"
+  },
+  "theme": {
+    "cyan": "#7ef0b0",
+    "amber": "#ffcf6b",
+    "green": "#7ef0b0"
+  },
+  "features": {
+    "catalog": true,
+    "simulation": true,
+    "experiments": false,
+    "import": false,
+    "footer": false,
+    "tabs": ["analysis", "plan", "validation"],
+    "defaultTab": "analysis"
+  },
+  "modelsMode": "replace",
+  "include": ["explicit-wave"],
+  "datasets": [
+    {
+      "id": "sales",
+      "title": "Sales by month",
+      "node": "sales",
+      "source": {
+        "type": "csv",
+        "text": "month,revenue,cost\nJan,42,28\nFeb,48,30\nMar,55,33\nApr,61,36"
+      },
+      "mapping": {
+        "x": "month",
+        "series": ["revenue", "cost"],
+        "labels": { "revenue": "Revenue", "cost": "Cost" },
+        "xLabel": "month",
+        "yLabel": "k€"
+      }
+    },
+    {
+      "id": "ops",
+      "title": "Load and capacity",
+      "node": "ops",
+      "source": {
+        "type": "json",
+        "json": {
+          "x": [0, 4, 8, 12, 16, 20, 24],
+          "series": [
+            { "label": "Load", "data": [18, 22, 47, 63, 58, 39, 24] },
+            { "label": "Capacity", "data": [40, 40, 55, 70, 70, 55, 40] }
+          ],
+          "xLabel": "hour",
+          "yLabel": "MW"
+        }
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sales",
+      "title": "Sales",
+      "short": "Sales",
+      "accent": "#7ef0b0",
+      "subtitle": "Revenue and cost",
+      "models": ["sales"],
+      "defaultModel": "sales"
+    },
+    {
+      "id": "ops",
+      "title": "Operations",
+      "short": "Ops",
+      "accent": "#ffcf6b",
+      "subtitle": "Load and capacity",
+      "models": ["ops"],
+      "defaultModel": "ops"
+    },
+    {
+      "id": "math",
+      "title": "Math",
+      "short": "Math",
+      "accent": "#5ef2ff",
+      "subtitle": "Built-in model",
+      "models": ["explicit-wave"],
+      "defaultModel": "explicit-wave"
+    }
+  ],
+  "start": {
+    "node": "sales",
+    "model": "sales",
+    "context": "ACME · sales",
+    "basis": { "x": "x", "y": "series", "z": "value" },
+    "grid": { "nx": 33, "ny": 11, "chart": 121 },
+    "presentation": {
+      "context": "ACME · sales",
+      "caption": "Revenue and cost by month.",
+      "analysis": "The host supplied the data; U3VE derived the line view and the data surface.",
+      "source": "ACME Lab"
+    }
+  }
+}

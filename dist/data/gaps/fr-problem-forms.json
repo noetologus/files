@@ -1,0 +1,232 @@
+{
+  "schema": "u3ve.problemforms/1.0",
+  "purpose": "The 8 distinct problem forms behind the France corpus, as MEASURED, so that the refusal-then-question pipeline (TZ_V17 section C5) runs on data instead of on prose. Every field is copied from a measurement table, and tools/gaps-check.js asserts the arithmetic the prose only claims: rows sum to the corpus size, covered rows equal the published yield, and the yield predicted from a supplied index set equals the measured one.",
+  "source": {
+    "table": "data/fixtures/fr-index-sets.README.md, rows 0-7",
+    "corpus": "external/france/data/payload/payload.json - 1810 nodes, 311 rows carrying an objective and a literal s.t. across 236 nodes, 8 distinct forms",
+    "measured_on": "2026-12-14",
+    "honesty": "before = no index sets supplied. The *_after_g columns are measured with ONLY the fixture's g (15 ordinals); they are NOT a general 'after' state — measured effects of other sets live in scenarios[] and are conditioned on representation. needs is my normalisation of the README verdict column, and tools/gaps-check.js requires every letter of it to appear in that verdict verbatim."
+  },
+  "corpus_rows": 311,
+  "max_index": 64,
+  "forms": [
+    {
+      "i": 0,
+      "head": "\\max_{u_t} \\mathbb{E}[\\sum_t ...]",
+      "rows": 91,
+      "kind_before": "unknown",
+      "spec_rows_before": "2/4",
+      "needs": [
+        "t"
+      ],
+      "verdict": "unsized `t`; `g` irrelevant",
+      "kind_after_g": "unknown",
+      "spec_rows_after_g": "2/4"
+    },
+    {
+      "i": 1,
+      "head": "\\min_x c'x + \\sum_s p_s Q(x,s)",
+      "rows": 56,
+      "kind_before": "LP",
+      "spec_rows_before": "2/2",
+      "needs": [
+        "s"
+      ],
+      "verdict": "already compiled; needs `s`",
+      "kind_after_g": "LP",
+      "spec_rows_after_g": "2/2"
+    },
+    {
+      "i": 2,
+      "head": "\\mathcal{R}=\\sum_s p_s L_s ...",
+      "rows": 53,
+      "kind_before": "LP",
+      "spec_rows_before": "1/3",
+      "needs": [
+        "i",
+        "s"
+      ],
+      "verdict": "already compiled; needs `i`,`s`",
+      "kind_after_g": "LP",
+      "spec_rows_after_g": "1/3"
+    },
+    {
+      "i": 3,
+      "head": "\\min_{\\Delta P^g} \\sum_g c_g \\Delta P^g_t",
+      "rows": 26,
+      "kind_before": "unknown",
+      "spec_rows_before": "0/5",
+      "needs": [
+        "g"
+      ],
+      "verdict": "**unblocked by `g`**",
+      "kind_after_g": "LP",
+      "spec_rows_after_g": "61/61"
+    },
+    {
+      "i": 4,
+      "head": "\\min_{u_{0|T}} \\sum_t |y_t-\\bar y|_Q^2",
+      "rows": 26,
+      "kind_before": "unknown",
+      "spec_rows_before": "0/2",
+      "needs": [
+        "t"
+      ],
+      "verdict": "the letter `g` collides with the MPC function symbol `g(.,.)`",
+      "collision": "g",
+      "kind_after_g": "unknown",
+      "spec_rows_after_g": "0/16"
+    },
+    {
+      "i": 5,
+      "head": "\\min_x \\sum_g c_g(P^g_t)",
+      "rows": 26,
+      "kind_before": "unknown",
+      "spec_rows_before": "2/4",
+      "needs": [
+        "g",
+        "ell"
+      ],
+      "verdict": "needs `ell` as well; `g` alone changes nothing",
+      "kind_after_g": "unknown",
+      "spec_rows_after_g": "2/4"
+    },
+    {
+      "i": 6,
+      "head": "\\max_x \\sum_i m_i x_i, x_i in {0,1}",
+      "rows": 18,
+      "kind_before": "MILP",
+      "spec_rows_before": "0/3",
+      "needs": [
+        "i"
+      ],
+      "verdict": "already has a kind; needs `i`",
+      "kind_after_g": "MILP",
+      "spec_rows_after_g": "0/3"
+    },
+    {
+      "i": 7,
+      "head": "\\min_{p_{i,t}} \\sum_{i,t} \\lambda_t p_{i,t}",
+      "rows": 15,
+      "kind_before": "unknown",
+      "spec_rows_before": "1/4",
+      "needs": [
+        "it"
+      ],
+      "verdict": "needs `i` and `t` jointly (`it`)",
+      "kind_after_g": "unknown",
+      "spec_rows_after_g": "1/4"
+    }
+  ],
+  "answer_rules": {
+    "representation": {
+      "require": "ordinal",
+      "forbid": "time labels (ISO strings)",
+      "why": "measured: t=24 with ISO labels LOWERS reading (form 0: 2/4 then 0/72, index-sum becomes unparsable:72; total spec rows 8 then 6) while numeric 1..24 raises it to 78"
+    },
+    "bound": {
+      "max": 64,
+      "on_exceed": "refuse, never truncate",
+      "why": "a 179-unit fleet sliced to 64 silently drops 115 members the statement did not size"
+    },
+    "provenance": {
+      "require": [
+        "source",
+        "evidence"
+      ],
+      "why": "INV-1: an answer without a stated source is a guess; the fabricated g,t,s,i,ell=1..3 set reproduced the withdrawn 5-of-8 while passing section 6.6"
+    },
+    "collision": {
+      "rule": "an index letter that also names a function symbol in the same form must not be demanded as-is",
+      "why": "form 4: g collides with g(.,.), so supplying g changes nothing there"
+    }
+  },
+  "measured": {
+    "forms_with_kind_before": 3,
+    "forms_with_kind_after": 4,
+    "covered_rows_before": 127,
+    "covered_rows_after": 153,
+    "spec_rows_read_before": 8,
+    "withdrawn": "ADR_016 section 6.1 first said 5 of 8 forms, 179 of 311 rows; that was measured on invented sets and is withdrawn",
+    "spec_rows_read_after_g": 69
+  },
+  "scenarios": [
+    {
+      "sets": {
+        "g": 15
+      },
+      "labels": "ordinal",
+      "forms_with_kind": "3 -> 4",
+      "spec_rows_read": "8 -> 69",
+      "effect": "form 3 compiles, 61/61 rows read",
+      "fails_6_6": false,
+      "sourced": true,
+      "note": "this is the only demand whose yield gain is backed by a sourced set",
+      "source": "data/fixtures/fr-index-sets.README.md, scenarios table row 1"
+    },
+    {
+      "sets": {
+        "t": 24
+      },
+      "labels": "ISO (00:00..23:45)",
+      "forms_with_kind": "3 -> 3",
+      "spec_rows_read": "8 -> 6",
+      "effect": "form 0: 2/4 -> 0/72, index-sum becomes unparsable:72",
+      "fails_6_6": true,
+      "sourced": false,
+      "note": "strictly WORSE than supplying nothing; the axis is fabricated",
+      "source": "data/fixtures/fr-index-sets.README.md, scenarios table row 2"
+    },
+    {
+      "sets": {
+        "g": 15,
+        "t": 24
+      },
+      "labels": "ISO",
+      "forms_with_kind": "3 -> 4",
+      "spec_rows_read": "8 -> 66",
+      "effect": "form 3 falls from LP-61/61 to LP-60/84 (unparsable:24); form 4 -> 0/384",
+      "fails_6_6": true,
+      "sourced": false,
+      "note": "adding t degrades the g-only result by 3 rows",
+      "source": "data/fixtures/fr-index-sets.README.md, scenarios table row 3"
+    },
+    {
+      "sets": {
+        "t": 24
+      },
+      "labels": "numeric 1..24",
+      "forms_with_kind": "3 -> 4",
+      "spec_rows_read": "8 -> 78",
+      "effect": "form 4 converts; form 0 unchanged at 2/4",
+      "fails_6_6": false,
+      "sourced": false,
+      "note": "INDICTMENT OF THE METRIC: same cardinality as row 2, only the label formatting differs, yet yield moves 3->4 and 6->78. So 'forms with a kind' and 'rows read' measure how the caller typed the axis, not whether the atlas knows it. refused.t says absent, not deferred.",
+      "source": "data/fixtures/fr-index-sets.README.md, scenarios table row 4"
+    },
+    {
+      "sets": {
+        "g": 3,
+        "t": 3,
+        "s": 3,
+        "i": 3,
+        "ell": 3
+      },
+      "labels": "invented 1..3",
+      "forms_with_kind": "3 -> 5",
+      "spec_rows_read": "8 -> 30",
+      "effect": "reproduces the withdrawn '5 of 8'",
+      "fails_6_6": false,
+      "sourced": false,
+      "note": "passes the non-destructive property WHILE BEING FABRICATED - why a gate that forbids only 'worse' cannot police 'made up', and why INV-1 exists",
+      "source": "data/fixtures/fr-index-sets.README.md, invented-sets measurement"
+    }
+  ],
+  "fixture_refused": [
+    "ell",
+    "i",
+    "it",
+    "s",
+    "t"
+  ]
+}

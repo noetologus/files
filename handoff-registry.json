@@ -1,0 +1,173 @@
+{
+  "schema": "u3ve.handoff-registry/2.0",
+  "keys": [
+    {
+      "key": "u3ve.handoff.bank",
+      "kind": "bank",
+      "producer": {
+        "page": "mathesis",
+        "action": "send-bank",
+        "dom": "mg-to-synth"
+      },
+      "consumer": {
+        "page": "synthesis",
+        "scenario": "ImportBankFromMathesis",
+        "dom": "sy-import-btn"
+      },
+      "ttl": 86400
+    },
+    {
+      "key": "u3ve.handoff.bank",
+      "kind": "bank",
+      "producer": {
+        "page": "synthesis",
+        "action": "send-bank-back",
+        "dom": "sy-send-back"
+      },
+      "consumer": {
+        "page": "mathesis",
+        "scenario": "ImportBankIntoEditor",
+        "dom": "mg-import-transfer"
+      },
+      "ttl": 86400
+    },
+    {
+      "key": "u3ve.handoff.spec",
+      "kind": "model-spec",
+      "producer": {
+        "page": "mathesis",
+        "action": "open-in-stand",
+        "dom": "mg-to-stand"
+      },
+      "consumer": {
+        "page": "index",
+        "scenario": "AdoptModelSpec",
+        "dom": "ix-adopt"
+      },
+      "ttl": 86400
+    },
+    {
+      "key": "u3ve.handoff.spec",
+      "kind": "model-spec",
+      "producer": {
+        "page": "synthesis",
+        "action": "open-in-stand",
+        "dom": "synth-open"
+      },
+      "consumer": {
+        "page": "index",
+        "scenario": "AdoptModelSpec",
+        "dom": "ix-adopt"
+      },
+      "ttl": 86400
+    },
+    {
+      "key": "u3ve.handoff.journal",
+      "kind": "report",
+      "producer": {
+        "page": "any",
+        "action": "export-file",
+        "dom": "ho-export"
+      },
+      "consumer": {
+        "page": "any",
+        "scenario": "HandoffJournal",
+        "dom": "ho-journal"
+      },
+      "ttl": 0
+    },
+    {
+      "key": "u3ve.mathgen.pending",
+      "legacy": true,
+      "kind": "bank",
+      "producer": {
+        "page": "mathesis",
+        "action": "send-bank",
+        "dom": "legacy"
+      },
+      "consumer": {
+        "page": "synthesis",
+        "scenario": "LegacyBankMigration",
+        "dom": "legacy"
+      },
+      "ttl": 0
+    },
+    {
+      "key": "u3ve.synth.pending",
+      "legacy": true,
+      "kind": "model-spec",
+      "producer": {
+        "page": "mathesis",
+        "action": "open-in-stand",
+        "dom": "legacy"
+      },
+      "consumer": {
+        "page": "index",
+        "scenario": "LegacyModelMigration",
+        "dom": "legacy"
+      },
+      "ttl": 0
+    },
+    {
+      "key": "u3ve.handoff.solver",
+      "kind": "solver-task",
+      "producer": {
+        "page": "synthesis",
+        "action": "send-to-solver",
+        "dom": "sy-to-solver"
+      },
+      "consumer": {
+        "page": "solver",
+        "scenario": "ImportTask",
+        "dom": "sv-import"
+      },
+      "ttl": 86400
+    },
+    {
+      "key": "u3ve.handoff.mir",
+      "kind": "mir",
+      "producer": {
+        "page": "pipeline",
+        "action": "export-mir",
+        "dom": "pipe-export"
+      },
+      "consumer": {
+        "page": "mathesis",
+        "scenario": "ImportMIR",
+        "dom": "mg-import-mir"
+      },
+      "ttl": 86400
+    },
+    {
+      "key": "u3ve.handoff.evidence",
+      "kind": "evidence",
+      "producer": {
+        "page": "pipeline",
+        "action": "export-evidence",
+        "dom": "pipe-export"
+      },
+      "consumer": {
+        "page": "mathesis",
+        "scenario": "ImportEvidence",
+        "dom": "mg-import-evidence"
+      },
+      "ttl": 86400
+    },
+    {
+      "key": "u3ve.solver.pending",
+      "legacy": true,
+      "kind": "solver-task",
+      "producer": {
+        "page": "synthesis",
+        "action": "send-to-solver",
+        "dom": "legacy"
+      },
+      "consumer": {
+        "page": "solver",
+        "scenario": "LegacySolverMigration",
+        "dom": "legacy"
+      },
+      "ttl": 0
+    }
+  ]
+}

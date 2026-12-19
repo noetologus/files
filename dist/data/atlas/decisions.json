@@ -1,0 +1,142 @@
+{
+ "schema": "u3ve.archetype-decisions/1.0",
+ "status": "вычислено банком: 1 архетипов с семейными привязками, полностью решаемых 0",
+ "summary": {
+  "archetypes_in_registry": 85,
+  "archetypes_with_family_bindings": 1,
+  "archetypes_with_binding_only": 1,
+  "archetypes_decided": 0,
+  "nodes_covered": 78,
+  "nodes_decided": 0,
+  "rows_total": 2,
+  "rows_solved": 0,
+  "unresolved": 2
+ },
+ "decisions": [
+  {
+   "archetype": "A60",
+   "nodes": 78,
+   "axis": "c",
+   "dataset": "rte-fr-actual-generation-per-type",
+   "axis_source": {
+    "id": "rte-capacity-types-v1",
+    "measured": 15,
+    "with_series": 12,
+    "missing": [
+     "GEOTHERMAL",
+     "MARINE",
+     "OTHER"
+    ]
+   },
+   "elements": 15,
+   "rows": 2,
+   "solved": 0,
+   "decidable": false,
+   "elements_note": "c",
+   "per_element": [
+    {
+     "lhs": "CV_c",
+     "solved": 12,
+     "total": 15,
+     "first": 0.0037563505624205644,
+     "values": [
+      {
+       "member": "BIOMASS",
+       "value": 0.0037563505624205644
+      },
+      {
+       "member": "FOSSIL_GAS",
+       "value": 0.09722110312123218
+      },
+      {
+       "member": "FOSSIL_HARD_COAL",
+       "value": 0.46848557928420437
+      },
+      {
+       "member": "FOSSIL_OIL",
+       "value": 0.03672494648964979
+      },
+      {
+       "member": "GEOTHERMAL",
+       "value": null,
+       "note": "нет: X_bar_c,s_c"
+      },
+      {
+       "member": "HYDRO_PUMPED_STORAGE",
+       "value": 127.30433569586918
+      },
+      {
+       "member": "HYDRO_RUN_OF_RIVER_AND_POUNDAGE",
+       "value": 0.06532973999936452
+      },
+      {
+       "member": "HYDRO_WATER_RESERVOIR",
+       "value": 0.4712352444528178
+      },
+      {
+       "member": "MARINE",
+       "value": null,
+       "note": "нет: X_bar_c,s_c"
+      },
+      {
+       "member": "NUCLEAR",
+       "value": 0.012112139807074639
+      },
+      {
+       "member": "OTHER",
+       "value": null,
+       "note": "нет: X_bar_c,s_c"
+      },
+      {
+       "member": "SOLAR",
+       "value": 1.4627993648386617
+      },
+      {
+       "member": "WASTE",
+       "value": 0.012093943669383808
+      },
+      {
+       "member": "WIND_OFFSHORE",
+       "value": 0.7069055341162381
+      },
+      {
+       "member": "WIND_ONSHORE",
+       "value": 0.44491428949337464
+      }
+     ]
+    }
+   ],
+   "rollups": [
+    {
+     "lhs": "sigma_ast_g",
+     "value": 35.09241194602674,
+     "partial": true,
+     "note": "оценка по покрытой части оси (12 элементов вместо |c|=15); в вердикт не входит"
+    }
+   ]
+  }
+ ],
+ "bindings_without_family": [
+  {
+   "archetype": "A09",
+   "nodes": 49,
+   "bindings": 1,
+   "variables": [
+    "p"
+   ],
+   "why": "привязка есть, но не семейная (нет dataset + axis + op) — ось не закрыта"
+  }
+ ],
+ "unresolved": [
+  {
+   "archetype": "A60",
+   "variable": "sigma_ast_g",
+   "why": "ось покрыта частично — величина оценена по 12 элементам"
+  },
+  {
+   "archetype": "A60",
+   "variable": "CV_c",
+   "why": "нет ряда у GEOTHERMAL, MARINE, OTHER — закрыто 12 из 15"
+  }
+ ]
+}

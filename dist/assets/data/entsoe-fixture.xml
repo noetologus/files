@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Publication_MarketDocument xmlns="urn:iec62325.351:tc57wg16:451-3:publicationdocument:7:3">
+  <mRID>demo-publication</mRID>
+  <revisionNumber>1</revisionNumber>
+  <type>A65</type>
+  <sender_MarketParticipant.name>ENTSO-E Transparency Platform</sender_MarketParticipant.name>
+  <TimeSeries>
+    <mRID>demo-series-1</mRID>
+    <businessType>A04</businessType>
+    <objectAggregation>A08</objectAggregation>
+    <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+    <curveType>A03</curveType>
+    <Period>
+      <timeInterval>
+        <start>2026-12-10T23:00Z</start>
+        <end>2026-12-11T00:00Z</end>
+      </timeInterval>
+      <resolution>PT15M</resolution>
+      <Point><position>1</position><quantity>9120</quantity></Point>
+      <Point><position>2</position><quantity>9055</quantity></Point>
+      <Point><position>3</position><quantity>8990</quantity></Point>
+      <Point><position>4</position><quantity>8910</quantity></Point>
+    </Period>
+  </TimeSeries>
+</Publication_MarketDocument>

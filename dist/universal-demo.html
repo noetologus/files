@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http: ws: wss:; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="theme-color" content="#071018"/>
+<script src="assets/theme-boot.js?v=240"></script>
+<title>U3VE Universal — Northwind Lab</title>
+<style>
+  :root{--bg:#050b10;--panel:#0b1720;--line:rgba(126,240,176,.18);--ink:#e8f7ef;--muted:#87a99a;--accent:#7ef0b0;--amber:#ffcf6b}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:18px;padding:14px 20px;border-bottom:1px solid var(--line);background:rgba(8,19,26,.92)}
+  h1{font-size:18px;letter-spacing:.16em;margin:0;font-family:"IBM Plex Mono",monospace}
+  h1 span{font-size:10px;color:var(--accent);border:1px solid var(--line);padding:2px 5px;margin-left:6px;border-radius:3px}
+  .tag{color:var(--muted);font-size:12px}
+  .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  button{border:1px solid var(--line);background:rgba(12,28,36,.9);color:var(--ink);padding:8px 11px;border-radius:4px;cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:#04120b;border-color:transparent;font-weight:700}
+  #status{padding:8px 20px;color:var(--muted);font-size:11px;font-family:"IBM Plex Mono",monospace;border-bottom:1px solid var(--line)}
+  #u3ve{height:calc(100vh - 108px);min-height:620px}
+  #u3ve iframe{width:100%;height:100%;border:0;display:block}
+  .universal-locale{appearance:none;background:rgba(126,240,176,.06);border:1px solid var(--line);color:var(--ink);font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;border-radius:4px;padding:8px 24px 8px 9px;cursor:pointer}
+  .universal-locale:hover{border-color:var(--accent)}
+</style>
+<link rel="stylesheet" href="assets/themes.css?v=240"/>
+<style>
+  body{background:var(--body-glow),var(--bg);color:var(--ink)}
+  header{background:linear-gradient(180deg,var(--topbar-a),var(--topbar-b))}
+  h1{color:var(--neon-core);text-shadow:var(--neon-text-shadow)}
+  button{background:var(--button-bg);font-size:11px;min-height:38px}
+  button:hover{border-color:var(--line2)}
+  button.primary{background:var(--cyan);color:var(--on-accent);box-shadow:var(--neon-box-shadow)}
+  .universal-theme{appearance:none;background:var(--field);border:1px solid var(--line);color:var(--ink);font-family:var(--mono);font-size:11px;letter-spacing:.08em;border-radius:4px;padding:9px 9px;min-height:38px;cursor:pointer}
+  .universal-theme,.universal-locale{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 12px) 50%,calc(100% - 8px) 50%;background-size:4px 4px,4px 4px;background-repeat:no-repeat;padding-right:24px}
+  .universal-theme:hover{border-color:var(--line2)}
+  #status{font-size:12px;color:var(--muted)}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3Z' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+<header>
+  <h1>NORTHWIND <span>LAB</span></h1>
+  <span class="tag" data-i18n="universal.tag">universal stand · custom data · custom models · custom brand</span>
+  <div class="actions">
+    <button data-scene="sales" class="primary" data-i18n="universal.sales">Sales</button>
+    <button data-scene="ops" data-i18n="universal.operations">Operations</button>
+    <button data-scene="math" data-i18n="universal.math">Math</button>
+    <select id="theme-select" class="universal-theme" data-theme-select aria-label="Theme" data-i18n-aria="top.theme"></select>
+    <button id="catalog" data-i18n="universal.catalog">Catalog</button>
+    <button id="reload" data-i18n="universal.reload">Reload config</button>
+    <select id="locale-select" class="universal-locale" aria-label="Language" data-i18n-aria="top.language"></select>
+  </div>
+</header>
+<div id="status" data-i18n="universal.preparing">preparing…</div>
+<div id="u3ve"></div>
+
+<script src="assets/i18n.js?v=240"></script>
+<script src="assets/theme.js?v=240"></script>
+<script src="assets/integration/u3ve-embed.js"></script>
+<script>
+(function () {
+  "use strict";
+  if (U3VE.I18N) U3VE.I18N.init({ select: "#locale-select", onChange: function () { if (ctrl) ctrl.setLocale(U3VE.I18N.lang()); } });
+  U3VE.Theme.init({ onChange: function (id) { if (ctrl) ctrl.setTheme(U3VE.Theme.hostTokens(id)); } });
+  var CONFIG = {
+    stand: "u3ve-standalone.html",
+    origin: location.origin,
+    locale: U3VE.I18N ? U3VE.I18N.lang() : "en",
+    brand: {
+      title: "NORTHWIND", version: "LAB",
+      tagline: "Universal analytics stand · any data · any model",
+      documentTitle: "Northwind Lab — U3VE",
+      accent: "#7ef0b0", accent2: "#ffcf6b"
+    },
+    theme: U3VE.Theme.hostTokens(U3VE.Theme.current()),
+    features: {
+      catalog: true, simulation: true, experiments: false, import: false,
+      footer: false, actions: true,
+      tabs: ["analysis", "plan", "validation"], defaultTab: "analysis"
+    },
+    modelsMode: "replace",
+    include: ["explicit-wave"],
+    datasets: [
+      {
+        id: "sales-monthly", title: "Monthly revenue", node: "sales",
+        description: "Revenue and cost by month, loaded from inline CSV.",
+        source: {
+          type: "csv",
+          text: "month,revenue,cost\nJan,42,28\nFeb,48,30\nMar,55,33\nApr,61,36\nMay,58,35\nJun,72,40"
+        },
+        mapping: {
+          x: "month", series: ["revenue", "cost"],
+          labels: { revenue: "Revenue", cost: "Cost" },
+          xLabel: "month", yLabel: "k€"
+        }
+      },
+      {
+        id: "ops-load", title: "Operations load", node: "ops",
+        description: "Load and capacity by hour, loaded from inline JSON.",
+        source: {
+          type: "json",
+          json: {
+            x: [0, 4, 8, 12, 16, 20, 24],
+            series: [
+              { label: "Load", data: [18, 22, 47, 63, 58, 39, 24] },
+              { label: "Capacity", data: [40, 40, 55, 70, 70, 55, 40] }
+            ],
+            xLabel: "hour", yLabel: "MW"
+          }
+        }
+      }
+    ],
+    nodes: [
+      {
+        id: "sales", title: "Sales", short: "Sales", accent: "#7ef0b0",
+        subtitle: "Revenue and cost", description: "Commercial data loaded by the host.",
+        models: ["sales-monthly"], defaultModel: "sales-monthly"
+      },
+      {
+        id: "ops", title: "Operations", short: "Ops", accent: "#ffcf6b",
+        subtitle: "Load and capacity", description: "Operational time series loaded by the host.",
+        models: ["ops-load"], defaultModel: "ops-load"
+      },
+      {
+        id: "math", title: "Math", short: "Math", accent: "#5ef2ff",
+        subtitle: "Built-in model", description: "A built-in model kept through include[].",
+        models: ["explicit-wave"], defaultModel: "explicit-wave"
+      }
+    ],
+    start: {
+      node: "sales", model: "sales-monthly",
+      context: "Northwind · sales",
+      presentation: {
+        context: "Northwind · sales",
+        caption: "Revenue and cost by month.",
+        analysis: "The host supplied the data; U3VE derived the line view and the data surface.",
+        source: "Northwind Lab"
+      }
+    }
+  };
+
+  var status = document.getElementById("status");
+  var ctrl = null, catalogOn = true;
+
+  function T(key, vars) { return U3VE.I18N ? U3VE.I18N.t(key, vars) : key; }
+  function setStatus(text) { status.textContent = text; }
+
+  U3VE.Universal.mount("#u3ve", CONFIG, {
+    onState: function (p) {
+      if (!p) return;
+      var motion = Object.keys(p.motion || {}).filter(function (k) { return p.motion[k]; });
+      setStatus(T("universal.model", { model: p.model, node: p.node, motion: motion.length ? motion.join(", ") : "—", surface: p.surfaceParam || "—" }));
+    },
+    onError: function (p) { setStatus(T("universal.error", { message: (p && p.message) || "unknown" })); }
+  }).then(function (c) {
+    ctrl = c;
+    window.northwind = c;
+    return c.whenReady;
+  }).then(function () {
+    setStatus(T("universal.ready"));
+  }).catch(function (err) {
+    setStatus(T("universal.failed", { message: err.message }));
+  });
+
+  document.querySelectorAll("[data-scene]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (!ctrl) return;
+      var scene = b.getAttribute("data-scene");
+      document.querySelectorAll("[data-scene]").forEach(function (x) { x.classList.toggle("primary", x === b); });
+      ctrl.setStart({ node: scene, model: scene === "sales" ? "sales-monthly" : (scene === "ops" ? "ops-load" : "explicit-wave") });
+    });
+  });
+  document.getElementById("catalog").addEventListener("click", function () {
+    if (!ctrl) return;
+    catalogOn = !catalogOn;
+    ctrl.setFeatures({ catalog: catalogOn });
+  });
+  document.getElementById("reload").addEventListener("click", function () {
+    if (!ctrl) return;
+    U3VE.Universal.apply(ctrl, CONFIG).then(function () { setStatus(T("universal.configReloaded")); });
+  });
+})();
+</script>
+</body>
+</html>

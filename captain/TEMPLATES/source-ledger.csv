@@ -1,0 +1,4 @@
+id,type,title,owner,date,access,grade,claims,conflicts,blocks_decision,notes
+S001,document,Example agreement,operator,2024-01-01,internal,B,"capacity 120 MW","","capacity option",""
+S002,dataset,Example SCADA series,operator,2024-01-01,internal,A,"hourly load","","calibration",""
+S003,interview,Control-room lead,operator,2024-02-01,consent,C,"manual curtailment","S001","constraint","30 min"

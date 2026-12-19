@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<title>U3VE — Universal Mathematical Visualization & Experiment Engine</title>
+<meta name="theme-color" content="#071018"/>
+<meta name="description" content="U3VE turns a mathematical model into an interactive laboratory: automatic analysis, visualization planning, control synthesis, scene compilation and validation."/>
+<script src="assets/theme-boot.js?v=240"></script>
+<link rel="stylesheet" href="assets/style.css?v=240"/>
+<link rel="stylesheet" href="assets/themes.css?v=240"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3Z' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip-link" href="#catalog">Skip to model catalog</a>
+<div class="grain"></div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 34 34" fill="none">
+          <path d="M17 3 31 29H3L17 3Z" stroke="#5ef2ff" stroke-width="1.2" opacity=".9"/>
+          <path d="M17 9 25.5 24h-17L17 9Z" stroke="#ffb15c" stroke-width="1" opacity=".85"/>
+          <circle cx="17" cy="18.5" r="2.2" fill="#5ef2ff"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="wordmark">U3VE <span>v26.0</span></div>
+        <div class="tagline" data-i18n="app.tagline">Universal Mathematical Visualization &amp; Experiment Engine</div>
+      </div>
+    </div>
+    <div class="top-status">
+      <span class="pulse" aria-hidden="true"></span>
+      <span id="runtime-status">runtime ready</span>
+      <span class="sep"></span>
+      <span id="catalog-status">14 used · 44 models</span>
+      <span id="ix-adopt" class="tag" hidden>from Mathesis</span>
+    </div>
+    <div class="top-actions">
+      <label class="theme-wrap"><span data-i18n="top.theme">Theme</span>
+        <select id="theme-select" class="theme-select" data-theme-select aria-label="Theme" data-i18n-aria="top.theme"></select>
+      </label>
+      <label class="locale-wrap"><span data-i18n="top.language">Language</span>
+        <select id="locale-select" class="locale-select" aria-label="Language" data-i18n-aria="top.language">
+          <option value="en">EN</option><option value="ru">RU</option><option value="nl">NL</option>
+        </select>
+      </label>
+      <a class="btn ghost" href="atlas.html" style="text-decoration:none" data-i18n="top.atlas" data-locale-link>Atlas tree</a>
+      <button class="btn ghost" id="btn-support" data-i18n="top.support">Support matrix</button>
+      <button class="btn ghost" id="btn-arch" data-i18n="top.architecture">Architecture</button>
+      <button class="btn ghost" id="btn-data">Data</button>
+      <a class="btn ghost" href="synthesis.html?v=240" style="text-decoration:none">Synthesis</a>
+      <a class="btn ghost" href="solver.html" id="nav-solver" style="text-decoration:none">Solver</a>
+      <a class="btn ghost" href="mathesis.html?v=240" style="text-decoration:none">Mathesis</a>
+    <button class="btn ghost" id="btn-ident" type="button">Exact check</button>
+      <a class="btn ghost" href="nexus.html" style="text-decoration:none">Nexus</a>
+      <button class="btn primary" id="btn-compose" data-i18n="top.compose">＋ Compose model</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="rail">
+      <div class="rail-head">
+        <span data-i18n="rail.catalog">MODEL CATALOG</span>
+        <span class="rail-count" id="rail-count">30</span>
+      </div>
+      <div class="catalog-tools">
+        <input id="catalog-search" type="search" placeholder="Search models, formulas…" aria-label="Search models and formulas" data-i18n-placeholder="rail.search" autocomplete="off"/>
+        <div class="catalog-filters" id="catalog-filters" role="group" aria-label="Catalog filters">
+          <button data-filter="all" class="active" aria-pressed="true" data-i18n="rail.all">all</button>
+          <button data-filter="sim" aria-pressed="false" data-i18n="rail.sim">sim</button>
+          <button data-filter="math" aria-pressed="false" data-i18n="rail.math">math</button>
+          <button data-filter="fav" aria-pressed="false" data-i18n="rail.favorites">★</button>
+        </div>
+      </div>
+      <div class="catalog" id="catalog" role="navigation" aria-label="Model catalog"></div>
+      <div class="rail-foot">
+        <div class="stat"><b id="stat-models">30</b><span data-i18n="rail.models">models</span></div>
+        <div class="stat"><b id="stat-families">14</b><span data-i18n="rail.families">families</span></div>
+        <div class="stat"><b>1</b><span data-i18n="rail.runtime">runtime</span></div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div class="nodebar" id="nodebar"></div>
+      <div class="workspace-head">
+        <div class="workspace-title">
+          <div class="eyebrow" id="model-family">—</div>
+          <h1 id="model-title">—</h1>
+          <div class="model-meta" id="model-meta"></div>
+        </div>
+        <div class="workspace-actions">
+          <button class="btn ghost" id="btn-solver" type="button">Open in Solver</button>
+          <button class="btn ghost" id="btn-save" data-i18n="workspace.save">Save experiment</button>
+          <button class="btn ghost" id="btn-export" data-i18n="workspace.export">Export scene</button>
+          <button class="btn ghost" id="btn-reset" data-i18n="workspace.reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <section class="stage-col">
+          <div class="card stage-card" id="stage">
+            <div class="stage-head">
+              <div class="stage-head-left">
+                <span id="stage-label" data-i18n="stage.sceneLabel">SCENE</span>
+                <select id="holo-model-select" class="holo-model-select" aria-label="3D model" style="display:none"></select>
+              </div>
+              <div class="stage-controls" id="stage-controls">
+                <button class="chip" data-mode="solid" data-i18n="stage.surface">surface</button>
+                <button class="chip" data-mode="wire" data-i18n="stage.wire">wire</button>
+                <button class="chip active" id="btn-auto" aria-pressed="true" data-i18n="stage.auto">auto</button>
+                <button class="chip" id="btn-reset-cam" data-i18n="stage.reset">reset</button>
+                <button class="chip" id="btn-focus" data-i18n-title="stage.focus" aria-label="Fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="stage-canvas-wrap">
+              <canvas id="scene3d" role="img" aria-label="Interactive 3D scene">Your browser does not support canvas.</canvas>
+              <canvas id="holo3d" style="display:none" aria-hidden="true">3D hologram canvas</canvas>
+              <canvas id="scene2d" style="display:none" aria-hidden="true">2D view canvas</canvas>
+              <div id="stage-chart" class="stage-chart" style="display:none"></div>
+              <div class="stage-empty" id="stage-empty" style="display:none">
+                <div class="empty-glyph">∅</div>
+                <div>No drawable representation for this model.</div>
+              </div>
+              <div class="stage-hud" id="stage-hud"></div>
+              <div class="holo-caption" id="holo-caption" style="display:none"></div>
+              <div class="holo-readout" id="holo-readout" style="display:none"></div>
+              <div class="holo-axes" id="holo-axes" style="display:none"></div>
+            </div>
+          </div>
+          <div class="views-head" id="views-head"></div>
+          <div class="views-grid" id="views-grid"></div>
+        </section>
+
+        <aside class="inspector">
+          <div class="card sim-card">
+            <div class="card-head"><span data-i18n="inspector.simulation">SIMULATION</span><span class="card-head-right"><span class="tag" id="sim-state">idle</span><button class="card-toggle" data-card-toggle="sim" aria-label="Collapse simulation">−</button></span></div>
+            <div id="sim-panel"></div>
+          </div>
+          <div class="card controls-card">
+            <div class="card-head"><span data-i18n="inspector.parameters">PARAMETERS</span><span class="card-head-right"><span class="tag live" data-i18n="inspector.live">live</span><button class="card-toggle" id="btn-params-first" data-card-order="params" aria-label="Parameters first">⇅</button><button class="card-toggle" data-card-toggle="controls" aria-label="Collapse parameters">−</button></span></div>
+            <div id="controls"></div>
+          </div>
+          <div class="card indicators-card">
+            <div class="card-head"><span data-i18n="inspector.indicators">INDICATORS</span><span class="card-head-right"><span class="tag" data-i18n="inspector.computed">computed</span><button class="card-toggle" data-card-toggle="indicators" aria-label="Collapse indicators">−</button></span></div>
+            <div id="indicators"></div>
+          </div>
+          <div class="card basis-card">
+            <div class="card-head"><span data-i18n="inspector.basis">3D BASIS</span><span class="tag">X · Y · Z</span></div>
+            <div id="basis-panel"></div>
+          </div>
+          <div class="card plan-card">
+            <div class="card-head"><span data-i18n="inspector.plan">PLAN</span><span class="card-head-right"><span class="tag" id="confidence">—</span><button class="card-toggle" data-card-toggle="plan" aria-label="Collapse plan">−</button></span></div>
+            <div id="plan-summary"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="tabs" id="tabs" role="tablist" aria-label="Workspace views">
+        <button data-tab="analysis" class="active" role="tab" aria-selected="true" aria-controls="tab-panel" data-i18n="tabs.analysis">Analysis</button>
+        <button data-tab="plan" role="tab" aria-selected="false" aria-controls="tab-panel" tabindex="-1" data-i18n="tabs.plan">Visualization plan</button>
+        <button data-tab="spec" role="tab" aria-selected="false" aria-controls="tab-panel" tabindex="-1" data-i18n="tabs.spec">Scene specification</button>
+        <button data-tab="validation" role="tab" aria-selected="false" aria-controls="tab-panel" tabindex="-1" data-i18n="tabs.validation">Validation</button>
+        <button data-tab="dependencies" role="tab" aria-selected="false" aria-controls="tab-panel" tabindex="-1" data-i18n="tabs.dependencies">Dependencies</button>
+        <button data-tab="experiments" role="tab" aria-selected="false" aria-controls="tab-panel" tabindex="-1" data-i18n="tabs.experiments">Experiments</button>
+        <button data-tab="atlas" role="tab" aria-selected="false" aria-controls="tab-panel" tabindex="-1" data-i18n="tabs.atlas">Atlas nodes</button>
+      </div>
+      <div class="tab-panel card" id="tab-panel" role="tabpanel" tabindex="0" aria-label="Workspace tab content"></div>
+
+      <footer class="foot">
+        <span data-i18n="footer.text">U3VE v26.0 · universal runtime</span>
+        <span data-i18n="footer.rule">mathematical model defines truth · analysis defines what is explorable · planner defines how it is shown</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-scrim" data-close="1"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow" id="modal-eyebrow">U3VE</div>
+        <h2 id="modal-title">Compose a model</h2>
+      </div>
+      <button class="icon-btn" data-close="1" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body" tabindex="0"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script src="assets/i18n.js?v=240"></script>
+<script src="assets/i18n-data.js?v=240"></script>
+<script src="assets/theme.js?v=240"></script>
+<script>U3VE.Theme.init();</script>
+<script src="assets/data/ontology.js?v=240"></script>
+<script src="assets/data/core.js?v=240"></script>
+<script src="assets/data/streams.js?v=240"></script>
+<script src="assets/data/binding.js?v=240"></script>
+<script src="assets/data/entsoe.js?v=240"></script>
+<script src="assets/expr.js?v=243"></script>
+<script src="assets/engine/planner.js?v=240"></script>
+<script src="assets/engine/analysis.js?v=240"></script>
+<script src="assets/engine/runtime.js?v=240"></script>
+<script src="assets/engine/runtime2.js?v=240"></script>
+<script src="assets/engine/runtime-sim.js?v=240"></script>
+<script src="assets/engine/validation.js?v=240"></script>
+<script src="assets/models/catalog.js?v=240"></script>
+<script src="assets/models/energy.js?v=240"></script>
+<script src="assets/models/nodes.js?v=240"></script>
+<script src="assets/models/presentation.js?v=240"></script>
+<script src="assets/atlas/atlas-data.js?v=240"></script>
+<script src="assets/atlas/atlas-import.js?v=240"></script>
+<script src="assets/synth/bank.js?v=243"></script>
+<script src="assets/synth/solver.js?v=240"></script>
+<script src="assets/synth/synth.js?v=240"></script>
+<script src="assets/synth/presets.js?v=240"></script>
+<script src="assets/presentation.js?v=240"></script>
+<script src="assets/vendor/three-warning-filter.js?v=240"></script>
+<script src="assets/vendor/three.min.js?v=240"></script>
+<script src="assets/render/scene3d.js?v=240"></script>
+<script src="assets/render/holo3d.js?v=240"></script>
+<script src="assets/render/canvas2d.js?v=240"></script>
+<script src="assets/render/charts.js?v=240"></script>
+<script src="assets/render/chart-basis.js?v=240"></script>
+<script src="assets/render/axis-basis.js?v=240"></script>
+<script src="assets/ingest/ingest-syntax.js?v=240"></script>
+<script src="assets/ingest/ingest-xml.js?v=240"></script>
+<script src="assets/ingest/ingest-parse.js?v=240"></script>
+<script src="assets/ingest/ingest-infer.js?v=240"></script>
+<script src="assets/ingest/ingest-docx.js?v=240"></script>
+<script src="assets/ingest/ingest-latex.js?v=240"></script>
+<script src="assets/synth/bindings.js?v=240"></script>
+<script src="assets/synth/symbolic.js?v=240"></script>
+<script src="assets/synth/graph.js?v=240"></script>
+<script src="assets/synth/ident.js?v=240"></script>
+<script src="assets/synth/propagate.js?v=240"></script>
+<script src="assets/synth/ident-panel.js?v=240"></script>
+<script src="assets/synth/diagnose.js?v=240"></script>
+<script src="assets/synth/problem.js?v=240"></script>
+<script src="assets/atlas/atlas-synth.js?v=240"></script>
+<script src="assets/ingest/ingest.js?v=240"></script>
+<script src="assets/ui/catalog.js?v=240"></script>
+<script src="assets/ui/a11y.js?v=240"></script>
+<script src="assets/ui/sim-targets.js?v=240"></script>
+<script src="assets/domain/canonical-json.js?v=240"></script>
+<script src="assets/domain/fnv1a.js?v=240"></script>
+<script src="assets/domain/handoff.js?v=240"></script>
+<script src="assets/solver/solver-handoff.js?v=243"></script>
+<script src="assets/adapters/storage-local.js?v=240"></script>
+<script src="assets/adapters/clock-browser.js?v=240"></script>
+<script src="assets/ui/handoff-panel.js?v=240"></script>
+<script src="assets/app.js?v=243"></script>
+<script src="assets/ui/data-panel.js?v=240"></script>
+
+<script src="assets/composer.js?v=240"></script>
+</body>
+</html>

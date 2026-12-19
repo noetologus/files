@@ -1,0 +1,57 @@
+{
+  "host": "energyholland3.progs.pro",
+  "standUrl": "u3ve-standalone.html",
+  "version": "7.0",
+  "description": "Selector and node mapping manifest for the U3VE stand adapter.",
+  "nodeMap": {
+    "energy": ["/energy", "/energie", "/grid", "/net", "/balance", "/balans", "/power", "/generation"],
+    "mobility": ["/mobility", "/mobiliteit", "/ev", "/transport", "/vervoer", "/congestion"],
+    "heat": ["/heat", "/warmte", "/heatpump", "/warmtepomp", "/boiler", "/ketel"],
+    "lab": ["/lab", "/model", "/models", "/math", "/formula"]
+  },
+  "modelMap": {
+    "energy": {
+      "storage": "sim-energy-storage",
+      "opslag": "sim-energy-storage",
+      "mix": "sim-energy-mix",
+      "generation": "sim-energy-mix",
+      "default": "sim-energy-day"
+    },
+    "mobility": {
+      "ev": "sim-mobility-ev",
+      "laden": "sim-mobility-ev",
+      "default": "sim-mobility-day"
+    },
+    "heat": {
+      "default": "sim-heat-day"
+    },
+    "lab": {
+      "default": "explicit-wave"
+    }
+  },
+  "urlPatterns": [
+    "^/energy/",
+    "^/energie/",
+    "^/mobility/",
+    "^/mobiliteit/",
+    "^/heat/",
+    "^/warmte/",
+    "^/models/"
+  ],
+  "selectors": {
+    "openButton": "[data-u3ve-open],[data-models],[data-open]",
+    "context": "[data-u3ve-context]",
+    "node": "[data-u3ve-node]",
+    "model": "[data-u3ve-model]"
+  },
+  "events": ["u3ve-ready", "u3ve-state", "u3ve-ack", "u3ve-error"],
+  "protocol": {
+    "hostToStand": [
+      "u3ve:setNode", "u3ve:setModel", "u3ve:setParams", "u3ve:setParam",
+      "u3ve:setMotion", "u3ve:setSurfaceParam", "u3ve:play", "u3ve:pause",
+      "u3ve:reset", "u3ve:loadModel", "u3ve:setContext", "u3ve:setPresentation",
+      "u3ve:setDataStatus", "u3ve:requestState"
+    ],
+    "standToHost": ["u3ve:ready", "u3ve:state", "u3ve:ack", "u3ve:error"]
+  }
+}

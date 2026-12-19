@@ -1,0 +1,21 @@
+# CPU-only API image. Python dependencies and spaCy models live in the
+# mathesis-library volume, so rebuilding a version does not duplicate them.
+FROM python:3.13-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    MATHESIS_LIBRARY=/opt/mathesis-library \
+    MATHESIS_DATA=/app/server/data
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl nodejs \
+ && (command -v node >/dev/null || ln -s "$(command -v nodejs)" /usr/bin/node) \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY . /app
+RUN chmod +x /app/mathesis-library/bootstrap.sh /app/server/run.sh \
+ && mkdir -p /app/server/data /opt/mathesis-library
+
+EXPOSE 8000
+CMD ["bash", "-lc", "/app/mathesis-library/bootstrap.sh && /app/server/run.sh"]

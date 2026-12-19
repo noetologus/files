@@ -1,0 +1,50 @@
+{
+  "schema": "u3ve.engine-sbom/1.0",
+  "generated": "2026-12-18",
+  "engines": [
+    {
+      "id": "highs",
+      "version": "1.16.1",
+      "adapterVersion": "1.0.0",
+      "licence": "MIT",
+      "source": "https://github.com/ERGO-Code/highs-js",
+      "upstream": "https://github.com/ERGO-Code/HiGHS",
+      "files": [
+        {
+          "path": "assets/engines/highs/highs.wasm",
+          "sha256": "6d9b2ac11cf8e748df49ad1a55866dcc41ebf0669a907b4c7193fbeaa9cfe708",
+          "bytes": 4149570
+        },
+        {
+          "path": "assets/engines/highs/highs.mjs",
+          "sha256": "2ff9053ac85e9474a4ad9b373c5ed85b71e3c49c549b61d4551301debb6bbaf5",
+          "bytes": 168194
+        },
+        {
+          "path": "assets/engines/highs/highs-adapter.mjs",
+          "sha256": "6f6dab932393359f6117c4db3755c2ece1bc5494d485088376f3eac7f17f249a",
+          "bytes": 23387
+        },
+        {
+          "path": "assets/engines/highs/LICENSE",
+          "sha256": "9f8d8dcf27789ac59c0d7c732d6682f148804a5e99d83e9f207d6c1882b98bfa",
+          "bytes": 1090
+        }
+      ],
+      "capabilities": [
+        "lp",
+        "mip",
+        "qp",
+        "duals",
+        "reduced-costs",
+        "ranging",
+        "iis"
+      ],
+      "limits": {
+        "maxVariables": 20000,
+        "maxRows": 40000,
+        "threads": 1
+      }
+    }
+  ]
+}

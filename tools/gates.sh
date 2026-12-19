@@ -1,0 +1,166 @@
+#!/usr/bin/env bash
+# Full quality gate for the U3VE stand.
+#
+#   bash tools/gates.sh              # node gates + packaging gates + browser E2E
+#   bash tools/gates.sh --fast       # browser pass not attempted (reason printed)
+#   STRICT=1 bash tools/gates.sh     # a skipped browser gate counts as a failure
+#   U3VE_PYTHON=/path/to/python      # override the playwright interpreter search
+#
+# The blind zone this file used to have: each Playwright gate prints its own
+# "SKIP …" and returns 0, so on a machine without Playwright `gates.sh` shouted
+# "ALL GATES PASSED" while running zero browser checks. Now the interpreter is
+# auto-selected (universal venv first, it carries Playwright), every gate is
+# classified [PASS]/[SKIP]/[FAIL] with a reason, counted in
+# "e2e: run X, skipped Y, failed Z", and STRICT promotes skips to failures.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+# shellcheck source=gate-lib.sh
+source "$(dirname "$0")/gate-lib.sh"
+START_TS=$(date +%s)
+
+FAST=0
+[[ "${1:-}" == "--fast" ]] && FAST=1
+STRICT="${STRICT:-0}"
+
+FAILED=()
+E2E_RUN=0
+E2E_SKIP=0
+E2E_FAIL=0
+
+E2E_GATES=(e2e deep-e2e ingest-e2e ui-audit ui-theme-audit data-e2e synthesis-e2e nexus-e2e scroll-e2e solver-plus-e2e theme-consistency)
+
+skip_e2e() {  # skip_e2e <reason> [count]
+  local count="${2:-${#E2E_GATES[@]}}"
+  printf '[SKIP] browser gates — %s\n' "$1"
+  E2E_SKIP=$((E2E_SKIP + count))
+  [[ "$STRICT" == "1" ]] && mark_failed "browser gates skipped under STRICT ($count)"
+  return 0
+}
+
+banner "node gates"
+node_gate "lint"        lint.js
+node_gate "v21-tests"   ../tests/run.js
+# solver-plus: HiGHS LP/MIP/QP, fallback provenance and the handoff envelope.
+# The base archive deliberately omits the 4.1 MiB engine payload; the test must
+# be a visible SKIP there, not a red gate for a feature that was not shipped.
+if [[ -f assets/engines/highs/highs-adapter.mjs ]]; then
+  node_gate "solver-plus" ../tests/test_solver_plus.mjs
+else
+  printf '[SKIP] solver-plus — base archive has no HiGHS adapter payload\n'
+fi
+# large-import: a 24 MB Mathesis report must yield its bank without parsing the source.
+node_gate "large-import" large-import-check.js
+# audit-static: product-level checks a syntax linter cannot make — duplicate scripts, broken
+# local refs, CSP, postMessage origin, unsafe HTML, docs/memory drift, orphan modules.
+node_gate "audit-static" audit-static.js
+# interface: every in-page anchor, aria reference, label/datalist target resolves and the
+# HTML tag stack is balanced. Static audit covers syntax/CSP; this covers the click path.
+py_gate "interface" tools/interface-check.py
+# security: the invariants a static product can prove offline (no eval/new Function, no secret,
+# no remote script, CSP, postMessage surfaces). Warnings are review items, not failures.
+node_gate "security"    security-check.js
+node_gate "smoke"       smoke.js
+node_gate "sim"         sim-check.js
+node_gate "universal"   universal-check.js
+node_gate "modular"     modular-check.js
+node_gate "ingest"      ingest-check.js
+node_gate "data"        data-check.js
+node_gate "synthesis"   synthesis-check.js
+node_gate "nexus"       nexus-check.js
+node_gate "atlas-synth" atlas-synth-check.js
+node_gate "atlas-system"  atlas-system-check.js
+node_gate "latex" latex-check.js
+node_gate "symbolic"   symbolic-check.js
+node_gate "propagate"    propagate-check.js
+node_gate "problem-lift"  problem-lift-check.js
+node_gate "ident"     ident-check.js
+node_gate "graph" graph-check.js
+node_gate "kernel"  kernel-check.js
+node_gate "mathesis" mathesis-check.js
+# anti-fixture: production code may not know the evaluation corpus (F-01 values,
+# fixture identifiers, or runtime reads of tests/eval). Parsed with Acorn.
+node_gate "anti-fixture" gates/anti-fixture.js
+node_gate "tz-acceptance" tz-acceptance.js
+node_gate "solver" solver-check.js
+node_gate "ui-binding"  ui-binding-check.js
+# scroll-tex: TeX contract surface + built artifacts must carry KaTeX, scroll.css and the modes.
+node_gate "scroll-tex"  scroll-tex-check.js
+# gaps: the refusal→question census (TZ_V17 §C5) — arithmetic closure, anti-fabrication
+# (no yield claim for an unsourced axis), and proof the panel is really shipped.
+node_gate "gaps"        gaps-check.js
+# coupling: the typed CouplingContract layer (TZ_V17 §C5 item 4) — the register must re-derive from the
+# payload in two languages, and nothing may become an edge without evidence (INV-1/а/в/г/д).
+node_gate "coupling"    coupling-check.js
+# index-sets: the fixture and every value in it must trace to a raw RTE record; the measure
+# gate is a report — it self-skips while assets/synth/problem.js lives only on v17-wip.
+node_gate "index-sets"  index-sets-check.js
+node_gate "index-sets-measure" index-sets-measure.js
+# problem: ADR-016 compiler contract — refusals name an index, no invented cardinality, no
+# optimal over a lost atom, deterministic output.
+node_gate "problem"     problem-check.js
+# unify: the u3ve.system/1.0 layer (TZ V20 §3–4) — glued systems from scattered records,
+# coverage closes over every author row, contradictions and index-open goals are named, and
+# the layer owns no second solver (INV-3 checked by counting call sites).
+node_gate "unify"       unify-check.js
+
+banner "packaging gates"
+PY="$(command -v python3 || true)"
+py_gate "standalone fresh (index)"     tools/build-standalone.py --check
+py_gate "standalone fresh (synthesis)" tools/build-synthesis-standalone.py --check
+py_gate "standalone fresh (nexus)"     tools/build-nexus-standalone.py --check
+py_gate "standalone fresh (solver)"    tools/build-solver-standalone.py --check
+if [[ -f assets/engines/highs/highs.wasm ]]; then
+  py_gate "standalone fresh (solver plus)" tools/build-solver-plus-standalone.py --check
+else
+  printf '[SKIP] standalone fresh (solver plus) — base archive has no engine payload\n'
+fi
+py_gate "package manifest + coverage"  tools/package.py --check
+py_gate "deploy tree links"           tools/deploy-site.py --check dist
+py_gate "deploy tree fresh"           tools/deploy-fresh-check.py
+py_gate "embed bundle freshness" tools/build-embed.py --check
+
+banner "browser gates"
+if [[ $FAST -eq 1 ]]; then
+  skip_e2e "--fast given, ${#E2E_GATES[@]} gates not run"
+else
+  E2E_PY="$(pick_python || true)"
+  if ready_line="$(playwright_ready "$E2E_PY")"; then
+    echo "$ready_line"
+    for gate in "${E2E_GATES[@]}"; do
+      script="tools/$gate.py"
+      if [[ ! -f "$script" ]]; then
+        printf '[SKIP] %s — %s does not exist yet\n' "$gate" "$script"
+        E2E_SKIP=$((E2E_SKIP + 1))
+        continue
+      fi
+      out=$("$E2E_PY" "$script" 2>&1); rc=$?
+      skip_line=$(printf '%s\n' "$out" | grep -m1 '^SKIP' || true)
+      if [[ -n "$skip_line" ]]; then
+        printf '[SKIP] %s — %s\n' "$gate" "${skip_line#SKIP }"
+        E2E_SKIP=$((E2E_SKIP + 1))
+        [[ "$STRICT" == "1" ]] && mark_failed "$gate skipped under STRICT"
+      elif [[ $rc -ne 0 ]]; then
+        printf '[FAIL] %s (%s, rc=%s)\n' "$gate" "$script" "$rc"
+        printf '%s\n' "$out" | tail -8 | sed 's/^/       /'
+        E2E_FAIL=$((E2E_FAIL + 1)); mark_failed "$gate"
+      else
+        printf '[PASS] %s · %s\n' "$gate" "$(printf '%s' "$out" | tail -1)"
+        E2E_RUN=$((E2E_RUN + 1))
+      fi
+    done
+  else
+    skip_e2e "$ready_line"
+  fi
+fi
+
+banner "summary"
+printf 'e2e: run %s, skipped %s, failed %s\n' "$E2E_RUN" "$E2E_SKIP" "$E2E_FAIL"
+ELAPSED=$(( $(date +%s) - START_TS ))
+printf 'total: %ss\n' "$ELAPSED"
+if [[ ${#FAILED[@]} -gt 0 ]]; then
+  printf 'failed gates: %s\n' "${FAILED[*]}"
+  echo "*** GATES FAILED"
+  exit 1
+fi
+echo "ALL GATES PASSED"
+echo "*** PASSED"

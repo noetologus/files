@@ -1,0 +1,28 @@
+{
+  "name": "u3ve-model-stand",
+  "version": "26.0.0",
+  "description": "U3VE v26 — S2M Atlas + Mathesis connected model laboratory",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node tests/run.js && node tools/solver-check.js && node tools/ident-check.js && node tools/mathesis-check.js",
+    "test:py": "python -m pytest -q",
+    "gate:anti-fixture": "node tools/gates/anti-fixture.js",
+    "gate:all": "bash tools/gates.sh",
+    "gate:tz": "node tools/tz-acceptance.js",
+    "test:node": "node tests/run.js",
+    "test:solver-plus": "node tests/test_solver_plus.mjs",
+    "test:all": "npm run test && npm run test:solver-plus && npm run test:py",
+    "lint": "node tools/lint.js",
+    "gate:fast": "bash tools/gates.sh --fast",
+    "quality": "npm run lint && npm run test:all && npm run gate:all"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "devDependencies": {
+    "acorn": "8.15.0"
+  },
+  "private": true
+}

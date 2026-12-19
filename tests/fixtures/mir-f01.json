@@ -1,0 +1,1694 @@
+{
+  "schema": "u3ve.mir/1.0",
+  "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+  "tier": "B",
+  "models": [
+    {
+      "id": "709afbaa-cbad-5b7d-b064-34238371bdb5",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "model",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "family": "algebraic",
+      "variables": [
+        "c7a9f06f-b394-5fee-9811-56239a5c65ad",
+        "9dc1786e-a482-544e-a47b-2c78210df973",
+        "34ca8d70-fac9-5e0a-a0b3-f87428ae2b8c"
+      ],
+      "parameters": [
+        "83616382-bba7-581f-ac19-f705e9aa7dbb",
+        "eb0bfd31-ec75-550c-889e-86460e9a19a5",
+        "151e29d1-ea9a-51e4-8213-fa8a35691995"
+      ],
+      "equations": [
+        "6130f9ff-64b8-53e8-b8b2-565b61b5c11c",
+        "f36b6788-ef30-583a-b74b-31c3aa09fdd4",
+        "7535abc4-3f83-548b-8c4e-6a3a3b0b15f1"
+      ],
+      "constraints": [
+        "dd49047a-fde5-5b79-b16f-aad3a2a9dbf5"
+      ],
+      "dof": 0,
+      "blocks": [
+        {
+          "kind": "square",
+          "equations": [
+            "6130f9ff-64b8-53e8-b8b2-565b61b5c11c",
+            "7535abc4-3f83-548b-8c4e-6a3a3b0b15f1",
+            "f36b6788-ef30-583a-b74b-31c3aa09fdd4"
+          ],
+          "unknowns": [
+            "t",
+            "x",
+            "y"
+          ],
+          "free": []
+        }
+      ],
+      "identifiability": {
+        "status": "IDENTIFIED",
+        "null_directions": [],
+        "verbal": [],
+        "intervals": {
+          "x": "finite",
+          "y": "finite",
+          "t": "finite"
+        }
+      },
+      "applicability": {
+        "ranges": {},
+        "notes": []
+      },
+      "validation": {
+        "ok": true,
+        "checks": [],
+        "holdout": 0,
+        "method": "none",
+        "provenance": false,
+        "intervals": 0,
+        "estimator": null,
+        "updates": 0
+      },
+      "ladder": {
+        "levels": [
+          {
+            "level": "L0",
+            "score": 0.55,
+            "passed": true,
+            "actual": null,
+            "missing": [],
+            "action": ""
+          },
+          {
+            "level": "L1",
+            "score": 0.3966666666666666,
+            "passed": true,
+            "actual": null,
+            "missing": [],
+            "action": ""
+          },
+          {
+            "level": "L2",
+            "score": 1.0,
+            "passed": true,
+            "actual": null,
+            "missing": [],
+            "action": ""
+          },
+          {
+            "level": "L3",
+            "score": 1.0,
+            "passed": true,
+            "actual": 3,
+            "missing": [],
+            "action": ""
+          },
+          {
+            "level": "L4",
+            "score": 0.0,
+            "passed": false,
+            "actual": null,
+            "missing": [
+              "signed"
+            ],
+            "action": ""
+          },
+          {
+            "level": "L5",
+            "score": 1.0,
+            "passed": true,
+            "actual": null,
+            "missing": [],
+            "action": ""
+          },
+          {
+            "level": "L6",
+            "score": 1.0,
+            "passed": true,
+            "actual": 3,
+            "missing": [],
+            "action": ""
+          },
+          {
+            "level": "L7",
+            "score": 1.0,
+            "passed": true,
+            "actual": null,
+            "missing": [],
+            "action": ""
+          },
+          {
+            "level": "L8",
+            "score": 0.0,
+            "passed": false,
+            "actual": null,
+            "missing": [
+              "holdout",
+              "method provenance",
+              "intervals"
+            ],
+            "action": "OP-CAL"
+          },
+          {
+            "level": "L9",
+            "score": 0.0,
+            "passed": false,
+            "actual": null,
+            "missing": [
+              "observer bound",
+              "estimator",
+              "updates"
+            ],
+            "action": "OP-ASS"
+          }
+        ],
+        "frontier": "L4",
+        "index": 0.697333,
+        "deficits": [
+          {
+            "level": "L4",
+            "missing": [
+              "signed"
+            ],
+            "score": 0.0
+          },
+          {
+            "level": "L8",
+            "missing": [
+              "holdout",
+              "method provenance",
+              "intervals"
+            ],
+            "score": 0.0
+          },
+          {
+            "level": "L9",
+            "missing": [
+              "observer bound",
+              "estimator",
+              "updates"
+            ],
+            "score": 0.0
+          }
+        ]
+      },
+      "values": {
+        "path": 200.0,
+        "v1": 60.0,
+        "v2": 40.0,
+        "t": 1.9999999999999998,
+        "x": 120.0,
+        "y": 80.0
+      },
+      "residual": 1.4551915228366852e-11,
+      "objective": {
+        "target": "t",
+        "direction": "min"
+      },
+      "solution_provenance": [
+        {
+          "symbol": "path",
+          "value": 200.0,
+          "sourceId": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+          "span": {
+            "start": 0,
+            "end": 39,
+            "quote": "Расстояние между пунктами равно 200 км."
+          }
+        },
+        {
+          "symbol": "v1",
+          "value": 60.0,
+          "sourceId": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+          "span": {
+            "start": 91,
+            "end": 164,
+            "quote": "Скорость первого тела равна 60 км/ч, скорость второго тела равна 40 км/ч."
+          }
+        },
+        {
+          "symbol": "v2",
+          "value": 40.0,
+          "sourceId": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+          "span": {
+            "start": 91,
+            "end": 164,
+            "quote": "Скорость первого тела равна 60 км/ч, скорость второго тела равна 40 км/ч."
+          }
+        },
+        {
+          "symbol": "t",
+          "value": 1.9999999999999998,
+          "sourceId": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+          "span": {
+            "start": 215,
+            "end": 248,
+            "quote": "Встреча происходит через t часов."
+          }
+        },
+        {
+          "symbol": "x",
+          "value": 120.0,
+          "sourceId": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+          "span": {
+            "start": 165,
+            "end": 214,
+            "quote": "Путь первого равен x км, путь второго равен y км."
+          }
+        },
+        {
+          "symbol": "y",
+          "value": 80.0,
+          "sourceId": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+          "span": {
+            "start": 165,
+            "end": 214,
+            "quote": "Путь первого равен x км, путь второго равен y км."
+          }
+        }
+      ],
+      "engine": {
+        "id": "builtin",
+        "version": "25.0.0",
+        "sha256": "eeda831eedf83d367db0f9ac96144388da6b323aafd671a0ad8d1314122e4a9e"
+      },
+      "solver_params": {
+        "maxIter": 60,
+        "tol": 1e-08,
+        "lambdaMin": 0.001,
+        "lambdaMax": 1.0,
+        "grid": [
+          8,
+          12,
+          24,
+          42,
+          84,
+          120
+        ]
+      },
+      "assumptions": [],
+      "feasible": true
+    }
+  ],
+  "quantities": [
+    {
+      "id": "83616382-bba7-581f-ac19-f705e9aa7dbb",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "quantity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.9,
+        "source": 0.6,
+        "support": 0.0
+      },
+      "entity_id": "13192872-a3bd-530a-a2dc-fb8be8556c07",
+      "attribute": "пункт",
+      "role": "path",
+      "value": 200.0,
+      "symbol": "path",
+      "interval": null,
+      "approx": false,
+      "tolerance": null,
+      "unit_raw": "км",
+      "unit_norm": "km",
+      "unit_known": true,
+      "unit_factor": 1000.0,
+      "dimensionless_declared": false,
+      "dim": {
+        "L": 1.0
+      },
+      "qualifiers": {
+        "currency": null,
+        "count": null,
+        "period": null
+      },
+      "grounded": true,
+      "grounding_basis": [
+        "role:path"
+      ],
+      "time_scope": null,
+      "condition_ids": [],
+      "alternatives": [],
+      "bound_op": null,
+      "bound": null,
+      "locator": {
+        "page": null,
+        "section_path": [],
+        "start": 0,
+        "end": 39,
+        "cell": null,
+        "bbox": null,
+        "quote": "Расстояние между пунктами равно 200 км."
+      },
+      "sentence": "Расстояние между пунктами равно 200 км."
+    },
+    {
+      "id": "eb0bfd31-ec75-550c-889e-86460e9a19a5",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "quantity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.9,
+        "source": 0.6,
+        "support": 0.0
+      },
+      "entity_id": "2aecb017-98c6-52b4-832b-585cff314a08",
+      "attribute": "скорость",
+      "role": "speed",
+      "value": 60.0,
+      "symbol": "v1",
+      "interval": null,
+      "approx": false,
+      "tolerance": null,
+      "unit_raw": "км/ч",
+      "unit_norm": "km/h",
+      "unit_known": true,
+      "unit_factor": 0.2777777777777778,
+      "dimensionless_declared": false,
+      "dim": {
+        "L": 1.0,
+        "T": -1.0
+      },
+      "qualifiers": {
+        "currency": null,
+        "count": null,
+        "period": null
+      },
+      "grounded": true,
+      "grounding_basis": [
+        "ordinal:1"
+      ],
+      "time_scope": null,
+      "condition_ids": [],
+      "alternatives": [],
+      "bound_op": null,
+      "bound": null,
+      "locator": {
+        "page": null,
+        "section_path": [],
+        "start": 91,
+        "end": 164,
+        "cell": null,
+        "bbox": null,
+        "quote": "Скорость первого тела равна 60 км/ч, скорость второго тела равна 40 км/ч."
+      },
+      "sentence": "Скорость первого тела равна 60 км/ч, скорость второго тела равна 40 км/ч."
+    },
+    {
+      "id": "151e29d1-ea9a-51e4-8213-fa8a35691995",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "quantity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.9,
+        "source": 0.6,
+        "support": 0.0
+      },
+      "entity_id": "f124f890-df55-58a1-aa23-d972802de109",
+      "attribute": "скорость",
+      "role": "speed",
+      "value": 40.0,
+      "symbol": "v2",
+      "interval": null,
+      "approx": false,
+      "tolerance": null,
+      "unit_raw": "км/ч",
+      "unit_norm": "km/h",
+      "unit_known": true,
+      "unit_factor": 0.2777777777777778,
+      "dimensionless_declared": false,
+      "dim": {
+        "L": 1.0,
+        "T": -1.0
+      },
+      "qualifiers": {
+        "currency": null,
+        "count": null,
+        "period": null
+      },
+      "grounded": true,
+      "grounding_basis": [
+        "ordinal:2"
+      ],
+      "time_scope": null,
+      "condition_ids": [],
+      "alternatives": [],
+      "bound_op": null,
+      "bound": null,
+      "locator": {
+        "page": null,
+        "section_path": [],
+        "start": 91,
+        "end": 164,
+        "cell": null,
+        "bbox": null,
+        "quote": "Скорость первого тела равна 60 км/ч, скорость второго тела равна 40 км/ч."
+      },
+      "sentence": "Скорость первого тела равна 60 км/ч, скорость второго тела равна 40 км/ч."
+    },
+    {
+      "id": "c7a9f06f-b394-5fee-9811-56239a5c65ad",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "quantity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.9,
+        "source": 0.6,
+        "support": 0.0
+      },
+      "entity_id": "49c81f54-6869-5482-abd5-280b6f38f470",
+      "attribute": "путь",
+      "role": "path",
+      "value": 120.0,
+      "symbol": "x",
+      "interval": null,
+      "approx": false,
+      "tolerance": null,
+      "unit_raw": "км",
+      "unit_norm": "km",
+      "unit_known": true,
+      "unit_factor": 1000.0,
+      "dimensionless_declared": false,
+      "dim": {
+        "L": 1.0
+      },
+      "qualifiers": {
+        "currency": null,
+        "count": null,
+        "period": null
+      },
+      "grounded": true,
+      "grounding_basis": [
+        "ordinal:1"
+      ],
+      "time_scope": null,
+      "condition_ids": [],
+      "alternatives": [],
+      "bound_op": null,
+      "bound": null,
+      "locator": {
+        "page": null,
+        "section_path": [],
+        "start": 165,
+        "end": 214,
+        "cell": null,
+        "bbox": null,
+        "quote": "Путь первого равен x км, путь второго равен y км."
+      },
+      "sentence": "Путь первого равен x км, путь второго равен y км."
+    },
+    {
+      "id": "9dc1786e-a482-544e-a47b-2c78210df973",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "quantity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.9,
+        "source": 0.6,
+        "support": 0.0
+      },
+      "entity_id": "990bc7a1-1aca-5bfa-b178-168a0a4d0122",
+      "attribute": "путь",
+      "role": "path",
+      "value": 80.0,
+      "symbol": "y",
+      "interval": null,
+      "approx": false,
+      "tolerance": null,
+      "unit_raw": "км",
+      "unit_norm": "km",
+      "unit_known": true,
+      "unit_factor": 1000.0,
+      "dimensionless_declared": false,
+      "dim": {
+        "L": 1.0
+      },
+      "qualifiers": {
+        "currency": null,
+        "count": null,
+        "period": null
+      },
+      "grounded": true,
+      "grounding_basis": [
+        "ordinal:2"
+      ],
+      "time_scope": null,
+      "condition_ids": [],
+      "alternatives": [],
+      "bound_op": null,
+      "bound": null,
+      "locator": {
+        "page": null,
+        "section_path": [],
+        "start": 165,
+        "end": 214,
+        "cell": null,
+        "bbox": null,
+        "quote": "Путь первого равен x км, путь второго равен y км."
+      },
+      "sentence": "Путь первого равен x км, путь второго равен y км."
+    },
+    {
+      "id": "34ca8d70-fac9-5e0a-a0b3-f87428ae2b8c",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "quantity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.9,
+        "source": 0.6,
+        "support": 0.0
+      },
+      "entity_id": "510e8d4f-a6ed-5745-b660-9efe8b444724",
+      "attribute": "встреч",
+      "role": "time",
+      "value": 1.9999999999999998,
+      "symbol": "t",
+      "interval": null,
+      "approx": false,
+      "tolerance": null,
+      "unit_raw": "часов",
+      "unit_norm": "h",
+      "unit_known": true,
+      "unit_factor": 3600.0,
+      "dimensionless_declared": false,
+      "dim": {
+        "T": 1.0
+      },
+      "qualifiers": {
+        "currency": null,
+        "count": null,
+        "period": null
+      },
+      "grounded": true,
+      "grounding_basis": [
+        "role:time"
+      ],
+      "time_scope": null,
+      "condition_ids": [],
+      "alternatives": [],
+      "bound_op": null,
+      "bound": null,
+      "locator": {
+        "page": null,
+        "section_path": [],
+        "start": 215,
+        "end": 248,
+        "cell": null,
+        "bbox": null,
+        "quote": "Встреча происходит через t часов."
+      },
+      "sentence": "Встреча происходит через t часов."
+    }
+  ],
+  "formulas": [
+    {
+      "id": "6130f9ff-64b8-53e8-b8b2-565b61b5c11c",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "formula",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "lhs": "path",
+      "rhs": "x + y",
+      "ast": {
+        "op": "+",
+        "args": [
+          {
+            "op": "var",
+            "name": "x"
+          },
+          {
+            "op": "var",
+            "name": "y"
+          }
+        ]
+      },
+      "law_type": "balance",
+      "basis": "part_whole",
+      "formalization_level": "M4",
+      "symbols": [
+        "83616382-bba7-581f-ac19-f705e9aa7dbb",
+        "c7a9f06f-b394-5fee-9811-56239a5c65ad",
+        "9dc1786e-a482-544e-a47b-2c78210df973"
+      ],
+      "assumptions": [],
+      "filters": {
+        "f1": true,
+        "f2": true,
+        "f3": true,
+        "f4": true,
+        "reasons": [],
+        "passed": true
+      },
+      "homogeneous": true,
+      "alternatives_of": null,
+      "quote": "Расстояние между пунктами равно 200 км.; Путь первого равен x км, путь второго равен y км.; Путь первого равен x км, путь второго равен y км.",
+      "locator": null,
+      "rejected_reason": null
+    },
+    {
+      "id": "f36b6788-ef30-583a-b74b-31c3aa09fdd4",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "formula",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "lhs": "x",
+      "rhs": "v1 * t",
+      "ast": {
+        "op": "*",
+        "args": [
+          {
+            "op": "var",
+            "name": "v1"
+          },
+          {
+            "op": "var",
+            "name": "t"
+          }
+        ]
+      },
+      "law_type": "closure",
+      "basis": "role+dimension+ordinal",
+      "formalization_level": "M4",
+      "symbols": [
+        "c7a9f06f-b394-5fee-9811-56239a5c65ad",
+        "eb0bfd31-ec75-550c-889e-86460e9a19a5",
+        "34ca8d70-fac9-5e0a-a0b3-f87428ae2b8c"
+      ],
+      "assumptions": [],
+      "filters": {
+        "f1": true,
+        "f2": true,
+        "f3": true,
+        "f4": true,
+        "reasons": [],
+        "passed": true
+      },
+      "homogeneous": true,
+      "alternatives_of": null,
+      "quote": "Путь первого равен x км, путь второго равен y км.; Скорость первого тела равна 60 км/ч, скорость второго тела равна 40 км/ч.; Встреча происходит через t часов.",
+      "locator": null,
+      "rejected_reason": null
+    },
+    {
+      "id": "7535abc4-3f83-548b-8c4e-6a3a3b0b15f1",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "formula",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "lhs": "y",
+      "rhs": "v2 * t",
+      "ast": {
+        "op": "*",
+        "args": [
+          {
+            "op": "var",
+            "name": "v2"
+          },
+          {
+            "op": "var",
+            "name": "t"
+          }
+        ]
+      },
+      "law_type": "closure",
+      "basis": "role+dimension+ordinal",
+      "formalization_level": "M4",
+      "symbols": [
+        "9dc1786e-a482-544e-a47b-2c78210df973",
+        "151e29d1-ea9a-51e4-8213-fa8a35691995",
+        "34ca8d70-fac9-5e0a-a0b3-f87428ae2b8c"
+      ],
+      "assumptions": [],
+      "filters": {
+        "f1": true,
+        "f2": true,
+        "f3": true,
+        "f4": true,
+        "reasons": [],
+        "passed": true
+      },
+      "homogeneous": true,
+      "alternatives_of": null,
+      "quote": "Путь первого равен x км, путь второго равен y км.; Скорость первого тела равна 60 км/ч, скорость второго тела равна 40 км/ч.; Встреча происходит через t часов.",
+      "locator": null,
+      "rejected_reason": null
+    }
+  ],
+  "constraints": [
+    {
+      "id": "dd49047a-fde5-5b79-b16f-aad3a2a9dbf5",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "constraint",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "kind": "bounded",
+      "subject_id": null,
+      "subject": "path",
+      "op": "<=",
+      "bound": 200.0,
+      "unit": "km",
+      "wrt": null,
+      "direction": null,
+      "strict": false,
+      "condition_ids": [],
+      "locator": {
+        "page": null,
+        "section_path": [],
+        "start": 249,
+        "end": 276,
+        "cell": null,
+        "bbox": null,
+        "quote": "Расстояние не более 200 км."
+      },
+      "quote": "Расстояние не более 200 км."
+    }
+  ],
+  "conditions": [],
+  "frames": [
+    {
+      "id": "89ec0f18-d682-5c61-be91-e4ae8c460573",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "frame",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "predicate": "part_whole",
+      "participants": [
+        {
+          "entity_id": null,
+          "quantity_id": "83616382-bba7-581f-ac19-f705e9aa7dbb",
+          "role": "whole",
+          "order": null,
+          "text": "Расстояние состоит из пути первого и пути второго."
+        },
+        {
+          "entity_id": null,
+          "quantity_id": "c7a9f06f-b394-5fee-9811-56239a5c65ad",
+          "role": "part[0]",
+          "order": 0,
+          "text": "x"
+        },
+        {
+          "entity_id": null,
+          "quantity_id": "9dc1786e-a482-544e-a47b-2c78210df973",
+          "role": "part[1]",
+          "order": 1,
+          "text": "y"
+        }
+      ],
+      "role_schema": {
+        "whole": "quantity",
+        "part": "quantity[]"
+      },
+      "arity": 3,
+      "condition_ids": [],
+      "span": {
+        "page": null,
+        "section_path": [],
+        "start": 40,
+        "end": 90,
+        "cell": null,
+        "bbox": null,
+        "quote": "Расстояние состоит из пути первого и пути второго."
+      },
+      "projection_loss": null
+    },
+    {
+      "id": "e256a798-2f92-57a8-a14f-f0520f983b88",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "frame",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "predicate": "move",
+      "participants": [
+        {
+          "entity_id": null,
+          "quantity_id": null,
+          "role": "mover",
+          "order": null,
+          "text": "meeting"
+        },
+        {
+          "entity_id": null,
+          "quantity_id": null,
+          "role": "time",
+          "order": null,
+          "text": "t"
+        }
+      ],
+      "role_schema": {
+        "mover": "entity",
+        "time": "quantity"
+      },
+      "arity": 2,
+      "condition_ids": [],
+      "span": {
+        "page": null,
+        "section_path": [],
+        "start": 215,
+        "end": 248,
+        "cell": null,
+        "bbox": null,
+        "quote": "Встреча происходит через t часов."
+      },
+      "projection_loss": null
+    },
+    {
+      "id": "34b2b8ef-0b88-57ee-b5c4-df7ce8c5b1aa",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "frame",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "predicate": "objective",
+      "participants": [
+        {
+          "entity_id": null,
+          "quantity_id": "34ca8d70-fac9-5e0a-a0b3-f87428ae2b8c",
+          "role": "target",
+          "order": null,
+          "text": "t"
+        },
+        {
+          "entity_id": null,
+          "quantity_id": null,
+          "role": "direction",
+          "order": null,
+          "text": "min"
+        }
+      ],
+      "role_schema": {
+        "target": "quantity",
+        "direction": "min|max"
+      },
+      "arity": 2,
+      "condition_ids": [],
+      "span": {
+        "page": null,
+        "section_path": [],
+        "start": 277,
+        "end": 305,
+        "cell": null,
+        "bbox": null,
+        "quote": "Цель — минимизировать время."
+      },
+      "projection_loss": null
+    }
+  ],
+  "relations": [],
+  "entities": [
+    {
+      "id": "736b9b22-8e47-594b-903e-ce0a732b8556",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "entity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "canonical_name": "и:1",
+      "kind": "и",
+      "aliases": [],
+      "identity_status": "resolved",
+      "identity_candidates": [],
+      "ordinal": "1"
+    },
+    {
+      "id": "2aecb017-98c6-52b4-832b-585cff314a08",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "entity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "canonical_name": "тела:1",
+      "kind": "тела",
+      "aliases": [],
+      "identity_status": "resolved",
+      "identity_candidates": [],
+      "ordinal": "1"
+    },
+    {
+      "id": "9ccf9a56-ed04-529e-bbd9-4d7325cc7d00",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "entity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "canonical_name": "равен:1",
+      "kind": "равен",
+      "aliases": [],
+      "identity_status": "resolved",
+      "identity_candidates": [],
+      "ordinal": "1"
+    },
+    {
+      "id": "13192872-a3bd-530a-a2dc-fb8be8556c07",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "entity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "canonical_name": "path",
+      "kind": "path",
+      "aliases": [],
+      "identity_status": "resolved",
+      "identity_candidates": [],
+      "ordinal": null
+    },
+    {
+      "id": "f124f890-df55-58a1-aa23-d972802de109",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "entity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "canonical_name": "тела:2",
+      "kind": "тела",
+      "aliases": [],
+      "identity_status": "resolved",
+      "identity_candidates": [],
+      "ordinal": "2"
+    },
+    {
+      "id": "49c81f54-6869-5482-abd5-280b6f38f470",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "entity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "canonical_name": "путь:1",
+      "kind": "путь",
+      "aliases": [],
+      "identity_status": "resolved",
+      "identity_candidates": [],
+      "ordinal": "1"
+    },
+    {
+      "id": "990bc7a1-1aca-5bfa-b178-168a0a4d0122",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "entity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "canonical_name": "путь:2",
+      "kind": "путь",
+      "aliases": [],
+      "identity_status": "resolved",
+      "identity_candidates": [],
+      "ordinal": "2"
+    },
+    {
+      "id": "510e8d4f-a6ed-5745-b660-9efe8b444724",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "entity",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "canonical_name": "time",
+      "kind": "time",
+      "aliases": [],
+      "identity_status": "resolved",
+      "identity_candidates": [],
+      "ordinal": null
+    }
+  ],
+  "evidences": [
+    {
+      "id": "30f7df5e-95f5-5b10-a255-31de27ad6dbd",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "evidence",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "fragment_id": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+      "kind": "measurement",
+      "proposition": {
+        "quantity_id": "83616382-bba7-581f-ac19-f705e9aa7dbb",
+        "role": "path",
+        "value": 200.0,
+        "symbol": "path",
+        "unit": "km",
+        "quote": "Расстояние между пунктами равно 200 км."
+      },
+      "polarity": "positive",
+      "extraction": {
+        "method": "s07-local",
+        "version": "1.0",
+        "tier": "B",
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "00627f78-7e89-5eff-a2df-9f3d010bff1c",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "evidence",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "fragment_id": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+      "kind": "measurement",
+      "proposition": {
+        "quantity_id": "eb0bfd31-ec75-550c-889e-86460e9a19a5",
+        "role": "speed",
+        "value": 60.0,
+        "symbol": "v1",
+        "unit": "km/h",
+        "quote": "Скорость первого тела равна 60 км/ч, скорость второго тела равна 40 км/ч."
+      },
+      "polarity": "positive",
+      "extraction": {
+        "method": "s07-local",
+        "version": "1.0",
+        "tier": "B",
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "a7d6fae7-c521-5109-8767-7b7104e477a4",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "evidence",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "fragment_id": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+      "kind": "measurement",
+      "proposition": {
+        "quantity_id": "151e29d1-ea9a-51e4-8213-fa8a35691995",
+        "role": "speed",
+        "value": 40.0,
+        "symbol": "v2",
+        "unit": "km/h",
+        "quote": "Скорость первого тела равна 60 км/ч, скорость второго тела равна 40 км/ч."
+      },
+      "polarity": "positive",
+      "extraction": {
+        "method": "s07-local",
+        "version": "1.0",
+        "tier": "B",
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "2a618b0a-8cc6-5fc3-8404-b1f89afd0e27",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "evidence",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "fragment_id": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+      "kind": "assertion",
+      "proposition": {
+        "quantity_id": "c7a9f06f-b394-5fee-9811-56239a5c65ad",
+        "role": "path",
+        "value": null,
+        "symbol": "x",
+        "unit": "km",
+        "quote": "Путь первого равен x км, путь второго равен y км."
+      },
+      "polarity": "positive",
+      "extraction": {
+        "method": "s07-local",
+        "version": "1.0",
+        "tier": "B",
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "74757a24-0978-5791-9a40-7783ce36e172",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "evidence",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "fragment_id": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+      "kind": "assertion",
+      "proposition": {
+        "quantity_id": "9dc1786e-a482-544e-a47b-2c78210df973",
+        "role": "path",
+        "value": null,
+        "symbol": "y",
+        "unit": "km",
+        "quote": "Путь первого равен x км, путь второго равен y км."
+      },
+      "polarity": "positive",
+      "extraction": {
+        "method": "s07-local",
+        "version": "1.0",
+        "tier": "B",
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "10630a22-4ff6-523a-b760-39ec24bf353d",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "evidence",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "fragment_id": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+      "kind": "assertion",
+      "proposition": {
+        "quantity_id": "34ca8d70-fac9-5e0a-a0b3-f87428ae2b8c",
+        "role": "time",
+        "value": null,
+        "symbol": "t",
+        "unit": "h",
+        "quote": "Встреча происходит через t часов."
+      },
+      "polarity": "positive",
+      "extraction": {
+        "method": "s07-local",
+        "version": "1.0",
+        "tier": "B",
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "d78cf489-8631-55f4-ac16-39276cf0e78f",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "evidence",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "fragment_id": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+      "kind": "rule",
+      "proposition": {
+        "constraint_id": "dd49047a-fde5-5b79-b16f-aad3a2a9dbf5",
+        "subject": "path",
+        "op": "<=",
+        "bound": 200.0,
+        "unit": "km"
+      },
+      "polarity": "positive",
+      "extraction": {
+        "method": "s07-local",
+        "version": "1.0",
+        "tier": "B",
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "156312bf-ac61-5086-9b6a-2539e3859910",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "evidence",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "fragment_id": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+      "kind": "assertion",
+      "proposition": {
+        "frame_id": "89ec0f18-d682-5c61-be91-e4ae8c460573",
+        "predicate": "part_whole",
+        "arity": 3,
+        "roles": [
+          "whole",
+          "part[0]",
+          "part[1]"
+        ]
+      },
+      "polarity": "positive",
+      "extraction": {
+        "method": "s05-local",
+        "version": "1.0",
+        "tier": "B",
+        "confidence": 0.8
+      }
+    },
+    {
+      "id": "285be882-3e6f-5b49-8215-60796c2f8eb0",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "evidence",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "fragment_id": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+      "kind": "assertion",
+      "proposition": {
+        "frame_id": "e256a798-2f92-57a8-a14f-f0520f983b88",
+        "predicate": "move",
+        "arity": 2,
+        "roles": [
+          "mover",
+          "time"
+        ]
+      },
+      "polarity": "positive",
+      "extraction": {
+        "method": "s05-local",
+        "version": "1.0",
+        "tier": "B",
+        "confidence": 0.8
+      }
+    },
+    {
+      "id": "1300407e-9808-5db6-8637-d5289dc06da7",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "evidence",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [
+        "7359a500-14e1-5d43-9dcb-eb580b83a5ed"
+      ],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "fragment_id": "7359a500-14e1-5d43-9dcb-eb580b83a5ed",
+      "kind": "assertion",
+      "proposition": {
+        "frame_id": "34b2b8ef-0b88-57ee-b5c4-df7ce8c5b1aa",
+        "predicate": "objective",
+        "arity": 2,
+        "roles": [
+          "target",
+          "direction"
+        ]
+      },
+      "polarity": "positive",
+      "extraction": {
+        "method": "s05-local",
+        "version": "1.0",
+        "tier": "B",
+        "confidence": 0.8
+      }
+    }
+  ],
+  "rejected": [],
+  "gaps": [
+    {
+      "id": "84e6d4ce-574a-5a78-9ccc-3d3aae8d2a6d",
+      "project_id": "ee0a6acb-0f99-539f-b049-82506ffcfd4d",
+      "object_type": "gap",
+      "schema_version": "1.0",
+      "status": "candidate",
+      "epistemic": "REPORTED",
+      "provenance_ids": [],
+      "context_ids": [],
+      "valid_time": null,
+      "transaction_time": null,
+      "supersedes_ids": [],
+      "created_by": "operator@1.0",
+      "confidence": {
+        "extraction": 0.5,
+        "source": 0.5,
+        "support": 0.0
+      },
+      "question": "relation:signed influence is absent",
+      "gap_type": "relation",
+      "affected_ids": [
+        "709afbaa-cbad-5b7d-b064-34238371bdb5"
+      ],
+      "importance": 0.7,
+      "uncertainty": 0.6,
+      "actions": [
+        {
+          "action": "obtain direction evidence",
+          "query": "Find a sentence that states direction (increases/decreases) with subject, object and condition.",
+          "source_type": "source sentence",
+          "effect": 0.8,
+          "cost": 1.0,
+          "mode": "heuristic"
+        }
+      ],
+      "cost_estimate": {}
+    }
+  ]
+}

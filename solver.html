@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<title>U3VE Solver Workbench — model → solution → evidence</title>
+<meta name="theme-color" content="#071018"/>
+<meta name="description" content="A static, deterministic solver workbench for U3VE equation banks: solve, optimise, simulate, estimate, analyse and explore with convergence and sensitivity evidence."/>
+<script src="assets/theme-boot.js?v=240"></script>
+<link rel="stylesheet" href="assets/style.css?v=240"/>
+<link rel="stylesheet" href="assets/themes.css?v=240"/>
+<link rel="stylesheet" href="assets/scroll.css?v=240"/>
+<link rel="stylesheet" href="assets/solver/solver.css?v=250"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3Z' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3Ccircle cx='16' cy='19' r='3' fill='%23ffb15c'/%3E%3C/svg%3E">
+</head>
+<body class="solver-body">
+<a class="skip-link" href="#solver-main">Skip to solver workbench</a>
+<div class="grain"></div>
+<header class="topbar solver-topbar">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 34 34" fill="none">
+        <path d="M17 3 31 29H3L17 3Z" stroke="#5ef2ff" stroke-width="1.2" opacity=".9"/>
+        <path d="M17 9 25.5 24h-17L17 9Z" stroke="#ffb15c" stroke-width="1" opacity=".85"/>
+        <circle cx="17" cy="18.5" r="2.2" fill="#5ef2ff"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <div class="wordmark">U3VE <span>v25.0</span></div>
+      <div class="tagline">Solver Workbench · model → solution → evidence</div>
+    </div>
+  </div>
+  <div class="top-status">
+    <span class="pulse" aria-hidden="true"></span>
+    <span id="solver-status">ready</span>
+  </div>
+  <div class="top-actions">
+    <select data-theme-select aria-label="Theme"></select>
+    <a class="btn ghost" href="index.html" style="text-decoration:none">← Main stand</a>
+    <a class="btn ghost" href="atlas.html" style="text-decoration:none">Atlas tree</a>
+    <a class="btn ghost" href="synthesis.html" style="text-decoration:none">Synthesis</a>
+    <a class="btn ghost" href="solver.html" aria-current="page" style="text-decoration:none">Solver</a>
+    <a class="btn ghost" href="mathesis.html" style="text-decoration:none">Mathesis</a>
+    <a class="btn ghost" href="nexus.html" style="text-decoration:none">Nexus</a>
+  </div>
+</header>
+
+<main class="solver-shell" id="solver-main">
+  <section class="card solver-panel" aria-labelledby="solver-problem-title">
+    <div class="solver-panel-head">
+      <div><div class="eyebrow">01 · PROBLEM</div><h1 id="solver-problem-title">What should be solved</h1></div>
+      <span class="tag">static · deterministic</span>
+    </div>
+    <p class="solver-lead">One text, six modes. The parser never executes code; every expression goes through the U3VE AST, every run is reproducible.</p>
+
+    <div class="solver-modes" id="solver-modes" role="tablist" aria-label="Solver mode">
+      <button type="button" class="solver-mode active" data-solver-mode="solve"><b>Solve</b><span>equations → x</span></button>
+      <button type="button" class="solver-mode" data-solver-mode="optimize"><b>Optimize</b><span>objective + bounds</span></button>
+      <button type="button" class="solver-mode" data-solver-mode="simulate"><b>Simulate</b><span>ODE trajectories</span></button>
+      <button type="button" class="solver-mode" data-solver-mode="estimate"><b>Estimate</b><span>fit parameters</span></button>
+      <button type="button" class="solver-mode" data-solver-mode="analyze"><b>Analyze</b><span>rank · roots · sensitivity</span></button>
+      <button type="button" class="solver-mode" data-solver-mode="explore"><b>Explore</b><span>sweep a variable</span></button>
+    </div>
+    <p class="solver-mode-hint" id="solver-mode-hint">Find x from equations and constraints. Linear, nonlinear, square and least-squares systems.</p>
+
+    <label class="solver-label" for="solver-text">Model text</label>
+    <textarea id="solver-text" class="solver-text" spellcheck="false" maxlength="200000" aria-label="Solver model text"></textarea>
+    <div class="solver-actions">
+      <button class="btn primary" id="solver-run" type="button">Run solver</button>
+      <button class="btn ghost" id="solver-example" type="button">Load example</button>
+      <button class="btn ghost" id="solver-import" type="button">Import bank</button>
+      <input type="file" id="solver-file" accept=".json,.u3ve.json,application/json" hidden>
+      <button class="btn ghost" id="solver-clear" type="button">Clear</button>
+    </div>
+    <div class="solver-examples" id="solver-examples" aria-label="Examples"></div>
+
+    <div class="solver-options">
+      <label>Tolerance<input id="solver-tolerance" type="number" min="1e-14" max="1e-2" step="1e-10" value="1e-8" inputmode="decimal"></label>
+      <label>Max iterations<input id="solver-iterations" type="number" min="1" max="20000" step="1" value="120" inputmode="numeric"></label>
+      <label>Starts<input id="solver-starts" type="number" min="1" max="64" step="1" value="12" inputmode="numeric"></label>
+      <label>Samples<input id="solver-samples" type="number" min="3" max="80" step="1" value="24" inputmode="numeric"></label>
+      <label>Sweep variable<select id="solver-variable" aria-label="Sweep variable"></select></label>
+      <label>Output<select id="solver-output" aria-label="Output variable"></select></label>
+      <label class="solver-engine-field">Engine<select id="solver-engine" aria-label="Solver engine"><option value="builtin">Built-in · deterministic</option><option value="highs">HiGHS 1.16.1 · LP/MIP/QP</option></select></label>
+      <label class="solver-engine-field">Engine state<span id="solver-engine-state" class="solver-engine-state">built-in</span></label>
+    </div>
+    <div class="solver-engine-bar">
+      <button class="btn ghost" id="solver-engine-load" type="button">Load engine</button>
+      <span id="solver-engine-hint">Optional. HiGHS runs locally in a worker; no network after load.</span>
+    </div>
+
+    <div class="solver-grammar">
+      <b>Grammar</b> · <code>y = f(x)</code> · <code>x + y = 10</code> · <code>x in [0, 10]</code> · <code>constraint x + y &lt;= 10</code> · <code>constraint x + y = 4</code><br>
+      <code>maximize 3*x + 2*y</code> · <code>@param a = 1 [0, 5]</code> · <code>@data x = 0,1,2</code><br>
+      <code>dydt = -0.4*y</code> · <code>y(0) = 10</code> · <code>t in [0, 20]</code> · <code>@sweep x</code> · <code>@output y</code>
+    </div>
+    <div id="solver-diagnostics" class="solver-scroll" aria-live="polite"></div>
+  </section>
+
+  <div class="solver-center">
+    <section class="card solver-panel" aria-labelledby="solver-verdict-title">
+      <div class="solver-panel-head">
+        <div><div class="eyebrow">02 · VERDICT</div><h2 id="solver-verdict-title">What the run found</h2></div>
+        <span class="tag">live evidence</span>
+      </div>
+      <div id="solver-verdict"></div>
+      <div id="solver-stats" class="solver-stats"></div>
+      <div id="solver-solution" class="solver-table-wrap" aria-live="polite"></div>
+      <div id="solver-chart-tabs" class="solver-chart-tabs" role="tablist" aria-label="Chart"></div>
+      <div class="solver-chart"><canvas id="solver-chart" role="img" aria-label="Solver chart"></canvas></div>
+      <div id="solver-chart-note" class="solver-chart-note"></div>
+    </section>
+
+    <section class="card solver-panel" aria-labelledby="solver-evidence-title">
+      <div class="solver-panel-head">
+        <div><div class="eyebrow">03 · EVIDENCE</div><h2 id="solver-evidence-title">Constraints, iterations, roots</h2></div>
+        <span class="tag">no hidden state</span>
+      </div>
+      <p class="solver-lead">The solver reports what it checked, not just the answer. A non-converged point is never presented as a solution.</p>
+      <div id="solver-constraints" class="solver-table-wrap"></div>
+      <div id="solver-duals" class="solver-table-wrap" style="margin-top:8px"></div>
+      <div id="solver-trace" class="solver-table-wrap" style="margin-top:8px"></div>
+      <div id="solver-roots" class="solver-table-wrap" style="margin-top:8px"></div>
+    </section>
+  </div>
+
+  <aside class="solver-inspector" aria-label="Inspector">
+    <section class="card solver-panel" aria-labelledby="solver-metrics-title">
+      <div class="solver-panel-head"><div><div class="eyebrow">04 · DIAGNOSTICS</div><h2 id="solver-metrics-title">Machine state</h2></div></div>
+      <div id="solver-metrics"></div>
+    </section>
+    <section class="card solver-panel" aria-labelledby="solver-export-title">
+      <div class="solver-panel-head"><div><div class="eyebrow">05 · HANDOFF</div><h2 id="solver-export-title">Take it with you</h2></div></div>
+      <p class="solver-lead">Export the complete problem, solution, trace and diagnostics as one JSON envelope. Nothing leaves the browser.</p>
+      <div class="solver-export">
+        <button class="btn primary" id="solver-export" type="button">Export result JSON</button>
+        <button class="btn ghost" id="solver-return" type="button">Return to Mathesis</button>
+        <button class="btn ghost" id="solver-copy" type="button">Copy result</button>
+      </div>
+      <div class="solver-grammar" style="margin-top:10px">
+        <b>Deterministic</b> · no random starts · no network · no eval.<br>
+        <b>Contract</b> · <code>u3ve.solver.solution/1.1</code>
+      </div>
+    </section>
+    <section class="card solver-panel" aria-labelledby="solver-cert-title">
+      <div class="solver-panel-head"><div><div class="eyebrow">06 · CERTIFICATE</div><h2 id="solver-cert-title">Independent check</h2></div><span class="tag" id="solver-cert-verdict">—</span></div>
+      <p class="solver-lead">Every run carries a deterministic certificate: finite values, equation residuals, constraint satisfaction, uniqueness and a digest. Verify recomputes the evidence, it does not trust the first run.</p>
+      <div id="solver-certificate"></div>
+      <div class="solver-export" style="margin-top:10px">
+        <button class="btn primary" id="solver-verify" type="button">Verify certificate</button>
+        <button class="btn ghost" id="solver-pin-a" type="button">Pin A</button>
+        <button class="btn ghost" id="solver-pin-b" type="button">Pin B</button>
+        <button class="btn ghost" id="solver-report" type="button">Report .md</button>
+      </div>
+      <div id="solver-compare" class="solver-table-wrap" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card solver-panel" aria-labelledby="solver-about-title">
+      <div class="solver-panel-head"><div><div class="eyebrow">07 · METHOD</div><h2 id="solver-about-title">What runs</h2></div></div>
+      <div class="solver-metrics">
+        <dt>linear</dt><dd>LU / least squares</dd>
+        <dt>nonlinear</dt><dd>damped Newton</dd>
+        <dt>starts</dt><dd>deterministic grid</dd>
+        <dt>LP</dt><dd id="method-lp">two-phase simplex</dd>
+        <dt>NLP</dt><dd id="method-nlp">projected penalty</dd>
+        <dt>engine</dt><dd id="method-engine">built-in</dd>
+        <dt>ODE</dt><dd>RK4 / DOPRI5</dd>
+        <dt>fit</dt><dd>Levenberg–Marquardt</dd>
+        <dt>analysis</dt><dd>rank / nullspace</dd>
+      </div>
+    </section>
+  </aside>
+</main>
+<footer class="solver-footer">
+  <b>U3VE Solver Workbench v25.0 · Solver Plus</b> · static, offline-first, no backend required. The page reads a U3VE equation bank, never executes uploaded code, and keeps every numerical claim traceable to a residual, a constraint or an iteration.
+</footer>
+
+<script src="assets/theme.js?v=240"></script>
+<script>U3VE.Theme.init();</script>
+<script src="assets/scroll-mode.js?v=240"></script>
+<script src="assets/expr.js?v=244"></script>
+<script src="assets/synth/linalg.js?v=244"></script>
+<script src="assets/synth/bank.js?v=244"></script>
+<script src="assets/synth/optimize.js?v=240"></script>
+<script src="assets/synth/ode.js?v=240"></script>
+<script src="assets/solver/solver-core.js?v=250"></script>
+<script src="assets/domain/canonical-json.js?v=250"></script>
+<script src="assets/domain/fnv1a.js?v=250"></script>
+<script src="assets/domain/handoff.js?v=250"></script>
+<script src="assets/solver/solver-handoff.js?v=250"></script>
+<script src="assets/engines/engine-registry.js?v=244"></script>
+<script src="assets/solver/solver-charts.js?v=244"></script>
+<script src="assets/solver/solver-ui.js?v=250"></script>
+</body>
+</html>

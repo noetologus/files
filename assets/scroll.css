@@ -1,0 +1,271 @@
+/* U3VE studio scroll contract (SPEC-017 §2: INV-SCROLL, INV-SCROLL-2, INV-TEX).
+
+   Why this file exists: `body{overflow:hidden}` asserts that no content needs a scroll
+   path, and `flex:1` on a shell resolves only inside a flex parent of definite height.
+   On Mathesis/Synthesis/Nexus the shell sat directly under <body>, so neither held —
+   1.9k-3.9k px of content lived inside a 900 px clipped body with no overflow path in
+   any ancestor. Measured before the fix: wheel moved 0 -> 0 on all three pages.
+
+   Two explicit modes, never both at once (a nested wheel that steals the gesture from
+   its parent is itself a defect):
+     · body.u3ve-columns — the shell is a real flex column, each pane owns a scroll path;
+     · body.u3ve-stacked — the page owns one common scroll, panes never clip.
+   assets/scroll-mode.js selects one (viewport width + user override, persisted). Without
+   JS the media fallback at the bottom keeps the same behaviour, so a missing script can
+   never clip content. */
+
+/* ---------------- Mathesis: three true columns ---------------- */
+
+body.mathesis-body:not(.u3ve-stacked) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.mathesis-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+body.mathesis-body:not(.u3ve-stacked) .mathesis-shell {
+  overflow: hidden;
+}
+.mg-pane {
+  min-height: 0;
+}
+body.mathesis-body:not(.u3ve-stacked) .mg-pane {
+  overscroll-behavior: contain;
+}
+
+/* Pane headers stay reachable while their pane scrolls. The strip repeats the pane's own
+   top colour, otherwise a sticky header reads as a band across the column. */
+body.mathesis-body:not(.u3ve-stacked) .mg-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding-top: 18px;
+  margin-top: -18px;
+}
+body.mathesis-body:not(.u3ve-stacked) .mg-report .mg-head {
+  background: linear-gradient(180deg, var(--bg) 78%, transparent);
+}
+body.mathesis-body:not(.u3ve-stacked) .mg-input .mg-head,
+body.mathesis-body:not(.u3ve-stacked) .mg-artifacts .mg-head {
+  background: linear-gradient(180deg, var(--bg2) 78%, transparent);
+}
+body.mathesis-body:not(.u3ve-stacked) .mg-tabs {
+  position: sticky;
+  top: 74px;
+  z-index: 2;
+  background: var(--bg);
+  padding: 4px 0 6px;
+}
+
+/* ---------------- Nexus: three columns, each scrollable ---------------- */
+
+body.nexus-body:not(.u3ve-stacked) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.nexus-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+body.nexus-body:not(.u3ve-stacked) .nexus-shell {
+  overflow: hidden;
+  align-items: stretch;
+}
+body.nexus-body:not(.u3ve-stacked) .nexus-shell > .nexus-left,
+body.nexus-body:not(.u3ve-stacked) .nexus-shell > .nexus-center,
+body.nexus-body:not(.u3ve-stacked) .nexus-shell > .nexus-right {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--accent-rgb), .22) transparent;
+}
+/* The graph canvas was fixed at 800 px, which on a 900 px laptop left no visible height
+   for 06 · RESULT — one reason Solve looked dead. It now fits the viewport. */
+body.nexus-body:not(.u3ve-stacked) .nexus-canvas {
+  height: clamp(300px, 52dvh, 760px);
+}
+body.nexus-body:not(.u3ve-stacked) .nexus-workspace {
+  min-height: 0;
+}
+body.nexus-body:not(.u3ve-stacked) .nexus-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: linear-gradient(180deg, var(--bg) 76%, transparent);
+}
+/* The three columns are flex columns, so once the viewport is the height limit their
+   panels get *squashed* instead of overflowing: the model-graph canvas measured 546 px
+   of content inside a 199 px box. Panels must keep their natural height and let the
+   column scroll — that is what makes block 06 · RESULT reachable at all. */
+.nexus-left > .nexus-panel,
+.nexus-center > .nexus-panel,
+.nexus-right > .nexus-panel {
+  flex: 0 0 auto;
+}
+
+/* ---------------- Synthesis: one common scroll plus bounded panels ----------------
+
+   Synthesis is a mixed grid (three panels side by side, then full-width rows). Six
+   viewport-height scrollers there would stack six near-full-screen boxes and fight the
+   wheel, so the page owns one common scroll and each panel additionally gets a bounded
+   path of its own — that is what "block scrolls plus a common scroll" requires. */
+
+body.synth-body {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+/* No `overscroll-behavior: contain` here on purpose: when a panel's own content runs out,
+   the wheel must chain to the page. Mathesis/Nexus lock the viewport, so their panes do
+   contain; Synthesis keeps both paths reachable. */
+body.synth-body.u3ve-columns .synth-panel {
+  max-height: calc(100dvh - 150px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+body.synth-body.u3ve-columns .synth-panel-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, var(--panel) 74%, transparent);
+}
+.synth-table-wrap {
+  max-height: min(340px, 40dvh);
+}
+
+/* ---------------- stacked mode: exactly one scroll owner ---------------- */
+
+body.u3ve-stacked.mathesis-body,
+body.u3ve-stacked.nexus-body,
+body.u3ve-stacked.synth-body {
+  display: block;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: visible;
+  overflow-x: hidden;
+}
+body.u3ve-stacked .mathesis-shell,
+body.u3ve-stacked .nexus-shell {
+  display: block;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+body.u3ve-stacked .mg-pane,
+body.u3ve-stacked .nexus-left,
+body.u3ve-stacked .nexus-center,
+body.u3ve-stacked .nexus-right,
+body.u3ve-stacked .synth-panel {
+  overflow: visible;
+  max-height: none;
+}
+body.u3ve-stacked .mg-head,
+body.u3ve-stacked .mg-tabs,
+body.u3ve-stacked .synth-panel-head,
+body.u3ve-stacked .nexus-toolbar {
+  position: static;
+}
+body.u3ve-stacked .nexus-canvas {
+  height: clamp(320px, 70dvh, 760px);
+}
+/* the topbar must survive living inside a scrolling page */
+body.u3ve-stacked .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+/* No-JS escape hatch (INV-SCROLL-4). Without scroll-mode.js there is no mode class, so the
+   viewport lock above would clip static content that needs no script to be read — measured on
+   nexus.html with scripting off: docHeight 900 = viewport, wheel moved 0. The hatch must be
+   unconditional (a 1440px window clips exactly like a 900px one) and must out-specify the
+   mode rules, which is why each selector carries the body class of its own studio. With JS on,
+   scroll-mode.js sets html.u3ve-js before first paint and the studio layout returns. */
+html:not(.u3ve-js) body.mathesis-body,
+html:not(.u3ve-js) body.nexus-body,
+html:not(.u3ve-js) body.synth-body {
+  display: block !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  overflow: visible !important;
+  overflow-x: hidden !important;
+}
+
+html:not(.u3ve-js) body.mathesis-body:not(.u3ve-stacked) .mathesis-shell,
+html:not(.u3ve-js) body.nexus-body:not(.u3ve-stacked) .nexus-shell,
+html:not(.u3ve-js) body.synth-body:not(.u3ve-stacked) .synth-shell {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+html:not(.u3ve-js) body.mathesis-body:not(.u3ve-stacked) .mg-pane,
+html:not(.u3ve-js) body.nexus-body:not(.u3ve-stacked) .nexus-left,
+html:not(.u3ve-js) body.nexus-body:not(.u3ve-stacked) .nexus-center,
+html:not(.u3ve-js) body.nexus-body:not(.u3ve-stacked) .nexus-right,
+html:not(.u3ve-js) body.synth-body:not(.u3ve-stacked) .synth-panel {
+  overflow: visible !important;
+  max-height: none !important;
+  height: auto !important;
+}
+
+html:not(.u3ve-js) body .mg-head,
+html:not(.u3ve-js) body .mg-tabs,
+html:not(.u3ve-js) body .synth-panel-head,
+html:not(.u3ve-js) body .nexus-toolbar {
+  position: static !important;
+}
+
+/* Print: the viewport lock exists to make a studio usable on screen. On paper the same
+   rules would cut columns mid-content, so the page owns one continuous flow instead. */
+@media print {
+  body.mathesis-body,
+  body.nexus-body,
+  body.synth-body {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  .mathesis-shell,
+  .nexus-shell,
+  .synth-shell {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  .mg-pane,
+  .nexus-left,
+  .nexus-center,
+  .nexus-right,
+  .synth-panel {
+    overflow: visible;
+    max-height: none;
+    height: auto;
+  }
+  .mg-head,
+  .mg-tabs,
+  .synth-panel-head,
+  .nexus-toolbar,
+  .nexus-topbar,
+  .scroll-mode-toggle {
+    position: static;
+  }
+  .scroll-mode-toggle,
+  .mg-toast,
+  #synth-toast,
+  #nexus-toast {
+    display: none;
+  }
+}

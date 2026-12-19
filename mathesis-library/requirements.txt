@@ -1,0 +1,14 @@
+# Shared, CPU-only backend stack. Keep this list deliberately small.
+# Models are downloaded by bootstrap.sh into the shared venv, not committed.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+sqlalchemy>=2.0,<3
+pydantic>=2.7,<3
+python-multipart>=0.0.9,<1
+spacy>=3.7,<4
+pymorphy3>=2.0,<3
+pymorphy3-dicts-ru>=2.4,<3
+sympy>=1.12,<2
+pint>=0.23,<1
+z3-solver>=4.12,<5
+psycopg[binary]>=3.1,<4

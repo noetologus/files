@@ -1,0 +1,28 @@
+[Unit]
+Description=Mathesis deep-analysis API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mathesis
+Group=mathesis
+WorkingDirectory=/srv/mathesis/current
+EnvironmentFile=/etc/mathesis/api.env
+ExecStart=/srv/mathesis/current/server/run.sh
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+
+# The service only needs its shared library, the release tree and the DB.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/mathesis/library /srv/mathesis/current/server/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+[Install]
+WantedBy=multi-user.target
