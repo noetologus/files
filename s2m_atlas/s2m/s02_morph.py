@@ -15,6 +15,12 @@ NOUN_EXCEPTIONS = {
     "вероятность", "часть", "поверхность", "область", "связь", "зависимость",
     "производительность", "пропускная", "напряжение", "давление", "энергия",
     "система", "системы", "системе", "систему", "системой", "систем",
+    # Short nouns whose shape matches a verb or an adverb suffix: -ть infinitive,
+    # -о adverb, -ал past tense, -ит verb.  Lexicon gap, not domain knowledge.
+    "сеть", "сети", "сетью", "свет", "света", "свете", "сила", "силы", "силе",
+    "силу", "силой", "дерево", "дерева", "дереве", "топливо", "топлива",
+    "топливе", "изделие", "изделия", "изделии", "терминал", "терминала",
+    "терминале", "персонал", "персонала", "дебит", "дебита", "поток", "потока",
 }
 ADVERB_EXCEPTIONS = {"навстречу", "всегда", "быстро", "сильно", "примерно", "почти", "только", "обычно"}
 INTRO_STOP = {"итоге", "кстати", "целом", "общем", "частности", "примеру", "сожалению", "сути", "самом", "деле", "наконец", "во-первых", "во-вторых", "следовательно", "однако", "итак", "впрочем", "действительно", "безусловно", "конечно"}
@@ -63,6 +69,9 @@ def analyse(token: str) -> TokenInfo:
         return TokenInfo(token, low, "verb", 0.85, False, 1)
     if low in EN_NOUNS or (len(low) > 4 and low.endswith(("ance", "ence", "tion", "ment", "ness", "ity", "ship"))):
         return TokenInfo(token, low, "noun", 0.85, False, 1)
+    if len(low) > 5 and low.endswith(("ение", "ание", "яние")):
+        # Verbal nouns: adjectives in this shape end in -енный, not -ение.
+        return TokenInfo(token, low, "noun", 0.75, False)
     if low.endswith(ADJ_SUFFIXES):
         return TokenInfo(token, low, "adj", 0.50, True)
     if low.endswith(("ость", "есть", "ность")):

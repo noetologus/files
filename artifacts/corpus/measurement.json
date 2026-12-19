@@ -3,36 +3,13 @@
   "corpus_sha256": "5751ca127a789fde611ba251aa331f453f6edb52d8b3e9418010c4ecc9e0f020",
   "documents": 400,
   "human_verification": "N/A — owner decision: no independent reviewers available",
-  "miss_count": 249,
+  "miss_count": 226,
   "misses": [
     {
       "conflict_fn": 0,
       "conflict_fp": 0,
       "entity_fn": 0,
       "entity_fp": 1,
-      "expected_entities": [
-        "pump"
-      ],
-      "expected_quantities": [
-        "flow:36.0"
-      ],
-      "id": "G-005",
-      "produced_entities": [
-        "pump",
-        "quantity"
-      ],
-      "produced_quantities": [
-        "flow:36.0"
-      ],
-      "quantity_fn": 0,
-      "quantity_fp": 0,
-      "stratum": "simple_quant"
-    },
-    {
-      "conflict_fn": 0,
-      "conflict_fp": 0,
-      "entity_fn": 0,
-      "entity_fp": 2,
       "expected_entities": [
         "конвейер"
       ],
@@ -42,7 +19,6 @@
       "id": "G-010",
       "produced_entities": [
         "конвейер",
-        "скоростью",
         "скорость"
       ],
       "produced_quantities": [
@@ -223,7 +199,7 @@
       "conflict_fn": 0,
       "conflict_fp": 0,
       "entity_fn": 0,
-      "entity_fp": 2,
+      "entity_fp": 1,
       "expected_entities": [
         "вода"
       ],
@@ -234,7 +210,6 @@
       "id": "G-032",
       "produced_entities": [
         "вод",
-        "давлении",
         "давлени"
       ],
       "produced_quantities": [
@@ -380,7 +355,7 @@
       "id": "G-041",
       "produced_entities": [
         "кабел",
-        "area"
+        "сечение"
       ],
       "produced_quantities": [
         "length:150.0",
@@ -440,6 +415,28 @@
     {
       "conflict_fn": 0,
       "conflict_fp": 0,
+      "entity_fn": 1,
+      "entity_fp": 1,
+      "expected_entities": [
+        "станок"
+      ],
+      "expected_quantities": [
+        "energy:3.2"
+      ],
+      "id": "G-045",
+      "produced_entities": [
+        "потребление"
+      ],
+      "produced_quantities": [
+        "energy:3.2"
+      ],
+      "quantity_fn": 0,
+      "quantity_fp": 0,
+      "stratum": "technical_spec"
+    },
+    {
+      "conflict_fn": 0,
+      "conflict_fp": 0,
       "entity_fn": 0,
       "entity_fp": 1,
       "expected_entities": [
@@ -488,7 +485,7 @@
       "conflict_fn": 0,
       "conflict_fp": 0,
       "entity_fn": 0,
-      "entity_fp": 2,
+      "entity_fp": 1,
       "expected_entities": [
         "сеть"
       ],
@@ -499,7 +496,6 @@
       "id": "G-049",
       "produced_entities": [
         "сет",
-        "напряжении",
         "напряжени"
       ],
       "produced_quantities": [
@@ -524,7 +520,7 @@
       "id": "G-050",
       "produced_entities": [
         "погрешность",
-        "диапазона"
+        "диапазон"
       ],
       "produced_quantities": [
         "accuracy:0.25"
@@ -532,29 +528,6 @@
       "quantity_fn": 0,
       "quantity_fp": 0,
       "stratum": "technical_spec"
-    },
-    {
-      "conflict_fn": 0,
-      "conflict_fp": 0,
-      "entity_fn": 0,
-      "entity_fp": 1,
-      "expected_entities": [
-        "линия"
-      ],
-      "expected_quantities": [
-        "capacity:1200.0"
-      ],
-      "id": "G-051",
-      "produced_entities": [
-        "лини",
-        "час"
-      ],
-      "produced_quantities": [
-        "capacity:1200.0"
-      ],
-      "quantity_fn": 0,
-      "quantity_fp": 0,
-      "stratum": "production"
     },
     {
       "conflict_fn": 0,
@@ -617,7 +590,7 @@
       "id": "G-056",
       "produced_entities": [
         "конвейер",
-        "минуту"
+        "минут"
       ],
       "produced_quantities": [
         "capacity:60.0"
@@ -640,7 +613,7 @@
       "id": "G-059",
       "produced_entities": [
         "склад",
-        "сутки"
+        "сутк"
       ],
       "produced_quantities": [
         "capacity:45.0"
@@ -696,29 +669,6 @@
     {
       "conflict_fn": 0,
       "conflict_fp": 0,
-      "entity_fn": 0,
-      "entity_fp": 1,
-      "expected_entities": [
-        "упаковщик"
-      ],
-      "expected_quantities": [
-        "capacity:900.0"
-      ],
-      "id": "G-063",
-      "produced_entities": [
-        "упаковщик",
-        "час"
-      ],
-      "produced_quantities": [
-        "capacity:900.0"
-      ],
-      "quantity_fn": 0,
-      "quantity_fp": 0,
-      "stratum": "production"
-    },
-    {
-      "conflict_fn": 0,
-      "conflict_fp": 0,
       "entity_fn": 1,
       "entity_fp": 1,
       "expected_entities": [
@@ -752,7 +702,7 @@
       "id": "G-067",
       "produced_entities": [
         "завод",
-        "пике"
+        "пик"
       ],
       "produced_quantities": [
         "power:4.5"
@@ -831,29 +781,6 @@
     {
       "conflict_fn": 0,
       "conflict_fp": 0,
-      "entity_fn": 0,
-      "entity_fp": 1,
-      "expected_entities": [
-        "проект"
-      ],
-      "expected_quantities": [
-        "margin:18.0"
-      ],
-      "id": "G-079",
-      "produced_entities": [
-        "проект",
-        "проекту"
-      ],
-      "produced_quantities": [
-        "margin:18.0"
-      ],
-      "quantity_fn": 0,
-      "quantity_fp": 0,
-      "stratum": "finance"
-    },
-    {
-      "conflict_fn": 0,
-      "conflict_fp": 0,
       "entity_fn": 1,
       "entity_fp": 2,
       "expected_entities": [
@@ -869,29 +796,6 @@
       ],
       "produced_quantities": [
         "ratio:12.0"
-      ],
-      "quantity_fn": 0,
-      "quantity_fp": 0,
-      "stratum": "finance"
-    },
-    {
-      "conflict_fn": 0,
-      "conflict_fp": 0,
-      "entity_fn": 0,
-      "entity_fp": 1,
-      "expected_entities": [
-        "логистика"
-      ],
-      "expected_quantities": [
-        "cost:4600000.0"
-      ],
-      "id": "G-081",
-      "produced_entities": [
-        "логистик",
-        "логистику"
-      ],
-      "produced_quantities": [
-        "cost:4600000.0"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
@@ -922,28 +826,117 @@
     {
       "conflict_fn": 0,
       "conflict_fp": 0,
+      "entity_fn": 1,
+      "entity_fp": 1,
+      "expected_entities": [
+        "продажа"
+      ],
+      "expected_quantities": [
+        "margin:11.0"
+      ],
+      "id": "G-090",
+      "produced_entities": [
+        "рентабельность"
+      ],
+      "produced_quantities": [
+        "ratio:11.0"
+      ],
+      "quantity_fn": 0,
+      "quantity_fp": 0,
+      "stratum": "finance"
+    },
+    {
+      "conflict_fn": 0,
+      "conflict_fp": 0,
+      "entity_fn": 1,
+      "entity_fp": 1,
+      "expected_entities": [
+        "компания"
+      ],
+      "expected_quantities": [
+        "cost:32000000.0"
+      ],
+      "id": "G-091",
+      "produced_entities": [
+        "долг"
+      ],
+      "produced_quantities": [
+        "ratio:32000000.0"
+      ],
+      "quantity_fn": 0,
+      "quantity_fp": 0,
+      "stratum": "finance"
+    },
+    {
+      "conflict_fn": 0,
+      "conflict_fp": 0,
       "entity_fn": 0,
       "entity_fp": 1,
       "expected_entities": [
-        "штраф"
+        "налог"
       ],
       "expected_quantities": [
-        "ratio:0.1"
+        "ratio:20.0"
       ],
-      "id": "G-088",
+      "id": "G-092",
       "produced_entities": [
-        "штраф",
-        "день"
+        "налог",
+        "прибыль"
       ],
       "produced_quantities": [
-        "ratio:0.1"
+        "ratio:20.0"
+      ],
+      "quantity_fn": 0,
+      "quantity_fp": 0,
+      "stratum": "finance"
+    },
+    {
+      "conflict_fn": 0,
+      "conflict_fp": 0,
+      "entity_fn": 1,
+      "entity_fp": 1,
+      "expected_entities": [
+        "проект"
+      ],
+      "expected_quantities": [
+        "time:3.5"
+      ],
+      "id": "G-098",
+      "produced_entities": [
+        "окупаемость"
+      ],
+      "produced_quantities": [
+        "time:3.5"
+      ],
+      "quantity_fn": 0,
+      "quantity_fp": 0,
+      "stratum": "finance"
+    },
+    {
+      "conflict_fn": 0,
+      "conflict_fp": 0,
+      "entity_fn": 0,
+      "entity_fp": 1,
+      "expected_entities": [
+        "скидка"
+      ],
+      "expected_quantities": [
+        "ratio:7.0"
+      ],
+      "id": "G-099",
+      "produced_entities": [
+        "скидк",
+        "дилер"
+      ],
+      "produced_quantities": [
+        "discount:7.0"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
       "stratum": "finance"
     }
   ],
-  "run_id": "1ac6802922c18a4cd2ad212c",
+  "run_id": "7a1ab13735048ef2cf09c042",
   "schema": "u3ve.corpus.measurement/1.0",
   "strata": {
     "ambiguous": {
@@ -958,16 +951,16 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.528302,
-        "precision": 0.482759,
-        "recall": 0.583333
+        "f1": 0.576923,
+        "precision": 0.535714,
+        "recall": 0.625
       },
-      "entity_fn": 10,
-      "entity_fp": 15,
-      "entity_tp": 14,
+      "entity_fn": 9,
+      "entity_fp": 13,
+      "entity_tp": 15,
       "entity_wilson": [
-        0.388343,
-        0.755327
+        0.427096,
+        0.788409
       ],
       "frontier_accuracy": 0.96,
       "frontier_at_least_accuracy": 1.0,
@@ -999,16 +992,16 @@
       "conflict_fp": 0,
       "conflict_tp": 25,
       "entity": {
-        "f1": 0.656716,
-        "precision": 0.52381,
-        "recall": 0.88
+        "f1": 0.707692,
+        "precision": 0.575,
+        "recall": 0.92
       },
-      "entity_fn": 3,
-      "entity_fp": 20,
-      "entity_tp": 22,
+      "entity_fn": 2,
+      "entity_fp": 17,
+      "entity_tp": 23,
       "entity_wilson": [
-        0.700438,
-        0.958333
+        0.750335,
+        0.97778
       ],
       "frontier_accuracy": 1.0,
       "frontier_at_least_accuracy": 1.0,
@@ -1040,12 +1033,12 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.84375,
-        "precision": 0.75,
+        "f1": 0.857143,
+        "precision": 0.771429,
         "recall": 0.964286
       },
       "entity_fn": 1,
-      "entity_fp": 9,
+      "entity_fp": 8,
       "entity_tp": 27,
       "entity_wilson": [
         0.822874,
@@ -1081,16 +1074,16 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.507937,
-        "precision": 0.421053,
-        "recall": 0.64
+        "f1": 0.631579,
+        "precision": 0.5625,
+        "recall": 0.72
       },
-      "entity_fn": 9,
-      "entity_fp": 22,
-      "entity_tp": 16,
+      "entity_fn": 7,
+      "entity_fp": 14,
+      "entity_tp": 18,
       "entity_wilson": [
-        0.445182,
-        0.797523
+        0.52423,
+        0.857163
       ],
       "frontier_accuracy": 1.0,
       "frontier_at_least_accuracy": 1.0,
@@ -1122,16 +1115,16 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.727273,
-        "precision": 0.666667,
-        "recall": 0.8
+        "f1": 0.705882,
+        "precision": 0.692308,
+        "recall": 0.72
       },
-      "entity_fn": 5,
-      "entity_fp": 10,
-      "entity_tp": 20,
+      "entity_fn": 7,
+      "entity_fp": 8,
+      "entity_tp": 18,
       "entity_wilson": [
-        0.608687,
-        0.911395
+        0.52423,
+        0.857163
       ],
       "frontier_accuracy": 1.0,
       "frontier_at_least_accuracy": 1.0,
@@ -1163,21 +1156,21 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.655172,
-        "precision": 0.575758,
-        "recall": 0.76
+        "f1": 0.754717,
+        "precision": 0.714286,
+        "recall": 0.8
       },
-      "entity_fn": 6,
-      "entity_fp": 14,
-      "entity_tp": 19,
+      "entity_fn": 5,
+      "entity_fp": 8,
+      "entity_tp": 20,
       "entity_wilson": [
-        0.565699,
-        0.885038
+        0.608687,
+        0.911395
       ],
-      "frontier_accuracy": 0.88,
+      "frontier_accuracy": 0.92,
       "frontier_at_least_accuracy": 1.0,
       "frontier_at_least_ok": 25,
-      "frontier_ok": 22,
+      "frontier_ok": 23,
       "quantity": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1204,16 +1197,16 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.5,
-        "precision": 0.428571,
-        "recall": 0.6
+        "f1": 0.586207,
+        "precision": 0.515152,
+        "recall": 0.68
       },
-      "entity_fn": 10,
-      "entity_fp": 20,
-      "entity_tp": 15,
+      "entity_fn": 8,
+      "entity_fp": 16,
+      "entity_tp": 17,
       "entity_wilson": [
-        0.407391,
-        0.765969
+        0.484099,
+        0.82795
       ],
       "frontier_accuracy": 0.8,
       "frontier_at_least_accuracy": 0.96,
@@ -1245,16 +1238,16 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.766667,
-        "precision": 0.657143,
-        "recall": 0.92
+        "f1": 0.842105,
+        "precision": 0.75,
+        "recall": 0.96
       },
-      "entity_fn": 2,
-      "entity_fp": 12,
-      "entity_tp": 23,
+      "entity_fn": 1,
+      "entity_fp": 8,
+      "entity_tp": 24,
       "entity_wilson": [
-        0.750335,
-        0.97778
+        0.804555,
+        0.992904
       ],
       "frontier_accuracy": 1.0,
       "frontier_at_least_accuracy": 1.0,
@@ -1286,12 +1279,12 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.534884,
-        "precision": 0.638889,
+        "f1": 0.541176,
+        "precision": 0.657143,
         "recall": 0.46
       },
       "entity_fn": 27,
-      "entity_fp": 13,
+      "entity_fp": 12,
       "entity_tp": 23,
       "entity_wilson": [
         0.329694,
@@ -1327,12 +1320,12 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.627451,
-        "precision": 1.0,
+        "f1": 0.621359,
+        "precision": 0.969697,
         "recall": 0.457143
       },
       "entity_fn": 38,
-      "entity_fp": 0,
+      "entity_fp": 1,
       "entity_tp": 32,
       "entity_wilson": [
         0.345726,
@@ -1368,16 +1361,16 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.733333,
-        "precision": 0.628571,
-        "recall": 0.88
+        "f1": 0.724138,
+        "precision": 0.636364,
+        "recall": 0.84
       },
-      "entity_fn": 3,
-      "entity_fp": 13,
-      "entity_tp": 22,
+      "entity_fn": 4,
+      "entity_fp": 12,
+      "entity_tp": 21,
       "entity_wilson": [
-        0.700438,
-        0.958333
+        0.65346,
+        0.935967
       ],
       "frontier_accuracy": 1.0,
       "frontier_at_least_accuracy": 1.0,
@@ -1409,12 +1402,12 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.666667,
-        "precision": 0.59375,
+        "f1": 0.690909,
+        "precision": 0.633333,
         "recall": 0.76
       },
       "entity_fn": 6,
-      "entity_fp": 13,
+      "entity_fp": 11,
       "entity_tp": 19,
       "entity_wilson": [
         0.565699,
@@ -1450,12 +1443,12 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.888889,
-        "precision": 0.827586,
+        "f1": 0.923077,
+        "precision": 0.888889,
         "recall": 0.96
       },
       "entity_fn": 1,
-      "entity_fp": 5,
+      "entity_fp": 3,
       "entity_tp": 24,
       "entity_wilson": [
         0.804555,
@@ -1491,16 +1484,16 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.566667,
-        "precision": 0.515152,
-        "recall": 0.62963
+        "f1": 0.533333,
+        "precision": 0.484848,
+        "recall": 0.592593
       },
-      "entity_fn": 10,
-      "entity_fp": 16,
-      "entity_tp": 17,
+      "entity_fn": 11,
+      "entity_fp": 17,
+      "entity_tp": 16,
       "entity_wilson": [
-        0.442289,
-        0.784677
+        0.407264,
+        0.754855
       ],
       "frontier_accuracy": 0.92,
       "frontier_at_least_accuracy": 1.0,
@@ -1532,16 +1525,16 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.597015,
-        "precision": 0.47619,
-        "recall": 0.8
+        "f1": 0.584615,
+        "precision": 0.475,
+        "recall": 0.76
       },
-      "entity_fn": 5,
-      "entity_fp": 22,
-      "entity_tp": 20,
+      "entity_fn": 6,
+      "entity_fp": 21,
+      "entity_tp": 19,
       "entity_wilson": [
-        0.608687,
-        0.911395
+        0.565699,
+        0.885038
       ],
       "frontier_accuracy": 0.96,
       "frontier_at_least_accuracy": 1.0,
@@ -1615,21 +1608,21 @@
     "conflict_fp": 0,
     "conflict_tp": 25,
     "entity": {
-      "f1": 0.627973,
-      "precision": 0.571924,
-      "recall": 0.696203
+      "f1": 0.653582,
+      "precision": 0.611009,
+      "recall": 0.702532
     },
-    "entity_fn": 144,
-    "entity_fp": 247,
-    "entity_tp": 330,
+    "entity_fn": 141,
+    "entity_fp": 212,
+    "entity_tp": 333,
     "entity_wilson": [
-      0.653359,
-      0.735891
+      0.659882,
+      0.741925
     ],
-    "frontier_accuracy": 0.945,
+    "frontier_accuracy": 0.9475,
     "frontier_at_least_accuracy": 0.9925,
     "frontier_at_least_ok": 397,
-    "frontier_ok": 378,
+    "frontier_ok": 379,
     "quantity": {
       "f1": 0.935992,
       "precision": 0.929167,

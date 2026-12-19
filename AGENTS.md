@@ -286,6 +286,9 @@ network at runtime. Three pages share one runtime:
   short list in `s07_quant`), the last noun of the phrase is the entity. Generic
   words (`тело`, `пункт`, `объект`) do not win, so the motion fixtures stay
   solvable; in a passive clause the trailing property noun is the entity.
+- Russian nouns whose suffix looks like a verb or adverb (`сеть`, `терминал`,
+  `топливо`, `изделие`, `вращение`) live in `NOUN_EXCEPTIONS`; `-ение/-ание/-яние`
+  is a noun suffix and is checked before the adjective suffixes.
 - A contradiction needs two assertions: two values in one sentence are a list
   unless the sentence carries an explicit contrast word (`но`, `однако`, `but`).
 - Corpus numbers are reproducible: `python3 -m s2m_atlas.eval.measured --write

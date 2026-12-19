@@ -93,7 +93,7 @@ def _subject(text: str, number_start: int) -> str:
         r"(?i)\b(?:имеет|имеют|потребляет|потребляют|производит|производят|выпускает|"
         r"перевозит|достигает|подаёт|подают|выдаёт|выдают|перекачивает|перекачивают|"
         r"расходует|расходуют|delivers|deliver|carries|carry|produces|produce|"
-        r"consumes|consume|supplies|supply|pumps|pump|moves|move)\b", prefix)[0]
+        r"consumes|consume|supplies|supply|moves|move)\b", prefix)[0]
     return re.split(r"[,;.]", prefix)[-1].strip(" ,;:—-")
 
 
@@ -441,9 +441,10 @@ def ensure_participants(ctx: SentenceCtx, extraction: Extraction) -> None:
         prev = matches[i - 1].group(0).lower()
         if prev not in SPATIAL:
             continue
-        if info.lemma in STOP or len(info.lemma) < 3:
+        lemma = lemma_noun(info.lemma)
+        if lemma in STOP or len(lemma) < 3 or lemma in TEMPORAL_NOUNS:
             continue
-        extraction.entity(info.lemma, kind=info.lemma)
+        extraction.entity(lemma, kind=lemma)
 
 
 def extract_quantities(ctx: SentenceCtx, extraction: Extraction) -> list[Quantity]:

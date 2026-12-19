@@ -149,13 +149,13 @@ same harness against the same corpus:
 
 | metric | v28.0 | first pass | second pass | third pass |
 |---|---|---|---|---|
-| entity F1 | 0.0228 | 0.5543 | 0.5509 | **0.6280** |
-| entity precision / recall | 0.1138 / 0.0116 | 0.4386 / 0.7532 | 0.4322 / 0.7595 | 0.5719 / 0.6962 |
+| entity F1 | 0.0228 | 0.5543 | 0.5509 | **0.6536** |
+| entity precision / recall | 0.1138 / 0.0116 | 0.4386 / 0.7532 | 0.4322 / 0.7595 | 0.6110 / 0.7025 |
 | quantity F1 | 0.5732 | 0.7931 | 0.8339 | **0.9360** |
 | quantity precision / recall | 0.5349 / 0.6176 | 0.8133 / 0.7738 | 0.8244 / 0.8436 | 0.9292 / 0.9429 |
 | conflict F1 | 0.4096 | 0.9434 | 0.9804 | **0.9804** |
 | attribute accuracy | 0.0257 | 0.8361 | 0.8396 | 0.8296 |
-| frontier, exact match | 0.9325 | 0.9000 | 0.9450 | 0.9450 |
+| frontier, exact match | 0.9325 | 0.9000 | 0.9450 | 0.9475 |
 | frontier, at-least | 0.7900 | 0.9450 | 0.9925 | **0.9925** |
 
 The v28.0 entity and attribute numbers were that low because a measured value
@@ -274,7 +274,13 @@ Two guards keep the rule from over-reaching:
   describes, so the trailing property noun is the entity.
 
 That moved entity F1 from 0.5509 to 0.6280 and cut documents with a miss from
-348 to 249. It also exposed a second conflict defect: two values in one sentence
+348 to 249. A third step took the same rule to 0.6536 and 226: the morphology
+table read several ordinary nouns as a verb or an adverb because of their
+suffix (`сеть` and `терминал` end like an infinitive or a past tense, `топливо`
+and `дерево` end in `-о`, `изделие` and `вращение` end in `-ие`). The table now
+has a verbal-noun rule (`-ение`, `-ание`, `-яние` are never adjectives) and a
+short list of those nouns. This is a lexicon gap, not corpus fitting: the words
+are ordinary Russian, and they live in the morphology module, not in a gate. It also exposed a second conflict defect: two values in one sentence
 were read as a contradiction. A contradiction needs two assertions, so one
 sentence is a list unless it sets the values against each other with an explicit
 contrast word. Conflict precision is 1.0 again.
@@ -303,11 +309,11 @@ contrast word. Conflict precision is 1.0 again.
    lexicon.
 
 ### What is still open
-- Entity precision is 0.5719: the pipeline also emits the sentence subject and
+- Entity precision is 0.6110: the pipeline also emits the sentence subject and
   the role as entities, which the corpus does not count. That is a real
   disagreement about what an entity is, not a rounding artefact. The second pass
   added count entities and lowered precision slightly while raising recall.
-- 249 of 400 documents still have at least one object-level miss.
+- 226 of 400 documents still have at least one object-level miss.
 - Three documents still stop below their level (`G-202`, `G-254`, `G-261`): each
   needs a unit that the text never states, and inventing one would break the
   rule that units come from the dictionary or an explicit declaration.
