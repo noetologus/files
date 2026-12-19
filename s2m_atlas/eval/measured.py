@@ -307,3 +307,45 @@ def validate_corpus_measurement(result: dict[str, Any]) -> list[str]:
     if result.get("run_id") in (None, "", "constant", "test"):
         errors.append("run_id is not a measured run identifier")
     return errors
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Measure the corpus and optionally write the artifact.
+
+    ``python3 -m s2m_atlas.eval.measured --write artifacts/corpus/measurement.json``
+    keeps the stored numbers reproducible from the tree instead of a log.
+    """
+    import argparse
+    import json as _json
+
+    parser = argparse.ArgumentParser(prog="s2m-measure")
+    parser.add_argument("--write", metavar="PATH")
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--strata", nargs="*")
+    args = parser.parse_args(argv)
+    result = run_corpus_measurement(limit=args.limit,
+                                    strata=tuple(args.strata) if args.strata else None)
+    problems = validate_corpus_measurement(result)
+    if problems:
+        for problem in problems:
+            print(f"[INVALID] {problem}")
+        return 1
+    if args.write:
+        from pathlib import Path as _Path
+        path = _Path(args.write)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(_json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                        encoding="utf-8")
+        print(f"wrote {path}: {result['documents']} documents, run {result['run_id']}")
+    total = result["total"]
+    print(_json.dumps({"run_id": result["run_id"], "entity": total["entity"],
+                       "quantity": total["quantity"], "conflict": total["conflict"],
+                       "attribute_accuracy": total["attribute_accuracy"],
+                       "frontier_accuracy": total["frontier_accuracy"],
+                       "frontier_at_least_accuracy": total["frontier_at_least_accuracy"],
+                       "miss_count": result["miss_count"]}, ensure_ascii=False, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -146,6 +146,12 @@ CUE_ATTRIBUTES: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         (r"марж\w*|margin", "margin"),
         (r"скидк\w*|discount", "discount"),
         (r"дол\w*|share", "share"),
+        # A dimensionless noun declares the value's own dimension, so a bare
+        # number after it is a quantity without inventing a physical unit.
+        (r"плотност\w*|density", "ratio"),
+        (r"индекс\w*|index", "index"),
+        (r"числ\w*|number of", "count"),
+        (r"глубин\w*|depth", "count"),
     )),
 )
 # anti-fixture: allow-end

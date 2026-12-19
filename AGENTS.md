@@ -258,3 +258,22 @@ network at runtime. Three pages share one runtime:
   `requirements.json` and both registries; `G-3`, `G-36`, `G-50` fail otherwise.
 - `G-8` is `SKIP` at 78.25 % coverage against a 95 % requirement: a measured
   gap, never reported as a pass.
+
+## v28.1 second pass: rates, dates and contradictions
+- A rate may name its period instead of a unit: `0.05 1/с` (a token that starts
+  with a digit) and `0.02 per second` both parse to `T^-1`. A count unit still
+  composes with a written period; a currency amount still does not.
+- One adjective-like token may stand between a number and its noun
+  (`5 входящих связей`). The Russian adjective ending decides, because the
+  morphology table calls the participle `входящих` a noun.
+- A month suppresses a number only when it directly follows it and no unit
+  intervenes. The old twenty-character window dropped `4.2 млн руб. за январь`.
+- A bare number is a quantity only when a cue declares its dimension
+  (`плотность`, `индекс`, `число`, `глубина`). Every other bare number stays
+  unextracted: no unit is invented from the subject noun.
+- `math/conflicts.py` refuses three false pairs: a count is identified by its
+  noun (`вершин` ≠ `рёбер`), a change cue in one sentence (`вырос`, `с 100 до
+  118`) is a delta, and one sentence naming two time slices is a series. Real
+  contradictions are two sentences about one object.
+- Corpus numbers are reproducible: `python3 -m s2m_atlas.eval.measured --write
+  artifacts/corpus/measurement.json` prints the totals and stores the run.

@@ -9,7 +9,7 @@ from ..math.dim import PERIOD_UNIT, parse_unit
 from ..math.num import SCALES, WORD_NUMBERS, apply_scale, parse_number
 from .archetypes import role_for
 from .roles import attribute_for
-from .s02_morph import head_noun
+from .s02_morph import analyse, head_noun
 from .context import SentenceCtx, Extraction, find_id
 from .s04_coref import ordinal_key, _head
 from .s00_ingest import INJECTION
@@ -21,6 +21,10 @@ COPULA = re.compile(r"(?i)\b(равна|равен|равно|составляе
 BOUND = re.compile(r"(?i)(не более|не выше|максимум|at most|no more than|up to|≤|<=|не менее|не ниже|минимум|at least|no less than|≥|>=|строго больше|строго меньше|более|выше|менее|ниже|greater than|less than)")
 APPROX = re.compile(r"(?i)(около|примерно|approximately|about|around|±)")
 MONTHS = re.compile(r"(?i)\b(январ\w*|феврал\w*|март\w*|апрел\w*|ма[йя]\w*|июн\w*|июл\w*|август\w*|сентябр\w*|октябр\w*|ноябр\w*|декабр\w*|january|february|march|april|may|june|july|august|september|october|november|december)\b")
+# Attributes that declare a dimensionless value; a bare number with one of
+# these cues is a quantity with unit "1", not a guess at a physical unit.
+DIMENSIONLESS_ATTRIBUTES = {"ratio", "index", "share", "margin", "efficiency",
+                            "humidity", "accuracy", "discount"}
 DISPLAY = {"км": "km", "м": "m", "ч": "h", "с": "s", "руб": "RUB", "шт": "piece", "год": "year",
            "чел": "person", "м²": "m2", "м³": "m3", "кВт": "kW", "МВт": "MW", "°C": "degC"}
 
@@ -86,6 +90,28 @@ def _symbol_value(text: str, unit_text: str) -> str | None:
     return m.group(1) if m else None
 
 
+UNIT_TOKEN = re.compile(
+    r"(?i)\s*(?:(тыс|тысяч|млн|million|млрд|billion|thousand)\.?\s*)?"
+    r"(1\s*/\s*[A-Za-zА-Яа-яЁё]+|[A-Za-zА-Яа-яЁё°%$€₽][A-Za-zА-Яа-яЁё0-9°%$€₽/·*^²³.]*)"
+)
+PER_TAIL = re.compile(r"(?i)\s*(?:per|в)\s+([A-Za-zА-Яа-яЁё]+)")
+ADJECTIVE_TAIL = re.compile(r"(?i)\s*([A-Za-zА-Яа-яЁё-]+)\s+")
+# "входящих" is a participle that the morphology table calls a noun, so the
+# ending decides: an adjective may stand between the number and its unit.
+ADJECTIVE_ENDING = re.compile(r"(?i)(?:ый|ий|ой|ая|яя|ое|ее|ые|ие|ых|их|ому|ему|ым|им|ую|юю|ом|ем)$")
+
+
+def _period_rate(tail: str, scale: str | None, pos: int):
+    """'0.02 per second' names its period instead of a unit: the rate is 1/s."""
+    pm = PER_TAIL.match(tail)
+    if not pm:
+        return None
+    period = PERIOD_UNIT.get(pm.group(1).lower().strip(".,;:"))
+    if not period:
+        return None
+    return f"1/{period}", scale, pos + pm.end()
+
+
 # "1200 бутылок в час" is a rate: the count unit composes with the period.
 # "850 тыс. руб. в месяц" is not — a monthly rent is still an amount.
 def _unit_after(text: str, pos: int) -> tuple[str, str | None, int]:
@@ -94,19 +120,29 @@ def _unit_after(text: str, pos: int) -> tuple[str, str | None, int]:
     sm = SCALE.search(tail)
     if sm:
         scale = sm.group(1).lower()
+    rate = _period_rate(tail, scale, pos)
+    if rate:
+        return rate
     # A unit starts after optional scale word and whitespace.
     # "850 тыс. руб." abbreviates the scale with a dot; without the dot the
     # scale group backtracks and "тыс." is read as the unit.
-    m = re.match(r"(?i)\s*(?:(тыс|тысяч|млн|million|млрд|billion|thousand)\.?\s*)?([A-Za-zА-Яа-яЁё°%$€₽][A-Za-zА-Яа-яЁё0-9°%$€₽/·*^²³.]*)", tail)
-    if not m:
-        return "", scale, pos
-    unit = _trusted_unit(m.group(2).strip(".,;:"))
+    body, offset = tail, 0
+    m = UNIT_TOKEN.match(body)
+    unit = _trusted_unit(m.group(2).strip(".,;:")) if m else ""
+    if not unit:
+        # "5 входящих связей": one adjective may stand between number and unit.
+        am = ADJECTIVE_TAIL.match(tail)
+        if am and (analyse(am.group(1)).pos == "adjective"
+                   or ADJECTIVE_ENDING.search(am.group(1))):
+            body, offset = tail[am.end():], am.end()
+            m = UNIT_TOKEN.match(body)
+            unit = _trusted_unit(m.group(2).strip(".,;:")) if m else ""
     if not unit:
         return "", scale, pos
-    end = pos + m.end(2)
+    end = pos + offset + m.end(2)
     info = parse_unit(unit)
     if info.known and info.dim == {"N": 1}:
-        pm = re.match(r"(?i)\s*(?:в|/|per)\s*([A-Za-zА-Яа-яЁё]+)", text[end:])
+        pm = PER_TAIL.match(text[end:])
         if pm:
             period = PERIOD_UNIT.get(pm.group(1).lower().strip(".,;:"))
             if period:
@@ -427,12 +463,15 @@ def extract_quantities(ctx: SentenceCtx, extraction: Extraction) -> list[Quantit
         if not re.search(r"\d", token.replace("O", "0").replace("О", "0")):
             continue
         after = text[m.end():]
-        if MONTHS.search(after[:20]):
-            continue
         # Dates are time, not quantities: skip every number inside d.m.y.
         if any(dm.start() <= m.start() < dm.end() for dm in re.finditer(r"\d{1,2}[./-]\d{1,2}[./-]\d{2,4}", text)):
             continue
         unit_raw, scale, _ = _unit_after(text, m.end())
+        # A month directly after the number is a date ("1 июня"), not a value.
+        # The check must not fire when a unit intervenes: "4.2 млн руб. за январь"
+        # is a January amount, and a 20-character window also hid "92.4, 1 июля".
+        if not unit_raw and MONTHS.match(after.lstrip()):
+            continue
         if unit_raw.lower() in ("год", "года", "лет") and len(token) == 4:
             continue
         value, alts = parse_number(token, ctx.locale)
@@ -451,6 +490,10 @@ def extract_quantities(ctx: SentenceCtx, extraction: Extraction) -> list[Quantit
             cue = attribute_for(text, m.start(), "", {})
             if cue in ("count", "degree"):
                 unit_raw = "piece"  # "степень узла 3" is a count, not a dimensionless guess
+            elif cue in DIMENSIONLESS_ATTRIBUTES:
+                # "плотность графа 0.28" declares its own dimension: no unit is
+                # guessed, the value is dimensionless by the cue that names it.
+                unit_raw = "1"
             elif role_guess == "quantity":
                 continue  # a bare number is not a model quantity
         if INJECTION.search(text):

@@ -123,6 +123,18 @@ ALIASES = {
     "пачка": "piece", "пачки": "piece", "пачек": "piece",
     "упаковка": "piece", "упаковки": "piece", "упаковок": "piece",
     "канистра": "piece", "канистры": "piece", "канистр": "piece",
+    # graph and network counts: a number before these nouns is a count, not a
+    # stray integer.  Without them "48 вершин и 96 рёбер" produced nothing.
+    "точка": "piece", "точки": "piece", "точек": "piece",
+    "машина": "piece", "машины": "piece", "машин": "piece",
+    "узел": "piece", "узла": "piece", "узлов": "piece", "узлы": "piece",
+    "вершина": "piece", "вершины": "piece", "вершин": "piece",
+    "ребро": "piece", "ребра": "piece", "рёбер": "piece",
+    "связь": "piece", "связи": "piece", "связей": "piece",
+    "кольцо": "piece", "кольца": "piece", "колец": "piece",
+    "уровень": "piece", "уровня": "piece", "уровней": "piece",
+    "поставщик": "piece", "поставщика": "piece", "поставщиков": "piece",
+    "единица": "piece", "единицы": "piece", "единиц": "piece",
 }
 # anti-fixture: allow-end
 
@@ -133,7 +145,8 @@ PERIOD_UNIT = {"час": "h", "часа": "h", "часов": "h", "минуту"
                "месяц": "month", "месяца": "month", "год": "year", "года": "year",
                "смену": "shift", "смены": "shift", "неделю": "week", "недели": "week",
                "hour": "h", "minute": "min", "day": "day", "month": "month", "year": "year",
-               "shift": "shift", "week": "week"}
+               "shift": "shift", "week": "week", "second": "s", "seconds": "s",
+               "секунду": "s", "секунды": "s", "секунд": "s"}
 # anti-fixture: allow-end
 
 BASE_UNITS: dict[str, UnitInfo] = {

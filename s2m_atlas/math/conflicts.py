@@ -1,8 +1,30 @@
 """Eight discrepancy classes; a true contradiction is an object, never a mean."""
 from __future__ import annotations
+import re
 from ..core.models import Conflict
 from ..core.temporal import disjoint
 from .dim import dim_text
+
+
+# A change states two values of one object at different times: "вырос с 100 до
+# 118" and "снизился" are a delta, not a contradiction.
+CHANGE = re.compile(r"(?i)(вырос\w*|выраст\w*|снизил\w*|снизит\w*|увеличил\w*|уменьшил\w*|"
+                    r"поднял\w*|опустил\w*|упал\w*|упасть|сократил\w*|"
+                    r"grew|rose|increased|decreased|fell|dropped|declined)")
+CHANGE_RANGE = re.compile(r"(?i)\bс\s+[-+]?\d[^,;.]{0,20}\bдо\s+[-+]?\d")
+# Two values of one object in one sentence are a series when the sentence names
+# two time slices: "в январе 4.2, в феврале 4.8" is a trend, not a contradiction.
+SLICE = re.compile(r"(?i)\b(январ\w*|феврал\w*|март\w*|апрел\w*|ма[йя]\w*|июн\w*|июл\w*|"
+                   r"август\w*|сентябр\w*|октябр\w*|ноябр\w*|декабр\w*|"
+                   r"january|february|march|april|may|june|july|august|september|october|"
+                   r"november|december|(?:19|20)\d{2}\s*(?:год\w*|year\w*)|квартал\w*|quarter|"
+                   r"в начале|в конце|beginning of|end of)\b")
+
+
+def _is_series(a, b) -> bool:
+    if not a.sentence or a.sentence != b.sentence:
+        return False
+    return len({m.group(0).lower() for m in SLICE.finditer(a.sentence)}) >= 2
 
 
 def detect_conflicts(extraction) -> list[Conflict]:
@@ -13,7 +35,10 @@ def detect_conflicts(extraction) -> list[Conflict]:
     for i, q in enumerate(extraction.quantities):
         if q.value is None or q.entity_id is None:
             continue  # without an identified subject there is nothing to contradict
-        buckets.setdefault((q.entity_id, q.attribute, dim_text(q.dim)), []).append((i, q))
+        # "48 вершин и 96 рёбер" counts two different objects: for a count the
+        # noun is part of the object identity, not only the dimension.
+        noun = (q.unit_raw or "").lower() if q.qualifiers.count else ""
+        buckets.setdefault((q.entity_id, q.attribute, dim_text(q.dim), noun), []).append((i, q))
     pairs: list[tuple[int, int, object, object]] = []
     for items in buckets.values():
         for x, (i, a) in enumerate(items):
@@ -28,6 +53,11 @@ def detect_conflicts(extraction) -> list[Conflict]:
                     continue
                 if a.time_scope and b.time_scope and disjoint(a.time_scope, b.time_scope):
                     continue  # temporal slices, not a contradiction
+                if (a.sentence and a.sentence == b.sentence
+                        and (CHANGE.search(a.sentence) or CHANGE_RANGE.search(a.sentence))):
+                    continue  # a change over time, not a contradiction
+                if _is_series(a, b):
+                    continue  # two named time slices, not a contradiction
                 pairs.append((i, j, a, b))
     pairs.sort(key=lambda p: (p[0], p[1]))
     out: list[Conflict] = []

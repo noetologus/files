@@ -147,16 +147,16 @@ id, so two runs can be compared without trusting a log.
 The extractor as delivered in v28.0 read the corpus poorly. Measured with the
 same harness against the same corpus:
 
-| metric | v28.0 | v28.1 |
-|---|---|---|
-| entity F1 | 0.0228 | **0.5543** |
-| entity precision / recall | 0.1138 / 0.0116 | 0.4386 / 0.7532 |
-| quantity F1 | 0.5732 | **0.7931** |
-| quantity precision / recall | 0.5349 / 0.6176 | 0.8133 / 0.7738 |
-| conflict F1 | 0.4096 | **0.9434** |
-| attribute accuracy | 0.0257 | **0.8361** |
-| frontier, exact match | 0.9325 | 0.9000 |
-| frontier, at-least | 0.7900 | **0.9450** |
+| metric | v28.0 | first pass | final |
+|---|---|---|---|
+| entity F1 | 0.0228 | 0.5543 | **0.5500** |
+| entity precision / recall | 0.1138 / 0.0116 | 0.4386 / 0.7532 | 0.4311 / 0.7595 |
+| quantity F1 | 0.5732 | 0.7931 | **0.8339** |
+| quantity precision / recall | 0.5349 / 0.6176 | 0.8133 / 0.7738 | 0.8244 / 0.8436 |
+| conflict F1 | 0.4096 | 0.9434 | **0.9804** |
+| attribute accuracy | 0.0257 | 0.8361 | **0.8396** |
+| frontier, exact match | 0.9325 | 0.9000 | 0.9450 |
+| frontier, at-least | 0.7900 | 0.9450 | **0.9925** |
 
 The v28.0 entity and attribute numbers were that low because a measured value
 almost never got a canonical subject or a mathematical role. The v28.0 frontier
@@ -171,10 +171,58 @@ that supports `L1` is not a failure when the pipeline reaches `L2`, and only
 stopping below what the text justifies is a miss. Exact equality remains in the
 report for transparency; the at-least number is the one that means something.
 
-Exact mismatches after the fixes: `(L1→L0) 22`, `(L1→L2) 11`, `(L0→L1) 6`.
-The `L1→L0` group is the real defect: it is dominated by rate sentences whose
+Exact mismatches after the first pass: `(L1→L0) 22`, `(L1→L2) 11`, `(L0→L1) 6`.
+The `L1→L0` group was the real defect: it was dominated by rate sentences whose
 period is written as a word ("в час", "в сутки") and by count nouns outside the
-unit table.
+unit table. The second pass closed 19 of the 22; the three that remain are
+`G-202` (station numbers used as identifiers), `G-254` (a currency rate whose
+unit is never written) and `G-261` (a scaled count whose unit is never written).
+
+### Second pass: the L1→L0 group
+
+Nineteen of the twenty-two documents that stopped below their level shared four
+causes, all of them parsing gaps rather than missing knowledge.
+
+1. **Count nouns were not in the unit table.** `7 точек`, `46 машин`,
+   `48 вершин и 96 рёбер`, `5 колец`, `4 уровня`, `3 поставщиков` produced no
+   quantity. The graph and network count nouns are now aliases, like the
+   production nouns before them.
+2. **An adjective could stand between the number and its noun.** `5 входящих
+   связей` failed because `входящих` was read as the unit and rejected. One
+   adjective-like token may now be skipped; the ending decides, because the
+   morphology table calls the participle `входящих` a noun.
+3. **A rate can name its period instead of a unit.** `0.05 1/с` failed on a
+   token that starts with a digit, and `0.02 per second` failed because `per`
+   was read as the unit. Both forms now parse to `T^-1`.
+4. **The date guard was too wide.** Any month within twenty characters after a
+   number suppressed it, so `4.2 млн руб. за январь` lost its value and
+   `92.4, 1 июля` lost the July reading. A month now suppresses a number only
+   when it directly follows it, and only when no unit intervenes.
+
+Two more documents needed a declared dimension rather than a guessed unit: a
+bare number after `плотность`, `индекс` or `число` is dimensionless (or a
+count) by the word that names it, never by inventing a physical unit. That path
+is closed for every other bare number, which stays unextracted.
+
+### Contradictions: a series is not a conflict
+
+The new quantities exposed a defect in conflict detection that the corpus had
+already been hiding: two values of one attribute in one document were treated as
+a contradiction. `в январе 4.2 млн, в феврале 4.8 млн` is a trend, and
+`48 вершин и 96 рёбер` counts two different objects.
+
+`math/conflicts.py` now refuses three false pairs:
+
+- a count is identified by its noun, so `вершин` and `рёбер` are different
+  objects even when both are `N^1`;
+- two values in one sentence with a change cue (`вырос`, `снизился`, `с 100 до
+  118`) are a delta over time;
+- two values in one sentence that names two time slices (`январь`/`февраль`,
+  `2024 год`/`2025 год`, `в начале`/`в конце`) are a series.
+
+Conflict precision went from 0.926 to 1.0 and recall stayed at 0.962. Real
+contradictions in the corpus are stated in two sentences about one object, and
+those still fire.
 
 ### Defects fixed
 1. **Russian inflections were not units.** `4 линии`, `340 деталей`,
@@ -200,10 +248,14 @@ unit table.
    lexicon.
 
 ### What is still open
-- Entity precision is 0.4386: the pipeline also emits the sentence subject and
+- Entity precision is 0.4311: the pipeline also emits the sentence subject and
   the role as entities, which the corpus does not count. That is a real
-  disagreement about what an entity is, not a rounding artefact.
-- 354 of 400 documents still have at least one object-level miss.
+  disagreement about what an entity is, not a rounding artefact. The second pass
+  added count entities and lowered precision slightly while raising recall.
+- 349 of 400 documents still have at least one object-level miss.
+- Three documents still stop below their level (`G-202`, `G-254`, `G-261`): each
+  needs a unit that the text never states, and inventing one would break the
+  rule that units come from the dictionary or an explicit declaration.
 - `D28-04` stays blocked: the original 72-failure baseline is not stored in the
   repository, and this release does not claim to have reproduced it.
 - `G-8` coverage stays SKIP without `coverage.py` in the image.
