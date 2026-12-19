@@ -88,7 +88,7 @@ globalThis.localStorage = {
 const offered = U3VE.SolverHandoff.offer(modelText, { mode: "optimize", engine: "highs", title: "Constrained quadratic" });
 assert.equal(offered.ok, true);
 const consumed = U3VE.SolverHandoff.consume();
-assert.equal(consumed.schema, "u3ve.handoff/2.0");
+assert.equal(consumed.schema, "u3ve.handoff/2.1");
 assert.equal(consumed.meta.engine, "highs");
 assert.equal(consumed.text, modelText);
 assert.equal(U3VE.SolverHandoff.consume(), null, "handoff is consumed exactly once");

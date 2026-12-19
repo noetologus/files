@@ -50,7 +50,7 @@
       if (low) push(out, { kind: "bounded", subject: clean(low[1]), op: ">=", bound: number(low[2]), unit: clean(low[3] || ""), fragment: t, span: [sent.start, sent.end], confidence: conf, hedged: conf < 0.5 });
       var pos = /([\p{L}][\p{L}\w _-]{0,40}?)\s+(?:всегда\s+)?положительн\p{L}*/iu.exec(t);
       if (pos) push(out, { kind: "bounded", subject: clean(pos[1]), op: ">=", bound: 0, unit: "", fragment: t, span: [sent.start, sent.end], confidence: conf, hedged: conf < 0.5 });
-      var mon = /([\p{L}][\p{L}\w _-]{0,30}?)\s+(?:растёт|увеличивается|повышается|increases|rises|grows)\s+(?:с\s+ростом|при\s+увеличении|с|with|as)\s+([\p{L}][\p{L}\w _-]{0,30})/iu.exec(t);
+      var mon = /([\p{L}][\p{L}\w _-]{0,30}?)\s+(?:растёт|растут|увеличивается|повышается|increases|rises|grows)\s+(?:с\s+ростом|при\s+увеличении|с|with|as)\s+([\p{L}][\p{L}\w _-]{0,30})/iu.exec(t);
       if (mon) push(out, { kind: "monotone", subject: clean(mon[1]), wrt: clean(mon[2]), direction: 1, fragment: t, span: [sent.start, sent.end], confidence: conf, hedged: conf < 0.5 });
       var mon2 = /([\p{L}][\p{L}\w _-]{0,30}?)\s+(?:падает|снижается|уменьшается|falls|decreases|drops)\s+(?:с\s+ростом|при\s+увеличении|с|with|as)\s+([\p{L}][\p{L}\w _-]{0,30})/iu.exec(t);
       if (mon2) push(out, { kind: "monotone", subject: clean(mon2[1]), wrt: clean(mon2[2]), direction: -1, fragment: t, span: [sent.start, sent.end], confidence: conf, hedged: conf < 0.5 });

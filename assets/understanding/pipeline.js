@@ -21,8 +21,8 @@
     }
     var c1 = U.C1.run(text, opts.c1 || {});
     if (!c1.ok) return c1;
-    var c2 = U.C2.run(text, c1);
     var c3 = U.C3.extract(text, c1);
+    var c2 = U.C2.run(text, c1, c3);
     var c4 = U.C4.run(text, c1);
     var c5 = U.C5.compile(c4.quantities, c2, c3, c1);
     var bank = c5.bank;
@@ -39,11 +39,19 @@
     (c4.quantities || []).forEach(function (q) { facts.push({ id: q.id, kind: "quantity", name: q.name, locator: q.locator }); });
     (c3.constraints || []).forEach(function (c, i) { facts.push({ id: "q" + (i + 1), kind: "constraint", name: c.subject, locator: { span: c.span, sourceId: "text" } }); });
     (c2.hyperedges || []).forEach(function (h) { facts.push({ id: h.id, kind: "relation", name: h.predicate, locator: { span: h.span, sourceId: "text" } }); });
+    var qNames = (c4.quantities || []).map(function (q) { return q.name; });
+    var eqVars = Object.create(null);
+    (bank.equations || []).forEach(function (e) {
+      varsOf(e.lhs).concat(varsOf(e.rhs)).forEach(function (v) { if (bank.symbols[v]) eqVars[v] = 1; });
+    });
+    var isol = qNames.filter(function (n) { return !eqVars[n]; });
     var artifacts = {
       evidence: { facts: facts, sources: [{ id: "text", method: "document" }], located: facts.length },
       terms: c1,
       sorts: { sorts: [{ id: "object" }, { id: "process" }, { id: "quantity" }], violations: 0, checks: 3 },
-      graph: c2,
+      graph: { vertices: qNames.length, edges: (c2.edges || []).length, isol: isol.length,
+        hyperedges: c2.hyperedges, stats: { vertices: qNames.length, edges: (c2.edges || []).length,
+          isol: isol.length, hyperedges: (c2.hyperedges || []).length } },
       signed: { signed: (c2.hyperedges || []).filter(function (h) { return h.polarity === 1 || h.polarity === -1; }).length },
       quantities: c4,
       equations: { equations: (bank.equations || []).map(function (e) { return { id: e.id, homogeneous: e.homogeneous !== false }; }), homogeneous: (bank.equations || []).filter(function (e) { return e.homogeneous !== false; }).length },

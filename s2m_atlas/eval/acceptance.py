@@ -7,7 +7,7 @@ from .gates import run_all
 def card() -> dict:
     result = run_all(fast=True)
     return {
-        "product": "S2M-ATLAS v25",
+        "product": "S2M-ATLAS v27",
         "tier": "B",
         "structural_gates": "PASS" if result["ok"] else "FAIL",
         "passed": result["passed"],

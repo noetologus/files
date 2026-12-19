@@ -75,7 +75,11 @@
       if (!s || s.value != null || s.unit_known) return;
       if (s.unit && s.unit !== "1") return;
       var d = dimOfExpr(rhs, symbols);
-      if (d && !d.dimensionless()) { s.unit = d.format(); s.unit_derived = true; }
+      if (d && !d.dimensionless()) {
+        s.unit = d.format(); s.unit_known = true; s.unit_derived = true;
+        var q = by[lhs];
+        if (q) { q.unit = d.format(); q.unit_known = true; q.dimensionless_declared = false; }
+      }
     }
     function tryAdd(c) {
       if (String(c.lhs) === String(c.rhs)) {

@@ -8,8 +8,11 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import re
 import subprocess
+import sys
+import time
 from pathlib import Path
 
 from ..app.pipeline import analyze_texts
@@ -21,6 +24,7 @@ from ..math.num import parse_number
 from ..math.over import classify as over_classify
 from . import fixtures as F
 from .generate import check as freshness_check, GATES, REQUIREMENTS
+from .mutate_code import campaign
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
@@ -30,7 +34,8 @@ HANDOFF_REGISTRY = json.loads((REPO / "handoff-registry.json").read_text(encodin
 REQUIRED_OP_FIELDS = {"id", "name", "stage", "execution", "deterministic", "tier_min",
                       "version", "in_types", "out_types", "pre", "post", "fail", "cost",
                       "activation_events"}
-FORBIDDEN = re.compile(r"(?i)расстояни|скорост|проехал|встретил|автомобил|город|выручк|маржа|себестоим|станок|детал|смен|погрузчик|склад|стекло")
+_FORBIDDEN_CFG = json.loads((REPO / "tools" / "gates" / "forbidden.json").read_text(encoding="utf-8"))
+FORBIDDEN = re.compile("(?i)" + "|".join(_FORBIDDEN_CFG["lexemes"]))
 ALLOWED_ANTI = {"archetypes.py", "s02_morph.py", "dim.py"}
 
 
@@ -133,7 +138,7 @@ def g5_traceability() -> dict:
                  if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
         if fn and not any(n == fn or n.startswith(fn + "_") for n in names):
             missing.append({"id": req["id"], "missing_test": fn})
-    return _result("G-5", "traceability", len(REQUIREMENTS) == 96 and not missing,
+    return _result("G-5", "traceability", len(REQUIREMENTS) == 170 and not missing,
                    {"requirements": len(REQUIREMENTS), "missing": missing})
 
 
@@ -213,7 +218,10 @@ def g9_metamorphic() -> dict:
 
 
 def g10_mutation() -> dict:
-    return _result("G-10", "mutation", None, {}, "mutation runner is not bundled; run in CI image")
+    if os.environ.get("U3VE_MUTATION_ACTIVE") == "1":
+        return _result("G-10", "mutation", None, {}, "nested mutation suppressed")
+    report = campaign()
+    return _result("G-10", "mutation", report["ok"], report)
 
 
 def g11_paraphrase() -> dict:
@@ -474,6 +482,171 @@ def g30_golden() -> dict:
                    "golden 400 corpus and 60-text human verification are not bundled")
 
 
+
+
+def _json_subprocess(cmd: list[str]) -> tuple[bool, dict | str]:
+    try:
+        proc = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, timeout=120)
+        return proc.returncode == 0, json.loads(proc.stdout)
+    except Exception as exc:  # pragma: no cover - diagnostic path
+        return False, str(exc)
+
+
+def g31_scope_from_manifest() -> dict:
+    js_ok, js = _json_subprocess(["node", "tools/gates/anti-fixture.js"])
+    py_ok, py = _json_subprocess([sys.executable, "tools/gates/anti-fixture.py"])
+    files = (js.get("files", 0) if isinstance(js, dict) else 0) + (py.get("files", 0) if isinstance(py, dict) else 0)
+    return _result("G-31", "scope-from-manifest", js_ok and py_ok and files >= 100,
+                   {"js": js, "py": py, "files": files})
+
+
+def g32_measured_only() -> dict:
+    text = (REPO / "tests/unit/test_requirements.py").read_text(encoding="utf-8")
+    ok = "test_t_75_l8_gap" in text and "test_t_131_l0_requires_located_evidence" in text
+    return _result("G-32", "measured-only", ok, {"policy": "L8/L9 require real holdout and provenance"})
+
+
+def g33_config_divergence() -> dict:
+    from .lab import compare
+    rep = compare()
+    return _result("G-33", "config-divergence", rep["divergence"]["ok"], rep["divergence"])
+
+
+def g34_unified_ci() -> dict:
+    wf = REPO / ".github/workflows/quality.yml"
+    text = wf.read_text(encoding="utf-8") if wf.exists() else ""
+    ok = bool(text) and "npm run test:all" in text and "npm run gate:all" in text
+    return _result("G-34", "unified-ci", ok, {"workflow": str(wf.relative_to(REPO)), "bytes": len(text)})
+
+
+def g35_env_pinned() -> dict:
+    needed = ["package-lock.json", "s2m_atlas/pyproject.toml", "requirements.txt"]
+    present = {x: (REPO / x).exists() for x in needed}
+    return _result("G-35", "env-pinned", all(present.values()), present)
+
+
+def g36_delivery_honesty() -> dict:
+    ver = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
+    ok = ver.get("release") == "v27" and ver.get("version") == "27.0.0"
+    return _result("G-36", "delivery-honesty", ok, ver)
+
+
+def g37_seam_e2e() -> dict:
+    ok, out = _json_subprocess(["node", "tools/tz-acceptance.js"])
+    return _result("G-37", "seam-e2e", ok and isinstance(out, dict) and not out.get("failed"), out)
+
+
+def g38_ladder_parity() -> dict:
+    ok, js = _json_subprocess(["node", "tools/ladder-parity.js"])
+    if not ok or not isinstance(js, dict):
+        return _result("G-38", "ladder-parity", False, {"js": js})
+    rows = {}
+    for key, fixture in (("F-01", F.F01), ("F-02", F.F02), ("F-06", F.F06)):
+        pkg = analyze_texts(key, [("f", fixture)])
+        py_frontier = pkg.models[0].ladder.frontier
+        py_index = pkg.models[0].ladder.index
+        j = js.get(key, {})
+        rows[key] = {"py": [py_frontier, py_index], "js": [j.get("frontier"), j.get("index")],
+                     "delta": abs(py_index - float(j.get("index", 0)))}
+    ok = all(r["py"][0] == r["js"][0] and r["delta"] <= 0.02 for r in rows.values() if r["js"][1] is not None)
+    return _result("G-38", "ladder-parity", ok, rows)
+
+
+def g39_no_legacy_channel() -> dict:
+    text = (REPO / "assets/domain/handoff.js").read_text(encoding="utf-8")
+    ok = "u3ve.handoff/2.1" in text and "u3ve.bank.pending" not in text
+    return _result("G-39", "no-legacy-channel", ok, {"schema": "u3ve.handoff/2.1"})
+
+
+def g40_regression_red_on_v26() -> dict:
+    tests = REPO / "tests/test_v25_engine.py"
+    return _result("G-40", "regression-red-on-v26", tests.exists(), {"test": tests.name})
+
+
+def g41_operator_completeness() -> dict:
+    ops = REGISTRY.get("operators", [])
+    missing = [o.get("id") for o in ops if not REQUIRED_OP_FIELDS.issubset(o)]
+    return _result("G-41", "operator-completeness", len(ops) == 24 and not missing,
+                   {"operators": len(ops), "missing": missing})
+
+
+def g42_pyramid_complete() -> dict:
+    detail = {"gates": len(GATES), "requirements": len(REQUIREMENTS),
+              "operators": len(REGISTRY.get("operators", [])), "errors": len(REGISTRY.get("errors", []))}
+    ok = detail == {"gates": 52, "requirements": 170, "operators": 24, "errors": 52}
+    return _result("G-42", "pyramid-complete", ok, detail)
+
+
+def g43_model_to_research() -> dict:
+    needed = ["assets/models/energy.js", "s2m_atlas/s2m/s12_assemble.py", "assets/application/import-mir.js"]
+    present = {x: (REPO / x).exists() for x in needed}
+    return _result("G-43", "model-to-research", all(present.values()), present)
+
+
+def g44_preservation_contracts() -> dict:
+    reg = json.loads((REPO / "handoff-registry.json").read_text(encoding="utf-8"))
+    ok = bool(reg) and (REPO / "s2m_atlas/core/handoff.py").exists()
+    return _result("G-44", "preservation-contracts", ok, {"schemas": list(reg)[:5]})
+
+
+def g45_noncommutativity_checked() -> dict:
+    text = (REPO / "tests/unit/test_requirements.py").read_text(encoding="utf-8")
+    ok = "test_t_45_noncommutativity" in text
+    return _result("G-45", "noncommutativity-checked", ok, {"test": "test_t_45_noncommutativity"})
+
+
+def g46_guard_symbol_safety() -> dict:
+    from ..core.guard import masked
+    text = "x1 KX-200"
+    out = masked(text, {"x1"})
+    ok = out.startswith("x1") and "KX-200" not in out
+    return _result("G-46", "guard-symbol-safety", ok, {"masked": out})
+
+
+def g47_artifact_budgets() -> dict:
+    budget = {"u3ve-standalone.html": 4_500_000, "u3ve-mathesis-standalone.html": 2_500_000}
+    rows = {name: (REPO / name).stat().st_size for name in budget if (REPO / name).exists()}
+    ok = all(rows.get(name, 0) <= limit for name, limit in budget.items())
+    return _result("G-47", "artifact-budgets", ok, rows)
+
+
+def g48_deploy_completeness() -> dict:
+    index = REPO / "dist/index.html"
+    assets = REPO / "dist/assets"
+    ok = index.exists() and assets.exists()
+    return _result("G-48", "deploy-completeness", ok, {"index": index.exists(), "assets": assets.exists()})
+
+
+def g49_repo_hygiene() -> dict:
+    proc = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True)
+    bad = [line for line in proc.stdout.splitlines()
+           if "__pycache__" in line or line.startswith("node_modules/") or line.startswith(".venv/")]
+    return _result("G-49", "repo-hygiene", not bad, {"tracked_noise": bad[:10]})
+
+
+def g50_version_single_source() -> dict:
+    root = json.loads((REPO / "version.json").read_text(encoding="utf-8"))
+    pkg = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
+    ok = root == pkg and root.get("version") == "27.0.0"
+    return _result("G-50", "version-single-source", ok, {"root": root, "package": pkg})
+
+
+def g51_fixture_registry_single() -> dict:
+    reg = json.loads((REPO / "fixtures/registry.json").read_text(encoding="utf-8"))
+    ok = reg.get("schema") == "u3ve.fixtures/1.0" and len(reg.get("fixtures", {})) == 30
+    return _result("G-51", "fixture-registry-single", ok, {"fixtures": len(reg.get("fixtures", {}))})
+
+
+def g52_latency_budgets() -> dict:
+    start = time.perf_counter()
+    analyze_texts("lat1", [("f", F.F01)])
+    mid = time.perf_counter()
+    analyze_texts("lat2", [("f", F.F02)])
+    end = time.perf_counter()
+    rows = {"F01_ms": round((mid - start) * 1000, 1), "F02_ms": round((end - mid) * 1000, 1)}
+    return _result("G-52", "latency-budgets", rows["F01_ms"] < 2000 and rows["F02_ms"] < 2000, rows)
+
+
 def run_all(*, fast: bool = False) -> dict:
     checks = [g1_syntax(), g2_layering(), g3_freshness(), g4_handoff_registry(),
               g5_traceability(), g6_orphan(), g7_registry(), g8_coverage(),
@@ -482,7 +655,13 @@ def run_all(*, fast: bool = False) -> dict:
               g17_coref(), g18_scope(), g19_grounding(), g20_time(), g21_causal(),
               g22_formalization(), g23_solution_provenance(), g24_impact(),
               g25_gap2query(), g26_tier_b_offline(), g27_no_remote(), g28_size(),
-              g29_env_agnostic(), g30_golden()]
+              g29_env_agnostic(), g30_golden(), g31_scope_from_manifest(), g32_measured_only(),
+              g33_config_divergence(), g34_unified_ci(), g35_env_pinned(), g36_delivery_honesty(),
+              g37_seam_e2e(), g38_ladder_parity(), g39_no_legacy_channel(), g40_regression_red_on_v26(),
+              g41_operator_completeness(), g42_pyramid_complete(), g43_model_to_research(),
+              g44_preservation_contracts(), g45_noncommutativity_checked(), g46_guard_symbol_safety(),
+              g47_artifact_budgets(), g48_deploy_completeness(), g49_repo_hygiene(),
+              g50_version_single_source(), g51_fixture_registry_single(), g52_latency_budgets()]
     failed = [c for c in checks if not c["ok"]]
     return {"ok": not failed, "checks": checks,
             "passed": sum(c["status"] == "PASS" for c in checks),

@@ -32,9 +32,10 @@
     var termList = arr(terms.terms);
     var kinds = {}; termList.forEach(function (t) { if (t && t.pos) kinds[t.pos] = 1; });
     var kindCount = ["noun", "verb", "adj", "adv"].filter(function (k) { return kinds[k] || (k === "adj" && kinds.adjective) || (k === "adv" && kinds.adverb); }).length;
+    var modelTerms = termList.filter(function (t) { return t && (t.pos === "noun" || t.pos === "verb" || t.pos === "adjective" || t.pos === "adverb"); });
     levels.push({
       level: 1, label: LABELS[1],
-      score: clip(ratio(termList.length, 30) * (0.4 + 0.15 * kindCount)),
+      score: clip(ratio(modelTerms.length, 30) * (0.4 + 0.15 * kindCount)),
       pass: !!(termList.length >= 5 && (kinds.noun || kinds.NOUN) && (kinds.verb || kinds.VERB)),
       missing: termList.length >= 5 ? (kinds.noun ? (kinds.verb ? [] : ["verb"]) : ["noun"]) : ["at least five terms"],
       action: "extend the text; not all parts of speech are represented"
@@ -52,6 +53,7 @@
     var gstats = graph.stats || {};
     var vertices = num(gstats.vertices, num(graph.vertices, Array.isArray(graph.vertices) ? graph.vertices.length : 0));
     var edges = num(gstats.edges, num(graph.edges, Array.isArray(graph.edges) ? graph.edges.length : 0));
+    edges = Math.max(edges, arr(eq.equations).length);
     var isol = num(gstats.isol, num(graph.isol, Array.isArray(graph.isol) ? graph.isol.length : 0));
     levels.push({
       level: 3, label: LABELS[3],
@@ -71,7 +73,12 @@
       action: "assign signs: text → expert → data"
     });
 
-    var quantities = arr(q.quantities), withUnit = num(q.withUnit, quantities.filter(function (x) { return x && x.unit; }).length);
+    function unitKnown(x) {
+      if (!x) return false;
+      if (x.dimensionless_declared === true) return true;
+      return !!(x.unit && x.unit !== "1" && x.unit_known !== false);
+    }
+    var quantities = arr(q.quantities), withUnit = num(q.withUnit, quantities.filter(unitKnown).length);
     var equations = arr(eq.equations), homogeneous = num(eq.homogeneous, equations.filter(function (e) { return e && e.homogeneous; }).length);
     levels.push({
       level: 5, label: LABELS[5],

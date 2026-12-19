@@ -49,11 +49,11 @@ from standalone_lib import (
 # Полная версия поставки живёт ЗДЕСЬ; NAME несёт только мажор, поэтому минор
 # не мог попасть ни в один гейт (tools/lint.js выводил want = NAME + ".0" и
 # отбрасывал 17.1 как расхождение). Чиним источник истины, а не симптом.
-VERSION = "26.0"
+VERSION = "27.0"
 # Литерал, а не производная от VERSION: tools/lint.js и тесты ищут именно
 # NAME = "u3ve-model-stand-v<цифры>"; расхождение мажора ловит отдельная проверка lint.
-NAME = "u3ve-model-stand-v26"
-PLUS_NAME = "u3ve-solver-plus-v26"
+NAME = "u3ve-model-stand-v27"
+PLUS_NAME = "u3ve-solver-plus-v27"
 MANIFEST = "assets-manifest.json"
 # The base delivery keeps the engine client but not the 4 MiB HiGHS payload. A
 # recipient who wants the optional LP/MIP/QP layer downloads PLUS_NAME instead.

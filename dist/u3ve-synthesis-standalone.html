@@ -1894,7 +1894,7 @@ display: none;
       </svg>
     </div>
     <div class="brand-text">
-      <div class="wordmark">U3VE <span>v26.0</span></div>
+      <div class="wordmark">U3VE <span>v27.0</span></div>
       <div class="tagline">Synthesis Studio · fragments → equation bank → solved model</div>
     </div>
   </div>
@@ -22011,7 +22011,7 @@ U.FNV1a = { hash: hash, hex: hex, hash64: hash64, hex64: hex64, utf8Bytes: utf8B
 (function (global) {
 "use strict";
 var U = global.U3VE = global.U3VE || {};
-var SCHEMA = "u3ve.handoff/2.0";
+var SCHEMA = "u3ve.handoff/2.1";
 var TTL = 86400;
 var MAX_BYTES = 32768;
 var KINDS = { bank: 1, mir: 1, evidence: 1, "solver-task": 1, "model-spec": 1, report: 1 };
@@ -22053,6 +22053,7 @@ if (!U.CanonicalJSON) throw new Error("handoff: canonical-json.js is not loaded"
 return U.CanonicalJSON.stringify(payload);
 }
 function utf8Length(str) {
+if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(String(str)).length;
 if (!U.FNV1a || typeof U.FNV1a.utf8Bytes !== "function") throw new Error("handoff: fnv1a.js is not loaded");
 return U.FNV1a.utf8Bytes(str).length;
 }
@@ -22142,7 +22143,7 @@ var origin = {
 page: page,
 action: action,
 ts: ts,
-appVersion: String(meta.appVersion || (U.VERSION && U.VERSION.text) || "25.0.0")
+appVersion: String(meta.appVersion || (U.VERSION && U.VERSION.text) || "27.0.0")
 };
 var sum = checksum(safe);
 var env = {
@@ -22195,7 +22196,7 @@ return validate(env, now, opts);
 }
 function make(meta) {
 var ts = nowOf(meta && meta.clock);
-return { schema: SCHEMA, kind: null, origin: { page: (meta && meta.page) || "index", action: (meta && meta.action) || "send-bank", ts: ts, appVersion: "25.0.0" }, payload: null, checksum: "", tier: (meta && meta.tier) || "B", expiresAt: ts + TTL, envelopeId: "" };
+return { schema: SCHEMA, kind: null, origin: { page: (meta && meta.page) || "index", action: (meta && meta.action) || "send-bank", ts: ts, appVersion: "27.0.0" }, payload: null, checksum: "", tier: (meta && meta.tier) || "B", expiresAt: ts + TTL, envelopeId: "" };
 }
 function legacy(storage) {
 var out = { bank: null, modelSpec: null, solverTask: null, removed: [], errors: [] };
@@ -23045,7 +23046,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 "use strict";
 var U = global.U3VE = global.U3VE || {};
 var KEY = "u3ve.handoff.solver";
-var SCHEMA = "u3ve.handoff/2.0";
+var SCHEMA = "u3ve.handoff/2.1";
 var LEGACY = ["u3ve.solver.pending", "u3ve.mathgen.pending", "u3ve.synth.pending"];
 var JOURNAL_KEY = "u3ve.handoff.journal";
 var MIGRATED_KEY = "u3ve.handoff.solver.migrated";

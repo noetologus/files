@@ -548,6 +548,14 @@
         (report.understanding.bank.equations || []).length) selected = report.understanding.bank;
     else if (report && report.phases && report.phases.model && report.phases.model.equations) selected = report.phases.model.equations.bank;
     if (!selected) return null;
+    /* The C1-C5 bank carries laws; its lexical `cand-*` rows are not
+       model-bearing. The phase bank is the only source for a causal loop, so
+       there an assignment row is the model. */
+    var fromUnderstanding = !!(report.understanding && selected === report.understanding.bank);
+    selected.equations = (selected.equations || []).filter(function (e) {
+      return e && (e.lawType || e.basis || e.source === "mir" ||
+        (!fromUnderstanding && e.kind === "assignment" && e.target && e.rhs));
+    });
     selected = U.MathesisEquations.sanitizeBank(selected);
     U.MathesisEquations.recomputeGainUnits(selected);
     /* Carry the question with the bank. A reverse handoff otherwise shows only
@@ -564,7 +572,7 @@
     var bank = toBank(report);
     if (!bank) return null;
     if (U.Synthesis && U.Synthesis.toModel) return safe(function () { return U.Synthesis.toModel(bank, { title: "Mathesis: " + (bank.title || "domain model") }); }, null);
-    return { id: "mathesis-" + (bank.id || "draft"), family: "synthesis", title: bank.title || "Mathesis model", synth: { schema: "u3ve.synth/1.0", bank: bank }, custom: true, version: "24.0", provenance: { sourcePage: "mathesis", createdAt: new Date().toISOString() } };
+    return { id: "mathesis-" + (bank.id || "draft"), family: "synthesis", title: bank.title || "Mathesis model", synth: { schema: "u3ve.synth/1.0", bank: bank }, custom: true, version: "27.0", provenance: { sourcePage: "mathesis", createdAt: new Date().toISOString() } };
   }
   function toSynthesis(report) {
     var bank = toBank(report);
@@ -577,7 +585,7 @@
     }
     var sealed = U.Handoff.seal("bank", bank, {
       origin: { page: "mathesis", action: "send-bank" },
-      appVersion: (U.VERSION && U.VERSION.text) || "24.0",
+      appVersion: (U.VERSION && U.VERSION.text) || "27.0",
       clock: U.BrowserClock
     });
     if (!sealed.ok) return sealed;

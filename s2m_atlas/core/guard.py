@@ -23,25 +23,33 @@ class Finding:
     end: int
 
 
-def scan(text: str) -> list[Finding]:
+def scan(text: str, preserve: set[str] | None = None) -> list[Finding]:
+    """Find metadata spans; identifiers in ``preserve`` are quantity symbols."""
+    keep = preserve or set()
     out: list[Finding] = []
     for kind, rx in (("date", DATE), ("version", VERSION), ("url", URL), ("identifier", IDENTIFIER)):
         for m in rx.finditer(text or ""):
+            if kind == "identifier" and m.group(0) in keep:
+                continue
             out.append(Finding(kind, m.group(0), m.start(), m.end()))
     return sorted(out, key=lambda f: (f.start, f.end))
 
 
-def masked(text: str) -> str:
-    """Replace guarded spans with spaces, preserving offsets and sentence shape."""
+def masked(text: str, preserve: set[str] | None = None) -> str:
+    """Replace guarded spans with spaces, preserving offsets and sentence shape.
+
+    A token already recognised as a quantity symbol (``x1``) survives; an
+    equipment identifier (``KX-200``) does not.
+    """
     chars = list(text or "")
-    for f in scan(text):
+    for f in scan(text, preserve):
         for i in range(f.start, f.end):
             chars[i] = " "
     return "".join(chars)
 
 
-def overlaps(text: str, start: int, end: int) -> Finding | None:
-    for f in scan(text):
+def overlaps(text: str, start: int, end: int, preserve: set[str] | None = None) -> Finding | None:
+    for f in scan(text, preserve):
         if start < f.end and end > f.start:
             return f
     return None
