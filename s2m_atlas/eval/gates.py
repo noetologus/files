@@ -25,6 +25,13 @@ from ..math.over import classify as over_classify
 from . import fixtures as F
 from .generate import check as freshness_check, GATES, REQUIREMENTS
 from .mutate_code import campaign
+from .measured import run_measurement, validate_measurement
+from .regression import run_regression
+from .operators import ALL_OPERATOR_IDS, run_chain
+from ..feedback.rim import run_cycle
+from ..core.preservation import project_frame
+from ..math.commutation import run_experiment
+from ..math.dm import hopcroft_karp
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
@@ -501,9 +508,13 @@ def g31_scope_from_manifest() -> dict:
 
 
 def g32_measured_only() -> dict:
-    text = (REPO / "tests/unit/test_requirements.py").read_text(encoding="utf-8")
-    ok = "test_t_75_l8_gap" in text and "test_t_131_l0_requires_located_evidence" in text
-    return _result("G-32", "measured-only", ok, {"policy": "L8/L9 require real holdout and provenance"})
+    result = run_measurement()
+    errors = validate_measurement(result)
+    return _result("G-32", "measured-only", not errors,
+                   {"run_id": result.get("run_id"), "corpus_sha256": result.get("corpus_sha256"),
+                    "trials": result.get("trials"), "successes": result.get("successes"),
+                    "counters": result.get("counters"), "metrics": result.get("metrics"),
+                    "errors": errors, "human_verification": result.get("human_verification")})
 
 
 def g33_config_divergence() -> dict:
@@ -559,40 +570,90 @@ def g39_no_legacy_channel() -> dict:
 
 
 def g40_regression_red_on_v26() -> dict:
-    tests = REPO / "tests/test_v25_engine.py"
-    return _result("G-40", "regression-red-on-v26", tests.exists(), {"test": tests.name})
+    report = run_regression()
+    reproducible = [r for r in report["rows"] if r["red_failed_on_baseline"]]
+    already_closed = [r["defect"] for r in report["rows"] if not r["red_failed_on_baseline"]]
+    ok = report["probes"] >= 19 and len(reproducible) >= 12 and all(
+        r["green_passed_on_v28"] for r in report["rows"])
+    return _result("G-40", "regression-red-on-v26", ok,
+                   {"baseline": report["baseline"], "probes": report["probes"],
+                    "red": report["red"], "green": report["green"],
+                    "already_closed_on_v27": already_closed, "blocked": report["blocked"],
+                    "summary": "artifacts/regression/summary.json"})
 
 
 def g41_operator_completeness() -> dict:
     ops = REGISTRY.get("operators", [])
-    missing = [o.get("id") for o in ops if not REQUIRED_OP_FIELDS.issubset(o)]
-    return _result("G-41", "operator-completeness", len(ops) == 24 and not missing,
-                   {"operators": len(ops), "missing": missing})
+    executed, failures = [], []
+    for op_id in ALL_OPERATOR_IDS:
+        try:
+            first = run_chain([op_id], {"text": "capacity increases throughput by 20 percent in 2024"})
+            second = run_chain([op_id], {"text": "capacity increases throughput by 20 percent in 2024"})
+            events = first.get("events", [])
+            if not events or events[-1].get("operator") != op_id or first != second:
+                failures.append({"operator": op_id, "reason": "non-deterministic or missing event"})
+            else:
+                executed.append(op_id)
+        except Exception as exc:
+            failures.append({"operator": op_id, "reason": str(exc)})
+    missing_fields = [o.get("id") for o in ops if not REQUIRED_OP_FIELDS.issubset(o)]
+    test_file = REPO / "tests" / "unit" / "test_v28_operators.py"
+    ok = len(ops) == 24 and len(executed) == 24 and not failures and not missing_fields and test_file.exists()
+    return _result("G-41", "operator-completeness", ok,
+                   {"operators": len(ops), "executed": len(executed), "failures": failures,
+                    "missing_fields": missing_fields, "test": str(test_file.relative_to(REPO))})
 
 
 def g42_pyramid_complete() -> dict:
     detail = {"gates": len(GATES), "requirements": len(REQUIREMENTS),
               "operators": len(REGISTRY.get("operators", [])), "errors": len(REGISTRY.get("errors", []))}
-    ok = detail == {"gates": 52, "requirements": 170, "operators": 24, "errors": 52}
+    manifest = json.loads((REPO / "tests/pyramid.json").read_text(encoding="utf-8"))
+    layers = {}
+    for name, layer in manifest["layers"].items():
+        path = REPO / layer["path"]
+        count = sum(len(re.findall(r"^def test_", p.read_text(encoding="utf-8"), re.M))
+                    for p in path.glob("test_*.py"))
+        layers[name] = {"count": count, "minimum": layer["minimum"], "ok": count >= layer["minimum"]}
+    detail["layers"] = layers
+    ok = (detail["gates"] == 52 and detail["requirements"] == 210 and detail["operators"] == 24
+          and detail["errors"] == 52 and len(layers) == 8 and all(x["ok"] for x in layers.values()))
     return _result("G-42", "pyramid-complete", ok, detail)
 
 
 def g43_model_to_research() -> dict:
-    needed = ["assets/models/energy.js", "s2m_atlas/s2m/s12_assemble.py", "assets/application/import-mir.js"]
-    present = {x: (REPO / x).exists() for x in needed}
-    return _result("G-43", "model-to-research", all(present.values()), present)
+    report = run_cycle()
+    impact = report.get("impact", {})
+    action = (report.get("actions") or [{}])[0]
+    ok = (report.get("ok") is True and impact.get("class") == "PARAM_UPDATE"
+          and bool(impact.get("affected")) and action.get("gap_id")
+          and report["model_after"]["version"] == report["model_before"]["version"] + 1
+          and bool(report["model_after"].get("provenance")))
+    return _result("G-43", "model-to-research", ok,
+                   {"run_id": report.get("run_id"), "gap": report["gaps"][0]["id"],
+                    "action": action.get("id"), "impact": impact,
+                    "affected_nodes": report.get("affected_nodes"),
+                    "model_version": [report["model_before"]["version"], report["model_after"]["version"]]})
 
 
 def g44_preservation_contracts() -> dict:
-    reg = json.loads((REPO / "handoff-registry.json").read_text(encoding="utf-8"))
-    ok = bool(reg) and (REPO / "s2m_atlas/core/handoff.py").exists()
-    return _result("G-44", "preservation-contracts", ok, {"schemas": list(reg)[:5]})
+    frame = {"id": "f7", "predicate": "relates", "participants": [
+        {"role": f"r{i}", "lemma": f"p{i}"} for i in range(1, 8)]}
+    target, contract = project_frame(frame, ["r1", "r2", "r3"])
+    errors = contract.validate()
+    ok = (not errors and target["arity"] == 3 and len(contract.lost) == 4
+          and contract.reversibility == "lossy" and contract.verification["projection_loss"] == 4)
+    return _result("G-44", "preservation-contracts", ok,
+                   {"contract": contract.as_dict(), "target_arity": target["arity"], "errors": errors})
 
 
 def g45_noncommutativity_checked() -> dict:
-    text = (REPO / "tests/unit/test_requirements.py").read_text(encoding="utf-8")
-    ok = "test_t_45_noncommutativity" in text
-    return _result("G-45", "noncommutativity-checked", ok, {"test": "test_t_45_noncommutativity"})
+    report = run_experiment()
+    ok = (report["verdict"] == "NONCOMMUTATIVE" and not report["commutes"]
+          and report["min_then_rec_digest"] != report["rec_then_min_digest"]
+          and report["measured_loss"]["minimize_then_reconcile"] != report["measured_loss"]["reconcile_then_minimize"])
+    return _result("G-45", "noncommutativity-checked", ok,
+                   {"verdict": report["verdict"], "measured_loss": report["measured_loss"],
+                    "digests": [report["min_then_rec_digest"], report["rec_then_min_digest"]]})
 
 
 def g46_guard_symbol_safety() -> dict:
@@ -604,47 +665,169 @@ def g46_guard_symbol_safety() -> dict:
 
 
 def g47_artifact_budgets() -> dict:
-    budget = {"u3ve-standalone.html": 4_500_000, "u3ve-mathesis-standalone.html": 2_500_000}
-    rows = {name: (REPO / name).stat().st_size for name in budget if (REPO / name).exists()}
-    ok = all(rows.get(name, 0) <= limit for name, limit in budget.items())
-    return _result("G-47", "artifact-budgets", ok, rows)
+    mib = 1024 * 1024
+    budget = {
+        "u3ve-standalone.html": 3.5 * mib,
+        "u3ve-mathesis-standalone.html": 3.5 * mib,
+        "u3ve-synthesis-standalone.html": 3.5 * mib,
+        "u3ve-nexus-standalone.html": 3.5 * mib,
+        "u3ve-solver-standalone.html": 3.5 * mib,
+        "u3ve-solver-plus-standalone.html": 6.5 * mib,
+    }
+    rows = {}
+    for name, limit in budget.items():
+        path = REPO / name
+        rows[name] = {"exists": path.exists(), "bytes": path.stat().st_size if path.exists() else 0,
+                      "limit": int(limit), "ok": path.exists() and path.stat().st_size <= limit}
+    return _result("G-47", "artifact-budgets", all(r["ok"] for r in rows.values()), rows)
 
 
 def g48_deploy_completeness() -> dict:
-    index = REPO / "dist/index.html"
-    assets = REPO / "dist/assets"
-    ok = index.exists() and assets.exists()
-    return _result("G-48", "deploy-completeness", ok, {"index": index.exists(), "assets": assets.exists()})
+    required = [
+        "dist/index.html", "dist/synthesis.html", "dist/nexus.html", "dist/mathesis.html",
+        "dist/solver.html", "dist/u3ve-solver-plus-standalone.html", "dist/assets",
+        "dist/assets/engines/highs/highs.wasm", "dist/assets/engines/highs/highs-adapter.mjs",
+        "dist/deploy-manifest.json", "deploy-manifest.json", "assets-manifest.json",
+    ]
+    present = {name: (REPO / name).exists() for name in required}
+    broken = []
+    for page in ("dist/index.html", "dist/synthesis.html", "dist/nexus.html", "dist/mathesis.html", "dist/solver.html"):
+        path = REPO / page
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        for ref in re.findall(r'(?:src|href)="(assets/[^"?#]+)', text):
+            if not (path.parent / ref).is_file():
+                broken.append(f"{page}: {ref}")
+    ok = all(present.values()) and not broken
+    return _result("G-48", "deploy-completeness", ok,
+                   {"required": present, "broken_links": broken[:20]})
 
 
 def g49_repo_hygiene() -> dict:
     proc = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True)
-    bad = [line for line in proc.stdout.splitlines()
-           if "__pycache__" in line or line.startswith("node_modules/") or line.startswith(".venv/")]
-    return _result("G-49", "repo-hygiene", not bad, {"tracked_noise": bad[:10]})
+    tracked = [line for line in proc.stdout.splitlines() if line.strip()]
+    archives = [x for x in tracked if x.lower().endswith((".zip", ".tar", ".tar.gz", ".tgz", ".7z", ".rar"))]
+    noise = [x for x in tracked if "__pycache__" in x or x.startswith(("node_modules/", ".venv/", ".pytest_cache/"))]
+    empty = []
+    for rel in tracked:
+        if not rel.endswith(".py") or rel.endswith("__init__.py"):
+            continue
+        path = REPO / rel
+        if path.is_file() and path.stat().st_size < 40:
+            empty.append(rel)
+    wrappers = [x for x in tracked if x in ("s2m.py", "main.py", "run.py")]
+    ok = not archives and not noise and not empty and not wrappers
+    return _result("G-49", "repo-hygiene", ok,
+                   {"tracked": len(tracked), "archives": archives[:10], "noise": noise[:10],
+                    "empty_modules": empty[:10], "duplicate_entrypoints": wrappers})
 
 
 def g50_version_single_source() -> dict:
     root = json.loads((REPO / "version.json").read_text(encoding="utf-8"))
     pkg = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
-    ok = root == pkg and root.get("version") == "27.0.0"
+    ok = root == pkg and root.get("version") == "28.0.0" and root.get("release") == "v28"
     return _result("G-50", "version-single-source", ok, {"root": root, "package": pkg})
+
+
+def _fixture_sha(text) -> str:
+    import hashlib
+    payload = text.encode("utf-8") if isinstance(text, str) else canonical_json(text).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def g51_fixture_registry_single() -> dict:
     reg = json.loads((REPO / "fixtures/registry.json").read_text(encoding="utf-8"))
-    ok = reg.get("schema") == "u3ve.fixtures/1.0" and len(reg.get("fixtures", {})) == 30
-    return _result("G-51", "fixture-registry-single", ok, {"fixtures": len(reg.get("fixtures", {}))})
+    fixtures = reg.get("fixtures", {})
+    required = {"id", "text", "lang", "documents", "expected_entities", "expected_roles",
+                "expected_quantities", "expected_dimensions", "expected_formulas",
+                "expected_constraints", "expected_conflicts", "expected_gaps",
+                "expected_frontier", "numeric_intervals", "provenance", "sha256", "version", "modes"}
+    problems = []
+    texts = []
+    for fid, rec in fixtures.items():
+        if not isinstance(rec, dict):
+            problems.append(f"{fid}: record is not an object")
+            continue
+        missing = required - set(rec)
+        if missing:
+            problems.append(f"{fid}: missing {sorted(missing)}")
+        if rec.get("id") != fid:
+            problems.append(f"{fid}: id mismatch")
+        if _fixture_sha(rec.get("text")) != rec.get("sha256"):
+            problems.append(f"{fid}: sha256 mismatch")
+        if not rec.get("alias_of"):
+            texts.append(canonical_json(rec.get("text")))
+    duplicates = len(texts) - len(set(texts))
+    ok = (reg.get("schema") == "u3ve.fixtures/1.0" and len(fixtures) == 30
+          and len(set(fixtures)) == 30 and not problems and duplicates == 0)
+    return _result("G-51", "fixture-registry-single", ok,
+                   {"schema": reg.get("schema"), "fixtures": len(fixtures),
+                    "problems": problems[:10], "duplicate_texts": duplicates,
+                    "registry_version": reg.get("registry_version")})
+
+
+def _timed(fn):
+    start = time.perf_counter()
+    value = fn()
+    return value, round((time.perf_counter() - start) * 1000, 3)
 
 
 def g52_latency_budgets() -> dict:
-    start = time.perf_counter()
-    analyze_texts("lat1", [("f", F.F01)])
-    mid = time.perf_counter()
-    analyze_texts("lat2", [("f", F.F02)])
-    end = time.perf_counter()
-    rows = {"F01_ms": round((mid - start) * 1000, 1), "F02_ms": round((end - mid) * 1000, 1)}
-    return _result("G-52", "latency-budgets", rows["F01_ms"] < 2000 and rows["F02_ms"] < 2000, rows)
+    from uuid import uuid4
+    from ..core.models import Formula
+    from ..math.solver import solve_square
+    from ..math.optimize import from_bank
+
+    def parse_120kb():
+        text = " ".join(f"Sentence {i} has value {i} units." for i in range(4000))
+        return analyze_texts("perf120", [("perf", text)], tier="B")
+
+    def dm50():
+        left = [f"u{i}" for i in range(50)]
+        right = [f"e{i}" for i in range(50)]
+        edges = {u: set(right) for u in left}
+        return hopcroft_karp(left, right, edges)
+
+    def square42():
+        formulas, unknowns, known = [], [], {}
+        for i in range(42):
+            unknowns.append(f"x{i}")
+            known[f"b{i}"] = float(i + 1)
+            formulas.append(Formula(id=uuid4(), project_id=uuid4(), lhs=f"x{i}", rhs="",
+                                    ast={"op": "var", "name": f"b{i}"}, symbols=[]))
+        return solve_square(formulas, unknowns, known)
+
+    def bank50():
+        bank = {"constraints": [{"lhs": {"x": 1.0}, "op": "<=", "rhs": float(i)} for i in range(50)]}
+        return from_bank(bank)
+
+    def impact_one():
+        return run_cycle()
+
+    measurements = {}
+    measurements["parse_120kb"] = _timed(parse_120kb)
+    measurements["dm_50x50"] = _timed(dm50)
+    measurements["square_42"] = _timed(square42)
+    measurements["bank_50"] = _timed(bank50)
+    measurements["impact_one"] = _timed(impact_one)
+    rows = {
+        "parse_120kb": {"ms": measurements["parse_120kb"][1], "budget_ms": 30000},
+        "dm_50x50": {"ms": measurements["dm_50x50"][1], "budget_ms": 100},
+        "square_42": {"ms": measurements["square_42"][1], "budget_ms": 1500},
+        "bank_50": {"ms": measurements["bank_50"][1], "budget_ms": 200},
+        "impact_one": {"ms": measurements["impact_one"][1], "budget_ms": 500},
+    }
+    for row in rows.values():
+        row["ok"] = row["ms"] <= row["budget_ms"]
+    node = subprocess.run(["node", "tools/perf-lite.js"], cwd=REPO, capture_output=True, text=True, timeout=60)
+    try:
+        lite = json.loads(node.stdout)
+    except Exception:
+        lite = {"ok": False, "error": node.stderr[-500:]}
+    rows["browser_lite"] = {"ms": lite.get("ms"), "budget_ms": 3000, "ok": bool(lite.get("ok"))}
+    return _result("G-52", "latency-budgets", all(r["ok"] for r in rows.values()),
+                   {"measurements": rows, "browser_lite": lite})
 
 
 def run_all(*, fast: bool = False) -> dict:

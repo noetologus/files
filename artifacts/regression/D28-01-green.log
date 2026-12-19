@@ -1,0 +1,111 @@
+v28 working tree tools/gates/forbidden.json
+green_passed=True
+---
+{
+  "lexemes": [
+    "расстояни",
+    "скорост",
+    "проехал",
+    "встретил",
+    "автомобил",
+    "город",
+    "выручк",
+    "маржа",
+    "себестоим",
+    "станок",
+    "детал",
+    "смен",
+    "погрузчик",
+    "склад",
+    "стекло"
+  ],
+  "fixture_id": "\\bF(?:0[1-9]|[12][0-9]|30)\\b",
+  "acceptance": [
+    "x\\s*=\\s*120\\b",
+    "y\\s*=\\s*80\\b",
+    "t\\s*=\\s*2\\b",
+    "revenue\\s*=\\s*120000\\b",
+    "cost\\s*=\\s*48000\\b",
+    "margin\\s*=\\s*72000\\b"
+  ],
+  "reads": "(^|/)(tests|eval)(/|$)",
+  "forbidden_symbols": [
+    "x",
+    "y",
+    "t",
+    "v1",
+    "v2",
+    "distance",
+    "path"
+  ],
+  "data_allowlist": [
+    "assets/atlas/",
+    "assets/models/",
+    "assets/synth/",
+    "assets/i18n",
+    "assets/mathesis/lexicon.js",
+    "assets/mathesis/ontology.js",
+    "assets/understanding/c4_quant.js"
+  ],
+  "js_whitelist": {
+    "assets/domain/archetypes.js": [
+      [
+        6,
+        25
+      ]
+    ],
+    "assets/understanding/c1_lexicon.js": [
+      [
+        6,
+        9
+      ]
+    ]
+  },
+  "py_whitelist": {
+    "s2m_atlas/s2m/s02_morph.py": [
+      [
+        9,
+        20
+      ],
+      [
+        25,
+        31
+      ]
+    ],
+    "s2m_atlas/math/dim.py": [
+      [
+        44,
+        72
+      ]
+    ],
+    "s2m_atlas/s2m/archetypes.py": [
+      [
+        18,
+        44
+      ]
+    ],
+    "s2m_atlas/eval/mutate_code.py": [
+      [
+        1,
+        9999
+      ]
+    ],
+    "s2m_atlas/eval/fixtures.py": [
+      [
+        1,
+        9999
+      ]
+    ],
+    "s2m_atlas/eval/gates.py": [
+      [
+        347,
+        354
+      ]
+    ]
+  },
+  "py_whitelist_reasons": {
+    "s2m_atlas/eval/fixtures.py": "registry loader exposes stable F01..F30 Python names; it contains no fixture text",
+    "s2m_atlas/eval/gates.py": "G-16 POS calibration cases are evaluation data, not extraction logic"
+  }
+}
+

@@ -14,7 +14,7 @@ global.window = global;
 var fx = JSON.parse(fs.readFileSync(path.join(ROOT, "fixtures/registry.json"), "utf8")).fixtures;
 var out = {};
 ["F-01", "F-02", "F-06"].forEach(function (id) {
-  var r = U3VE.Understanding.run(fx[id]);
+  var r = U3VE.Understanding.run(fx[id].text);
   out[id] = { frontier: "L" + r.ladder.frontier, index: r.ladder.index };
 });
 console.log(JSON.stringify(out));

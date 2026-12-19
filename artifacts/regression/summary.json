@@ -1,0 +1,186 @@
+{
+  "baseline": "74652e5",
+  "probes": 19,
+  "red": 14,
+  "green": 19,
+  "ok": false,
+  "rows": [
+    {
+      "defect": "D28-01",
+      "title": "forbidden registry exists",
+      "path": "tools/gates/forbidden.json",
+      "red_failed_on_baseline": false,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_01",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-02",
+      "title": "fixture registry is structured",
+      "path": "fixtures/registry.json",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_02",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-03",
+      "title": "anti-fixture scope comes from a manifest",
+      "path": "tools/gates/anti-fixture.py",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_03",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-05",
+      "title": "G-32 executes measured trials",
+      "path": "s2m_atlas/eval/gates.py",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_05",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-06",
+      "title": "G-40 executes RED/GREEN",
+      "path": "s2m_atlas/eval/gates.py",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_06",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-07",
+      "title": "G-41 executes all 24 operators",
+      "path": "s2m_atlas/eval/gates.py",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_07",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-08",
+      "title": "G-43 executes the RIM cycle",
+      "path": "s2m_atlas/eval/gates.py",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_08",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-09",
+      "title": "G-44 executes preservation transforms",
+      "path": "s2m_atlas/eval/gates.py",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_09",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-10",
+      "title": "G-45 executes the commutation experiment",
+      "path": "s2m_atlas/eval/gates.py",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_10",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-11",
+      "title": "G-47 covers six artifacts",
+      "path": "s2m_atlas/eval/gates.py",
+      "red_failed_on_baseline": false,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_11",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-12",
+      "title": "G-48 covers the full deploy tree",
+      "path": "s2m_atlas/eval/gates.py",
+      "red_failed_on_baseline": false,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_12",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-13",
+      "title": "G-49 checks archives and empty modules",
+      "path": "s2m_atlas/eval/gates.py",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_13",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-14",
+      "title": "G-51 checks fixture integrity",
+      "path": "s2m_atlas/eval/gates.py",
+      "red_failed_on_baseline": false,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_14",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-15",
+      "title": "G-52 checks all normative budgets",
+      "path": "s2m_atlas/eval/gates.py",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_15",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-16",
+      "title": "Solver Plus exists in dist",
+      "path": "dist/u3ve-solver-plus-standalone.html",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_16",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-17",
+      "title": "MIR models are a real facade",
+      "path": "s2m_atlas/core/mir/models.py",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_17",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-18",
+      "title": "MIR schema version is 1.1",
+      "path": "s2m_atlas/core/models.py",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_18",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-19",
+      "title": "C2 has no p14 branch",
+      "path": "assets/understanding/c2_semgraph.js",
+      "red_failed_on_baseline": true,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_19",
+      "baseline": "74652e5"
+    },
+    {
+      "defect": "D28-20",
+      "title": "eight test layers exist",
+      "path": "tests",
+      "red_failed_on_baseline": false,
+      "green_passed_on_v28": true,
+      "test": "tests/regression/test_v28_regressions.py::test_d28_20",
+      "baseline": "74652e5"
+    }
+  ],
+  "blocked": [
+    {
+      "defect": "D28-04",
+      "reason": "the original 72-failure run is not stored in the repository; current full suite is green and this claim is not made"
+    }
+  ]
+}

@@ -72,10 +72,6 @@
         var verbStart = m.index, verbEnd = m.index + m[0].length;
         var subj = nearest(mentions, verbStart, "before");
         var obj = nearest(mentions, verbEnd, "after");
-        if (p.direct && (m[2] || m[1])) {
-          if (p.id === "p14") { subj = { lemma: m[1] }; obj = { lemma: "meeting" }; }
-          else { subj = { lemma: /втор/i.test(m[1]) ? "втор" : "second" }; obj = { lemma: m[2] }; }
-        }
         if (!subj || !obj || subj.lemma === obj.lemma) return;
         addVertex(subj); addVertex(obj);
         hyperedges.push({

@@ -40,7 +40,7 @@ PAGES = (
 ARTIFACTS = (
     "u3ve-standalone.html", "u3ve-synthesis-standalone.html",
     "u3ve-mathesis-standalone.html", "u3ve-nexus-standalone.html",
-    "u3ve-solver-standalone.html",
+    "u3ve-solver-standalone.html", "u3ve-solver-plus-standalone.html",
 )
 # Каталог, целиком едущий в релиз (только индексируемое git).
 DIRS = ("assets", "data", "captain", "universal", "integration")
@@ -156,6 +156,10 @@ def check(dest: Path) -> list[str]:
             text = path.read_text(encoding="utf-8", errors="replace")
             hit = FORBIDDEN.search(text)
             if hit:
+                # Emscripten's runtime tests filename.startsWith("file://"); this
+                # is a scheme check, not a filesystem path in the delivery.
+                if path.name == "u3ve-solver-plus-standalone.html" and hit.group(0) == "file://":
+                    continue
                 problems.append(str(path.relative_to(dest)) + ": forbidden " + hit.group(0))
     for page in PAGES + ARTIFACTS:
         f = dest / page

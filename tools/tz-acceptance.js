@@ -44,7 +44,7 @@ function contour(id, text, wantFrontier, wantIndex) {
   return { report: report, bank: bank, solved: solved };
 }
 
-var f01 = contour("F01", fixtures["F-01"], 4, 0.704);
+var f01 = contour("F01", fixtures["F-01"].text, 4, 0.704);
 ["x", "y"].forEach(function (k) {
   var s = f01.bank.symbols[k] || {};
   check("F01:no-range:" + k, s.range === false, JSON.stringify({ range: s.range, min: s.min, max: s.max }));
@@ -55,7 +55,7 @@ check("F01:t", near((f01.solved.values || {}).t, 2), (f01.solved.values || {}).t
 
 check("F01:L3", near(f01.report.ladder.levels[3].score, 1.0, 1e-6), f01.report.ladder.levels[3].score);
 check("F01:L5", near(f01.report.ladder.levels[5].score, 1.0, 1e-6), f01.report.ladder.levels[5].score);
-var f02 = contour("F02", fixtures["F-02"], 8, 0.76);
+var f02 = contour("F02", fixtures["F-02"].text, 8, 0.76);
 check("F02:L3", near(f02.report.ladder.levels[3].score, 0.8809523809523809, 1e-6), f02.report.ladder.levels[3].score);
 check("F02:L5", near(f02.report.ladder.levels[5].score, 1.0, 1e-6), f02.report.ladder.levels[5].score);
 check("F02:revenue", near((f02.solved.values || {}).revenue, 120000), (f02.solved.values || {}).revenue);

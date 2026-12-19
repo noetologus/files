@@ -1,0 +1,102 @@
+baseline 74652e5 s2m_atlas/eval/gates.py
+red_failed=False
+---
+"""TZ777 gate runner: 30 named gates, deterministic and offline.
+
+Every gate returns {id, gate, ok, status, detail}.  SKIP is explicit and
+non-blocking only when the TZ marks it so (golden/human gate or an absent
+optional tool with a reason).  No gate passes by construction.
+"""
+from __future__ import annotations
+
+import ast
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from ..app.pipeline import analyze_texts
+from ..core.canonical import canonical_json
+from ..core.provenance import provenance_ratio
+from ..math.constraints import evaluate as evaluate_constraint
+from ..math.optimize import from_bank, parse_linear, solve as solve_lp
+from ..math.num import parse_number
+from ..math.over import classify as over_classify
+from . import fixtures as F
+from .generate import check as freshness_check, GATES, REQUIREMENTS
+from .mutate_code import campaign
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = ROOT.parent
+REGISTRY = json.loads((ROOT / "registry.json").read_text(encoding="utf-8"))
+VERSION = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
+HANDOFF_REGISTRY = json.loads((REPO / "handoff-registry.json").read_text(encoding="utf-8"))
+REQUIRED_OP_FIELDS = {"id", "name", "stage", "execution", "deterministic", "tier_min",
+                      "version", "in_types", "out_types", "pre", "post", "fail", "cost",
+                      "activation_events"}
+_FORBIDDEN_CFG = json.loads((REPO / "tools" / "gates" / "forbidden.json").read_text(encoding="utf-8"))
+FORBIDDEN = re.compile("(?i)" + "|".join(_FORBIDDEN_CFG["lexemes"]))
+ALLOWED_ANTI = {"archetypes.py", "s02_morph.py", "dim.py"}
+
+
+def _result(gid: str, name: str, ok: bool | None, detail=None, skip: str | None = None) -> dict:
+    if skip is not None:
+        return {"id": gid, "gate": f"{gid}-{name}", "ok": True, "status": "SKIP",
+                "skip": skip, "detail": detail or {}}
+    return {"id": gid, "gate": f"{gid}-{name}", "ok": bool(ok),
+            "status": "PASS" if ok else "FAIL", "detail": detail or {}}
+
+
+def _pkg(name: str, texts):
+    if isinstance(texts, str):
+        texts = [(name, texts)]
+    return analyze_texts(name, list(texts))
+
+
+def _module_imports() -> set[str]:
+    names: set[str] = set()
+    for path in REPO.rglob("*.py"):
+        if "build" in path.parts or "__pycache__" in path.parts:
+            continue
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+        except SyntaxError:
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                names.update(a.name for a in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names.add(node.module)
+                names.update(f"{node.module}.{a.name}" for a in node.names)
+    return names
+
+
+def g1_syntax() -> dict:
+    bad = []
+    for path in list(ROOT.rglob("*.py")) + list((REPO / "tests").rglob("*.py")):
+        try:
+            ast.parse(path.read_text(encoding="utf-8"))
+        except SyntaxError as exc:
+            bad.append({"file": str(path.relative_to(REPO)), "error": str(exc)})
+    return _result("G-1", "syntax/lint/types", not bad, {"syntax_errors": bad})
+
+
+def g2_layering() -> dict:
+    violations = []
+    for sub, forbidden in (("core", ("s2m", "math", "app", "adapters")),
+                           ("s2m", ("app", "adapters")),
+                           ("math", ("app", "adapters"))):
+        for path in (ROOT / sub).glob("*.py"):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                names = []
+                if isinstance(node, ast.Import):
+                    names = [a.name for a in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    names = [node.module]
+                for name in names:
+                    if any(name == f or name.startswith(f + ".") for f in forbidden):
+              

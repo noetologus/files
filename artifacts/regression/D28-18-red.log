@@ -1,0 +1,129 @@
+baseline 74652e5 s2m_atlas/core/models.py
+red_failed=True
+---
+"""MIR v1.0 Pydantic schemas. All objects use extra='forbid'."""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any, Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from .enums import (
+    AmbiguityKind, CausalClass, EpistemicStatus, FormalizationLevel, GapType,
+    ObjectStatus, Tier,
+)
+
+
+class StrictModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+
+
+class Locator(StrictModel):
+    page: int | None = None
+    section_path: list[str] = Field(default_factory=list)
+    start: int = 0
+    end: int = 0
+    cell: str | None = None
+    bbox: tuple[float, float, float, float] | None = None
+    quote: str = ""
+
+    def validate_against(self, raw: str) -> None:
+        from .errors import S2MError
+        if self.start < 0 or self.end < self.start or self.end > len(raw):
+            raise S2MError("E-LOC", "locator offsets out of bounds", locator=self)
+        actual = raw[self.start:self.end]
+        if " ".join(actual.split()) != " ".join(self.quote.split()):
+            raise S2MError("E-LOC", f"locator quote mismatch: {actual!r} != {self.quote!r}", locator=self)
+        if len(self.quote) > 512:
+            raise S2MError("E-LOC", "locator quote exceeds 512 characters", locator=self)
+
+
+class ConfidenceProfile(StrictModel):
+    extraction: float = Field(ge=0.0, le=1.0, default=0.5)
+    source: float = Field(ge=0.0, le=1.0, default=0.5)
+    support: float = Field(ge=0.0, le=1.0, default=0.0)
+
+
+class TimeInterval(StrictModel):
+    valid_from: datetime | None = None
+    valid_to: datetime | None = None
+    precision: Literal["exact", "day", "month", "year", "approx", "unknown"] = "unknown"
+    duration_seconds: float | None = None
+
+
+class TransactionInterval(StrictModel):
+    transaction_from: datetime
+    transaction_to: datetime | None = None
+    observed_at: datetime | None = None
+    published_at: datetime | None = None
+
+
+class NoiseProfile(StrictModel):
+    ocr_suspect: bool = False
+    char_error_rate_est: float = 0.0
+    mixed_script: bool = False
+    broken_layout: bool = False
+
+
+class ReliabilityProfile(StrictModel):
+    origin: str = "unknown"
+    directness: float = 0.5
+    independence: float = 0.5
+    scope: str = "unknown"
+
+
+class ExtractionMeta(StrictModel):
+    method: str
+    version: str = "1.0"
+    tier: Tier = Tier.B
+    confidence: float = Field(ge=0.0, le=1.0, default=0.5)
+
+
+class MIRBase(StrictModel):
+    id: UUID
+    project_id: UUID
+    object_type: str
+    schema_version: str = "1.0"
+    status: ObjectStatus = ObjectStatus.CANDIDATE
+    epistemic: EpistemicStatus = EpistemicStatus.REPORTED
+    provenance_ids: list[UUID] = Field(default_factory=list)
+    context_ids: list[UUID] = Field(default_factory=list)
+    valid_time: TimeInterval | None = None
+    transaction_time: TransactionInterval | None = None
+    supersedes_ids: list[UUID] = Field(default_factory=list)
+    created_by: str = "operator@1.0"
+    confidence: ConfidenceProfile = Field(default_factory=ConfidenceProfile)
+
+
+class Source(MIRBase):
+    object_type: Literal["source"] = "source"
+    kind: Literal["file", "url", "db", "manual", "api"] = "file"
+    uri: str | None = None
+    title: str | None = None
+    publisher: str | None = None
+    lang_declared: str | None = None
+    sha256: str
+    acquired_at: datetime
+    published_at: datetime | None = None
+    parent_source_ids: list[UUID] = Field(default_factory=list)
+    independence_group_id: UUID | None = None
+    reliability: ReliabilityProfile = Field(default_factory=ReliabilityProfile)
+
+
+class Fragment(MIRBase):
+    object_type: Literal["fragment"] = "fragment"
+    source_id: UUID
+    locator: Locator
+    raw: str
+    sha256: str
+    kind: str = "text"
+    lang_detected: str | None = None
+    noise_profile: NoiseProfile | None = None
+    sentences: list[dict] = Field(default_factory=list)
+    unreadable: bool = False
+
+
+class Evidence(MIRBase):
+    obj

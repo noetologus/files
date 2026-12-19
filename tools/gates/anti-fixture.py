@@ -37,13 +37,19 @@ def scan(path: Path) -> list[dict]:
                 out.append({"file": rel, "line": line, "code": "E-FIXTURE-ID", "detail": value[:80]})
             if any(rx.search(value) for rx in ACCEPT):
                 out.append({"file": rel, "line": line, "code": "E-ACCEPTANCE-VALUE", "detail": value[:80]})
-            if READ.search(value):
-                out.append({"file": rel, "line": line, "code": "E-FIXTURE-READ", "detail": value[:80]})
             for lex in CFG.get("lexemes", []):
                 if lex in value.lower():
                     out.append({"file": rel, "line": line, "code": "E-DOMAIN-LEXEME", "detail": f"{lex} in {value[:60]}"})
             if BY_SYMBOL.search(value):
                 out.append({"file": rel, "line": line, "code": "E-FORBIDDEN-SYMBOL", "detail": value[:80]})
+        elif isinstance(node, ast.Call):
+            func = node.func
+            name = func.id if isinstance(func, ast.Name) else (func.attr if isinstance(func, ast.Attribute) else "")
+            if name in {"open", "read_text", "read_bytes", "read_csv", "load", "loads"}:
+                for arg in node.args:
+                    if isinstance(arg, ast.Constant) and isinstance(arg.value, str) and READ.search(arg.value):
+                        out.append({"file": rel, "line": getattr(node, "lineno", 0),
+                                    "code": "E-FIXTURE-READ", "detail": arg.value[:80]})
         elif isinstance(node, ast.Name) and FIXTURE.search(node.id):
             line = getattr(node, "lineno", 0)
             if not allowed(rel, line):
@@ -51,8 +57,22 @@ def scan(path: Path) -> list[dict]:
     return out
 
 
+def scope_files() -> list[Path]:
+    manifest = ROOT / "scope-manifest.json"
+    if not manifest.is_file():
+        raise SystemExit("anti-fixture-py: missing scope-manifest.json (manifest-scoped scan is mandatory)")
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    files = []
+    for rel in data.get("files", []):
+        if rel.endswith(".py"):
+            path = ROOT / rel
+            if path.is_file():
+                files.append(path)
+    return sorted(files)
+
+
 def main() -> int:
-    files = sorted((ROOT / "s2m_atlas").rglob("*.py"))
+    files = scope_files()
     violations: list[dict] = []
     for path in files:
         try:
@@ -60,7 +80,7 @@ def main() -> int:
         except SyntaxError as exc:
             violations.append({"file": path.relative_to(ROOT).as_posix(), "line": exc.lineno or 0,
                                "code": "E-PARSE", "detail": str(exc)})
-    print(json.dumps({"gate": "anti-fixture-py", "scope": "s2m_atlas", "files": len(files),
+    print(json.dumps({"gate": "anti-fixture-py", "scope": "scope-manifest", "files": len(files),
                       "violations": len(violations), "details": violations[:20]}, ensure_ascii=False, indent=2))
     return 1 if violations else 0
 

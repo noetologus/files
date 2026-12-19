@@ -14,9 +14,9 @@ PKG = Path(__file__).resolve().parents[1]
 
 VERSION = {
     "name": "S2M-ATLAS",
-    "version": "27.0.0",
+    "version": "28.0.0",
     "schema": "s2m.mir/1.1",
-    "release": "v27",
+    "release": "v28",
 }
 
 # T-01..T-96, short normative statements from TZ777 §14.
@@ -124,8 +124,8 @@ assert len(_REQ_TEXT) == 96
 
 # T-97..T-170: v27 remediation, honesty, parity and research-loop contract.
 _REQ_TEXT_V27 = [
-    "version.json, pyproject.toml, registry.json, requirements.json, acceptance.py and package.json carry 27.0.0",
-    "registry.json contains 24 operators, 52 gates, 52 errors and 170 requirements",
+    "version.json, pyproject.toml, registry.json, requirements.json, acceptance.py and package.json carry 28.0.0",
+    "registry.json contains 24 operators, 52 gates, 52 errors and 210 requirements",
     "gates.py defines g1 through g52",
     "eval.generate --check reproduces registries byte-for-byte",
     "tools/gates.sh runs eval.audit and gates.run_all with one rc",
@@ -201,12 +201,60 @@ _REQ_TEXT_V27 = [
 ]
 assert len(_REQ_TEXT_V27) == 74
 _REQ_TEXT.extend(_REQ_TEXT_V27)
-assert len(_REQ_TEXT) == 170
+
+# T-171..T-210: v28 audit, executable gates and S2M-ATLAS hardening.
+_REQ_TEXT_V28 = [
+    "D28-01 is closed: every Python gate is importable and callable",
+    "D28-02 is closed: one structured fixture registry carries text, expectations, hashes and provenance",
+    "D28-03 is closed: anti-fixture scope comes from scope-manifest.json for JS and Python",
+    "D28-04 is reported honestly: the original 72-failure baseline is not claimed without stored logs",
+    "D28-05 is closed: G-32 executes a measured corpus and recomputes Wilson intervals",
+    "D28-06 is closed: G-40 runs RED/GREEN probes against the v27 baseline",
+    "D28-07 is closed: G-41 executes all 24 operators and checks deterministic events",
+    "D28-08 is closed: G-43 executes Model-Gap-Action-Evidence-Impact-Model",
+    "D28-09 is closed: G-44 verifies preservation contracts with measured projection loss",
+    "D28-10 is closed: G-45 measures minimisation versus reconciliation order",
+    "D28-11 is closed: G-47 covers all six standalone artifacts",
+    "D28-12 is closed: G-48 checks the full deploy tree and local links",
+    "D28-13 is closed: G-49 rejects tracked archives, noise directories and empty modules",
+    "D28-14 is closed: G-51 verifies fixture ids, hashes, uniqueness and required fields",
+    "D28-15 is closed: G-52 measures every declared latency budget",
+    "D28-16 is closed: Solver Plus is present in dist and in the root artifact set",
+    "D28-17 is closed: MIR models and schemas are a real facade with migration",
+    "D28-18 is closed: MIR schema version 1.1 is consistent across carriers",
+    "D28-19 is closed: C2 contains no p14 or meeting-specific branch",
+    "D28-20 is closed: eight executable test layers exist",
+    "TZ111 section 3 forbids domain lexemes, fixture ids and acceptance literals in extraction modules",
+    "TZ111 section 3 forbids production reads of tests, eval corpora and fixtures",
+    "TZ111 section 6 keeps HiGHS as the solver and forbids silent fallback",
+    "TZ111 section 6 requires an F1 dimensional check at the solver boundary",
+    "the solver boundary rejects an inhomogeneous formula before solving",
+    "the RIM loop records model version, provenance and affected nodes",
+    "a NO_MATERIAL_IMPACT evidence is retained without changing the model",
+    "a preservation contract lists preserved, approximated, lost and added assumptions",
+    "a lossy transform cannot declare itself lossless",
+    "a noncommutative experiment reports different structures and measured loss",
+    "Operator Lab derives traces from executed operator events",
+    "configurations B, C and D have distinct execution signatures",
+    "the measured corpus runner emits run_id and corpus_sha256",
+    "the measured corpus runner counters are internally consistent",
+    "the fixture registry has no duplicate text",
+    "the version carrier is 28.0.0 in root and package",
+    "the deploy manifest is generated from the shipped tree",
+    "the eight test layers have declared minimum counts",
+    "the v28 delivery document lists every SKIP and blocked claim",
+    "every gate returns a structured status and a detail object",
+]
+assert len(_REQ_TEXT_V28) == 40
+_REQ_TEXT.extend(_REQ_TEXT_V28)
+assert len(_REQ_TEXT) == 210
 
 def _test_path(i: int) -> str:
     if i <= 96:
         return f"tests/unit/test_requirements.py::test_t_{i:02d}"
-    return f"tests/unit/test_requirements_v27.py::test_t_{i}"
+    if i <= 170:
+        return f"tests/unit/test_requirements_v27.py::test_t_{i}"
+    return f"tests/unit/test_requirements_v28.py::test_t_{i}"
 
 
 REQUIREMENTS = [

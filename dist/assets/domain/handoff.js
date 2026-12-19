@@ -146,7 +146,7 @@
       page: page,
       action: action,
       ts: ts,
-      appVersion: String(meta.appVersion || (U.VERSION && U.VERSION.text) || "27.0.0")
+      appVersion: String(meta.appVersion || (U.VERSION && U.VERSION.text) || "28.0.0")
     };
     var sum = checksum(safe);
     var env = {
@@ -202,7 +202,7 @@
 
   function make(meta) {
     var ts = nowOf(meta && meta.clock);
-    return { schema: SCHEMA, kind: null, origin: { page: (meta && meta.page) || "index", action: (meta && meta.action) || "send-bank", ts: ts, appVersion: "27.0.0" }, payload: null, checksum: "", tier: (meta && meta.tier) || "B", expiresAt: ts + TTL, envelopeId: "" };
+    return { schema: SCHEMA, kind: null, origin: { page: (meta && meta.page) || "index", action: (meta && meta.action) || "send-bank", ts: ts, appVersion: "28.0.0" }, payload: null, checksum: "", tier: (meta && meta.tier) || "B", expiresAt: ts + TTL, envelopeId: "" };
   }
 
   /* Migrate v20 keys. Returns the artifacts it found; the caller owns removal. */

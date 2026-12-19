@@ -409,14 +409,17 @@
   }
   function engineStamp(bank) {
     var e = (bank.meta && bank.meta.engine) || {};
-    return { id: e.id || "builtin", version: e.version || "27.0.0", sha256: e.sha256 || null, fallbackFrom: e.fallbackFrom || null };
+    return { id: e.id || "builtin", version: e.version || "28.0.0", sha256: e.sha256 || null, fallbackFrom: e.fallbackFrom || null };
   }
   function homogeneousGate(bank) {
+    /* F1 is mandatory at the solver boundary.  An equation without an
+       explicit homogeneous verdict is not solved: a missing flag is an error,
+       never an invitation to guess dimensions. */
     var rows = bank.equations || [];
     var missing = rows.filter(function (e) { return e.homogeneous !== true && e.homogeneous !== false; });
     var bad = rows.filter(function (e) { return e.homogeneous === false; });
+    if (missing.length) return { ok: false, code: "E-DIM-FLAG", message: "equation " + missing[0].id + " has no homogeneous flag" };
     if (bad.length) return { ok: false, code: "E-DIM", message: "non-homogeneous equation: " + bad[0].id };
-    if (missing.length && bank.meta && bank.meta.requireHomogeneous) return { ok: false, code: "E-DIM-FLAG", message: "equation " + missing[0].id + " has no homogeneous flag" };
     return { ok: true };
   }
   function solve(problem, opts) {
@@ -986,7 +989,7 @@
     else if (problem.mode === "explore") result = explore(problem, opts);
     else result = solve(problem, opts);
     if (result && typeof result === "object" && !result.engine) {
-      result.engine = { id: "builtin", version: "v27", adapterVersion: "1.1.0", wasmSha256: "" };
+      result.engine = { id: "builtin", version: "v28", adapterVersion: "1.1.0", wasmSha256: "" };
     }
     if (result && typeof result === "object") result.certificate = certificate(problem, result);
     return result;

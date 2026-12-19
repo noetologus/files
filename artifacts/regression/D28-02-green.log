@@ -1,0 +1,140 @@
+v28 working tree fixtures/registry.json
+green_passed=True
+---
+{
+  "fixtures": {
+    "F-01": {
+      "documents": [
+        "F-01.txt"
+      ],
+      "expected_conflicts": [],
+      "expected_constraints": [
+        "distance<=200"
+      ],
+      "expected_dimensions": [],
+      "expected_entities": [
+        "расстояние",
+        "путь",
+        "скорость",
+        "время"
+      ],
+      "expected_formulas": [
+        "path=sum",
+        "time=path/speed"
+      ],
+      "expected_frontier": "L4",
+      "expected_gaps": [],
+      "expected_quantities": [],
+      "expected_roles": [
+        "parameter",
+        "dependent",
+        "objective"
+      ],
+      "hash_mode": "utf8",
+      "id": "F-01",
+      "lang": "ru",
+      "modes": [
+        "python",
+        "js"
+      ],
+      "numeric_intervals": {
+        "index": 0.7,
+        "index_tolerance": 0.03
+      },
+      "provenance": {
+        "fixture_id": "F-01",
+        "source": "ТЗ U3VE v27 / TZ111 D28-02",
+        "version": "28.0.0"
+      },
+      "sha256": "a6d191871890326d020bd540747365fa293353b0ecef26181c049d8aaec8a630",
+      "text": "Расстояние между пунктами равно 200 км. Расстояние состоит из пути первого и пути второго. Скорость первого тела равна 60 км/ч, скорость второго тела равна 40 км/ч. Путь первого равен x км, путь второго равен y км. Встреча происходит через t часов. Расстояние не более 200 км. Цель — минимизировать время.",
+      "version": "28.0.0"
+    },
+    "F-02": {
+      "documents": [
+        "F-02.txt"
+      ],
+      "expected_conflicts": [],
+      "expected_constraints": [
+        "volume<=5000",
+        "price>=20"
+      ],
+      "expected_dimensions": [],
+      "expected_entities": [
+        "выручка",
+        "цена",
+        "объём",
+        "затраты",
+        "маржа"
+      ],
+      "expected_formulas": [
+        "revenue=price*volume",
+        "cost=unit_cost*volume",
+        "margin=revenue-cost"
+      ],
+      "expected_frontier": "L8",
+      "expected_gaps": [],
+      "expected_quantities": [],
+      "expected_roles": [
+        "parameter",
+        "dependent",
+        "objective"
+      ],
+      "hash_mode": "utf8",
+      "id": "F-02",
+      "lang": "ru",
+      "modes": [
+        "python",
+        "js"
+      ],
+      "numeric_intervals": {
+        "index": 0.76,
+        "index_tolerance": 0.03
+      },
+      "provenance": {
+        "fixture_id": "F-02",
+        "source": "ТЗ U3VE v27 / TZ111 D28-02",
+        "version": "28.0.0"
+      },
+      "sha256": "230553c091e4723127588b3ed5e2c46c301e80c9a793637598911bd5d9a1343e",
+      "text": "Выручка равна произведению цены и объёма. Затраты равны произведению себестоимости единицы и объёма. Маржа равна выручке минус затраты. Себестоимость единицы равна 12 руб/шт. Объём равен 4000 шт/год. Цена равна 30 руб/шт. Объём не более 5000 шт/год. Цена не менее 20 руб/шт. Затраты растут с ростом объёма. Маржа растёт с ростом цены. Спрос падает с ростом цены. Цель — максимизировать маржу. Ночные смены не учитываются.",
+      "version": "28.0.0"
+    },
+    "F-03": {
+      "documents": [
+        "F-03.json"
+      ],
+      "expected_conflicts": [],
+      "expected_constraints": [],
+      "expected_dimensions": [],
+      "expected_entities": [],
+      "expected_formulas": [],
+      "expected_frontier": null,
+      "expected_gaps": [],
+      "expected_quantities": [],
+      "expected_roles": [],
+      "hash_mode": "canonical-json",
+      "id": "F-03",
+      "lang": "ru",
+      "modes": [
+        "python"
+      ],
+      "numeric_intervals": {},
+      "provenance": {
+        "fixture_id": "F-03",
+        "source": "ТЗ U3VE v27 / TZ111 D28-02",
+        "version": "28.0.0"
+      },
+      "sha256": "68cccbfc2f2200d6105f8e6fb9281c64401a5675a99055ca5840cddcc42bbab4",
+      "text": [
+        "Производительность линии 100 дет/смену. valid 2024.",
+        "После модернизации 15.03.2025 производительность линии 130 дет/смену."
+      ],
+      "version": "28.0.0"
+    },
+    "F-04": {
+      "documents": [
+        "F-04.json"
+      ],
+      "expected_conflicts": [],
+      "expected_constrai

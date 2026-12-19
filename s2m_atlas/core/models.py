@@ -82,7 +82,7 @@ class MIRBase(StrictModel):
     id: UUID
     project_id: UUID
     object_type: str
-    schema_version: str = "1.0"
+    schema_version: str = "1.1"
     status: ObjectStatus = ObjectStatus.CANDIDATE
     epistemic: EpistemicStatus = EpistemicStatus.REPORTED
     provenance_ids: list[UUID] = Field(default_factory=list)
@@ -477,7 +477,7 @@ class ReproManifest(StrictModel):
 
 
 class ResearchPackage(StrictModel):
-    schema_version: str = "1.0"
+    schema_version: str = "1.1"
     project_id: UUID
     tier: Tier = Tier.B
     mir_snapshot: dict

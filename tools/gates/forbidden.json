@@ -75,24 +75,6 @@
         72
       ]
     ],
-    "s2m_atlas/eval/fixtures.py": [
-      [
-        1,
-        9999
-      ]
-    ],
-    "s2m_atlas/eval/gates.py": [
-      [
-        1,
-        9999
-      ]
-    ],
-    "s2m_atlas/eval/generate.py": [
-      [
-        1,
-        9999
-      ]
-    ],
     "s2m_atlas/s2m/archetypes.py": [
       [
         18,
@@ -104,6 +86,22 @@
         1,
         9999
       ]
+    ],
+    "s2m_atlas/eval/fixtures.py": [
+      [
+        1,
+        9999
+      ]
+    ],
+    "s2m_atlas/eval/gates.py": [
+      [
+        347,
+        354
+      ]
     ]
+  },
+  "py_whitelist_reasons": {
+    "s2m_atlas/eval/fixtures.py": "registry loader exposes stable F01..F30 Python names; it contains no fixture text",
+    "s2m_atlas/eval/gates.py": "G-16 POS calibration cases are evaluation data, not extraction logic"
   }
 }

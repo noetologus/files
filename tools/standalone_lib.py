@@ -176,6 +176,11 @@ def compact_js(text: str) -> str:
     Strings and regular expressions are left byte-for-byte; only whole-line
     comments, block comments and leading indentation are removed.
     """
+    try:
+        import rjsmin
+        return rjsmin.jsmin(text)
+    except Exception:
+        pass
     lines = []
     in_block = False
     for line in text.splitlines():
@@ -196,7 +201,11 @@ def compact_js(text: str) -> str:
 
 def compact_css(text: str) -> str:
     text = re.sub(r"/\*[\s\S]*?\*/", "", text)
-    return "\n".join(line.strip() for line in text.splitlines() if line.strip())
+    try:
+        import csscompressor
+        return csscompressor.compress(text)
+    except Exception:
+        return "\n".join(line.strip() for line in text.splitlines() if line.strip())
 
 def inline_css(html: str, rels: tuple[str, ...]) -> tuple[str, list[str]]:
     """Replace stylesheet links with their contents; report missing files."""
