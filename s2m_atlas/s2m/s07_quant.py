@@ -189,7 +189,10 @@ def _quantity(extraction: Extraction, ctx: SentenceCtx, subject: str, value: flo
     if role == "quantity" and unit_raw in ("%", "percent", "процент"):
         role = "ratio"
     ordk = ordinal_key(subject or "") or _last_int(subject or "")
-    head = _entity_noun(subject or "") or head_noun(subject or "") or _head(subject or "") or role
+    # A value whose object is unnamed must not invent one: falling back to the
+    # role produced entities called "quantity" or "power", which are placeholders
+    # wearing an object's clothes. The quantity stays ungrounded instead.
+    head = _entity_noun(subject or "") or head_noun(subject or "") or _head(subject or "")
     grounded = False
     basis: list[str] = []
     entity = None
@@ -199,9 +202,6 @@ def _quantity(extraction: Extraction, ctx: SentenceCtx, subject: str, value: flo
     elif head and head not in STOP:
         entity = extraction.entity(head, kind=head)
         grounded, basis = True, [f"subject:{head}"]
-    elif role != "quantity":
-        entity = extraction.entity(role, kind=role)
-        grounded, basis = True, [f"role:{role}"]
     elif symbol:
         entity = extraction.entity(f"symbol:{symbol}", kind="symbol")
         grounded, basis = True, [f"symbol:{symbol}"]
@@ -239,7 +239,7 @@ def _quantity(extraction: Extraction, ctx: SentenceCtx, subject: str, value: flo
         id=qid, project_id=extraction.project_id, entity_id=entity.id if entity else None,
         attribute=(attribute_for(ctx.text, number_start, unit.norm, unit.dim, cue_from)
                    if unit.known else None)
-                  or head_noun(subject or "") or role,
+                  or role,
         role=role, value=value, symbol=symbol, interval=interval,
         approx=approx, tolerance=0.10 if approx else None,
         unit_raw=unit_raw, unit_norm=display_unit(unit_raw) if unit_raw else "",
@@ -344,9 +344,16 @@ PROPERTY_PREFIXES = ("теплоемк", "влажн", "толщин", "част
                      "стоимост", "потер", "диаметр", "плотност", "нагрузк",
                      "производительност", "объем")
 # A time word is never the object a value describes.
+# Stems, because lemma_noun() strips the final vowel: "сутки" arrives as "сутк".
 TEMPORAL_NOUNS = {"год", "месяц", "день", "квартал", "неделя", "час", "минута",
                   "секунда", "сутки", "year", "month", "day", "week",
-                  "hour", "minute", "quarter", "time"}
+                  "hour", "minute", "quarter", "time",
+                  "минут", "сутк", "суток", "недел", "секунд", "дн", "квартал"}
+# Unit words measure an object, they are never the object: "5 бар" does not make
+# "бар" an entity.  Listed as stems for the same reason as TEMPORAL_NOUNS.
+UNIT_NOUNS = {"бар", "паскал", "вольт", "ампер", "ватт", "процент", "раз", "штук",
+              "тонн", "грамм", "килограмм", "литр", "джоул", "ньютон", "герц",
+              "кельвин", "ом", "мбит", "гигабайт", "мегабайт"}
 # anti-fixture: allow-end
 
 
@@ -386,7 +393,7 @@ def _entity_noun(phrase: str) -> str | None:
         if not is_noun:
             continue
         lemma = lemma_noun(info.lemma)
-        if len(lemma) < 3 or lemma in STOP or lemma in TEMPORAL_NOUNS:
+        if len(lemma) < 3 or lemma in STOP or lemma in TEMPORAL_NOUNS or lemma in UNIT_NOUNS:
             continue
         found.append(lemma)
     if not found:

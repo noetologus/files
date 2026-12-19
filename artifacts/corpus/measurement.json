@@ -3,7 +3,7 @@
   "corpus_sha256": "5751ca127a789fde611ba251aa331f453f6edb52d8b3e9418010c4ecc9e0f020",
   "documents": 400,
   "human_verification": "N/A — owner decision: no independent reviewers available",
-  "miss_count": 226,
+  "miss_count": 221,
   "misses": [
     {
       "conflict_fn": 0,
@@ -67,7 +67,7 @@
         "дол"
       ],
       "produced_quantities": [
-        "share:3.0"
+        "ratio:3.0"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
@@ -116,7 +116,7 @@
         "диаметр"
       ],
       "produced_quantities": [
-        "length:50.0",
+        "diameter:50.0",
         "length:0.2"
       ],
       "quantity_fn": 0,
@@ -150,7 +150,7 @@
       "conflict_fn": 0,
       "conflict_fp": 0,
       "entity_fn": 0,
-      "entity_fp": 1,
+      "entity_fp": 0,
       "expected_entities": [
         "манометр"
       ],
@@ -160,8 +160,7 @@
       ],
       "id": "G-030",
       "produced_entities": [
-        "манометр",
-        "quantity:5"
+        "манометр"
       ],
       "produced_quantities": [
         "pressure:16.0"
@@ -239,7 +238,7 @@
       ],
       "produced_quantities": [
         "mass:48.0",
-        "mass:0.5"
+        "tolerance:0.5"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
@@ -333,8 +332,8 @@
         "допуск"
       ],
       "produced_quantities": [
-        "length:4.0",
-        "length:0.1"
+        "thickness:4.0",
+        "tolerance:0.1"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
@@ -452,7 +451,7 @@
         "поток"
       ],
       "produced_quantities": [
-        "length:108.0",
+        "diameter:108.0",
         "flow:30.0"
       ],
       "quantity_fn": 0,
@@ -571,52 +570,6 @@
       "produced_quantities": [
         "time:8.0",
         "time:45.0"
-      ],
-      "quantity_fn": 0,
-      "quantity_fp": 0,
-      "stratum": "production"
-    },
-    {
-      "conflict_fn": 0,
-      "conflict_fp": 0,
-      "entity_fn": 0,
-      "entity_fp": 1,
-      "expected_entities": [
-        "конвейер"
-      ],
-      "expected_quantities": [
-        "capacity:60.0"
-      ],
-      "id": "G-056",
-      "produced_entities": [
-        "конвейер",
-        "минут"
-      ],
-      "produced_quantities": [
-        "capacity:60.0"
-      ],
-      "quantity_fn": 0,
-      "quantity_fp": 0,
-      "stratum": "production"
-    },
-    {
-      "conflict_fn": 0,
-      "conflict_fp": 0,
-      "entity_fn": 0,
-      "entity_fp": 1,
-      "expected_entities": [
-        "склад"
-      ],
-      "expected_quantities": [
-        "capacity:45.0"
-      ],
-      "id": "G-059",
-      "produced_entities": [
-        "склад",
-        "сутк"
-      ],
-      "produced_quantities": [
-        "capacity:45.0"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
@@ -934,14 +887,61 @@
       "quantity_fn": 0,
       "quantity_fp": 0,
       "stratum": "finance"
+    },
+    {
+      "conflict_fn": 0,
+      "conflict_fp": 0,
+      "entity_fn": 0,
+      "entity_fp": 2,
+      "expected_entities": [
+        "доставка"
+      ],
+      "expected_quantities": [
+        "time:14.0"
+      ],
+      "id": "G-104",
+      "produced_entities": [
+        "доставк",
+        "москв",
+        "казань"
+      ],
+      "produced_quantities": [
+        "time:14.0"
+      ],
+      "quantity_fn": 0,
+      "quantity_fp": 0,
+      "stratum": "logistics"
+    },
+    {
+      "conflict_fn": 0,
+      "conflict_fp": 0,
+      "entity_fn": 0,
+      "entity_fp": 0,
+      "expected_entities": [
+        "топливо"
+      ],
+      "expected_quantities": [
+        "volume:28.0"
+      ],
+      "id": "G-105",
+      "produced_entities": [
+        "топлив"
+      ],
+      "produced_quantities": [
+        "flow:28.0",
+        "length:100.0"
+      ],
+      "quantity_fn": 0,
+      "quantity_fp": 1,
+      "stratum": "logistics"
     }
   ],
-  "run_id": "7a1ab13735048ef2cf09c042",
+  "run_id": "e10499a260c8934a184d2403",
   "schema": "u3ve.corpus.measurement/1.0",
   "strata": {
     "ambiguous": {
-      "attribute_accuracy": 0.875,
-      "attribute_tp": 14,
+      "attribute_accuracy": 0.9375,
+      "attribute_tp": 15,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -951,12 +951,12 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.576923,
-        "precision": 0.535714,
+        "f1": 0.588235,
+        "precision": 0.555556,
         "recall": 0.625
       },
       "entity_fn": 9,
-      "entity_fp": 13,
+      "entity_fp": 12,
       "entity_tp": 15,
       "entity_wilson": [
         0.427096,
@@ -981,8 +981,8 @@
       "trials": 25
     },
     "contradictory": {
-      "attribute_accuracy": 0.88,
-      "attribute_tp": 44,
+      "attribute_accuracy": 0.96,
+      "attribute_tp": 48,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1022,8 +1022,8 @@
       "trials": 25
     },
     "corrupted": {
-      "attribute_accuracy": 0.904762,
-      "attribute_tp": 19,
+      "attribute_accuracy": 0.952381,
+      "attribute_tp": 20,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1074,12 +1074,12 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.631579,
-        "precision": 0.5625,
+        "f1": 0.654545,
+        "precision": 0.6,
         "recall": 0.72
       },
       "entity_fn": 7,
-      "entity_fp": 14,
+      "entity_fp": 12,
       "entity_tp": 18,
       "entity_wilson": [
         0.52423,
@@ -1104,8 +1104,8 @@
       "trials": 25
     },
     "energy": {
-      "attribute_accuracy": 0.791667,
-      "attribute_tp": 19,
+      "attribute_accuracy": 0.833333,
+      "attribute_tp": 20,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1115,12 +1115,12 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.705882,
-        "precision": 0.692308,
+        "f1": 0.72,
+        "precision": 0.72,
         "recall": 0.72
       },
       "entity_fn": 7,
-      "entity_fp": 8,
+      "entity_fp": 7,
       "entity_tp": 18,
       "entity_wilson": [
         0.52423,
@@ -1145,8 +1145,8 @@
       "trials": 25
     },
     "finance": {
-      "attribute_accuracy": 0.68,
-      "attribute_tp": 17,
+      "attribute_accuracy": 0.6,
+      "attribute_tp": 15,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1186,8 +1186,8 @@
       "trials": 25
     },
     "graph": {
-      "attribute_accuracy": 0.818182,
-      "attribute_tp": 18,
+      "attribute_accuracy": 0.809524,
+      "attribute_tp": 17,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1208,21 +1208,21 @@
         0.484099,
         0.82795
       ],
-      "frontier_accuracy": 0.8,
-      "frontier_at_least_accuracy": 0.96,
-      "frontier_at_least_ok": 24,
-      "frontier_ok": 20,
+      "frontier_accuracy": 0.76,
+      "frontier_at_least_accuracy": 0.92,
+      "frontier_at_least_ok": 23,
+      "frontier_ok": 19,
       "quantity": {
-        "f1": 0.916667,
-        "precision": 0.916667,
-        "recall": 0.916667
+        "f1": 0.893617,
+        "precision": 0.913043,
+        "recall": 0.875
       },
-      "quantity_fn": 2,
+      "quantity_fn": 3,
       "quantity_fp": 2,
-      "quantity_tp": 22,
+      "quantity_tp": 21,
       "quantity_wilson": [
-        0.741508,
-        0.976842
+        0.689957,
+        0.956557
       ],
       "trials": 25
     },
@@ -1238,12 +1238,12 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.842105,
-        "precision": 0.75,
+        "f1": 0.872727,
+        "precision": 0.8,
         "recall": 0.96
       },
       "entity_fn": 1,
-      "entity_fp": 8,
+      "entity_fp": 6,
       "entity_tp": 24,
       "entity_wilson": [
         0.804555,
@@ -1279,16 +1279,16 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.541176,
-        "precision": 0.657143,
-        "recall": 0.46
+        "f1": 0.564103,
+        "precision": 0.785714,
+        "recall": 0.44
       },
-      "entity_fn": 27,
-      "entity_fp": 12,
-      "entity_tp": 23,
+      "entity_fn": 28,
+      "entity_fp": 6,
+      "entity_tp": 22,
       "entity_wilson": [
-        0.329694,
-        0.596014
+        0.31162,
+        0.576942
       ],
       "frontier_accuracy": 1.0,
       "frontier_at_least_accuracy": 1.0,
@@ -1350,8 +1350,8 @@
       "trials": 25
     },
     "physics": {
-      "attribute_accuracy": 0.928571,
-      "attribute_tp": 26,
+      "attribute_accuracy": 0.964286,
+      "attribute_tp": 27,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1361,12 +1361,12 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.724138,
-        "precision": 0.636364,
+        "f1": 0.736842,
+        "precision": 0.65625,
         "recall": 0.84
       },
       "entity_fn": 4,
-      "entity_fp": 12,
+      "entity_fp": 11,
       "entity_tp": 21,
       "entity_wilson": [
         0.65346,
@@ -1402,12 +1402,12 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.690909,
-        "precision": 0.633333,
+        "f1": 0.716981,
+        "precision": 0.678571,
         "recall": 0.76
       },
       "entity_fn": 6,
-      "entity_fp": 11,
+      "entity_fp": 9,
       "entity_tp": 19,
       "entity_wilson": [
         0.565699,
@@ -1432,8 +1432,8 @@
       "trials": 25
     },
     "simple_quant": {
-      "attribute_accuracy": 0.961538,
-      "attribute_tp": 25,
+      "attribute_accuracy": 1.0,
+      "attribute_tp": 26,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1473,8 +1473,8 @@
       "trials": 25
     },
     "tables": {
-      "attribute_accuracy": 0.755102,
-      "attribute_tp": 37,
+      "attribute_accuracy": 0.714286,
+      "attribute_tp": 35,
       "conflict": {
         "f1": 0.0,
         "precision": 1.0,
@@ -1484,12 +1484,12 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.533333,
-        "precision": 0.484848,
+        "f1": 0.561404,
+        "precision": 0.533333,
         "recall": 0.592593
       },
       "entity_fn": 11,
-      "entity_fp": 17,
+      "entity_fp": 14,
       "entity_tp": 16,
       "entity_wilson": [
         0.407264,
@@ -1514,8 +1514,8 @@
       "trials": 25
     },
     "technical_spec": {
-      "attribute_accuracy": 0.722222,
-      "attribute_tp": 26,
+      "attribute_accuracy": 0.916667,
+      "attribute_tp": 33,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1525,12 +1525,12 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.584615,
-        "precision": 0.475,
+        "f1": 0.59375,
+        "precision": 0.487179,
         "recall": 0.76
       },
       "entity_fn": 6,
-      "entity_fp": 21,
+      "entity_fp": 20,
       "entity_tp": 19,
       "entity_wilson": [
         0.565699,
@@ -1566,16 +1566,16 @@
       "conflict_fp": 0,
       "conflict_tp": 0,
       "entity": {
-        "f1": 0.4,
-        "precision": 0.283333,
-        "recall": 0.68
+        "f1": 0.455696,
+        "precision": 0.333333,
+        "recall": 0.72
       },
-      "entity_fn": 8,
-      "entity_fp": 43,
-      "entity_tp": 17,
+      "entity_fn": 7,
+      "entity_fp": 36,
+      "entity_tp": 18,
       "entity_wilson": [
-        0.484099,
-        0.82795
+        0.52423,
+        0.857163
       ],
       "frontier_accuracy": 0.88,
       "frontier_at_least_accuracy": 0.92,
@@ -1597,8 +1597,8 @@
     }
   },
   "total": {
-    "attribute_accuracy": 0.829596,
-    "attribute_tp": 370,
+    "attribute_accuracy": 0.85618,
+    "attribute_tp": 381,
     "conflict": {
       "f1": 0.980392,
       "precision": 1.0,
@@ -1608,32 +1608,32 @@
     "conflict_fp": 0,
     "conflict_tp": 25,
     "entity": {
-      "f1": 0.653582,
-      "precision": 0.611009,
+      "f1": 0.670695,
+      "precision": 0.641618,
       "recall": 0.702532
     },
     "entity_fn": 141,
-    "entity_fp": 212,
+    "entity_fp": 186,
     "entity_tp": 333,
     "entity_wilson": [
       0.659882,
       0.741925
     ],
-    "frontier_accuracy": 0.9475,
-    "frontier_at_least_accuracy": 0.9925,
-    "frontier_at_least_ok": 397,
-    "frontier_ok": 379,
+    "frontier_accuracy": 0.945,
+    "frontier_at_least_accuracy": 0.99,
+    "frontier_at_least_ok": 396,
+    "frontier_ok": 378,
     "quantity": {
-      "f1": 0.935992,
-      "precision": 0.929167,
-      "recall": 0.942918
+      "f1": 0.934874,
+      "precision": 0.929019,
+      "recall": 0.940803
     },
-    "quantity_fn": 27,
+    "quantity_fn": 28,
     "quantity_fp": 34,
-    "quantity_tp": 446,
+    "quantity_tp": 445,
     "quantity_wilson": [
-      0.918222,
-      0.960476
+      0.915774,
+      0.95873
     ],
     "trials": 400
   }

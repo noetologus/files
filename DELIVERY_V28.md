@@ -147,16 +147,31 @@ id, so two runs can be compared without trusting a log.
 The extractor as delivered in v28.0 read the corpus poorly. Measured with the
 same harness against the same corpus:
 
-| metric | v28.0 | first pass | second pass | third pass |
-|---|---|---|---|---|
-| entity F1 | 0.0228 | 0.5543 | 0.5509 | **0.6536** |
-| entity precision / recall | 0.1138 / 0.0116 | 0.4386 / 0.7532 | 0.4322 / 0.7595 | 0.6110 / 0.7025 |
-| quantity F1 | 0.5732 | 0.7931 | 0.8339 | **0.9360** |
-| quantity precision / recall | 0.5349 / 0.6176 | 0.8133 / 0.7738 | 0.8244 / 0.8436 | 0.9292 / 0.9429 |
-| conflict F1 | 0.4096 | 0.9434 | 0.9804 | **0.9804** |
-| attribute accuracy | 0.0257 | 0.8361 | 0.8396 | 0.8296 |
-| frontier, exact match | 0.9325 | 0.9000 | 0.9450 | 0.9475 |
-| frontier, at-least | 0.7900 | 0.9450 | 0.9925 | **0.9925** |
+| metric | v28.0 | first pass | second pass | third pass | fourth pass |
+|---|---|---|---|---|---|
+| entity F1 | 0.0228 | 0.5543 | 0.5509 | 0.6536 | **0.6707** |
+| entity precision / recall | 0.1138 / 0.0116 | 0.4386 / 0.7532 | 0.4322 / 0.7595 | 0.6110 / 0.7025 | 0.6416 / 0.7025 |
+| quantity F1 | 0.5732 | 0.7931 | 0.8339 | **0.9360** | 0.9349 |
+| quantity precision / recall | 0.5349 / 0.6176 | 0.8133 / 0.7738 | 0.8244 / 0.8436 | **0.9292 / 0.9429** | 0.9290 / 0.9408 |
+| conflict F1 | 0.4096 | 0.9434 | 0.9804 | **0.9804** | 0.9804 |
+| attribute accuracy | 0.0257 | 0.8361 | 0.8396 | 0.8296 | **0.8562** |
+| frontier, exact match | 0.9325 | 0.9000 | 0.9450 | **0.9475** | 0.9450 |
+| frontier, at-least | 0.7900 | 0.9450 | 0.9925 | **0.9925** | 0.9900 |
+| documents with a miss | — | 348 | 249 | 226 | **221** |
+
+The fourth pass removes placeholders and fixes attribute precedence. A quantity
+whose object is unnamed no longer borrows the role as its entity name: the
+fallback produced entities literally called `quantity` or `power`, which are
+placeholders, not objects. Such a value now stays ungrounded (`entity_id: null`,
+`grounded: false`) and the miss is visible as a miss. Unit words stopped being
+entities for the same reason (`сутк`, `мин`, `бар` measured an object, they were
+not one). Attribute resolution now prefers a cue next to the number over a cue
+anywhere in the sentence, so "Масса изделия 48 кг, допуск 0.5 кг" yields mass and
+tolerance, not two masses; service life (`срок`, `ресурс`) is `duration`, process
+time stays `time`; `доля` is `ratio`, one name for one concept. Attribute
+accuracy rose by 2.7 points. The cost is one frontier document (0.9475 → 0.9450)
+and 0.2 points of quantity recall: the stricter attribute classes changed which
+value a formula template accepts. That trade is recorded here rather than hidden.
 
 The v28.0 entity and attribute numbers were that low because a measured value
 almost never got a canonical subject or a mathematical role. The v28.0 frontier
@@ -274,7 +289,7 @@ Two guards keep the rule from over-reaching:
   describes, so the trailing property noun is the entity.
 
 That moved entity F1 from 0.5509 to 0.6280 and cut documents with a miss from
-348 to 249. A third step took the same rule to 0.6536 and 226: the morphology
+348 to 249. A third step took the same rule to 0.6707 and 221: the morphology
 table read several ordinary nouns as a verb or an adverb because of their
 suffix (`сеть` and `терминал` end like an infinitive or a past tense, `топливо`
 and `дерево` end in `-о`, `изделие` and `вращение` end in `-ие`). The table now
@@ -299,7 +314,7 @@ Verified by extracting the shipped zip and running it there:
 
 ```
 s2m_atlas gates --fast   ->  51 passed, 1 skipped, 0 failed
-s2m_atlas.eval.measured  ->  entity F1 0.6536, run 7a1ab13735048ef2cf09c042
+s2m_atlas.eval.measured  ->  entity F1 0.6707, run e10499a260c8934a184d2403
 ```
 
 The skip is G-8 coverage: it runs `tests/unit`, which asserts repository state
@@ -335,11 +350,11 @@ product contract in the archive is `s2m_atlas gates --fast`, not that suite.
    lexicon.
 
 ### What is still open
-- Entity precision is 0.6110: the pipeline also emits the sentence subject and
+- Entity precision is 0.6416: the pipeline also emits the sentence subject and
   the role as entities, which the corpus does not count. That is a real
   disagreement about what an entity is, not a rounding artefact. The second pass
   added count entities and lowered precision slightly while raising recall.
-- 226 of 400 documents still have at least one object-level miss.
+- 221 of 400 documents still have at least one object-level miss.
 - Three documents still stop below their level (`G-202`, `G-254`, `G-261`): each
   needs a unit that the text never states, and inventing one would break the
   rule that units come from the dictionary or an explicit declaration.

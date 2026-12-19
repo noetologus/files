@@ -119,10 +119,20 @@ ATTRIBUTE_CUES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ("unit_cost", r"\b(тариф\w*|цена за|unit cost|tariff)\b"),
         ("price", r"\b(цена|цену|price)\b"),
         ("cost", r"\b(стоимост\w*|затрат\w*|себестоимост\w*|cost|costs|expense\w*)\b"),
-        ("time", r"\b(врем\w*|срок\w*|ресурс\w*|длительност\w*|time|duration|lifetime)\b"),
+        # Service life is a nominal duration, process time is elapsed time; the
+        # corpus keeps them apart, so the cue must too.
+        ("duration", r"\b(срок\w*|ресурс\w*|гарантийн\w*|lifetime|service life)\b"),
+        ("time", r"\b(врем\w*|длительност\w*|цикл\w*|простой|смен\w*|time|duration)\b"),
         ("load", r"\b(нагрузк\w*|load)\b"),
         ("force", r"\b(сила|усили\w*|force)\b"),
-        ("degree", r"\b(степен\w*|degree)\b"),
+        ("degree", r"\b(степен\w*|градус\w*|угол\w*|degree)\b"),
+        ("diameter", r"\b(диаметр\w*|diameter|bore)\b"),
+        ("tolerance", r"\b(допуск\w*|tolerance)\b"),
+        ("thickness", r"\b(толщин\w*|thickness)\b"),
+        ("density", r"\b(плотност\w*|density)\b"),
+        ("torque", r"\b(крутящ\w*|момент\w*|torque)\b"),
+        ("stiffness", r"\b(жёсткост\w*|жесткост\w*|stiffness)\b"),
+        ("rate", r"\b(ставк\w*|rate per|interest rate)\b"),
     )
 )
 # anti-fixture: allow-end
@@ -145,10 +155,11 @@ CUE_ATTRIBUTES: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         (r"точност\w*|погрешност\w*|accuracy|tolerance", "accuracy"),
         (r"марж\w*|margin", "margin"),
         (r"скидк\w*|discount", "discount"),
-        (r"дол\w*|share", "share"),
+        # One name for one concept: the corpus classifies "доля" as ratio.
+        (r"дол\w*|share", "ratio"),
         # A dimensionless noun declares the value's own dimension, so a bare
         # number after it is a quantity without inventing a physical unit.
-        (r"плотност\w*|density", "ratio"),
+        (r"плотност\w*|density", "density"),
         (r"индекс\w*|index", "index"),
         (r"числ\w*|number of", "count"),
         (r"глубин\w*|depth", "count"),

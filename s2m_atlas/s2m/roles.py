@@ -108,16 +108,23 @@ def lexical_attribute(text: str, number_start: int, lower_bound: int = 0) -> str
 
 def attribute_for(text: str, number_start: int | None, unit_norm: str,
                   unit_dim: dict[str, float], lower_bound: int = 0) -> str | None:
-    resolved: str | None = None
+    # Three sources, most specific first. A cue next to the number decides before
+    # a cue anywhere else in the sentence: in "Масса изделия 48 кг, допуск 0.5 кг"
+    # the second value is a tolerance, not a second mass.
     if number_start is not None:
-        resolved = lexical_attribute(text, number_start, lower_bound)
-    if resolved is None and unit_norm and unit_norm in UNIT_ATTRIBUTE:
-        resolved = UNIT_ATTRIBUTE[unit_norm]
-    if resolved is None and unit_dim:
-        resolved = DIM_ATTRIBUTE.get(dim_text(unit_dim))
+        local = lexical_attribute(text, number_start, lower_bound)
+        if local is not None:
+            return local
     # A money or ratio word is more specific than the dimension: a revenue noun
     # before "48 млн руб." makes revenue, not the generic cost of the currency unit.
-    return cue_attribute(dim_text(unit_dim), text) or resolved
+    cued = cue_attribute(dim_text(unit_dim), text)
+    if cued is not None:
+        return cued
+    if unit_norm and unit_norm in UNIT_ATTRIBUTE:
+        return UNIT_ATTRIBUTE[unit_norm]
+    if unit_dim:
+        return DIM_ATTRIBUTE.get(dim_text(unit_dim))
+    return None
 
 
 def attribute_from_unit(unit_raw: str) -> str | None:
