@@ -14,6 +14,10 @@ CHANGE = re.compile(r"(?i)(вырос\w*|выраст\w*|снизил\w*|сни�
 CHANGE_RANGE = re.compile(r"(?i)\bс\s+[-+]?\d[^,;.]{0,20}\bдо\s+[-+]?\d")
 # Two values of one object in one sentence are a series when the sentence names
 # two time slices: "в январе 4.2, в феврале 4.8" is a trend, not a contradiction.
+# A contradiction needs two assertions.  One sentence states a list unless it
+# sets the values against each other: "по паспорту 48 кг, но по факту 52 кг".
+CONTRAST = re.compile(r"(?i)\b(но|однако|зато|напротив|but|however|whereas|although|"
+                      r"instead|against)\b|\bа\s+по\b")
 SLICE = re.compile(r"(?i)\b(январ\w*|феврал\w*|март\w*|апрел\w*|ма[йя]\w*|июн\w*|июл\w*|"
                    r"август\w*|сентябр\w*|октябр\w*|ноябр\w*|декабр\w*|"
                    r"january|february|march|april|may|june|july|august|september|october|"
@@ -58,6 +62,9 @@ def detect_conflicts(extraction) -> list[Conflict]:
                     continue  # a change over time, not a contradiction
                 if _is_series(a, b):
                     continue  # two named time slices, not a contradiction
+                if (a.sentence and a.sentence == b.sentence
+                        and not CONTRAST.search(a.sentence)):
+                    continue  # one sentence states a list, not two assertions
                 pairs.append((i, j, a, b))
     pairs.sort(key=lambda p: (p[0], p[1]))
     out: list[Conflict] = []

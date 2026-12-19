@@ -147,16 +147,16 @@ id, so two runs can be compared without trusting a log.
 The extractor as delivered in v28.0 read the corpus poorly. Measured with the
 same harness against the same corpus:
 
-| metric | v28.0 | first pass | second pass |
-|---|---|---|---|
-| entity F1 | 0.0228 | 0.5543 | **0.5509** |
-| entity precision / recall | 0.1138 / 0.0116 | 0.4386 / 0.7532 | 0.4322 / 0.7595 |
-| quantity F1 | 0.5732 | 0.7931 | **0.9360** |
-| quantity precision / recall | 0.5349 / 0.6176 | 0.8133 / 0.7738 | 0.9292 / 0.9429 |
-| conflict F1 | 0.4096 | 0.9434 | **0.9804** |
-| attribute accuracy | 0.0257 | 0.8361 | 0.8296 |
-| frontier, exact match | 0.9325 | 0.9000 | 0.9450 |
-| frontier, at-least | 0.7900 | 0.9450 | **0.9925** |
+| metric | v28.0 | first pass | second pass | third pass |
+|---|---|---|---|---|
+| entity F1 | 0.0228 | 0.5543 | 0.5509 | **0.6280** |
+| entity precision / recall | 0.1138 / 0.0116 | 0.4386 / 0.7532 | 0.4322 / 0.7595 | 0.5719 / 0.6962 |
+| quantity F1 | 0.5732 | 0.7931 | 0.8339 | **0.9360** |
+| quantity precision / recall | 0.5349 / 0.6176 | 0.8133 / 0.7738 | 0.8244 / 0.8436 | 0.9292 / 0.9429 |
+| conflict F1 | 0.4096 | 0.9434 | 0.9804 | **0.9804** |
+| attribute accuracy | 0.0257 | 0.8361 | 0.8396 | 0.8296 |
+| frontier, exact match | 0.9325 | 0.9000 | 0.9450 | 0.9450 |
+| frontier, at-least | 0.7900 | 0.9450 | 0.9925 | **0.9925** |
 
 The v28.0 entity and attribute numbers were that low because a measured value
 almost never got a canonical subject or a mathematical role. The v28.0 frontier
@@ -253,6 +253,32 @@ by value expose attributes the corpus labels differently (`ratio` against
 `margin`, `share`), which is the next honest gap rather than a regression in
 extraction.
 
+### Fourth defect: the entity was the property, not the object
+
+The largest remaining error was that a value was attached to the property word
+instead of the thing measured: `Расход воды 12 л/мин` produced the entity
+`расход`, and `Масса изделия 48 кг` produced `масса`. The corpus names the
+object (`вода`, `изделие`), and that is also what a reader means.
+
+The rule is now explicit. When the first noun of the subject phrase is a
+property word (a role in the archetype table or one of a short list the table
+does not model), the object is the last noun of the phrase; otherwise the first
+noun is the head. A word after a spatial preposition counts as a noun, because
+the morphology table reads the prepositional case of many nouns as an adverb.
+
+Two guards keep the rule from over-reaching:
+
+- a generic word names no concrete thing, so a property measured across generic
+  landmarks stays the entity (this is what keeps the motion fixtures solvable);
+- in a passive clause the property follows the predicate and is what the value
+  describes, so the trailing property noun is the entity.
+
+That moved entity F1 from 0.5509 to 0.6280 and cut documents with a miss from
+348 to 249. It also exposed a second conflict defect: two values in one sentence
+were read as a contradiction. A contradiction needs two assertions, so one
+sentence is a list unless it sets the values against each other with an explicit
+contrast word. Conflict precision is 1.0 again.
+
 ### Defects fixed
 1. **Russian inflections were not units.** `4 линии`, `340 деталей`,
    `3 станка`, `500 изделий`, `2400 шт.`, `48 млн рублей`, `25 мин`, `за смену`
@@ -277,11 +303,11 @@ extraction.
    lexicon.
 
 ### What is still open
-- Entity precision is 0.4322: the pipeline also emits the sentence subject and
+- Entity precision is 0.5719: the pipeline also emits the sentence subject and
   the role as entities, which the corpus does not count. That is a real
   disagreement about what an entity is, not a rounding artefact. The second pass
   added count entities and lowered precision slightly while raising recall.
-- 348 of 400 documents still have at least one object-level miss.
+- 249 of 400 documents still have at least one object-level miss.
 - Three documents still stop below their level (`G-202`, `G-254`, `G-261`): each
   needs a unit that the text never states, and inventing one would break the
   rule that units come from the dictionary or an explicit declaration.

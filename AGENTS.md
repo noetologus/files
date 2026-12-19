@@ -281,5 +281,12 @@ network at runtime. Three pages share one runtime:
 - A number may contain the OCR letters `O`/`О` only between digits; otherwise
   `1450 об/мин` loses the first letter of its unit. A year unit skips only
   `19xx`/`20xx`, so `5730 лет` stays a duration.
+- The entity of a quantity is the object measured, not the property word: when
+  the first noun of the subject phrase is a property (archetype role or the
+  short list in `s07_quant`), the last noun of the phrase is the entity. Generic
+  words (`тело`, `пункт`, `объект`) do not win, so the motion fixtures stay
+  solvable; in a passive clause the trailing property noun is the entity.
+- A contradiction needs two assertions: two values in one sentence are a list
+  unless the sentence carries an explicit contrast word (`но`, `однако`, `but`).
 - Corpus numbers are reproducible: `python3 -m s2m_atlas.eval.measured --write
   artifacts/corpus/measurement.json` prints the totals and stores the run.

@@ -9,7 +9,7 @@ from ..math.dim import PERIOD_UNIT, parse_unit
 from ..math.num import SCALES, WORD_NUMBERS, apply_scale, parse_number
 from .archetypes import role_for
 from .roles import attribute_for
-from .s02_morph import analyse, head_noun
+from .s02_morph import EN_ADJ, EN_FUNCTION, analyse, head_noun, lemma_noun
 from .context import SentenceCtx, Extraction, find_id
 from .s04_coref import ordinal_key, _head
 from .s00_ingest import INJECTION
@@ -74,9 +74,13 @@ def _trusted_unit(raw: str) -> str:
 
 
 def _last_int(text: str) -> str | None:
-    """Last standalone small integer: the ordinal part of "Насос 1" or "НЦ-63"."""
-    found = re.findall(r"(?<![\w.,])(\d{1,3})(?![\w.,])", text or "")
-    return found[-1] if found else None
+    """Trailing small integer: the ordinal part of "Насос 1" or "НЦ-63".
+
+    Only a trailing number is an ordinal.  A number in the middle of the phrase
+    is a value: "Расход воды 12 л/мин при давлении" made "давление:12".
+    """
+    m = re.search(r"(?<![\w.,])(\d{1,3})\s*$", text or "")
+    return m.group(1) if m else None
 
 
 def _subject(text: str, number_start: int) -> str:
@@ -85,7 +89,11 @@ def _subject(text: str, number_start: int) -> str:
         prefix = text[:matches[-1].start()]
     else:
         prefix = text[:number_start]
-    prefix = re.split(r"(?i)\b(?:имеет|имеют|потребляет|потребляют|производит|производят|выпускает|перевозит|достигает)\b", prefix)[0]
+    prefix = re.split(
+        r"(?i)\b(?:имеет|имеют|потребляет|потребляют|производит|производят|выпускает|"
+        r"перевозит|достигает|подаёт|подают|выдаёт|выдают|перекачивает|перекачивают|"
+        r"расходует|расходуют|delivers|deliver|carries|carry|produces|produce|"
+        r"consumes|consume|supplies|supply|pumps|pump|moves|move)\b", prefix)[0]
     return re.split(r"[,;.]", prefix)[-1].strip(" ,;:—-")
 
 
@@ -181,7 +189,7 @@ def _quantity(extraction: Extraction, ctx: SentenceCtx, subject: str, value: flo
     if role == "quantity" and unit_raw in ("%", "percent", "процент"):
         role = "ratio"
     ordk = ordinal_key(subject or "") or _last_int(subject or "")
-    head = head_noun(subject or "") or _head(subject or "") or role
+    head = _entity_noun(subject or "") or head_noun(subject or "") or _head(subject or "") or role
     grounded = False
     basis: list[str] = []
     entity = None
@@ -320,7 +328,78 @@ def _ambiguity(extraction, ctx, kind, alts):
     )
 
 
-SPATIAL = {"в", "во", "на", "от", "до", "из", "к", "ко", "с", "со", "через", "между"}
+SPATIAL = {"в", "во", "на", "от", "до", "из", "к", "ко", "с", "со", "через", "между",
+           "при", "под", "над", "о", "об", "для", "по",
+           "in", "on", "at", "from", "to", "of", "for", "with"}
+# A determiner opens a noun phrase, so the next word is a noun even when the
+# morphology table has no entry for it: "The pump delivers 36 m3/h".
+DETERMINERS = {"the", "a", "an", "this", "that", "these", "those", "each", "every",
+               "этот", "эта", "эти", "каждый", "каждая", "каждое"}
+
+
+# anti-fixture: allow-begin
+# Property nouns the archetype table does not model: a genitive dependent is the
+# object ("теплоёмкость воды" is about water, "срок службы кабеля" about a cable).
+PROPERTY_PREFIXES = ("теплоемк", "влажн", "толщин", "частот", "срок", "ресурс",
+                     "стоимост", "потер", "диаметр", "плотност", "нагрузк",
+                     "производительност", "объем")
+# A time word is never the object a value describes.
+TEMPORAL_NOUNS = {"год", "месяц", "день", "квартал", "неделя", "час", "минута",
+                  "секунда", "сутки", "year", "month", "day", "week",
+                  "hour", "minute", "quarter", "time"}
+# anti-fixture: allow-end
+
+
+# A generic word names no concrete thing, so a property keeps the entity: a
+# property measured across two generic landmarks stays the entity.
+GENERIC_NOUNS = {"тел", "тело", "тела", "теле", "телом", "телу", "пункт", "точк", "систем", "объект", "элемент",
+                 "субъект", "сторон", "body", "point", "points", "object", "system",
+                 "element", "item"}
+
+
+def _is_property(lemma: str) -> bool:
+    return role_for(lemma) != "quantity" or lemma.startswith(PROPERTY_PREFIXES)
+
+
+def _entity_noun(phrase: str) -> str | None:
+    """The object a value describes, not the property word that measures it.
+
+    A property noun names what is measured, not what is described: "расход воды"
+    is a flow of water, so the entity is "вода", while "манометр класса 1.5" is a
+    manometer.  The rule: when the first noun is a property word, the object is
+    the last noun of the phrase, otherwise the first noun is the head.  A word
+    after a spatial preposition counts as a noun, because the morphology table
+    reads the prepositional case of many nouns as an adverb.
+    """
+    tokens = re.findall(r"[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё-]*", phrase or "")
+    found: list[str] = []
+    for i, token in enumerate(tokens):
+        info = analyse(token)
+        prev = tokens[i - 1].lower() if i else ""
+        if token.lower() in EN_FUNCTION or token.lower() in EN_ADJ:
+            continue
+        if token.lower() in SPATIAL or token.lower() in DETERMINERS:
+            continue
+        is_noun = info.pos == "noun" or (
+            i > 0 and prev in SPATIAL and info.pos != "verb") or (
+            i > 0 and prev in DETERMINERS and info.pos not in ("verb", "adj"))
+        if not is_noun:
+            continue
+        lemma = lemma_noun(info.lemma)
+        if len(lemma) < 3 or lemma in STOP or lemma in TEMPORAL_NOUNS:
+            continue
+        found.append(lemma)
+    if not found:
+        return None
+    objects = [lemma for lemma in found if lemma not in GENERIC_NOUNS]
+    if _is_property(found[0]) and len(objects) > 1:
+        return objects[-1]
+    # In a passive clause the property follows the predicate and is what the
+    # value describes, so the trailing property noun is the entity.
+    if len(found) > 1 and _is_property(found[-1]) and any(
+            analyse(token).pos == "verb" for token in tokens):
+        return found[-1]
+    return found[0]
 
 
 def ensure_participants(ctx: SentenceCtx, extraction: Extraction) -> None:
@@ -329,21 +408,28 @@ def ensure_participants(ctx: SentenceCtx, extraction: Extraction) -> None:
     Without this pass a document without numbers produced no entities at all,
     so the research loop had nothing to attach a gap to.
     """
-    from .s02_morph import analyse
     matches = list(re.finditer(r"[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё-]*", ctx.text))
     if not matches:
         return
-    subject, subject_at, verb_at = None, 0, len(ctx.text)
+    verb_at, nouns = len(ctx.text), []
     for m in matches:
         info = analyse(m.group(0))
         if info.pos == "verb":
             verb_at = m.start()
             break
-        if info.pos == "noun" and subject is None:
-            subject, subject_at = info.lemma, m.start()
+        if info.pos == "noun":
+            nouns.append(m)
+    phrase = ctx.text[:verb_at]
+    first_number = re.search(r"\d", phrase)
+    if first_number:
+        phrase = phrase[:first_number.start()]
+    subject = _entity_noun(phrase)
     if subject and subject not in STOP and len(subject) >= 3:
-        # "Насос 1" is one entity with an ordinal, not a bare noun plus a stray 1.
-        ordinal = re.search(r"(?<![\w.,])(\d{1,3})(?![\w.,])", ctx.text[subject_at:verb_at])
+        # "Насос 1" is one entity with an ordinal.  The number must follow a lone
+        # noun: in "Расход воды 12 л/мин" it is a value, not an ordinal.
+        ordinal = None
+        if len(nouns) == 1:
+            ordinal = re.match(r"\s*(?:№\s*)?(\d{1,3})(?![\w.,])", ctx.text[nouns[0].end():])
         if ordinal:
             extraction.entity(f"{subject}:{ordinal.group(1)}", kind=subject, ordinal=ordinal.group(1))
         else:
