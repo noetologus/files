@@ -118,8 +118,9 @@ def analyze_texts(project_name: str, texts: Iterable[tuple[str, str]], tier: str
     for frag in ex.fragments:
         latent_for_fragment(frag, ex)
     # A later document may activate a latent item; the original is never deleted.
+    position = {f.id: i for i, f in enumerate(ex.fragments)}
     for item in ex.latent:
-        idx = next((i for i, f in enumerate(ex.fragments) if f.id == item.fragment_id), -1)
+        idx = position.get(item.fragment_id, -1)
         later = ex.fragments[idx + 1:] if idx >= 0 else []
         if later and ex.entities:
             item.activation_history.append({

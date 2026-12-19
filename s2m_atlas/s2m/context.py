@@ -25,6 +25,42 @@ class SentenceCtx:
 
 
 @dataclass
+class _IdIndex:
+    """Lazy id -> object map over an append-only collection."""
+    collection: list
+    seen: int = 0
+    map: dict[UUID, object] = field(default_factory=dict)
+
+    def get(self, obj_id):
+        coll = self.collection
+        if self.seen != len(coll):
+            for obj in coll[self.seen:]:
+                self.map.setdefault(obj.id, obj)
+            self.seen = len(coll)
+        return self.map.get(obj_id)
+
+
+def find_id(extraction, collection: str, obj_id):
+    """O(1) id lookup; caches live on the extraction, so duck-typed contexts work too."""
+    cache = extraction.__dict__.setdefault("_id_indexes", {})
+    idx = cache.get(collection)
+    if idx is None:
+        idx = cache[collection] = _IdIndex(getattr(extraction, collection))
+    return idx.get(obj_id)
+
+
+def collect_provenance(extraction, collection: str = "formulas") -> set[UUID]:
+    cache = extraction.__dict__.setdefault("_prov_cache", {})
+    coll = getattr(extraction, collection)
+    seen, ids = cache.get(collection, (0, set()))
+    if seen != len(coll):
+        for obj in coll[seen:]:
+            ids.update(obj.provenance_ids)
+        cache[collection] = (len(coll), ids)
+    return ids
+
+
+@dataclass
 class Extraction:
     project_id: UUID
     acquired_at: datetime
@@ -54,13 +90,19 @@ class Extraction:
     def new_id(self, kind: str, key: str):
         return uid(self.project_id, kind, key)
 
+    def find(self, collection: str, obj_id: UUID):
+        return find_id(self, collection, obj_id)
+
+    def provenance_ids(self, collection: str = "formulas") -> set[UUID]:
+        return collect_provenance(self, collection)
+
     def entity(self, canonical: str, kind: str = "object", ordinal: str | None = None,
                aliases: list[str] | None = None) -> Entity:
         key = f"{kind}:{canonical}:{ordinal or ''}"
         eid = self.new_id("entity", key)
-        for e in self.entities:
-            if e.id == eid:
-                return e
+        existing = self.find("entities", eid)
+        if existing is not None:
+            return existing
         ent = Entity(id=eid, project_id=self.project_id, canonical_name=canonical,
                      kind=kind, ordinal=ordinal, aliases=aliases or [])
         self.entities.append(ent)

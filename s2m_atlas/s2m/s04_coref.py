@@ -107,7 +107,7 @@ def identity_ambiguity(extraction, entity: Entity, candidates: list[IdentityCand
     if not candidates:
         return
     aid = extraction.new_id("ambiguity", f"identity:{entity.id}")
-    if any(a.id == aid for a in extraction.ambiguities):
+    if find_id(extraction, "ambiguities", aid) is not None:
         return
     extraction.ambiguities.append(Ambiguity(
         id=aid, project_id=extraction.project_id, kind=AmbiguityKind.IDENTITY,

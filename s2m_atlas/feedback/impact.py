@@ -1,5 +1,6 @@
 """Every Evidence gets an impact class or an explicit NO_MATERIAL_IMPACT reason."""
 from __future__ import annotations
+from ..s2m.context import find_id
 from ..core.models import ModelImpact
 
 
@@ -18,7 +19,7 @@ def classify(extraction) -> list[ModelImpact]:
         else:
             cls, reason = "NO_MATERIAL_IMPACT", "evidence is retained but no model node changed"
         iid = extraction.new_id("impact", f"{ev.id}")
-        if any(i.id == iid for i in extraction.impacts):
+        if find_id(extraction, "impacts", iid) is not None:
             continue
         out.append(ModelImpact(
             id=iid, project_id=extraction.project_id, new_evidence_ids=[ev.id],

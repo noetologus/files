@@ -5,7 +5,7 @@ from ..core.enums import CausalClass, EpistemicStatus
 from ..core.models import Evidence, ExtractionMeta, Relation
 from ..core.provenance import locator_for
 from .archetypes import role_for
-from .context import SentenceCtx, Extraction
+from .context import SentenceCtx, Extraction, find_id
 
 
 def _role(phrase: str) -> str:
@@ -29,7 +29,7 @@ def extract_relations(ctx: SentenceCtx, extraction: Extraction) -> list[Relation
             if ra == "quantity" or rb == "quantity":
                 continue
             rid = extraction.new_id("relation", f"{ctx.fragment.id}:{ctx.start}:{ra}:{rb}:{sign}")
-            if any(r.id == rid for r in extraction.relations):
+            if find_id(extraction, "relations", rid) is not None:
                 continue
             # A causal promotion needs an explicit mechanism or intervention; otherwise
             # the safe class is associational.

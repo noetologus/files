@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from ..core.enums import FormalizationLevel
 from ..core.models import Evidence, ExtractionMeta, FilterReport, Formula, Quantity
-from .context import Extraction
+from .context import Extraction, find_id
 
 EQ = re.compile(r"(?i)\b([A-Za-z])\s*=\s*([A-Za-z0-9_*/().+\-^ ]+)")
 
@@ -61,7 +61,7 @@ def extract(extraction: Extraction) -> list[Formula]:
         ast = _ast(rhs, names)
         qs = [q for q in (_ensure(extraction, n) for n in sorted(names)) if q]
         fid = extraction.new_id("formula", f"explicit:{lhs}:{rhs}")
-        if any(f.id == fid for f in extraction.formulas):
+        if find_id(extraction, "formulas", fid) is not None:
             continue
         f = Formula(id=fid, project_id=extraction.project_id, lhs=lhs, rhs=rhs, ast=ast,
                     law_type="definition", basis="textual equation",

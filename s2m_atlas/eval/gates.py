@@ -145,7 +145,7 @@ def g5_traceability() -> dict:
                  if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
         if fn and not any(n == fn or n.startswith(fn + "_") for n in names):
             missing.append({"id": req["id"], "missing_test": fn})
-    return _result("G-5", "traceability", len(REQUIREMENTS) == 170 and not missing,
+    return _result("G-5", "traceability", len(REQUIREMENTS) == 210 and not missing,
                    {"requirements": len(REQUIREMENTS), "missing": missing})
 
 
@@ -538,7 +538,7 @@ def g35_env_pinned() -> dict:
 
 def g36_delivery_honesty() -> dict:
     ver = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
-    ok = ver.get("release") == "v27" and ver.get("version") == "27.0.0"
+    ok = ver.get("release") == "v28" and ver.get("version") == "28.0.0"
     return _result("G-36", "delivery-honesty", ok, ver)
 
 

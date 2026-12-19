@@ -9,7 +9,7 @@ from ..math.dim import parse_unit
 from ..math.num import SCALES, WORD_NUMBERS, apply_scale, parse_number
 from .archetypes import role_for
 from .s02_morph import head_noun
-from .context import SentenceCtx, Extraction
+from .context import SentenceCtx, Extraction, find_id
 from .s04_coref import ordinal_key, _head
 from .s00_ingest import INJECTION
 
@@ -126,8 +126,9 @@ def _quantity(extraction: Extraction, ctx: SentenceCtx, subject: str, value: flo
             n += 1
         symbol = f"{symbol}_{n}"
     qid = extraction.new_id("quantity", f"{ctx.fragment.id}:{ctx.start}:{subject}:{raw_num}:{unit_raw}")
-    if any(q.id == qid for q in extraction.quantities):
-        return next(q for q in extraction.quantities if q.id == qid)
+    existing = find_id(extraction, "quantities", qid)
+    if existing is not None:
+        return existing
     loc = locator_for(ctx.fragment.raw, ctx.start, ctx.end)
     qual = Qualifiers(currency=unit.qualifiers.currency, count=unit.qualifiers.count, period=unit.qualifiers.period)
     q = Quantity(
