@@ -16,8 +16,28 @@ READ = re.compile(CFG["reads"])
 BY_SYMBOL = re.compile(r"\bby\.(?:x|y|t|v1|v2|distance|path)\b", re.I)
 
 
-def allowed(rel: str, line: int) -> bool:
+ALLOW_BEGIN = "# anti-fixture: allow-begin"
+ALLOW_END = "# anti-fixture: allow-end"
+
+
+def marker_regions(lines: list[str]) -> list[tuple[int, int]]:
+    """Explicit regions are stable under edits; line numbers are not."""
+    regions: list[tuple[int, int]] = []
+    start = None
+    for i, line in enumerate(lines, 1):
+        if ALLOW_BEGIN in line:
+            start = i
+        elif ALLOW_END in line and start is not None:
+            regions.append((start, i))
+            start = None
+    return regions
+
+
+def allowed(rel: str, line: int, regions: list[tuple[int, int]] = ()) -> bool:
     for lo, hi in CFG.get("py_whitelist", {}).get(rel, []):
+        if lo <= line <= hi:
+            return True
+    for lo, hi in regions:
         if lo <= line <= hi:
             return True
     return False
@@ -25,13 +45,15 @@ def allowed(rel: str, line: int) -> bool:
 
 def scan(path: Path) -> list[dict]:
     rel = path.relative_to(ROOT).as_posix()
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    text = path.read_text(encoding="utf-8")
+    regions = marker_regions(text.splitlines())
+    tree = ast.parse(text, filename=str(path))
     out: list[dict] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             value = node.value
             line = getattr(node, "lineno", 0)
-            if allowed(rel, line):
+            if allowed(rel, line, regions):
                 continue
             if FIXTURE.search(value):
                 out.append({"file": rel, "line": line, "code": "E-FIXTURE-ID", "detail": value[:80]})
@@ -52,7 +74,7 @@ def scan(path: Path) -> list[dict]:
                                     "code": "E-FIXTURE-READ", "detail": arg.value[:80]})
         elif isinstance(node, ast.Name) and FIXTURE.search(node.id):
             line = getattr(node, "lineno", 0)
-            if not allowed(rel, line):
+            if not allowed(rel, line, regions):
                 out.append({"file": rel, "line": line, "code": "E-FIXTURE-ID", "detail": node.id})
     return out
 

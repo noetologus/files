@@ -5,9 +5,10 @@ from ..core.enums import EpistemicStatus
 from ..core.guard import overlaps as guarded_overlap
 from ..core.models import Evidence, ExtractionMeta, Quantity, QuantityAlternative, Qualifiers, Constraint
 from ..core.provenance import locator_for
-from ..math.dim import parse_unit
+from ..math.dim import PERIOD_UNIT, parse_unit
 from ..math.num import SCALES, WORD_NUMBERS, apply_scale, parse_number
 from .archetypes import role_for
+from .roles import attribute_for
 from .s02_morph import head_noun
 from .context import SentenceCtx, Extraction, find_id
 from .s04_coref import ordinal_key, _head
@@ -37,6 +38,37 @@ def display_unit(raw: str) -> str:
     return out
 
 
+STOP = {
+    "за", "при", "в", "во", "на", "от", "до", "с", "со", "из", "по", "для", "к", "ко",
+    "о", "об", "под", "над", "без", "через", "после", "между", "и", "или", "а", "но",
+    "это", "этот", "эта", "эти", "он", "она", "оно", "они", "его", "её", "их",
+    "at", "in", "on", "for", "with", "by", "from", "to", "of", "the", "a", "an",
+    "and", "or", "is", "are", "was", "were", "as", "per", "than", "then",
+}
+UNIT_LIKE = re.compile(r"(?i)^[A-Za-zА-Яа-яЁё°%$€₽][A-Za-zА-Яа-яЁё0-9°%$€₽/·*^²³.]{0,6}$")
+
+
+def _trusted_unit(raw: str) -> str:
+    """A word after a number is a unit only if the unit table knows it.
+
+    Without this guard the verb in "Насос 1 подаёт 40 м3/ч" became the unit of
+    the identifier 1, and every such token produced a bogus quantity.
+    """
+    if not raw:
+        return ""
+    if parse_unit(raw).known:
+        return raw
+    if UNIT_LIKE.match(raw) and any(ch in raw for ch in ("/", "·", "*", "^")):
+        return raw
+    return ""
+
+
+def _last_int(text: str) -> str | None:
+    """Last standalone small integer: the ordinal part of "Насос 1" or "НЦ-63"."""
+    found = re.findall(r"(?<![\w.,])(\d{1,3})(?![\w.,])", text or "")
+    return found[-1] if found else None
+
+
 def _subject(text: str, number_start: int) -> str:
     matches = [m for m in COPULA.finditer(text) if m.start() < number_start]
     if matches:
@@ -54,6 +86,8 @@ def _symbol_value(text: str, unit_text: str) -> str | None:
     return m.group(1) if m else None
 
 
+# "1200 бутылок в час" is a rate: the count unit composes with the period.
+# "850 тыс. руб. в месяц" is not — a monthly rent is still an amount.
 def _unit_after(text: str, pos: int) -> tuple[str, str | None, int]:
     tail = text[pos:]
     scale = None
@@ -61,16 +95,30 @@ def _unit_after(text: str, pos: int) -> tuple[str, str | None, int]:
     if sm:
         scale = sm.group(1).lower()
     # A unit starts after optional scale word and whitespace.
-    m = re.match(r"(?i)\s*(?:(тыс|тысяч|млн|million|млрд|billion|thousand)\s*)?([A-Za-zА-Яа-яЁё°%$€₽][A-Za-zА-Яа-яЁё0-9°%$€₽/·*^²³.]*)", tail)
+    # "850 тыс. руб." abbreviates the scale with a dot; without the dot the
+    # scale group backtracks and "тыс." is read as the unit.
+    m = re.match(r"(?i)\s*(?:(тыс|тысяч|млн|million|млрд|billion|thousand)\.?\s*)?([A-Za-zА-Яа-яЁё°%$€₽][A-Za-zА-Яа-яЁё0-9°%$€₽/·*^²³.]*)", tail)
     if not m:
         return "", scale, pos
-    return m.group(2).strip(".,;:"), scale, pos + m.end(2)
+    unit = _trusted_unit(m.group(2).strip(".,;:"))
+    if not unit:
+        return "", scale, pos
+    end = pos + m.end(2)
+    info = parse_unit(unit)
+    if info.known and info.dim == {"N": 1}:
+        pm = re.match(r"(?i)\s*(?:в|/|per)\s*([A-Za-zА-Яа-яЁё]+)", text[end:])
+        if pm:
+            period = PERIOD_UNIT.get(pm.group(1).lower().strip(".,;:"))
+            if period:
+                return f"{unit}/{period}", scale, end + pm.end()
+    return unit, scale, end
 
 
 def _quantity(extraction: Extraction, ctx: SentenceCtx, subject: str, value: float | None,
               raw_num: str, unit_raw: str, symbol: str | None, approx: bool,
               interval: tuple[float, float] | None = None, alternatives=None,
-              constraint: bool = False) -> Quantity | None:
+              constraint: bool = False, number_start: int | None = None,
+              fallback_entity=None, cue_from: int = 0) -> Quantity | None:
     unit = parse_unit(unit_raw)
     role = role_for(subject or ctx.text, unit.norm)
     if role == "quantity":
@@ -90,20 +138,26 @@ def _quantity(extraction: Extraction, ctx: SentenceCtx, subject: str, value: flo
         role = "capacity"
     if role == "quantity" and unit_raw in ("%", "percent", "процент"):
         role = "ratio"
-    ordk = ordinal_key(subject or ctx.text)
-    head = _head(subject or "") or role
+    ordk = ordinal_key(subject or "") or _last_int(subject or "")
+    head = head_noun(subject or "") or _head(subject or "") or role
     grounded = False
     basis: list[str] = []
     entity = None
-    if ordk:
+    if ordk and head and head not in STOP:
         entity = extraction.entity(f"{head}:{ordk}", kind=head, ordinal=ordk)
         grounded, basis = True, [f"ordinal:{ordk}"]
+    elif head and head not in STOP:
+        entity = extraction.entity(head, kind=head)
+        grounded, basis = True, [f"subject:{head}"]
     elif role != "quantity":
         entity = extraction.entity(role, kind=role)
         grounded, basis = True, [f"role:{role}"]
     elif symbol:
         entity = extraction.entity(f"symbol:{symbol}", kind="symbol")
         grounded, basis = True, [f"symbol:{symbol}"]
+    if entity is None and fallback_entity is not None:
+        entity = fallback_entity
+        grounded, basis = True, ["sentence-subject"]
     if symbol is None and not constraint:
         if ordk and role == "path":
             symbol = "x" if ordk == "1" else "y" if ordk == "2" else f"p{ordk}"
@@ -133,7 +187,10 @@ def _quantity(extraction: Extraction, ctx: SentenceCtx, subject: str, value: flo
     qual = Qualifiers(currency=unit.qualifiers.currency, count=unit.qualifiers.count, period=unit.qualifiers.period)
     q = Quantity(
         id=qid, project_id=extraction.project_id, entity_id=entity.id if entity else None,
-        attribute=head_noun(subject or "") or role, role=role, value=value, symbol=symbol, interval=interval,
+        attribute=(attribute_for(ctx.text, number_start, unit.norm, unit.dim, cue_from)
+                   if unit.known else None)
+                  or head_noun(subject or "") or role,
+        role=role, value=value, symbol=symbol, interval=interval,
         approx=approx, tolerance=0.10 if approx else None,
         unit_raw=unit_raw, unit_norm=display_unit(unit_raw) if unit_raw else "",
         unit_known=unit.known, unit_factor=unit.factor, dimensionless_declared=unit.dimensionless_declared,
@@ -222,9 +279,50 @@ def _ambiguity(extraction, ctx, kind, alts):
     )
 
 
+SPATIAL = {"в", "во", "на", "от", "до", "из", "к", "ко", "с", "со", "через", "между"}
+
+
+def ensure_participants(ctx: SentenceCtx, extraction: Extraction) -> None:
+    """S4/S5-lite: the sentence subject and its spatial objects become entities.
+
+    Without this pass a document without numbers produced no entities at all,
+    so the research loop had nothing to attach a gap to.
+    """
+    from .s02_morph import analyse
+    matches = list(re.finditer(r"[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё-]*", ctx.text))
+    if not matches:
+        return
+    subject, subject_at, verb_at = None, 0, len(ctx.text)
+    for m in matches:
+        info = analyse(m.group(0))
+        if info.pos == "verb":
+            verb_at = m.start()
+            break
+        if info.pos == "noun" and subject is None:
+            subject, subject_at = info.lemma, m.start()
+    if subject and subject not in STOP and len(subject) >= 3:
+        # "Насос 1" is one entity with an ordinal, not a bare noun plus a stray 1.
+        ordinal = re.search(r"(?<![\w.,])(\d{1,3})(?![\w.,])", ctx.text[subject_at:verb_at])
+        if ordinal:
+            extraction.entity(f"{subject}:{ordinal.group(1)}", kind=subject, ordinal=ordinal.group(1))
+        else:
+            extraction.entity(subject, kind=subject)
+    for i, m in enumerate(matches):
+        info = analyse(m.group(0))
+        if info.pos != "noun" or i == 0:
+            continue
+        prev = matches[i - 1].group(0).lower()
+        if prev not in SPATIAL:
+            continue
+        if info.lemma in STOP or len(info.lemma) < 3:
+            continue
+        extraction.entity(info.lemma, kind=info.lemma)
+
+
 def extract_quantities(ctx: SentenceCtx, extraction: Extraction) -> list[Quantity]:
     text = ctx.text
     out: list[Quantity] = []
+    ensure_participants(ctx, extraction)
     if INJECTION.search(text):
         extraction.security_events.append({"kind": "E-INJECTION", "fragment_id": str(ctx.fragment.id),
                                            "action": "treated as data; quantity extraction skipped"})
@@ -266,6 +364,7 @@ def extract_quantities(ctx: SentenceCtx, extraction: Extraction) -> list[Quantit
     if constraints:
         return out
     approx = bool(APPROX.search(text))
+    last_entity = None
     range_spans: list[tuple[int, int]] = []
     # "от A до B" / "from A to B" -> interval, never a silent point value.
     for rm in re.finditer(r"(?i)(?:от|from)\s+([-+]?\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?)\s+(?:до|to)\s+([-+]?\d[\d\s\u00a0\u202f]*(?:[.,]\d+)?)\s*([A-Za-zА-Яа-яЁё°%$€₽][A-Za-zА-Яа-яЁё0-9°%$€₽/·*^²³.]*)?", text):
@@ -275,9 +374,12 @@ def extract_quantities(ctx: SentenceCtx, extraction: Extraction) -> list[Quantit
         unit_raw = rm.group(3) or ""
         subject = _subject(text, rm.start())
         q = _quantity(extraction, ctx, subject, None, rm.group(0), unit_raw, None, approx,
-                      interval=(min(a, b), max(a, b)))
+                      interval=(min(a, b), max(a, b)), number_start=rm.start(),
+                      fallback_entity=last_entity)
         if q:
             out.append(q)
+            if q.entity_id:
+                last_entity = find_id(extraction, "entities", q.entity_id) or last_entity
         range_spans.append(rm.span())
     # Symbolic value: "path first equals x km", "meeting after t hours".
     for m in re.finditer(r"(?i)(?:\bравен|\bравна|\bравно|\bequals|\bis)\s+([A-Za-z][A-Za-z0-9_]*)\s*([A-Za-zА-Яа-яЁё/]+)?", text):
@@ -308,10 +410,14 @@ def extract_quantities(ctx: SentenceCtx, extraction: Extraction) -> list[Quantit
         if re.search(r"(?i)(не более|не менее|at most|at least)\s*$", text[:m.start()]):
             continue
         subject = _subject(text, m.start())
-        q = _quantity(extraction, ctx, subject, parse_number(raw_num, ctx.locale)[0], raw_num, unit_raw, None, approx)
+        q = _quantity(extraction, ctx, subject, parse_number(raw_num, ctx.locale)[0], raw_num,
+                      unit_raw, None, approx, number_start=m.start(), fallback_entity=last_entity)
         if q:
             out.append(q)
+            if q.entity_id:
+                last_entity = find_id(extraction, "entities", q.entity_id) or last_entity
     # Numeric values, including OCR-like O/О inside the number.
+    prev_end = 0
     for m in NUM.finditer(text):
         if any(a <= m.start() < b for a, b in range_spans):
             continue
@@ -341,13 +447,21 @@ def extract_quantities(ctx: SentenceCtx, extraction: Extraction) -> list[Quantit
         if not unit_raw and re.fullmatch(r"(19|20)\d{2}", token.strip()):
             continue
         role_guess = role_for(_subject(text, m.start()) or text, parse_unit(unit_raw).norm)
-        if not unit_raw and role_guess == "quantity":
-            continue  # a bare number is not a model quantity
+        if not unit_raw:
+            cue = attribute_for(text, m.start(), "", {})
+            if cue in ("count", "degree"):
+                unit_raw = "piece"  # "степень узла 3" is a count, not a dimensionless guess
+            elif role_guess == "quantity":
+                continue  # a bare number is not a model quantity
         if INJECTION.search(text):
             continue
         if unit_raw == "%":
             value = value / 100.0
-        q = _quantity(extraction, ctx, subject, value, token, unit_raw, None, approx)
+        q = _quantity(extraction, ctx, subject, value, token, unit_raw, None, approx,
+                      number_start=m.start(), fallback_entity=last_entity, cue_from=prev_end)
+        prev_end = m.end()
         if q:
             out.append(q)
+            if q.entity_id:
+                last_entity = find_id(extraction, "entities", q.entity_id) or last_entity
     return out

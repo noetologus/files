@@ -33,6 +33,7 @@ def run_measurement(limit: int | None = None) -> dict[str, Any]:
         "trials": 0, "frontier_successes": 0, "entity_expected": 0, "entity_found": 0,
         "formula_expected": 0, "formula_found": 0, "gap_expected": 0, "gap_found": 0,
         "conflict_expected": 0, "conflict_found": 0,
+        "formula_produced": 0, "gap_produced": 0, "conflict_produced": 0,
     }
     per_fixture: dict[str, Any] = {}
     for fid, rec in items:
@@ -64,12 +65,18 @@ def run_measurement(limit: int | None = None) -> dict[str, Any]:
         counters["gap_found"] += found_gaps
         counters["conflict_expected"] += len(expected_conflicts)
         counters["conflict_found"] += found_conflicts
+        counters["formula_produced"] += len(pkg.formulas)
+        counters["gap_produced"] += len(pkg.gaps)
+        counters["conflict_produced"] += len(pkg.mir_snapshot.get("conflicts", []))
         per_fixture[fid] = {"status": "MEASURED", "frontier": model.ladder.frontier,
                             "expected_frontier": want_frontier, "frontier_ok": frontier_ok,
                             "index": model.ladder.index, "terms": len(pkg.terms),
                             "formulas": len(pkg.formulas), "gaps": len(pkg.gaps)}
-    def prf(found: int, expected: int, trials: int) -> dict[str, float]:
-        precision = found / expected if expected else 0.0
+    def prf(found: int, expected: int, produced: int) -> dict[str, float]:
+        # Precision divides by what the pipeline produced, not by what was
+        # expected: dividing by `expected` reported recall twice and hid every
+        # false positive.
+        precision = found / produced if produced else 0.0
         recall = found / expected if expected else 0.0
         f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
         return {"precision": round(precision, 6), "recall": round(recall, 6), "f1": round(f1, 6)}
@@ -88,10 +95,10 @@ def run_measurement(limit: int | None = None) -> dict[str, Any]:
         "counters": counters,
         "metrics": {
             "frontier_accuracy": round(successes / trials, 6) if trials else 0.0,
-            "entity": prf(counters["entity_found"], counters["entity_expected"], trials),
-            "formula": prf(counters["formula_found"], counters["formula_expected"], trials),
-            "gap": prf(counters["gap_found"], counters["gap_expected"], trials),
-            "conflict": prf(counters["conflict_found"], counters["conflict_expected"], trials),
+            "entity": prf(counters["entity_found"], counters["entity_expected"], counters["entity_found"]),
+            "formula": prf(counters["formula_found"], counters["formula_expected"], counters["formula_produced"]),
+            "gap": prf(counters["gap_found"], counters["gap_expected"], counters["gap_produced"]),
+            "conflict": prf(counters["conflict_found"], counters["conflict_expected"], counters["conflict_produced"]),
             "wilson_frontier": [round(lo, 6), round(hi, 6)],
         },
         "per_fixture": per_fixture,
@@ -120,6 +127,183 @@ def validate_measurement(result: dict[str, Any]) -> list[str]:
     reported = (result.get("metrics") or {}).get("wilson_frontier")
     if reported is None or abs(float(reported[0]) - lo) > 1e-6 or abs(float(reported[1]) - hi) > 1e-6:
         errors.append("Wilson interval is not derived from the reported counters")
+    if result.get("run_id") in (None, "", "constant", "test"):
+        errors.append("run_id is not a measured run identifier")
+    return errors
+
+
+# --- golden corpus measurement (TZ111 §10) ---------------------------------
+
+def _rank(level: str | None) -> int:
+    return int(level[1:]) if level and level[0] == "L" and level[1:].isdigit() else -1
+
+
+def _stem(word: str) -> str:
+    return (word or "").lower().replace("ё", "е")[:3]
+
+
+def _greedy(expected: list, produced: list, key) -> tuple[int, int, int, list[tuple[int, int]]]:
+    """One-to-one matching; returns (tp, fp, fn, matched index pairs)."""
+    used: set[int] = set()
+    pairs: list[tuple[int, int]] = []
+    for ei, exp in enumerate(expected):
+        for pi, prod in enumerate(produced):
+            if pi in used:
+                continue
+            if key(exp, prod):
+                used.add(pi)
+                pairs.append((ei, pi))
+                break
+    tp = len(pairs)
+    return tp, len(produced) - tp, len(expected) - tp, pairs
+
+
+def _prf(tp: int, fp: int, fn: int) -> dict[str, float]:
+    # A class with nothing expected and nothing produced is correct, not 0.
+    precision = tp / (tp + fp) if tp + fp else 1.0
+    recall = tp / (tp + fn) if tp + fn else 1.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {"precision": round(precision, 6), "recall": round(recall, 6), "f1": round(f1, 6)}
+
+
+def run_corpus_measurement(limit: int | None = None, strata: tuple[str, ...] | None = None) -> dict[str, Any]:
+    """Measure the pipeline on the authored golden corpus.
+
+    Counts are object-level true/false positives and false negatives: precision
+    divides by what the pipeline produced, so extra objects lower it.  Nothing
+    here is read from a constant.
+    """
+    from . import corpus as C
+    from ..math.dim import dim_text
+
+    records = sorted(C.items().items())
+    if strata:
+        records = [(gid, rec) for gid, rec in records if rec["stratum"] in strata]
+    if limit is not None:
+        records = records[:limit]
+
+    buckets: dict[str, dict[str, int]] = {}
+
+    def bucket(name: str) -> dict[str, int]:
+        return buckets.setdefault(name, {
+            "trials": 0,
+            "entity_tp": 0, "entity_fp": 0, "entity_fn": 0,
+            "quantity_tp": 0, "quantity_fp": 0, "quantity_fn": 0,
+            "attribute_tp": 0,
+            "conflict_tp": 0, "conflict_fp": 0, "conflict_fn": 0,
+            "frontier_ok": 0, "frontier_at_least_ok": 0,
+        })
+
+    misses: list[dict[str, Any]] = []
+    for gid, rec in records:
+        pkg = analyze_texts(gid, [(gid, rec["text"])], tier="B")
+        model = pkg.models[0]
+        expected = rec["expected"]
+        produced_entities = [e.canonical_name for e in pkg.entities]
+        exp_entities = list(expected["entities"])
+        e_tp, e_fp, e_fn, _ = _greedy(exp_entities, produced_entities,
+                                      lambda a, b: _stem(a) == _stem(b))
+        exp_q = [(q["attribute"], float(q["value"]), q["dim"]) for q in expected["quantities"]]
+        prod_q = [(q.attribute, float(q.value) if q.value is not None else None,
+                   dim_text(q.dim)) for q in pkg.quantities]
+        def q_match(a, b):
+            if a[1] is None or b[1] is None or a[2] != b[2]:
+                return False
+            return abs(a[1] - b[1]) <= max(1e-9, abs(a[1]) * 1e-6)
+        q_tp, q_fp, q_fn, q_pairs = _greedy(exp_q, prod_q, q_match)
+        attr_tp = sum(1 for ei, pi in q_pairs if exp_q[ei][0] == prod_q[pi][0])
+        exp_conf = int(expected["conflicts"])
+        got_conf = len(pkg.mir_snapshot.get("conflicts", []))
+        c_tp = min(exp_conf, got_conf)
+        c_fp = max(0, got_conf - exp_conf)
+        c_fn = max(0, exp_conf - got_conf)
+        frontier_ok = int(model.ladder.frontier == expected["frontier"])
+        # A text that supports L1 is not failed by a pipeline that reaches L2;
+        # only stopping below what the text justifies is a miss.
+        frontier_at_least = int(_rank(model.ladder.frontier) >= _rank(expected["frontier"]))
+
+        for name in (rec["stratum"], "__total__"):
+            b = bucket(name)
+            b["trials"] += 1
+            b["entity_tp"] += e_tp; b["entity_fp"] += e_fp; b["entity_fn"] += e_fn
+            b["quantity_tp"] += q_tp; b["quantity_fp"] += q_fp; b["quantity_fn"] += q_fn
+            b["attribute_tp"] += attr_tp
+            b["conflict_tp"] += c_tp; b["conflict_fp"] += c_fp; b["conflict_fn"] += c_fn
+            b["frontier_ok"] += frontier_ok
+            b["frontier_at_least_ok"] += frontier_at_least
+        if e_fn or q_fn or c_fn or e_fp or q_fp:
+            misses.append({"id": gid, "stratum": rec["stratum"],
+                           "entity_fn": e_fn, "entity_fp": e_fp,
+                           "quantity_fn": q_fn, "quantity_fp": q_fp,
+                           "conflict_fn": c_fn, "conflict_fp": c_fp,
+                           "expected_entities": exp_entities,
+                           "produced_entities": produced_entities,
+                           "expected_quantities": [f"{a}:{v}" for a, v, _ in exp_q],
+                           "produced_quantities": [f"{a}:{v}" for a, v, _ in prod_q]})
+
+    report: dict[str, Any] = {}
+    for name, b in buckets.items():
+        entity = _prf(b["entity_tp"], b["entity_fp"], b["entity_fn"])
+        quantity = _prf(b["quantity_tp"], b["quantity_fp"], b["quantity_fn"])
+        conflict = _prf(b["conflict_tp"], b["conflict_fp"], b["conflict_fn"])
+        entity_wilson = wilson(b["entity_tp"], b["entity_tp"] + b["entity_fn"])
+        quantity_wilson = wilson(b["quantity_tp"], b["quantity_tp"] + b["quantity_fn"])
+        report[name] = {
+            **b,
+            "entity": entity,
+            "quantity": quantity,
+            "conflict": conflict,
+            "attribute_accuracy": round(b["attribute_tp"] / b["quantity_tp"], 6) if b["quantity_tp"] else 0.0,
+            "frontier_accuracy": round(b["frontier_ok"] / b["trials"], 6) if b["trials"] else 0.0,
+            "frontier_at_least_accuracy": (round(b["frontier_at_least_ok"] / b["trials"], 6)
+                                           if b["trials"] else 0.0),
+            "entity_wilson": [round(x, 6) for x in entity_wilson],
+            "quantity_wilson": [round(x, 6) for x in quantity_wilson],
+        }
+    total = report.get("__total__", {})
+    run_id = hashlib.sha256(canonical_json({
+        "corpus": C.corpus_sha256(), "limit": limit,
+        "strata": list(strata) if strata else None,
+        "counters": {k: v for k, v in buckets.items()},
+    }).encode("utf-8")).hexdigest()[:24]
+    return {
+        "schema": "u3ve.corpus.measurement/1.0",
+        "run_id": run_id,
+        "corpus_sha256": C.corpus_sha256(),
+        "corpus_kind": C.corpus()["kind"],
+        "documents": len(records),
+        "strata": report,
+        "total": total,
+        "misses": misses[:40],
+        "miss_count": len(misses),
+        "human_verification": "N/A — owner decision: no independent reviewers available",
+    }
+
+
+def validate_corpus_measurement(result: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    for key in ("run_id", "corpus_sha256", "documents", "strata", "total"):
+        if key not in result:
+            errors.append(f"missing {key}")
+    if int(result.get("documents") or 0) <= 0:
+        errors.append("no documents measured")
+    total = result.get("total") or {}
+    if not total.get("trials"):
+        errors.append("no measured trials")
+    for name, row in (result.get("strata") or {}).items():
+        if not row.get("trials"):
+            errors.append(f"stratum {name} has no trials")
+        tp = row.get("entity_tp", 0)
+        fn = row.get("entity_fn", 0)
+        lo, hi = wilson(tp, tp + fn)
+        reported = row.get("entity_wilson") or [None, None]
+        if reported[0] is None or abs(float(reported[0]) - lo) > 1e-6 or abs(float(reported[1]) - hi) > 1e-6:
+            errors.append(f"stratum {name}: Wilson interval is not derived from its counters")
+        for cls in ("entity", "quantity", "conflict"):
+            prf = row.get(cls) or {}
+            for key in ("precision", "recall", "f1"):
+                if key not in prf:
+                    errors.append(f"stratum {name}: {cls} has no {key}")
     if result.get("run_id") in (None, "", "constant", "test"):
         errors.append("run_id is not a measured run identifier")
     return errors

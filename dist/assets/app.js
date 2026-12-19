@@ -1236,7 +1236,7 @@
       panels: (r ? r.views : []).map(function (x) { return { id: x.id, title: x.title, type: x.type }; }),
       animations: [{ type: "auto-rotate", enabled: State.autoRotate }],
       performance: r ? r.meta : {}, validation: v ? { score: v.score, status: v.status, checks: v.checks } : null,
-      provenance: { generatedBy: "U3VE v28.0", runtime: "u3ve/28.0", timestamp: new Date().toISOString() }
+      provenance: { generatedBy: "U3VE v28.1", runtime: "u3ve/28.1", timestamp: new Date().toISOString() }
     };
   }
 
@@ -1846,7 +1846,7 @@
     var routeAtlas = State.treeNode && U.AtlasImport ? U.AtlasImport.byId(State.treeNode) : null;
     State.context = route.context || (routeAtlas ? routeAtlas.label : "");
     postToHost("u3ve:ready", {
-      version: "28.0", schemaVersion: "13.0", locale: State.locale,
+      version: "28.1", schemaVersion: "13.0", locale: State.locale,
       context: State.context, treeNode: State.treeNode, node: State.nodeId,
       nodes: U.Nodes ? U.Nodes.list.map(function (n) {
         var list = nodeModels(n.id);

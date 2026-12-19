@@ -75,26 +75,31 @@ def _cmd_gates(args) -> int:
 
 def _cmd_accept(args) -> int:
     result = gates.run_all(fast=True)
+    golden = next((c for c in result["checks"] if c["id"] == "G-30"), {})
+    detail = golden.get("detail") or {}
     card = {
-        "product": "S2M-ATLAS v27",
+        "product": "S2M-ATLAS v28",
         "structural_gates": "PASS" if result["ok"] else "FAIL",
         "passed": result["passed"], "total": result["total"],
-        "golden_corpus": "SKIP: 400-text corpus and 60-text human verification are not bundled",
-        "human_gate": "SKIP: requires human verification",
+        "golden_corpus": (f"MEASURED: {detail.get('documents', 0)} authored documents, "
+                          f"{detail.get('strata', 0)} strata, run {detail.get('run_id', '-')}"),
+        "human_gate": detail.get("human_verification", "N/A"),
         "production_ready": False,
-        "reason": "structural engine verified; golden/human gate remains open",
+        "reason": "structural engine verified; human verification is an owner-declared N/A",
     }
     _print(card)
     return 0 if result["ok"] else 1
 
 
 def _cmd_lab(args) -> int:
-    # A is not claimed: no LLM provider is configured.  B/C/D use the same
-    # deterministic offline fixtures so the comparison is reproducible.
+    # A is not claimed: no LLM provider is configured.  B/C/D run the same
+    # deterministic gate suite, so it is executed once and the result is shared;
+    # running it three times only tripled the runtime.
+    result = gates.run_all(fast=True)
+    summary = {"gates_passed": result["passed"], "total": result["total"]}
     configs = {}
     for config in ("B", "C", "D"):
-        result = gates.run_all(fast=True)
-        configs[config] = {"gates_passed": result["passed"], "total": result["total"],
+        configs[config] = {**summary,
                            "mode": "offline-local" if config == "B" else "offline-hybrid-simulated"}
     configs["A"] = {"status": "SKIP", "reason": "no LLM provider configured; TIER-A not claimed"}
     _print({"lab": configs, "requested": args.config})

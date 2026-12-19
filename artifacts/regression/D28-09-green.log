@@ -72,12 +72,20 @@ def _module_imports() -> set[str]:
             tree = ast.parse(path.read_text(encoding="utf-8"))
         except SyntaxError:
             continue
+        package = ".".join(path.relative_to(REPO).with_suffix("").parts[:-1])
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 names.update(a.name for a in node.names)
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                names.add(node.module)
-                names.update(f"{node.module}.{a.name}" for a in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                if node.level:
+                    parts = package.split(".") if package else []
+                    base = parts[: len(parts) - (node.level - 1)] if node.level > 1 else parts
+                    module = ".".join(base + ([node.module] if node.module else []))
+                else:
+                    module = node.module or ""
+                if module:
+                    names.add(module)
+                    names.update(f"{module}.{a.name}" for a in node.names)
     return names
 
 
@@ -91,13 +99,4 @@ def g1_syntax() -> dict:
     return _result("G-1", "syntax/lint/types", not bad, {"syntax_errors": bad})
 
 
-def g2_layering() -> dict:
-    violations = []
-    for sub, forbidden in (("core", ("s2m", "math", "app", "adapters")),
-                           ("s2m", ("app", "adapters")),
-                           ("math", ("app", "adapters"))):
-        for path in (ROOT / sub).glob("*.py"):
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-            for node in ast.walk(tree):
-                names = []
-                if isinstance(node, ast
+def g2_layering() -

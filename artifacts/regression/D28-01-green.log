@@ -78,12 +78,7 @@ green_passed=True
         72
       ]
     ],
-    "s2m_atlas/s2m/archetypes.py": [
-      [
-        18,
-        44
-      ]
-    ],
+    "s2m_atlas/s2m/archetypes.py": [],
     "s2m_atlas/eval/mutate_code.py": [
       [
         1,
@@ -96,12 +91,7 @@ green_passed=True
         9999
       ]
     ],
-    "s2m_atlas/eval/gates.py": [
-      [
-        347,
-        354
-      ]
-    ]
+    "s2m_atlas/eval/gates.py": []
   },
   "py_whitelist_reasons": {
     "s2m_atlas/eval/fixtures.py": "registry loader exposes stable F01..F30 Python names; it contains no fixture text",

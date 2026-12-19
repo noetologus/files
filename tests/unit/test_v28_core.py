@@ -29,7 +29,7 @@ def test_fixture_registry_is_structured_and_hashed():
 
 
 def test_version_carriers_are_28():
-    assert json.loads((ROOT / "version.json").read_text())["version"] == "28.0.0"
+    assert json.loads((ROOT / "version.json").read_text())["version"] == "28.1.0"
     assert json.loads((ROOT / "s2m_atlas/version.json").read_text())["release"] == "v28"
 
 

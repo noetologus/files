@@ -538,8 +538,13 @@ def test_t_94_gates_env_agnostic():
 
 
 def test_t_95_golden_human_gate():
+    # The corpus is now bundled and measured; the human verification stays a
+    # declared N/A, never a silent PASS.
     from s2m_atlas.eval.gates import g30_golden
-    assert g30_golden()["status"] == "SKIP"
+    result = g30_golden()
+    assert result["status"] == "PASS"
+    assert result["detail"]["human_verification"].startswith("N/A")
+    assert result["detail"]["documents"] == 400
 
 
 def test_t_96_wilson_card():

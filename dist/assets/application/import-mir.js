@@ -96,9 +96,9 @@
         frontier: model.ladder && model.ladder.frontier || null,
         index: model.ladder && model.ladder.index == null ? null : model.ladder.index,
         validation: model.ladder && model.ladder.validation || null,
-        engine: { id: "s2m-mir", version: "28.0.0", sha256: mir.engine_sha256 || null }
+        engine: { id: "s2m-mir", version: "28.1.0", sha256: mir.engine_sha256 || null }
       },
-      provenance: { sourcePage: "s2m", compiler: "MIRAdapter/27.0" }
+      provenance: { sourcePage: "s2m", compiler: "MIRAdapter/28.1" }
     };
     return {
       ok: true, bank: bank, frames: frames, conditions: conditions,

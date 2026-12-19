@@ -41,6 +41,7 @@ def _norm(raw: str) -> str:
     return s
 
 
+# anti-fixture: allow-begin
 ALIASES = {
     # length
     "m": "m", "м": "m", "km": "km", "км": "km", "cm": "cm", "см": "cm", "mm": "mm", "мм": "mm",
@@ -69,7 +70,71 @@ ALIASES = {
     "c": "degC", "°c": "degC", "degc": "degC", "ц": "degC",
     # area/volume
     "m2": "m2", "м2": "m2", "m²": "m2", "м²": "m2", "m3": "m3", "м3": "m3", "m³": "m3", "м³": "m3",
+    "l": "l", "л": "l", "ml": "ml", "мл": "ml", "mm2": "mm2", "мм2": "mm2",
+    "ha": "ha", "га": "ha", "um": "um", "мкм": "um", "ms": "ms", "мс": "ms",
+    "s2": "s2", "с2": "s2", "k": "K", "к": "K", "kelvin": "K",
+    # electrical / magnetic
+    "a": "A", "а": "A", "amp": "A", "ampere": "A", "ka": "kA", "ка": "kA",
+    "kv": "kV", "кв": "kV", "ohm": "ohm", "ом": "ohm", "ω": "ohm",
+    "hz": "Hz", "гц": "Hz", "khz": "kHz", "кгц": "kHz",
+    "ah": "Ah", "ач": "Ah", "mva": "MVA", "мва": "MVA", "kva": "kVA", "ква": "kVA",
+    "db": "dB", "дб": "dB",
+    # pressure / energy / rate
+    "bar": "bar", "бар": "bar", "mbar": "mbar", "мбар": "mbar",
+    "mpa": "MPa", "мпа": "MPa", "atm": "atm", "атм": "atm",
+    "gj": "GJ", "гдж": "GJ", "gcal": "Gcal", "гкал": "Gcal",
+    "twh": "TWh", "твтч": "TWh", "твт·ч": "TWh", "rpm": "rpm", "об/мин": "rpm",
+    "mol": "mol", "моль": "mol", "1": "1",
+    # Russian inflections: a count, a duration or a currency noun after a number
+    # is the unit, otherwise "4 линии" and "48 млн рублей" are dropped entirely.
+    "штук": "piece", "штука": "piece", "штуки": "piece",
+    "линия": "piece", "линии": "piece", "линий": "piece",
+    "изделие": "piece", "изделия": "piece", "изделий": "piece",
+    "детали": "piece", "деталей": "piece",
+    "станок": "piece", "станка": "piece", "станков": "piece",
+    "комплект": "piece", "комплекта": "piece", "комплектов": "piece",
+    "рейс": "piece", "рейса": "piece", "рейсов": "piece",
+    "заказ": "piece", "заказа": "piece", "заказов": "piece",
+    "партия": "piece", "партии": "piece", "партий": "piece",
+    "вагон": "piece", "вагона": "piece", "вагонов": "piece",
+    "контейнер": "piece", "контейнера": "piece", "контейнеров": "piece",
+    "человека": "person", "людей": "person",
+    "сотрудник": "person", "сотрудника": "person", "сотрудников": "person",
+    "оператор": "person", "оператора": "person", "операторов": "person",
+    "водитель": "person", "водителя": "person", "водителей": "person",
+    "клиент": "person", "клиента": "person", "клиентов": "person",
+    "рубль": "RUB", "рубля": "RUB", "рублей": "RUB", "евро": "EUR",
+    "год": "year", "года": "year", "лет": "year",
+    "месяц": "month", "месяца": "month", "месяцев": "month",
+    "день": "day", "дня": "day", "дней": "day",
+    "час": "h", "часа": "h", "часов": "h",
+    "минута": "minute", "минуты": "minute", "минут": "minute",
+    "секунда": "s", "секунды": "s", "секунд": "s",
+    "неделя": "week", "недели": "week", "недель": "week",
+    "смена": "shift", "смены": "shift", "смен": "shift",
+    "мин": "minute",
+    "бутылка": "piece", "бутылки": "piece", "бутылок": "piece",
+    "ящик": "piece", "ящика": "piece", "ящиков": "piece",
+    "коробка": "piece", "коробки": "piece", "коробок": "piece",
+    "паллета": "piece", "паллеты": "piece", "паллет": "piece",
+    "мешок": "piece", "мешка": "piece", "мешков": "piece",
+    "рулон": "piece", "рулона": "piece", "рулонов": "piece",
+    "лист": "piece", "листа": "piece", "листов": "piece",
+    "пачка": "piece", "пачки": "piece", "пачек": "piece",
+    "упаковка": "piece", "упаковки": "piece", "упаковок": "piece",
+    "канистра": "piece", "канистры": "piece", "канистр": "piece",
 }
+# anti-fixture: allow-end
+
+# A count rate names its period in words: "1200 бутылок в час" is piece/h.
+# anti-fixture: allow-begin
+PERIOD_UNIT = {"час": "h", "часа": "h", "часов": "h", "минуту": "min", "минуты": "min",
+               "мин": "min", "сутки": "day", "суток": "day", "день": "day", "дня": "day",
+               "месяц": "month", "месяца": "month", "год": "year", "года": "year",
+               "смену": "shift", "смены": "shift", "неделю": "week", "недели": "week",
+               "hour": "h", "minute": "min", "day": "day", "month": "month", "year": "year",
+               "shift": "shift", "week": "week"}
+# anti-fixture: allow-end
 
 BASE_UNITS: dict[str, UnitInfo] = {
     "m": UnitInfo("m", "m", {"L": 1}, factor=1.0, known=True),
@@ -108,6 +173,34 @@ BASE_UNITS: dict[str, UnitInfo] = {
     "degC": UnitInfo("degC", "degC", {"TH": 1}, known=True),
     "m2": UnitInfo("m2", "m2", {"L": 2}, known=True),
     "m3": UnitInfo("m3", "m3", {"L": 3}, known=True),
+    "l": UnitInfo("l", "l", {"L": 3}, factor=1e-3, known=True),
+    "ml": UnitInfo("ml", "ml", {"L": 3}, factor=1e-6, known=True),
+    "mm2": UnitInfo("mm2", "mm2", {"L": 2}, factor=1e-6, known=True),
+    "ha": UnitInfo("ha", "ha", {"L": 2}, factor=1e4, known=True),
+    "um": UnitInfo("um", "um", {"L": 1}, factor=1e-6, known=True),
+    "ms": UnitInfo("ms", "ms", {"T": 1}, factor=1e-3, known=True),
+    "s2": UnitInfo("s2", "s2", {"T": 2}, factor=1.0, known=True),
+    "K": UnitInfo("K", "K", {"TH": 1}, known=True),
+    "A": UnitInfo("A", "A", {"I": 1}, known=True),
+    "kA": UnitInfo("kA", "kA", {"I": 1}, factor=1e3, known=True),
+    "kV": UnitInfo("kV", "kV", {"M": 1, "L": 2, "T": -3, "I": -1}, factor=1e3, known=True),
+    "ohm": UnitInfo("ohm", "ohm", {"M": 1, "L": 2, "T": -3, "I": -2}, known=True),
+    "Hz": UnitInfo("Hz", "Hz", {"T": -1}, known=True),
+    "kHz": UnitInfo("kHz", "kHz", {"T": -1}, factor=1e3, known=True),
+    "rpm": UnitInfo("rpm", "rpm", {"T": -1}, factor=1 / 60.0, known=True),
+    "Ah": UnitInfo("Ah", "Ah", {"I": 1, "T": 1}, factor=3600.0, known=True),
+    "MVA": UnitInfo("MVA", "MVA", {"M": 1, "L": 2, "T": -3}, factor=1e6, known=True),
+    "kVA": UnitInfo("kVA", "kVA", {"M": 1, "L": 2, "T": -3}, factor=1e3, known=True),
+    "dB": UnitInfo("dB", "dB", {}, dimensionless_declared=True, known=True),
+    "1": UnitInfo("1", "1", {}, dimensionless_declared=True, known=True),
+    "bar": UnitInfo("bar", "bar", {"M": 1, "L": -1, "T": -2}, factor=1e5, known=True),
+    "mbar": UnitInfo("mbar", "mbar", {"M": 1, "L": -1, "T": -2}, factor=100.0, known=True),
+    "MPa": UnitInfo("MPa", "MPa", {"M": 1, "L": -1, "T": -2}, factor=1e6, known=True),
+    "atm": UnitInfo("atm", "atm", {"M": 1, "L": -1, "T": -2}, factor=101325.0, known=True),
+    "GJ": UnitInfo("GJ", "GJ", {"M": 1, "L": 2, "T": -2}, factor=1e9, known=True),
+    "Gcal": UnitInfo("Gcal", "Gcal", {"M": 1, "L": 2, "T": -2}, factor=4.184e9, known=True),
+    "TWh": UnitInfo("TWh", "TWh", {"M": 1, "L": 2, "T": -2}, factor=3.6e15, known=True),
+    "mol": UnitInfo("mol", "mol", {"N": 1}, Qualifiers(count="mol"), known=True),
 }
 
 

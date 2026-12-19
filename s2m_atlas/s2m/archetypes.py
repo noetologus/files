@@ -15,6 +15,7 @@ class Archetype:
     typical_units: tuple[str, ...] = ()
 
 
+# anti-fixture: allow-begin
 ARCHETYPES = (
     Archetype("path", r"расстоян|дистанц|путь|длин|path|distance|length", "L"),
     Archetype("speed", r"скорост|speed|velocity", "L/T"),
@@ -42,6 +43,7 @@ ARCHETYPES = (
     Archetype("temperature", r"температур|temperature", "TH"),
     Archetype("quantity", r"количеств|amount|quantity", "N"),
 )
+# anti-fixture: allow-end
 
 _COMPILED = tuple((a, re.compile(a.pattern, re.IGNORECASE)) for a in ARCHETYPES)
 
@@ -83,3 +85,78 @@ FRAME_PATTERNS = {
 }
 
 ORDINAL_PATTERN = r"(?P<ord>перв\w*|втор\w*|трет\w*|четверт\w*|first|second|third|fourth|№\s*\d+|[A-ZА-Я](?![a-zа-я]))"
+
+# anti-fixture: allow-begin
+# Attribute cues: the nearest cue before a number names its mathematical role.
+# They live here with the other domain words; law conditions never read them.
+ATTRIBUTE_CUES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
+    (attribute, re.compile(pattern, re.I)) for attribute, pattern in (
+        ("efficiency", r"\b(кпд|efficiency)\b"),
+        ("accuracy", r"\b(погрешност\w*|точност\w*|accuracy|tolerance class)\b"),
+        ("head", r"\b(напор\w*|head)\b"),
+        ("flow", r"\b(расход\w*|подач\w*|дебит\w*|flow|flow rate|discharge)\b"),
+        ("pressure", r"\b(давлени\w*|pressure)\b"),
+        ("temperature", r"\b(температур\w*|temperature)\b"),
+        ("humidity", r"\b(влажност\w*|humidity)\b"),
+        ("noise", r"\b(шум\w*|noise|db)\b"),
+        ("mass", r"\b(масс\w*|вес\w*|mass|weight)\b"),
+        ("distance", r"\b(проход\w*|проезж\w*|проехал\w*|пробег\w*|расстояни\w*|distance|mileage)\b"),
+        ("length", r"\b(длин\w*|протяжённост\w*|length)\b"),
+        ("distance", r"\b(расстояни\w*|пробег\w*|distance)\b"),
+        ("area", r"\b(площад\w*|area)\b"),
+        ("volume", r"\b(объём\w*|объем\w*|volume)\b"),
+        ("speed", r"\b(скорост\w*|speed|velocity)\b"),
+        ("power", r"\b(мощност\w*|power)\b"),
+        ("energy", r"\b(энерги\w*|energy|потреблени\w*)\b"),
+        ("voltage", r"\b(напряжени\w*|voltage)\b"),
+        ("current", r"\b(ток\w*|current)\b"),
+        ("frequency", r"\b(частот\w*|frequency)\b"),
+        ("capacity", r"\b(пропускн\w*|производительност\w*|capacity|throughput)\b"),
+        ("count", r"\b(количеств\w*|численност\w*|count|number of)\b"),
+        ("ratio", r"\b(дол\w*|доля|процент\w*|share|ratio|rate of)\b"),
+        ("margin", r"\b(маржа|марж\w*|margin)\b"),
+        ("revenue", r"\b(выручк\w*|оборот\w*|revenue|turnover)\b"),
+        ("unit_cost", r"\b(тариф\w*|цена за|unit cost|tariff)\b"),
+        ("price", r"\b(цена|цену|price)\b"),
+        ("cost", r"\b(стоимост\w*|затрат\w*|себестоимост\w*|cost|costs|expense\w*)\b"),
+        ("time", r"\b(врем\w*|срок\w*|ресурс\w*|длительност\w*|time|duration|lifetime)\b"),
+        ("load", r"\b(нагрузк\w*|load)\b"),
+        ("force", r"\b(сила|усили\w*|force)\b"),
+        ("degree", r"\b(степен\w*|degree)\b"),
+    )
+)
+# anti-fixture: allow-end
+
+
+# A dimension decides the class, a domain word decides the member: currency is
+# always "CUR^1", but выручка/себестоимость/цена are different attributes.
+# anti-fixture: allow-begin
+CUE_ATTRIBUTES: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
+    ("CUR^1", (
+        (r"выручк\w*|доход\w*|оборот\w*|revenue|sales", "revenue"),
+        (r"себестоимост\w*|unit cost|cost per", "unit_cost"),
+        (r"цен\w*|price", "price"),
+        (r"прибыл\w*|маржа\w*|profit|margin", "profit"),
+        (r"затрат\w*|расход\w*|cost|spend", "cost"),
+    )),
+    ("1", (
+        (r"кпд|efficiency", "efficiency"),
+        (r"влажност\w*|humidity", "humidity"),
+        (r"точност\w*|погрешност\w*|accuracy|tolerance", "accuracy"),
+        (r"марж\w*|margin", "margin"),
+        (r"скидк\w*|discount", "discount"),
+        (r"дол\w*|share", "share"),
+    )),
+)
+# anti-fixture: allow-end
+
+
+def cue_attribute(dim: str, text: str) -> str | None:
+    """Most specific attribute a domain word allows for this dimension."""
+    for expected_dim, rules in CUE_ATTRIBUTES:
+        if dim != expected_dim:
+            continue
+        for pattern, attribute in rules:
+            if re.search(pattern, text, re.I):
+                return attribute
+    return None

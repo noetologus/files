@@ -229,3 +229,32 @@ network at runtime. Three pages share one runtime:
   `DELIVERY_V28.md` must stay in `DOCS`. After any page or asset change rebuild
   the six standalone artifacts, then `package.py`, `deploy-site.py` and the two
   freshness checks.
+
+## v28.1 corpus and Russian extraction invariants
+- `fixtures/golden_corpus.json` (400 texts, 17 strata) is the yardstick;
+  `s2m_atlas/eval/measured.py::run_corpus_measurement` measures it and
+  `artifacts/corpus/measurement.json` stores the run. Never read the corpus
+  from production code.
+- Frontier is scored twice: `frontier_accuracy` (exact) and
+  `frontier_at_least_accuracy` (the pipeline reached at least the level the
+  text supports). Only the second one means something across extractors that
+  stop at different levels; a pipeline that extracts nothing reports `L0`.
+- `math/dim.py::ALIASES` holds the unit lexicon, including Russian inflected
+  count, person, currency and duration nouns (`детали`, `станков`, `рублей`,
+  `часов`). `PERIOD_UNIT` composes a count unit with a written period
+  (`1200 бутылок в час` → `piece/h`); currency deliberately does not compose,
+  because a monthly rent is an amount, not a rate.
+- `_unit_after` accepts an abbreviated scale with its dot (`850 тыс. руб.`).
+  Without that, the scale group backtracks and reads `тыс.` as the unit.
+- `s2m/text.py` does not end a sentence after a scale or unit abbreviation when
+  the next word is lowercase, so `850 тыс. руб. в месяц.` stays one sentence and
+  `200 км. Первый` still splits.
+- Attribute = dimension class + domain cue: `archetypes.CUE_ATTRIBUTES` refines
+  `CUR^1` into revenue/unit_cost/price/profit/cost and `1` into
+  efficiency/humidity/accuracy/margin. Domain lexemes belong in the
+  anti-fixture marked regions only.
+- Version `28.1.0` has one source: `s2m_atlas/eval/generate.py::VERSION`. Run
+  `python3 -m s2m_atlas.eval.generate` to regenerate `version.json`,
+  `requirements.json` and both registries; `G-3`, `G-36`, `G-50` fail otherwise.
+- `G-8` is `SKIP` at 78.25 % coverage against a 95 % requirement: a measured
+  gap, never reported as a pass.

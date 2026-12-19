@@ -141,7 +141,7 @@ def _contract_smoke() -> bool:
     version = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     registry = json.loads((ROOT / "fixtures/registry.json").read_text(encoding="utf-8"))
-    return (version["version"] == "28.0.0" and version["version"] == package["version"]
+    return (version["version"] == "28.1.0" and version["version"] == package["version"]
             and len(registry["fixtures"]) == 30)
 
 

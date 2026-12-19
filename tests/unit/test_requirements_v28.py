@@ -250,8 +250,8 @@ def test_t_205_fixture_texts_are_unique():
 
 
 def test_t_206_version_is_28_everywhere():
-    assert json.loads((ROOT / "version.json").read_text())["version"] == "28.0.0"
-    assert json.loads((ROOT / "package.json").read_text())["version"] == "28.0.0"
+    assert json.loads((ROOT / "version.json").read_text())["version"] == "28.1.0"
+    assert json.loads((ROOT / "package.json").read_text())["version"] == "28.1.0"
 
 
 def test_t_207_deploy_manifest_exists():
@@ -279,3 +279,31 @@ def test_t_210_every_gate_has_detail():
         name = [n for n in dir(gates) if n.startswith(f"g{i}_")][0]
         result = getattr(gates, name)()
         assert {"id", "gate", "ok", "status", "detail"} <= set(result)
+
+
+def test_t_211_lock_file_pins_every_requirement():
+    import re
+
+    def normalise(name: str) -> str:
+        return re.sub(r"[-_.]+", "-", name).lower()
+
+    lock = ROOT / "lock" / "requirements.lock"
+    assert lock.is_file(), "lock/requirements.lock must pin the environment"
+    text = lock.read_text(encoding="utf-8")
+    pinned = {normalise(name) for name in re.findall(r"^([A-Za-z0-9_.\-]+)==", text, re.M)}
+    required = {normalise(line.split("==")[0].strip()) for line in
+                (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.startswith("#")}
+    assert required <= pinned, sorted(required - pinned)
+    for block in re.split(r"\n(?=\S)", text):
+        if "==" in block and not block.lstrip().startswith("#"):
+            assert "--hash=sha256:" in block, block
+
+
+def test_t_212_corpus_is_bundled_and_measured():
+    from s2m_atlas.eval import gates
+    result = gates.g30_golden()
+    assert result["status"] == "PASS", result
+    assert result["detail"]["documents"] == 400
+    assert result["detail"]["run_id"]
+    assert result["detail"]["human_verification"].startswith("N/A")

@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 
 from .text import words
 
@@ -45,6 +46,7 @@ class TokenInfo:
         return self.confidence
 
 
+@lru_cache(maxsize=16384)
 def analyse(token: str) -> TokenInfo:
     low = token.lower().replace("ё", "е")
     if low in NOUN_EXCEPTIONS:

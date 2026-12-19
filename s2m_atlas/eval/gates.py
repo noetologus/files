@@ -69,12 +69,20 @@ def _module_imports() -> set[str]:
             tree = ast.parse(path.read_text(encoding="utf-8"))
         except SyntaxError:
             continue
+        package = ".".join(path.relative_to(REPO).with_suffix("").parts[:-1])
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 names.update(a.name for a in node.names)
-            elif isinstance(node, ast.ImportFrom) and node.module:
-                names.add(node.module)
-                names.update(f"{node.module}.{a.name}" for a in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                if node.level:
+                    parts = package.split(".") if package else []
+                    base = parts[: len(parts) - (node.level - 1)] if node.level > 1 else parts
+                    module = ".".join(base + ([node.module] if node.module else []))
+                else:
+                    module = node.module or ""
+                if module:
+                    names.add(module)
+                    names.update(f"{module}.{a.name}" for a in node.names)
     return names
 
 
@@ -348,6 +356,7 @@ def g15_fixtures() -> dict:
 
 def g16_pos() -> dict:
     from ..s2m.s02_morph import analyse
+    # anti-fixture: allow-begin
     cases = {
         "расстояние": "noun", "время": "noun", "скорость": "noun", "путь": "noun",
         "мощность": "noun", "стоимость": "noun", "навстречу": "adverb", "всегда": "adverb",
@@ -355,6 +364,7 @@ def g16_pos() -> dict:
         "только": "adverb", "обычно": "adverb", "первый": "adj", "второй": "adj",
         "третий": "adj", "новый": "adj", "высокий": "adj", "низкий": "adj",
     }
+    # anti-fixture: allow-end
     good = sum(analyse(word).pos == pos for word, pos in cases.items())
     return _result("G-16", "POS", good / len(cases) >= 0.95,
                    {"accuracy": good / len(cases), "n": len(cases)})
@@ -481,12 +491,39 @@ def g29_env_agnostic() -> dict:
 
 
 def g30_golden() -> dict:
-    from .metrics import width
-    widths = {"n=400,p=.90": width(360, 400), "n=400,p=.85": width(340, 400)}
-    return _result("G-30", "golden+Wilson", None,
-                   {"widths": widths, "golden": "not bundled",
-                    "human_gate": "60-text verification is HUMAN_GATE"},
-                   "golden 400 corpus and 60-text human verification are not bundled")
+    """Measure the authored 400-document corpus; Wilson comes from its counters."""
+    from .corpus import CorpusError, corpus, corpus_sha256, strata
+    from .measured import run_corpus_measurement, validate_corpus_measurement
+    try:
+        meta = corpus()
+    except CorpusError as exc:
+        return _result("G-30", "golden+Wilson", False, {"error": str(exc)})
+    result = run_corpus_measurement()
+    errors = validate_corpus_measurement(result)
+    total = result["total"]
+    detail = {
+        "corpus_sha256": corpus_sha256(),
+        "corpus_kind": meta["kind"],
+        "documents": result["documents"],
+        "strata": len(strata()),
+        "run_id": result["run_id"],
+        "human_verification": result["human_verification"],
+        "entity": total["entity"],
+        "quantity": total["quantity"],
+        "conflict": total["conflict"],
+        "attribute_accuracy": total["attribute_accuracy"],
+        "frontier_accuracy": total["frontier_accuracy"],
+        "entity_wilson": total["entity_wilson"],
+        "quantity_wilson": total["quantity_wilson"],
+        "miss_count": result["miss_count"],
+    }
+    # The gate proves the measurement is real, not that the score is flattering:
+    # every stratum must have trials and the pipeline must produce something.
+    degenerate = [name for name, row in result["strata"].items()
+                  if row["trials"] == 0 or (row["entity_tp"] + row["quantity_tp"]) == 0]
+    if degenerate:
+        errors.append(f"strata without any true positive: {degenerate}")
+    return _result("G-30", "golden+Wilson", not errors, {**detail, "errors": errors})
 
 
 
@@ -538,7 +575,7 @@ def g35_env_pinned() -> dict:
 
 def g36_delivery_honesty() -> dict:
     ver = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
-    ok = ver.get("release") == "v28" and ver.get("version") == "28.0.0"
+    ok = ver.get("release") == "v28" and ver.get("version") == "28.1.0"
     return _result("G-36", "delivery-honesty", ok, ver)
 
 
@@ -728,7 +765,7 @@ def g49_repo_hygiene() -> dict:
 def g50_version_single_source() -> dict:
     root = json.loads((REPO / "version.json").read_text(encoding="utf-8"))
     pkg = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
-    ok = root == pkg and root.get("version") == "28.0.0" and root.get("release") == "v28"
+    ok = root == pkg and root.get("version") == "28.1.0" and root.get("release") == "v28"
     return _result("G-50", "version-single-source", ok, {"root": root, "package": pkg})
 
 
