@@ -275,5 +275,11 @@ network at runtime. Three pages share one runtime:
   noun (`вершин` ≠ `рёбер`), a change cue in one sentence (`вырос`, `с 100 до
   118`) is a delta, and one sentence naming two time slices is a series. Real
   contradictions are two sentences about one object.
+- A percent keeps the written number: `3 %` is `value 3.0`, `unit "%"`,
+  `factor 0.01`. Dividing by 100 in the extractor normalised the value twice,
+  because `unit_factor` already carries 0.01.
+- A number may contain the OCR letters `O`/`О` only between digits; otherwise
+  `1450 об/мин` loses the first letter of its unit. A year unit skips only
+  `19xx`/`20xx`, so `5730 лет` stays a duration.
 - Corpus numbers are reproducible: `python3 -m s2m_atlas.eval.measured --write
   artifacts/corpus/measurement.json` prints the totals and stores the run.

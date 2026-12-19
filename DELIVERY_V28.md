@@ -147,14 +147,14 @@ id, so two runs can be compared without trusting a log.
 The extractor as delivered in v28.0 read the corpus poorly. Measured with the
 same harness against the same corpus:
 
-| metric | v28.0 | first pass | final |
+| metric | v28.0 | first pass | second pass |
 |---|---|---|---|
-| entity F1 | 0.0228 | 0.5543 | **0.5500** |
-| entity precision / recall | 0.1138 / 0.0116 | 0.4386 / 0.7532 | 0.4311 / 0.7595 |
-| quantity F1 | 0.5732 | 0.7931 | **0.8339** |
-| quantity precision / recall | 0.5349 / 0.6176 | 0.8133 / 0.7738 | 0.8244 / 0.8436 |
+| entity F1 | 0.0228 | 0.5543 | **0.5509** |
+| entity precision / recall | 0.1138 / 0.0116 | 0.4386 / 0.7532 | 0.4322 / 0.7595 |
+| quantity F1 | 0.5732 | 0.7931 | **0.9360** |
+| quantity precision / recall | 0.5349 / 0.6176 | 0.8133 / 0.7738 | 0.9292 / 0.9429 |
 | conflict F1 | 0.4096 | 0.9434 | **0.9804** |
-| attribute accuracy | 0.0257 | 0.8361 | **0.8396** |
+| attribute accuracy | 0.0257 | 0.8361 | 0.8296 |
 | frontier, exact match | 0.9325 | 0.9000 | 0.9450 |
 | frontier, at-least | 0.7900 | 0.9450 | **0.9925** |
 
@@ -174,9 +174,11 @@ report for transparency; the at-least number is the one that means something.
 Exact mismatches after the first pass: `(L1→L0) 22`, `(L1→L2) 11`, `(L0→L1) 6`.
 The `L1→L0` group was the real defect: it was dominated by rate sentences whose
 period is written as a word ("в час", "в сутки") and by count nouns outside the
-unit table. The second pass closed 19 of the 22; the three that remain are
-`G-202` (station numbers used as identifiers), `G-254` (a currency rate whose
-unit is never written) and `G-261` (a scaled count whose unit is never written).
+unit table. The second pass closed 19 of the 22 and then a third defect closed
+one more; the three that remain are `G-202` (station numbers used as
+identifiers), `G-254` (a currency rate whose unit is never written) and `G-261`
+(a scaled count whose unit is never written). No document now stops below the
+level its text supports except those three.
 
 ### Second pass: the L1→L0 group
 
@@ -224,6 +226,33 @@ Conflict precision went from 0.926 to 1.0 and recall stayed at 0.962. Real
 contradictions in the corpus are stated in two sentences about one object, and
 those still fire.
 
+### Third defect: the percent value was normalised twice
+
+Every `%` quantity in the corpus missed its expected value: `3 %` produced
+`0.03`. The unit `%` already carries `factor = 0.01`, so dividing by a hundred in
+the extractor normalised the value twice for any consumer that applies the
+factor, and left `unit_raw = "%"` next to a fraction.
+
+The extractor now keeps the written number and lets the factor do the work:
+`3 %` is `value 3.0`, `unit "%"`, `factor 0.01`, dimension `1`. Constraint
+bounds follow the same rule. That single change moved quantity F1 from 0.834 to
+0.936 and it is a correctness fix, not a scoring trick: before it, `value *
+unit_factor` for a percent was off by a hundred.
+
+Two parsing defects surfaced while checking the result:
+
+- the number pattern allowed the OCR letters `O`/`О` anywhere in the number, so
+  `1450 об/мин` was read as the number `1450 о` and the unit `б/мин`. A number
+  may now contain those letters only between digits;
+- the calendar-year guard skipped any four-digit number with a year unit, so
+  `период полураспада 5730 лет` lost its value. The guard now skips only
+  `19xx`/`20xx`, which is what a calendar year is.
+
+Attribute accuracy moved from 0.8396 to 0.8296: the percent pairs that now match
+by value expose attributes the corpus labels differently (`ratio` against
+`margin`, `share`), which is the next honest gap rather than a regression in
+extraction.
+
 ### Defects fixed
 1. **Russian inflections were not units.** `4 линии`, `340 деталей`,
    `3 станка`, `500 изделий`, `2400 шт.`, `48 млн рублей`, `25 мин`, `за смену`
@@ -248,11 +277,11 @@ those still fire.
    lexicon.
 
 ### What is still open
-- Entity precision is 0.4311: the pipeline also emits the sentence subject and
+- Entity precision is 0.4322: the pipeline also emits the sentence subject and
   the role as entities, which the corpus does not count. That is a real
   disagreement about what an entity is, not a rounding artefact. The second pass
   added count entities and lowered precision slightly while raising recall.
-- 349 of 400 documents still have at least one object-level miss.
+- 348 of 400 documents still have at least one object-level miss.
 - Three documents still stop below their level (`G-202`, `G-254`, `G-261`): each
   needs a unit that the text never states, and inventing one would break the
   rule that units come from the dictionary or an explicit declaration.

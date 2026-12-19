@@ -14,7 +14,9 @@ from .context import SentenceCtx, Extraction, find_id
 from .s04_coref import ordinal_key, _head
 from .s00_ingest import INJECTION
 
-NUM = re.compile(r"(?<![\w])[-+]?\d[\d\s\u00a0\u202fOoОо]*(?:[.,]\d+)?")
+# A number ends on a digit: the OCR class may sit between digits ("1O0") but
+# must not swallow the first letter of the unit ("1450 об/мин" lost its "о").
+NUM = re.compile(r"(?<![\w])[-+]?\d(?:[\d\s\u00a0\u202fOoОо]*\d)?(?:[.,]\d+)?")
 UNIT = re.compile(r"(?i)(?:[A-Za-zА-Яа-яЁё°%$€₽][A-Za-zА-Яа-яЁё0-9°%$€₽/·*^²³.]*)")
 SCALE = re.compile(r"(?i)\b(тыс|тысяч|млн|million|млрд|billion|thousand)\b")
 COPULA = re.compile(r"(?i)\b(равна|равен|равно|составляет|составила|составил|составило|is|are|was|were|equals|equal|becomes)\b")
@@ -33,6 +35,10 @@ def display_unit(raw: str) -> str:
     if not raw:
         return ""
     info = parse_unit(raw)
+    if info.known and not info.dim and info.factor != 1.0:
+        # "%" is dimensionless but its factor carries meaning: display it as
+        # written instead of collapsing it to "1" next to an unnormalised value.
+        return raw.strip()
     if info.known and "/" not in raw and "*" not in raw and "·" not in raw:
         return info.norm
     # Replace whole tokens in composites, never substrings of words like "часов".
@@ -279,8 +285,7 @@ def extract_constraints(ctx: SentenceCtx, extraction: Extraction) -> list[Constr
     else:
         op = "<="
     if unit_raw == "%":
-        value = (value or 0.0) / 100.0
-        unit_raw = "1"
+        # Keep the written bound; the unit's factor 0.01 is the normalisation.
         unit = parse_unit("%")
     conds = [c.id for c in extraction.conditions if str(ctx.fragment.id) in [str(p) for p in c.provenance_ids]]
     cid = extraction.new_id("constraint", f"{ctx.fragment.id}:{ctx.start}:{role}:{op}:{value}")
@@ -472,7 +477,10 @@ def extract_quantities(ctx: SentenceCtx, extraction: Extraction) -> list[Quantit
         # is a January amount, and a 20-character window also hid "92.4, 1 июля".
         if not unit_raw and MONTHS.match(after.lstrip()):
             continue
-        if unit_raw.lower() in ("год", "года", "лет") and len(token) == 4:
+        # A calendar year ("в 2024 году") is a date; any other number with a year
+        # unit is a duration ("период полураспада 5730 лет").
+        if (unit_raw.lower() in ("год", "года", "лет")
+                and re.fullmatch(r"(19|20)\d{2}", token.strip())):
             continue
         value, alts = parse_number(token, ctx.locale)
         value = apply_scale(value, scale)
@@ -498,8 +506,8 @@ def extract_quantities(ctx: SentenceCtx, extraction: Extraction) -> list[Quantit
                 continue  # a bare number is not a model quantity
         if INJECTION.search(text):
             continue
-        if unit_raw == "%":
-            value = value / 100.0
+        # "%" keeps the written number: the unit carries factor 0.01, so dividing
+        # here normalised the value twice for every consumer of unit_factor.
         q = _quantity(extraction, ctx, subject, value, token, unit_raw, None, approx,
                       number_start=m.start(), fallback_entity=last_entity, cue_from=prev_end)
         prev_end = m.end()
