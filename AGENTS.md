@@ -210,3 +210,22 @@ network at runtime. Three pages share one runtime:
   parses production JS with Acorn and refuses fixture IDs/acceptance values.
 - Commands: `npm run test:all`, `npm run lint`, `npm run gate:fast`,
   `npm run gate:all`, `npm run quality`. Delivery archives are `v26`.
+
+## v28 performance invariants (keep them)
+- Never dedupe by scanning a collection: use `find_id(extraction, "<collection>", id)`
+  from `s2m_atlas/s2m/context.py` (lazy id index, works on duck-typed contexts)
+  and `collect_provenance(extraction, "<collection>")` for provenance lookups.
+  Linear scans here made the pipeline O(n²) and OOM-killed the sandbox.
+- `detect_conflicts` buckets by `(entity_id, role)` and refuses quantities
+  without an identified entity. A contradiction needs a subject; do not "fix"
+  this by comparing entity-less quantities again.
+- Budget: 4000 sentences / 131 KB parse in ~14 s with a 30 s `G-52` budget.
+  A regression to >20 s means a new quadratic scan was introduced.
+- Gate expectations are release-scoped: `G-5` pins the requirement count (210)
+  and `G-36` pins the release marker; bump both with `version.json`.
+- `G-47`: synthesis is budgeted at 4 MiB (1 MiB is the embedded `V22Data`
+  payload); the other pages stay at 3.5 MiB, Solver Plus at 6.5 MiB.
+- Packaging names come from `tools/package.py` (`NAME`, `PLUS_NAME`) and
+  `DELIVERY_V28.md` must stay in `DOCS`. After any page or asset change rebuild
+  the six standalone artifacts, then `package.py`, `deploy-site.py` and the two
+  freshness checks.
