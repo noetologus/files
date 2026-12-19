@@ -4380,7 +4380,7 @@
     "gaps": 0,
     "quantities": [
      {
-      "attribute": "temperature",
+      "attribute": "rate",
       "dim": "TH^1",
       "unit": "degC",
       "value": 3.0

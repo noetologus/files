@@ -17,6 +17,7 @@ import re
 
 from ..math.dim import dim_text, parse_unit
 from .archetypes import ATTRIBUTE_CUES, cue_attribute
+from .taxonomy import resolve_attribute
 
 # Unit -> attribute.  Explicit entries win over the dimension table, because
 # several attributes share a dimension (head/length/distance, capacity/rate).
@@ -33,16 +34,16 @@ UNIT_ATTRIBUTE: dict[str, str] = {
     "V": "voltage", "kV": "voltage",
     "A": "current", "kA": "current",
     "ohm": "resistance",
-    "Ah": "charge",
+    "Ah": "capacity",
     "Hz": "frequency", "kHz": "frequency",
     "degC": "temperature", "K": "temperature",
-    "m": "length", "km": "length", "cm": "length", "mm": "length", "um": "length",
+    "m": "length", "km": "distance", "cm": "length", "mm": "length", "um": "length",
     "m2": "area", "mm2": "area", "ha": "area",
     "m3": "volume", "l": "volume", "ml": "volume",
     "kg": "mass", "g": "mass", "mg": "mass", "t": "mass",
     "N": "force", "N*m": "torque", "N/m": "stiffness",
     "kg/m3": "density", "kg*m/s": "momentum", "J/(kg*K)": "heat_capacity",
-    "t/ha": "yield",
+    "t/ha": "rate", "т/га": "rate", "га": "area",
     "RUB": "cost", "USD": "cost", "EUR": "cost",
     "%": "ratio", "1": "ratio", "dB": "noise",
     "piece": "count", "person": "count", "mol": "count",
@@ -67,10 +68,10 @@ DIM_ATTRIBUTE: dict[str, str] = {
     "L^-3·M^1": "density",
     "L^1·M^1·T^-1": "momentum",
     "L^2·T^-2·TH^-1": "heat_capacity",
-    "L^-2·M^1": "yield",
+    "L^-2·M^1": "rate",
     "T^-1": "frequency",
     "I^1": "current",
-    "I^1·T^1": "charge",
+    "I^1·T^1": "capacity",
     "I^-1·L^2·M^1·T^-3": "voltage",
     "I^-2·L^2·M^1·T^-3": "resistance",
     "TH^1": "temperature",
@@ -108,23 +109,22 @@ def lexical_attribute(text: str, number_start: int, lower_bound: int = 0) -> str
 
 def attribute_for(text: str, number_start: int | None, unit_norm: str,
                   unit_dim: dict[str, float], lower_bound: int = 0) -> str | None:
-    # Three sources, most specific first. A cue next to the number decides before
-    # a cue anywhere else in the sentence: in "Масса изделия 48 кг, допуск 0.5 кг"
-    # the second value is a tolerance, not a second mass.
+    unit_cls = None
+    if unit_norm and unit_norm in UNIT_ATTRIBUTE:
+        unit_cls = UNIT_ATTRIBUTE[unit_norm]
+    elif unit_dim:
+        unit_cls = DIM_ATTRIBUTE.get(dim_text(unit_dim))
+    named = resolve_attribute(text, number_start, unit_cls, unit_norm, lower_bound)
+    if named is not None:
+        return named
     if number_start is not None:
         local = lexical_attribute(text, number_start, lower_bound)
         if local is not None:
             return local
-    # A money or ratio word is more specific than the dimension: a revenue noun
-    # before "48 млн руб." makes revenue, not the generic cost of the currency unit.
     cued = cue_attribute(dim_text(unit_dim), text)
     if cued is not None:
         return cued
-    if unit_norm and unit_norm in UNIT_ATTRIBUTE:
-        return UNIT_ATTRIBUTE[unit_norm]
-    if unit_dim:
-        return DIM_ATTRIBUTE.get(dim_text(unit_dim))
-    return None
+    return unit_cls
 
 
 def attribute_from_unit(unit_raw: str) -> str | None:

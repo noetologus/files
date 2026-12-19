@@ -146,7 +146,7 @@ CUE_ATTRIBUTES: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         (r"выручк\w*|доход\w*|оборот\w*|revenue|sales", "revenue"),
         (r"себестоимост\w*|unit cost|cost per", "unit_cost"),
         (r"цен\w*|price", "price"),
-        (r"прибыл\w*|маржа\w*|profit|margin", "profit"),
+        (r"прибыл\w*|profit", "revenue"),
         (r"затрат\w*|расход\w*|cost|spend", "cost"),
     )),
     ("1", (
@@ -154,7 +154,7 @@ CUE_ATTRIBUTES: tuple[tuple[str, tuple[tuple[str, str], ...]], ...] = (
         (r"влажност\w*|humidity", "humidity"),
         (r"точност\w*|погрешност\w*|accuracy|tolerance", "accuracy"),
         (r"марж\w*|margin", "margin"),
-        (r"скидк\w*|discount", "discount"),
+        (r"скидк\w*|discount", "ratio"),
         # One name for one concept: the corpus classifies "доля" as ratio.
         (r"дол\w*|share", "ratio"),
         # A dimensionless noun declares the value's own dimension, so a bare

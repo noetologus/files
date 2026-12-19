@@ -43,7 +43,7 @@ REQUIRED_OP_FIELDS = {"id", "name", "stage", "execution", "deterministic", "tier
                       "activation_events"}
 _FORBIDDEN_CFG = json.loads((REPO / "tools" / "gates" / "forbidden.json").read_text(encoding="utf-8"))
 FORBIDDEN = re.compile("(?i)" + "|".join(_FORBIDDEN_CFG["lexemes"]))
-ALLOWED_ANTI = {"archetypes.py", "s02_morph.py", "dim.py"}
+ALLOWED_ANTI = {"archetypes.py", "s02_morph.py", "dim.py", "taxonomy.py"}
 
 
 def _result(gid: str, name: str, ok: bool | None, detail=None, skip: str | None = None) -> dict:
@@ -889,6 +889,45 @@ def g52_latency_budgets() -> dict:
                    {"measurements": rows, "browser_lite": lite})
 
 
+def g53_attribute_closed_set() -> dict:
+    """Every attribute the engine emits must be one of the corpus classes."""
+    from ..s2m.taxonomy import ATTRIBUTE_CLASSES, PROPERTY_CLASSES
+    from ..s2m.archetypes import ATTRIBUTE_CUES, CUE_ATTRIBUTES
+    from ..s2m.roles import UNIT_ATTRIBUTE, DIM_ATTRIBUTE
+    from . import corpus as C
+
+    problems: list[str] = []
+    corpus_classes = set()
+    for gid, rec in C.items().items():
+        for q in rec["expected"]["quantities"]:
+            corpus_classes.add(q["attribute"])
+    for cls in sorted(corpus_classes - ATTRIBUTE_CLASSES):
+        problems.append(f"corpus class {cls!r} is outside the closed set")
+    sources = {
+        "PROPERTY_CLASSES": {c for _, c in PROPERTY_CLASSES},
+        "ATTRIBUTE_CUES": {c for c, _ in ATTRIBUTE_CUES},
+        "CUE_ATTRIBUTES": {a for _, rules in CUE_ATTRIBUTES for _, a in rules},
+        "UNIT_ATTRIBUTE": set(UNIT_ATTRIBUTE.values()),
+        "DIM_ATTRIBUTE": set(DIM_ATTRIBUTE.values()),
+    }
+    for name, classes in sources.items():
+        for cls in sorted(classes - ATTRIBUTE_CLASSES):
+            problems.append(f"{name} names {cls!r}, which is outside the closed set")
+    # The tables are one thing; the pipeline is another. Check a stride sample.
+    seen = set()
+    items = sorted(C.items().items())
+    for gid, rec in items[::16]:
+        pkg = analyze_texts(gid, [(gid, rec["text"])], tier="B")
+        seen |= {q.attribute for q in pkg.quantities if q.attribute}
+    for cls in sorted(seen - ATTRIBUTE_CLASSES):
+        problems.append(f"pipeline emitted {cls!r} on the sample")
+    ok = not problems
+    return _result("G-53", "attribute-closed-set", ok,
+                   {"classes": len(ATTRIBUTE_CLASSES), "corpus_classes": len(corpus_classes),
+                    "sample_documents": len(items[::16]), "sample_classes": len(seen),
+                    "problems": problems[:10]})
+
+
 # Gates that verify the repository, not the product: coverage runs the unit suite
 # that asserts repository state, and the anti-fixture scope manifest is generated
 # from the git index. A delivery archive has neither, so the gate reports SKIP with
@@ -916,7 +955,8 @@ def run_all(*, fast: bool = False) -> dict:
               g41_operator_completeness(), g42_pyramid_complete(), g43_model_to_research(),
               g44_preservation_contracts(), g45_noncommutativity_checked(), g46_guard_symbol_safety(),
               g47_artifact_budgets(), g48_deploy_completeness(), g49_repo_hygiene(),
-              g50_version_single_source(), g51_fixture_registry_single(), g52_latency_budgets()]
+              g50_version_single_source(), g51_fixture_registry_single(), g52_latency_budgets(),
+              g53_attribute_closed_set()]
     if _delivery_mode():
         for check in checks:
             reason = DELIVERY_SKIP.get(check["id"])

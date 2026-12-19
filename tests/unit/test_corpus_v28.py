@@ -105,7 +105,9 @@ def test_units_of_the_same_dimension_agree():
     ("kWh", "energy"),
     ("Hz", "frequency"),
     ("rpm", "speed"),
-    ("t/ha", "yield"),
+    # t/ha is a rate in the closed taxonomy: the corpus class for "Урожай 42 т/га"
+    # is rate, and "yield" was never one of the 45 classes.
+    ("t/ha", "rate"),
     ("dB", "noise"),
 ])
 def test_unit_table_resolves_dimensions(unit, expected):

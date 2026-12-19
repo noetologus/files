@@ -8,6 +8,7 @@ from ..core.provenance import locator_for
 from ..math.dim import PERIOD_UNIT, parse_unit
 from ..math.num import SCALES, WORD_NUMBERS, apply_scale, parse_number
 from .archetypes import role_for
+from .taxonomy import ATTRIBUTE_CLASSES
 from .roles import attribute_for
 from .s02_morph import EN_ADJ, EN_FUNCTION, analyse, head_noun, lemma_noun
 from .context import SentenceCtx, Extraction, find_id
@@ -237,9 +238,8 @@ def _quantity(extraction: Extraction, ctx: SentenceCtx, subject: str, value: flo
     qual = Qualifiers(currency=unit.qualifiers.currency, count=unit.qualifiers.count, period=unit.qualifiers.period)
     q = Quantity(
         id=qid, project_id=extraction.project_id, entity_id=entity.id if entity else None,
-        attribute=(attribute_for(ctx.text, number_start, unit.norm, unit.dim, cue_from)
-                   if unit.known else None)
-                  or role,
+        attribute=attribute_for(ctx.text, number_start, unit.norm, unit.dim, cue_from)
+                  or (role if role in ATTRIBUTE_CLASSES else "unknown"),
         role=role, value=value, symbol=symbol, interval=interval,
         approx=approx, tolerance=0.10 if approx else None,
         unit_raw=unit_raw, unit_norm=display_unit(unit_raw) if unit_raw else "",

@@ -46,7 +46,7 @@ REQUIRED_OP_FIELDS = {"id", "name", "stage", "execution", "deterministic", "tier
                       "activation_events"}
 _FORBIDDEN_CFG = json.loads((REPO / "tools" / "gates" / "forbidden.json").read_text(encoding="utf-8"))
 FORBIDDEN = re.compile("(?i)" + "|".join(_FORBIDDEN_CFG["lexemes"]))
-ALLOWED_ANTI = {"archetypes.py", "s02_morph.py", "dim.py"}
+ALLOWED_ANTI = {"archetypes.py", "s02_morph.py", "dim.py", "taxonomy.py"}
 
 
 def _result(gid: str, name: str, ok: bool | None, detail=None, skip: str | None = None) -> dict:
@@ -99,4 +99,4 @@ def g1_syntax() -> dict:
     return _result("G-1", "syntax/lint/types", not bad, {"syntax_errors": bad})
 
 
-def g2_layering() -
+def 

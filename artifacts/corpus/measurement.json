@@ -117,7 +117,7 @@
       ],
       "produced_quantities": [
         "diameter:50.0",
-        "length:0.2"
+        "tolerance:0.2"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
@@ -358,7 +358,7 @@
       ],
       "produced_quantities": [
         "length:150.0",
-        "area:2.5"
+        "length:2.5"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
@@ -452,7 +452,7 @@
       ],
       "produced_quantities": [
         "diameter:108.0",
-        "flow:30.0"
+        "diameter:30.0"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
@@ -474,7 +474,7 @@
         "емкость"
       ],
       "produced_quantities": [
-        "charge:100.0"
+        "capacity:100.0"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
@@ -591,7 +591,7 @@
         "изделие"
       ],
       "produced_quantities": [
-        "flow:12.0"
+        "mass:12.0"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
@@ -792,7 +792,7 @@
         "рентабельность"
       ],
       "produced_quantities": [
-        "ratio:11.0"
+        "margin:11.0"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
@@ -814,7 +814,7 @@
         "долг"
       ],
       "produced_quantities": [
-        "ratio:32000000.0"
+        "cost:32000000.0"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
@@ -882,7 +882,7 @@
         "дилер"
       ],
       "produced_quantities": [
-        "discount:7.0"
+        "ratio:7.0"
       ],
       "quantity_fn": 0,
       "quantity_fp": 0,
@@ -928,20 +928,20 @@
         "топлив"
       ],
       "produced_quantities": [
-        "flow:28.0",
-        "length:100.0"
+        "volume:28.0",
+        "distance:100.0"
       ],
       "quantity_fn": 0,
       "quantity_fp": 1,
       "stratum": "logistics"
     }
   ],
-  "run_id": "e10499a260c8934a184d2403",
+  "run_id": "166f35c3f99041d6da62e6b1",
   "schema": "u3ve.corpus.measurement/1.0",
   "strata": {
     "ambiguous": {
-      "attribute_accuracy": 0.9375,
-      "attribute_tp": 15,
+      "attribute_accuracy": 1.0,
+      "attribute_tp": 16,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -981,8 +981,8 @@
       "trials": 25
     },
     "contradictory": {
-      "attribute_accuracy": 0.96,
-      "attribute_tp": 48,
+      "attribute_accuracy": 1.0,
+      "attribute_tp": 50,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1022,8 +1022,8 @@
       "trials": 25
     },
     "corrupted": {
-      "attribute_accuracy": 0.952381,
-      "attribute_tp": 20,
+      "attribute_accuracy": 1.0,
+      "attribute_tp": 21,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1063,8 +1063,8 @@
       "trials": 25
     },
     "dynamics": {
-      "attribute_accuracy": 0.68,
-      "attribute_tp": 17,
+      "attribute_accuracy": 0.84,
+      "attribute_tp": 21,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1104,8 +1104,8 @@
       "trials": 25
     },
     "energy": {
-      "attribute_accuracy": 0.833333,
-      "attribute_tp": 20,
+      "attribute_accuracy": 1.0,
+      "attribute_tp": 24,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1145,8 +1145,8 @@
       "trials": 25
     },
     "finance": {
-      "attribute_accuracy": 0.6,
-      "attribute_tp": 15,
+      "attribute_accuracy": 1.0,
+      "attribute_tp": 25,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1186,8 +1186,8 @@
       "trials": 25
     },
     "graph": {
-      "attribute_accuracy": 0.809524,
-      "attribute_tp": 17,
+      "attribute_accuracy": 0.952381,
+      "attribute_tp": 20,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1227,8 +1227,8 @@
       "trials": 25
     },
     "logistics": {
-      "attribute_accuracy": 0.884615,
-      "attribute_tp": 23,
+      "attribute_accuracy": 1.0,
+      "attribute_tp": 26,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1268,8 +1268,8 @@
       "trials": 25
     },
     "mixed_lang": {
-      "attribute_accuracy": 0.964286,
-      "attribute_tp": 27,
+      "attribute_accuracy": 1.0,
+      "attribute_tp": 28,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1350,8 +1350,8 @@
       "trials": 25
     },
     "physics": {
-      "attribute_accuracy": 0.964286,
-      "attribute_tp": 27,
+      "attribute_accuracy": 0.928571,
+      "attribute_tp": 26,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1391,8 +1391,8 @@
       "trials": 25
     },
     "production": {
-      "attribute_accuracy": 0.964286,
-      "attribute_tp": 27,
+      "attribute_accuracy": 1.0,
+      "attribute_tp": 28,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1473,8 +1473,8 @@
       "trials": 25
     },
     "tables": {
-      "attribute_accuracy": 0.714286,
-      "attribute_tp": 35,
+      "attribute_accuracy": 0.979592,
+      "attribute_tp": 48,
       "conflict": {
         "f1": 0.0,
         "precision": 1.0,
@@ -1514,8 +1514,8 @@
       "trials": 25
     },
     "technical_spec": {
-      "attribute_accuracy": 0.916667,
-      "attribute_tp": 33,
+      "attribute_accuracy": 0.944444,
+      "attribute_tp": 34,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1555,8 +1555,8 @@
       "trials": 25
     },
     "timeseries": {
-      "attribute_accuracy": 0.738095,
-      "attribute_tp": 31,
+      "attribute_accuracy": 0.857143,
+      "attribute_tp": 36,
       "conflict": {
         "f1": 1.0,
         "precision": 1.0,
@@ -1597,8 +1597,8 @@
     }
   },
   "total": {
-    "attribute_accuracy": 0.85618,
-    "attribute_tp": 381,
+    "attribute_accuracy": 0.964045,
+    "attribute_tp": 429,
     "conflict": {
       "f1": 0.980392,
       "precision": 1.0,
