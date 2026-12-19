@@ -1,4 +1,4 @@
-"""Golden corpus loader: 400 authored documents in 16 strata (TZ111 §10).
+"""Golden corpus loader: 400 authored documents in 17 strata (TZ111 §10).
 
 The registry is the single source of corpus text and ground truth.  Loading
 validates the schema, the document count, every per-document hash and the corpus
