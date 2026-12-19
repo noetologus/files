@@ -1,0 +1,1655 @@
+{
+ "schema": "u3ve.param-map/0.1",
+ "status": "proposals-only — НИЧТО не применено (INV-1)",
+ "built_by": "tools/build-param-map.js",
+ "at": "2026-12-16",
+ "corpus": "fr",
+ "horizon_hours": 21,
+ "bank_series": 254,
+ "summary": {
+  "names_missing": 86,
+  "forms_total": null,
+  "mappable": 12,
+  "forms_unlockable": 2340
+ },
+ "map": [
+  {
+   "name": "SOC",
+   "forms": 1911,
+   "expected_dim": "energy",
+   "nodes": [
+    "N2G05",
+    "N2G05",
+    "N2G05",
+    "N2G05",
+    "N2G05",
+    "N2G05"
+   ],
+   "candidates": [
+    {
+     "dataset": "rte-fr-actual-generation-mix",
+     "name": "BIOENERGY",
+     "unit": "МВт·ч",
+     "dim": "energy",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-actual-generation-mix",
+     "name": "FOSSIL_GAS",
+     "unit": "МВт·ч",
+     "dim": "energy",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-actual-generation-mix",
+     "name": "FOSSIL_HARD_COAL",
+     "unit": "МВт·ч",
+     "dim": "energy",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-actual-generation-mix",
+     "name": "FOSSIL_OIL",
+     "unit": "МВт·ч",
+     "dim": "energy",
+     "points": 84
+    }
+   ],
+   "strength": "weak"
+  },
+  {
+   "name": "lambda",
+   "forms": 1911,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G05",
+    "N2G05",
+    "N2G05",
+    "N2G05",
+    "N2G05"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "d",
+   "forms": 546,
+   "expected_dim": "unknown",
+   "nodes": [
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "x",
+   "forms": 546,
+   "expected_dim": "unknown",
+   "nodes": [
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "xi",
+   "forms": 546,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "y",
+   "forms": 546,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "c",
+   "forms": 390,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03",
+    "N2G03"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "p_s",
+   "forms": 109,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G07",
+    "N295264883bf",
+    "N2d7c75fede1",
+    "N216a23c279c",
+    "Nf138355135"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "c_deg",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "s_bar",
+   "forms": 91,
+   "expected_dim": "power",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Germany",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Belgium",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Spain",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "France",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    }
+   ],
+   "strength": "weak"
+  },
+  {
+   "name": "s_under",
+   "forms": 91,
+   "expected_dim": "unknown",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_10_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_10_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_11_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_11_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_12_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_12_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_13_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_13_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_14_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_14_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_15_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_15_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_16_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_16_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_17_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_17_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_18_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_18_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_19_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_19_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_1_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_1_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_20_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_20_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_21_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_21_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_2_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_2_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_3_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_3_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_4_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_4_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_5_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_5_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_6_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_6_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_7_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_7_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_8_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_8_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_9_ch",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_9_dis",
+   "forms": 91,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "u_bar",
+   "forms": 91,
+   "expected_dim": "power",
+   "nodes": [
+    "N2G05",
+    "N2G06",
+    "N358671ae2bc",
+    "N360557e49b8",
+    "Nf138355135",
+    "N33366e4cce"
+   ],
+   "candidates": [
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Germany",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Belgium",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Spain",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "France",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    }
+   ],
+   "strength": "weak"
+  },
+  {
+   "name": "c_i",
+   "forms": 71,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "NB2026307",
+    "NB2026313",
+    "NB601",
+    "NB613",
+    "NB615",
+    "NB704"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "A_s",
+   "forms": 56,
+   "expected_dim": "unknown",
+   "nodes": [
+    "N2G05",
+    "N2G07",
+    "N295264883bf",
+    "N2d7c75fede1",
+    "N216a23c279c",
+    "Nf138355135"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "G_s",
+   "forms": 56,
+   "expected_dim": "unknown",
+   "nodes": [
+    "N2G05",
+    "N2G07",
+    "N295264883bf",
+    "N2d7c75fede1",
+    "N216a23c279c",
+    "Nf138355135"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "b_s",
+   "forms": 56,
+   "expected_dim": "unknown",
+   "nodes": [
+    "N2G05",
+    "N2G07",
+    "N295264883bf",
+    "N2d7c75fede1",
+    "N216a23c279c",
+    "Nf138355135"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "c_top",
+   "forms": 56,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G05",
+    "N2G07",
+    "N295264883bf",
+    "N2d7c75fede1",
+    "N216a23c279c",
+    "Nf138355135"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "y_bar_s",
+   "forms": 56,
+   "expected_dim": "power",
+   "nodes": [
+    "N2G05",
+    "N2G07",
+    "N295264883bf",
+    "N2d7c75fede1",
+    "N216a23c279c",
+    "Nf138355135"
+   ],
+   "candidates": [
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Germany",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Belgium",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Spain",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "France",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    }
+   ],
+   "strength": "weak"
+  },
+  {
+   "name": "y_s",
+   "forms": 56,
+   "expected_dim": "unknown",
+   "nodes": [
+    "N2G05",
+    "N2G07",
+    "N295264883bf",
+    "N2d7c75fede1",
+    "N216a23c279c",
+    "Nf138355135"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "L_s",
+   "forms": 53,
+   "expected_dim": "unknown",
+   "nodes": [
+    "NB2026307",
+    "NB2026313",
+    "NB601",
+    "NB613",
+    "NB905",
+    "NB913"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "mathcalR_bar",
+   "forms": 53,
+   "expected_dim": "power",
+   "nodes": [
+    "NB2026307",
+    "NB2026313",
+    "NB601",
+    "NB613",
+    "NB905",
+    "NB913"
+   ],
+   "candidates": [
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Germany",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Belgium",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Spain",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "France",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    }
+   ],
+   "strength": "weak"
+  },
+  {
+   "name": "v_i",
+   "forms": 53,
+   "expected_dim": "unknown",
+   "nodes": [
+    "NB2026307",
+    "NB2026313",
+    "NB601",
+    "NB613",
+    "NB905",
+    "NB913"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "w_i",
+   "forms": 53,
+   "expected_dim": "unknown",
+   "nodes": [
+    "NB2026307",
+    "NB2026313",
+    "NB601",
+    "NB613",
+    "NB905",
+    "NB913"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "x_i",
+   "forms": 53,
+   "expected_dim": "unknown",
+   "nodes": [
+    "NB2026307",
+    "NB2026313",
+    "NB601",
+    "NB613",
+    "NB905",
+    "NB913"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "x_is_norm",
+   "forms": 53,
+   "expected_dim": "unknown",
+   "nodes": [
+    "NB2026307",
+    "NB2026313",
+    "NB601",
+    "NB613",
+    "NB905",
+    "NB913"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "Delta",
+   "forms": 44,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G03",
+    "N2G04",
+    "N29d36435c83",
+    "N2a8d90ea914",
+    "N89656471eb",
+    "N5e22910b24"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "DeltaP_bar",
+   "forms": 26,
+   "expected_dim": "power",
+   "nodes": [
+    "N2G03",
+    "N2G04",
+    "N29d36435c83",
+    "N2a8d90ea914",
+    "N89656471eb",
+    "N5e22910b24"
+   ],
+   "candidates": [
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Germany",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Belgium",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Spain",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "France",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    }
+   ],
+   "strength": "weak"
+  },
+  {
+   "name": "DeltaP_under",
+   "forms": 26,
+   "expected_dim": "power",
+   "nodes": [
+    "N2G03",
+    "N2G04",
+    "N29d36435c83",
+    "N2a8d90ea914",
+    "N89656471eb",
+    "N5e22910b24"
+   ],
+   "candidates": [
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Germany",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Belgium",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Spain",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "France",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    }
+   ],
+   "strength": "weak"
+  },
+  {
+   "name": "F_bar",
+   "forms": 26,
+   "expected_dim": "power",
+   "nodes": [
+    "N2G03",
+    "N2G04",
+    "N29d36435c83",
+    "N2a8d90ea914",
+    "N89656471eb",
+    "N5e22910b24"
+   ],
+   "candidates": [
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Germany",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Belgium",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Spain",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "France",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    }
+   ],
+   "strength": "weak"
+  },
+  {
+   "name": "Phi",
+   "forms": 26,
+   "expected_dim": "unknown",
+   "nodes": [
+    "N2G03",
+    "N2G04",
+    "N29d36435c83",
+    "N2a8d90ea914",
+    "N89656471eb",
+    "N5e22910b24"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "norm_Q",
+   "forms": 26,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G03",
+    "N2G04",
+    "N29d36435c83",
+    "N2a8d90ea914",
+    "N89656471eb",
+    "N5e22910b24"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "norm_R",
+   "forms": 26,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G03",
+    "N2G04",
+    "N29d36435c83",
+    "N2a8d90ea914",
+    "N89656471eb",
+    "N5e22910b24"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "rho",
+   "forms": 26,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G03",
+    "N2G04",
+    "N29d36435c83",
+    "N2a8d90ea914",
+    "N89656471eb",
+    "N5e22910b24"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "x_t1",
+   "forms": 26,
+   "expected_dim": "unknown",
+   "nodes": [
+    "N2G03",
+    "N2G04",
+    "N29d36435c83",
+    "N2a8d90ea914",
+    "N89656471eb",
+    "N5e22910b24"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "y_bar",
+   "forms": 26,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "N2G03",
+    "N2G04",
+    "N29d36435c83",
+    "N2a8d90ea914",
+    "N89656471eb",
+    "N5e22910b24"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "Delta_C_i",
+   "forms": 18,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "NB615",
+    "NB704",
+    "NB912",
+    "NC1007",
+    "ND1115",
+    "ND1602"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "b_i",
+   "forms": 18,
+   "expected_dim": "unknown",
+   "nodes": [
+    "NB615",
+    "NB704",
+    "NB912",
+    "NC1007",
+    "ND1115",
+    "ND1602"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "m_i",
+   "forms": 18,
+   "expected_dim": "money_per_energy",
+   "nodes": [
+    "NB615",
+    "NB704",
+    "NB912",
+    "NC1007",
+    "ND1115",
+    "ND1602"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "m_i_CO",
+   "forms": 18,
+   "expected_dim": "unknown",
+   "nodes": [
+    "NB615",
+    "NB704",
+    "NB912",
+    "NC1007",
+    "ND1115",
+    "ND1602"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "P_bar_f",
+   "forms": 15,
+   "expected_dim": "power",
+   "nodes": [
+    "NB2026109",
+    "NB2026210",
+    "NB512",
+    "NB707",
+    "NB720",
+    "ND2014"
+   ],
+   "candidates": [
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Germany",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Belgium",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Spain",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "France",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    }
+   ],
+   "strength": "weak"
+  },
+  {
+   "name": "SOC_i",
+   "forms": 15,
+   "expected_dim": "energy",
+   "nodes": [
+    "NB2026109",
+    "NB2026210",
+    "NB512",
+    "NB707",
+    "NB720",
+    "ND2014"
+   ],
+   "candidates": [
+    {
+     "dataset": "rte-fr-actual-generation-mix",
+     "name": "BIOENERGY",
+     "unit": "МВт·ч",
+     "dim": "energy",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-actual-generation-mix",
+     "name": "FOSSIL_GAS",
+     "unit": "МВт·ч",
+     "dim": "energy",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-actual-generation-mix",
+     "name": "FOSSIL_HARD_COAL",
+     "unit": "МВт·ч",
+     "dim": "energy",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-actual-generation-mix",
+     "name": "FOSSIL_OIL",
+     "unit": "МВт·ч",
+     "dim": "energy",
+     "points": 84
+    }
+   ],
+   "strength": "weak"
+  },
+  {
+   "name": "SOC_under_i",
+   "forms": 15,
+   "expected_dim": "energy",
+   "nodes": [
+    "NB2026109",
+    "NB2026210",
+    "NB512",
+    "NB707",
+    "NB720",
+    "ND2014"
+   ],
+   "candidates": [
+    {
+     "dataset": "rte-fr-actual-generation-mix",
+     "name": "BIOENERGY",
+     "unit": "МВт·ч",
+     "dim": "energy",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-actual-generation-mix",
+     "name": "FOSSIL_GAS",
+     "unit": "МВт·ч",
+     "dim": "energy",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-actual-generation-mix",
+     "name": "FOSSIL_HARD_COAL",
+     "unit": "МВт·ч",
+     "dim": "energy",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-actual-generation-mix",
+     "name": "FOSSIL_OIL",
+     "unit": "МВт·ч",
+     "dim": "energy",
+     "points": 84
+    }
+   ],
+   "strength": "weak"
+  },
+  {
+   "name": "T_i_dep",
+   "forms": 15,
+   "expected_dim": "unknown",
+   "nodes": [
+    "NB2026109",
+    "NB2026210",
+    "NB512",
+    "NB707",
+    "NB720",
+    "ND2014"
+   ],
+   "candidates": [],
+   "strength": "none"
+  },
+  {
+   "name": "p_bar_i",
+   "forms": 15,
+   "expected_dim": "power",
+   "nodes": [
+    "NB2026109",
+    "NB2026210",
+    "NB512",
+    "NB707",
+    "NB720",
+    "ND2014"
+   ],
+   "candidates": [
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Germany",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Belgium",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "Spain",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    },
+    {
+     "dataset": "rte-fr-physical-flows",
+     "name": "France",
+     "unit": "МВт",
+     "dim": "power",
+     "points": 84
+    }
+   ],
+   "strength": "weak"
+  }
+ ]
+}

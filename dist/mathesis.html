@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<title>U3VE Mathesis — applied philosophy → ontology → digital twin</title>
+<meta name="theme-color" content="#071018"/>
+<meta name="description" content="A deterministic captain pipeline: collect domain language, build a typed ontology and causal graph, synthesize auditable equations, and climb to a calibrated digital twin."/>
+<script src="assets/theme-boot.js?v=240"></script>
+<link rel="stylesheet" href="assets/style.css?v=240"/>
+<link rel="stylesheet" href="assets/themes.css?v=240"/>
+<link rel="stylesheet" href="assets/mathesis/mathesis.css?v=240"/>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css?v=240"/>
+<link rel="stylesheet" href="assets/scroll.css?v=240"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3Z' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body class="mathesis-body">
+<a class="skip-link" href="#mg-main">Skip to Mathesis studio</a>
+<div class="grain"></div>
+<header class="topbar">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 34 34" fill="none">
+        <path d="M17 3 31 29H3L17 3Z" stroke="#5ef2ff" stroke-width="1.2" opacity=".9"/>
+        <path d="M17 9 25.5 24h-17L17 9Z" stroke="#ffb15c" stroke-width="1" opacity=".85"/>
+        <circle cx="17" cy="18.5" r="2.2" fill="#5ef2ff"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <div class="wordmark">MATHESIS <span>v26.0</span></div>
+      <div class="tagline">Captain pipeline · language → ontology → equations → twin</div>
+    </div>
+  </div>
+  <div class="top-status">
+    <span class="pulse" aria-hidden="true"></span>
+    <span id="mg-status">ready · phase 1 / phase 2</span>
+  </div>
+  <div class="top-actions">
+    <select data-theme-select aria-label="Theme"></select>
+    <a class="btn ghost" href="index.html" style="text-decoration:none">← Main stand</a>
+    <a class="btn ghost" href="synthesis.html?v=240" style="text-decoration:none">Synthesis</a>
+    <a class="btn ghost" href="solver.html" style="text-decoration:none">Solver</a>
+    <a class="btn ghost" href="nexus.html" style="text-decoration:none">Nexus</a>
+    <a class="btn ghost" href="atlas.html" style="text-decoration:none">Atlas tree</a>
+    <a class="btn ghost" href="captain/README.md" style="text-decoration:none">Captain folder</a>
+  </div>
+</header>
+
+<main class="mathesis-shell" id="mg-main">
+  <section class="mg-pane mg-input" aria-labelledby="mg-title">
+    <div class="mg-head">
+      <div>
+        <div class="eyebrow">01 · INTAKE / PHASE 1</div>
+        <h1 id="mg-title">What is the question?</h1>
+        <div class="mg-sub">Paste prose, a company brief, a node description, an interview, or a structured term list. Mathesis extracts the domain, not the answer.</div>
+      </div>
+    </div>
+    <div class="mg-card">
+      <h3>Source text</h3>
+      <textarea id="mg-text" class="mg-text" spellcheck="false" maxlength="120000" aria-label="Domain text"></textarea>
+      <div class="mg-samples" aria-label="Sample domains">
+        <button type="button" data-sample="energy">Energy node</button>
+        <button type="button" data-sample="company">Company</button>
+        <button type="button" data-sample="loop">Feedback loop</button>
+        <button type="button" data-sample="measured">Measured twin</button>
+        <button type="button" data-sample="blank">Clear</button>
+      </div>
+      <label class="mg-label" for="mg-depth">Analysis depth</label>
+      <select id="mg-depth" class="mg-select">
+        <option value="standard">standard · deterministic extraction + candidate equations</option>
+        <option value="strict">strict · keep only typed, evidenced relations</option>
+      </select>
+      <label class="mg-label" for="mg-lang">Deep-parse language</label>
+      <select id="mg-lang" class="mg-select">
+        <option value="auto">auto · detect Russian / Dutch / English</option>
+        <option value="ru">Russian · pymorphy3 + spaCy</option>
+        <option value="nl">Dutch · spaCy</option>
+        <option value="en">English · spaCy</option>
+      </select>
+      <div class="mg-row">
+        <button class="btn primary" id="mg-run" type="button">Run Mathesis</button>
+        <button class="btn ghost" id="mg-deep" type="button">Deep parse · server</button>
+        <button class="btn ghost" id="mg-copy-report" type="button">Copy report</button>
+      </div>
+      <div class="mg-sub" id="mg-deep-status" data-kind="muted">deep · offline only</div>
+      <div class="mg-foot">Optional measured lines: <code>@param price = 20 EUR/MWh</code>, <code>@param gain_* = 0.5</code>, <code>@data load = 48,52,61</code>. They are stripped before the lexicon and marked as measurements. No network. No eval. No random. The engine proposes; the kernel and the evidence decide.</div>
+    </div>
+    <div class="mg-card">
+      <h3>Captain contract</h3>
+      <div class="mg-sub">Every run produces the same artifacts: source ledger, lexicon, typed ontology, sparse graph, causal graph, equation candidates, bank draft, kernel verdict, ladder, decision moves. The folder <code>captain/</code> is the operating manual for every agent session.</div>
+      <div class="mg-kpi">
+        <div><b id="mg-kpi-terms">—</b><span>terms</span></div>
+        <div><b id="mg-kpi-relations">—</b><span>relations</span></div>
+        <div><b id="mg-kpi-eq">—</b><span>equations</span></div>
+        <div><b id="mg-kpi-level">—</b><span>ladder</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mg-pane mg-report" aria-label="Mathesis report">
+    <div class="mg-head">
+      <div>
+        <div class="eyebrow">02 · REPORT / PHASE 2</div>
+        <h1 id="mg-level">No run yet</h1>
+        <div class="mg-sub" id="mg-level-sub">Run the pipeline to see the ladder, the gaps and the next action.</div>
+      </div>
+      <div class="mg-sub" id="mg-score">score —</div>
+    </div>
+    <div class="mg-tabs" role="tablist" aria-label="Report sections">
+      <button type="button" class="active" data-tab="overview">Overview</button>
+      <button type="button" data-tab="lexicon">Lexicon</button>
+      <button type="button" data-tab="ontology">Ontology</button>
+      <button type="button" data-tab="causal">Causal</button>
+      <button type="button" data-tab="equations">Equations</button>
+      <button type="button" data-tab="reasoning">Reasoning</button>
+    </div>
+    <div id="mg-panel"></div>
+  </section>
+
+  <aside class="mg-pane mg-artifacts" aria-label="Artifacts and handoff">
+    <div class="mg-head"><div><div class="eyebrow">03 · ARTIFACTS</div><h1>Handoff</h1></div></div>
+    <div class="mg-card">
+      <h3>Model pipeline</h3>
+      <div class="mg-sub">The bank is a draft, not a truth. Send it to Synthesis to solve, or to the main stand to visualize.</div>
+      <div class="mg-row" style="flex-direction:column;align-items:stretch">
+        <button class="btn primary" id="mg-to-synth" type="button">Send bank to Synthesis</button>
+        <button class="btn ghost" id="mg-to-stand" type="button">Open in main stand</button>
+        <button class="btn ghost" id="mg-copy-bank" type="button">Copy bank</button>
+        <button class="btn ghost" id="mg-export-model" type="button">Export model file</button>
+        <button class="btn ghost" id="mg-export-bank" type="button">Export bank envelope</button>
+        <button class="btn ghost" id="mg-export" type="button">Export report JSON</button>
+      </div>
+    </div>
+    <div class="mg-card">
+      <h3>Handoff diagnostics</h3>
+      <div id="mg-handoff" class="mg-sub">No transfer consumed.</div>
+    </div>
+    <div class="mg-card">
+      <h3>Artifact ledger</h3>
+      <div id="mg-ledger" class="mg-sub">Run to populate.</div>
+    </div>
+    <div class="mg-card">
+      <h3>Ladder</h3>
+      <div id="mg-ladder-mini" class="mg-sub">0 narrative → 1 lexicon → 2 ontology → 3 causal → 4 model → 5 twin → 6 decision</div>
+    </div>
+    <div class="mg-card">
+      <h3>Boundary</h3>
+      <div class="mg-sub">Mathesis does not claim that a verb is a law. It gives you a falsifiable model, a provenance trail and the next measurement. The digital-twin gate requires closed structure and bound data.</div>
+    </div>
+  </aside>
+</main>
+
+<div class="mg-toast" id="mg-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script src="assets/theme.js?v=240"></script>
+<script src="assets/vendor/katex/katex.min.js?v=240"></script>
+<script src="assets/tex.js?v=240"></script>
+<script src="assets/scroll-mode.js?v=240"></script>
+<script>U3VE.Theme.init();</script>
+<script src="assets/expr.js?v=240"></script>
+<script src="assets/nexus/units.js?v=240"></script>
+<script src="assets/synth/bank.js?v=240"></script>
+<script src="assets/synth/solver.js?v=240"></script>
+<script src="assets/synth/synth.js?v=240"></script>
+<script src="assets/synth/bindings.js?v=240"></script>
+<script src="assets/synth/symbolic.js?v=240"></script>
+<script src="assets/synth/graph.js?v=240"></script>
+<script src="assets/synth/ident.js?v=240"></script>
+<script src="assets/synth/propagate.js?v=240"></script>
+<script src="assets/synth/diagnose.js?v=240"></script>
+<script src="assets/synth/units.js?v=240"></script>
+<script src="assets/synth/conflicts.js?v=240"></script>
+<script src="assets/synth/linalg.js?v=240"></script>
+<script src="assets/synth/exact.js?v=240"></script>
+<script src="assets/synth/optimize.js?v=240"></script>
+<script src="assets/synth/ode.js?v=240"></script>
+<script src="assets/synth/discover.js?v=240"></script>
+<script src="assets/synth/kernel.js?v=240"></script>
+<script src="assets/mathesis/lexicon.js?v=240"></script>
+<script src="assets/mathesis/ontology.js?v=240"></script>
+<script src="assets/mathesis/graph.js?v=240"></script>
+<script src="assets/mathesis/causal.js?v=240"></script>
+<script src="assets/mathesis/equations.js?v=240"></script>
+<script src="assets/mathesis/reasoning.js?v=240"></script>
+<script src="assets/domain/canonical-json.js?v=240"></script>
+<script src="assets/domain/fnv1a.js?v=240"></script>
+<script src="assets/domain/handoff.js?v=240"></script>
+<script src="assets/domain/dim-algebra.js?v=240"></script>
+<script src="assets/domain/dm.js?v=240"></script>
+<script src="assets/domain/ladder.js?v=240"></script>
+<script src="assets/domain/qualia.js?v=240"></script>
+<script src="assets/domain/archetypes.js?v=240"></script>
+<script src="assets/domain/planner.js?v=240"></script>
+<script src="assets/understanding/c1_lexicon.js?v=240"></script>
+<script src="assets/understanding/c2_semgraph.js?v=240"></script>
+<script src="assets/understanding/c4_quant.js?v=240"></script>
+<script src="assets/understanding/c5_laws.js?v=240"></script>
+<script src="assets/understanding/pipeline.js?v=240"></script>
+<script src="assets/adapters/transfer-local.js?v=240"></script>
+<script src="assets/adapters/storage-local.js?v=240"></script>
+<script src="assets/adapters/clock-browser.js?v=240"></script>
+<script src="assets/adapters/telemetry-console.js?v=240"></script>
+<script src="assets/application/import-bank.js?v=240"></script>
+<script src="assets/application/import-mir.js?v=260"></script>
+<script src="assets/adapters/transfer-file.js?v=240"></script>
+<script src="assets/adapters/transfer-url.js?v=240"></script>
+<script src="assets/ui/handoff-panel.js?v=240"></script>
+<script src="assets/mathesis/mathesis.js?v=240"></script>
+<script src="assets/mathesis/ui.js?v=240"></script>
+<script src="assets/application/deep-api.js?v=240"></script>
+</body>
+</html>

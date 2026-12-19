@@ -1,0 +1,38 @@
+{
+ "schema": "u3ve.archetype-bindings/1.0",
+ "note": "Два режима привязки: series (значение по времени) и dataset+axis+op (сведение семейства рядов оператором). Второй — единственный способ закрыть статистические архетипы.",
+ "authority": "ADR-016: имя решения не равно имени символа банка; здесь объявляется перевод между ними.",
+ "bindings": [
+  {
+   "archetype": "A09",
+   "variable": "p",
+   "role": "state",
+   "series": {
+    "dataset": "rte-fr-actual-generation-per-type",
+    "name": "TOTAL"
+   },
+   "expected_dim": "power",
+   "why": "Мощность узла в формуле hosting capacity заполняется почасовым итогом генерации; размерность обязана совпасть (МВт, не МВт·ч)."
+  },
+  {
+   "archetype": "A60",
+   "variable": "X",
+   "dataset": "rte-fr-actual-generation-per-type",
+   "axis": "c",
+   "op": "mean",
+   "expected_dim": "power",
+   "role": "aggregate",
+   "why": "X̄_c — среднее по часам ряда типа c; bank даёт вектор часов, формуле нужно число на ось"
+  },
+  {
+   "archetype": "A60",
+   "variable": "s",
+   "dataset": "rte-fr-actual-generation-per-type",
+   "axis": "c",
+   "op": "std",
+   "expected_dim": "power",
+   "role": "aggregate",
+   "why": "s_c — станд. отклонение того же ряда; пара (mean,std) закрывает CV= s/|X̄| для всех 78 узлов"
+  }
+ ]
+}

@@ -1,0 +1,319 @@
+/* U3VE v9 theme tokens. Semantic surfaces first; neon is an additive layer. */
+:root {
+  --bg:#071018; --bg2:#0a1622; --panel:#0c1a27; --panel2:#102333; --panel3:#142b3d;
+  --field:#0a1824; --field-soft:rgba(9,20,30,.72);
+  --panel-soft:rgba(10,22,32,.62); --panel-solid:#0c1a27;
+  --button-bg:rgba(13,29,42,.78); --button-bg-hover:rgba(22,50,66,.9);
+  --rail-a:rgba(8,18,27,.78); --rail-b:rgba(5,11,17,.94);
+  --topbar-a:rgba(9,21,31,.96); --topbar-b:rgba(6,13,20,.9);
+  --stage-glow:rgba(18,58,72,.52); --stage-deep:rgba(4,10,15,.96);
+  --node-a:rgba(14,32,44,.82); --node-b:rgba(8,18,26,.82);
+  --modal-a:rgba(13,30,42,.99); --modal-b:rgba(6,14,20,.99);
+  --focus-a:rgba(9,21,31,.99); --focus-b:rgba(5,11,17,.99);
+  --embed-a:rgba(5,12,18,.98); --embed-b:rgba(5,12,18,.92);
+  --holo-glow:rgba(18,72,88,.42); --holo-deep:rgba(4,10,15,.96);
+  --caption-a:rgba(5,15,21,.9); --caption-b:rgba(5,15,21,.62);
+  --dep-bg:rgba(4,10,15,.68); --code-bg:rgba(4,10,15,.88); --code-ink:#c7dbe6;
+  --scrim:rgba(2,6,10,.8); --toast-bg:rgba(10,26,35,.97);
+  --ink:#eef7fb; --muted:#b6c9d8; --dim:#8aa1b5; --faint:#6e8498;
+  --cyan:#59e6ff; --amber:#ffc06a; --green:#54e0a5; --pink:#ff7ab0; --violet:#b79bff;
+  --accent-rgb:89,230,255; --green-rgb:84,224,165; --amber-rgb:255,192,106; --pink-rgb:255,122,176; --violet-rgb:183,155,255;
+  --line:rgba(89,230,255,.16); --line2:rgba(89,230,255,.36); --line-soft:rgba(89,230,255,.08);
+  --on-accent:#04141a;
+  --neon-core:#f5feff; --neon-color:#59e6ff; --neon-halo:#2f9fff; --neon-halo-rgb:47,159,255;
+  --neon-text-shadow:0 0 .04em #fff,0 0 .1em #fff,0 0 .2em var(--neon-color),0 0 .45em var(--neon-color),0 0 .9em var(--neon-halo),0 0 1.4em var(--neon-halo);
+  --neon-box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 0 6px rgba(var(--accent-rgb),.45),0 0 18px rgba(var(--accent-rgb),.2),0 0 42px rgba(var(--accent-rgb),.1);
+  --card-shadow:0 18px 44px rgba(0,0,0,.32);
+  --body-glow:radial-gradient(1100px 700px at 18% -8%,rgba(89,230,255,.12),transparent 60%),radial-gradient(900px 600px at 92% 6%,rgba(255,192,106,.07),transparent 60%),radial-gradient(800px 800px at 60% 110%,rgba(84,224,165,.06),transparent 60%);
+  --grid-color:rgba(89,230,255,.035);
+  --selection:rgba(89,230,255,.28);
+  --stage-ink:#d7e6ee; --stage-dim:#9fb6c6;
+  color-scheme: dark;
+}
+
+:root[data-theme="neon-cyan"] {
+  --bg:#020914; --bg2:#041124; --panel:#06172c; --panel2:#08203a; --panel3:#0a2a49;
+  --field:#051225; --field-soft:rgba(7,22,42,.8);
+  --panel-soft:rgba(8,25,48,.7); --panel-solid:#06172c;
+  --button-bg:rgba(8,31,58,.82); --button-bg-hover:rgba(12,50,86,.92);
+  --rail-a:rgba(5,17,36,.84); --rail-b:rgba(2,9,20,.96);
+  --topbar-a:rgba(5,20,40,.97); --topbar-b:rgba(2,9,20,.92);
+  --stage-glow:rgba(12,65,96,.55); --stage-deep:rgba(2,8,18,.97);
+  --node-a:rgba(9,32,60,.86); --node-b:rgba(4,18,36,.88);
+  --modal-a:rgba(7,25,48,.99); --modal-b:rgba(2,9,20,.99);
+  --focus-a:rgba(5,20,40,.99); --focus-b:rgba(2,8,18,.99);
+  --embed-a:rgba(2,9,20,.98); --embed-b:rgba(2,9,20,.93);
+  --holo-glow:rgba(10,70,105,.48); --holo-deep:rgba(2,8,18,.98);
+  --caption-a:rgba(3,15,31,.92); --caption-b:rgba(3,15,31,.64);
+  --dep-bg:rgba(3,12,27,.72); --code-bg:rgba(2,10,22,.9); --code-ink:#cfe9ff;
+  --scrim:rgba(0,4,12,.82); --toast-bg:rgba(5,25,46,.98);
+  --ink:#f2fbff; --muted:#b8d8ee; --dim:#8fb3d1; --faint:#6f93b4;
+  --cyan:#37e6ff; --amber:#ffd166; --green:#57ffc0; --pink:#ff5fb7; --violet:#a78bfa;
+  --accent-rgb:55,230,255; --green-rgb:87,255,192; --amber-rgb:255,209,102; --pink-rgb:255,95,183; --violet-rgb:167,139,250;
+  --line:rgba(55,230,255,.2); --line2:rgba(55,230,255,.46); --line-soft:rgba(55,230,255,.1);
+  --on-accent:#001018;
+  --neon-core:#f4feff; --neon-color:#2ee6ff; --neon-halo:#1b6bff; --neon-halo-rgb:27,107,255;
+  --body-glow:radial-gradient(1100px 700px at 18% -8%,rgba(46,230,255,.16),transparent 60%),radial-gradient(900px 600px at 92% 6%,rgba(27,107,255,.13),transparent 60%),radial-gradient(800px 800px at 60% 110%,rgba(255,95,183,.06),transparent 60%);
+  --grid-color:rgba(46,230,255,.045);
+  --selection:rgba(46,230,255,.3);
+  color-scheme: dark;
+}
+
+:root[data-theme="neon-magenta"] {
+  --bg:#0b0412; --bg2:#140820; --panel:#170827; --panel2:#221036; --panel3:#2c1646;
+  --field:#160a24; --field-soft:rgba(30,12,48,.78);
+  --panel-soft:rgba(34,14,54,.7); --panel-solid:#170827;
+  --button-bg:rgba(42,17,65,.82); --button-bg-hover:rgba(66,28,98,.92);
+  --rail-a:rgba(22,9,36,.84); --rail-b:rgba(10,4,18,.96);
+  --topbar-a:rgba(26,10,42,.97); --topbar-b:rgba(10,4,18,.92);
+  --stage-glow:rgba(82,18,105,.48); --stage-deep:rgba(10,4,18,.97);
+  --node-a:rgba(40,16,62,.86); --node-b:rgba(20,8,34,.88);
+  --modal-a:rgba(31,12,50,.99); --modal-b:rgba(10,4,18,.99);
+  --focus-a:rgba(26,10,42,.99); --focus-b:rgba(10,4,18,.99);
+  --embed-a:rgba(10,4,18,.98); --embed-b:rgba(10,4,18,.93);
+  --holo-glow:rgba(90,18,112,.44); --holo-deep:rgba(10,4,18,.98);
+  --caption-a:rgba(23,8,38,.92); --caption-b:rgba(23,8,38,.64);
+  --dep-bg:rgba(15,6,26,.72); --code-bg:rgba(13,5,24,.9); --code-ink:#f3d9ff;
+  --scrim:rgba(5,0,10,.82); --toast-bg:rgba(38,13,57,.98);
+  --ink:#fff2fb; --muted:#e0c2d9; --dim:#b993ad; --faint:#966f8f;
+  --cyan:#ff4fd8; --amber:#ffc857; --green:#5ef2b8; --pink:#ff7ab0; --violet:#c084fc;
+  --accent-rgb:255,79,216; --green-rgb:94,242,184; --amber-rgb:255,200,87; --pink-rgb:255,122,176; --violet-rgb:192,132,252;
+  --line:rgba(255,79,216,.2); --line2:rgba(255,79,216,.46); --line-soft:rgba(255,79,216,.1);
+  --on-accent:#1a0214;
+  --neon-core:#fff4fc; --neon-color:#ff3ea5; --neon-halo:#a855f7; --neon-halo-rgb:168,85,247;
+  --body-glow:radial-gradient(1100px 700px at 18% -8%,rgba(255,62,165,.15),transparent 60%),radial-gradient(900px 600px at 92% 6%,rgba(168,85,247,.13),transparent 60%),radial-gradient(800px 800px at 60% 110%,rgba(94,242,184,.05),transparent 60%);
+  --grid-color:rgba(255,79,216,.045);
+  --selection:rgba(255,79,216,.3);
+  color-scheme: dark;
+}
+
+:root[data-theme="neon-emerald"] {
+  --bg:#02100b; --bg2:#041a12; --panel:#052018; --panel2:#083024; --panel3:#0b4030;
+  --field:#04170f; --field-soft:rgba(7,30,21,.78);
+  --panel-soft:rgba(8,38,27,.7); --panel-solid:#052018;
+  --button-bg:rgba(8,45,32,.82); --button-bg-hover:rgba(13,70,50,.92);
+  --rail-a:rgba(4,24,17,.84); --rail-b:rgba(2,12,8,.96);
+  --topbar-a:rgba(5,30,21,.97); --topbar-b:rgba(2,12,8,.92);
+  --stage-glow:rgba(10,72,52,.5); --stage-deep:rgba(2,11,7,.97);
+  --node-a:rgba(8,43,31,.86); --node-b:rgba(4,24,17,.88);
+  --modal-a:rgba(6,34,24,.99); --modal-b:rgba(2,12,8,.99);
+  --focus-a:rgba(5,30,21,.99); --focus-b:rgba(2,11,7,.99);
+  --embed-a:rgba(2,12,8,.98); --embed-b:rgba(2,12,8,.93);
+  --holo-glow:rgba(10,82,58,.46); --holo-deep:rgba(2,11,7,.98);
+  --caption-a:rgba(4,26,18,.92); --caption-b:rgba(4,26,18,.64);
+  --dep-bg:rgba(3,19,13,.72); --code-bg:rgba(2,15,10,.9); --code-ink:#c9ffe8;
+  --scrim:rgba(0,7,4,.82); --toast-bg:rgba(6,38,26,.98);
+  --ink:#effff8; --muted:#b7e8d2; --dim:#8fc9ae; --faint:#6fa68d;
+  --cyan:#21f3a8; --amber:#ffd166; --green:#3dffa8; --pink:#ff7ab0; --violet:#7dd3fc;
+  --accent-rgb:33,243,168; --green-rgb:61,255,168; --amber-rgb:255,209,102; --pink-rgb:255,122,176; --violet-rgb:125,211,252;
+  --line:rgba(33,243,168,.2); --line2:rgba(33,243,168,.46); --line-soft:rgba(33,243,168,.1);
+  --on-accent:#00150d;
+  --neon-core:#f2fff9; --neon-color:#21f3a8; --neon-halo:#0fbf82; --neon-halo-rgb:15,191,130;
+  --body-glow:radial-gradient(1100px 700px at 18% -8%,rgba(33,243,168,.14),transparent 60%),radial-gradient(900px 600px at 92% 6%,rgba(125,211,252,.08),transparent 60%),radial-gradient(800px 800px at 60% 110%,rgba(255,209,102,.05),transparent 60%);
+  --grid-color:rgba(33,243,168,.04);
+  --selection:rgba(33,243,168,.3);
+  color-scheme: dark;
+}
+
+:root[data-theme="neon-solar"] {
+  --bg:#0d0603; --bg2:#180d05; --panel:#241505; --panel2:#321d08; --panel3:#40260c;
+  --field:#1c0f05; --field-soft:rgba(42,23,8,.78);
+  --panel-soft:rgba(48,27,10,.7); --panel-solid:#241505;
+  --button-bg:rgba(56,32,11,.82); --button-bg-hover:rgba(82,47,16,.92);
+  --rail-a:rgba(29,16,6,.84); --rail-b:rgba(13,6,3,.96);
+  --topbar-a:rgba(35,20,7,.97); --topbar-b:rgba(13,6,3,.92);
+  --stage-glow:rgba(108,52,10,.48); --stage-deep:rgba(13,6,3,.97);
+  --node-a:rgba(56,32,11,.86); --node-b:rgba(28,15,6,.88);
+  --modal-a:rgba(40,23,8,.99); --modal-b:rgba(13,6,3,.99);
+  --focus-a:rgba(35,20,7,.99); --focus-b:rgba(13,6,3,.99);
+  --embed-a:rgba(13,6,3,.98); --embed-b:rgba(13,6,3,.93);
+  --holo-glow:rgba(120,55,10,.44); --holo-deep:rgba(13,6,3,.98);
+  --caption-a:rgba(30,17,6,.92); --caption-b:rgba(30,17,6,.64);
+  --dep-bg:rgba(22,12,5,.72); --code-bg:rgba(20,10,4,.9); --code-ink:#ffe7c7;
+  --scrim:rgba(8,3,0,.82); --toast-bg:rgba(46,27,9,.98);
+  --ink:#fff6e8; --muted:#ffd9ae; --dim:#d4a97a; --faint:#b48a60;
+  --cyan:#ff9b21; --amber:#ff6b35; --green:#8ef0a0; --pink:#ff7ab0; --violet:#ffd166;
+  --accent-rgb:255,155,33; --green-rgb:142,240,160; --amber-rgb:255,107,53; --pink-rgb:255,122,176; --violet-rgb:255,209,102;
+  --line:rgba(255,155,33,.2); --line2:rgba(255,155,33,.46); --line-soft:rgba(255,155,33,.1);
+  --on-accent:#1a0900;
+  --neon-core:#fff8ec; --neon-color:#ff8a3d; --neon-halo:#ff5a1f; --neon-halo-rgb:255,90,31;
+  --body-glow:radial-gradient(1100px 700px at 18% -8%,rgba(255,138,61,.15),transparent 60%),radial-gradient(900px 600px at 92% 6%,rgba(255,209,102,.09),transparent 60%),radial-gradient(800px 800px at 60% 110%,rgba(142,240,160,.04),transparent 60%);
+  --grid-color:rgba(255,155,33,.04);
+  --selection:rgba(255,155,33,.3);
+  color-scheme: dark;
+}
+
+:root[data-theme="graphite"] {
+  --bg:#121417; --bg2:#181c21; --panel:#1b1f24; --panel2:#232930; --panel3:#2b323a;
+  --field:#181d22; --field-soft:rgba(28,34,40,.78);
+  --panel-soft:rgba(31,37,44,.7); --panel-solid:#1b1f24;
+  --button-bg:rgba(38,45,53,.82); --button-bg-hover:rgba(55,65,75,.92);
+  --rail-a:rgba(22,26,31,.84); --rail-b:rgba(14,16,19,.96);
+  --topbar-a:rgba(24,29,34,.97); --topbar-b:rgba(14,16,19,.92);
+  --stage-glow:rgba(55,68,76,.42); --stage-deep:rgba(14,16,19,.97);
+  --node-a:rgba(39,46,54,.86); --node-b:rgba(22,26,31,.88);
+  --modal-a:rgba(29,35,41,.99); --modal-b:rgba(14,16,19,.99);
+  --focus-a:rgba(24,29,34,.99); --focus-b:rgba(14,16,19,.99);
+  --embed-a:rgba(14,16,19,.98); --embed-b:rgba(14,16,19,.93);
+  --holo-glow:rgba(58,74,80,.4); --holo-deep:rgba(14,16,19,.98);
+  --caption-a:rgba(24,29,34,.92); --caption-b:rgba(24,29,34,.64);
+  --dep-bg:rgba(20,24,28,.72); --code-bg:rgba(18,21,25,.9); --code-ink:#dce3e9;
+  --scrim:rgba(5,6,8,.82); --toast-bg:rgba(32,39,46,.98);
+  --ink:#f4f6f8; --muted:#c2c9d1; --dim:#98a2ad; --faint:#7c8793;
+  --cyan:#a3e635; --amber:#fbbf24; --green:#4ade80; --pink:#fb7185; --violet:#c4b5fd;
+  --accent-rgb:163,230,53; --green-rgb:74,222,128; --amber-rgb:251,191,36; --pink-rgb:251,113,133; --violet-rgb:196,181,253;
+  --line:rgba(163,230,53,.16); --line2:rgba(163,230,53,.38); --line-soft:rgba(163,230,53,.08);
+  --on-accent:#101600;
+  --neon-core:#fbfff2; --neon-color:#a3e635; --neon-halo:#65a30d; --neon-halo-rgb:101,163,13;
+  --body-glow:radial-gradient(1100px 700px at 18% -8%,rgba(163,230,53,.1),transparent 60%),radial-gradient(900px 600px at 92% 6%,rgba(251,191,36,.05),transparent 60%),radial-gradient(800px 800px at 60% 110%,rgba(74,222,128,.04),transparent 60%);
+  --grid-color:rgba(163,230,53,.035);
+  --selection:rgba(163,230,53,.26);
+  color-scheme: dark;
+}
+
+/* Light themes: no additive glow; crisp ink, tinted paper, visible borders. */
+:root[data-theme="paper"] {
+  --bg:#f6f1e7; --bg2:#efe8da; --panel:#fffdf8; --panel2:#fbf6ec; --panel3:#f3ebdc;
+  --field:#fffefb; --field-soft:rgba(255,253,248,.78);
+  --panel-soft:rgba(255,253,248,.72); --panel-solid:#fffdf8;
+  --button-bg:rgba(255,253,248,.9); --button-bg-hover:#f3ebdc;
+  --rail-a:rgba(251,246,236,.88); --rail-b:rgba(243,235,220,.96);
+  --topbar-a:rgba(255,253,248,.97); --topbar-b:rgba(246,241,231,.94);
+  --stage-glow:rgba(24,74,88,.55); --stage-deep:rgba(7,16,24,.98);
+  --node-a:rgba(255,253,248,.9); --node-b:rgba(251,246,236,.9);
+  --modal-a:rgba(255,253,248,.99); --modal-b:rgba(246,241,231,.99);
+  --focus-a:rgba(255,253,248,.99); --focus-b:rgba(246,241,231,.99);
+  --embed-a:rgba(246,241,231,.98); --embed-b:rgba(246,241,231,.94);
+  --holo-glow:rgba(24,74,88,.58); --holo-deep:rgba(7,16,24,.99);
+  --caption-a:rgba(255,253,248,.94); --caption-b:rgba(255,253,248,.72);
+  --dep-bg:rgba(255,253,248,.8); --code-bg:rgba(31,36,48,.06); --code-ink:#334155;
+  --scrim:rgba(31,36,48,.38); --toast-bg:rgba(255,253,248,.98);
+  --ink:#1f2430; --muted:#4c5566; --dim:#566070; --faint:#6f7987;
+  --cyan:#0e7490; --amber:#92400e; --green:#15803d; --pink:#be185d; --violet:#6d28d9;
+  --accent-rgb:14,116,144; --green-rgb:21,128,61; --amber-rgb:180,83,9; --pink-rgb:190,24,93; --violet-rgb:109,40,217;
+  --line:rgba(31,36,48,.16); --line2:rgba(31,36,48,.32); --line-soft:rgba(31,36,48,.08);
+  --on-accent:#ffffff;
+  --neon-core:#1f2430; --neon-color:#0e7490; --neon-halo:#0e7490; --neon-halo-rgb:14,116,144;
+  --neon-text-shadow:none;
+  --neon-box-shadow:0 1px 2px rgba(31,36,48,.08),0 0 0 1px rgba(14,116,144,.2);
+  --card-shadow:0 14px 32px rgba(48,40,28,.1);
+  --body-glow:radial-gradient(1100px 700px at 18% -8%,rgba(14,116,144,.08),transparent 60%),radial-gradient(900px 600px at 92% 6%,rgba(180,83,9,.06),transparent 60%),radial-gradient(800px 800px at 60% 110%,rgba(21,128,61,.05),transparent 60%);
+  --grid-color:rgba(31,36,48,.05);
+  --selection:rgba(14,116,144,.2);
+  --stage-ink:#d7e6ee; --stage-dim:#9fb6c6;
+  color-scheme: light;
+}
+
+:root[data-theme="arctic"] {
+  --bg:#eef5fb; --bg2:#e3edf7; --panel:#ffffff; --panel2:#f7fbff; --panel3:#eaf3fb;
+  --field:#ffffff; --field-soft:rgba(255,255,255,.8);
+  --panel-soft:rgba(255,255,255,.74); --panel-solid:#ffffff;
+  --button-bg:rgba(255,255,255,.92); --button-bg-hover:#eaf3fb;
+  --rail-a:rgba(247,251,255,.9); --rail-b:rgba(227,237,247,.96);
+  --topbar-a:rgba(255,255,255,.98); --topbar-b:rgba(238,245,251,.94);
+  --stage-glow:rgba(24,72,92,.55); --stage-deep:rgba(7,16,24,.98);
+  --node-a:rgba(255,255,255,.92); --node-b:rgba(247,251,255,.92);
+  --modal-a:rgba(255,255,255,.99); --modal-b:rgba(238,245,251,.99);
+  --focus-a:rgba(255,255,255,.99); --focus-b:rgba(238,245,251,.99);
+  --embed-a:rgba(238,245,251,.98); --embed-b:rgba(238,245,251,.94);
+  --holo-glow:rgba(24,72,92,.58); --holo-deep:rgba(7,16,24,.99);
+  --caption-a:rgba(255,255,255,.94); --caption-b:rgba(255,255,255,.74);
+  --dep-bg:rgba(255,255,255,.82); --code-bg:rgba(12,27,42,.06); --code-ink:#1e3a52;
+  --scrim:rgba(12,27,42,.36); --toast-bg:rgba(255,255,255,.98);
+  --ink:#0c1b2a; --muted:#42566b; --dim:#4c5f72; --faint:#65788b;
+  --cyan:#0369a1; --amber:#92400e; --green:#047857; --pink:#be185d; --violet:#6d28d9;
+  --accent-rgb:3,105,161; --green-rgb:4,120,87; --amber-rgb:180,83,9; --pink-rgb:190,24,93; --violet-rgb:109,40,217;
+  --line:rgba(12,27,42,.15); --line2:rgba(12,27,42,.3); --line-soft:rgba(12,27,42,.07);
+  --on-accent:#ffffff;
+  --neon-core:#0c1b2a; --neon-color:#0369a1; --neon-halo:#0369a1; --neon-halo-rgb:3,105,161;
+  --neon-text-shadow:none;
+  --neon-box-shadow:0 1px 2px rgba(12,27,42,.08),0 0 0 1px rgba(3,105,161,.2);
+  --card-shadow:0 14px 32px rgba(12,27,42,.1);
+  --body-glow:radial-gradient(1100px 700px at 18% -8%,rgba(3,105,161,.1),transparent 60%),radial-gradient(900px 600px at 92% 6%,rgba(109,40,217,.05),transparent 60%),radial-gradient(800px 800px at 60% 110%,rgba(4,120,87,.05),transparent 60%);
+  --grid-color:rgba(12,27,42,.045);
+  --selection:rgba(3,105,161,.18);
+  --stage-ink:#d7e6ee; --stage-dim:#9fb6c6;
+  color-scheme: light;
+}
+
+:root[data-theme="sand"] {
+  --bg:#f4ead9; --bg2:#ecdfc9; --panel:#fffaf1; --panel2:#fbf3e5; --panel3:#f1e4cf;
+  --field:#fffdf8; --field-soft:rgba(255,250,241,.8);
+  --panel-soft:rgba(255,250,241,.74); --panel-solid:#fffaf1;
+  --button-bg:rgba(255,250,241,.92); --button-bg-hover:#f1e4cf;
+  --rail-a:rgba(251,243,229,.9); --rail-b:rgba(236,223,201,.96);
+  --topbar-a:rgba(255,250,241,.98); --topbar-b:rgba(244,234,217,.94);
+  --stage-glow:rgba(24,78,78,.55); --stage-deep:rgba(7,16,24,.98);
+  --node-a:rgba(255,250,241,.92); --node-b:rgba(251,243,229,.92);
+  --modal-a:rgba(255,250,241,.99); --modal-b:rgba(244,234,217,.99);
+  --focus-a:rgba(255,250,241,.99); --focus-b:rgba(244,234,217,.99);
+  --embed-a:rgba(244,234,217,.98); --embed-b:rgba(244,234,217,.94);
+  --holo-glow:rgba(24,78,78,.58); --holo-deep:rgba(7,16,24,.99);
+  --caption-a:rgba(255,250,241,.94); --caption-b:rgba(255,250,241,.74);
+  --dep-bg:rgba(255,250,241,.82); --code-bg:rgba(42,33,24,.06); --code-ink:#4a3a2a;
+  --scrim:rgba(42,33,24,.36); --toast-bg:rgba(255,250,241,.98);
+  --ink:#2a2118; --muted:#5c4b3a; --dim:#66523f; --faint:#7d6954;
+  --cyan:#0f766e; --amber:#7c2d12; --green:#3f6212; --pink:#9d174d; --violet:#6b21a8;
+  --accent-rgb:15,118,110; --green-rgb:63,98,18; --amber-rgb:154,52,18; --pink-rgb:157,23,77; --violet-rgb:107,33,168;
+  --line:rgba(42,33,24,.16); --line2:rgba(42,33,24,.32); --line-soft:rgba(42,33,24,.08);
+  --on-accent:#ffffff;
+  --neon-core:#2a2118; --neon-color:#0f766e; --neon-halo:#0f766e; --neon-halo-rgb:15,118,110;
+  --neon-text-shadow:none;
+  --neon-box-shadow:0 1px 2px rgba(42,33,24,.08),0 0 0 1px rgba(15,118,110,.2);
+  --card-shadow:0 14px 32px rgba(70,52,28,.1);
+  --body-glow:radial-gradient(1100px 700px at 18% -8%,rgba(15,118,110,.08),transparent 60%),radial-gradient(900px 600px at 92% 6%,rgba(154,52,18,.06),transparent 60%),radial-gradient(800px 800px at 60% 110%,rgba(63,98,18,.05),transparent 60%);
+  --grid-color:rgba(42,33,24,.05);
+  --selection:rgba(15,118,110,.18);
+  --stage-ink:#d7e6ee; --stage-dim:#9fb6c6;
+  color-scheme: light;
+}
+
+:root[data-theme="lilac"] {
+  --bg:#f2effb; --bg2:#e8e2f6; --panel:#ffffff; --panel2:#faf8ff; --panel3:#eee9fa;
+  --field:#ffffff; --field-soft:rgba(255,255,255,.8);
+  --panel-soft:rgba(255,255,255,.74); --panel-solid:#ffffff;
+  --button-bg:rgba(255,255,255,.92); --button-bg-hover:#eee9fa;
+  --rail-a:rgba(250,248,255,.9); --rail-b:rgba(232,226,246,.96);
+  --topbar-a:rgba(255,255,255,.98); --topbar-b:rgba(242,239,251,.94);
+  --stage-glow:rgba(56,48,96,.55); --stage-deep:rgba(9,10,24,.98);
+  --node-a:rgba(255,255,255,.92); --node-b:rgba(250,248,255,.92);
+  --modal-a:rgba(255,255,255,.99); --modal-b:rgba(242,239,251,.99);
+  --focus-a:rgba(255,255,255,.99); --focus-b:rgba(242,239,251,.99);
+  --embed-a:rgba(242,239,251,.98); --embed-b:rgba(242,239,251,.94);
+  --holo-glow:rgba(56,48,96,.58); --holo-deep:rgba(9,10,24,.99);
+  --caption-a:rgba(255,255,255,.94); --caption-b:rgba(255,255,255,.74);
+  --dep-bg:rgba(255,255,255,.82); --code-bg:rgba(36,27,58,.06); --code-ink:#3f3356;
+  --scrim:rgba(36,27,58,.36); --toast-bg:rgba(255,255,255,.98);
+  --ink:#241b3a; --muted:#55486e; --dim:#5e5278; --faint:#786c8d;
+  --cyan:#6d28d9; --amber:#92400e; --green:#047857; --pink:#be185d; --violet:#7c3aed;
+  --accent-rgb:109,40,217; --green-rgb:4,120,87; --amber-rgb:180,83,9; --pink-rgb:190,24,93; --violet-rgb:124,58,237;
+  --line:rgba(36,27,58,.15); --line2:rgba(36,27,58,.3); --line-soft:rgba(36,27,58,.07);
+  --on-accent:#ffffff;
+  --neon-core:#241b3a; --neon-color:#6d28d9; --neon-halo:#6d28d9; --neon-halo-rgb:109,40,217;
+  --neon-text-shadow:none;
+  --neon-box-shadow:0 1px 2px rgba(36,27,58,.08),0 0 0 1px rgba(109,40,217,.2);
+  --card-shadow:0 14px 32px rgba(36,27,58,.1);
+  --body-glow:radial-gradient(1100px 700px at 18% -8%,rgba(109,40,217,.08),transparent 60%),radial-gradient(900px 600px at 92% 6%,rgba(190,24,93,.05),transparent 60%),radial-gradient(800px 800px at 60% 110%,rgba(4,120,87,.05),transparent 60%);
+  --grid-color:rgba(36,27,58,.045);
+  --selection:rgba(109,40,217,.18);
+  --stage-ink:#d7e6ee; --stage-dim:#9fb6c6;
+  color-scheme: light;
+}
+
+/* Additive neon type: near-white core, colored falloff, ambient halo. */
+.neon {
+  color: var(--neon-core);
+  text-shadow: var(--neon-text-shadow);
+}
+.neon-soft {
+  color: var(--neon-core);
+  text-shadow: var(--neon-text-shadow);
+  opacity: .92;
+}
+.neon-tube {
+  border: 1px solid rgba(var(--accent-rgb), .42);
+  box-shadow: var(--neon-box-shadow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .neon, .neon-soft { animation: none !important; }
+}

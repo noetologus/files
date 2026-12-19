@@ -1,0 +1,49 @@
+name: mathesis
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mathesis
+      POSTGRES_USER: mathesis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - mathesis-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mathesis -d mathesis"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    environment:
+      DATABASE_URL: postgresql+psycopg://mathesis:${POSTGRES_PASSWORD:-change-me}@db:5432/mathesis
+      MATHESIS_LIBRARY: /opt/mathesis-library
+      MATHESIS_DATA: /app/server/data
+      MATHESIS_CORS_ORIGINS: "${MATHESIS_CORS_ORIGINS:-*}"
+      MATHESIS_SAVE_RUNS: "1"
+    volumes:
+      - mathesis-library:/opt/mathesis-library
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "${MATHESIS_PORT:-8080}:80"
+    volumes:
+      - ..:/srv/mathesis:ro
+      - ./nginx-mathesis-docker.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  mathesis-db:
+  mathesis-library:

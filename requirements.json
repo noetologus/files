@@ -1,0 +1,486 @@
+{
+  "requirements": [
+    {
+      "id": "T-01",
+      "test": "tests/unit/test_requirements.py::test_t_01",
+      "text": "handoff/2.0 has 11 mandatory fields"
+    },
+    {
+      "id": "T-02",
+      "test": "tests/unit/test_requirements.py::test_t_02",
+      "text": "envelopeId binds payload and origin with fnv1a64"
+    },
+    {
+      "id": "T-03",
+      "test": "tests/unit/test_requirements.py::test_t_03",
+      "text": "quota is measured in UTF-8 bytes"
+    },
+    {
+      "id": "T-04",
+      "test": "tests/unit/test_requirements.py::test_t_04",
+      "text": "receive order is read-validate-normalize-apply-consume-journal"
+    },
+    {
+      "id": "T-05",
+      "test": "tests/unit/test_requirements.py::test_t_05",
+      "text": "invalid envelope is kept and journaled"
+    },
+    {
+      "id": "T-06",
+      "test": "tests/unit/test_requirements.py::test_t_06",
+      "text": "STALE/CORRUPT sweeper runs at start with journal"
+    },
+    {
+      "id": "T-07",
+      "test": "tests/unit/test_requirements.py::test_t_07",
+      "text": "u3ve.handoff.solver is registered; legacy keys migrate once"
+    },
+    {
+      "id": "T-08",
+      "test": "tests/unit/test_requirements.py::test_t_08",
+      "text": "a key without a consumer fails the build"
+    },
+    {
+      "id": "T-09",
+      "test": "tests/unit/test_requirements.py::test_t_09",
+      "text": "origin.ts comes only from the Clock port"
+    },
+    {
+      "id": "T-10",
+      "test": "tests/unit/test_requirements.py::test_t_10",
+      "text": "major schema mismatch returns H-02 with a reason"
+    },
+    {
+      "id": "T-11",
+      "test": "tests/unit/test_requirements.py::test_t_11",
+      "text": "FileTransfer and UrlParams use the same state machine"
+    },
+    {
+      "id": "T-12",
+      "test": "tests/unit/test_requirements.py::test_t_12",
+      "text": "fromModel/fromBank never invent a default value"
+    },
+    {
+      "id": "T-13",
+      "test": "tests/unit/test_requirements.py::test_t_13",
+      "text": "n_located is computed by the locator validator"
+    },
+    {
+      "id": "T-14",
+      "test": "tests/unit/test_requirements.py::test_t_14",
+      "text": "L3 receives ints, not arrays; isolation gate is live"
+    },
+    {
+      "id": "T-15",
+      "test": "tests/unit/test_requirements.py::test_t_15",
+      "text": "unit=1 counts only with dimensionless_declared"
+    },
+    {
+      "id": "T-16",
+      "test": "tests/unit/test_requirements.py::test_t_16",
+      "text": "L8 requires real holdout indices and method provenance"
+    },
+    {
+      "id": "T-17",
+      "test": "tests/unit/test_requirements.py::test_t_17",
+      "text": "L9 requires an estimator object and update counter"
+    },
+    {
+      "id": "T-18",
+      "test": "tests/unit/test_requirements.py::test_t_18",
+      "text": "L6 counts only laws that passed F1-F4"
+    },
+    {
+      "id": "T-19",
+      "test": "tests/unit/test_requirements.py::test_t_19",
+      "text": "every score is clipped to [0,1]"
+    },
+    {
+      "id": "T-20",
+      "test": "tests/unit/test_requirements.py::test_t_20",
+      "text": "P-06' monotonicity records a Deficit on a drop"
+    },
+    {
+      "id": "T-21",
+      "test": "tests/unit/test_requirements.py::test_t_21",
+      "text": "frontier is the first failed level; UI blocks above it"
+    },
+    {
+      "id": "T-22",
+      "test": "tests/unit/test_requirements.py::test_t_22",
+      "text": "planner returns an addressed action"
+    },
+    {
+      "id": "T-23",
+      "test": "tests/unit/test_requirements.py::test_t_23",
+      "text": "F-01 gives I=0.70+-0.03 and frontier L4"
+    },
+    {
+      "id": "T-24",
+      "test": "tests/unit/test_requirements.py::test_t_24",
+      "text": "F-02 gives I=0.76+-0.03 and frontier L8"
+    },
+    {
+      "id": "T-25",
+      "test": "tests/unit/test_requirements.py::test_t_25",
+      "text": "dedup by sha256 and near-duplicate 5-grams"
+    },
+    {
+      "id": "T-26",
+      "test": "tests/unit/test_requirements.py::test_t_26",
+      "text": "language is detected per sentence"
+    },
+    {
+      "id": "T-27",
+      "test": "tests/unit/test_requirements.py::test_t_27",
+      "text": "transliteration yields an alternative, not a replacement"
+    },
+    {
+      "id": "T-28",
+      "test": "tests/unit/test_requirements.py::test_t_28",
+      "text": "POS is three-level; fallback confidence is at most 0.5"
+    },
+    {
+      "id": "T-29",
+      "test": "tests/unit/test_requirements.py::test_t_29",
+      "text": "dictionary exceptions from 6.4 work"
+    },
+    {
+      "id": "T-30",
+      "test": "tests/unit/test_requirements.py::test_t_30",
+      "text": "C-value is clipped and normalised to [0,1]"
+    },
+    {
+      "id": "T-31",
+      "test": "tests/unit/test_requirements.py::test_t_31",
+      "text": "model-bearing terms use min_count=1"
+    },
+    {
+      "id": "T-32",
+      "test": "tests/unit/test_requirements.py::test_t_32",
+      "text": "coreference is precision-first with at least two signals"
+    },
+    {
+      "id": "T-33",
+      "test": "tests/unit/test_requirements.py::test_t_33",
+      "text": "ordinal_link binds attributes to one entity"
+    },
+    {
+      "id": "T-34",
+      "test": "tests/unit/test_requirements.py::test_t_34",
+      "text": "ambiguous identity yields candidates and an ambiguity"
+    },
+    {
+      "id": "T-35",
+      "test": "tests/unit/test_requirements.py::test_t_35",
+      "text": "frames are n-ary and preserve roles"
+    },
+    {
+      "id": "T-36",
+      "test": "tests/unit/test_requirements.py::test_t_36",
+      "text": "pair projection is only allowed with ProjectionLoss"
+    },
+    {
+      "id": "T-37",
+      "test": "tests/unit/test_requirements.py::test_t_37",
+      "text": "negation scope is computed"
+    },
+    {
+      "id": "T-38",
+      "test": "tests/unit/test_requirements.py::test_t_38",
+      "text": "not more than maps to <=, never ="
+    },
+    {
+      "id": "T-39",
+      "test": "tests/unit/test_requirements.py::test_t_39",
+      "text": "positive maps to strict >"
+    },
+    {
+      "id": "T-40",
+      "test": "tests/unit/test_requirements.py::test_t_40",
+      "text": "except maps to an except-condition"
+    },
+    {
+      "id": "T-41",
+      "test": "tests/unit/test_requirements.py::test_t_41",
+      "text": "usually about maps to approx + REPORTED"
+    },
+    {
+      "id": "T-42",
+      "test": "tests/unit/test_requirements.py::test_t_42",
+      "text": "unresolved scope blocks formalization of the node"
+    },
+    {
+      "id": "T-43",
+      "test": "tests/unit/test_requirements.py::test_t_43",
+      "text": "numeric locale follows the sentence language"
+    },
+    {
+      "id": "T-44",
+      "test": "tests/unit/test_requirements.py::test_t_44",
+      "text": "ambiguous locale yields alternatives and is blocking"
+    },
+    {
+      "id": "T-45",
+      "test": "tests/unit/test_requirements.py::test_t_45",
+      "text": "scales are identical across locales"
+    },
+    {
+      "id": "T-46",
+      "test": "tests/unit/test_requirements.py::test_t_46",
+      "text": "ranges become interval with value=None"
+    },
+    {
+      "id": "T-47",
+      "test": "tests/unit/test_requirements.py::test_t_47",
+      "text": "symbolic quantities are extracted"
+    },
+    {
+      "id": "T-48",
+      "test": "tests/unit/test_requirements.py::test_t_48",
+      "text": "unknown unit yields unit_known=False and a Gap"
+    },
+    {
+      "id": "T-49",
+      "test": "tests/unit/test_requirements.py::test_t_49",
+      "text": "grounding carries a non-empty grounding_basis"
+    },
+    {
+      "id": "T-50",
+      "test": "tests/unit/test_requirements.py::test_t_50",
+      "text": "grounded=False blocks equation participation"
+    },
+    {
+      "id": "T-51",
+      "test": "tests/unit/test_requirements.py::test_t_51",
+      "text": "valid_time is not transaction_time"
+    },
+    {
+      "id": "T-52",
+      "test": "tests/unit/test_requirements.py::test_t_52",
+      "text": "different periods are not a conflict"
+    },
+    {
+      "id": "T-53",
+      "test": "tests/unit/test_requirements.py::test_t_53",
+      "text": "sign is never assigned by default"
+    },
+    {
+      "id": "T-54",
+      "test": "tests/unit/test_requirements.py::test_t_54",
+      "text": "associational to causal requires a basis"
+    },
+    {
+      "id": "T-55",
+      "test": "tests/unit/test_requirements.py::test_t_55",
+      "text": "formalization levels M0-M5 forbid jumps to M4"
+    },
+    {
+      "id": "T-56",
+      "test": "tests/unit/test_requirements.py::test_t_56",
+      "text": "laws trigger by roles and dimensions"
+    },
+    {
+      "id": "T-57",
+      "test": "tests/unit/test_requirements.py::test_t_57",
+      "text": "F1-F4 are all implemented"
+    },
+    {
+      "id": "T-58",
+      "test": "tests/unit/test_requirements.py::test_t_58",
+      "text": "rejected candidates remain visible with a reason"
+    },
+    {
+      "id": "T-59",
+      "test": "tests/unit/test_requirements.py::test_t_59",
+      "text": "alternatives are kept when data cannot distinguish them"
+    },
+    {
+      "id": "T-60",
+      "test": "tests/unit/test_requirements.py::test_t_60",
+      "text": "DM D1-D6 is integrated into the pipeline and solver-core"
+    },
+    {
+      "id": "T-61",
+      "test": "tests/unit/test_requirements.py::test_t_61",
+      "text": "dof>0 yields a named free list"
+    },
+    {
+      "id": "T-62",
+      "test": "tests/unit/test_requirements.py::test_t_62",
+      "text": "Newton uses lambda in [1e-3,1], <=60 iterations, tol 1e-8 and a grid"
+    },
+    {
+      "id": "T-63",
+      "test": "tests/unit/test_requirements.py::test_t_63",
+      "text": "failure map distinguishes bound-stall and singular Jacobian"
+    },
+    {
+      "id": "T-64",
+      "test": "tests/unit/test_requirements.py::test_t_64",
+      "text": "unknown constraint op returns E-OP"
+    },
+    {
+      "id": "T-65",
+      "test": "tests/unit/test_requirements.py::test_t_65",
+      "text": "== uses a mixed absolute/relative tolerance"
+    },
+    {
+      "id": "T-66",
+      "test": "tests/unit/test_requirements.py::test_t_66",
+      "text": "invented +-1e6 and penalty repair become Assumption/feasible:false"
+    },
+    {
+      "id": "T-67",
+      "test": "tests/unit/test_requirements.py::test_t_67",
+      "text": "strict inequalities return an explicit unsupported status"
+    },
+    {
+      "id": "T-68",
+      "test": "tests/unit/test_requirements.py::test_t_68",
+      "text": "solution carries value provenance and engine sha256"
+    },
+    {
+      "id": "T-69",
+      "test": "tests/unit/test_requirements.py::test_t_69",
+      "text": "SVD sigma threshold and verbalised null directions"
+    },
+    {
+      "id": "T-70",
+      "test": "tests/unit/test_requirements.py::test_t_70",
+      "text": "profile delta-chi2<=3.84; unbounded is an explicit verdict"
+    },
+    {
+      "id": "T-71",
+      "test": "tests/unit/test_requirements.py::test_t_71",
+      "text": "sensitivity step scales with the parameter unit"
+    },
+    {
+      "id": "T-72",
+      "test": "tests/unit/test_requirements.py::test_t_72",
+      "text": "conflict has three outcomes and no mean"
+    },
+    {
+      "id": "T-73",
+      "test": "tests/unit/test_requirements.py::test_t_73",
+      "text": "CUR/CNT qualifiers are checked"
+    },
+    {
+      "id": "T-74",
+      "test": "tests/unit/test_requirements.py::test_t_74",
+      "text": "qualia monotone/bounded are checked at every point"
+    },
+    {
+      "id": "T-75",
+      "test": "tests/unit/test_requirements.py::test_t_75",
+      "text": "over: <5% redundancy, >=5% conflict"
+    },
+    {
+      "id": "T-76",
+      "test": "tests/unit/test_requirements.py::test_t_76",
+      "text": "holdout and intervals are mandatory for L8"
+    },
+    {
+      "id": "T-77",
+      "test": "tests/unit/test_requirements.py::test_t_77",
+      "text": "every Evidence gets Impact or NO_MATERIAL_IMPACT with a reason"
+    },
+    {
+      "id": "T-78",
+      "test": "tests/unit/test_requirements.py::test_t_78",
+      "text": "Gap-to-Query returns concrete queries"
+    },
+    {
+      "id": "T-79",
+      "test": "tests/unit/test_requirements.py::test_t_79",
+      "text": "EVI heuristic mode is marked"
+    },
+    {
+      "id": "T-80",
+      "test": "tests/unit/test_requirements.py::test_t_80",
+      "text": "stopping never presents a budget as sufficiency"
+    },
+    {
+      "id": "T-81",
+      "test": "tests/unit/test_requirements.py::test_t_81",
+      "text": "latent queue never deletes a fragment"
+    },
+    {
+      "id": "T-82",
+      "test": "tests/unit/test_requirements.py::test_t_82",
+      "text": "activation fires only on affected triggers"
+    },
+    {
+      "id": "T-83",
+      "test": "tests/unit/test_requirements.py::test_t_83",
+      "text": "LLM never writes MIR directly; record/replay is byte-stable"
+    },
+    {
+      "id": "T-84",
+      "test": "tests/unit/test_requirements.py::test_t_84",
+      "text": "prompt injection does not change state"
+    },
+    {
+      "id": "T-85",
+      "test": "tests/unit/test_requirements.py::test_t_85",
+      "text": "ChangeSet is atomic and rollback works"
+    },
+    {
+      "id": "T-86",
+      "test": "tests/unit/test_requirements.py::test_t_86",
+      "text": "degradation replaces exceptions"
+    },
+    {
+      "id": "T-87",
+      "test": "tests/unit/test_requirements.py::test_t_87",
+      "text": "TIER-B passes all structural gates offline"
+    },
+    {
+      "id": "T-88",
+      "test": "tests/unit/test_requirements.py::test_t_88",
+      "text": "anti-fixture grep+AST is clean"
+    },
+    {
+      "id": "T-89",
+      "test": "tests/unit/test_requirements.py::test_t_89",
+      "text": "12 paraphrases have no zero-law variants"
+    },
+    {
+      "id": "T-90",
+      "test": "tests/unit/test_requirements.py::test_t_90",
+      "text": "metamorphic M-01..M-06 hold"
+    },
+    {
+      "id": "T-91",
+      "test": "tests/unit/test_requirements.py::test_t_91",
+      "text": "mutation survivors are at most 5% of the diff"
+    },
+    {
+      "id": "T-92",
+      "test": "tests/unit/test_requirements.py::test_t_92",
+      "text": "version.json/requirements.json are generated and fresh"
+    },
+    {
+      "id": "T-93",
+      "test": "tests/unit/test_requirements.py::test_t_93",
+      "text": "local UI fonts, zero remote links, CSP without remote origins"
+    },
+    {
+      "id": "T-94",
+      "test": "tests/unit/test_requirements.py::test_t_94",
+      "text": "standalone size is inside the declared ADR budget"
+    },
+    {
+      "id": "T-95",
+      "test": "tests/unit/test_requirements.py::test_t_95",
+      "text": "gates are environment-agnostic and SKIP with a reason"
+    },
+    {
+      "id": "T-96",
+      "test": "tests/unit/test_requirements.py::test_t_96",
+      "text": "golden 400 + Wilson card; per-stratum small-sample label"
+    }
+  ],
+  "schema": "s2m.requirements/2.0",
+  "version": "25.0.0"
+}

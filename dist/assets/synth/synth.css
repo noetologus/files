@@ -1,0 +1,273 @@
+/* Synthesis Studio layout. Tokens come from style.css/themes.css. */
+.synth-body { min-height: 100vh; overflow-x: hidden; }
+.synth-topbar { position: sticky; top: 0; z-index: 20; }
+.synth-shell {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.92fr) minmax(380px, 1.18fr) minmax(330px, 0.95fr);
+  gap: 14px;
+  padding: 14px clamp(10px, 2vw, 26px) 28px;
+  max-width: 1900px;
+  margin: 0 auto;
+  align-items: start;
+}
+.synth-panel { min-width: 0; padding: 15px; }
+/* 02 and 03 share one centre column; the page owns their common scroll while
+   each panel keeps its own inner scrollers, so the preview stays top-right. */
+.synth-center {
+  grid-column: 2;
+  align-self: start;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: calc(100dvh - 150px);
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+.synth-center::-webkit-scrollbar { width: 12px; }
+.synth-center::-webkit-scrollbar-track { background: var(--bg2); border-left: 1px solid var(--line); }
+.synth-center::-webkit-scrollbar-thumb { background: var(--muted); border: 3px solid var(--bg2); border-radius: 6px; }
+.synth-center > .synth-panel { flex: 0 0 auto; }
+/* The centre column is the only outer scroller; panels keep their table/list
+   scrollers but do not get a second card-level scrollbar. */
+body.synth-body.u3ve-columns .synth-center > .synth-panel { max-height: none; overflow: visible; }
+.synth-preview { grid-column: 3; }
+.synth-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.synth-panel-head h1, .synth-panel-head h2, .synth-panel-head h3 { margin: 0; font-family: var(--serif); font-weight: 400; letter-spacing: -.02em; }
+.synth-panel-head h1 { font-size: 25px; }
+.synth-panel-head h2 { font-size: 23px; }
+.synth-panel-head h3 { font-size: 19px; }
+.synth-lead { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.synth-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.synth-form-row label, .synth-controls label, .synth-label { display: flex; flex-direction: column; gap: 4px; font: 9px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.synth-form-row select, .synth-controls select, .synth-params input { width: 100%; }
+.synth-label { margin-bottom: 5px; }
+.synth-text {
+  width: 100%; min-height: 270px; resize: vertical;
+  background: var(--bg2); color: var(--ink);
+  border: 1px solid var(--line2); border-radius: 4px;
+  font: 12px/1.55 var(--mono); padding: 10px;
+}
+.synth-text:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.synth-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+.synth-note { font-size: 10px; line-height: 1.5; color: var(--dim); border-left: 2px solid var(--line2); padding-left: 8px; margin-top: 10px; }
+.synth-note code, .synth-report code { color: var(--cyan); }
+.synth-diagnostics { margin-top: 8px; position: static; max-height: 180px; overflow: auto; }
+.synth-diagnostics:empty { display: none; }
+.synth-diag { font-size: 10px; line-height: 1.45; padding: 5px 7px; border-left: 2px solid var(--amber); background: rgba(255,177,92,.06); margin-bottom: 4px; }
+.synth-diag.error { border-color: var(--pink); background: rgba(255,107,157,.07); color: var(--pink); }
+.synth-diag.info { border-color: var(--cyan); }
+.synth-table-wrap { overflow: auto; max-height: 210px; margin-bottom: 10px; border: 1px solid var(--line); }
+.synth-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+.synth-table th, .synth-table td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.synth-table th { position: sticky; top: 0; background: var(--panel); color: var(--dim); font: 8px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.synth-table td.mono { font-family: var(--mono); }
+.synth-table .role { color: var(--cyan); }
+.synth-table .role.parameter { color: var(--amber); }
+.synth-table .role.unknown { color: var(--pink); }
+.synth-table .role.output { color: var(--green); }
+.synth-report { font-size: 10px; color: var(--muted); line-height: 1.55; }
+.synth-report b { color: var(--ink); }
+.synth-projection-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin: 14px 0 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.synth-controls { display: grid; grid-template-columns: repeat(3, minmax(90px, 1fr)); gap: 7px; margin-bottom: 9px; }
+.synth-controls .btn { align-self: end; min-height: 30px; }
+.synth-params { display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 7px; margin: 8px 0; }
+.synth-param { border: 1px solid var(--line); padding: 6px; border-radius: 3px; }
+.synth-param label { display: flex; justify-content: space-between; gap: 6px; font: 9px var(--mono); color: var(--muted); }
+.synth-param input { margin-top: 4px; }
+.synth-projections { max-height: 245px; overflow: auto; border-top: 1px solid var(--line); padding-top: 7px; }
+.synth-proj { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: transparent; color: var(--muted); padding: 6px 7px; margin-bottom: 4px; border-radius: 3px; font: 10px var(--mono); cursor: pointer; }
+.synth-proj:hover, .synth-proj:focus-visible { border-color: var(--cyan); color: var(--ink); outline: none; }
+.synth-proj b { color: var(--cyan); font-weight: 500; }
+.synth-stage { position: relative; height: 360px; min-height: 260px; border: 1px solid var(--line); background: radial-gradient(circle at 50% 45%, rgba(31,182,201,.12), transparent 65%); overflow: hidden; }
+.synth-stage canvas { width: 100%; height: 100%; display: block; }
+.synth-stage-hud { position: absolute; left: 8px; bottom: 7px; right: 8px; font: 9px var(--mono); color: var(--dim); pointer-events: none; }
+.synth-chart { min-height: 220px; margin-top: 8px; border: 1px solid var(--line); background: var(--bg2); }
+.synth-chart svg { width: 100%; height: auto; display: block; }
+.synth-chart canvas { width: 100%; height: 240px; display: block; }
+.synth-stats { display: grid; grid-template-columns: repeat(2, minmax(100px, 1fr)); gap: 5px; margin: 8px 0; }
+.synth-stat { border: 1px solid var(--line); padding: 6px; font: 9px var(--mono); color: var(--dim); }
+.synth-stat b { display: block; color: var(--ink); font: 14px var(--mono); margin-top: 2px; }
+.synth-quality { color: var(--green); }
+.synth-quality.warn { color: var(--amber); }
+.synth-quality.fail { color: var(--pink); }
+.synth-empty { padding: 18px; color: var(--dim); font: 11px var(--mono); }
+@media (max-width: 1220px) {
+  .synth-shell { grid-template-columns: minmax(300px, 1fr) minmax(340px, 1fr); }
+  .synth-center { grid-column: 2; }
+  .synth-preview, .synth-kernel, .synth-atlassystem { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .synth-shell { grid-template-columns: 1fr; padding: 8px; }
+  .synth-center { grid-column: auto; max-height: none; overflow: visible; }
+  .synth-preview, .synth-kernel, .synth-v22, .synth-atlassystem { grid-column: auto; }
+  .synth-controls { grid-template-columns: repeat(2, minmax(100px, 1fr)); }
+  .synth-stage { height: 300px; }
+  .synth-topbar { flex-wrap: wrap; gap: 8px; }
+  .synth-topbar .top-actions { flex-wrap: wrap; }
+}
+
+/* v14 · diagnosis block: structural verdict + estimability chips */
+.synth-diagnosis { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--line); }
+.synth-small { font-size: 9.5px; color: var(--dim); margin: 4px 0 6px; line-height: 1.5; }
+/* kernel, v22 and atlas-system panels span the full studio width */
+.synth-kernel, .synth-v22, .synth-atlassystem { grid-column: 1 / -1; }
+.synth-chip { font-family: var(--mono); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 3px; padding: 2px 5px; margin-right: 4px; color: var(--dim); }
+.synth-chip.ok { color: var(--green); border-color: rgba(var(--green-rgb), .35); }
+.synth-chip.warn { color: var(--amber); border-color: rgba(var(--amber-rgb), .35); }
+.synth-diag.warn { border-color: var(--amber); }
+.synth-diag.ok { border-left-color: var(--green); background: rgba(var(--green-rgb), .07); }
+.synth-diag i { color: var(--dim); font-style: normal; }
+
+.synth-dim { color: var(--dim); }
+
+.asys-mini { padding: 3px 7px; font-size: 8.5px; letter-spacing: .06em; }
+/* v14 · S6: data-binding confirmation panel (assets/synth/binding-ui.js).
+   Placed after the bank columns and never above the preview it feeds; evidence lines need width,
+   so it spans two columns while wide and the full row when the grid collapses. */
+.synth-binding { grid-column: 1 / span 2; }
+@media (max-width: 1220px) { .synth-binding { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .synth-binding { grid-column: auto; } }
+.bind-summary { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 5px; }
+.bind-group { margin: 10px 0 0; border-top: 1px solid var(--line); padding-top: 8px; }
+.bind-group-head { display: flex; justify-content: space-between; align-items: center; font: 8px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 5px; }
+.bind-group-head b { color: var(--ink); font-weight: 500; }
+.bind-group.bound .bind-group-head span { color: var(--green); }
+.bind-group.confirm .bind-group-head span, .bind-group.ambiguous .bind-group-head span { color: var(--amber); }
+.bind-card { border: 1px solid var(--line); border-radius: 3px; padding: 6px 7px; margin-bottom: 5px; background: rgba(255,255,255,.012); }
+.bind-card.bound { border-left: 2px solid var(--green); }
+.bind-card.open { border-left: 2px solid var(--amber); }
+.bind-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.bind-head b.mono { font: 11px var(--mono); color: var(--ink); }
+.bind-head .bind-unlink { margin-left: auto; min-height: 22px; padding: 2px 7px; font-size: 9px; }
+.bind-meta { font: 9px var(--mono); color: var(--dim); }
+.bind-cands { margin: 6px 0 0 -3px; padding-left: 3px; }
+.bind-cand { display: flex; align-items: center; gap: 7px; padding: 5px 0; border-top: 1px dashed var(--line); }
+.bind-cand.busy { opacity: .82; }
+.bind-cand-main { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
+.bind-cand-main b { font: 10px var(--mono); color: var(--muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bind-reasons { display: flex; flex-wrap: wrap; gap: 3px; }
+.bind-reason { font: 8.5px var(--mono); color: var(--dim); border: 1px solid var(--line); border-radius: 2px; padding: 1px 4px; }
+.bind-shadow { font: 8.5px var(--mono); color: var(--pink); }
+.bind-accept { min-height: 24px; padding: 3px 9px; font-size: 9px; flex: 0 0 auto; }
+.bind-empty { font: 9px var(--mono); color: var(--dim); padding: 4px 0; }
+.bind-delta { font-size: 10px; line-height: 1.5; margin: 7px 0 2px; padding: 5px 7px; border-left: 2px solid var(--green); background: rgba(var(--green-rgb), .07); color: var(--muted); }
+.bind-delta b { color: var(--green); font: 8px var(--mono); letter-spacing: .1em; text-transform: uppercase; margin-right: 4px; }
+.bind-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 9px; }
+.bind-actions label.btn { display: inline-flex; align-items: center; cursor: pointer; }
+.bind-node { display: flex; flex-wrap: wrap; gap: 7px; align-items: flex-end; margin-bottom: 8px; min-width: 0; }
+.bind-node label { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font: 9px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.bind-node select { width: 100%; min-width: 0; max-width: 100%; }
+.bind-node .btn { min-height: 28px; }
+/* S8 · gap census (assets/gaps/panel.js) — the demand list. Colours come from theme vars only,
+   so the panel survives all ten themes; the status classes are the semantic signal, not decoration. */
+.gaps-lead { margin: 0 0 10px; color: var(--dim); font-size: 11px; line-height: 1.5; }
+.gaps-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 12px; }
+.gaps-table th { text-align: left; font: 8px var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--dim); padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.gaps-table td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.gaps-table code { font: 10px var(--mono); color: var(--accent); }
+tr.gaps-derived td { background: color-mix(in srgb, var(--green) 8%, transparent); }
+tr.gaps-invented td, tr.gaps-unsourceable td { color: var(--dim); }
+.gaps-q { border-left: 2px solid var(--line); padding: 4px 0 4px 9px; margin: 0 0 9px; }
+.gaps-q p { margin: 0 0 3px; font-size: 11px; line-height: 1.45; }
+.gaps-q-derived { border-left-color: var(--green); }
+.gaps-q-invented { border-left-color: var(--amber); }
+.gaps-q-unsourceable { border-left-color: var(--line); }
+.gaps-meta { color: var(--dim); }
+.gaps-meta b { color: var(--text); font-weight: 600; }
+.gaps-warn { color: var(--amber); font-size: 10px !important; }
+.gaps-none { color: var(--dim); font-size: 11px; }
+.gaps-src { margin-top: 8px; font-size: 10px; color: var(--dim); }
+.gaps-src summary { cursor: pointer; font: 8px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.gaps-src ul { margin: 6px 0 0; padding-left: 16px; }
+.gaps-src li { margin-bottom: 4px; line-height: 1.4; }
+
+/* ---------------------------------------------------------------------------
+   S9 · typed coupling contracts (assets/contracts/panel.js). Appended as a block so the
+   synth stylesheet stays the single source of page CSS for the builders (standalone_lib.PAGE_CSS);
+   a rule authored here and not there produces an artifact that is green in the browser and red in
+   tools/package.py --check. Colours come from theme vars only, so the register survives all themes.
+   NOTE: `.synth-panel table` sets table-layout:fixed, so this table needs its own column rule or the
+   six columns collapse to equal widths and the port ids truncate.
+   ------------------------------------------------------------------------- */
+.synth-coupling .cou-lead { margin: 0 0 10px; color: var(--dim); font-size: 11px; line-height: 1.5; }
+.cou-counts { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.cou-counter { font: 9px var(--mono); color: var(--dim); border: 1px solid var(--line); border-radius: 2px;
+  padding: 2px 6px; }
+.cou-counter b { color: var(--text); font-weight: 600; }
+.synth-coupling .cou-table { width: 100%; table-layout: auto; border-collapse: collapse; font-size: 11px; }
+.synth-coupling .cou-table th { text-align: left; font: 8px var(--mono); letter-spacing: .12em;
+  text-transform: uppercase; color: var(--dim); padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.synth-coupling .cou-table td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.synth-coupling .cou-table code { font: 10px var(--mono); color: var(--accent); word-break: break-all; }
+tr.cou-confirmed td { background: color-mix(in srgb, var(--green) 8%, transparent); }
+tr.cou-rejected td { color: var(--dim); }
+tr.cou-weak .cou-dim { color: var(--amber); }
+.cou-t { display: block; font: 8.5px var(--mono); color: var(--dim); }
+.cou-dim { display: block; font: 8.5px var(--mono); color: var(--muted); }
+.cou-status { font: 8.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.cou-detail > td { padding-top: 0; }
+.cou-why { margin: 0 0 4px; font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+.cou-why b { color: var(--dim); font: 8px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.cou-ev { margin: 4px 0 6px; padding-left: 16px; }
+.cou-ev li { font-size: 10px; line-height: 1.45; color: var(--muted); margin-bottom: 3px; }
+.cou-ev code { font: 9.5px var(--mono); color: var(--accent); }
+.cou-ev q { color: var(--text); }
+.cou-k { font: 8.5px var(--mono); color: var(--dim); }
+.cou-refused { margin: 4px 0; font-size: 10px; color: var(--pink); }
+.cou-ask { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; margin-top: 7px; }
+.cou-ask label { flex: 1 1 100%; font: 8px var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--dim); }
+.cou-src { flex: 1 1 160px; min-width: 120px; }
+.cou-q { flex: 1 1 260px; min-width: 160px; font: 10.5px var(--mono); }
+.cou-ask .btn { min-height: 26px; font-size: 9px; }
+.cou-msg { flex: 1 1 100%; font: 9.5px var(--mono); color: var(--dim); }
+.cou-msg.error { color: var(--amber); }
+.cou-blocked { margin-top: 10px; }
+.cou-blocked summary { cursor: pointer; font: 8px var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--dim); }
+.cou-def { margin-top: 8px; }
+.cou-def summary { cursor: pointer; font: 8px var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--dim); }
+.cou-def ul { margin: 6px 0 0; padding-left: 16px; }
+.cou-def li { font-size: 10px; line-height: 1.45; color: var(--muted); margin-bottom: 4px; }
+.cou-none { font-size: 11px; color: var(--dim); }
+.cou-recalc { margin-top: 8px; font: 9.5px var(--mono); color: var(--dim); }
+.cou-recalc.ok { color: var(--green); }
+.cou-recalc.error { color: var(--pink); }
+.cou-note { margin: 8px 0 0; font-size: 10px; color: var(--dim); }
+.cou-diag { font-size: 11px; color: var(--amber); }
+.cou-diag.error { color: var(--pink); }
+
+/* S10 · problem compiler */
+.problem-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 12px; }
+.problem-table th { text-align: left; font: 8px var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--dim); padding: 5px 6px; border-bottom: 1px solid var(--line); }
+.problem-table td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.problem-table code { font: 10px var(--mono); color: var(--accent); }
+
+.synth-blockmap { display: grid; gap: 8px; margin-top: 12px; }
+.synth-block { border: 1px solid var(--line, #2b3a4a); border-left: 4px solid #5aa9e6; border-radius: 8px; padding: 8px 10px; background: rgba(90,169,230,.06); }
+.synth-block.square { border-left-color: #4fd18b; }
+.synth-block.under { border-left-color: #e6b85a; }
+.synth-block.over { border-left-color: #e66b6b; }
+.synth-small { font-size: 12px; opacity: .8; margin-top: 2px; }
+
+/* Large Mathesis model import: streaming keeps the page alive while a report is read. */
+.synth-import { margin: 12px 0 4px; padding: 10px; border: 1px solid var(--line2); border-radius: 6px; background: rgba(94,242,255,.025); }
+.synth-import-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.synth-import-head b { font-size: 11px; letter-spacing: .04em; }
+.synth-drop { display: flex; flex-direction: column; gap: 3px; padding: 14px 12px; border: 1px dashed var(--line2); border-radius: 5px; cursor: pointer; transition: border-color .15s, background .15s; }
+.synth-drop:hover, .synth-drop:focus-visible, .synth-drop.over { border-color: var(--cyan); background: rgba(94,242,255,.06); outline: none; }
+.synth-drop-main { font-size: 12px; color: var(--ink); }
+.synth-drop-sub { font-size: 10px; line-height: 1.45; color: var(--dim); }
+.synth-import-progress { margin-top: 9px; }
+.synth-import-bar { height: 5px; overflow: hidden; border-radius: 3px; background: var(--line); }
+.synth-import-bar span { display: block; width: 0; height: 100%; background: var(--cyan); transition: width .12s linear; }
+.synth-import-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 5px; font-size: 10px; color: var(--dim); }
+.synth-import-line .btn { padding: 2px 7px; font-size: 10px; }
+.synth-import-result { margin-top: 7px; font-size: 10px; line-height: 1.45; color: var(--dim); }
+.synth-import-result.ok { color: var(--cyan); }
+.synth-import-result.error { color: var(--pink); }
+.synth-import-result.warn { color: var(--amber); }

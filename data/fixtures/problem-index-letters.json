@@ -1,0 +1,21 @@
+{
+  "schema": "u3ve.index-letters/1.0",
+  "purpose": "Reproducible configuration of the LETTERS mode of tools/problem-check.js §6.1b: the index letters France/Netherlands problem statements actually write, with a fixed 3-point set per letter. The parked branch measured its '53.6 %' yield (179 compiled of the 334 loose-marker fragments; 179/311 = 57.6 % of the gate's strict corpus) with exactly these letters — the number was not reproducible from the tree, only from a hand-typed command line. This file makes it reproducible and labels it for what it is.",
+  "honesty": "FABRICATED AXES. No field in data/payload/payload.json (0 fleet cardinality, 0 time axis, measured) and no raw RTE capacity dump carries the size of t, i, s, c, j or k — see data/fixtures/fr-index-sets.README.md, whose refused block names the field looked at for each letter. A 3-point set is a typing choice, not a measurement: ADR-016 §8 proved the reading moves with the literals (same cardinality, ISO labels vs 1..24: 6 rows vs 78). The gate therefore prints this mode only under the label 'FABRICATED — not in any file', and the honest ceiling derived from records stays data/fixtures/fr-index-sets.json alone: 4 of 8 forms, 153 of 311 corpus rows (measured).",
+  "note": "letters observed as unsized_indices across the 8 France problem forms and the 7 Netherlands ones; cardinality 3 chosen to match the branch's measurement; members are ordinal strings so familyKey folds them (verbatim multi-segment RTE type names silently drop from isSlotOf — see fr-index-sets.README.md)",
+  "sets": {
+    "c": ["1", "2", "3"],
+    "g": ["1", "2", "3"],
+    "i": ["1", "2", "3"],
+    "j": ["1", "2", "3"],
+    "k": ["1", "2", "3"],
+    "s": ["1", "2", "3"],
+    "t": ["1", "2", "3"]
+  },
+  "measured_with_these_sets": {
+    "FR": "179/311 fragments compiled (57.6 %), 5 of 8 forms — vs 153/311 (49.2 %), 4 of 8 with derived sets only",
+    "NL": "10/18 fragments compiled (55.6 %), 4 of 7 forms — vs 8/18 (44.4 %), 3 of 7 with derived sets only",
+    "fixture": "16/31 fragments compiled (51.6 %), 3 of 6 forms — vs 12/31 (38.7 %), 2 of 6 with derived sets only",
+    "measured_on": "2026-12-15, assets/synth/problem.js after the §8(a) indexUsed guard; ADR-016 §8(a) inflation is removed, so row counts in this mode are stable under |set| for rows that never name the letter"
+  }
+}

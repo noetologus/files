@@ -1,0 +1,4 @@
+venvs/
+models/
+pip-cache/
+*.log
