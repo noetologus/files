@@ -78,14 +78,32 @@
       jsonMode: "auto", lastTest: null
     };
   }
+  function cleanKey(value) {
+    return str(value).replace(/^Bearer\s+/i, "").replace(/^["']|["']$/g, "").trim();
+  }
+  /* Users paste the endpoint they copied from a provider's docs, which is
+     often the full method URL, not the base. Strip the method tail and the
+     known version-less origins so the client does not append a second path. */
+  function cleanBaseUrl(value, p) {
+    var u = trimSlash(str(value));
+    u = u.replace(/\/(chat\/completions|completions|messages|models)$/i, "");
+    if (p && p.kind === "gemini") u = u.replace(/\/models\/[^/]+(:generateContent)?$/i, "");
+    if (p && p.id === "openai" && /^https?:\/\/api\.openai\.com$/i.test(u)) u += "/v1";
+    if (p && p.id === "anthropic" && /^https?:\/\/api\.anthropic\.com$/i.test(u)) u += "/v1";
+    if (p && p.id === "deepseek" && /^https?:\/\/api\.deepseek\.com$/i.test(u)) u += "/v1";
+    if (p && p.id === "openrouter" && /^https?:\/\/openrouter\.ai$/i.test(u)) u += "/api/v1";
+    if (p && p.id === "gemini" && /^https?:\/\/generativelanguage\.googleapis\.com$/i.test(u)) u += "/v1beta";
+    return u;
+  }
   function normalizeConfig(input) {
     var base = defaults(), out = Object.assign(base, input && typeof input === "object" ? input : {});
     var p = provider(out.provider);
     if (!p) { out.provider = base.provider; p = provider(base.provider); }
     if (!str(out.baseUrl)) out.baseUrl = p.baseUrl;
-    out.baseUrl = trimSlash(out.baseUrl);
+    out.baseUrl = cleanBaseUrl(out.baseUrl, p);
     out.model = str(out.model) || (p.models[0] || "");
-    out.key = str(out.key);
+    if (p.kind === "gemini") out.model = out.model.replace(/^models\//i, "");
+    out.key = cleanKey(out.key);
     out.name = str(out.name);
     out.keyRef = str(out.keyRef);
     out.temperature = num(Number(out.temperature)) ? Number(out.temperature) : 0;
@@ -462,7 +480,15 @@
       text = (choice.message || {}).content;
       usage = parsed.usage || null;
     }
-    if (typeof text !== "string" || !text.trim()) return { ok: false, error: "The answer carried no text." };
+    if (typeof text !== "string" || !text.trim()) {
+      var finish = p.kind === "anthropic" ? parsed.stop_reason
+        : p.kind === "gemini" ? ((parsed.candidates || [])[0] || {}).finishReason
+        : ((parsed.choices || [])[0] || {}).finish_reason;
+      if (/max_tokens|max_output|length/i.test(str(finish))) {
+        return { ok: false, error: "The model hit the token limit before it wrote text (" + finish + "). Raise Max tokens or pick a non-reasoning model." };
+      }
+      return { ok: false, error: "The answer carried no text." };
+    }
     return { ok: true, text: text, usage: usage };
   }
 
@@ -559,6 +585,12 @@
     var timeoutMs = num(opts.timeoutMs) ? opts.timeoutMs : 120000;
     function attempt(useOpts) {
       var req = buildRequest(c, useOpts);
+      var pageHttps = global.location && global.location.protocol === "https:";
+      if (pageHttps && /^http:\/\//i.test(req.url) && !isLoopback(req.url)) {
+        return Promise.resolve({ ok: false, error: { code: "LLM-MIXED-CONTENT",
+          message: "An https page cannot call " + req.url + ".",
+          hint: "Use https for the endpoint, or serve this stand from http://localhost." }, latencyMs: clock.now() - started, url: req.url, jsonMode: useOpts.jsonMode || c.jsonMode || "auto" });
+      }
       var controller = typeof global.AbortController === "function" ? new global.AbortController() : null;
       var timer = null;
       if (controller && typeof global.setTimeout === "function") {
@@ -646,9 +678,12 @@
     var clock = opts.clock || { now: function () { return Date.now(); } };
     var steps = [];
     var started = clock.now();
+    /* A 16-token cap is enough for "ready" on a plain chat model, but Gemini
+       2.5 and OpenAI's reasoning family spend output tokens on thinking
+       first; a small cap returns an empty answer and looks like a dead key. */
     return send(c, {
       messages: [{ role: "user", content: "Reply with the single word ready." }],
-      json: false, maxTokens: 16, timeoutMs: opts.timeoutMs || 30000, fetch: opts.fetch, clock: clock
+      json: false, maxTokens: 2048, timeoutMs: opts.timeoutMs || 30000, fetch: opts.fetch, clock: clock
     }).then(function (ping) {
       steps.push({ id: "chat", ok: !!ping.ok, latencyMs: ping.latencyMs, error: ping.error || null });
       if (!ping.ok) {
@@ -669,7 +704,7 @@
       }
       return send(c, {
         messages: [{ role: "user", content: "Return exactly {\"ok\":true} and nothing else." }],
-        json: true, maxTokens: 32, timeoutMs: opts.timeoutMs || 30000, fetch: opts.fetch, clock: clock
+        json: true, maxTokens: 4096, timeoutMs: opts.timeoutMs || 30000, fetch: opts.fetch, clock: clock
       }).then(function (probe) {
         var jsonMode = probe.ok ? (probe.fallback ? "prompt" : "json_object") : "prompt";
         steps.push({ id: "json", ok: !!probe.ok, jsonMode: jsonMode, error: probe.error || null });

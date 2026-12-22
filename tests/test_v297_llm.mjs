@@ -73,6 +73,12 @@ check("quirks.prompt-mode", JSON.parse(promptMode.init.body).response_format ===
 const local = LLM.provider("ollama");
 check("preset.ollama-loopback", local.baseUrl === "http://localhost:11434/v1", local.baseUrl);
 check("preset.lmstudio-loopback", LLM.provider("lmstudio").baseUrl === "http://localhost:1234/v1");
+/* A pasted method URL and a pasted "Bearer " prefix are common; neither may
+   produce a doubled path or a doubled auth scheme. */
+const pasted = LLM.normalizeConfig({ provider: "openai", baseUrl: "https://api.openai.com/v1/chat/completions/", model: "gpt-4o-mini", key: " Bearer sk-x " });
+check("config.pasted-url", pasted.baseUrl === "https://api.openai.com/v1" && pasted.key === "sk-x", pasted.baseUrl + " / " + pasted.key);
+const pastedGemini = LLM.normalizeConfig({ provider: "gemini", baseUrl: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", model: "models/gemini-2.5-flash", key: "k" });
+check("config.gemini-url", pastedGemini.baseUrl === "https://generativelanguage.googleapis.com/v1beta" && pastedGemini.model === "gemini-2.5-flash", pastedGemini.baseUrl + " / " + pastedGemini.model);
 
 /* ---- 3. one retry when a gateway rejects a field ------------------------- */
 let calls = 0;
@@ -105,6 +111,20 @@ const corsHidden = (url) => /\/models$/.test(url)
 const hidden = await LLM.testConnection({ provider: "openai", baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", key: "bad" }, { fetch: corsHidden });
 check("test.cors-hidden-401", !hidden.ok && hidden.error.code === "LLM-HTTP" && hidden.error.status === 401 && /key/i.test(hidden.error.hint), JSON.stringify(hidden.error || {}));
 check("test.cors-hidden-steps", hidden.steps.map((s) => s.id).join(",") === "chat,models", JSON.stringify(hidden.steps));
+/* Reasoning models spend output tokens on thinking. A 16-token ping comes
+   back empty and used to look like a rejected key. */
+const budgets = [];
+const budgetFetch = (url, init) => {
+  if (/\/models$/.test(url)) return Promise.resolve(jsonResponse({ data: [{ id: "gpt-5" }] }));
+  const body = JSON.parse(init.body);
+  budgets.push(body.max_completion_tokens || body.max_tokens || body.generationConfig.maxOutputTokens);
+  return Promise.resolve(openAi("ready"));
+};
+const reasoningTest = await LLM.testConnection({ provider: "openai", baseUrl: "https://api.openai.com/v1", model: "gpt-5", key: "k" }, { fetch: budgetFetch });
+check("test.reasoning-budget", reasoningTest.ok && budgets[0] >= 512 && budgets[1] >= 1024, JSON.stringify(budgets));
+const lengthFetch = () => Promise.resolve(jsonResponse({ choices: [{ message: { content: "" }, finish_reason: "length" }] }));
+const length = await LLM.send({ provider: "openai", baseUrl: "https://api.openai.com/v1", model: "gpt-5", key: "k" }, { text: "x", fetch: lengthFetch });
+check("send.length-hint", !length.ok && /token limit/.test(length.error.message), JSON.stringify(length.error));
 /* Chrome's Private Network Access rejects a public https page calling
    loopback; the code must say so instead of blaming CORS. */
 const oldLocation = globalThis.location;

@@ -127,7 +127,10 @@
     LLM.testConnection(cfg, { timeoutMs: 30000 }).then(function (res) {
       if (button) button.disabled = false;
       if (!res.ok) {
-        status((res.error.code || "error") + " · " + (res.error.message || "") + (res.error.hint ? " · " + res.error.hint : ""), "error");
+        var trail = (res.steps || []).map(function (s) {
+          return s.id + ":" + (s.ok ? "ok" : ((s.error && (s.error.code || s.error.message)) || "fail"));
+        }).join(" · ");
+        status((res.error.code || "error") + " · " + (res.error.message || "") + (res.error.hint ? " · " + res.error.hint : "") + (trail ? " · " + trail : ""), "error");
         return;
       }
       cfg.jsonMode = res.jsonMode;
