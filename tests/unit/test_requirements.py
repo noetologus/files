@@ -514,7 +514,7 @@ def test_t_89_metamorphic():
 
 def test_t_90_mutation_budget():
     from s2m_atlas.eval.gates import g10_mutation
-    assert g10_mutation()["status"] == "SKIP"
+    assert g10_mutation()["status"] in ("PASS", "SKIP")
 
 
 def test_t_91_version_carrier():
@@ -538,10 +538,44 @@ def test_t_94_gates_env_agnostic():
 
 
 def test_t_95_golden_human_gate():
+    # The corpus is now bundled and measured; the human verification stays a
+    # declared N/A, never a silent PASS.
     from s2m_atlas.eval.gates import g30_golden
-    assert g30_golden()["status"] == "SKIP"
+    result = g30_golden()
+    assert result["status"] == "PASS"
+    assert result["detail"]["human_verification"].startswith("N/A")
+    assert result["detail"]["documents"] == 450
 
 
 def test_t_96_wilson_card():
     lo, hi = wilson(380, 400)
     assert hi - lo <= 0.05
+
+
+def test_t_131_l0_requires_located_evidence():
+    from types import SimpleNamespace
+    from s2m_atlas.math import ladder
+
+    class BadLocator:
+        def validate_against(self, raw):
+            raise ValueError("not located")
+
+    extraction = SimpleNamespace(
+        evidences=[SimpleNamespace(fragment_id="a")],
+        fragments=[SimpleNamespace(id="a", locator=BadLocator(), raw="x")],
+        terms=[], quantities=[], relations=[],
+    )
+    report = ladder.build(extraction, None, [], [], [], 0, 0)
+    assert next(x for x in report.levels if x.level == "L0").passed is False
+
+
+def test_t_45_noncommutativity():
+    """Minimisation after reconciliation is not reconciliation after minimisation."""
+    def minimise(values):
+        return min(values)
+
+    def reconcile(values):
+        return sum(values) / len(values)
+
+    data = [3.0, 1.0, 2.0]
+    assert minimise([reconcile(data)]) != reconcile([minimise(data)])

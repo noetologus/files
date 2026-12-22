@@ -272,7 +272,11 @@
   function loadBank(bank) {
     state.bank = U.SynthesisBank.normalize(bank);
     state.overrides = {};
-    $("#synth-text").value = bankToText(state.bank);
+    /* A sender that ships its own fragment text (Mathesis) is quoted verbatim:
+       regenerating it from the bank dropped the unit annotations the parser
+       had already accepted. */
+    var carried = state.bank.meta && typeof state.bank.meta.fragmentsText === "string" ? state.bank.meta.fragmentsText.trim() : "";
+    $("#synth-text").value = carried || bankToText(state.bank);
     run();
   }
 
@@ -298,12 +302,29 @@
     if (current && list.indexOf(current) < 0 && !allowEmpty) el.value = list[0] || "";
   }
 
+  /* A class without its rule is an opinion.  The bank carries both, so the
+     table shows both and a reader can argue with the rule, not the verdict. */
+  function renderEntities(bank) {
+    var host = $("#synth-entities");
+    if (!host) return;
+    var rows = (bank && bank.entities) || [];
+    if (!rows.length) {
+      host.innerHTML = '<div class="synth-empty">No entity classes in this bank. Mathesis sends them with handoff 2.2.</div>';
+      return;
+    }
+    var body = rows.map(function (e) {
+      return '<tr><td>' + esc(e.name) + '</td><td class="role">' + esc(e["class"] || "—") + '</td><td class="mono">' + esc(e.reason || "—") + '</td><td>' + esc(e.identity || "—") + '</td></tr>';
+    }).join("");
+    host.innerHTML = '<table class="synth-table"><thead><tr><th>entity</th><th>class</th><th>reason</th><th>identity</th></tr></thead><tbody>' + body + '</tbody></table>';
+  }
+
   function renderTables(a) {
     var symbols = Object.keys(a.bank.symbols).map(function (k) {
       var s = a.bank.symbols[k];
       return '<tr><td class="mono">' + esc(k) + '</td><td class="role ' + esc(s.role) + '">' + esc(s.role) + '</td><td class="mono">' + esc(symbolRange(s)) + '</td><td>' + esc(s.unit || "—") + '</td><td>' + esc(s.source || "—") + '</td></tr>';
     }).join("");
     $("#synth-symbols").innerHTML = '<table class="synth-table"><thead><tr><th>symbol</th><th>role</th><th>range / value</th><th>unit</th><th>source</th></tr></thead><tbody>' + symbols + '</tbody></table>';
+    renderEntities(a.bank);
     var eqs = a.equations.map(function (e) {
       return '<tr><td class="mono">' + esc(e.id) + '</td><td class="tex-cell">' + eqHtml(e.lhs, "=", e.rhs, e.tex || (e.provenance && e.provenance.tex)) + '</td><td>' + esc(e.status) + '</td><td>' + esc(e.source || "—") + '</td></tr>';
     }).join("");
@@ -563,6 +584,7 @@
   }
 
   function init() {
+    if (U.I18N) U.I18N.init({ select: "#locale-select" });
     initSelectors();
     state.scene3d = new Scene3D($("#synth-scene"), { auto: true, yaw: -0.62, pitch: 0.95 });
     if (U.HandoffPanel) U.HandoffPanel.sweep();
@@ -636,12 +658,14 @@
       if (!state.bank) return;
       if (!U.SolverHandoff) { toast("Solver handoff is not loaded"); return; }
       var text = U.SolverHandoff.fromBank(state.bank);
+      var mode = U.SolverHandoff.modeFor ? U.SolverHandoff.modeFor(state.bank) : (state.bank.objective ? "optimize" : "solve");
       var res = U.SolverHandoff.offer(text, {
-        mode: state.bank.objective ? "optimize" : "solve",
-        engine: state.bank.objective ? "highs" : "builtin",
+        mode: mode,
+        engine: mode === "optimize" ? "highs" : "builtin",
         title: state.bank.title || state.bank.id || "Synthesis bank",
         modelId: state.bank.id,
         node: state.node || null,
+        entities: U.SolverHandoff.entitiesOf ? U.SolverHandoff.entitiesOf(state.bank) : [],
         source: "synthesis"
       });
       if (!res.ok) { toast(res.message || "Could not open Solver"); return; }

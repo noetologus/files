@@ -89,7 +89,11 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 @contextlib.contextmanager
 def serve(port: int):
     handler = functools.partial(QuietHandler, directory=str(ROOT))
-    with socketserver.TCPServer(("127.0.0.1", port), handler) as httpd:
+    class _Server(socketserver.ThreadingMixIn, socketserver.TCPServer):
+        daemon_threads = True
+        allow_reuse_address = True
+
+    with _Server(("127.0.0.1", port), handler) as httpd:
         thread = threading.Thread(target=httpd.serve_forever, daemon=True)
         thread.start()
         try:

@@ -329,7 +329,10 @@
   function copy() {
     var rep = U.AtlasSystemUI.last; if (!rep) return;
     var txt = rep.explain + "\n\n" + JSON.stringify({ counts: rep.components.counts, merge: rep.merge.counts, solution: rep.solution.counts, sensitivity: rep.sensitivity }, null, 2);
-    if (navigator.clipboard) navigator.clipboard.writeText(txt);
+    U.copyText(txt).then(function (ok) {
+      var st = $("#asys-status");
+      if (st) st.textContent = ok ? "report copied" : "clipboard unavailable";
+    });
   }
 
   function init() {

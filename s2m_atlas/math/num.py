@@ -26,7 +26,8 @@ def parse_number_words(text: str) -> float | None:
 
 
 SCALES = {"тыс": 1e3, "тысяч": 1e3, "thousand": 1e3, "млн": 1e6, "million": 1e6,
-          "млрд": 1e9, "billion": 1e9}
+          "млрд": 1e9, "billion": 1e9,
+          "duizend": 1e3, "miljoen": 1e6, "miljard": 1e9}
 
 
 def _clean(raw: str) -> str:
@@ -40,6 +41,14 @@ def parse_number(raw: str, locale: str) -> tuple[float | None, list[tuple[float,
     if words is not None:
         return words, []
     s = s.replace("O", "0").replace("О", "0").replace("o", "0")
+    compact = s.replace(" ", "").replace("\u00a0", "").replace("\u202f", "")
+    # Scientific notation is locale-free: 3e8 and 1.66e-27 mean the same thing
+    # in every language, and the digit filter below would cut the exponent.
+    if re.fullmatch(r"[-+]?\d+(?:[.,]\d+)?[eE][-+]?\d+", compact):
+        try:
+            return float(compact.replace(",", ".")), []
+        except ValueError:
+            return None, []
     s = re.sub(r"[^\d.,+\-]", "", s)
     if not s or not re.search(r"\d", s):
         return None, []
@@ -50,6 +59,21 @@ def parse_number(raw: str, locale: str) -> tuple[float | None, list[tuple[float,
             s2 = s.replace(" ", "")
         else:
             s2 = s.replace(" ", "").replace(".", "").replace(",", ".")
+        try:
+            return float(s2), []
+        except ValueError:
+            return None, []
+    if locale == "nl":
+        # Dutch writes 4,2 miljoen and 1.200,50: the comma is decimal, the dot
+        # groups thousands.  A dot before anything but three digits is decimal
+        # ("1.5 m/s" is one and a half, not fifteen), which the old rule broke.
+        compact = s.replace(" ", "")
+        if "," in compact:
+            s2 = compact.replace(".", "").replace(",", ".")
+        elif compact.count(".") == 1 and len(compact.split(".")[1]) == 3 and len(compact.split(".")[0]) <= 3:
+            s2 = compact.replace(".", "")
+        else:
+            s2 = compact
         try:
             return float(s2), []
         except ValueError:

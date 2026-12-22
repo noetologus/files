@@ -84,11 +84,34 @@
     }
     return unitStem(head);
   }
-  function unitFor(label, attrs) {
-    var text = clean(label);
+  /* An explicit `12 МВт` next to a noun is stronger evidence than the
+     dictionary: the author wrote the unit, so keep it verbatim. This is what
+     lets L5 pass offline on ordinary engineering prose. */
+  var UNIT_TOKEN = /(?:^|[\s(=])(-?\d+(?:[.,]\d+)?)\s*(МВт·ч|МВт|кВт·ч|кВт|ГВт·ч|ГВт|GWh|MWh|MW|kW|GW|EUR\/MWh|€\/MWh|EUR|USD|%|°C|Pa|kPa|MPa|bar|V|kV|A|Hz|kg|t|km|m\/s|m2|m3|h|min|s)(?=$|[\s),.;])/i;
+  function unitFromText(labels, text) {
+    var hay = clean(text);
+    if (!hay) return "";
+    var low = hay.toLowerCase();
+    for (var i = 0; i < labels.length; i++) {
+      var lab = clean(labels[i]).toLowerCase();
+      if (!lab) continue;
+      var at = low.indexOf(lab);
+      while (at >= 0) {
+        var win = hay.slice(Math.max(0, at - 80), at + lab.length + 80);
+        var m = UNIT_TOKEN.exec(win);
+        if (m) return m[2];
+        at = low.indexOf(lab, at + 1);
+      }
+    }
+    return "";
+  }
+  function unitFor(label, attrs, text) {
+    var name = clean(label);
+    var explicit = unitFromText([name, unitStem(name)], text);
+    if (explicit) return explicit;
     var attrText = Object.keys(attrs || {}).join(" ");
-    if (NON_PHYSICAL.test(text) || NON_PHYSICAL.test(attrText)) return "";
-    var head = unitHead(text);
+    if (NON_PHYSICAL.test(name) || NON_PHYSICAL.test(attrText)) return "";
+    var head = unitHead(name);
     return head && UNIT_DICTIONARY[head] ? UNIT_DICTIONARY[head] : "";
   }
   function typeFor(label, attrs) {
@@ -118,7 +141,7 @@
       var attrs = Object.keys(t.attributes || {}).filter(function (k) { return k.indexOf("__rel_") !== 0; }).sort();
       classes[id] = {
         id: id, label: t.label, surface: t.surface, type: c.type, parent: c.parent || "Entity",
-        layer: "domain", unit: unitFor(t.label, t.attributes), aliases: [],
+        layer: "domain", unit: unitFor(t.label, t.attributes, lexicon.text), aliases: [],
         attributes: attrs, evidence: (t.sentences || []).slice(), count: t.count || 1,
         confidence: c.type === "Entity" ? 0.46 : 0.7,
         provenance: { source: "lexicon", term: key }

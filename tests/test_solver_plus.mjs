@@ -88,9 +88,29 @@ globalThis.localStorage = {
 const offered = U3VE.SolverHandoff.offer(modelText, { mode: "optimize", engine: "highs", title: "Constrained quadratic" });
 assert.equal(offered.ok, true);
 const consumed = U3VE.SolverHandoff.consume();
-assert.equal(consumed.schema, "u3ve.handoff/2.0");
+assert.equal(consumed.schema, U3VE.SolverHandoff.schema);
 assert.equal(consumed.meta.engine, "highs");
 assert.equal(consumed.text, modelText);
 assert.equal(U3VE.SolverHandoff.consume(), null, "handoff is consumed exactly once");
 
 console.log("solver plus: LP, MIP, QP, infeasible, nonconvex rejection and handoff passed");
+
+/* Handoff 2.2: the class list travels with the task and lands in the certificate. */
+const bankWithEntities = {
+  schema: "u3ve.bank/1.2", symbols: { x: { role: "independent", min: 0, max: 10 }, y: { role: "independent", min: 0, max: 10 } },
+  equations: [], constraints: [], objective: "x + y", objectiveSense: "max",
+  entities: [{ name: "котёл", class: "object", reason: "default_object" },
+             { name: "влажность", class: "attribute", reason: "property_prefix" }]
+};
+const carried = U3VE.SolverHandoff.entitiesOf(bankWithEntities);
+assert.equal(carried.length, 2);
+assert.equal(carried[1].reason, "property_prefix");
+U3VE.SolverHandoff.offer(U3VE.SolverHandoff.fromBank(bankWithEntities), { mode: "optimize", entities: carried });
+const withClasses = U3VE.SolverHandoff.consume();
+assert.equal(withClasses.meta.entities.length, 2);
+const certified = U3VE.SolverCore.run(U3VE.SolverCore.parseProblem(withClasses.text, { mode: "optimize", entities: withClasses.meta.entities }), { mode: "optimize" });
+assert.equal(certified.certificate.entities.length, 2);
+assert.equal(certified.certificate.entities[0].class, "object");
+const plain = U3VE.SolverCore.run(U3VE.SolverCore.parseProblem(withClasses.text, { mode: "optimize" }), { mode: "optimize" });
+assert.notEqual(plain.certificate.digest, certified.certificate.digest, "the digest binds the entity classes");
+console.log("solver plus: certificate carries entity classes with the rule behind each class");

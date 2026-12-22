@@ -128,17 +128,21 @@
       render(r);
       return r;
     } catch (e) {
+      /* The panel is the report: a refusal is shown where the result would be.
+         Rethrowing only put an uncaught error in the console of a working page. */
+      U.V22UI.state.last = null;
+      setActions(false);
       if (status) status.textContent = "failed · " + e.message;
       if ($("#v22-report")) $("#v22-report").innerHTML = '<div class="synth-diag error"><b>v22.error</b> · ' + esc(e.message) + "</div>";
-      throw e;
+      return null;
     }
   }
   function ensureResult() {
-    var r = U.V22UI.state.last;
-    return r || run();
+    return U.V22UI.state.last || run();
   }
   function loadIntoBank() {
     var r = ensureResult();
+    if (!r) return null;
     if (!U.SynthUI || typeof U.SynthUI.loadBank !== "function") throw new Error("Fragment Bank is not ready");
     var bank = bankFromResult(r);
     U.SynthUI.loadBank(bank);
@@ -149,12 +153,14 @@
   }
   function openStand() {
     var r = ensureResult();
+    if (!r) return null;
     if (!U.Synthesis || typeof U.Synthesis.openInStand !== "function") throw new Error("Main stand handoff is not ready");
     return U.Synthesis.openInStand(bankFromResult(r), { resolution: 36 });
   }
   function save() {
     var r = U.V22UI.state.last;
     if (!r) r = run();
+    if (!r) return null;
     var blob = new Blob([JSON.stringify(r, null, 2)], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -175,7 +181,7 @@
     $("#v22-run").addEventListener("click", function () { try { run(); } catch (e) {} });
     $("#v22-load").addEventListener("click", function () { try { loadIntoBank(); } catch (e) { if ($("#v22-status")) $("#v22-status").textContent = "failed · " + e.message; } });
     $("#v22-stand").addEventListener("click", function () { try { openStand(); } catch (e) { if ($("#v22-status")) $("#v22-status").textContent = "failed · " + e.message; } });
-    $("#v22-save").addEventListener("click", save);
+    $("#v22-save").addEventListener("click", function () { try { save(); } catch (e) { if ($("#v22-status")) $("#v22-status").textContent = "failed · " + e.message; } });
     setActions(false);
   }
   U.V22UI = { state: { last: null }, run: run, render: render, save: save, bankFromResult: bankFromResult, loadIntoBank: loadIntoBank, openStand: openStand };

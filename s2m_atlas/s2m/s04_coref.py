@@ -8,10 +8,15 @@ import re
 from ..core.models import Entity, IdentityCandidate
 from ..core.ids import uid
 from .archetypes import ORDINAL_PATTERN
+from .entity_policy import is_instance_head
+from .context import find_id
 
-ORD = re.compile(r"(?i)\b(перв\w*|втор\w*|трет\w*|четверт\w*|first|second|third|fourth|№\s*\d+)\b")
-HEAD_AFTER = re.compile(r"(?i)\b(?:перв\w*|втор\w*|трет\w*|четверт\w*|first|second|third|fourth|№\s*\d+)\s+([A-Za-zА-Яа-яЁё]+)")
-HEAD_BEFORE = re.compile(r"(?i)([A-Za-zА-Яа-яЁё]+)\s+(?:перв\w*|втор\w*|трет\w*|четверт\w*|first|second|third|fourth|№\s*\d+)")
+# "№ 7" has no word boundary before the sign, so the number form is its own
+# alternative: a leading \b would make it unreachable.
+_WORD_ORD = r"\b(?:перв\w*|втор\w*|трет\w*|четверт\w*|first|second|third|fourth)\b"
+ORD = re.compile(r"(?i)(?:(?P<word>" + _WORD_ORD[2:-2] + r")|(?P<num>№\s*\d+))")
+HEAD_AFTER = re.compile(r"(?i)(?:" + _WORD_ORD + r"|№\s*\d+)\s+([A-Za-zА-Яа-яЁё]+)")
+HEAD_BEFORE = re.compile(r"(?i)([A-Za-zА-Яа-яЁё]+)\s+(?:" + _WORD_ORD + r"|№\s*\d+)")
 ORD_MAP = {"перв": "1", "first": "1", "втор": "2", "second": "2", "трет": "3", "third": "3", "четверт": "4", "fourth": "4"}
 
 
@@ -19,7 +24,7 @@ def ordinal_key(text: str) -> str | None:
     m = ORD.search(text)
     if not m:
         return None
-    raw = m.group(1).lower().replace(" ", "")
+    raw = (m.group("word") or m.group("num")).lower().replace(" ", "")
     if raw.startswith("№"):
         return raw
     for prefix, key in ORD_MAP.items():
@@ -37,13 +42,18 @@ def entities_from_sentence(ctx, extraction) -> list[Entity]:
     out = []
     ord_key = ordinal_key(ctx.text)
     if ord_key:
-        head = _head(ctx.text) or "object"
-        ent = extraction.entity(f"{head}:{ord_key}", kind=head, ordinal=ord_key)
-        out.append(ent)
+        head = _head(ctx.text) or ""
+        if is_instance_head(head):
+            ent = extraction.entity(f"{head}:{ord_key}", kind=head, ordinal=ord_key)
+            out.append(ent)
     # Explicit stable identifiers are resolved; a bare name is only a candidate
     # when a conflicting ordinal exists.
-    for m in re.finditer(r"(?i)\b(?:№|no\.?|id)\s*([A-Za-zА-Яа-я0-9-]+)", ctx.text):
-        ent = extraction.entity(f"id:{m.group(1)}", kind="object", aliases=[m.group(0)])
+    # "Node" starts with "No": the marker needs a separator, or the word
+    # itself becomes an identifier.  "№ подаёт" is a damaged number, so the
+    # number-sign branch requires a digit.
+    for m in re.finditer(r"(?i)(?:№\s*(\d[\w-]*)|\b(?:no\.|id\s*[:#])\s*([\w-]+))", ctx.text):
+        ident = m.group(1) or m.group(2)
+        ent = extraction.entity(f"id:{ident}", kind="object", aliases=[m.group(0)])
         out.append(ent)
     for m in re.finditer(r"(?i)\b(организаци\w*|компани\w*|оборудовани\w*|площадк\w*|центр\w*|поставщик\w*)\s+([A-Z])\b", ctx.text):
         head, ident = m.group(1).lower(), m.group(2)
@@ -107,7 +117,7 @@ def identity_ambiguity(extraction, entity: Entity, candidates: list[IdentityCand
     if not candidates:
         return
     aid = extraction.new_id("ambiguity", f"identity:{entity.id}")
-    if any(a.id == aid for a in extraction.ambiguities):
+    if find_id(extraction, "ambiguities", aid) is not None:
         return
     extraction.ambiguities.append(Ambiguity(
         id=aid, project_id=extraction.project_id, kind=AmbiguityKind.IDENTITY,

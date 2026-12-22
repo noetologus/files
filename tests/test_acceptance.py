@@ -152,8 +152,13 @@ def test_adjectives_are_not_variable_names():
     p = run("Красный автомобиль имеет массу 2 т. Мощный двигатель потребляет 5 кВт.")
     mass = next(q for q in p.quantities if q.role == "mass")
     power = next(q for q in p.quantities if q.role == "power")
-    assert mass.attribute == "автомобиль"
-    assert power.attribute == "двигатель"
+    # The attribute is now the mathematical role; the noun is the entity, so an
+    # adjective still cannot become a name.
+    assert mass.attribute == "mass"
+    assert power.attribute == "power"
+    names = {e.id: e.canonical_name for e in p.entities}
+    assert names[mass.entity_id] == "автомобиль"
+    assert names[power.entity_id] == "двигатель"
     assert analyse("красный").pos == "adj"
     assert head_noun("Красный автомобиль") == "автомобиль"
     assert head_noun("Новую систему") == "систем"

@@ -1,0 +1,26 @@
+{
+  "schema": "s2m.events/1.0",
+  "note": "Events: when something happens. An event is a qualifier (period, shift), never the measured object.",
+  "events": [
+    {
+      "lemma": "обед",
+      "lang": "ru"
+    },
+    {
+      "lemma": "перерыв",
+      "lang": "ru"
+    },
+    {
+      "lemma": "совещание",
+      "lang": "ru"
+    },
+    {
+      "lemma": "lunch",
+      "lang": "en"
+    },
+    {
+      "lemma": "break",
+      "lang": "en"
+    }
+  ]
+}

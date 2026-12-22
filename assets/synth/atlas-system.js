@@ -833,7 +833,13 @@
       var planOut = safe(function () {
         /* allowScope stays false: node ds says a dataset is RELEVANT to a node, not that it measures a
            quantity. With no ledger entry nothing commits, which is the honest state of this atlas. */
-        return U.Bindings.plan(names, cat, { series: Object.keys(scoped), allowScope: false });
+        var units = Object.create(null), kinds = Object.create(null);
+        names.forEach(function (k) {
+          var row = S[k] || {};
+          units[k] = (row.units && row.units[0]) || row.unit || "";
+          kinds[k] = row.kind || "";
+        });
+        return U.Bindings.plan(names, cat, { series: Object.keys(scoped), allowScope: false, units: units, kinds: kinds });
       });
       ((planOut && planOut.bound) || []).forEach(function (b) { committed[b.symbol] = b.dataset; });
       bindings = (planOut && planOut.unresolved || []).slice(0, 24);

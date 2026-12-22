@@ -3,12 +3,14 @@ from __future__ import annotations
 from ..core.enums import GapType
 from ..core.models import Gap
 from .gap2query import queries
+from ..s2m.context import find_id
 
 
 def _gap(extraction, key, question, kind, affected, importance=0.6, uncertainty=0.6):
     gid = extraction.new_id("gap", key)
-    if any(g.id == gid for g in extraction.gaps):
-        return next(g for g in extraction.gaps if g.id == gid)
+    existing = find_id(extraction, "gaps", gid)
+    if existing is not None:
+        return existing
     g = Gap(id=gid, project_id=extraction.project_id, question=question, gap_type=kind,
             affected_ids=affected, importance=importance, uncertainty=uncertainty,
             provenance_ids=[], actions=[])

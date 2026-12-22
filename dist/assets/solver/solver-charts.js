@@ -100,16 +100,29 @@
     var box = { x: opts.left || 44, y: 18, w: g.w - (opts.left || 44) - 14, h: g.h - 50 };
     var m = frame(g, box, b.xmin, b.xmax, b.ymin, b.ymax, opts);
     series.forEach(function (s, si) {
-      var pts = (s.points || []).filter(function (p) { return finite(p.x) && finite(p.y) && (!opts.logY || p.y > 0); });
-      if (!pts.length) return;
+      var pts = s.points || [];
+      var drawable = function (p) { return finite(p.x) && finite(p.y) && (!opts.logY || p.y > 0); };
+      if (!pts.some(drawable)) return;
       g.ctx.strokeStyle = s.color || [C.cyan, C.amber, C.green, C.pink, C.violet][si % 5];
       g.ctx.lineWidth = s.width || 1.8; g.ctx.setLineDash(s.dashed ? [4, 4] : []);
       g.ctx.beginPath();
-      pts.forEach(function (p, i) { var x = m.x(p.x), y = m.y(opts.logY ? Math.log10(p.y) : p.y); if (i) g.ctx.lineTo(x, y); else g.ctx.moveTo(x, y); });
+      /* A point without a value is a gap, not a shortcut: filtering the nulls
+         out and joining the survivors drew a straight line across a region
+         where no solution exists. spanGaps opts back into that behaviour. */
+      var pen = false;
+      pts.forEach(function (p) {
+        if (!drawable(p)) { if (!opts.spanGaps) pen = false; return; }
+        var x = m.x(p.x), y = m.y(opts.logY ? Math.log10(p.y) : p.y);
+        if (pen) g.ctx.lineTo(x, y); else g.ctx.moveTo(x, y);
+        pen = true;
+      });
       g.ctx.stroke(); g.ctx.setLineDash([]);
       if (s.dots) {
         g.ctx.fillStyle = s.color || C.cyan;
-        pts.forEach(function (p) { g.ctx.beginPath(); g.ctx.arc(m.x(p.x), m.y(opts.logY ? Math.log10(p.y) : p.y), 2.4, 0, Math.PI * 2); g.ctx.fill(); });
+        pts.forEach(function (p) {
+          if (!drawable(p)) return;
+          g.ctx.beginPath(); g.ctx.arc(m.x(p.x), m.y(opts.logY ? Math.log10(p.y) : p.y), 2.4, 0, Math.PI * 2); g.ctx.fill();
+        });
       }
     });
     legend(g, series, box);

@@ -1,4 +1,4 @@
-"""u3ve.handoff/2.0 transport contract.
+"""u3ve.handoff/2.2 transport contract.
 
 The envelope is the only contract between the pipeline and the stand.  It is
 pure: time comes from an injected clock, storage is an injected mapping, and
@@ -7,18 +7,42 @@ order is fixed: read -> validate -> normalize -> apply -> consume -> journal.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Mapping, Protocol
 
 from .canonical import canonical_json, fnv1a32, fnv1a64
 from .errors import S2MError
 
-SCHEMA = "u3ve.handoff/2.0"
+SCHEMA = "u3ve.handoff/2.2"
 TTL_SECONDS = 86400
 MAX_BYTES = 32768
 KINDS = {"bank", "mir", "evidence", "report", "model-spec", "solver-task"}
 PAGES = {"mathesis", "synthesis", "nexus", "atlas", "index", "solver", "pipeline"}
+# The product calls index.html "the stand". One page must have one name in the
+# contract, so a caller's alias is rewritten rather than admitted to PAGES.
+PAGE_ALIASES = {"stand": "index"}
+
+
+def canonical_page(page: Any) -> str:
+    return PAGE_ALIASES.get(str(page), str(page))
 TIERS = {"A", "B", "C"}
+# 2.2: a bank may carry the participant class and the rule behind it, so the
+# receiving page can show why a name is an object and not a measurement.
+ENTITY_CLASSES = {"object", "attribute", "place", "source", "medium", "process",
+                  "container", "gloss", "ordinal_instance", "stable_id"}
+VERSION_FILE = Path(__file__).resolve().parent.parent / "version.json"
+
+
+def package_version() -> str:
+    """The release number lives in version.json; never repeat it as a literal."""
+    try:
+        return str(json.loads(VERSION_FILE.read_text(encoding="utf-8")).get("version", "unknown"))
+    except (OSError, ValueError):
+        return "unknown"
+
+
 REQUIRED_FIELDS = ("schema", "kind", "origin", "payload", "checksum",
                    "expiresAt", "envelopeId", "tier")
 ORIGIN_FIELDS = ("page", "action", "ts", "appVersion")
@@ -105,6 +129,15 @@ def validate_payload(kind: str, payload: Any) -> None:
             raise S2MError("H-05", message("H-05", field="symbols"))
         if not isinstance(payload.get("equations", []), list):
             raise S2MError("H-05", message("H-05", field="equations"))
+        entities = payload.get("entities")
+        if entities is not None:
+            if not isinstance(entities, list):
+                raise S2MError("H-05", message("H-05", field="entities"))
+            for row in entities:
+                if not isinstance(row, dict) or not str(row.get("name", "")).strip():
+                    raise S2MError("H-05", message("H-05", field="entities.name"))
+                if str(row.get("class", "")) not in ENTITY_CLASSES:
+                    raise S2MError("H-05", message("H-05", field="entities.class"))
         return
     if kind == "model-spec":
         if not payload.get("id") and not payload.get("formulaText"):
@@ -124,7 +157,7 @@ def validate_payload(kind: str, payload: Any) -> None:
 
 
 def seal(kind: str, payload: Any, *, origin: Mapping[str, Any], clock: Clock | None = None,
-         ttl: int = TTL_SECONDS, tier: str = "B", app_version: str = "25.0.0") -> dict:
+         ttl: int = TTL_SECONDS, tier: str = "B", app_version: str | None = None) -> dict:
     if kind not in KINDS:
         raise S2MError("H-06", message("H-06", kind=kind))
     if tier not in TIERS:
@@ -132,10 +165,10 @@ def seal(kind: str, payload: Any, *, origin: Mapping[str, Any], clock: Clock | N
     validate_payload(kind, payload)
     ts = int(origin.get("ts", clock.now() if clock else 0))
     origin_full = {
-        "page": str(origin.get("page", "pipeline")),
+        "page": canonical_page(origin.get("page", "pipeline")),
         "action": str(origin.get("action", "export-file")),
         "ts": ts,
-        "appVersion": str(origin.get("appVersion", app_version)),
+        "appVersion": str(origin.get("appVersion", app_version or package_version())),
     }
     if origin_full["page"] not in PAGES:
         raise S2MError("H-07", message("H-07", action=origin_full["page"]))
@@ -172,7 +205,7 @@ def validate(env: Any, *, now: int | None = None, seen: set[str] | None = None) 
     origin = env.get("origin")
     if not isinstance(origin, dict) or any(k not in origin for k in ORIGIN_FIELDS):
         return fail("H-05", field="origin")
-    if origin["page"] not in PAGES:
+    if canonical_page(origin["page"]) not in PAGES:
         return fail("H-07", action=origin["page"])
     if origin["action"] not in ACTIONS:
         return fail("H-07", action=origin["action"])

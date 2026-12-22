@@ -5,7 +5,7 @@
   "use strict";
   var U = global.U3VE = global.U3VE || {};
   var KEY = "u3ve.handoff.solver";
-  var SCHEMA = "u3ve.handoff/2.0";
+  var SCHEMA = "u3ve.handoff/2.2";
   var LEGACY = ["u3ve.solver.pending", "u3ve.mathgen.pending", "u3ve.synth.pending"];
   var JOURNAL_KEY = "u3ve.handoff.journal";
   var MIGRATED_KEY = "u3ve.handoff.solver.migrated";
@@ -17,24 +17,94 @@
     var hi = num(s && s.max) ? s.max : (Array.isArray(s) ? s[1] : null);
     return num(lo) && num(hi) ? " [" + lo + ", " + hi + "]" : "";
   }
+  /* The solver text carries numbers, not classes: the class list travels in the
+     envelope meta so the certificate can name the participants it was built on. */
+  function entitiesOf(bank) {
+    var rows = bank && Array.isArray(bank.entities) ? bank.entities : [];
+    return rows.slice(0, 40).map(function (e) {
+      return { name: String(e && e.name || ""), "class": String(e && e["class"] || ""), reason: String(e && e.reason || "") };
+    }).filter(function (e) { return e.name && e["class"]; });
+  }
+  /* The solver text carries bare numbers, so a bank that mixes kW and MW loses
+     its scale the moment the annotations are stripped: 4500 kW arrived as
+     4500 MW and the power balance was wrong by 1000. Every value is therefore
+     converted to one base unit per dimension — the unit most symbols already
+     use, and the larger one on a tie, so the numbers stay small. */
+  function unitPlan(bank) {
+    var NU = U.NexusUnits, symbols = bank && bank.symbols || {}, out = { base: {}, factor: {} };
+    if (!NU || !NU.parse || !NU.dimText) return out;
+    var groups = {};
+    Object.keys(symbols).forEach(function (k) {
+      var s = symbols[k] || {}, u = String(s.unit || "").trim();
+      if (!u) return;
+      var p = NU.parse(u);
+      if (!p.ok || !p.unit.dim) return;
+      var key = NU.dimText(p.unit.dim);
+      if (!key || key === "1") return;
+      (groups[key] = groups[key] || []).push({ k: k, unit: u, factor: p.unit.factor });
+    });
+    Object.keys(groups).forEach(function (key) {
+      var rows = groups[key], counts = Object.create(null), best = null, bestCount = 0;
+      rows.forEach(function (r) {
+        counts[r.unit] = (counts[r.unit] || 0) + 1;
+        var better = counts[r.unit] > bestCount ||
+          (counts[r.unit] === bestCount && best && r.factor > (NU.parse(best).unit.factor || 0));
+        if (better) { best = r.unit; bestCount = counts[r.unit]; }
+      });
+      out.base[key] = best;
+      var bf = NU.parse(best).unit.factor;
+      rows.forEach(function (r) {
+        var f = bf ? r.factor / bf : 1;
+        if (Math.abs(f - 1) > 1e-12) out.factor[r.k] = f;
+      });
+    });
+    return out;
+  }
+  function scaled(factor, literal) {
+    if (factor == null) return String(literal);
+    return "(" + literal + ") * " + String(Number(factor.toPrecision(12)));
+  }
+  function literalValue(expr) {
+    var text = String(expr == null ? "" : expr).trim();
+    return /^[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?$/.test(text) ? Number(text) : null;
+  }
+  function baseUnitFor(plan, unit) {
+    var NU = U.NexusUnits;
+    if (!NU || !NU.parse) return unit;
+    var p = NU.parse(unit);
+    if (!p.ok || !p.unit.dim) return unit;
+    return plan.base[NU.dimText(p.unit.dim)] || unit;
+  }
   function fromBank(bank) {
     var lines = [], symbols = bank && bank.symbols || {};
+    var plan = unitPlan(bank);
     var defined = {};
     (bank && bank.equations || []).forEach(function (e) { if (e.lhs) defined[e.lhs] = 1; });
     Object.keys(symbols).forEach(function (k) {
       var s = symbols[k] || {};
       var leaf = !defined[k];
+      var f = plan.factor[k];
       if (s.kind === "binary") lines.push("@binary " + k + (leaf ? range(s) : ""));
       else if (s.kind === "integer") lines.push("@integer " + k + (leaf ? range(s) : ""));
-      else if (leaf && s.role === "independent" && num(s.min) && num(s.max)) lines.push(k + " in [" + s.min + ", " + s.max + "]");
-      else if (s.role === "parameter") lines.push("@param " + k + " = " + (num(s.value) ? s.value : 1) + range(s) + (s.unit ? " unit=" + s.unit : ""));
-      else if (s.role === "constant" && num(s.value)) lines.push(k + " = " + s.value);
+      else if (leaf && s.role === "independent" && num(s.min) && num(s.max)) lines.push(k + " in [" + (num(f) ? s.min * f : s.min) + ", " + (num(f) ? s.max * f : s.max) + "]");
+      else if (s.role === "parameter") lines.push("@param " + k + " = " + (num(s.value) ? (num(f) ? s.value * f : s.value) : 1) +
+        (num(s.min) && num(s.max) ? " [" + (num(f) ? s.min * f : s.min) + ", " + (num(f) ? s.max * f : s.max) + "]" : "") +
+        (s.unit ? " unit=" + baseUnitFor(plan, s.unit) : ""));
+      else if (s.role === "constant" && num(s.value)) lines.push(k + " = " + (num(f) ? s.value * f : s.value));
     });
     (bank && bank.equations || []).forEach(function (e) {
-      if (e.lhs && e.rhs) lines.push(e.lhs + " = " + e.rhs);
+      if (!e.lhs || !e.rhs) return;
+      var f = plan.factor[String(e.lhs).trim()];
+      var literal = num(f) ? literalValue(e.rhs) : null;
+      /* Only a pure literal may be rescaled: a compound right-hand side mixes
+         symbols whose units are already handled by their own values. */
+      lines.push(e.lhs + " = " + (literal == null ? e.rhs : scaled(f, literal)));
     });
     (bank && bank.constraints || []).forEach(function (c) {
-      if (c.lhs && c.rhs) lines.push("constraint " + c.lhs + " " + c.op + " " + c.rhs);
+      if (!c.lhs || !c.rhs) return;
+      var f = plan.factor[String(c.lhs).trim()];
+      var literal = num(f) ? literalValue(c.rhs) : null;
+      lines.push("constraint " + c.lhs + " " + c.op + " " + (literal == null ? c.rhs : scaled(f, literal)));
     });
     if (bank && bank.objective) lines.push((bank.objectiveSense === "max" ? "maximize " : "minimize ") + bank.objective);
     return lines.join("\n");
@@ -132,8 +202,31 @@
     try { s.setItem(MIGRATED_KEY, "1"); } catch (e4) {}
     return out;
   }
+  /* A Fragment Bank line carries its unit in brackets: `P_pv [kW] = 4500`.
+     The solver grammar has no unit annotations, so they are stripped here —
+     one place, before the envelope — instead of failing inside the parser. A
+     range `[0, 10]` never matches: its bracket holds a comma. */
+  function stripUnits(text) {
+    return String(text == null ? "" : text).split(/\r?\n/).map(function (line) {
+      return line.replace(/\b([A-Za-z_]\w*)\s*\[([^,\]\n]*[A-Za-z\u20ac$\u20bd][^,\]\n]*)\]/g, "$1");
+    }).join("\n");
+  }
+  /* The receiving page already honours meta.mode; the sender must name the
+     right one. An ODE bank belongs in Simulate, an objective in Optimize, an
+     explicit sweep in Explore. */
+  function modeFor(bank) {
+    if (!bank) return "solve";
+    var rows = bank.equations || [];
+    var ode = !!(bank.ode && ((bank.ode.equations || []).length || (bank.ode.states || []).length));
+    if (!ode) ode = rows.some(function (e) { return /\bd[A-Za-z_]*\s*\/\s*d\s*t\b/.test(String(e.lhs || "") + String(e.rhs || "")); });
+    if (ode) return "simulate";
+    if (bank.objective || (bank.problems && bank.problems[0] && bank.problems[0].objective)) return "optimize";
+    var sweep = (bank.options && bank.options.sweep) || (bank.meta && bank.meta.sweep) || (bank.axes && bank.axes.sweep) || null;
+    if (sweep) return "explore";
+    return "solve";
+  }
   function offer(text, meta) {
-    text = line(text);
+    text = stripUnits(line(text));
     if (!text) return { ok: false, message: "The model has no solver text." };
     if (text.length > 900000) return { ok: false, message: "The model is too large for the local handoff; use Export JSON and Import bank." };
     migrateLegacy();
@@ -175,5 +268,5 @@
       return p && p.schema === SCHEMA ? p : null;
     } catch (e) { return null; }
   }
-  U.SolverHandoff = { schema: SCHEMA, key: KEY, legacyKeys: LEGACY.slice(), fromBank: fromBank, fromModel: fromModel, offer: offer, consume: consume, peek: peek, migrateLegacy: migrateLegacy };
+  U.SolverHandoff = { schema: SCHEMA, key: KEY, legacyKeys: LEGACY.slice(), fromBank: fromBank, unitPlan: unitPlan, stripUnits: stripUnits, modeFor: modeFor, entitiesOf: entitiesOf, fromModel: fromModel, offer: offer, consume: consume, peek: peek, migrateLegacy: migrateLegacy };
 })(typeof window !== "undefined" ? window : globalThis);

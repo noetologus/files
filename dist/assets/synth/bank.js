@@ -94,6 +94,25 @@
         symbols[name] = symbol(name, { role: "independent", min: Math.min(a, b), max: Math.max(a, b), value: (a + b) / 2, unit: unit, source: "text" });
         return;
       }
+      /* `<name> [unit] = <expr>` is the same declaration as `<name> [unit] in [...]`
+         with a value instead of a range. Without this branch the unit stayed on
+         the left side, `splitEquation` saw "P_pv [kW]" as the target, the target
+         became empty and the symbol lost its unit. */
+      var typed = /^([A-Za-z_]\w*)\s*\[([^\]]*)\]\s*=\s*(.+)$/.exec(line);
+      if (typed) {
+        var tname = typed[1], tunit = typed[2].trim(), trhs = clean(typed[3]);
+        if (isNum(num(trhs, NaN))) {
+          symbols[tname] = symbol(tname, { role: "constant", value: num(trhs, 0), unit: tunit, source: "text" });
+          return;
+        }
+        if (!symbols[tname]) symbols[tname] = symbol(tname, { role: "output", unit: tunit, source: "text" });
+        else if (!symbols[tname].unit) symbols[tname].unit = tunit;
+        equations.push({
+          id: "eq" + (equations.length + 1), lhs: tname, rhs: trhs, target: tname,
+          kind: "assignment", unit: tunit, source: "text", line: i + 1
+        });
+        return;
+      }
       var constraint = /^constraint\s+(.+?)\s*(<=|>=|!=|==|=|<|>)\s*(.+)$/i.exec(line);
       if (constraint) {
         /* `constraint x + y = 4` is the natural spelling of an equality row.
@@ -140,6 +159,9 @@
          normalize — otherwise the second normalize every consumer performs erases the very rows that
          left bank.equations, and the bank looks thinner than the atlas it came from. */
       problems: Array.isArray(input.problems) ? input.problems.slice() : [],
+      /* Handoff 2.2, additive: the participant class and the rule behind it.
+         Dropping it here would hide the answer on the second normalize. */
+      entities: Array.isArray(input.entities) ? input.entities.slice() : [],
       axes: Object.assign({}, input.axes || {}), options: Object.assign({ resolution: 42, maxIterations: 40, tolerance: 1e-8 }, input.options || {}),
       diagnostics: Array.isArray(input.diagnostics) ? input.diagnostics.slice() : [],
       provenance: input.provenance || null,

@@ -138,6 +138,21 @@ network at runtime. Three pages share one runtime:
 - Keep `core/` free of I/O, clocks and network; run `s2m audit` after edits.
 - Fixtures F-01…F-18 live in `s2m_atlas/eval/fixtures.py`; gates must pass
   before claiming any improvement.
+- `s2m/role_registry.py` is the ru/en/nl attribute-cue table (30 pairs). It
+  resolves a word only in its own language and `require_role` refuses an
+  unlisted word with `RoleUnavailable`; G-54 checks parity. The table is a
+  lexicon, so it is exempt from the G-12 grep like `taxonomy.py`.
+
+## Delivery archive invariants (v28.1)
+- The archive must reproduce its own numbers: `fixtures/`, `artifacts/`,
+  `tools/gates/`, `scope-manifest.json`, `deploy-manifest.json`,
+  `assets-manifest.json`, `package-lock.json` and `.github/` ship with it.
+- Extracting the zip and running `python3 -m s2m_atlas gates --fast` must give
+  51 passed, 1 skipped, 0 failed; the skip is G-8 (coverage runs `tests/unit`,
+  a repository suite). Verify this after any packaging change.
+- Budget gates G-28, G-47 and G-48 treat a missing `assets/engines/highs/highs.wasm`
+  as "base archive", not as a failure.
+- G-31 decides on the Python half when `node_modules/acorn` is absent, and says so.
 
 ## Stand and Solver v25 (current)
 - The stand is `index.html` / `u3ve-standalone.html`; the solver is
@@ -210,3 +225,546 @@ network at runtime. Three pages share one runtime:
   parses production JS with Acorn and refuses fixture IDs/acceptance values.
 - Commands: `npm run test:all`, `npm run lint`, `npm run gate:fast`,
   `npm run gate:all`, `npm run quality`. Delivery archives are `v26`.
+
+## v28 performance invariants (keep them)
+- Never dedupe by scanning a collection: use `find_id(extraction, "<collection>", id)`
+  from `s2m_atlas/s2m/context.py` (lazy id index, works on duck-typed contexts)
+  and `collect_provenance(extraction, "<collection>")` for provenance lookups.
+  Linear scans here made the pipeline O(n²) and OOM-killed the sandbox.
+- `detect_conflicts` buckets by `(entity_id, role)` and refuses quantities
+  without an identified entity. A contradiction needs a subject; do not "fix"
+  this by comparing entity-less quantities again.
+- Budget: 4000 sentences / 131 KB parse in ~14 s with a 30 s `G-52` budget.
+  A regression to >20 s means a new quadratic scan was introduced.
+- Gate expectations are release-scoped: `G-5` pins the requirement count (210)
+  and `G-36` pins the release marker; bump both with `version.json`.
+- `G-47`: synthesis is budgeted at 4 MiB (1 MiB is the embedded `V22Data`
+  payload); the other pages stay at 3.5 MiB, Solver Plus at 6.5 MiB.
+- Packaging names come from `tools/package.py` (`NAME`, `PLUS_NAME`) and
+  `DELIVERY_V28.md` must stay in `DOCS`. After any page or asset change rebuild
+  the six standalone artifacts, then `package.py`, `deploy-site.py` and the two
+  freshness checks.
+
+## v28.1 corpus and Russian extraction invariants
+- `fixtures/golden_corpus.json` (400 texts, 17 strata) is the yardstick;
+  `s2m_atlas/eval/measured.py::run_corpus_measurement` measures it and
+  `artifacts/corpus/measurement.json` stores the run. Never read the corpus
+  from production code.
+- Frontier is scored twice: `frontier_accuracy` (exact) and
+  `frontier_at_least_accuracy` (the pipeline reached at least the level the
+  text supports). Only the second one means something across extractors that
+  stop at different levels; a pipeline that extracts nothing reports `L0`.
+- `math/dim.py::ALIASES` holds the unit lexicon, including Russian inflected
+  count, person, currency and duration nouns (`детали`, `станков`, `рублей`,
+  `часов`). `PERIOD_UNIT` composes a count unit with a written period
+  (`1200 бутылок в час` → `piece/h`); currency deliberately does not compose,
+  because a monthly rent is an amount, not a rate.
+- `_unit_after` accepts an abbreviated scale with its dot (`850 тыс. руб.`).
+  Without that, the scale group backtracks and reads `тыс.` as the unit.
+- `s2m/text.py` does not end a sentence after a scale or unit abbreviation when
+  the next word is lowercase, so `850 тыс. руб. в месяц.` stays one sentence and
+  `200 км. Первый` still splits.
+- Attribute = dimension class + domain cue: `archetypes.CUE_ATTRIBUTES` refines
+  `CUR^1` into revenue/unit_cost/price/profit/cost and `1` into
+  efficiency/humidity/accuracy/margin. Domain lexemes belong in the
+  anti-fixture marked regions only.
+- Version `28.1.0` has one source: `s2m_atlas/eval/generate.py::VERSION`. Run
+  `python3 -m s2m_atlas.eval.generate` to regenerate `version.json`,
+  `requirements.json` and both registries; `G-3`, `G-36`, `G-50` fail otherwise.
+- `G-8` is `SKIP` at 78.25 % coverage against a 95 % requirement: a measured
+  gap, never reported as a pass.
+
+## v28.1 second pass: rates, dates and contradictions
+- A rate may name its period instead of a unit: `0.05 1/с` (a token that starts
+  with a digit) and `0.02 per second` both parse to `T^-1`. A count unit still
+  composes with a written period; a currency amount still does not.
+- One adjective-like token may stand between a number and its noun
+  (`5 входящих связей`). The Russian adjective ending decides, because the
+  morphology table calls the participle `входящих` a noun.
+- A month suppresses a number only when it directly follows it and no unit
+  intervenes. The old twenty-character window dropped `4.2 млн руб. за январь`.
+- A bare number is a quantity only when a cue declares its dimension
+  (`плотность`, `индекс`, `число`, `глубина`). Every other bare number stays
+  unextracted: no unit is invented from the subject noun.
+- `math/conflicts.py` refuses three false pairs: a count is identified by its
+  noun (`вершин` ≠ `рёбер`), a change cue in one sentence (`вырос`, `с 100 до
+  118`) is a delta, and one sentence naming two time slices is a series. Real
+  contradictions are two sentences about one object.
+- A percent keeps the written number: `3 %` is `value 3.0`, `unit "%"`,
+  `factor 0.01`. Dividing by 100 in the extractor normalised the value twice,
+  because `unit_factor` already carries 0.01.
+- A number may contain the OCR letters `O`/`О` only between digits; otherwise
+  `1450 об/мин` loses the first letter of its unit. A year unit skips only
+  `19xx`/`20xx`, so `5730 лет` stays a duration.
+- The entity of a quantity is the object measured, not the property word: when
+  the first noun of the subject phrase is a property (archetype role or the
+  short list in `s07_quant`), the last noun of the phrase is the entity. Generic
+  words (`тело`, `пункт`, `объект`) do not win, so the motion fixtures stay
+  solvable; in a passive clause the trailing property noun is the entity.
+- Russian nouns whose suffix looks like a verb or adverb (`сеть`, `терминал`,
+  `топливо`, `изделие`, `вращение`) live in `NOUN_EXCEPTIONS`; `-ение/-ание/-яние`
+  is a noun suffix and is checked before the adjective suffixes.
+- A contradiction needs two assertions: two values in one sentence are a list
+  unless the sentence carries an explicit contrast word (`но`, `однако`, `but`).
+- Corpus numbers are reproducible: `python3 -m s2m_atlas.eval.measured --write
+  artifacts/corpus/measurement.json` prints the totals and stores the run.
+
+## v28.3 entity stage
+- `s2m_atlas/s2m/s07_quant.py` owns participant extraction: `ensure_participants`
+  splits a sentence into subject, object and prepositional complement, and
+  `_entity_noun` picks the thing a value describes (process nouns and generic
+  words are never entities; a property only when the document names nothing
+  else). Rules: `ENTITY_POLICY_V29.md` (v29); `ENTITY_EXTRACTION_V28.md` is
+  the v28 history.
+- `_noun_like` restores nouns the morphology table mislabels: genitive after a
+  noun (`вала`, `котла`), instrumental after a verb (`водой`), prepositional
+  adverb (`контуре`), English `other` nouns. Context only, never a word list.
+- A number is an ordinal only when it is not a value and not a hyphenated label
+  (`Насос 1` yes, `Напряжение 220 В` and `КВ-1` no).
+- A table row states its columns in parallel (`Норма | Факт` conflicts), two data
+  rows are two objects, and a bare year header is a time slice.
+- Measured (run `f6da9753f2da810ca0174e17`, `artifacts/corpus/measurement.json`):
+  attribute 0.9640, entity F1 0.7387 (P 0.6912 / R 0.7932), quantity 0.9388,
+  conflict 1.0, frontier 0.9450/0.9900, 187 documents with a miss.
+- Entity F1 target 0.80 is **not met**; the limit is the corpus convention about
+  location and source nouns. Do not add document-specific word lists to close
+  it — `G-12`/`G-31` reject corpus lexemes in production code.
+- Version `28.3.0` is generated by `s2m_atlas/eval/generate.py::write()`; at
+  that release the gates were 52 passed, 1 skipped, 0 failed.
+
+## v28.4 entity precision (current)
+- Corpus numbers, `run_id 58c6acb7708c5b01ec5007f7`, 400 authored documents:
+  entity tp/fp/fn 431/101/43, P 0.810, R 0.909, F1 0.8569, `miss_count` 118;
+  quantity F1 0.9388, attribute 0.9640, conflict 1.0, frontier 0.945/0.990.
+- The release is **28.4.0, not 29.0.0**, and that is deliberate: `ROADMAP_V29.md`
+  §1.1 forbids shipping v29.0 before P0, and §4 `R6` asks for P ≥ 0.85,
+  R ≥ 0.91, `miss_count` ≤ 95. Two of the three are missed and `R2` (lemma
+  instead of stem) is not implemented. Status and the exact open list are in
+  `ROADMAP_V29.md` §15.
+- `tools/set_version.py` is the only supported way to move the version. It now
+  sweeps `package.json` and `s2m_atlas/pyproject.toml` (three-part pattern) and
+  `tools/package.py::PLUS_NAME`; before v28.4 those three were not carriers, so
+  a sweep shipped `u3ve-solver-plus-v28.zip` next to a `v29` base archive and
+  left `package.json` at the old number.
+- Version assertions must derive from `s2m_atlas/eval/generate.py::VERSION`.
+  `tests/unit/test_requirements_v27.py::_contract_smoke` used
+  `startswith("28.")` and carried 30 tests, so one bump turned 30 green tests
+  red; `G-36`/`G-50` compared the literal `"v28"` the same way.
+- `tools/package.py` copies from the git index: commit before packaging, or the
+  archive ships stale documents. Three defects were found only by extracting the
+  archive and running the suite inside it: `package.json` missing (while
+  `package-lock.json` shipped), `tools/corpus/` missing (broke
+  `build-golden-corpus.py`), `lock/requirements.lock` missing (`T-211`).
+- Gates at this release: 53 passed, 0 skipped, 0 failed; `pytest -q tests`:
+  732 passed; `tests/unit`: 625 passed; `G-8` coverage 95.14 %.
+
+## v29 state (in progress on feat/v28-tz111)
+- Gates: `python3 -m s2m_atlas gates --fast` → **55 passed, 0 skipped** (G-54
+  ru/en/nl role parity, G-55 lemma-not-stem).
+- Corpus (authored, **450 docs / 18 strata**; the 17th is English `en_basic`
+  (`tools/corpus/strata_e.py`, `G-401…G-425`), the 18th is Dutch `nl_basic`
+  (`tools/corpus/strata_n.py`, `G-426…G-450`)): entity F1 **0.933678**
+  (542/42/35), precision 0.928082, recall 0.939341, miss_count **64**, run
+  `c9fa48f048663280c08a736c`, corpus `db4d0c83…`; quantity F1 0.972
+  (486/13/15), conflict F1 1.0, attribute 0.967078. English stratum:
+  P 1.0, R 0.923077, F1 0.96 (48/0/4), quantity F1 0.928571.
+  Dutch stratum: P 0.961538, R 0.980392, F1 0.970874 (50/2/1), quantity F1
+  0.928571, attribute 1.0, miss_count 3.
+  v29.3 closed: count-noun rates (`rate 500 1/min`), currency word forms
+  (`rubles`/`dollars`/`euros`), preposition-vs-symbol (`in the heating system`),
+  counted object kept as participant. Period list is built from `PERIOD_UNIT`,
+  never as a Russian literal (anti-fixture greps stay honest).
+  v29.4 adds `_copular_subject`: a measure joined to its value by a copula
+  (`is/are/составляет`) stays a participant (`Temperature is 22 degC`), while
+  `Температура воздуха 22 °C` and `ток 2 А` keep only the owner/subject. The
+  rule is deliberately narrow: a "value carrier" variant that kept any measure
+  with a value raised entity fp from 47 to 63 and broke `G-043`, `G-055`,
+  `G-128` and ten more, so it was rejected by measurement, not by taste.
+- `policy_delta` vs 28.4.0 (join on the 400 shared IDs): 45 fixed, 2 broken
+  (`G-380` corrupted word loses `расход`; `G-394` second segment with a damaged
+  number loses `напряжение`), 160 changed, 193 unchanged. Never hide those.
+- English path: `EN_NOUNS`/`EN_ADJ` are closed lists in `s2m/s02_morph.py`;
+  `lemma_noun`/`lemmas.lemma` reduce regular ASCII plurals; `_subject` splits on
+  `and/и/а/но`; months are temporal, not participants. Known gaps: `of`-owner,
+  second value in one sentence takes the first subject's attribute, `500
+  requests per minute` (unit only after `per`), `boiler/coolant/system`.
+- K2: `s2m/lemmas.json` is the noun index (225 entries); unknown words are
+  returned unchanged, never truncated. Case variants live in
+  `lemmas._stem_variants` (genitive, fleeting vowel, instrumental `-ением`/`-ом`).
+- `s07_quant.demote_secondary` drops an adjective-evaluated subject only at
+  clause end and only while another participant remains.
+- v29.6 numeric rules (all measured, miss list diffed by ID): scientific
+  notation in `NUMBER`/`NUM`; `с A до B <unit>` yields two values; a unit
+  followed by a noun (`12 m3 water`) names a medium unless the noun is a measure
+  (`28 m head`); `diameter/thickness/density/tolerance` are measures in ru/en/nl;
+  a change verb makes `в <период>` a rate (`м в сутки` → `m/day`) while `%`
+  stays a share; `на 100 км` is a norm base, not a measurement; a scale word
+  applies to the alternatives of a mixed-script text; plural unit forms
+  (`tonnes`, `metres`) and count nouns (`задач`, `узлов`) are units;
+  `от A до B` and `28–30 л` name both readings; `08:00` is a clock reading;
+  adjectives, ordinals and short participles are never participants
+  (`drop_modifier_entities` runs after the frames pass).
+  One accepted regression: `G-177` (label expects a rate without time).
+- NL runs through the pipeline (`s01_lang` → `s2m/nl_morph.py` → `s07_quant`),
+  but the lexicons are corpus-sized, not language-sized: unknown words stay
+  unknown instead of being guessed.
+
+## v29 quantity invariants (bounds, symbols)
+- A bound sentence is one reading: the quantity carries `bound_op`/`bound` and
+  keeps no symbol of its own, so it cannot dilute the ladder index or collide
+  with the value it bounds.  When the bound is read before the sentence that
+  measures the same value, the value inherits the bound and the bound-only
+  reading is dropped (`G-11` variant 5).
+- Symbolic limits (`≤ 40 %`) stay constraints only; word markers
+  (`не более`, `не менее`, `at most`) also emit the reading.  The missing value
+  in a symbolic limit keeps its `gap` (`G-25`).
+- Never write fixture sentences into production comments: `G-12` greps
+  `s2m/`, `core/`, `math/` for fixture lexemes.
+
+## v29.8 holdout and the entity conventions it pinned
+- `fixtures/holdout_labels.json` (60 texts, ru/en/nl) is scored by
+  `s2m_atlas/eval/holdout.py` and gate **G-56**; thresholds are 0.90 for
+  entity, class and quantity.  Labels are agent-authored
+  (`annotator: "agent:…"`, `independent_human_review: false`) — the gate proves
+  the rules generalise beyond the corpus, it does not replace the human gate.
+- A process is a legitimate participant: the corpus ground truth keeps
+  `поставка`/`levering` as the entity.  So `PROCESS_NOUNS_LATIN` only
+  classifies, while entity selection keeps using the Russian `PROCESS_NOUNS`
+  through `_ru_process()`.
+- `display_unit` rewrites only non-Latin tokens: `т/ч`→`t/h`, `об/мин`→`rpm`,
+  but `min` stays `min` and Dutch `stuks/shift` keeps its spelling.
+- A spatial preposition makes the next form a noun even when the morphology
+  calls it a verb (`давление в магистрали` → `магистраль`).
+- Dutch numbers: a dot before one digit is decimal (`1.5`), three digits are a
+  thousands separator (`1.200`).
+- Five holdout misses are recorded in `ROADMAP_V29.md` §16.10 instead of being
+  tuned away; three of them are Dutch/English compounds of a property carrier.
+
+## v29.9 entity rules (46-document tail)
+- The lemma dictionary decides before the ending: a token the suffix table
+  calls a verb at confidence ≤ 0.5 but `lemmas.json` knows as a noun is a noun
+  (`агрегат`, `кредит`).
+- A pronoun or a stop word is never the object of a phrase; a short participle
+  (`SHORT_PARTICIPLES`) is a predicate; an anaphoric adjective
+  (`ANAPHOR_ADJ`) is never a participant.
+- An event or medium after a preposition is an adverbial
+  (`приводит в движение генератор`); the same word as a subject or a genitive
+  dependent is a participant (`траектория движения`).
+- A measure that a preposition hands to a thing describes that thing, but only
+  in a bare noun phrase with no predicate (`Давление в контуре`); a clause
+  keeps both participants (`Система регулирует давление в контуре`).
+- A table header in `TABLE_CATEGORY` (`Показатель`) names the table; the row
+  labels carry the objects.
+- Dutch compounds are split only against the closed `NL_NOUNS` lexicon
+  (`nl_morph.split_compound`); a property head hands the object to its
+  modifier (`netspanning` → `net`, `verwarmingssysteem` → `systeem`).
+  Compound expansion happens in place, never per word, or the phrase rules
+  lose their context.
+- A space inside a number is a thousands group only when it holds exactly
+  three digits (`1 200` is 1200, `850 2` is 850).
+- Accept a rule only after the full 450-document measurement plus a
+  document-level diff of produced entities; rejected attempts and their
+  numbers live in `ROADMAP_V29.md` §16.11.1.
+- `G-419` (`pump station`), `G-047`, `G-313` remain open; do not tune them
+  per document.
+
+## Browser audit v29 (audits/07…08)
+- `tools/ui-crawl.py` walks every control on every shipped page and classifies
+  each as OK / NOOP / ERROR / BLOCKED / SKIP / REPLACED / GONE. Identity is a
+  structural path (`tag#id:nth-of-type(n)`) plus a stable key, never `nth(i)`;
+  a control is re-acquired before every action, and the worklist re-enumerates
+  after each click so panels revealed later are still covered.
+- Two runs per page matter: a plain load and a prepared one (`--setup`), because
+  half the panels only exist after a parse or a solver run. Final numbers:
+  960 actions, 948 OK, 9 NOOP (single-option selects), 3 ERROR (`/api/health`
+  404 on an explicit click), 0 BLOCKED.
+- `GONE` means "not in this view": it is counted, never given a row or budget.
+- Gate plumbing: `tools/gate-lib.sh::pick_python` must see the project venv, or
+  all 11 browser gates skip under a green summary. It now searches
+  `$U3VE_PYTHON`, `$VIRTUAL_ENV`, `.venv` upward from the repo root, the
+  universal tree, then `python3`.
+- Every gate HTTP server uses `ThreadingMixIn`: a single-threaded
+  `socketserver.TCPServer` starves the browser's six connections and
+  `wait_until="networkidle"` then times out on a healthy page.
+- Skip links sit above the viewport until focused. Reveal them with Tab after
+  resetting Chrome's sequential-focus starting point (focus `body` with
+  `tabindex="-1"`), not with `blur()` alone.
+- `pytest tests/test_acceptance.py tests/test_v25_engine.py` takes ~790 s; a
+  600 s timeout is a false failure, not a hang.
+
+## v29.0.1 solver and delivery invariants
+- A ranged leaf (`x in [a, b]`) is an input for Synthesis and an unknown for
+  Solve: `solve()` promotes it when it appears in an implicit row, and
+  `boundsFor` keeps its range. Explore pins a sample by collapsing
+  `min = max = v`, never by setting `given`, or the sample becomes an unknown.
+- `U.SynthODE` keeps the accepted history on a blow-up: `t`/`y` are arrays,
+  `tStop`/`yStop` name the singular step, `blowUp: true`. A scalar `t` used to
+  reach the chart and crash it. `simulate()` maps that to `status: "blow-up"`
+  plus `ode.blow-up`, and the certificate rejects it with `finite-state`.
+- An expired handoff envelope is housekeeping, not a refusal: `mathesis.html`
+  drops a stale `u3ve.handoff.bank`/`evidence` at load and never shows `H-04`
+  for a transfer that was not attempted. `H-03`, `H-05`, `H-13` still surface.
+- `SolverEngines.load()` falls back to `loadMainThread()` when a Worker cannot
+  start, and `importModule()` falls back to a Blob import (relative specifiers
+  and `import.meta.url` rebased) when the host serves `.mjs` with the wrong
+  MIME. `solver.html` allows `blob:` in `script-src` for that path; the plus
+  standalone builder adds `blob:` only when it is missing.
+- Gates: `tools/handoff-nav-e2e.py` (8 checks: stand → solver, navigation,
+  stale-envelope H-04, blow-up) and `tools/engine-serve-check.py` (HiGHS on a
+  correct-MIME host and on an octet-stream host) are part of
+  `tools/gates.sh` browser gates.
+
+## v29.0.1 asset cache invariant
+- Every `?v=` is the first 10 hex of sha256 of the file it points to, not a
+  revision number. `tools/asset-versions.py --write` rewrites HTML `src`/`href`
+  and the JS-internal refs (`new Worker`, `importScripts`); `--check` fails when
+  a module changed and its `?v=` did not.
+- Why: nginx serves JS with `max-age=604800`. With hand-kept numbers
+  (240/243/250) a changed module kept its old URL, the browser replayed the
+  cached copy and the fix was invisible — stand12 and the 20261222-004356
+  deploy. With a content hash the URL changes exactly when the bytes change.
+- Page links (`*.html?v=`) are deliberately not hashed: HTML is `no-cache`, and
+  two pages referencing each other would make each hash depend on the other.
+- `tools/deploy-site.py` refuses to build a tree whose versions are stale, and
+  `asset-versions` is a gate in `tools/gates.sh`. Contract tests:
+  `python3 -m pytest tests/test_asset_versions.py`.
+- `tools/synthesis-check.js` and `tools/unify-check.js` used to require a shared
+  numeric epoch for a module family; that rule is replaced by the hash equality
+  above, because "same epoch" now means "identical bytes".
+
+## v29.1 solver core invariants
+- Simulate accepts index-0 DAEs: `dX/dt = ...` plus plain `alias = expr`
+  lines. `aliasPlan` orders the aliases by dependency and substitutes them into
+  the derivative ASTs before compilation; a cycle returns `ALGEBRAIC-LOOP`
+  instead of integrating an undefined value (that path used to hang the page).
+- The integrator is bounded: `maxSteps` counts *attempts*, a non-finite error
+  estimate ends the run as a blow-up (a NaN used to make `h *= NaN` and freeze
+  the loop), and `budgetMs` + an injected `now` port stop it at a wall-clock
+  budget. Statuses `timeout` / `blow-up` / `algebraic-loop` certify as REJECTED.
+- Integrality is checked twice: the HiGHS adapter sets
+  `mip_feasibility_tolerance` and downgrades a fractional point to
+  `invalid-integer`; the certificate recomputes
+  `max |x - round(x)| <= 1e-5` over the declared integers (`integer-integrality`).
+- Nonlinear Optimize is SLP with a trust region and an exact-penalty merit
+  function, followed by a projection onto the active boundary. The verdict comes
+  from KKT: tangential gradient on the active set, or projected gradient when
+  interior. A feasible point that is not stationary is `suboptimal` and
+  certifies `verified-with-warnings`, never `optimal-found` / `verified`.
+- Explore stores `null` for a sample that did not solve (the chart breaks the
+  line; `spanGaps: false`) and reports `validSamples`/`coverage`. Partial
+  coverage is `swept-partial` with `PARTIAL-COVERAGE`, certified
+  `verified-with-warnings`.
+- Estimate takes its two series from the model: the dependent name is the
+  left-hand side, the independent one is the series used on the right. `x`/`y`
+  remains the fast path; `@data t` + `@data f` needs no renaming.
+- Gate: `node tests/test_solver_v291.mjs` (14 checks, `solver-v291` in
+  `tools/gates.sh`). The engine cases SKIP in the base archive.
+
+## v29.1.1: engine transport on an octet-stream host
+- A static host that does not know `.mjs` serves it as `application/octet-stream`
+  (nginx and `python -m http.server` both do). Chromium refuses to import such a
+  module and prints "Failed to load module script … Strict MIME type checking",
+  an error no `try/catch` can silence.
+- `engine-registry.js` therefore tries the Blob route first (`fetch` → Blob with
+  `type:"text/javascript"`), and only falls back to a direct `import()` when the
+  fetch itself is blocked. Relative specifiers are rebased to child Blob URLs;
+  blobs are kept for the page lifetime because the adapter imports `highs.mjs`
+  lazily inside `init()`.
+- The page prepares that Blob URL and hands it to the worker (`adapterUrl`), so
+  the worker starts on such a host instead of failing into the main-thread
+  fallback. `transport` is now recorded for both paths (`"worker"` /
+  `"main-thread"`) and exposed by `U3VE.SolverEngines.status()` / `list()`.
+- `tools/engine-serve-check.py` now asserts `transport === "worker"` and an empty
+  console on both hosts. The previous version accepted READY on the main thread,
+  which is how the production page kept a console error and parsed 4 MiB of WASM
+  on the UI thread while the gate stayed green.
+
+## v29.1.2: SLP trust region follows the accepted step
+- `delta` used to keep its width after a backtracked step, so every iteration
+  proposed the same oversized LP, halved `alpha` again and crawled: the circle
+  boundary problem needed ~600 iterations and, at the default budget, stopped
+  `suboptimal` at 5462.397 — 0.004% short of the optimum 5462.60011 — with a
+  tangential gradient the KKT test rightly rejected.
+- `delta` is now `max(1.2 * moved, 1e-9)` after a backtracked step and grows
+  1.5x only when `alpha === 1`: 43 iterations, 5462.60011, `optimal-found`,
+  certificate `verified`. The box-only form of the circle converges too; it
+  used to need `maxIterations: 2000` to get there.
+
+## v29.2: the four load-test defects
+- **DEFECT-01 (routing).** The HiGHS adapter proved "polynomial of degree ≤ 2"
+  by sampling the objective on the integer lattice. A `cos()` term vanished on
+  that lattice (`cos(2*pi*k) = 1`), so a quadratic+trig objective was sent to the
+  QP path and came back with 60 at (2.5, 1.5) instead of 0 at (3.5, 2.5).
+  `classify(bank)` now walks the AST: any node other than `+ - * / ^` and a
+  numeric exponent makes the model `unsupported`, and a constraint of degree > 1
+  is refused by name. The certificate also recomputes the objective from the
+  source AST (`objective-source`), so a mis-routed engine result can no longer
+  pass as verified.
+- **DEFECT-02 (feasibility).** A linear row plus a quadratic row ended
+  `infeasible` at violation 0.23 with the row still broken. Three causes, all
+  fixed: `repairConstraints` moved `>=` rows the wrong way (`step = -val/gg` now,
+  it used to flip the sign for `>=`); the SLP had no phase I, so it started
+  outside the row and the LP could not repair the violation within the trust
+  region (a repair-and-retry path now projects back); and the exact L2 penalty
+  balances at violation `|grad|/(2*rho)`, which parked the point 0.016 outside a
+  row with gradient 32 (`rho` escalates while the point is genuinely infeasible).
+  `slpFrom` is wrapped in `solveFrom`, which alternates optimise and project.
+- **DEFECT-02 (verdict).** The KKT test ignored how bounds couple with an active
+  row: at (140, 0, 0) with `P - Export = 140` and `Export`, `Q` at their lower
+  bounds the only feasible directions are `(t, t, 0)`, `t >= 0`, so the point is
+  stationary, yet the test reported a projected gradient of 32 and called a true
+  optimum `suboptimal`. Stationarity is now an LP for the best feasible descent
+  direction (`kkt.method = "lp-descent"`, `kkt.bestDescent`); the tolerance is
+  relative to the objective value.
+- **DEFECT-03 (integrality).** The certificate used 1e-5 and the adapter 1e-6, so
+  seven deviations of 5e-6 were "verified" next to a table that said
+  `INTEGER VIOLATIONS: 7`. One tolerance (1e-6) is shared, and any deviation
+  above it rejects the certificate. The adapter also rounds near-integers and
+  re-checks every row before accepting them, and normalises `-0`.
+- **DEFECT-04 (Explore).** The default sweep is the first ranged variable that is
+  not an `@output` symbol, so `P_load in [...]`, `V in [...]`, `@output V` sweeps
+  `P_load`. A named sweep variable without a range fails as `no-range` with a
+  message that lists the variables that do have one; unsolved samples stay
+  `null` and the status is `swept-partial`, never a silent `verified`.
+- The report's "exact optimum" for DEFECT-02 (5662 at 170/30/10) is not optimal:
+  32*140 + 0.08*0 + 15*0 = 4480 at (140, 0, 0) satisfies both rows and is
+  smaller. The solver now returns 4480 and the test pins that value.
+- Gate: `node tests/test_solver_v292.mjs` (registered as `solver-v292`); the
+  adapter half of DEFECT-01/03 is a visible SKIP in the base archive.
+
+## v29.2.1: the SLP stops at machine precision on smooth problems
+- Probing 120 random strictly convex two-variable QPs against their closed form
+  (computed from the coefficients as written) found one exact optimum labelled
+  `suboptimal`: the line search accepted a step only if the merit fell by an
+  absolute 1e-12, so a smooth QP stopped at gradient 1.23e-6 against a
+  1.11e-6 KKT tolerance. The improvement test is now relative
+  (`1e-14 * (1 + |merit|)`) and the trust region may shrink to 1e-12.
+- After the change all 120 reach `optimal-found` with a worst relative error of
+  3.4e-15. `tests/test_solver_v292.mjs` pins three of them.
+- Independent probes now in the record: 150 two-variable LPs against exact
+  vertex enumeration (93 feasible, 57 infeasible; 0 wrong objectives, 0 false
+  infeasibility, 0 rejected certificates on feasible cases) and 120 integer
+  programs through HiGHS against exhaustive enumeration (86 feasible, 34
+  infeasible; 86/86 exact). The built-in engine refuses `@integer` models with
+  `optimize.mip` and points at the HiGHS engine; it never guesses a rounding.
+
+## v29.2.2: a model from another mode is refused, never optimised
+- Switching Solve → Optimize kept the Solve system in the editor. With no
+  objective line the run reported a trivial "optimum" at a bound (`x = y = -1e6`,
+  objective 0) instead of refusing.
+- `SolverCore.optimize` now returns `status: "no-objective"` with
+  `objective.empty` before any numeric work; the empty-editor case keeps its
+  `no-variables` contract.
+- `solver-ui.js` knows the four "wrong mode" codes (`objective.empty`,
+  `solver.empty`, `ode.empty`, `estimate.data`). On a mode switch it loads that
+  mode's first example and says so; pressing Run on an incompatible model clears
+  the previous numbers, shows the diagnostics and refuses to solve.
+- Pinned in `tests/test_solver_v292.mjs` (17 checks) and in the browser probe:
+  Solve → Optimize gives `solved · optimal-found` on the LP example, and a Solve
+  system pasted into Optimize gives `check diagnostics · objective.empty` with an
+  empty solution panel.
+
+## v29.3 audit repairs (industrial audit, SUPER-TZ)
+- `U3VE.NexusUnits.checkEquation` refuses a sum of the same dimension in two
+  scales (`UNIT-SCALE-MISMATCH`, "MW + kW") and names the factor to apply.
+  `assets/synth/units.js` carries the code through to `checkBank` errors, so a
+  mixed bank fails the unit layer instead of printing "units consistent".
+- `SynthesisBank.fromText` reads `<name> [unit] = value` and
+  `<name> [unit] = expression` as declarations: the unit stays on the symbol and
+  the equation keeps its target. Before this the unit sat on the left side, the
+  target became empty and `P_pv [kW] = 4500` lost both.
+- `SolverHandoff.stripUnits` removes `[unit]` annotations before the envelope
+  (ranges `[a, b]` never match: their bracket holds a comma) and `modeFor` picks
+  Simulate for `dX/dt`, Optimize for an objective, Explore for a declared sweep.
+- `Bindings.propose` filters by dimension: a MW series is not a candidate for a
+  MWh, °C or €/MWh symbol, and a binary/integer symbol takes no continuous row.
+  A same-dimension series is still offered, as a question.
+- `NexusExtract` keeps multi-word names (`Gas price`), flags a negative capacity
+  or energy as `extract.bounds`, records `normalized` (kW→MW, kWh→MWh) and no
+  longer re-reads a named number as a free-standing hint (it also dropped the
+  minus sign there).
+- `SolverCore.solve` recomputes assignment targets from the root. A target
+  derived from the starting point (`z = y^2` at y = 3) used to survive the solve,
+  so the returned point violated its own assignment while the implicit residual
+  read zero. Explore samples inherited the same stale values.
+- Gate: `node tests/test_v293_defects.mjs` (19 checks) is `solver-v293` in
+  `tools/gates.sh`; the 150-case MILP stress is 149 clean + 1 infeasible.
+
+## v29.4 release sweep: version authority and artifact budgets
+- `s2m_atlas/eval/generate.py::VERSION` is the version authority; the root
+  `version.json`, `requirements.json` and both `registry.json` files are
+  generated from it (`python3 -m s2m_atlas.eval.generate`). A bump is
+  `python3 tools/set_version.py 29 --minor 4` (it now sweeps the engine file and
+  `s2m_atlas/version.json` too) followed by the generator — a hand-edited root
+  `version.json` left the engine at 29.0.0 while the stand said 29.3.0, and
+  G-3/G-50 plus three python tests failed on the split.
+- The synthesis bundle carries the shared 29-locale dictionary
+  (`assets/i18n.js`, 388 KiB) since v29.4, measured 4,260,612 B, so its G-47
+  budget is 4.5 MiB. Every other artifact keeps its 3.5 MiB budget.
+- After any carrier edit: `tools/asset-versions.py --write`,
+  `tools/build-embed.py`, the six `tools/build-*-standalone.py` runs,
+  `tools/package.py`, `tools/deploy-site.py --dest dist --zip dist.zip --force`.
+  A stale `u3ve-embed.js` is the one gate that survives all of those.
+
+## v30 Mathesis ↔ LLM contract (the panel that looked dead)
+- The v29.4 panel was dead in production, not in tests: `assets/mathesis/llm-client.js`
+  and `llm-ui.js` shipped with mode `0600`, so a web server owned by another user
+  answered 403, `U.MathesisLLM` stayed undefined and `init()` returned silently —
+  empty provider list, inert Test button, nothing saved, Deep parse did nothing.
+  `tools/audit-static.js` now fails (`deploy.mode`) on any served file without
+  world-read, and `mathesis.html` has an inline guard that names a missing
+  connector instead of showing an empty panel.
+- Contract: request `u3ve.mathesis.llm-task/1.1` carries the text, the local
+  ladder state (`level/missing/action`) and the rows already found; answer
+  `u3ve.mathesis.llm-payload/1.2` carries a `quote` per row and requires `sort`,
+  `pos` and `unit` (`unit_known:false` is allowed). A quote is checked
+  against the text and becomes an evidence fact with a real span; a paraphrase
+  is kept but earns no level (`LLM-EVIDENCE`). Full spec: `LLM_CONTRACT_V30.md`.
+- `homogeneous` is computed by `NexusUnits.checkEquation`, never read from the
+  model, and is re-applied after `SynthesisBank.normalize` (which overwrites it).
+  No unit on either side → `null`, because "dimensionless" ≠ "not declared".
+- `artifactsFor()` merges the answer into the local artifacts: a local fact can
+  never be erased and a level cannot fall because of the model. The panel shows
+  `L<before> → L<after>`, the closed levels, verified quote count and a
+  `Back to the offline run` button.
+- Connections are named profiles in `u3ve.mathesis.llm.profiles` (no secret);
+  the key lives in sessionStorage, or localStorage only with "remember".
+- Gates: `llm-contract` (`tests/test_v30_llm.mjs`, 48), `llm-transport`
+  (`tests/test_v294_llm.mjs`, 41), browser `llm-panel-e2e`
+  (`tools/llm-panel-e2e.py`, 21, mock endpoint + reload + ladder delta).
+- `fromBank` still fabricates L2/L5 for the *Synthesis* handoff
+  (`sorts: 3`, `homogeneous: eqs.length`); the LLM path bypasses that with its
+  own artifacts. Do not reuse `fromBank`'s ladder numbers for a model answer.
+
+## v29.7 connector repair (deploy, keys, offline ceiling)
+- `llm-client.js` and `llm-ui.js` are real files under `assets/mathesis/`;
+  `llm-selftest.html` loads the same chain. `tools/deploy-check.js` fails when a
+  page references a local asset that is absent or when `deploy-manifest.json`
+  and the tree disagree. `python3 tools/deploy-site.py --check dist` stays the
+  second, independent check.
+- CSP `connect-src` names `http://localhost:*` and `http://127.0.0.1:*`; the
+  Ollama/LM Studio presets point at loopback, never at `host.example`.
+- A key belongs to a profile: `keyRef` names `u3ve.mathesis.llm.keys.<keyRef>`.
+  `saveConfig` always writes `key:""`; the secret lives only in the slot
+  (sessionStorage by default, localStorage with `remember`). Switching profiles
+  never borrows another profile's key.
+- Request quirks: reasoning models get `max_completion_tokens` and no
+  `temperature`; `jsonMode:"prompt"` omits `response_format`; one 400 caused by
+  an unsupported field retries without it and records `fallback:true`.
+- `testConnection` runs chat ping → JSON probe → `/models` and stores
+  `lastTest`; a fallback during the JSON probe records `jsonMode:"prompt"`.
+- Long input is split by `chunkText` (≈chars/3.5, 0.6 of the model window,
+  paragraph boundaries) and merged by `runTask`. A rejected row triggers one
+  repair request; the budget is two requests per chunk.
+- Ladder merge: `system.dof` is recomputed from the merged bank; untyped LLM
+  symbols are warned, not counted as sort violations; `holdout()` reports
+  `updates` so L9 can pass; `applyMonotone` keeps a base pass. `ladder.level`
+  may be 10 ("digital twin"); the old clamp to 9 is gone.
+- Offline: the polarity lexicon covers explicit RU/NL/EN verbs, `association`
+  edges carry sign 0, explicit `12 МВт` / `30 %` text assigns a unit, and
+  balance candidates are labelled `balance` in the artifacts. `@data` is still
+  the only path to L8.
+- Gates: `llm-v297` (`tests/test_v297_llm.mjs`, 34), `llm-contract` (48),
+  `llm-transport` (42), `deploy-check`, `deploy-site.py --check`.
+- `tools/build-release.py` writes the full-tree zip with 0644 entries and a
+  fixed stamp; `--check` rejects an archive whose entries are not readable.

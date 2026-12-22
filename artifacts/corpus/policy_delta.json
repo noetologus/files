@@ -1,0 +1,6114 @@
+{
+  "schema": "u3ve.corpus.policy_delta/1.0",
+  "corpus_sha256": "db4d0c8312d99f24d8507f35e1f12c1b773714defa05ae5d6bb81d4f613131cb",
+  "documents": [
+    {
+      "id": "G-001",
+      "stratum": "simple_quant",
+      "expected": [
+        "насос"
+      ],
+      "produced": [
+        "насос"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-002",
+      "stratum": "simple_quant",
+      "expected": [
+        "труба"
+      ],
+      "produced": [
+        "труба"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-003",
+      "stratum": "simple_quant",
+      "expected": [
+        "котёл"
+      ],
+      "produced": [
+        "котел"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-004",
+      "stratum": "simple_quant",
+      "expected": [
+        "склад"
+      ],
+      "produced": [
+        "склад"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-005",
+      "stratum": "simple_quant",
+      "expected": [
+        "pump"
+      ],
+      "produced": [
+        "pump"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-006",
+      "stratum": "simple_quant",
+      "expected": [
+        "двигатель"
+      ],
+      "produced": [
+        "двигатель"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-007",
+      "stratum": "simple_quant",
+      "expected": [
+        "резервуар"
+      ],
+      "produced": [
+        "резервуар"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-008",
+      "stratum": "simple_quant",
+      "expected": [
+        "кабель"
+      ],
+      "produced": [
+        "кабель"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-009",
+      "stratum": "simple_quant",
+      "expected": [
+        "мост"
+      ],
+      "produced": [
+        "мост"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-010",
+      "stratum": "simple_quant",
+      "expected": [
+        "конвейер"
+      ],
+      "produced": [
+        "конвейер"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-011",
+      "stratum": "simple_quant",
+      "expected": [
+        "бак"
+      ],
+      "produced": [
+        "бак"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-012",
+      "stratum": "simple_quant",
+      "expected": [
+        "генератор"
+      ],
+      "produced": [
+        "генератор"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-013",
+      "stratum": "simple_quant",
+      "expected": [
+        "турбина"
+      ],
+      "produced": [
+        "турбина"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-014",
+      "stratum": "simple_quant",
+      "expected": [
+        "поезд"
+      ],
+      "produced": [
+        "поезд"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-015",
+      "stratum": "simple_quant",
+      "expected": [
+        "плита"
+      ],
+      "produced": [
+        "плита"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-016",
+      "stratum": "simple_quant",
+      "expected": [
+        "насос"
+      ],
+      "produced": [
+        "насос"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-017",
+      "stratum": "simple_quant",
+      "expected": [
+        "склад"
+      ],
+      "produced": [
+        "склад"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-018",
+      "stratum": "simple_quant",
+      "expected": [
+        "контур"
+      ],
+      "produced": [
+        "контур"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-019",
+      "stratum": "simple_quant",
+      "expected": [
+        "кабель"
+      ],
+      "produced": [
+        "кабель"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-020",
+      "stratum": "simple_quant",
+      "expected": [
+        "кран"
+      ],
+      "produced": [
+        "кран"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-021",
+      "stratum": "simple_quant",
+      "expected": [
+        "вентилятор"
+      ],
+      "produced": [
+        "вентилятор"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-022",
+      "stratum": "simple_quant",
+      "expected": [
+        "оператор"
+      ],
+      "produced": [
+        "оператор"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-023",
+      "stratum": "simple_quant",
+      "expected": [
+        "потеря"
+      ],
+      "produced": [
+        "потерь"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-024",
+      "stratum": "simple_quant",
+      "expected": [
+        "теплообменник"
+      ],
+      "produced": [
+        "теплообменник"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-025",
+      "stratum": "simple_quant",
+      "expected": [
+        "conveyor"
+      ],
+      "produced": [
+        "conveyor"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-026",
+      "stratum": "technical_spec",
+      "expected": [
+        "насос"
+      ],
+      "produced": [
+        "насос"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-027",
+      "stratum": "technical_spec",
+      "expected": [
+        "диаметр"
+      ],
+      "produced": [
+        "диаметр"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-028",
+      "stratum": "technical_spec",
+      "expected": [
+        "кабель"
+      ],
+      "produced": [
+        "кабель"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-029",
+      "stratum": "technical_spec",
+      "expected": [
+        "датчик"
+      ],
+      "produced": [
+        "датчик"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-030",
+      "stratum": "technical_spec",
+      "expected": [
+        "манометр"
+      ],
+      "produced": [
+        "манометр"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-031",
+      "stratum": "technical_spec",
+      "expected": [
+        "привод"
+      ],
+      "produced": [
+        "привод"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-032",
+      "stratum": "technical_spec",
+      "expected": [
+        "вода"
+      ],
+      "produced": [
+        "вода"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-033",
+      "stratum": "technical_spec",
+      "expected": [
+        "изделие"
+      ],
+      "produced": [
+        "изделие"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-034",
+      "stratum": "technical_spec",
+      "expected": [
+        "насос"
+      ],
+      "produced": [
+        "насос"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-035",
+      "stratum": "technical_spec",
+      "expected": [
+        "питание"
+      ],
+      "produced": [
+        "питание"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-036",
+      "stratum": "technical_spec",
+      "expected": [
+        "вал"
+      ],
+      "produced": [
+        "вал"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-037",
+      "stratum": "technical_spec",
+      "expected": [
+        "фильтр"
+      ],
+      "produced": [
+        "фильтр"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-038",
+      "stratum": "technical_spec",
+      "expected": [
+        "вентилятор"
+      ],
+      "produced": [
+        "вентилятор"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-039",
+      "stratum": "technical_spec",
+      "expected": [
+        "подшипник"
+      ],
+      "produced": [
+        "подшипник"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-040",
+      "stratum": "technical_spec",
+      "expected": [
+        "труба"
+      ],
+      "produced": [
+        "труба"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-041",
+      "stratum": "technical_spec",
+      "expected": [
+        "кабель"
+      ],
+      "produced": [
+        "кабель"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-042",
+      "stratum": "technical_spec",
+      "expected": [
+        "котёл"
+      ],
+      "produced": [
+        "котел"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-043",
+      "stratum": "technical_spec",
+      "expected": [
+        "воздух"
+      ],
+      "produced": [
+        "воздух"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-044",
+      "stratum": "technical_spec",
+      "expected": [
+        "клапан"
+      ],
+      "produced": [
+        "клапан"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-045",
+      "stratum": "technical_spec",
+      "expected": [
+        "станок"
+      ],
+      "produced": [
+        "станок"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-046",
+      "stratum": "technical_spec",
+      "expected": [
+        "кран"
+      ],
+      "produced": [
+        "кран"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-047",
+      "stratum": "technical_spec",
+      "expected": [
+        "труба"
+      ],
+      "produced": [
+        "труба",
+        "поток"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 1,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-048",
+      "stratum": "technical_spec",
+      "expected": [
+        "аккумулятор"
+      ],
+      "produced": [
+        "аккумулятор"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-049",
+      "stratum": "technical_spec",
+      "expected": [
+        "сеть"
+      ],
+      "produced": [
+        "сеть"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-050",
+      "stratum": "technical_spec",
+      "expected": [
+        "датчик"
+      ],
+      "produced": [
+        "датчик"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-051",
+      "stratum": "production",
+      "expected": [
+        "линия"
+      ],
+      "produced": [
+        "линия"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-052",
+      "stratum": "production",
+      "expected": [
+        "цех"
+      ],
+      "produced": [
+        "цех"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-053",
+      "stratum": "production",
+      "expected": [
+        "участок"
+      ],
+      "produced": [
+        "участок"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-054",
+      "stratum": "production",
+      "expected": [
+        "печь"
+      ],
+      "produced": [
+        "печь"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-055",
+      "stratum": "production",
+      "expected": [
+        "смена"
+      ],
+      "produced": [
+        "смена"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-056",
+      "stratum": "production",
+      "expected": [
+        "конвейер"
+      ],
+      "produced": [
+        "конвейер"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-057",
+      "stratum": "production",
+      "expected": [
+        "оборудование"
+      ],
+      "produced": [
+        "оборудование"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-058",
+      "stratum": "production",
+      "expected": [
+        "пресс"
+      ],
+      "produced": [
+        "пресс"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-059",
+      "stratum": "production",
+      "expected": [
+        "склад"
+      ],
+      "produced": [
+        "склад"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-060",
+      "stratum": "production",
+      "expected": [
+        "клей"
+      ],
+      "produced": [
+        "клей"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-061",
+      "stratum": "production",
+      "expected": [
+        "окраска"
+      ],
+      "produced": [
+        "окраска"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-062",
+      "stratum": "production",
+      "expected": [
+        "вулканизация"
+      ],
+      "produced": [
+        "вулканизация"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-063",
+      "stratum": "production",
+      "expected": [
+        "упаковщик"
+      ],
+      "produced": [
+        "упаковщик"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-064",
+      "stratum": "production",
+      "expected": [
+        "сырьё"
+      ],
+      "produced": [
+        "сырье"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-065",
+      "stratum": "production",
+      "expected": [
+        "партия"
+      ],
+      "produced": [
+        "партия"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-066",
+      "stratum": "production",
+      "expected": [
+        "оператор"
+      ],
+      "produced": [
+        "оператор"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-067",
+      "stratum": "production",
+      "expected": [
+        "завод"
+      ],
+      "produced": [
+        "завод"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-068",
+      "stratum": "production",
+      "expected": [
+        "сырьё"
+      ],
+      "produced": [
+        "сырье"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-069",
+      "stratum": "production",
+      "expected": [
+        "линия"
+      ],
+      "produced": [
+        "линия"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-070",
+      "stratum": "production",
+      "expected": [
+        "краска"
+      ],
+      "produced": [
+        "краска"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-071",
+      "stratum": "production",
+      "expected": [
+        "брак"
+      ],
+      "produced": [
+        "брак"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-072",
+      "stratum": "production",
+      "expected": [
+        "деталь"
+      ],
+      "produced": [
+        "деталь"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-073",
+      "stratum": "production",
+      "expected": [
+        "сушка"
+      ],
+      "produced": [
+        "сушка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-074",
+      "stratum": "production",
+      "expected": [
+        "робот"
+      ],
+      "produced": [
+        "робот"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-075",
+      "stratum": "production",
+      "expected": [
+        "деталь"
+      ],
+      "produced": [
+        "деталь"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-076",
+      "stratum": "finance",
+      "expected": [
+        "компания"
+      ],
+      "produced": [
+        "компания"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-077",
+      "stratum": "finance",
+      "expected": [
+        "продукция"
+      ],
+      "produced": [
+        "продукция"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-078",
+      "stratum": "finance",
+      "expected": [
+        "контракт"
+      ],
+      "produced": [
+        "контракт"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-079",
+      "stratum": "finance",
+      "expected": [
+        "проект"
+      ],
+      "produced": [
+        "проект"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-080",
+      "stratum": "finance",
+      "expected": [
+        "кредит"
+      ],
+      "produced": [
+        "кредит"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-081",
+      "stratum": "finance",
+      "expected": [
+        "логистика"
+      ],
+      "produced": [
+        "логистика"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-082",
+      "stratum": "finance",
+      "expected": [
+        "склад"
+      ],
+      "produced": [
+        "склад"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-083",
+      "stratum": "finance",
+      "expected": [
+        "ставка"
+      ],
+      "produced": [
+        "дисконтирование"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-084",
+      "stratum": "finance",
+      "expected": [
+        "прибыль"
+      ],
+      "produced": [
+        "прибыль"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-085",
+      "stratum": "finance",
+      "expected": [
+        "работа"
+      ],
+      "produced": [
+        "работа"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-086",
+      "stratum": "finance",
+      "expected": [
+        "проект"
+      ],
+      "produced": [
+        "проект"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-087",
+      "stratum": "finance",
+      "expected": [
+        "инфляция"
+      ],
+      "produced": [
+        "инфляция"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-088",
+      "stratum": "finance",
+      "expected": [
+        "штраф"
+      ],
+      "produced": [
+        "штраф"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-089",
+      "stratum": "finance",
+      "expected": [
+        "акция"
+      ],
+      "produced": [
+        "акция"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-090",
+      "stratum": "finance",
+      "expected": [
+        "продажа"
+      ],
+      "produced": [
+        "продажа"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-091",
+      "stratum": "finance",
+      "expected": [
+        "компания"
+      ],
+      "produced": [
+        "долг"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-092",
+      "stratum": "finance",
+      "expected": [
+        "налог"
+      ],
+      "produced": [
+        "налог"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-093",
+      "stratum": "finance",
+      "expected": [
+        "выручка"
+      ],
+      "produced": [
+        "выручка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-094",
+      "stratum": "finance",
+      "expected": [
+        "чек"
+      ],
+      "produced": [
+        "чек"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-095",
+      "stratum": "finance",
+      "expected": [
+        "персонал"
+      ],
+      "produced": [
+        "персонал"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-096",
+      "stratum": "finance",
+      "expected": [
+        "contract"
+      ],
+      "produced": [
+        "contract"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-097",
+      "stratum": "finance",
+      "expected": [
+        "аренда"
+      ],
+      "produced": [
+        "аренда"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-098",
+      "stratum": "finance",
+      "expected": [
+        "проект"
+      ],
+      "produced": [
+        "проект"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-099",
+      "stratum": "finance",
+      "expected": [
+        "скидка"
+      ],
+      "produced": [
+        "скидка",
+        "дилер"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 1,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-100",
+      "stratum": "finance",
+      "expected": [
+        "доставка"
+      ],
+      "produced": [
+        "стоимость"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-101",
+      "stratum": "logistics",
+      "expected": [
+        "грузовик"
+      ],
+      "produced": [
+        "грузовик"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-102",
+      "stratum": "logistics",
+      "expected": [
+        "фура"
+      ],
+      "produced": [
+        "фура",
+        "груз"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 1,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-103",
+      "stratum": "logistics",
+      "expected": [
+        "склад"
+      ],
+      "produced": [
+        "склад"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-104",
+      "stratum": "logistics",
+      "expected": [
+        "доставка"
+      ],
+      "produced": [
+        "доставка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-105",
+      "stratum": "logistics",
+      "expected": [
+        "топливо"
+      ],
+      "produced": [
+        "топливо"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-106",
+      "stratum": "logistics",
+      "expected": [
+        "контейнер"
+      ],
+      "produced": [
+        "контейнер"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-107",
+      "stratum": "logistics",
+      "expected": [
+        "перевозка"
+      ],
+      "produced": [
+        "стоимость"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-108",
+      "stratum": "logistics",
+      "expected": [
+        "маршрут"
+      ],
+      "produced": [
+        "маршрут"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-109",
+      "stratum": "logistics",
+      "expected": [
+        "терминал"
+      ],
+      "produced": [
+        "терминал"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-110",
+      "stratum": "logistics",
+      "expected": [
+        "погрузка"
+      ],
+      "produced": [
+        "погрузка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-111",
+      "stratum": "logistics",
+      "expected": [
+        "рейс"
+      ],
+      "produced": [
+        "рейс"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-112",
+      "stratum": "logistics",
+      "expected": [
+        "груз"
+      ],
+      "produced": [
+        "груз"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-113",
+      "stratum": "logistics",
+      "expected": [
+        "машина"
+      ],
+      "produced": [
+        "машина"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-114",
+      "stratum": "logistics",
+      "expected": [
+        "склад"
+      ],
+      "produced": [
+        "склад"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-115",
+      "stratum": "logistics",
+      "expected": [
+        "пробег"
+      ],
+      "produced": [
+        "пробег"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-116",
+      "stratum": "logistics",
+      "expected": [
+        "тариф"
+      ],
+      "produced": [
+        "тариф"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-117",
+      "stratum": "logistics",
+      "expected": [
+        "отправка"
+      ],
+      "produced": [
+        "отправка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-118",
+      "stratum": "logistics",
+      "expected": [
+        "автопарк"
+      ],
+      "produced": [
+        "автопарк"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-119",
+      "stratum": "logistics",
+      "expected": [
+        "путь"
+      ],
+      "produced": [
+        "путь"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-120",
+      "stratum": "logistics",
+      "expected": [
+        "фура"
+      ],
+      "produced": [
+        "фура"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-121",
+      "stratum": "logistics",
+      "expected": [
+        "бак"
+      ],
+      "produced": [
+        "бак"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-122",
+      "stratum": "logistics",
+      "expected": [
+        "склад"
+      ],
+      "produced": [
+        "склад"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-123",
+      "stratum": "logistics",
+      "expected": [
+        "курьер"
+      ],
+      "produced": [
+        "курьер"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-124",
+      "stratum": "logistics",
+      "expected": [
+        "порт"
+      ],
+      "produced": [
+        "перегрузка"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-125",
+      "stratum": "logistics",
+      "expected": [
+        "truck"
+      ],
+      "produced": [
+        "truck"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-126",
+      "stratum": "energy",
+      "expected": [
+        "тэц"
+      ],
+      "produced": [
+        "тэц"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-127",
+      "stratum": "energy",
+      "expected": [
+        "завод"
+      ],
+      "produced": [
+        "завод"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-128",
+      "stratum": "energy",
+      "expected": [
+        "тариф"
+      ],
+      "produced": [
+        "тариф"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-129",
+      "stratum": "energy",
+      "expected": [
+        "сеть"
+      ],
+      "produced": [
+        "сеть"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-130",
+      "stratum": "energy",
+      "expected": [
+        "линия"
+      ],
+      "produced": [
+        "линия"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-131",
+      "stratum": "energy",
+      "expected": [
+        "ветряк"
+      ],
+      "produced": [
+        "ветряк"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-132",
+      "stratum": "energy",
+      "expected": [
+        "станция"
+      ],
+      "produced": [
+        "станция"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-133",
+      "stratum": "energy",
+      "expected": [
+        "станция"
+      ],
+      "produced": [
+        "станция"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-134",
+      "stratum": "energy",
+      "expected": [
+        "трансформатор"
+      ],
+      "produced": [
+        "трансформатор"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-135",
+      "stratum": "energy",
+      "expected": [
+        "сеть"
+      ],
+      "produced": [
+        "сеть"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-136",
+      "stratum": "energy",
+      "expected": [
+        "нагрузка"
+      ],
+      "produced": [
+        "нагрузка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-137",
+      "stratum": "energy",
+      "expected": [
+        "газ"
+      ],
+      "produced": [
+        "газ"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-138",
+      "stratum": "energy",
+      "expected": [
+        "котёл"
+      ],
+      "produced": [
+        "котел"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-139",
+      "stratum": "energy",
+      "expected": [
+        "балансировка"
+      ],
+      "produced": [
+        "балансировка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-140",
+      "stratum": "energy",
+      "expected": [
+        "станция"
+      ],
+      "produced": [
+        "станция"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-141",
+      "stratum": "energy",
+      "expected": [
+        "нагрузка"
+      ],
+      "produced": [
+        "нагрузка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-142",
+      "stratum": "energy",
+      "expected": [
+        "тепло"
+      ],
+      "produced": [
+        "отпуск"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-143",
+      "stratum": "energy",
+      "expected": [
+        "заземление"
+      ],
+      "produced": [
+        "заземление"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-144",
+      "stratum": "energy",
+      "expected": [
+        "ток"
+      ],
+      "produced": [
+        "замыкание"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-145",
+      "stratum": "energy",
+      "expected": [
+        "гэс"
+      ],
+      "produced": [
+        "выработка"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-146",
+      "stratum": "energy",
+      "expected": [
+        "мощность"
+      ],
+      "produced": [
+        "мощность"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-147",
+      "stratum": "energy",
+      "expected": [
+        "генератор"
+      ],
+      "produced": [
+        "генератор"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-148",
+      "stratum": "energy",
+      "expected": [
+        "подключение"
+      ],
+      "produced": [
+        "подключение"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-149",
+      "stratum": "energy",
+      "expected": [
+        "потеря"
+      ],
+      "produced": [
+        "ход"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-150",
+      "stratum": "energy",
+      "expected": [
+        "кабель"
+      ],
+      "produced": [
+        "кабель"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-151",
+      "stratum": "physics",
+      "expected": [
+        "тело"
+      ],
+      "produced": [
+        "ускорение"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-152",
+      "stratum": "physics",
+      "expected": [
+        "давление"
+      ],
+      "produced": [
+        "давление"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-153",
+      "stratum": "physics",
+      "expected": [
+        "жидкость"
+      ],
+      "produced": [
+        "жидкость"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-154",
+      "stratum": "physics",
+      "expected": [
+        "вода"
+      ],
+      "produced": [
+        "вода"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-155",
+      "stratum": "physics",
+      "expected": [
+        "кипение"
+      ],
+      "produced": [
+        "кипение"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-156",
+      "stratum": "physics",
+      "expected": [
+        "проводник"
+      ],
+      "produced": [
+        "проводник"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-157",
+      "stratum": "physics",
+      "expected": [
+        "напряжение"
+      ],
+      "produced": [
+        "напряжение"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-158",
+      "stratum": "physics",
+      "expected": [
+        "энергия"
+      ],
+      "produced": [
+        "энергия"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-159",
+      "stratum": "physics",
+      "expected": [
+        "ускорение"
+      ],
+      "produced": [
+        "падение"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-160",
+      "stratum": "physics",
+      "expected": [
+        "газ"
+      ],
+      "produced": [
+        "газ"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-161",
+      "stratum": "physics",
+      "expected": [
+        "свет"
+      ],
+      "produced": [
+        "свет"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-162",
+      "stratum": "physics",
+      "expected": [
+        "атом"
+      ],
+      "produced": [
+        "атом"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-163",
+      "stratum": "physics",
+      "expected": [
+        "колебание"
+      ],
+      "produced": [
+        "колебаний"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-164",
+      "stratum": "physics",
+      "expected": [
+        "волна"
+      ],
+      "produced": [
+        "волна"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-165",
+      "stratum": "physics",
+      "expected": [
+        "нагреватель"
+      ],
+      "produced": [
+        "нагреватель"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-166",
+      "stratum": "physics",
+      "expected": [
+        "трение"
+      ],
+      "produced": [
+        "трение"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-167",
+      "stratum": "physics",
+      "expected": [
+        "газ"
+      ],
+      "produced": [
+        "газ"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-168",
+      "stratum": "physics",
+      "expected": [
+        "момент"
+      ],
+      "produced": [
+        "сила"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-169",
+      "stratum": "physics",
+      "expected": [
+        "жидкость"
+      ],
+      "produced": [
+        "жидкость"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-170",
+      "stratum": "physics",
+      "expected": [
+        "поток"
+      ],
+      "produced": [
+        "поток"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-171",
+      "stratum": "physics",
+      "expected": [
+        "маятник"
+      ],
+      "produced": [
+        "маятник"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-172",
+      "stratum": "physics",
+      "expected": [
+        "период"
+      ],
+      "produced": [
+        "период"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-173",
+      "stratum": "physics",
+      "expected": [
+        "импульс"
+      ],
+      "produced": [
+        "импульс"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-174",
+      "stratum": "physics",
+      "expected": [
+        "пружина"
+      ],
+      "produced": [
+        "пружина"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-175",
+      "stratum": "physics",
+      "expected": [
+        "sample"
+      ],
+      "produced": [
+        "sample"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-176",
+      "stratum": "dynamics",
+      "expected": [
+        "население"
+      ],
+      "produced": [
+        "население"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-177",
+      "stratum": "dynamics",
+      "expected": [
+        "температура"
+      ],
+      "produced": [
+        "температура"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-178",
+      "stratum": "dynamics",
+      "expected": [
+        "контур"
+      ],
+      "produced": [
+        "контур"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-179",
+      "stratum": "dynamics",
+      "expected": [
+        "колебание"
+      ],
+      "produced": [
+        "затухание"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-180",
+      "stratum": "dynamics",
+      "expected": [
+        "реакция"
+      ],
+      "produced": [
+        "реакция"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-181",
+      "stratum": "dynamics",
+      "expected": [
+        "вода"
+      ],
+      "produced": [
+        "вода"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-182",
+      "stratum": "dynamics",
+      "expected": [
+        "капитал"
+      ],
+      "produced": [
+        "капитал"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-183",
+      "stratum": "dynamics",
+      "expected": [
+        "давление"
+      ],
+      "produced": [
+        "давление"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-184",
+      "stratum": "dynamics",
+      "expected": [
+        "топливо"
+      ],
+      "produced": [
+        "топливо"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-185",
+      "stratum": "dynamics",
+      "expected": [
+        "распад"
+      ],
+      "produced": [
+        "период"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-186",
+      "stratum": "dynamics",
+      "expected": [
+        "рост"
+      ],
+      "produced": [
+        "рост"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-187",
+      "stratum": "dynamics",
+      "expected": [
+        "колебание"
+      ],
+      "produced": [
+        "колебание"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-188",
+      "stratum": "dynamics",
+      "expected": [
+        "ускорение"
+      ],
+      "produced": [
+        "ускорение"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-189",
+      "stratum": "dynamics",
+      "expected": [
+        "нагрузка"
+      ],
+      "produced": [
+        "нагрузка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-190",
+      "stratum": "dynamics",
+      "expected": [
+        "расход"
+      ],
+      "produced": [
+        "расход"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-191",
+      "stratum": "dynamics",
+      "expected": [
+        "индекс"
+      ],
+      "produced": [
+        "индекс"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-192",
+      "stratum": "dynamics",
+      "expected": [
+        "система"
+      ],
+      "produced": [
+        "отклик"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-193",
+      "stratum": "dynamics",
+      "expected": [
+        "демпфирование"
+      ],
+      "produced": [
+        "демпфирование"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-194",
+      "stratum": "dynamics",
+      "expected": [
+        "коррозия"
+      ],
+      "produced": [
+        "коррозия"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-195",
+      "stratum": "dynamics",
+      "expected": [
+        "производительность"
+      ],
+      "produced": [
+        "производительность"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-196",
+      "stratum": "dynamics",
+      "expected": [
+        "батарея"
+      ],
+      "produced": [
+        "батарея"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-197",
+      "stratum": "dynamics",
+      "expected": [
+        "частота"
+      ],
+      "produced": [
+        "частота"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-198",
+      "stratum": "dynamics",
+      "expected": [
+        "ошибка"
+      ],
+      "produced": [
+        "регулирование"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-199",
+      "stratum": "dynamics",
+      "expected": [
+        "сток"
+      ],
+      "produced": [
+        "сток"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-200",
+      "stratum": "dynamics",
+      "expected": [
+        "signal"
+      ],
+      "produced": [
+        "signal"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-201",
+      "stratum": "graph",
+      "expected": [
+        "узел"
+      ],
+      "produced": [
+        "узел"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-202",
+      "stratum": "graph",
+      "expected": [
+        "станция"
+      ],
+      "produced": [
+        "станция:1"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-203",
+      "stratum": "graph",
+      "expected": [
+        "цикл"
+      ],
+      "produced": [
+        "зависимость"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-204",
+      "stratum": "graph",
+      "expected": [
+        "путь"
+      ],
+      "produced": [
+        "путь"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-205",
+      "stratum": "graph",
+      "expected": [
+        "граф"
+      ],
+      "produced": [
+        "граф"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-206",
+      "stratum": "graph",
+      "expected": [
+        "узел"
+      ],
+      "produced": [
+        "узел"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-207",
+      "stratum": "graph",
+      "expected": [
+        "канал"
+      ],
+      "produced": [
+        "канал",
+        "способность"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 1,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-208",
+      "stratum": "graph",
+      "expected": [
+        "маршрут"
+      ],
+      "produced": [
+        "маршрут"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-209",
+      "stratum": "graph",
+      "expected": [
+        "дерево"
+      ],
+      "produced": [
+        "дерево"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-210",
+      "stratum": "graph",
+      "expected": [
+        "компонента"
+      ],
+      "produced": [
+        "компонента"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-211",
+      "stratum": "graph",
+      "expected": [
+        "трафик"
+      ],
+      "produced": [
+        "трафик"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-212",
+      "stratum": "graph",
+      "expected": [
+        "узел"
+      ],
+      "produced": [
+        "узел"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-213",
+      "stratum": "graph",
+      "expected": [
+        "сеть"
+      ],
+      "produced": [
+        "сеть"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-214",
+      "stratum": "graph",
+      "expected": [
+        "ребро"
+      ],
+      "produced": [
+        "ребро"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-215",
+      "stratum": "graph",
+      "expected": [
+        "вершина"
+      ],
+      "produced": [
+        "вершина"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-216",
+      "stratum": "graph",
+      "expected": [
+        "граф"
+      ],
+      "produced": [
+        "граф"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-217",
+      "stratum": "graph",
+      "expected": [
+        "путь"
+      ],
+      "produced": [
+        "путь"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-218",
+      "stratum": "graph",
+      "expected": [
+        "цепочка"
+      ],
+      "produced": [
+        "цепочка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-219",
+      "stratum": "graph",
+      "expected": [
+        "узел"
+      ],
+      "produced": [
+        "узел"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-220",
+      "stratum": "graph",
+      "expected": [
+        "обход"
+      ],
+      "produced": [
+        "обход"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-221",
+      "stratum": "graph",
+      "expected": [
+        "кластер"
+      ],
+      "produced": [
+        "кластер"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-222",
+      "stratum": "graph",
+      "expected": [
+        "поток"
+      ],
+      "produced": [
+        "поток"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-223",
+      "stratum": "graph",
+      "expected": [
+        "поток"
+      ],
+      "produced": [
+        "поток"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-224",
+      "stratum": "graph",
+      "expected": [
+        "путь"
+      ],
+      "produced": [
+        "путь"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-225",
+      "stratum": "graph",
+      "expected": [
+        "node"
+      ],
+      "produced": [
+        "node"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-226",
+      "stratum": "contradictory",
+      "expected": [
+        "насос"
+      ],
+      "produced": [
+        "насос:1"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-227",
+      "stratum": "contradictory",
+      "expected": [
+        "котёл"
+      ],
+      "produced": [
+        "котел"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-228",
+      "stratum": "contradictory",
+      "expected": [
+        "изделие"
+      ],
+      "produced": [
+        "изделие"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-229",
+      "stratum": "contradictory",
+      "expected": [
+        "труба"
+      ],
+      "produced": [
+        "труба"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-230",
+      "stratum": "contradictory",
+      "expected": [
+        "тариф"
+      ],
+      "produced": [
+        "тариф"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-231",
+      "stratum": "contradictory",
+      "expected": [
+        "топливо"
+      ],
+      "produced": [
+        "топливо"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-232",
+      "stratum": "contradictory",
+      "expected": [
+        "цех"
+      ],
+      "produced": [
+        "цех"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-233",
+      "stratum": "contradictory",
+      "expected": [
+        "выручка"
+      ],
+      "produced": [
+        "выручка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-234",
+      "stratum": "contradictory",
+      "expected": [
+        "контур"
+      ],
+      "produced": [
+        "контур"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-235",
+      "stratum": "contradictory",
+      "expected": [
+        "линия"
+      ],
+      "produced": [
+        "линия"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-236",
+      "stratum": "contradictory",
+      "expected": [
+        "привод"
+      ],
+      "produced": [
+        "привод"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-237",
+      "stratum": "contradictory",
+      "expected": [
+        "напряжение"
+      ],
+      "produced": [
+        "напряжение"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-238",
+      "stratum": "contradictory",
+      "expected": [
+        "резервуар"
+      ],
+      "produced": [
+        "резервуар"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-239",
+      "stratum": "contradictory",
+      "expected": [
+        "склад"
+      ],
+      "produced": [
+        "склад"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-240",
+      "stratum": "contradictory",
+      "expected": [
+        "кабель"
+      ],
+      "produced": [
+        "кабель"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-241",
+      "stratum": "contradictory",
+      "expected": [
+        "двигатель"
+      ],
+      "produced": [
+        "двигатель"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-242",
+      "stratum": "contradictory",
+      "expected": [
+        "груз"
+      ],
+      "produced": [
+        "груз"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-243",
+      "stratum": "contradictory",
+      "expected": [
+        "скважина"
+      ],
+      "produced": [
+        "скважина"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-244",
+      "stratum": "contradictory",
+      "expected": [
+        "вода"
+      ],
+      "produced": [
+        "вода"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-245",
+      "stratum": "contradictory",
+      "expected": [
+        "персонал"
+      ],
+      "produced": [
+        "персонал"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-246",
+      "stratum": "contradictory",
+      "expected": [
+        "проект"
+      ],
+      "produced": [
+        "проект"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-247",
+      "stratum": "contradictory",
+      "expected": [
+        "частота"
+      ],
+      "produced": [
+        "частота"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-248",
+      "stratum": "contradictory",
+      "expected": [
+        "труба"
+      ],
+      "produced": [
+        "труба"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-249",
+      "stratum": "contradictory",
+      "expected": [
+        "ось"
+      ],
+      "produced": [
+        "ось"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-250",
+      "stratum": "contradictory",
+      "expected": [
+        "pump"
+      ],
+      "produced": [
+        "pump"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-251",
+      "stratum": "timeseries",
+      "expected": [
+        "выручка"
+      ],
+      "produced": [
+        "выручка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-252",
+      "stratum": "timeseries",
+      "expected": [
+        "потребление"
+      ],
+      "produced": [
+        "потребление"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-253",
+      "stratum": "timeseries",
+      "expected": [
+        "температура"
+      ],
+      "produced": [
+        "температура"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-254",
+      "stratum": "timeseries",
+      "expected": [
+        "курс"
+      ],
+      "produced": [
+        "валюта"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-255",
+      "stratum": "timeseries",
+      "expected": [
+        "добыча"
+      ],
+      "produced": [
+        "добыча"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-256",
+      "stratum": "timeseries",
+      "expected": [
+        "остаток"
+      ],
+      "produced": [
+        "остаток"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-257",
+      "stratum": "timeseries",
+      "expected": [
+        "цена"
+      ],
+      "produced": [
+        "цена"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-258",
+      "stratum": "timeseries",
+      "expected": [
+        "расход"
+      ],
+      "produced": [
+        "смена"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-259",
+      "stratum": "timeseries",
+      "expected": [
+        "нагрузка"
+      ],
+      "produced": [
+        "нагрузка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-260",
+      "stratum": "timeseries",
+      "expected": [
+        "индекс"
+      ],
+      "produced": [
+        "индекс"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-261",
+      "stratum": "timeseries",
+      "expected": [
+        "пассажиропоток"
+      ],
+      "produced": [
+        "пассажиропоток"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-262",
+      "stratum": "timeseries",
+      "expected": [
+        "скважина"
+      ],
+      "produced": [
+        "скважина"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-263",
+      "stratum": "timeseries",
+      "expected": [
+        "потеря"
+      ],
+      "produced": [
+        "потеря"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-264",
+      "stratum": "timeseries",
+      "expected": [
+        "оборот"
+      ],
+      "produced": [
+        "оборот"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-265",
+      "stratum": "timeseries",
+      "expected": [
+        "скорость"
+      ],
+      "produced": [
+        "скорость"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-266",
+      "stratum": "timeseries",
+      "expected": [
+        "заявка"
+      ],
+      "produced": [
+        "число"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-267",
+      "stratum": "timeseries",
+      "expected": [
+        "давление"
+      ],
+      "produced": [
+        "давление"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-268",
+      "stratum": "timeseries",
+      "expected": [
+        "урожай"
+      ],
+      "produced": [
+        "урожай"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-269",
+      "stratum": "timeseries",
+      "expected": [
+        "выработка"
+      ],
+      "produced": [
+        "выработка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-270",
+      "stratum": "timeseries",
+      "expected": [
+        "закупка"
+      ],
+      "produced": [
+        "закупка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-271",
+      "stratum": "timeseries",
+      "expected": [
+        "влажность"
+      ],
+      "produced": [
+        "влажность"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-272",
+      "stratum": "timeseries",
+      "expected": [
+        "трафик"
+      ],
+      "produced": [
+        "трафик"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-273",
+      "stratum": "timeseries",
+      "expected": [
+        "скважина"
+      ],
+      "produced": [
+        "скважина"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-274",
+      "stratum": "timeseries",
+      "expected": [
+        "акция"
+      ],
+      "produced": [
+        "акция"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-275",
+      "stratum": "timeseries",
+      "expected": [
+        "revenue"
+      ],
+      "produced": [
+        "revenue"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-276",
+      "stratum": "ambiguous",
+      "expected": [
+        "насос"
+      ],
+      "produced": [
+        "насос"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-277",
+      "stratum": "ambiguous",
+      "expected": [
+        "оборудование"
+      ],
+      "produced": [
+        "оборудование"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-278",
+      "stratum": "ambiguous",
+      "expected": [],
+      "produced": [],
+      "entity_tp": 0,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-279",
+      "stratum": "ambiguous",
+      "expected": [
+        "расход"
+      ],
+      "produced": [
+        "расход"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-280",
+      "stratum": "ambiguous",
+      "expected": [
+        "привод"
+      ],
+      "produced": [
+        "привод"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-281",
+      "stratum": "ambiguous",
+      "expected": [
+        "агрегат"
+      ],
+      "produced": [
+        "агрегат"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-282",
+      "stratum": "ambiguous",
+      "expected": [
+        "давление"
+      ],
+      "produced": [
+        "давление"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-283",
+      "stratum": "ambiguous",
+      "expected": [
+        "изделие"
+      ],
+      "produced": [
+        "изделие"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-284",
+      "stratum": "ambiguous",
+      "expected": [
+        "температура"
+      ],
+      "produced": [
+        "температура"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-285",
+      "stratum": "ambiguous",
+      "expected": [
+        "участок"
+      ],
+      "produced": [
+        "участок"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-286",
+      "stratum": "ambiguous",
+      "expected": [
+        "линия"
+      ],
+      "produced": [
+        "линия"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-287",
+      "stratum": "ambiguous",
+      "expected": [
+        "выручка"
+      ],
+      "produced": [
+        "выручка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-288",
+      "stratum": "ambiguous",
+      "expected": [
+        "напряжение"
+      ],
+      "produced": [
+        "напряжение"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-289",
+      "stratum": "ambiguous",
+      "expected": [
+        "топливо"
+      ],
+      "produced": [
+        "топливо"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-290",
+      "stratum": "ambiguous",
+      "expected": [
+        "котёл"
+      ],
+      "produced": [
+        "котел"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-291",
+      "stratum": "ambiguous",
+      "expected": [
+        "резервуар"
+      ],
+      "produced": [
+        "резервуар"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-292",
+      "stratum": "ambiguous",
+      "expected": [
+        "склад"
+      ],
+      "produced": [
+        "склад"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-293",
+      "stratum": "ambiguous",
+      "expected": [
+        "срок"
+      ],
+      "produced": [
+        "служба"
+      ],
+      "entity_tp": 0,
+      "entity_fp": 1,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-294",
+      "stratum": "ambiguous",
+      "expected": [
+        "потеря"
+      ],
+      "produced": [
+        "потеря"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-295",
+      "stratum": "ambiguous",
+      "expected": [
+        "кран"
+      ],
+      "produced": [
+        "кран"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-296",
+      "stratum": "ambiguous",
+      "expected": [
+        "частота"
+      ],
+      "produced": [
+        "частота"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-297",
+      "stratum": "ambiguous",
+      "expected": [
+        "проект"
+      ],
+      "produced": [
+        "проект"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-298",
+      "stratum": "ambiguous",
+      "expected": [
+        "труба"
+      ],
+      "produced": [
+        "труба"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-299",
+      "stratum": "ambiguous",
+      "expected": [
+        "расход"
+      ],
+      "produced": [
+        "расход"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-300",
+      "stratum": "ambiguous",
+      "expected": [
+        "pump"
+      ],
+      "produced": [
+        "pump"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-301",
+      "stratum": "no_numbers",
+      "expected": [
+        "насос",
+        "вода",
+        "резервуар"
+      ],
+      "produced": [
+        "насос",
+        "вода",
+        "резервуар"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-302",
+      "stratum": "no_numbers",
+      "expected": [
+        "оператор",
+        "температура",
+        "печь"
+      ],
+      "produced": [
+        "оператор",
+        "температура",
+        "печь"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-303",
+      "stratum": "no_numbers",
+      "expected": [
+        "система",
+        "давление",
+        "контур"
+      ],
+      "produced": [
+        "система",
+        "давление",
+        "контур"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-304",
+      "stratum": "no_numbers",
+      "expected": [
+        "склад",
+        "груз",
+        "поставщик"
+      ],
+      "produced": [
+        "склад",
+        "груз",
+        "поставщик"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-305",
+      "stratum": "no_numbers",
+      "expected": [
+        "датчик",
+        "влажность",
+        "воздух"
+      ],
+      "produced": [
+        "датчик",
+        "влажность",
+        "воздух"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-306",
+      "stratum": "no_numbers",
+      "expected": [
+        "кран",
+        "контейнер",
+        "площадка"
+      ],
+      "produced": [
+        "кран",
+        "контейнер",
+        "площадка"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-307",
+      "stratum": "no_numbers",
+      "expected": [
+        "компрессор",
+        "воздух",
+        "пневмосистема"
+      ],
+      "produced": [
+        "компрессор",
+        "воздух",
+        "пневмосистема"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-308",
+      "stratum": "no_numbers",
+      "expected": [
+        "инженер",
+        "подшипник"
+      ],
+      "produced": [
+        "инженер",
+        "подшипник"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-309",
+      "stratum": "no_numbers",
+      "expected": [
+        "линия",
+        "напиток",
+        "бутылка"
+      ],
+      "produced": [
+        "линия",
+        "напиток",
+        "бутылка"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-310",
+      "stratum": "no_numbers",
+      "expected": [
+        "программа",
+        "траектория",
+        "движение"
+      ],
+      "produced": [
+        "программа",
+        "траектория",
+        "движение"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-311",
+      "stratum": "no_numbers",
+      "expected": [
+        "бригада",
+        "станция"
+      ],
+      "produced": [
+        "бригада",
+        "станция"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-312",
+      "stratum": "no_numbers",
+      "expected": [
+        "турбина",
+        "генератор"
+      ],
+      "produced": [
+        "турбина",
+        "генератор"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-313",
+      "stratum": "no_numbers",
+      "expected": [
+        "котёл",
+        "теплоноситель",
+        "система"
+      ],
+      "produced": [
+        "котел",
+        "теплоноситель",
+        "система",
+        "отопление"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 1,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-314",
+      "stratum": "no_numbers",
+      "expected": [
+        "фильтр",
+        "вода",
+        "примесь"
+      ],
+      "produced": [
+        "фильтр",
+        "вода",
+        "примесь"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-315",
+      "stratum": "no_numbers",
+      "expected": [
+        "менеджер",
+        "поставка"
+      ],
+      "produced": [
+        "менеджер",
+        "поставка"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-316",
+      "stratum": "no_numbers",
+      "expected": [
+        "регулятор",
+        "режим",
+        "работа"
+      ],
+      "produced": [
+        "регулятор",
+        "режим",
+        "работа"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-317",
+      "stratum": "no_numbers",
+      "expected": [
+        "транспорт",
+        "продукция",
+        "магазин"
+      ],
+      "produced": [
+        "транспорт",
+        "продукция",
+        "магазин"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-318",
+      "stratum": "no_numbers",
+      "expected": [
+        "сервер",
+        "запрос",
+        "клиент"
+      ],
+      "produced": [
+        "сервер",
+        "запрос",
+        "клиент"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-319",
+      "stratum": "no_numbers",
+      "expected": [
+        "аудитор",
+        "отчётность",
+        "компания"
+      ],
+      "produced": [
+        "аудитор",
+        "отчетность",
+        "компания"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-320",
+      "stratum": "no_numbers",
+      "expected": [
+        "диспетчер",
+        "работа",
+        "водитель"
+      ],
+      "produced": [
+        "диспетчер",
+        "работа",
+        "водитель"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-321",
+      "stratum": "no_numbers",
+      "expected": [
+        "станция",
+        "вода",
+        "район"
+      ],
+      "produced": [
+        "станция",
+        "вода",
+        "район"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-322",
+      "stratum": "no_numbers",
+      "expected": [
+        "учёный",
+        "свойство",
+        "материал"
+      ],
+      "produced": [
+        "ученый",
+        "свойство",
+        "материал"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-323",
+      "stratum": "no_numbers",
+      "expected": [
+        "слесарь",
+        "клапан"
+      ],
+      "produced": [
+        "слесарь",
+        "клапан"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-324",
+      "stratum": "no_numbers",
+      "expected": [
+        "operator",
+        "pump",
+        "valve"
+      ],
+      "produced": [
+        "operator",
+        "pump",
+        "valve"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-325",
+      "stratum": "no_numbers",
+      "expected": [
+        "система",
+        "история",
+        "модель"
+      ],
+      "produced": [
+        "система",
+        "история",
+        "модель"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-326",
+      "stratum": "tables",
+      "expected": [
+        "расход",
+        "напор"
+      ],
+      "produced": [
+        "расход",
+        "напор"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-327",
+      "stratum": "tables",
+      "expected": [
+        "насос"
+      ],
+      "produced": [
+        "насос"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-328",
+      "stratum": "tables",
+      "expected": [
+        "цех"
+      ],
+      "produced": [
+        "цех"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-329",
+      "stratum": "tables",
+      "expected": [
+        "выручка"
+      ],
+      "produced": [
+        "выручка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-330",
+      "stratum": "tables",
+      "expected": [
+        "температура"
+      ],
+      "produced": [
+        "температура"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-331",
+      "stratum": "tables",
+      "expected": [
+        "узел"
+      ],
+      "produced": [
+        "узел"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-332",
+      "stratum": "tables",
+      "expected": [
+        "кабель"
+      ],
+      "produced": [
+        "кабель"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-333",
+      "stratum": "tables",
+      "expected": [
+        "склад"
+      ],
+      "produced": [
+        "склад"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-334",
+      "stratum": "tables",
+      "expected": [
+        "мотор"
+      ],
+      "produced": [
+        "мотор"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-335",
+      "stratum": "tables",
+      "expected": [
+        "смена"
+      ],
+      "produced": [
+        "смена"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-336",
+      "stratum": "tables",
+      "expected": [
+        "добыча"
+      ],
+      "produced": [
+        "добыча"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-337",
+      "stratum": "tables",
+      "expected": [
+        "участок"
+      ],
+      "produced": [
+        "участок"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-338",
+      "stratum": "tables",
+      "expected": [
+        "труба"
+      ],
+      "produced": [
+        "труба"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-339",
+      "stratum": "tables",
+      "expected": [
+        "котёл"
+      ],
+      "produced": [
+        "котел"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-340",
+      "stratum": "tables",
+      "expected": [
+        "рейс"
+      ],
+      "produced": [
+        "рейс"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-341",
+      "stratum": "tables",
+      "expected": [
+        "вал"
+      ],
+      "produced": [
+        "вал"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-342",
+      "stratum": "tables",
+      "expected": [
+        "станок"
+      ],
+      "produced": [
+        "станок"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-343",
+      "stratum": "tables",
+      "expected": [
+        "линия"
+      ],
+      "produced": [
+        "линия"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-344",
+      "stratum": "tables",
+      "expected": [
+        "проект"
+      ],
+      "produced": [
+        "проект"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-345",
+      "stratum": "tables",
+      "expected": [
+        "датчик"
+      ],
+      "produced": [
+        "датчик"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-346",
+      "stratum": "tables",
+      "expected": [
+        "склад"
+      ],
+      "produced": [
+        "склад"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-347",
+      "stratum": "tables",
+      "expected": [
+        "насос"
+      ],
+      "produced": [
+        "насос"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-348",
+      "stratum": "tables",
+      "expected": [
+        "влажность",
+        "температура"
+      ],
+      "produced": [
+        "влажность",
+        "температура"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-349",
+      "stratum": "tables",
+      "expected": [
+        "pump"
+      ],
+      "produced": [
+        "pump a"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-350",
+      "stratum": "tables",
+      "expected": [
+        "маршрут"
+      ],
+      "produced": [
+        "маршрут"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-351",
+      "stratum": "mixed_lang",
+      "expected": [
+        "насос",
+        "pump"
+      ],
+      "produced": [
+        "насос",
+        "pump"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-352",
+      "stratum": "mixed_lang",
+      "expected": [
+        "pump",
+        "насос"
+      ],
+      "produced": [
+        "pump",
+        "насос"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-353",
+      "stratum": "mixed_lang",
+      "expected": [
+        "котёл",
+        "boiler"
+      ],
+      "produced": [
+        "котел",
+        "boiler"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-354",
+      "stratum": "mixed_lang",
+      "expected": [
+        "pomp",
+        "напор"
+      ],
+      "produced": [
+        "pomp"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-355",
+      "stratum": "mixed_lang",
+      "expected": [
+        "труба",
+        "pipe"
+      ],
+      "produced": [
+        "труба",
+        "pipe"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-356",
+      "stratum": "mixed_lang",
+      "expected": [
+        "кабель",
+        "cable"
+      ],
+      "produced": [
+        "кабель",
+        "cable"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-357",
+      "stratum": "mixed_lang",
+      "expected": [
+        "склад",
+        "warehouse"
+      ],
+      "produced": [
+        "склад",
+        "warehouse"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-358",
+      "stratum": "mixed_lang",
+      "expected": [
+        "ketel",
+        "котёл"
+      ],
+      "produced": [
+        "ketel",
+        "котел"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-359",
+      "stratum": "mixed_lang",
+      "expected": [
+        "двигатель",
+        "motor"
+      ],
+      "produced": [
+        "двигатель",
+        "motor"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-360",
+      "stratum": "mixed_lang",
+      "expected": [
+        "расход",
+        "flow"
+      ],
+      "produced": [
+        "flow",
+        "расход"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-361",
+      "stratum": "mixed_lang",
+      "expected": [
+        "резервуар",
+        "tank"
+      ],
+      "produced": [
+        "резервуар",
+        "tank"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-362",
+      "stratum": "mixed_lang",
+      "expected": [
+        "leiding",
+        "труба"
+      ],
+      "produced": [
+        "leiding",
+        "труба"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-363",
+      "stratum": "mixed_lang",
+      "expected": [
+        "температура",
+        "temperature"
+      ],
+      "produced": [
+        "temperature",
+        "температура"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-364",
+      "stratum": "mixed_lang",
+      "expected": [
+        "напряжение",
+        "voltage"
+      ],
+      "produced": [
+        "voltage",
+        "напряжение"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-365",
+      "stratum": "mixed_lang",
+      "expected": [
+        "масса",
+        "weight"
+      ],
+      "produced": [
+        "изделие",
+        "weight",
+        "масса"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 1,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-366",
+      "stratum": "mixed_lang",
+      "expected": [
+        "debiet",
+        "расход"
+      ],
+      "produced": [
+        "debiet",
+        "расход"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-367",
+      "stratum": "mixed_lang",
+      "expected": [
+        "скорость",
+        "speed"
+      ],
+      "produced": [
+        "линия",
+        "speed",
+        "скорость"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 1,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-368",
+      "stratum": "mixed_lang",
+      "expected": [
+        "котёл",
+        "boiler"
+      ],
+      "produced": [
+        "котел",
+        "boiler"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-369",
+      "stratum": "mixed_lang",
+      "expected": [
+        "давление",
+        "pressure"
+      ],
+      "produced": [
+        "pressure",
+        "давление"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-370",
+      "stratum": "mixed_lang",
+      "expected": [
+        "temperatuur",
+        "температура"
+      ],
+      "produced": [
+        "temperatuur",
+        "температура"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-371",
+      "stratum": "mixed_lang",
+      "expected": [
+        "выручка",
+        "revenue"
+      ],
+      "produced": [
+        "revenue",
+        "выручка"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-372",
+      "stratum": "mixed_lang",
+      "expected": [
+        "contract",
+        "контракт"
+      ],
+      "produced": [
+        "contract",
+        "контракт"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-373",
+      "stratum": "mixed_lang",
+      "expected": [
+        "площадь",
+        "area"
+      ],
+      "produced": [
+        "склад",
+        "area",
+        "площадь"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 1,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-374",
+      "stratum": "mixed_lang",
+      "expected": [
+        "vermogen",
+        "мощность"
+      ],
+      "produced": [
+        "vermogen",
+        "мощность"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-375",
+      "stratum": "mixed_lang",
+      "expected": [
+        "частота",
+        "frequency"
+      ],
+      "produced": [
+        "frequency",
+        "частота"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-376",
+      "stratum": "corrupted",
+      "expected": [
+        "насос"
+      ],
+      "produced": [
+        "насос"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-377",
+      "stratum": "corrupted",
+      "expected": [
+        "контур"
+      ],
+      "produced": [
+        "контур"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-378",
+      "stratum": "corrupted",
+      "expected": [
+        "температура",
+        "датчик"
+      ],
+      "produced": [
+        "температура"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-379",
+      "stratum": "corrupted",
+      "expected": [
+        "изделие"
+      ],
+      "produced": [
+        "изделие"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-380",
+      "stratum": "corrupted",
+      "expected": [
+        "расход",
+        "вода"
+      ],
+      "produced": [
+        "вода"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-381",
+      "stratum": "corrupted",
+      "expected": [
+        "напряжение"
+      ],
+      "produced": [
+        "напряжение"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-382",
+      "stratum": "corrupted",
+      "expected": [
+        "труба"
+      ],
+      "produced": [
+        "труба"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-383",
+      "stratum": "corrupted",
+      "expected": [
+        "выручка"
+      ],
+      "produced": [
+        "выручка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-384",
+      "stratum": "corrupted",
+      "expected": [
+        "котёл"
+      ],
+      "produced": [
+        "котел"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-385",
+      "stratum": "corrupted",
+      "expected": [
+        "склад"
+      ],
+      "produced": [
+        "склад"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-386",
+      "stratum": "corrupted",
+      "expected": [
+        "линия"
+      ],
+      "produced": [
+        "линия"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-387",
+      "stratum": "corrupted",
+      "expected": [
+        "насос"
+      ],
+      "produced": [
+        "насос"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-388",
+      "stratum": "corrupted",
+      "expected": [
+        "температура"
+      ],
+      "produced": [
+        "температура"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-389",
+      "stratum": "corrupted",
+      "expected": [
+        "давление"
+      ],
+      "produced": [
+        "давление"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-390",
+      "stratum": "corrupted",
+      "expected": [
+        "привод"
+      ],
+      "produced": [
+        "привод"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-391",
+      "stratum": "corrupted",
+      "expected": [
+        "топливо"
+      ],
+      "produced": [
+        "топливо"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-392",
+      "stratum": "corrupted",
+      "expected": [
+        "площадь"
+      ],
+      "produced": [
+        "площадь"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-393",
+      "stratum": "corrupted",
+      "expected": [
+        "масса"
+      ],
+      "produced": [
+        "масса"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-394",
+      "stratum": "corrupted",
+      "expected": [
+        "частота",
+        "напряжение"
+      ],
+      "produced": [
+        "частота"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-395",
+      "stratum": "corrupted",
+      "expected": [
+        "выручка"
+      ],
+      "produced": [
+        "выручка"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-396",
+      "stratum": "corrupted",
+      "expected": [
+        "кран"
+      ],
+      "produced": [
+        "кран"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-397",
+      "stratum": "corrupted",
+      "expected": [
+        "резервуар"
+      ],
+      "produced": [
+        "резервуар"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-398",
+      "stratum": "corrupted",
+      "expected": [
+        "длина"
+      ],
+      "produced": [
+        "длина"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-399",
+      "stratum": "corrupted",
+      "expected": [
+        "pump"
+      ],
+      "produced": [
+        "pump"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-400",
+      "stratum": "corrupted",
+      "expected": [
+        "насос"
+      ],
+      "produced": [
+        "насос:1"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-401",
+      "stratum": "en_basic",
+      "expected": [
+        "pump",
+        "water"
+      ],
+      "produced": [
+        "pump",
+        "water"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-402",
+      "stratum": "en_basic",
+      "expected": [
+        "tank",
+        "water"
+      ],
+      "produced": [
+        "tank",
+        "water"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-403",
+      "stratum": "en_basic",
+      "expected": [
+        "line"
+      ],
+      "produced": [
+        "line"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-404",
+      "stratum": "en_basic",
+      "expected": [
+        "revenue"
+      ],
+      "produced": [
+        "revenue"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-405",
+      "stratum": "en_basic",
+      "expected": [
+        "filter",
+        "water"
+      ],
+      "produced": [
+        "filter",
+        "water"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-406",
+      "stratum": "en_basic",
+      "expected": [
+        "temperature",
+        "pressure"
+      ],
+      "produced": [
+        "temperature",
+        "pressure"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-407",
+      "stratum": "en_basic",
+      "expected": [
+        "compressor",
+        "air",
+        "system"
+      ],
+      "produced": [
+        "compressor",
+        "air",
+        "system"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-408",
+      "stratum": "en_basic",
+      "expected": [
+        "sensor",
+        "humidity",
+        "air"
+      ],
+      "produced": [
+        "sensor",
+        "humidity",
+        "air"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-409",
+      "stratum": "en_basic",
+      "expected": [
+        "turbine",
+        "generator"
+      ],
+      "produced": [
+        "turbine",
+        "generator"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-410",
+      "stratum": "en_basic",
+      "expected": [
+        "engineer",
+        "bearing"
+      ],
+      "produced": [
+        "engineer",
+        "bearing"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-411",
+      "stratum": "en_basic",
+      "expected": [
+        "distance",
+        "speed",
+        "time"
+      ],
+      "produced": [
+        "distance",
+        "speed"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 1
+    },
+    {
+      "id": "G-412",
+      "stratum": "en_basic",
+      "expected": [
+        "pipe"
+      ],
+      "produced": [
+        "pipe"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-413",
+      "stratum": "en_basic",
+      "expected": [
+        "flow",
+        "head"
+      ],
+      "produced": [
+        "flow",
+        "head"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-414",
+      "stratum": "en_basic",
+      "expected": [
+        "delivery"
+      ],
+      "produced": [
+        "delivery"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-415",
+      "stratum": "en_basic",
+      "expected": [
+        "company"
+      ],
+      "produced": [
+        "company"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-416",
+      "stratum": "en_basic",
+      "expected": [
+        "pressure",
+        "temperature"
+      ],
+      "produced": [
+        "pressure",
+        "temperature"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-417",
+      "stratum": "en_basic",
+      "expected": [
+        "cycle"
+      ],
+      "produced": [
+        "cycle"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-418",
+      "stratum": "en_basic",
+      "expected": [
+        "store",
+        "goods",
+        "supplier"
+      ],
+      "produced": [
+        "store",
+        "goods",
+        "supplier"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-419",
+      "stratum": "en_basic",
+      "expected": [
+        "team",
+        "station"
+      ],
+      "produced": [
+        "team",
+        "pump",
+        "station"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 1,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-420",
+      "stratum": "en_basic",
+      "expected": [
+        "program",
+        "trajectory",
+        "motion"
+      ],
+      "produced": [
+        "program",
+        "trajectory",
+        "motion"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-421",
+      "stratum": "en_basic",
+      "expected": [
+        "boiler",
+        "coolant",
+        "system"
+      ],
+      "produced": [
+        "boiler",
+        "coolant",
+        "system"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-422",
+      "stratum": "en_basic",
+      "expected": [
+        "manager",
+        "delivery"
+      ],
+      "produced": [
+        "manager",
+        "delivery"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-423",
+      "stratum": "en_basic",
+      "expected": [
+        "driver",
+        "goods",
+        "store"
+      ],
+      "produced": [
+        "driver",
+        "goods",
+        "store"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-424",
+      "stratum": "en_basic",
+      "expected": [
+        "server",
+        "request"
+      ],
+      "produced": [
+        "server",
+        "request"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-425",
+      "stratum": "en_basic",
+      "expected": [
+        "auditor",
+        "reporting",
+        "company"
+      ],
+      "produced": [
+        "auditor",
+        "reporting",
+        "company"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-426",
+      "stratum": "nl_basic",
+      "expected": [
+        "pomp",
+        "water"
+      ],
+      "produced": [
+        "pomp",
+        "water"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-427",
+      "stratum": "nl_basic",
+      "expected": [
+        "tank",
+        "water"
+      ],
+      "produced": [
+        "tank",
+        "water"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-428",
+      "stratum": "nl_basic",
+      "expected": [
+        "lijn"
+      ],
+      "produced": [
+        "lijn"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-429",
+      "stratum": "nl_basic",
+      "expected": [
+        "omzet"
+      ],
+      "produced": [
+        "omzet"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-430",
+      "stratum": "nl_basic",
+      "expected": [
+        "filter",
+        "water"
+      ],
+      "produced": [
+        "filter",
+        "water"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-431",
+      "stratum": "nl_basic",
+      "expected": [
+        "temperatuur",
+        "druk"
+      ],
+      "produced": [
+        "temperatuur",
+        "druk"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-432",
+      "stratum": "nl_basic",
+      "expected": [
+        "compressor",
+        "lucht",
+        "systeem"
+      ],
+      "produced": [
+        "compressor",
+        "lucht",
+        "systeem"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-433",
+      "stratum": "nl_basic",
+      "expected": [
+        "sensor",
+        "lucht"
+      ],
+      "produced": [
+        "sensor",
+        "vochtigheid",
+        "lucht"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 1,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-434",
+      "stratum": "nl_basic",
+      "expected": [
+        "turbine",
+        "generator"
+      ],
+      "produced": [
+        "turbine",
+        "generator"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-435",
+      "stratum": "nl_basic",
+      "expected": [
+        "monteur",
+        "lager"
+      ],
+      "produced": [
+        "monteur",
+        "lager"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-436",
+      "stratum": "nl_basic",
+      "expected": [
+        "afstand",
+        "snelheid",
+        "tijd"
+      ],
+      "produced": [
+        "afstand",
+        "snelheid",
+        "tijd"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-437",
+      "stratum": "nl_basic",
+      "expected": [
+        "leiding"
+      ],
+      "produced": [
+        "leiding"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-438",
+      "stratum": "nl_basic",
+      "expected": [
+        "debiet",
+        "opvoerhoogte"
+      ],
+      "produced": [
+        "debiet",
+        "opvoerhoogte"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-439",
+      "stratum": "nl_basic",
+      "expected": [
+        "levering"
+      ],
+      "produced": [
+        "levering"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-440",
+      "stratum": "nl_basic",
+      "expected": [
+        "bedrijf"
+      ],
+      "produced": [
+        "bedrijf"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-441",
+      "stratum": "nl_basic",
+      "expected": [
+        "druk",
+        "temperatuur"
+      ],
+      "produced": [
+        "druk",
+        "temperatuur"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-442",
+      "stratum": "nl_basic",
+      "expected": [
+        "cyclus"
+      ],
+      "produced": [
+        "cyclus"
+      ],
+      "entity_tp": 1,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-443",
+      "stratum": "nl_basic",
+      "expected": [
+        "magazijn",
+        "goederen",
+        "leverancier"
+      ],
+      "produced": [
+        "magazijn",
+        "goed",
+        "leverancier"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-444",
+      "stratum": "nl_basic",
+      "expected": [
+        "team",
+        "pompstation"
+      ],
+      "produced": [
+        "team",
+        "pompstation"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-445",
+      "stratum": "nl_basic",
+      "expected": [
+        "programma",
+        "baan",
+        "beweging"
+      ],
+      "produced": [
+        "programma",
+        "baan",
+        "beweging"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-446",
+      "stratum": "nl_basic",
+      "expected": [
+        "ketel",
+        "koelvloeistof",
+        "systeem"
+      ],
+      "produced": [
+        "ketel",
+        "koelvloeistof",
+        "systeem"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-447",
+      "stratum": "nl_basic",
+      "expected": [
+        "manager",
+        "levering"
+      ],
+      "produced": [
+        "manager",
+        "levering"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-448",
+      "stratum": "nl_basic",
+      "expected": [
+        "chauffeur",
+        "goederen",
+        "magazijn"
+      ],
+      "produced": [
+        "chauffeur",
+        "goed",
+        "magazijn"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-449",
+      "stratum": "nl_basic",
+      "expected": [
+        "server",
+        "verzoek"
+      ],
+      "produced": [
+        "server",
+        "verzoek"
+      ],
+      "entity_tp": 2,
+      "entity_fp": 0,
+      "entity_fn": 0
+    },
+    {
+      "id": "G-450",
+      "stratum": "nl_basic",
+      "expected": [
+        "accountant",
+        "rapportage",
+        "bedrijf"
+      ],
+      "produced": [
+        "accountant",
+        "rapportage",
+        "bedrijf"
+      ],
+      "entity_tp": 3,
+      "entity_fp": 0,
+      "entity_fn": 0
+    }
+  ],
+  "rev": null
+}

@@ -1,4 +1,4 @@
-/* ImportMIRFromS2M — the v26 bridge from the Python S2M artifact to the
+/* ImportMIRFromS2M — the v27 bridge from the Python S2M artifact to the
    Synthesis bank. It consumes a sealed `mir` envelope, never a screenshot of
    the report. Missing dimensional verdicts are a refusal (E-DIM-FLAG), not a
    default true. */
@@ -96,9 +96,9 @@
         frontier: model.ladder && model.ladder.frontier || null,
         index: model.ladder && model.ladder.index == null ? null : model.ladder.index,
         validation: model.ladder && model.ladder.validation || null,
-        engine: { id: "s2m-mir", version: "26.0.0", sha256: mir.engine_sha256 || null }
+        engine: { id: "s2m-mir", version: "28.1.0", sha256: mir.engine_sha256 || null }
       },
-      provenance: { sourcePage: "s2m", compiler: "MIRAdapter/26.0" }
+      provenance: { sourcePage: "s2m", compiler: "MIRAdapter/28.1" }
     };
     return {
       ok: true, bank: bank, frames: frames, conditions: conditions,

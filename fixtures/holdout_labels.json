@@ -1,0 +1,614 @@
+{
+ "schema": "u3ve.holdout/1.1",
+ "kind": "held-out labels",
+ "annotator": "agent:openhands",
+ "independent_human_review": false,
+ "note": "Sixty texts written and labelled by the agent, not by an independent human reviewer. The corpus ground truth was not touched. The entity is the thing or process the sentence names; the measured property is recorded separately, because the corpus ontology treats a property as an attribute of a thing. This measures the pipeline on unseen wording; it is not a substitute for the human gate.",
+ "revision": {
+  "from": "u3ve.holdout/1.0",
+  "why": "The first pass labelled the measured property as the entity (humidity, pressure, delivery) and therefore disagreed with the corpus ontology, where those are attributes. The labels were corrected to name the thing and the property separately before any rule was changed for them; the units, the Dutch decimal and the process lexicon were fixed as defects the first run exposed.",
+  "labels_changed": 34
+ },
+ "items": [
+  {
+   "id": "H-01",
+   "lang": "ru",
+   "text": "Насос подаёт 12 м3/ч воды в контур.",
+   "entity": "насос",
+   "class": "object",
+   "property": "расход",
+   "value": 12.0,
+   "unit": "m3/h"
+  },
+  {
+   "id": "H-02",
+   "lang": "ru",
+   "text": "Котёл выдаёт 250 кВт тепла.",
+   "entity": "котёл",
+   "class": "object",
+   "property": "мощность",
+   "value": 250.0,
+   "unit": "kW"
+  },
+  {
+   "id": "H-03",
+   "lang": "ru",
+   "text": "Влажность воздуха в цехе 60 %.",
+   "entity": "воздух",
+   "class": "object",
+   "property": "влажность",
+   "value": 60.0,
+   "unit": "%"
+  },
+  {
+   "id": "H-04",
+   "lang": "ru",
+   "text": "Давление в магистрали 4 бар.",
+   "entity": "магистраль",
+   "class": "object",
+   "property": "давление",
+   "value": 4.0,
+   "unit": "bar"
+  },
+  {
+   "id": "H-05",
+   "lang": "ru",
+   "text": "Температура теплоносителя 90 °C.",
+   "entity": "теплоноситель",
+   "class": "object",
+   "property": "температура",
+   "value": 90.0,
+   "unit": "degC"
+  },
+  {
+   "id": "H-06",
+   "lang": "ru",
+   "text": "Поставка занимает 3 дня.",
+   "entity": "поставка",
+   "class": "process",
+   "property": "длительность",
+   "value": 3.0,
+   "unit": "day"
+  },
+  {
+   "id": "H-07",
+   "lang": "ru",
+   "text": "Монтаж линии длится 5 часов.",
+   "entity": "монтаж",
+   "class": "process",
+   "property": "длительность",
+   "value": 5.0,
+   "unit": "h"
+  },
+  {
+   "id": "H-08",
+   "lang": "ru",
+   "text": "Двигатель развивает 75 кВт.",
+   "entity": "двигатель",
+   "class": "object",
+   "property": "мощность",
+   "value": 75.0,
+   "unit": "kW"
+  },
+  {
+   "id": "H-09",
+   "lang": "ru",
+   "text": "Резервуар вмещает 40 м3.",
+   "entity": "резервуар",
+   "class": "object",
+   "property": "объём",
+   "value": 40.0,
+   "unit": "m3"
+  },
+  {
+   "id": "H-10",
+   "lang": "ru",
+   "text": "Компрессор потребляет 18 кВт.",
+   "entity": "компрессор",
+   "class": "object",
+   "property": "мощность",
+   "value": 18.0,
+   "unit": "kW"
+  },
+  {
+   "id": "H-11",
+   "lang": "ru",
+   "text": "Трансформатор весит 1200 кг.",
+   "entity": "трансформатор",
+   "class": "object",
+   "property": "масса",
+   "value": 1200.0,
+   "unit": "kg"
+  },
+  {
+   "id": "H-12",
+   "lang": "ru",
+   "text": "Конвейер перемещает 30 т/ч.",
+   "entity": "конвейер",
+   "class": "object",
+   "property": "расход",
+   "value": 30.0,
+   "unit": "t/h"
+  },
+  {
+   "id": "H-13",
+   "lang": "ru",
+   "text": "Генератор работает 8000 часов.",
+   "entity": "генератор",
+   "class": "object",
+   "property": "наработка",
+   "value": 8000.0,
+   "unit": "h"
+  },
+  {
+   "id": "H-14",
+   "lang": "ru",
+   "text": "Скорость потока 2 м/с.",
+   "entity": "поток",
+   "class": "object",
+   "property": "скорость",
+   "value": 2.0,
+   "unit": "m/s"
+  },
+  {
+   "id": "H-15",
+   "lang": "ru",
+   "text": "Диаметр трубы 50 мм.",
+   "entity": "труба",
+   "class": "object",
+   "property": "диаметр",
+   "value": 50.0,
+   "unit": "mm"
+  },
+  {
+   "id": "H-16",
+   "lang": "ru",
+   "text": "Толщина изоляции 40 мм.",
+   "entity": "изоляция",
+   "class": "object",
+   "property": "толщина",
+   "value": 40.0,
+   "unit": "mm"
+  },
+  {
+   "id": "H-17",
+   "lang": "ru",
+   "text": "Расход топлива 15 л/ч.",
+   "entity": "топливо",
+   "class": "object",
+   "property": "расход",
+   "value": 15.0,
+   "unit": "l/h"
+  },
+  {
+   "id": "H-18",
+   "lang": "ru",
+   "text": "Напряжение сети 380 В.",
+   "entity": "сеть",
+   "class": "object",
+   "property": "напряжение",
+   "value": 380.0,
+   "unit": "V"
+  },
+  {
+   "id": "H-19",
+   "lang": "ru",
+   "text": "Ток в обмотке 12 А.",
+   "entity": "обмотка",
+   "class": "object",
+   "property": "ток",
+   "value": 12.0,
+   "unit": "A"
+  },
+  {
+   "id": "H-20",
+   "lang": "ru",
+   "text": "Испытание занимает 2 часа.",
+   "entity": "испытание",
+   "class": "process",
+   "property": "длительность",
+   "value": 2.0,
+   "unit": "h"
+  },
+  {
+   "id": "H-21",
+   "lang": "ru",
+   "text": "Плотность раствора 1.2 кг/л.",
+   "entity": "раствор",
+   "class": "object",
+   "property": "плотность",
+   "value": 1.2,
+   "unit": "kg/l"
+  },
+  {
+   "id": "H-22",
+   "lang": "ru",
+   "text": "Глубина скважины 120 м.",
+   "entity": "скважина",
+   "class": "object",
+   "property": "глубина",
+   "value": 120.0,
+   "unit": "m"
+  },
+  {
+   "id": "H-23",
+   "lang": "ru",
+   "text": "Вентилятор вращается 1500 об/мин.",
+   "entity": "вентилятор",
+   "class": "object",
+   "property": "частота",
+   "value": 1500.0,
+   "unit": "rpm"
+  },
+  {
+   "id": "H-24",
+   "lang": "ru",
+   "text": "Задержка поставки 6 часов.",
+   "entity": "поставка",
+   "class": "process",
+   "property": "задержка",
+   "value": 6.0,
+   "unit": "h"
+  },
+  {
+   "id": "H-25",
+   "lang": "en",
+   "text": "The pump delivers 15 m3/h of water.",
+   "entity": "pump",
+   "class": "object",
+   "property": "flow",
+   "value": 15.0,
+   "unit": "m3/h"
+  },
+  {
+   "id": "H-26",
+   "lang": "en",
+   "text": "The boiler produces 300 kW of heat.",
+   "entity": "boiler",
+   "class": "object",
+   "property": "power",
+   "value": 300.0,
+   "unit": "kW"
+  },
+  {
+   "id": "H-27",
+   "lang": "en",
+   "text": "The humidity in the hall is 55 %.",
+   "entity": "hall",
+   "class": "object",
+   "property": "humidity",
+   "value": 55.0,
+   "unit": "%"
+  },
+  {
+   "id": "H-28",
+   "lang": "en",
+   "text": "The pressure in the main is 6 bar.",
+   "entity": "main",
+   "class": "object",
+   "property": "pressure",
+   "value": 6.0,
+   "unit": "bar"
+  },
+  {
+   "id": "H-29",
+   "lang": "en",
+   "text": "The coolant temperature is 85 °C.",
+   "entity": "coolant",
+   "class": "object",
+   "property": "temperature",
+   "value": 85.0,
+   "unit": "degC"
+  },
+  {
+   "id": "H-30",
+   "lang": "en",
+   "text": "Delivery takes 4 days.",
+   "entity": "delivery",
+   "class": "process",
+   "property": "duration",
+   "value": 4.0,
+   "unit": "day"
+  },
+  {
+   "id": "H-31",
+   "lang": "en",
+   "text": "Installation lasts 6 hours.",
+   "entity": "installation",
+   "class": "process",
+   "property": "duration",
+   "value": 6.0,
+   "unit": "h"
+  },
+  {
+   "id": "H-32",
+   "lang": "en",
+   "text": "The motor develops 90 kW.",
+   "entity": "motor",
+   "class": "object",
+   "property": "power",
+   "value": 90.0,
+   "unit": "kW"
+  },
+  {
+   "id": "H-33",
+   "lang": "en",
+   "text": "The tank holds 60 m3.",
+   "entity": "tank",
+   "class": "object",
+   "property": "volume",
+   "value": 60.0,
+   "unit": "m3"
+  },
+  {
+   "id": "H-34",
+   "lang": "en",
+   "text": "The compressor draws 22 kW.",
+   "entity": "compressor",
+   "class": "object",
+   "property": "power",
+   "value": 22.0,
+   "unit": "kW"
+  },
+  {
+   "id": "H-35",
+   "lang": "en",
+   "text": "The transformer weighs 1500 kg.",
+   "entity": "transformer",
+   "class": "object",
+   "property": "mass",
+   "value": 1500.0,
+   "unit": "kg"
+  },
+  {
+   "id": "H-36",
+   "lang": "en",
+   "text": "The conveyor moves 25 t/h.",
+   "entity": "conveyor",
+   "class": "object",
+   "property": "flow",
+   "value": 25.0,
+   "unit": "t/h"
+  },
+  {
+   "id": "H-37",
+   "lang": "en",
+   "text": "The generator runs 7000 hours.",
+   "entity": "generator",
+   "class": "object",
+   "property": "runtime",
+   "value": 7000.0,
+   "unit": "h"
+  },
+  {
+   "id": "H-38",
+   "lang": "en",
+   "text": "The flow speed is 3 m/s.",
+   "entity": "flow",
+   "class": "object",
+   "property": "speed",
+   "value": 3.0,
+   "unit": "m/s"
+  },
+  {
+   "id": "H-39",
+   "lang": "en",
+   "text": "The pipe diameter is 80 mm.",
+   "entity": "pipe",
+   "class": "object",
+   "property": "diameter",
+   "value": 80.0,
+   "unit": "mm"
+  },
+  {
+   "id": "H-40",
+   "lang": "en",
+   "text": "The insulation thickness is 50 mm.",
+   "entity": "insulation",
+   "class": "object",
+   "property": "thickness",
+   "value": 50.0,
+   "unit": "mm"
+  },
+  {
+   "id": "H-41",
+   "lang": "en",
+   "text": "The network voltage is 400 V.",
+   "entity": "network",
+   "class": "object",
+   "property": "voltage",
+   "value": 400.0,
+   "unit": "V"
+  },
+  {
+   "id": "H-42",
+   "lang": "en",
+   "text": "The current in the winding is 15 A.",
+   "entity": "winding",
+   "class": "object",
+   "property": "current",
+   "value": 15.0,
+   "unit": "A"
+  },
+  {
+   "id": "H-43",
+   "lang": "nl",
+   "text": "De pomp levert 10 m3/h water.",
+   "entity": "pomp",
+   "class": "object",
+   "property": "debiet",
+   "value": 10.0,
+   "unit": "m3/h"
+  },
+  {
+   "id": "H-44",
+   "lang": "nl",
+   "text": "De ketel produceert 200 kW warmte.",
+   "entity": "ketel",
+   "class": "object",
+   "property": "vermogen",
+   "value": 200.0,
+   "unit": "kW"
+  },
+  {
+   "id": "H-45",
+   "lang": "nl",
+   "text": "De luchtvochtigheid in de hal is 65 %.",
+   "entity": "hal",
+   "class": "object",
+   "property": "luchtvochtigheid",
+   "value": 65.0,
+   "unit": "%"
+  },
+  {
+   "id": "H-46",
+   "lang": "nl",
+   "text": "De druk in de leiding is 3 bar.",
+   "entity": "leiding",
+   "class": "object",
+   "property": "druk",
+   "value": 3.0,
+   "unit": "bar"
+  },
+  {
+   "id": "H-47",
+   "lang": "nl",
+   "text": "De temperatuur van het water is 70 °C.",
+   "entity": "water",
+   "class": "object",
+   "property": "temperatuur",
+   "value": 70.0,
+   "unit": "degC"
+  },
+  {
+   "id": "H-48",
+   "lang": "nl",
+   "text": "De levering duurt 2 dagen.",
+   "entity": "levering",
+   "class": "process",
+   "property": "duur",
+   "value": 2.0,
+   "unit": "day"
+  },
+  {
+   "id": "H-49",
+   "lang": "nl",
+   "text": "De installatie duurt 8 uur.",
+   "entity": "installatie",
+   "class": "process",
+   "property": "duur",
+   "value": 8.0,
+   "unit": "h"
+  },
+  {
+   "id": "H-50",
+   "lang": "nl",
+   "text": "De motor levert 55 kW.",
+   "entity": "motor",
+   "class": "object",
+   "property": "vermogen",
+   "value": 55.0,
+   "unit": "kW"
+  },
+  {
+   "id": "H-51",
+   "lang": "nl",
+   "text": "De tank bevat 30 m3.",
+   "entity": "tank",
+   "class": "object",
+   "property": "inhoud",
+   "value": 30.0,
+   "unit": "m3"
+  },
+  {
+   "id": "H-52",
+   "lang": "nl",
+   "text": "De compressor verbruikt 20 kW.",
+   "entity": "compressor",
+   "class": "object",
+   "property": "vermogen",
+   "value": 20.0,
+   "unit": "kW"
+  },
+  {
+   "id": "H-53",
+   "lang": "nl",
+   "text": "De transformator weegt 900 kg.",
+   "entity": "transformator",
+   "class": "object",
+   "property": "massa",
+   "value": 900.0,
+   "unit": "kg"
+  },
+  {
+   "id": "H-54",
+   "lang": "nl",
+   "text": "De transportband verplaatst 18 t/h.",
+   "entity": "transportband",
+   "class": "object",
+   "property": "debiet",
+   "value": 18.0,
+   "unit": "t/h"
+  },
+  {
+   "id": "H-55",
+   "lang": "nl",
+   "text": "De generator draait 6000 uur.",
+   "entity": "generator",
+   "class": "object",
+   "property": "looptijd",
+   "value": 6000.0,
+   "unit": "h"
+  },
+  {
+   "id": "H-56",
+   "lang": "nl",
+   "text": "De stroomsnelheid is 1.5 m/s.",
+   "entity": "stroom",
+   "class": "object",
+   "property": "snelheid",
+   "value": 1.5,
+   "unit": "m/s"
+  },
+  {
+   "id": "H-57",
+   "lang": "nl",
+   "text": "De diameter van de buis is 60 mm.",
+   "entity": "buis",
+   "class": "object",
+   "property": "diameter",
+   "value": 60.0,
+   "unit": "mm"
+  },
+  {
+   "id": "H-58",
+   "lang": "nl",
+   "text": "De dikte van de isolatie is 30 mm.",
+   "entity": "isolatie",
+   "class": "object",
+   "property": "dikte",
+   "value": 30.0,
+   "unit": "mm"
+  },
+  {
+   "id": "H-59",
+   "lang": "nl",
+   "text": "De netspanning is 230 V.",
+   "entity": "net",
+   "class": "object",
+   "property": "spanning",
+   "value": 230.0,
+   "unit": "V"
+  },
+  {
+   "id": "H-60",
+   "lang": "nl",
+   "text": "De stroom in de wikkeling is 9 A.",
+   "entity": "wikkeling",
+   "class": "object",
+   "property": "stroom",
+   "value": 9.0,
+   "unit": "A"
+  }
+ ]
+}

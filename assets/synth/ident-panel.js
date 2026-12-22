@@ -33,7 +33,8 @@
 
   /* ------------------------------------------------------------------ strings
      One table, two uses: registered into U3VE.I18N where the dictionary is loaded
-     (index.html), and read directly where it is not (synthesis.html ships no i18n).
+     (index.html), and read directly by the panel elsewhere (synthesis.html loads the
+     dictionary for its own shell strings but never registers this panel's keys).
      Keys carry their own vars, so no key can be silently lost between languages. */
   var STR = {
     en: {

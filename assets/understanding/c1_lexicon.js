@@ -6,6 +6,10 @@
   var NEUTER = ("поле время число слово тело дело множество количество качество вещество хозяйство право зерно место окно общество расстояние " +
     "time field number").split(/\s+/);
   var ADVERBS = ("навстречу всегда быстро сильно approximately roughly почти только уже ещё еще").split(/\s+/);
+  var EN_NOUNS = ("path paths body bodies point points hour hours day days year years time distance speed cost costs price revenue margin volume demand capacity stock goal value rate ratio area mass force energy power work amount number period interval city town road route trip plan model system result level index source target signal state process order group part side end start step change growth flow input output").split(/\s+/);
+  var EN_VERBS = ("equals equal consists consist occurs occur meets meet minimize minimise maximize maximise optimize optimise reconcile calculate compute derive solve find give gives take takes run runs move moves grow grows fall falls rise rises increase decreases add subtract multiply divide sum total reach reaches remain remains hold holds").split(/\s+/);
+  var EN_NOUN_SET = Object.create(null); EN_NOUNS.forEach(function (w) { EN_NOUN_SET[w] = 1; });
+  var EN_VERB_SET = Object.create(null); EN_VERBS.forEach(function (w) { EN_VERB_SET[w] = 1; });
   var STOP = ("и в во не что он на я с со как а то все она так его но да ты к у же вы за бы по только ее мне было вот от меня еще нет о из ему теперь когда даже ну вдруг ли если или ни быть был него до вас нибудь опять уж вам ведь там потом себя ничего ей может они тут где есть надо ней для мы тебя их чем была сам чтоб без будто чего раз тоже себе под будет ж тогда кто этот того потому этого какой совсем ним здесь этом один почти мой тем чтобы нее сейчас были куда зачем всех никогда можно при наконец два об другой хоть после над больше тот через эти нас про всего них какая много разве три эту моя впрочем хорошо свою этой перед иногда лучше чуть том нельзя такой им более всегда конечно всю между the a an of to in on for with and or is are was were be by as at from that this it its into than then not no can may might".split(/\s+/));
   var STOP_SET = Object.create(null); STOP.forEach(function (w) { STOP_SET[w] = 1; });
 
@@ -33,6 +37,8 @@
   function posOf(word) {
     var w = String(word || "").toLowerCase();
     if (NEUTER.indexOf(w) >= 0) return "noun";
+    if (EN_NOUN_SET[w]) return "noun";
+    if (EN_VERB_SET[w]) return "verb";
     if (/^[a-z]+ly$/.test(w) && w.length > 4) return "adverb";
     if (hasSuffix(w, ["ание", "ение", "ость", "есть", "ство", "ция", "сия", "изм", "ист", "тель", "ник", "чик", "щик", "ика", "лог", "граф", "метр",
       "tion", "sion", "ness", "ment", "ity", "ance", "ence", "ship", "hood", "ism", "ist", "ics", "ology", "graphy", "metry"])) return "noun";

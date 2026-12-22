@@ -9,6 +9,21 @@ from __future__ import annotations
 
 from ..core import handoff
 from ..core.models import ResearchPackage
+from ..s2m.entity_policy import classify_with_reason
+
+# The envelope quota is 32 KiB: a long document can name more participants than
+# a bank can carry, and a truncated list is honest where a refused bank is not.
+MAX_ENTITIES = 40
+
+
+def _entity_rows(pkg: ResearchPackage, limit: int = MAX_ENTITIES) -> list[dict]:
+    rows = []
+    for entity in pkg.entities[:limit]:
+        cls, reason = classify_with_reason(entity.canonical_name)
+        rows.append({"name": entity.canonical_name, "class": cls.value,
+                     "reason": reason, "kind": entity.kind,
+                     "identity": entity.identity_status})
+    return rows
 
 
 def _leaf_symbols(pkg: ResearchPackage) -> set[str]:
@@ -67,14 +82,27 @@ def to_bank(pkg: ResearchPackage) -> dict:
         "symbols": symbols,
         "equations": equations,
         "constraints": constraints,
+        # Additive (ADR-016): a reader that does not know entity classes ignores
+        # the field; the one that does gets the class and the rule behind it.
+        "entities": _entity_rows(pkg),
         "meta": {"project": str(pkg.project_id), "tier": pkg.tier.value,
-                 "frontier": pkg.models[0].ladder.frontier if pkg.models else None},
+                 "frontier": pkg.models[0].ladder.frontier if pkg.models else None,
+                 "entities": len(pkg.entities),
+                 "entities_shown": min(len(pkg.entities), MAX_ENTITIES)},
     }
 
 
 def send_bank(pkg: ResearchPackage, *, now: int = 0) -> dict:
     return handoff.seal("bank", to_bank(pkg),
                         origin={"page": "mathesis", "action": "send-bank", "ts": now})
+
+
+def _mir_entity(entity) -> dict:
+    row = entity.model_dump(mode="json")
+    cls, reason = classify_with_reason(entity.canonical_name)
+    row["class"] = cls.value
+    row["class_reason"] = reason
+    return row
 
 
 def to_mir(pkg: ResearchPackage) -> dict:
@@ -96,7 +124,7 @@ def to_mir(pkg: ResearchPackage) -> dict:
         "conditions": [c.model_dump(mode="json") for c in pkg.conditions],
         "frames": [f.model_dump(mode="json") for f in pkg.frames],
         "relations": [r.model_dump(mode="json") for r in pkg.relations],
-        "entities": [e.model_dump(mode="json") for e in pkg.entities],
+        "entities": [_mir_entity(e) for e in pkg.entities],
         "evidences": [e.model_dump(mode="json") for e in pkg.evidences],
         "rejected": pkg.rejected,
         "gaps": [g.model_dump(mode="json") for g in pkg.gaps],

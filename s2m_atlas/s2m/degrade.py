@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from ..core.enums import AmbiguityKind, GapType
 from ..core.models import Alternative, Ambiguity, Gap, LatentItem, Trigger
-from .context import SentenceCtx, Extraction
+from .context import SentenceCtx, Extraction, collect_provenance, find_id
 from ..feedback.gap2query import queries
 
 REFERENTIAL = re.compile(r"(?i)\b(он|она|оно|это|указанн\w*|по графику|as before|the latter)\b")
@@ -15,7 +15,7 @@ def detect(ctx: SentenceCtx, extraction: Extraction) -> list[Ambiguity]:
     out = []
     if REFERENTIAL.search(ctx.text):
         aid = extraction.new_id("ambiguity", f"{ctx.fragment.id}:{ctx.start}:referential")
-        if not any(a.id == aid for a in extraction.ambiguities):
+        if find_id(extraction, "ambiguities", aid) is None:
             a = Ambiguity(
                 id=aid, project_id=extraction.project_id, kind=AmbiguityKind.REFERENTIAL,
                 fragment_id=ctx.fragment.id,
@@ -26,7 +26,7 @@ def detect(ctx: SentenceCtx, extraction: Extraction) -> list[Ambiguity]:
             extraction.ambiguities.append(a); out.append(a)
     if ELLIPSIS.search(ctx.text):
         aid = extraction.new_id("ambiguity", f"{ctx.fragment.id}:{ctx.start}:ellipsis")
-        if not any(a.id == aid for a in extraction.ambiguities):
+        if find_id(extraction, "ambiguities", aid) is None:
             a = Ambiguity(
                 id=aid, project_id=extraction.project_id, kind=AmbiguityKind.ELLIPSIS,
                 fragment_id=ctx.fragment.id,
@@ -40,13 +40,14 @@ def detect(ctx: SentenceCtx, extraction: Extraction) -> list[Ambiguity]:
 
 def latent_for_fragment(fragment, extraction: Extraction) -> LatentItem | None:
     """A fragment without a current formal role is retained, never deleted."""
-    if any(str(fragment.id) in [str(p) for p in q.provenance_ids] for q in extraction.quantities):
+    if fragment.id in collect_provenance(extraction, "quantities"):
         return None
-    if any(str(fragment.id) in [str(p) for p in f.provenance_ids] for f in extraction.formulas):
+    if fragment.id in collect_provenance(extraction):
         return None
     lid = extraction.new_id("latent", str(fragment.id))
-    if any(x.id == lid for x in extraction.latent):
-        return next(x for x in extraction.latent if x.id == lid)
+    existing = find_id(extraction, "latent", lid)
+    if existing is not None:
+        return existing
     item = LatentItem(id=lid, project_id=extraction.project_id, fragment_id=fragment.id,
                       signals=["no-quantity", "no-formula"],
                       triggers=[Trigger(kind="new_entity", match={"fragment": str(fragment.id)}),

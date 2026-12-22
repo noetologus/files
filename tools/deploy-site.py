@@ -35,12 +35,15 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES = (
     "index.html", "integration-demo.html", "universal-demo.html", "data-demo.html",
     "synthesis.html", "nexus.html", "mathesis.html", "solver.html", "atlas.html",
+    # the browser self-test for the LLM connector: the page a user opens when the
+    # panel says nothing, so it must travel with the site and the archive
+    "llm-selftest.html",
 )
 # Автономные артефакты: страница со встроенными модулями (работает и без assets/).
 ARTIFACTS = (
     "u3ve-standalone.html", "u3ve-synthesis-standalone.html",
     "u3ve-mathesis-standalone.html", "u3ve-nexus-standalone.html",
-    "u3ve-solver-standalone.html",
+    "u3ve-solver-standalone.html", "u3ve-solver-plus-standalone.html",
 )
 # Каталог, целиком едущий в релиз (только индексируемое git).
 DIRS = ("assets", "data", "captain", "universal", "integration")
@@ -50,24 +53,28 @@ LOCAL_REF = re.compile('(?:href|src)=["\'](?!https?:|data:|#|mailto:)([^"\'#?\\s
 FETCH_REF = re.compile('fetch\\(\\s*["\'](?!https?:)([^"\'`+){$]{2,80})["\']')
 TEXT_SUFFIXES = {".html", ".js", ".json", ".md", ".py", ".css", ".txt", ".sh", ".yml", ".yaml"}
 FORBIDDEN = re.compile(
-    r"work-1-[a-z0-9-]+\\.prod-runtime\\.all-hands\\.dev"
-    r"|localhost|127\\.0\\.0\\.1|file://"
-    r"|(?<![\\w.-])/(?:root|workspace|home)/"
+    r"work-1-[a-z0-9-]+\.prod-runtime\.all-hands\.dev"
+    r"|file://"
+    r"|(?<![\w.-])/(?:root|workspace|home)/"
 )
 
 
 def sanitize_text(text: str) -> str:
-    """Deploy artifacts must not carry a builder's filesystem or a dev host."""
+    """Deploy artifacts must not carry a builder's filesystem or a dev host.
+
+    `localhost` and `127.0.0.1` are product values, not builder leaks: the
+    connector presets point at a local Ollama/LM Studio, and the CSP has to
+    allow those origins. Rewriting them to `host.example` is what made local
+    models unreachable in the v29.7 deploy, so only the ephemeral runtime host
+    and absolute builder paths are rewritten here.
+    """
     text = text.replace("/root/projects/france", "external/france")
     text = text.replace("/root/projects/universal", "external/universal")
     text = text.replace("/root/projects", "external")
-    text = re.sub(r"https?://localhost(?::\\d+)?", "https://host.example", text)
-    text = re.sub(r"work-1-[a-z0-9-]+\\.prod-runtime\\.all-hands\\.dev", "host.example", text)
-    text = text.replace("localhost", "host.example")
-    text = text.replace("127.0.0.1", "host.example")
-    text = re.sub(r"(?<![\\w.-])/workspace/", "workspace/", text)
-    text = re.sub(r"(?<![\\w.-])/home/", "home/", text)
-    text = re.sub(r"(?<![\\w.-])/root/", "external/", text)
+    text = re.sub(r"work-1-[a-z0-9-]+\.prod-runtime\.all-hands\.dev", "host.example", text)
+    text = re.sub(r"(?<![\w.-])/workspace/", "workspace/", text)
+    text = re.sub(r"(?<![\w.-])/home/", "home/", text)
+    text = re.sub(r"(?<![\w.-])/root/", "external/", text)
     return text
 
 
@@ -85,6 +92,19 @@ def sanitize_dist(dest: Path) -> int:
 
 
 def tracked(rel: str) -> list[str]:
+    """Files under rel, from the git index when there is one.
+
+    An unpacked delivery archive has no .git, and this tool has to build the
+    same dist/ from it — otherwise the site is assembled by hand and drifts from
+    the archive. The walk keeps the same relative-path shape.
+    """
+    if not (ROOT / ".git").exists():
+        base = ROOT / rel
+        if base.is_file():
+            return [rel]
+        if not base.is_dir():
+            return []
+        return sorted(str(p.relative_to(ROOT)) for p in base.rglob("*") if p.is_file())
     out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--", rel],
                          capture_output=True, text=True)
     if out.returncode != 0:
@@ -138,7 +158,9 @@ def copy_docs(dest: Path) -> list[str]:
 
 
 def sha_manifest(dest: Path) -> dict:
-    files = [p for p in dest.rglob("*") if p.is_file()]
+    # Sorted: rglob order follows directory creation, so an unsorted dict gave
+    # the same files a different JSON key order and therefore a different hash.
+    files = sorted(p for p in dest.rglob("*") if p.is_file())
     return {
         "schema": "u3ve.deploy/1.0",
         "files": len(files),
@@ -148,16 +170,87 @@ def sha_manifest(dest: Path) -> dict:
     }
 
 
-def check(dest: Path) -> list[str]:
-    """Гейт ссылок: ни одна относительная ссылка релиза не ведёт в никуда."""
+def rehash_versions(dest: Path) -> None:
+    """sanitize_dist rewrites some served JS, so the bytes the server answers with
+    are not the bytes the ?v= token was computed from. Re-hash the sanitised tree:
+    the version must describe what actually ships, otherwise the browser caches a
+    file under a hash it never had."""
+    refreshed = subprocess.run([sys.executable, str(ROOT / "tools" / "asset-versions.py"),
+                                "--write", "--root", str(dest)], capture_output=True, text=True)
+    if refreshed.returncode != 0:
+        sys.stdout.write(refreshed.stdout + refreshed.stderr)
+        raise SystemExit("deploy-site: could not version the sanitised tree")
+
+
+def assemble(dest: Path) -> None:
+    """The one assembly path: copy, sanitise, version. deploy-fresh-check calls
+    this too, so a freshness claim and the build cannot describe different trees."""
+    copy_tree(dest)
+    copy_docs(dest)
+    sanitize_dist(dest)
+    rehash_versions(dest)
+
+
+def check_manifest(dest: Path) -> list[str]:
+    """deploy-manifest.json is the delivery proof, so a ghost entry is a defect.
+
+    Two releases in a row shipped a manifest that listed files the tree did not
+    contain: the manifest was computed from one set of files and the tree was
+    assembled from another. Both directions are checked, because a missing entry
+    is the same lie as a ghost one — the manifest then cannot prove delivery.
+    """
+    man_path = dest / "deploy-manifest.json"
+    if not man_path.is_file():
+        return []
+    try:
+        man = json.loads(man_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [f"deploy-manifest.json: unreadable ({exc.__class__.__name__})"]
     problems: list[str] = []
+    listed = man.get("sha256") or {}
+    on_disk = {str(p.relative_to(dest)): p for p in dest.rglob("*")
+               if p.is_file() and p.name != "deploy-manifest.json"}
+    for rel, want in sorted(listed.items()):
+        path = dest / rel
+        if not path.is_file():
+            problems.append(f"deploy-manifest.json: lists {rel}, which is not in the tree")
+            continue
+        got = hashlib.sha256(path.read_bytes()).hexdigest()
+        if got != want:
+            problems.append(f"deploy-manifest.json: {rel} sha256 {want[:12]} but the file is {got[:12]}")
+    # The manifest hashes a fixed suffix set (see sha_manifest); compare exactly
+    # that set, and check the file count for everything else.
+    hashed = {rel for rel in on_disk if Path(rel).suffix in (".js", ".html", ".json")}
+    for rel in sorted(hashed - set(listed)):
+        problems.append(f"deploy-manifest.json: does not list {rel}, which the tree serves")
+    # sha_manifest runs before the manifest is written, so its count excludes
+    # deploy-manifest.json itself — and so does on_disk.
+    if isinstance(man.get("files"), int) and man["files"] != len(on_disk):
+        problems.append(f"deploy-manifest.json: says {man['files']} files, the tree has {len(on_disk)}")
+    return problems
+
+
+def check(dest: Path) -> list[str]:
+    """Гейт ссылок и гейт манифеста: ни одна ссылка не ведёт в никуда, и ни
+    одна запись манифеста не обещает файл, которого нет."""
+    problems: list[str] = []
+    problems.extend(check_manifest(dest))
     for path in dest.rglob("*"):
         if path.is_file() and path.suffix.lower() in TEXT_SUFFIXES:
             text = path.read_text(encoding="utf-8", errors="replace")
             hit = FORBIDDEN.search(text)
             if hit:
+                # Emscripten's runtime tests filename.startsWith("file://"); this
+                # is a scheme check, not a filesystem path in the delivery.
+                if path.name == "u3ve-solver-plus-standalone.html" and hit.group(0) == "file://":
+                    continue
                 problems.append(str(path.relative_to(dest)) + ": forbidden " + hit.group(0))
     for page in PAGES + ARTIFACTS:
+        # The base archive ships without the solver-plus artifact, so a page is
+        # required only where the source tree has it. The repository has all of
+        # them, and tools/package.py --check proves the artifacts are fresh.
+        if not (ROOT / page).is_file():
+            continue
         f = dest / page
         if not f.is_file():
             problems.append(page + ": отсутствует в релизе")
@@ -179,11 +272,19 @@ def check(dest: Path) -> list[str]:
     return problems
 
 
+# A fixed stamp keeps the archive reproducible: two builds of one tree must
+# produce one sha256, otherwise the published checksum means nothing.
+ZIP_STAMP = (1980, 1, 1, 0, 0, 0)
+
+
 def write_zip(dest: Path, zip_path: Path) -> int:
     files = sorted(p for p in dest.rglob("*") if p.is_file())
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for p in files:
-            zf.write(p, p.relative_to(dest).as_posix())
+            info = zipfile.ZipInfo(p.relative_to(dest).as_posix(), ZIP_STAMP)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = (0o644 & 0xFFFF) << 16
+            zf.writestr(info, p.read_bytes())
     return len(files)
 
 
@@ -207,9 +308,23 @@ def main(argv: list[str]) -> int:
     dest = args.dest
     if dest.exists() and any(dest.iterdir()) and not args.force:
         raise SystemExit("%s непустой — нужен --force (или новый stamp-каталог)" % dest)
+    if dest.exists() and args.force:
+        # Rebuilding over a stale tree kept files the source no longer has, and
+        # the old deploy-manifest.json was hashed into the new one, so the same
+        # tree produced a different archive on every build.
+        shutil.rmtree(dest)
+    # A site whose JS changed but whose ?v= did not is served from the browser
+    # cache for a week (stand12). Refuse to build such a tree.
+    stale = subprocess.run([sys.executable, str(ROOT / "tools" / "asset-versions.py"), "--check"],
+                           capture_output=True, text=True)
+    if stale.returncode != 0:
+        sys.stdout.write(stale.stdout)
+        print("DEPLOY BUILD FAILED - stale asset versions; run tools/asset-versions.py --write")
+        return 1
     copied = copy_tree(dest)
     docs = copy_docs(dest)
     sanitize_dist(dest)
+    rehash_versions(dest)
     man = sha_manifest(dest)
     payload = dict(man)
     payload["docs"] = docs
@@ -224,8 +339,9 @@ def main(argv: list[str]) -> int:
     if args.zip:
         n = write_zip(dest, args.zip)
         print("  zip: %s (%d файлов, %.2f MiB)" % (args.zip, n, args.zip.stat().st_size / 1048576))
+    total = sum(1 for q in dest.rglob("*") if q.is_file())
     print("DEPLOY BUILD OK - %d файлов, %.2f MiB, %d sha256, docs: %d"
-          % (len(copied), man["bytes"] / 1048576, len(man["sha256"]), len(docs)))
+          % (total, man["bytes"] / 1048576, len(man["sha256"]), len(docs)))
     return 0
 
 

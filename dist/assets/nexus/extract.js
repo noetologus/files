@@ -20,6 +20,18 @@
     { type: "Bus", words: ["bus", "node", "узел", "шина", "knooppunt"] }
   ];
   var UNIT_RE = /(?:[A-Za-z%°€$µ][A-Za-z0-9%°€$µ\/^*().-]*)/;
+  /* A name is not one word: `Gas price = 250 EUR/MWh` and `Battery energy =
+     -500 MWh` were read as `price` and `energy`, so the reader lost which
+     quantity the number belonged to. */
+  var NAME = "(?:[A-Za-z_\\u0400-\\u04FF][A-Za-z0-9_\\u0400-\\u04FF]*\\s+){0,2}[A-Za-z_\\u0400-\\u04FF][A-Za-z0-9_\\u0400-\\u04FF]*";
+  /* Capacity, energy and demand are non-negative by definition. */
+  var NON_NEGATIVE = /(energy|capacity|demand|load|power|энерг|мощност|нагруз|потреб)/i;
+  var NORMALISE = { kW: ["MW", 1e-3], GW: ["MW", 1e3], MW: ["MW", 1], kWh: ["MWh", 1e-3], GWh: ["MWh", 1e3], MWh: ["MWh", 1] };
+  function normaliseUnit(value, unit) {
+    var m = NORMALISE[unit];
+    if (!m || m[0] === unit) return null;
+    return { value: value * m[1], unit: m[0] };
+  }
   function num(s) { return Number(String(s).replace(",", ".")); }
   function lower(s) { return String(s == null ? "" : s).toLowerCase(); }
   function clean(s) { return String(s == null ? "" : s).replace(/[−–—]/g, "-").replace(/[·×]/g, "*").replace(/÷/g, "/").trim(); }
@@ -32,15 +44,26 @@
       var line = raw.trim();
       if (!line) return;
       // Quantities: name = 123 unit
-      var re = /([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|:)\s*(-?\d+(?:[.,]\d+)?)\s*([A-Za-z%°€$µ][A-Za-z0-9%°€$µ\/^*().-]*)?/g, m;
+      var re = new RegExp("(" + NAME + ")\\s*(?:=|:)\\s*(-?\\d+(?:[.,]\\d+)?)\\s*([A-Za-z%\u00b0\u20ac$\u00b5][A-Za-z0-9%\u00b0\u20ac$\u00b5\\/^*().-]*)?", "g"), m;
+      var spans = [];
       while ((m = re.exec(line))) {
+        spans.push([m.index, m.index + m[0].length]);
         var unit = (m[3] || "").replace(/[.,;:]+$/, "");
         var ok = !unit || U.NexusUnits.parse(unit).ok;
-        numbers.push({
-          name: m[1], value: num(m[2]), unit: ok ? unit : "",
+        var value = num(m[2]), name = m[1].replace(/\s+/g, " ").trim();
+        var row = {
+          name: name, value: value, unit: ok ? unit : "",
           line: i + 1, confidence: ok ? 0.85 : 0.5,
           provenance: U.NexusIR.prov("text", "quantity", "line " + (i + 1), { line: i + 1 })
-        });
+        };
+        var scaled = ok ? normaliseUnit(value, unit) : null;
+        if (scaled) row.normalized = scaled;
+        if (value < 0 && NON_NEGATIVE.test(name)) {
+          row.invalid = true;
+          warnings.push({ severity: "error", code: "extract.bounds",
+            message: "'" + name + "' is negative (" + value + " " + (unit || "") + "); capacity, energy and demand are non-negative. Line " + (i + 1) + "." });
+        }
+        numbers.push(row);
         if (unit && !ok) warnings.push({ severity: "warn", code: "extract.unit", message: "Unknown unit '" + unit + "' on line " + (i + 1) + "." });
       }
       // Equations: a = expression, but not a bare numeric assignment.
@@ -65,9 +88,16 @@
       var hits = c.words.filter(function (w) { return low.indexOf(w) >= 0; });
       if (hits.length) components.push({ type: c.type, words: hits, confidence: Math.min(0.9, 0.5 + hits.length * 0.1), provenance: U.NexusIR.prov("text", "component", c.type) });
     });
-    // Free-standing numbers with units (for capacity hints).
-    var nre = /(\d+(?:[.,]\d+)?)\s*(MW|GW|MWh|GWh|kW|kV|EUR\/MWh|tCO2\/MWh|%)\b/gi, nm;
+    /* Free-standing numbers with units are capacity hints only. A number that
+       already belongs to a named quantity is not a second hint: the scan used to
+       re-read every `name = value unit` and to drop the minus sign, so -500 MWh
+       arrived twice, once as 500 MWh. */
+    var named = Object.create(null);
+    numbers.forEach(function (n) { named[n.value + "|" + n.unit] = (named[n.value + "|" + n.unit] || 0) + 1; });
+    var nre = /(-?\d+(?:[.,]\d+)?)\s*(MW|GW|MWh|GWh|kW|kV|EUR\/MWh|tCO2\/MWh|%)\b/gi, nm;
     while ((nm = nre.exec(src))) {
+      var key = num(nm[1]) + "|" + nm[2];
+      if (named[key] > 0) { named[key]--; continue; }
       numbers.push({ name: "value" + numbers.length, value: num(nm[1]), unit: nm[2], line: null, confidence: 0.4, provenance: U.NexusIR.prov("text", "quantity", "number") });
     }
     // Optional LLM adapter: it may only add candidates; deterministic checks run later.

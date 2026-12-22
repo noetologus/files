@@ -112,11 +112,11 @@
     }
   };
 
-  /* Locale, without assets/i18n.js: synthesis.html deliberately does not load the 29-locale
-     dictionary (407 KB) for the sake of one panel, and tools/lint.js requires every dictionary key
-     to exist in all 29 locales — 39 panel strings × 26 missing translations is not a price worth
-     paying for a studio page. Resolution order: the dictionary when a page happens to carry it,
-     then ?locale / #locale, then the same localStorage key the stand writes (u3ve.locale). */
+  /* Locale for this panel. Since v29.4 synthesis.html loads the shared dictionary for the page
+     shell, but the panel keeps its own table: tools/lint.js requires every dictionary key to exist
+     in all 29 locales, and 39 panel strings × 26 missing translations is not a price worth paying
+     for a panel that already carries them. Resolution order: the dictionary when the page carries
+     it, then ?locale / #locale, then the same localStorage key the stand writes (u3ve.locale). */
   var ALIAS = { ua: "uk", uaen: "uk" };
   function pick(code) {
     var raw = String(code || "").toLowerCase().replace(/_/g, "-");

@@ -73,3 +73,21 @@ body.mathesis-body{overflow:hidden}
 .mg-foot{font-family:var(--mono);font-size:8px;line-height:1.6;color:var(--dim);margin-top:10px}
 @media (max-width:1250px){.mathesis-shell{grid-template-columns:minmax(300px,.9fr) minmax(0,1.4fr)}.mg-artifacts{display:none}}
 @media (max-width:900px){.mathesis-shell{display:block;overflow:auto}.mg-pane{overflow:visible;border-right:0}.mg-input{border-bottom:1px solid var(--line)}}
+
+/* BYOK panel: a details block, so the connector is one click away and never
+   widens the default surface of the page. */
+.mg-llm { margin-top: 12px; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 10px; padding: 8px 10px; }
+.mg-llm > summary { cursor: pointer; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent, #5ef2ff); }
+.mg-llm-body { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.mg-input { width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line, rgba(255,255,255,.16)); background: var(--panel2, rgba(8,16,24,.6)); color: inherit; font: inherit; font-size: 12px; }
+.mg-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted, #9fb3c8); }
+.mg-llm-note { font-size: 11px; opacity: .8; }
+.mg-llm-row .mg-select { flex: 1 1 12rem; width: auto; }
+.mg-llm-row .btn { flex: 0 0 auto; }
+#mg-llm-restore { margin: 6px 0 0; }
+.mg-llm-stamp { margin: 0 0 4px; letter-spacing: .08em; }
+.mg-llm-stamp[data-kind="ok"] { color: var(--ok, #3f9d6b); }
+.mg-llm-stamp[data-kind="error"], #mg-llm-status[data-kind="error"] { color: var(--bad, #c0392b); }
+#mg-llm-status[data-kind="ok"] { color: var(--ok, #3f9d6b); }
+#mg-llm-status[data-kind="busy"] { color: var(--cyan, #0a7); }
+

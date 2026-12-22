@@ -43,10 +43,12 @@ def rewrite(html: str) -> str:
     marker = "<script>"
     if marker not in html:
         raise SystemExit("solver standalone has no script tag to anchor the engine payload")
-    # The engine module is instantiated from a Blob URL. The base page CSP only
-    # permits 'self' scripts, so widen script-src for this single-file artifact.
-    html = html.replace("script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
-                        "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:", 1)
+    # The engine module is instantiated from a Blob URL. solver.html already
+    # allows blob: for the same reason; add it only when the directive lacks it.
+    head, _, tail = html.partition("script-src")
+    directive, sep, rest = tail.partition(";")
+    if "blob:" not in directive:
+        html = head + "script-src" + directive + " blob:" + sep + rest
     return html.replace(marker, embed_script() + marker, 1)
 
 

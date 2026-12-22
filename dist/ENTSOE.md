@@ -45,14 +45,14 @@ without explicit normalisation and a second axis.
 `server/entsoe-proxy.py` uses only the Python standard library.
 
 ```bash
-ENTSOE_API_KEY=... HOST=host.example PORT=8787 ALLOW_ORIGIN=https://host.example:8000 \
+ENTSOE_API_KEY=... HOST=127.0.0.1 PORT=8787 ALLOW_ORIGIN=http://localhost:8000 \
   python3 server/entsoe-proxy.py
 ```
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `ENTSOE_API_KEY` | required | server-side token; never logged |
-| `HOST` | `host.example` | bind address; use `0.0.0.0` only behind a trusted reverse proxy |
+| `HOST` | `127.0.0.1` | bind address; use `0.0.0.0` only behind a trusted reverse proxy |
 | `PORT` | `8787` | listen port |
 | `ALLOW_ORIGIN` | *(unset)* | exact Atlas origin, or `*` for local development. Unset means no cross-origin browser access. |
 | `MAX_BYTES` | `8388608` | upstream response cap (8 MiB) |
@@ -149,14 +149,14 @@ a configured proxy and an explicit user action.
 
 - `node tools/smoke.js` parses `assets/data/entsoe-fixture.xml`, checks unit/resolution,
   demo generation and `toModel` shape.
-- `curl host.example:8787/health` checks proxy configuration.
+- `curl localhost:8787/health` checks proxy configuration.
 - Never use a real token in a test fixture.
 
 ## 9. Production checklist
 
 1. Deploy the proxy behind HTTPS and a rate limiter.
 2. Set `ALLOW_ORIGIN` to the Atlas origin when the Atlas is served from a different origin.
-3. Keep the default loopback bind (`HOST=host.example`). Put the proxy behind a reverse proxy if it must be reachable from another machine.
+3. Keep the default loopback bind (`HOST=127.0.0.1`). Put the proxy behind a reverse proxy if it must be reachable from another machine.
 3. Store `ENTSOE_API_KEY` in the platform secret manager.
 4. Add monitoring for `502/504`, cache hit ratio and response size.
 5. Record dataset versions and attribution in every scenario.

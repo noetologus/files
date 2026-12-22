@@ -5,7 +5,7 @@ from ..core.enums import CausalClass, EpistemicStatus
 from ..core.models import Evidence, ExtractionMeta, Relation
 from ..core.provenance import locator_for
 from .archetypes import role_for
-from .context import SentenceCtx, Extraction
+from .context import SentenceCtx, Extraction, find_id
 
 
 def _role(phrase: str) -> str:
@@ -16,6 +16,12 @@ def extract_relations(ctx: SentenceCtx, extraction: Extraction) -> list[Relation
     text = ctx.text
     out: list[Relation] = []
     patterns = [
+        # English cues carry their own preposition, so "grows with" is a pattern
+        # of its own and does not borrow the Russian "с ростом" tail.
+        (r"(?i)(?P<a>[^,.;]+?)\s+is\s+inversely\s+proportional\s+to\s+(?P<b>[^,.;]+)", -1, CausalClass.ASSOCIATIONAL),
+        (r"(?i)(?P<a>[^,.;]+?)\s+is\s+proportional\s+to\s+(?P<b>[^,.;]+)", 1, CausalClass.ASSOCIATIONAL),
+        (r"(?i)(?P<a>[^,.;]+?)\s+(?:grows|increases|rises)\s+with\s+(?P<b>[^,.;]+)", 1, CausalClass.ASSOCIATIONAL),
+        (r"(?i)(?P<a>[^,.;]+?)\s+(?:falls|decreases|drops)\s+with\s+(?P<b>[^,.;]+)", -1, CausalClass.ASSOCIATIONAL),
         (r"(?i)(?P<a>[^,.;]+?)\s+(?:растёт|растет|растут|увеличивается|grows|increases)\s+с\s+ростом\s+(?P<b>[^,.;]+)", 1, CausalClass.ASSOCIATIONAL),
         (r"(?i)(?P<a>[^,.;]+?)\s+(?:падает|падают|снижается|уменьшается|falls|decreases)\s+с\s+ростом\s+(?P<b>[^,.;]+)", -1, CausalClass.ASSOCIATIONAL),
         (r"(?i)(?P<a>[^,.;]+?)\s+зависит\s+от\s+(?P<b>[^,.;]+)", None, CausalClass.ASSOCIATIONAL),
@@ -29,7 +35,7 @@ def extract_relations(ctx: SentenceCtx, extraction: Extraction) -> list[Relation
             if ra == "quantity" or rb == "quantity":
                 continue
             rid = extraction.new_id("relation", f"{ctx.fragment.id}:{ctx.start}:{ra}:{rb}:{sign}")
-            if any(r.id == rid for r in extraction.relations):
+            if find_id(extraction, "relations", rid) is not None:
                 continue
             # A causal promotion needs an explicit mechanism or intervention; otherwise
             # the safe class is associational.

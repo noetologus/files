@@ -13,7 +13,7 @@ def markdown(pkg: dict) -> str:
     m = pkg.get("manifest", {})
     model = (pkg.get("models") or [{}])[0]
     lines = [
-        "# S2M-ATLAS v25 report",
+        "# S2M-ATLAS v27 report",
         "",
         f"- tier: `{pkg.get('tier')}`",
         f"- seed: `{m.get('seed')}`",
@@ -63,7 +63,7 @@ def markdown(pkg: dict) -> str:
 def html_report(pkg: dict) -> str:
     md = markdown(pkg)
     return ("<!doctype html><html lang='en'><meta charset='utf-8'>"
-            "<title>S2M-ATLAS v25</title><style>body{font:16px/1.5 system-ui;max-width:960px;"
+            "<title>S2M-ATLAS v27</title><style>body{font:16px/1.5 system-ui;max-width:960px;"
             "margin:2rem auto;padding:0 1rem}pre{white-space:pre-wrap}</style><pre>"
             + html.escape(md) + "</pre></html>")
 

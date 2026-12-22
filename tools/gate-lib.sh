@@ -6,6 +6,7 @@
 # State owned by the caller: FAILED=(), E2E_RUN / E2E_SKIP / E2E_FAIL counters.
 
 UNIVERSAL="${UNIVERSAL:-/root/projects/universal}"
+ROOT="${ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
 banner() { printf '\n== %s\n' "$1"; }
 
@@ -61,10 +62,19 @@ py_gate() {
 }
 
 # pick_python — echo an interpreter that can import playwright, else fail.
-# Order: $U3VE_PYTHON, the shared universal venv, whatever python3 is on PATH.
+# Order: $U3VE_PYTHON, the active venv, the project venv, the shared universal
+# venv, whatever python3 is on PATH. The project venv matters: without it a
+# checkout that installed Playwright locally reported "no playwright" and the
+# eleven browser gates were skipped under a green summary.
 pick_python() {
   local candidates=() py
   [[ -n "${U3VE_PYTHON:-}" ]] && candidates+=("$U3VE_PYTHON")
+  [[ -n "${VIRTUAL_ENV:-}" && -x "$VIRTUAL_ENV/bin/python" ]] && candidates+=("$VIRTUAL_ENV/bin/python")
+  local d="$ROOT"
+  for _ in 1 2 3; do
+    [[ -x "$d/.venv/bin/python" ]] && candidates+=("$d/.venv/bin/python")
+    d="$(dirname "$d")"
+  done
   [[ -x "$UNIVERSAL/.venv/bin/python" ]] && candidates+=("$UNIVERSAL/.venv/bin/python")
   candidates+=("$(command -v python3 || true)")
   for py in "${candidates[@]}"; do
@@ -82,8 +92,8 @@ pick_python() {
 playwright_ready() {
   local py="$1"
   if [[ -z "$py" ]]; then
-    printf 'no python with playwright found (tried $U3VE_PYTHON, %s/.venv/bin/python, %s)\n' \
-      "$UNIVERSAL" "${PY:-python3}"
+    printf 'no python with playwright found (tried %s)\n' \
+      "$(pick_python --list 2>/dev/null || echo '\$U3VE_PYTHON, .venv, python3')"
     return 1
   fi
   if [[ -z "${PLAYWRIGHT_BROWSERS_PATH:-}" && -d "$UNIVERSAL/.browsers" ]]; then

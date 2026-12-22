@@ -14,9 +14,9 @@ PKG = Path(__file__).resolve().parents[1]
 
 VERSION = {
     "name": "S2M-ATLAS",
-    "version": "25.0.0",
-    "schema": "s2m.mir/1.0",
-    "release": "v25",
+    "version": "29.7.0",
+    "schema": "s2m.mir/1.1",
+    "release": "v29",
 }
 
 # T-01..T-96, short normative statements from TZ777 §14.
@@ -122,9 +122,143 @@ _REQ_TEXT = [
 # T-77..T-96 are quality/product requirements; the last is a human gate.
 assert len(_REQ_TEXT) == 96
 
+# T-97..T-170: v27 remediation, honesty, parity and research-loop contract.
+_REQ_TEXT_V27 = [
+    "version.json, pyproject.toml, registry.json, requirements.json, acceptance.py and package.json carry 28.5.0",
+    "registry.json contains 24 operators, 55 gates, 52 errors and 210 requirements",
+    "gates.py defines g1 through g55",
+    "eval.generate --check reproduces registries byte-for-byte",
+    "tools/gates.sh runs eval.audit and gates.run_all with one rc",
+    "lock/requirements.lock and package-lock.json pin the environment",
+    "DELIVERY_V27.md lists not-done work, both regression runs and every SKIP",
+    "one s2m entry point; root wrapper and core/mir stubs are removed or filled",
+    "gate scope comes from scope_from_manifest()",
+    "G-12 v3 scans both JS and Python",
+    "anti-fixture whitelist is line-ranged constants, not path allowlists",
+    "AST forbids symbol names in law and extraction conditions",
+    "p11-p14 are removed and replaced by role-based extraction",
+    "production grep for forbidden domain lexemes is zero",
+    "all 12 paraphrases produce non-zero laws in the stand",
+    "F-06 English is equivalent to F-01",
+    "acceptance literals do not appear in production",
+    "production never reads tests, eval or fixtures",
+    "one fixture registry carries one text per id for both contours",
+    "frontier is identical in JS and Python",
+    "absolute JS-Python index delta is at most 0.02",
+    "n_located is computed by the locator validator in both contours",
+    "L3 receives integers in both contours",
+    "unit=1 counts only with dimensionless_declared in JS",
+    "L8 requires real holdout indices and calibration provenance",
+    "L9 requires an estimator object and an update counter",
+    "L6 counts only laws that passed F1-F4",
+    "P-06 monotonicity records a Deficit on a drop",
+    "F-01 gives I=0.70+-0.03 and frontier L4 in both contours",
+    "F-02 gives I=0.76+-0.03 and frontier L8 in both contours",
+    "handoff quota is measured in UTF-8 bytes with TextEncoder",
+    "envelopeId is fnv1a64 over canonical payload and origin",
+    "receive validates before delete, journals failure and permits retry",
+    "legacy migration is one-shot and writes H-13",
+    "F1 runs at the parse/import boundary and returns E-DIM-FLAG",
+    "monotone qualia are checked at every grid point",
+    "strict inequalities are represented or explicitly unsupported",
+    "unbounded problems return unbounded or an Assumption, never +-1e6",
+    "penalty and repair results are feasible:false with violations",
+    "solution values carry provenance and engine sha256",
+    "structural identifiability uses an SVD threshold and verbalised null directions",
+    "practical identifiability uses delta-chi2<=3.84 and explicit unbounded",
+    "sensitivity step scales with the parameter unit",
+    "failure map distinguishes bound-active stall from singular Jacobian",
+    "every Evidence yields Impact or NO_MATERIAL_IMPACT with a reason",
+    "impact propagation is affected-node only with a full check every 50 ChangeSets",
+    "Gap-to-Query returns at least one concrete action for a critical gap",
+    "four action-generation mechanisms are implemented",
+    "EVI heuristic mode is explicitly marked",
+    "stopping never presents a resource budget as task sufficiency",
+    "the latent queue never deletes a fragment",
+    "activation fires only on affected triggers",
+    "SearchAction stores its reason and expected model impact",
+    "SOURCE_EXHAUSTED is not treated as absence of a fact",
+    "every representation transform carries a preservation contract",
+    "a noncommutativity test covers minimisation versus reconciliation",
+    "mutation engine has six AST operators, runs on the diff and survives at most 5%",
+    "golden corpus has 400 texts and Cohen kappa at least 0.75",
+    "Wilson width is recomputed from measured counters",
+    "Lab uses executable configurations and proves trace divergence",
+    "eight test layers exist with their declared minimums",
+    "G-5 requires an assertion that references a T-xx id",
+    "LLM record/replay is byte-stable",
+    "prompt injection never changes state",
+    "ChangeSet is atomic and rollback works",
+    "degradation replaces exceptions",
+    "TIER-B passes every structural gate offline",
+    "guard does not mask quantity symbols, distinguishing x1 from KX-200",
+    "artifact budgets cover all six standalone files",
+    "solver-plus standalone is present in dist/",
+    "old binary archives are removed from git",
+    "no-remote has zero external src/href and a CSP without remote origins",
+    "gates are environment-agnostic, SKIP with a reason and keep rc=0",
+    "D-01 through D-20 regressions are red on v26 and green on v27 with both logs",
+]
+assert len(_REQ_TEXT_V27) == 74
+_REQ_TEXT.extend(_REQ_TEXT_V27)
+
+# T-171..T-210: v28 audit, executable gates and S2M-ATLAS hardening.
+_REQ_TEXT_V28 = [
+    "D28-01 is closed: every Python gate is importable and callable",
+    "D28-02 is closed: one structured fixture registry carries text, expectations, hashes and provenance",
+    "D28-03 is closed: anti-fixture scope comes from scope-manifest.json for JS and Python",
+    "D28-04 is reported honestly: the stored baseline run at 79d631d has 57 failing tests and the fixed tree has none",
+    "D28-05 is closed: G-32 executes a measured corpus and recomputes Wilson intervals",
+    "D28-06 is closed: G-40 runs RED/GREEN probes against the v27 baseline",
+    "D28-07 is closed: G-41 executes all 24 operators and checks deterministic events",
+    "D28-08 is closed: G-43 executes Model-Gap-Action-Evidence-Impact-Model",
+    "D28-09 is closed: G-44 verifies preservation contracts with measured projection loss",
+    "D28-10 is closed: G-45 measures minimisation versus reconciliation order",
+    "D28-11 is closed: G-47 covers all six standalone artifacts",
+    "D28-12 is closed: G-48 checks the full deploy tree and local links",
+    "D28-13 is closed: G-49 rejects tracked archives, noise directories and empty modules",
+    "D28-14 is closed: G-51 verifies fixture ids, hashes, uniqueness and required fields",
+    "D28-15 is closed: G-52 measures every declared latency budget",
+    "D28-16 is closed: Solver Plus is present in dist and in the root artifact set",
+    "D28-17 is closed: MIR models and schemas are a real facade with migration",
+    "D28-18 is closed: MIR schema version 1.1 is consistent across carriers",
+    "D28-19 is closed: C2 contains no p14 or meeting-specific branch",
+    "D28-20 is closed: eight executable test layers exist",
+    "TZ111 section 3 forbids domain lexemes, fixture ids and acceptance literals in extraction modules",
+    "TZ111 section 3 forbids production reads of tests, eval corpora and fixtures",
+    "TZ111 section 6 keeps HiGHS as the solver and forbids silent fallback",
+    "TZ111 section 6 requires an F1 dimensional check at the solver boundary",
+    "the solver boundary rejects an inhomogeneous formula before solving",
+    "the RIM loop records model version, provenance and affected nodes",
+    "a NO_MATERIAL_IMPACT evidence is retained without changing the model",
+    "a preservation contract lists preserved, approximated, lost and added assumptions",
+    "a lossy transform cannot declare itself lossless",
+    "a noncommutative experiment reports different structures and measured loss",
+    "Operator Lab derives traces from executed operator events",
+    "configurations B, C and D have distinct execution signatures",
+    "the measured corpus runner emits run_id and corpus_sha256",
+    "the measured corpus runner counters are internally consistent",
+    "the fixture registry has no duplicate text",
+    "the version carrier is 28.0.0 in root and package",
+    "the deploy manifest is generated from the shipped tree",
+    "the eight test layers have declared minimum counts",
+    "the v28 delivery document lists every SKIP and blocked claim",
+    "every gate returns a structured status and a detail object",
+]
+assert len(_REQ_TEXT_V28) == 40
+_REQ_TEXT.extend(_REQ_TEXT_V28)
+assert len(_REQ_TEXT) == 210
+
+def _test_path(i: int) -> str:
+    if i <= 96:
+        return f"tests/unit/test_requirements.py::test_t_{i:02d}"
+    if i <= 170:
+        return f"tests/unit/test_requirements_v27.py::test_t_{i}"
+    return f"tests/unit/test_requirements_v28.py::test_t_{i}"
+
+
 REQUIREMENTS = [
-    {"id": f"T-{i:02d}", "text": text,
-     "test": f"tests/unit/test_requirements.py::test_t_{i:02d}"}
+    {"id": f"T-{i:02d}", "text": text, "test": _test_path(i)}
     for i, text in enumerate(_REQ_TEXT, 1)
 ]
 
@@ -159,6 +293,32 @@ GATES = [
     {"id": "G-28", "name": "size", "blocking": True},
     {"id": "G-29", "name": "env-agnostic", "blocking": True},
     {"id": "G-30", "name": "golden+Wilson", "blocking": False},
+    {"id": "G-31", "name": "scope-from-manifest", "blocking": True},
+    {"id": "G-32", "name": "measured-only", "blocking": False},
+    {"id": "G-33", "name": "config-divergence", "blocking": True},
+    {"id": "G-34", "name": "unified-ci", "blocking": True},
+    {"id": "G-35", "name": "env-pinned", "blocking": True},
+    {"id": "G-36", "name": "delivery-honesty", "blocking": True},
+    {"id": "G-37", "name": "seam-e2e", "blocking": True},
+    {"id": "G-38", "name": "ladder-parity", "blocking": True},
+    {"id": "G-39", "name": "no-legacy-channel", "blocking": True},
+    {"id": "G-40", "name": "regression-red-on-v26", "blocking": False},
+    {"id": "G-41", "name": "operator-completeness", "blocking": True},
+    {"id": "G-42", "name": "pyramid-complete", "blocking": True},
+    {"id": "G-43", "name": "model-to-research", "blocking": True},
+    {"id": "G-44", "name": "preservation-contracts", "blocking": True},
+    {"id": "G-45", "name": "noncommutativity-checked", "blocking": True},
+    {"id": "G-46", "name": "guard-symbol-safety", "blocking": True},
+    {"id": "G-47", "name": "artifact-budgets", "blocking": True},
+    {"id": "G-48", "name": "deploy-completeness", "blocking": True},
+    {"id": "G-49", "name": "repo-hygiene", "blocking": True},
+    {"id": "G-50", "name": "version-single-source", "blocking": True},
+    {"id": "G-51", "name": "fixture-registry-single", "blocking": True},
+    {"id": "G-52", "name": "latency-budgets", "blocking": True},
+    {"id": "G-53", "name": "attribute-closed-set", "blocking": True},
+    {"id": "G-54", "name": "bilingual-role-parity", "blocking": True},
+    {"id": "G-55", "name": "lemma-not-stem", "blocking": True},
+    {"id": "G-56", "name": "holdout-labels", "blocking": True},
 ]
 
 OPERATORS = [
@@ -228,6 +388,19 @@ ERRORS = {
     "H-13": "identity mismatch",
     "H-14": "tier is not declared",
     "H-15": "legacy key migrated",
+    "E-DIM-FLAG": "bank is missing the homogeneous flag",
+    "E-STRICT": "strict inequality is unsupported",
+    "E-PRESERVATION": "preservation contract is missing",
+    "E-GUARD": "guard masked a quantity symbol",
+    "G-SCOPE": "gate scope is not derived from the manifest",
+    "G-METRIC": "metric is not backed by measured counters",
+    "G-CONFIG": "operator configurations are identical",
+    "G-PARITY": "JS and Python contours disagree",
+    "M-01": "ingest failed",
+    "M-02": "contour is not loaded",
+    "M-03": "morphology fallback",
+    "M-04": "syntax fallback",
+    "M-05": "numeric ambiguity is blocking",
 }
 
 
@@ -257,6 +430,7 @@ def write(root: Path = ROOT) -> dict:
         "s2m_atlas/registry.json": _dump(registry()),
     }
     for name, text in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
         (root / name).write_text(text, encoding="utf-8")
     return {"files": sorted(files), "requirements": len(REQUIREMENTS), "gates": len(GATES),
             "operators": len(OPERATORS)}

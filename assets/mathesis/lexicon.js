@@ -129,11 +129,11 @@
   var ADJ_STEM = Object.create(null);
   Object.keys(ADJ).forEach(function (w) { ADJ_STEM[adjStem(w)] = 1; });
 
-  var POSITIVE = /(increase|improve|grow|drive|enable|support|produce|generate|create|boost|raise|gain|benefit|reduce cost|save|verhoog|verhoogt|verhogen|verbeter|groeit|groei|stijg|stijgt|stimuleer|ondersteun|produceer|genereer|creëer|bespaar|увелич|улучш|раст|повыша|созда|производ|поддерж|позвол|выигр|эконом)/i;
-  var NEGATIVE = /(decrease|reduce|inhibit|block|limit|damage|cost|consume|erode|worsen|prevent|lose|risk|verlaag|verlaagt|verlagen|verminder|beperk|blokkeer|verslechter|daalt|daal|risico|verbruik|verlies|сниж|уменьш|блок|огранич|ухудш|потреб|риск|потер|стоит)/i;
+  var POSITIVE = /(increase|improve|grow|drive|enable|support|produce|generate|create|boost|raise|gain|benefit|reduce cost|save|verhoog|verhoogt|verhogen|verbeter|groeit|groei|stijg|stijgt|stimuleer|ondersteun|produceer|genereer|creëer|bespaar|увелич|улучш|раст[её]т|растут|раст|повыша|повышает|повышают|возраста|прирост|созда|производ|поддерж|позвол|выигр|эконом|формиру|определя|усилив)/i;
+  var NEGATIVE = /(decrease|reduce|inhibit|block|limit|damage|cost|consume|erode|worsen|prevent|lose|risk|verlaag|verlaagt|verlagen|verminder|beperk|blokkeer|verslechter|daalt|daal|risico|verbruik|verlies|сниж|снижает|снижают|уменьш|уменьшает|уменьшают|сокращ|пада|падает|падают|блок|огранич|ухудш|тормоз|препятств|разруш|потреб|риск|потер|стоит)/i;
   var DEFINITION = /^(is|are|was|were|means|equals|balances|matches|defines|refers|betekent|gelijk|evenaart|vertegenwoordigt|является|означает|равно|равняется|соответствует|определяет)$/i;
   var COMPOSITION = /^(has|have|includes|contains|comprises|consists|bevat|bevatten|omvat|omvatten|bestaat|heeft|hebben|включает|содержит|состоит|имеет)$/i;
-  var CONSTRAINT = /(require|need|must|limit|cap|constraint|vereist|moet|beperkt|limiet|maximum|minimum|voorwaarde|треб|нужн|долж|огранич|лимит)/i;
+  var CONSTRAINT = /(require|need|must|limit|cap|constraint|vereist|moet|beperkt|limiet|maximum|minimum|voorwaarde|треб|нужн|долж|огранич|ограничивает|ограничивают|лимит|лимитирует|сдержива|фиксиру|задает|задаёт)/i;
   /* A self-loop is legal only when the sentence says so explicitly. */
   var RECURRENT = /(автокаталит|рекуррент|рекурсив|самоусил|самовоспроиз|самоподдерж|обратн\p{L}*\s+связ|петл|циклическ|замкнут\p{L}*\s+контур|feedback\s+loop|terugkoppeling|zelfversterkend|autocatalytisch|recursief|positieve\s+feedback|vicieuze\s+cirkel|reinforc|self[-\s]?refer|autocatal|recursi|positive\s+feedback|vicious\s+circle|virtuous\s+circle)/iu;
 

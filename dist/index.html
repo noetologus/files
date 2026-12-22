@@ -9,9 +9,11 @@
 <title>U3VE — Universal Mathematical Visualization & Experiment Engine</title>
 <meta name="theme-color" content="#071018"/>
 <meta name="description" content="U3VE turns a mathematical model into an interactive laboratory: automatic analysis, visualization planning, control synthesis, scene compilation and validation."/>
-<script src="assets/theme-boot.js?v=240"></script>
-<link rel="stylesheet" href="assets/style.css?v=240"/>
-<link rel="stylesheet" href="assets/themes.css?v=240"/>
+<script src="assets/version.js?v=4911267bc7"></script>
+<script src="assets/adapters/clipboard.js?v=3b9e98dd61"></script>
+<script src="assets/theme-boot.js?v=677a90b09c"></script>
+<link rel="stylesheet" href="assets/style.css?v=96b3454ab9"/>
+<link rel="stylesheet" href="assets/themes.css?v=4f9819d445"/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3Z' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -28,7 +30,7 @@
         </svg>
       </div>
       <div class="brand-text">
-        <div class="wordmark">U3VE <span>v26.0</span></div>
+        <div class="wordmark">U3VE <span>v29.7</span></div>
         <div class="tagline" data-i18n="app.tagline">Universal Mathematical Visualization &amp; Experiment Engine</div>
       </div>
     </div>
@@ -171,7 +173,7 @@
       <div class="tab-panel card" id="tab-panel" role="tabpanel" tabindex="0" aria-label="Workspace tab content"></div>
 
       <footer class="foot">
-        <span data-i18n="footer.text">U3VE v26.0 · universal runtime</span>
+        <span data-i18n="footer.text">U3VE v29.7 · universal runtime</span>
         <span data-i18n="footer.rule">mathematical model defines truth · analysis defines what is explorable · planner defines how it is shown</span>
       </footer>
     </main>
@@ -193,70 +195,70 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-<script src="assets/i18n.js?v=240"></script>
-<script src="assets/i18n-data.js?v=240"></script>
-<script src="assets/theme.js?v=240"></script>
+<script src="assets/i18n.js?v=14a27c62b3"></script>
+<script src="assets/i18n-data.js?v=ce23f9a8fc"></script>
+<script src="assets/theme.js?v=5ce43b12d7"></script>
 <script>U3VE.Theme.init();</script>
-<script src="assets/data/ontology.js?v=240"></script>
-<script src="assets/data/core.js?v=240"></script>
-<script src="assets/data/streams.js?v=240"></script>
-<script src="assets/data/binding.js?v=240"></script>
-<script src="assets/data/entsoe.js?v=240"></script>
-<script src="assets/expr.js?v=243"></script>
-<script src="assets/engine/planner.js?v=240"></script>
-<script src="assets/engine/analysis.js?v=240"></script>
-<script src="assets/engine/runtime.js?v=240"></script>
-<script src="assets/engine/runtime2.js?v=240"></script>
-<script src="assets/engine/runtime-sim.js?v=240"></script>
-<script src="assets/engine/validation.js?v=240"></script>
-<script src="assets/models/catalog.js?v=240"></script>
-<script src="assets/models/energy.js?v=240"></script>
-<script src="assets/models/nodes.js?v=240"></script>
-<script src="assets/models/presentation.js?v=240"></script>
-<script src="assets/atlas/atlas-data.js?v=240"></script>
-<script src="assets/atlas/atlas-import.js?v=240"></script>
-<script src="assets/synth/bank.js?v=243"></script>
-<script src="assets/synth/solver.js?v=240"></script>
-<script src="assets/synth/synth.js?v=240"></script>
-<script src="assets/synth/presets.js?v=240"></script>
-<script src="assets/presentation.js?v=240"></script>
-<script src="assets/vendor/three-warning-filter.js?v=240"></script>
-<script src="assets/vendor/three.min.js?v=240"></script>
-<script src="assets/render/scene3d.js?v=240"></script>
-<script src="assets/render/holo3d.js?v=240"></script>
-<script src="assets/render/canvas2d.js?v=240"></script>
-<script src="assets/render/charts.js?v=240"></script>
-<script src="assets/render/chart-basis.js?v=240"></script>
-<script src="assets/render/axis-basis.js?v=240"></script>
-<script src="assets/ingest/ingest-syntax.js?v=240"></script>
-<script src="assets/ingest/ingest-xml.js?v=240"></script>
-<script src="assets/ingest/ingest-parse.js?v=240"></script>
-<script src="assets/ingest/ingest-infer.js?v=240"></script>
-<script src="assets/ingest/ingest-docx.js?v=240"></script>
-<script src="assets/ingest/ingest-latex.js?v=240"></script>
-<script src="assets/synth/bindings.js?v=240"></script>
-<script src="assets/synth/symbolic.js?v=240"></script>
-<script src="assets/synth/graph.js?v=240"></script>
-<script src="assets/synth/ident.js?v=240"></script>
-<script src="assets/synth/propagate.js?v=240"></script>
-<script src="assets/synth/ident-panel.js?v=240"></script>
-<script src="assets/synth/diagnose.js?v=240"></script>
-<script src="assets/synth/problem.js?v=240"></script>
-<script src="assets/atlas/atlas-synth.js?v=240"></script>
-<script src="assets/ingest/ingest.js?v=240"></script>
-<script src="assets/ui/catalog.js?v=240"></script>
-<script src="assets/ui/a11y.js?v=240"></script>
-<script src="assets/ui/sim-targets.js?v=240"></script>
-<script src="assets/domain/canonical-json.js?v=240"></script>
-<script src="assets/domain/fnv1a.js?v=240"></script>
-<script src="assets/domain/handoff.js?v=240"></script>
-<script src="assets/solver/solver-handoff.js?v=243"></script>
-<script src="assets/adapters/storage-local.js?v=240"></script>
-<script src="assets/adapters/clock-browser.js?v=240"></script>
-<script src="assets/ui/handoff-panel.js?v=240"></script>
-<script src="assets/app.js?v=243"></script>
-<script src="assets/ui/data-panel.js?v=240"></script>
+<script src="assets/data/ontology.js?v=ae8c2fe24d"></script>
+<script src="assets/data/core.js?v=1f96eb4e87"></script>
+<script src="assets/data/streams.js?v=e11b89007e"></script>
+<script src="assets/data/binding.js?v=f4938ae30b"></script>
+<script src="assets/data/entsoe.js?v=ee0a9ba4be"></script>
+<script src="assets/expr.js?v=34b3fd80d1"></script>
+<script src="assets/engine/planner.js?v=c011c72be8"></script>
+<script src="assets/engine/analysis.js?v=e9daedf69b"></script>
+<script src="assets/engine/runtime.js?v=f016c85bd2"></script>
+<script src="assets/engine/runtime2.js?v=2a3b942d6c"></script>
+<script src="assets/engine/runtime-sim.js?v=30ab2c1245"></script>
+<script src="assets/engine/validation.js?v=61efe3b660"></script>
+<script src="assets/models/catalog.js?v=ae505a8f53"></script>
+<script src="assets/models/energy.js?v=45b0fc936f"></script>
+<script src="assets/models/nodes.js?v=34fce719d5"></script>
+<script src="assets/models/presentation.js?v=9b70089524"></script>
+<script src="assets/atlas/atlas-data.js?v=80316f1f61"></script>
+<script src="assets/atlas/atlas-import.js?v=27a9900a73"></script>
+<script src="assets/synth/bank.js?v=d808344479"></script>
+<script src="assets/synth/solver.js?v=a57f00e4b7"></script>
+<script src="assets/synth/synth.js?v=c08444b39a"></script>
+<script src="assets/synth/presets.js?v=b92fafa692"></script>
+<script src="assets/presentation.js?v=f286f5fc3d"></script>
+<script src="assets/vendor/three-warning-filter.js?v=af8618008e"></script>
+<script src="assets/vendor/three.min.js?v=170c6789f4"></script>
+<script src="assets/render/scene3d.js?v=e67d6946d8"></script>
+<script src="assets/render/holo3d.js?v=08b7bf6c37"></script>
+<script src="assets/render/canvas2d.js?v=8c988bdf7d"></script>
+<script src="assets/render/charts.js?v=1e69de0012"></script>
+<script src="assets/render/chart-basis.js?v=f6357c387e"></script>
+<script src="assets/render/axis-basis.js?v=f550755d6b"></script>
+<script src="assets/ingest/ingest-syntax.js?v=60041a25bc"></script>
+<script src="assets/ingest/ingest-xml.js?v=1608cff164"></script>
+<script src="assets/ingest/ingest-parse.js?v=a295b15f7a"></script>
+<script src="assets/ingest/ingest-infer.js?v=94045b7a69"></script>
+<script src="assets/ingest/ingest-docx.js?v=b4f63efa47"></script>
+<script src="assets/ingest/ingest-latex.js?v=dbe536aa54"></script>
+<script src="assets/synth/bindings.js?v=dc3a603268"></script>
+<script src="assets/synth/symbolic.js?v=8545065f29"></script>
+<script src="assets/synth/graph.js?v=ec6fe2f47c"></script>
+<script src="assets/synth/ident.js?v=79b68a3ff4"></script>
+<script src="assets/synth/propagate.js?v=2c7d04c4a8"></script>
+<script src="assets/synth/ident-panel.js?v=a930d5bdbf"></script>
+<script src="assets/synth/diagnose.js?v=2d1968063d"></script>
+<script src="assets/synth/problem.js?v=ede20bc28c"></script>
+<script src="assets/atlas/atlas-synth.js?v=5f661039bb"></script>
+<script src="assets/ingest/ingest.js?v=8c709ddfb8"></script>
+<script src="assets/ui/catalog.js?v=99ffe93c98"></script>
+<script src="assets/ui/a11y.js?v=2c467f6569"></script>
+<script src="assets/ui/sim-targets.js?v=696a9a6da7"></script>
+<script src="assets/domain/canonical-json.js?v=a2f0d37439"></script>
+<script src="assets/domain/fnv1a.js?v=c687419226"></script>
+<script src="assets/domain/handoff.js?v=a57b44e261"></script>
+<script src="assets/solver/solver-handoff.js?v=779eef4d6b"></script>
+<script src="assets/adapters/storage-local.js?v=10d813a31b"></script>
+<script src="assets/adapters/clock-browser.js?v=18c0aef79d"></script>
+<script src="assets/ui/handoff-panel.js?v=3d768d0310"></script>
+<script src="assets/app.js?v=9345fe0741"></script>
+<script src="assets/ui/data-panel.js?v=b1f9fbae0c"></script>
 
-<script src="assets/composer.js?v=240"></script>
+<script src="assets/composer.js?v=93924622b1"></script>
 </body>
 </html>

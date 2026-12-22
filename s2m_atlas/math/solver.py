@@ -3,13 +3,16 @@ from __future__ import annotations
 import math
 import numpy as np
 from ..core.models import Formula
+from ..core.numeric import as_constant
 from .constraints import evaluate as evaluate_constraint
 
 
 def eval_ast(ast: dict, values: dict[str, float]) -> float:
     op = ast.get("op")
     if op == "var":
-        return float(values.get(ast.get("name"), 0.0))
+        name = ast.get("name")
+        const = as_constant(name)
+        return const if const is not None else float(values.get(name, 0.0))
     args = [eval_ast(a, values) for a in ast.get("args", [])]
     if op == "+":
         return sum(args)
@@ -39,7 +42,8 @@ def _linear(ast: dict, unknowns: list[str], values: dict[str, float]):
         name = ast.get("name")
         if name in unknowns:
             return {name: 1.0}, 0.0
-        return {}, float(values.get(name, 0.0))
+        const = as_constant(name)
+        return {}, const if const is not None else float(values.get(name, 0.0))
     args = ast.get("args", [])
     if op in ("+", "-"):
         coeff: dict[str, float] = {}

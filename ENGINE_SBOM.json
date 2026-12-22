@@ -22,8 +22,8 @@
         },
         {
           "path": "assets/engines/highs/highs-adapter.mjs",
-          "sha256": "6f6dab932393359f6117c4db3755c2ece1bc5494d485088376f3eac7f17f249a",
-          "bytes": 23387
+          "sha256": "38ff7062a4323b3002509e74876d569a13e4918e77f08bc3d365fd6f03ebee03",
+          "bytes": 31774
         },
         {
           "path": "assets/engines/highs/LICENSE",

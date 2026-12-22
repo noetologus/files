@@ -146,6 +146,87 @@ function boundsFor(bank, names, opts) {
     return { lo: lo, hi: hi };
   });
 }
+/* HiGHS takes a polynomial objective of degree <= 2 and linear rows. The old
+   degree proof sampled the function, and a cos() term with period 1 is
+   invisible on the integer lattice: 15*(2 - cos(2*pi*(x-3.5))) is 60 at every
+   probe point, so the QP path dropped the term, returned objective 60 for a
+   point whose source value is 2, and the certificate blessed it. The AST is
+   walked first now; the probes stay as a second, non-lattice opinion. */
+function polyDegree(node, degreeOf, depth) {
+  if (!node || depth > 8) return Infinity;
+  if (node.t === "num" || node.t === "str") return 0;
+  if (node.t === "var") return degreeOf(node.name, depth);
+  if (node.t === "un") return (node.op === "-" || node.op === "+") ? polyDegree(node.a, degreeOf, depth) : Infinity;
+  if (node.t === "bin") {
+    var da = polyDegree(node.a, degreeOf, depth), db = polyDegree(node.b, degreeOf, depth);
+    if (node.op === "+" || node.op === "-") return Math.max(da, db);
+    if (node.op === "*") return (da === Infinity || db === Infinity) ? Infinity : da + db;
+    if (node.op === "/") return db === 0 ? da : Infinity;
+    if (node.op === "^") {
+      if (node.b.t !== "num" || !finite(node.b.v) || node.b.v < 0 || Math.round(node.b.v) !== node.b.v) return Infinity;
+      return da === Infinity ? Infinity : da * node.b.v;
+    }
+    return Infinity;
+  }
+  return Infinity;   // any call: sin, cos, exp, log, sqrt, abs, min, max ...
+}
+function degreeResolver(bank, problem) {
+  var symbols = (bank && bank.symbols) || {};
+  var byName = {};
+  /* Assignments arrive on the problem, and the bank keeps the same rows as
+     equations with a `target`; `Pe = sin(P)` must make Pe non-polynomial
+     instead of being mistaken for a free variable of degree 1. */
+  ((bank && bank.assignments) || []).forEach(function (a) { byName[a.name] = a.rhs; });
+  (((problem && problem.assignments) || [])).forEach(function (a) { byName[a.name] = a.rhs; });
+  ((bank && bank.equations) || []).forEach(function (e) {
+    var target = e && (e.target || e.lhs);
+    if (target && e.rhs && e.kind !== "implicit") byName[target] = e.rhs;
+  });
+  var cache = {};
+  return function degreeOf(name, depth) {
+    if (Object.prototype.hasOwnProperty.call(cache, name)) return cache[name];
+    var s = symbols[name];
+    if (!s) return (cache[name] = 0);                       // pi, e and other constants
+    if (s.kind === "integer" || s.kind === "binary") return (cache[name] = 1);
+    if (finite(s.value) && (s.role === "parameter" || s.role === "constant" || s.role === "data")) return (cache[name] = 0);
+    if (byName[name] && depth < 8) {
+      var c = compile(byName[name]);
+      if (c.ok) { var d = polyDegree(c.ast, degreeOf, depth + 1); cache[name] = d; return d; }
+    }
+    return (cache[name] = 1);
+  };
+}
+function classify(problem) {
+  problem = problem || {};
+  var bank = problem.bank || {};
+  var names = symbolNames(bank);
+  names = addExpressionVars(names, bank, problem.objective || "0");
+  (bank.constraints || []).forEach(function (c) {
+    names = addExpressionVars(names, bank, c.lhs || "0");
+    names = addExpressionVars(names, bank, c.rhs || "0");
+  });
+  names = names.filter(function (n, i) { return names.indexOf(n) === i; });
+  var degreeOf = degreeResolver(bank, problem);
+  var obj = compile(problem.objective || "0");
+  if (!obj.ok) return { ok: false, kind: "invalid", degree: null, reason: "the objective does not compile" };
+  var degree = polyDegree(obj.ast, degreeOf, 0);
+  if (degree > 2) return { ok: false, kind: "unsupported", degree: degree, reason: "the objective is not a polynomial of degree <= 2" };
+  var badRow = null;
+  (bank.constraints || []).forEach(function (c) {
+    if (badRow) return;
+    var l = compile(c.lhs || "0"), r = compile(c.rhs || "0");
+    if (!l.ok || !r.ok) { badRow = c.id || "?"; return; }
+    if (Math.max(polyDegree(l.ast, degreeOf, 0), polyDegree(r.ast, degreeOf, 0)) > 1) badRow = c.id || "?";
+  });
+  if (badRow) return { ok: false, kind: "unsupported", degree: degree, reason: "constraint " + badRow + " is not linear" };
+  var integer = names.filter(function (k) {
+    var s = (bank.symbols || {})[k] || {};
+    return s.kind === "integer" || s.kind === "binary" || s.integer === true || s.binary === true;
+  });
+  return { ok: true, kind: degree === 2 ? (integer.length ? "miqp" : "qp") : (integer.length ? "mip" : "lp"),
+    degree: degree, integer: integer, names: names };
+}
+
 function linearModel(fn, n, tol) {
   var zero = new Array(n); for (var i = 0; i < n; i++) zero[i] = 0;
   var f0 = fn(zero);
@@ -159,11 +240,11 @@ function linearModel(fn, n, tol) {
     basis.push(f1);
   }
   var probes = [zero];
-  var ones = new Array(n); for (var oi = 0; oi < n; oi++) ones[oi] = 1;
+  var ones = new Array(n); for (var oi = 0; oi < n; oi++) ones[oi] = 0.5;
   probes.push(ones);
-  var twos = new Array(n); for (var ti = 0; ti < n; ti++) twos[ti] = 2;
+  var twos = new Array(n); for (var ti = 0; ti < n; ti++) twos[ti] = 1.5;
   probes.push(twos);
-  for (var p = 0; p < n; p++) { var pp = zero.slice(); pp[p] = 2; probes.push(pp); }
+  for (var p = 0; p < n; p++) { var pp = zero.slice(); pp[p] = 1.5; probes.push(pp); }
   for (var r = 0; r < probes.length; r++) {
     var pred = f0;
     for (var t = 0; t < n; t++) pred += c[t] * probes[r][t];
@@ -200,9 +281,9 @@ function quadraticModel(fn, n, tol) {
     }
   }
   var probes = [zero];
-  for (var r = 0; r < n; r++) { var pr = zero.slice(); pr[r] = 3; probes.push(pr); }
+  for (var r = 0; r < n; r++) { var pr = zero.slice(); pr[r] = 2.5; probes.push(pr); }
   for (var s = 0; s < n; s++) {
-    for (var u = s + 1; u < n; u++) { var pu = zero.slice(); pu[s] = 2; pu[u] = -1; probes.push(pu); }
+    for (var u = s + 1; u < n; u++) { var pu = zero.slice(); pu[s] = 1.5; pu[u] = -0.5; probes.push(pu); }
   }
   for (var k = 0; k < probes.length; k++) {
     var x = probes[k], pred = f0;
@@ -273,6 +354,11 @@ function buildModel(problem, opts) {
   }
   var obj = compile(problem.objective || "0");
   if (!obj.ok) return { ok: false, code: "engine.invalid-model", message: "Objective: " + obj.error };
+  var shape = classify(problem);
+  if (!shape.ok) {
+    return { ok: false, code: shape.kind === "invalid" ? "engine.invalid-model" : "engine.unsupported",
+      message: "HiGHS solves LP/MIP/QP only: " + shape.reason + "." };
+  }
   var objFn = function (x) { return evaluate(obj, scopeAt(x)); };
   var linear = linearModel(objFn, names.length, 1e-7);
   var quadratic = null, degree = 1;
@@ -358,7 +444,8 @@ function buildModel(problem, opts) {
     hs[numCols] = hi.length;
     data.hessian = { format: "triangular", dimension: numCols, starts: hs, indices: new Int32Array(hi), values: new Float64Array(hv) };
   }
-  return { ok: true, data: data, names: names, bounds: bounds, scopeAt: scopeAt, integer: integer, degree: degree, analysis: analysis };
+  return { ok: true, data: data, names: names, bounds: bounds, scopeAt: scopeAt, objectiveAt: objFn,
+    integer: integer, degree: degree, analysis: analysis };
 }
 
 function mapStatus(code, isMip, gap) {
@@ -446,6 +533,10 @@ async function solve(problem, opts) {
     model = highs.createModel(built.data);
     var options = { output_flag: false, random_seed: finite(opts.seed) ? opts.seed : 0, presolve: "on" };
     options.mip_rel_gap = finite(opts.gapTolerance) ? opts.gapTolerance : 1e-6;
+    /* Branch-and-bound answers with floating point: without an explicit
+       feasibility tolerance a 0.9999999 binary is accepted as integral, and a
+       fractional point used to keep the OPTIMAL label. */
+    options.mip_feasibility_tolerance = finite(opts.integerTolerance) ? opts.integerTolerance : 1e-6;
     if (finite(opts.nodeLimit) && opts.nodeLimit > 0) options.mip_max_nodes = Math.round(opts.nodeLimit);
     if (finite(opts.timeLimitMs) && opts.timeLimitMs > 0) options.time_limit = opts.timeLimitMs / 1000;
     try { model.options.set(options); } catch (e) {
@@ -488,10 +579,63 @@ async function solve(problem, opts) {
         basis = { colStatus: Array.prototype.slice.call(b.colStatus), rowStatus: Array.prototype.slice.call(b.rowStatus) };
       } catch (e) { basis = null; }
     }
-    var integerViolations = 0;
+    var integerViolations = 0, worstIntegerDeviation = 0, rounded = [];
+    var dustTolerance = finite(opts.integerTolerance) ? opts.integerTolerance : 1e-6;
     if (isMip) {
-      decisions.forEach(function (v) { integerViolations += Math.abs(v - Math.round(v)) > 1e-6 ? 1 : 0; });
-      if (integerViolations) diagnostics.push({ severity: "error", code: "engine.integer", message: integerViolations + " integer violation(s) in the returned point." });
+      /* Branch-and-bound can leave 1e-9...1e-5 dust on an integer column. Round
+         it when the rounded point still satisfies every row, recompute the
+         objective from the source AST, and keep the original otherwise. */
+      if (status === "optimal" || status === "feasible") {
+        var near = built.names.map(function (k, i) {
+          var s2 = (problem.bank && problem.bank.symbols && problem.bank.symbols[k]) || {};
+          var isInt = s2.kind === "integer" || s2.kind === "binary" || s2.integer === true || s2.binary === true;
+          var dev = Math.abs(decisions[i] - Math.round(decisions[i]));
+          /* One tolerance: dust is rounded, anything above it is a violation.
+             A wider rounding window than the reported tolerance hid real
+             fractions behind a silent repair. */
+          return isInt && dev > 0 && dev <= dustTolerance ? i : -1;
+        }).filter(function (i) { return i >= 0; });
+        if (near.length) {
+          var trial = decisions.slice();
+          /* `Math.round(-1e-9)` is -0, and a JSON reader shows "-0" for an
+             integer that is plainly zero; adding 0 normalises it. */
+          near.forEach(function (i) { trial[i] = Math.round(trial[i]) + 0; });
+          var trialValues = built.scopeAt(trial);
+          var trialRows = constraintReport(problem.bank || {}, trialValues);
+          if (trialRows.every(function (c) { return c.ok; })) {
+            decisions = trial;
+            values = trialValues;
+            constraints = trialRows;
+            rounded = near.map(function (i) { return built.names[i]; });
+            var recomputed = built.objectiveAt ? built.objectiveAt(trial) : NaN;
+            if (finite(recomputed)) objective = recomputed;
+            diagnostics.push({ severity: "info", code: "engine.integer-rounded",
+              message: "Rounded " + rounded.join(", ") + " to the nearest integer; every row still holds." });
+          }
+        }
+      }
+      /* HiGHS reports a zero decision as -0; JSON and the table would show
+         "-0" for an integer that is plainly zero. */
+      decisions = decisions.map(function (v) { return v === 0 ? 0 : v; });
+      if (values) Object.keys(values).forEach(function (k) { if (values[k] === 0) values[k] = 0; });
+      /* Only declared integer columns count. Counting every column rejected any
+         MIP whose continuous decisions were fractional: a dispatch model with
+         P = 45.0909 was reported as "1 integer violation (max |x-round(x)| =
+         9.09e-2)" and refused, although every binary was 0 or 1. */
+      built.integer.forEach(function (k) {
+        var i = built.names.indexOf(k);
+        if (i < 0) return;
+        var dev = Math.abs(decisions[i] - Math.round(decisions[i]));
+        if (dev > dustTolerance) integerViolations++;
+        worstIntegerDeviation = Math.max(worstIntegerDeviation, dev);
+      });
+      if (integerViolations) {
+        diagnostics.push({ severity: "error", code: "engine.integer",
+          message: integerViolations + " integer violation(s) in the returned point (max |x-round(x)| = " + worstIntegerDeviation.toExponential(2) + ")." });
+        /* A fractional "integer" makes the point inadmissible, whatever the
+           solver's own model status says. */
+        status = "invalid-integer";
+      }
       if (status === "optimal" && finite(gap) && gap > 1e-6) status = "feasible";
     }
     var result = {
@@ -504,8 +648,10 @@ async function solve(problem, opts) {
       engine: { id: ENGINE.id, version: ENGINE.version, adapterVersion: ENGINE.adapterVersion, wasmSha256: meta.wasmSha256, embedded: !!embedConfig() },
       capabilities: ENGINE.capabilities.slice(),
       duals: duals, reducedCosts: reducedCosts, sensitivity: sensitivity, basis: basis,
-      integrality: isMip ? { declared: built.integer.slice(), violations: integerViolations } : null,
-      mip: isMip ? { gap: finite(gap) ? gap : null, bound: finite(bound) ? bound : null, nodes: finite(nodes) ? nodes : null, integerViolations: integerViolations, declared: built.integer.slice() } : null,
+      integrality: isMip ? { declared: built.integer.slice(), violations: integerViolations,
+        ok: integerViolations === 0, maxDeviation: worstIntegerDeviation, rounded: rounded,
+        tolerance: finite(opts.integerTolerance) ? opts.integerTolerance : 1e-6 } : null,
+      mip: isMip ? { gap: finite(gap) ? gap : null, bound: finite(bound) ? bound : null, nodes: finite(nodes) ? nodes : null, integerViolations: integerViolations, declared: built.integer.slice(), rounded: rounded } : null,
       diagnostics: diagnostics.concat(status === "optimal" || status === "feasible" ? [] : [{ severity: "warn", code: "engine.status", message: "HiGHS returned " + status + " (model status " + statusCode + ")." }])
     };
     return result;
@@ -523,5 +669,6 @@ function dispose() { /* HiGHS module lifetime is shared; keep it warm for the ne
 
 export default {
   id: ENGINE.id, version: ENGINE.version, adapterVersion: ENGINE.adapterVersion,
-  capabilities: ENGINE.capabilities.slice(), init: init, probe: probe, solve: solve, dispose: dispose
+  capabilities: ENGINE.capabilities.slice(), init: init, probe: probe, solve: solve, dispose: dispose,
+  classify: classify
 };

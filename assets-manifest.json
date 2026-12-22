@@ -1,32 +1,33 @@
 {
   "artifacts": [
     {
-      "bytes": 1950948,
+      "bytes": 2055306,
       "path": "u3ve-mathesis-standalone.html",
-      "sha256": "338973f7b3444eb28b10d9e7a4a0d647480c95e85503695fe7c56211474279f0"
+      "sha256": "6c9885c00e07c92cf8cf4ce5a6fd65ae7dbaca886cc3389d0ea3292abdd3537f"
     },
     {
-      "bytes": 3507250,
+      "bytes": 3537441,
       "path": "u3ve-standalone.html",
-      "sha256": "2367c61d4220265f03996a7cd727bb3a2f76ab09970a6dad3a08ac14e2cd5271"
+      "sha256": "ffb9f04968a431297735d736f4431a14f0dc35c0319d35025f9fe369e84411e3"
     },
     {
-      "bytes": 3820414,
+      "bytes": 4260612,
       "path": "u3ve-synthesis-standalone.html",
-      "sha256": "d3b331cacf283d60435e82e16fee76689b9fc48cba895e417bb1b1ecb4fee431"
+      "sha256": "3d4d5fb39767ae900de959e3e218e51189387af0726e5092461c1127464da54c"
     },
     {
-      "bytes": 1596628,
+      "bytes": 1599687,
       "path": "u3ve-nexus-standalone.html",
-      "sha256": "dbaeb65efe4d4434c904208727becb1b4bceba23c5b480bd8321b3b1ce096a37"
+      "sha256": "89ed367ac96a070d01fc5e266bea6c581305cce1e9b723ab3ade7f843296f70e"
     },
     {
-      "bytes": 987374,
+      "bytes": 1030789,
       "path": "u3ve-solver-standalone.html",
-      "sha256": "de06adaf9b624f37e3aa7c5d4b2b0a9737b1f1e57172087ce231c66489bde743"
+      "sha256": "489cdddcc771271ea2d112966cee1078160f6c7ce4dbcdc73878c569eddb3ab6"
     }
   ],
   "loaded_by_any_page": [
+    "assets/adapters/clipboard.js",
     "assets/adapters/clock-browser.js",
     "assets/adapters/storage-local.js",
     "assets/adapters/telemetry-console.js",
@@ -88,6 +89,8 @@
     "assets/mathesis/equations.js",
     "assets/mathesis/graph.js",
     "assets/mathesis/lexicon.js",
+    "assets/mathesis/llm-client.js",
+    "assets/mathesis/llm-ui.js",
     "assets/mathesis/mathesis.css",
     "assets/mathesis/mathesis.js",
     "assets/mathesis/ontology.js",
@@ -177,9 +180,25 @@
     "assets/vendor/katex/katex.min.css",
     "assets/vendor/katex/katex.min.js",
     "assets/vendor/three-warning-filter.js",
-    "assets/vendor/three.min.js"
+    "assets/vendor/three.min.js",
+    "assets/version.js"
   ],
   "modules": [
+    {
+      "artifacts": [
+        "u3ve-solver-standalone.html",
+        "u3ve-standalone.html",
+        "u3ve-synthesis-standalone.html"
+      ],
+      "bytes": 1500,
+      "pages": [
+        "index.html",
+        "solver.html",
+        "synthesis.html"
+      ],
+      "path": "assets/adapters/clipboard.js",
+      "sha256": "3b9e98dd611cb06c61fbc59b53d677e73e8b7e00527a5bd4a3ee7f5628998ed1"
+    },
     {
       "artifacts": [
         "u3ve-mathesis-standalone.html",
@@ -266,23 +285,23 @@
       "artifacts": [
         "u3ve-standalone.html"
       ],
-      "bytes": 111854,
+      "bytes": 113363,
       "pages": [
         "index.html"
       ],
       "path": "assets/app.js",
-      "sha256": "ebc3f173e616254fab251bc0c4bbeaeea315774d3e1a6eba5b53a80f58b99191"
+      "sha256": "9345fe0741b0953f2b47fede1fc9d6dd0ce2c6e76b78dc1aac3b2cc47bbbae41"
     },
     {
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 3906,
+      "bytes": 4867,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/application/deep-api.js",
-      "sha256": "500ff33941182571adc43bd8bb69b2a32dbb6361cd8c14a6e60b51c7fa32b99b"
+      "sha256": "a2f90757038e9bd56ee617603877924642bf5345873086c3d63c76810432c6cb"
     },
     {
       "artifacts": [
@@ -306,7 +325,7 @@
         "mathesis.html"
       ],
       "path": "assets/application/import-mir.js",
-      "sha256": "8c2f1b7020a89b58ac59ce07079a44b33f60d47ae7f1c32594dac4db0bfe547c"
+      "sha256": "281e1247c157af63196af2ca605d85c89b7e013c2028b708555b0f5d522aa9dd"
     },
     {
       "artifacts": [
@@ -483,12 +502,12 @@
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 3363,
+      "bytes": 3379,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/domain/archetypes.js",
-      "sha256": "fc15f302d7752699126d4e78cc954070d2db6534565b80085168ae6c94a3da81"
+      "sha256": "0081dbca4f84f7b1c0dc52a3b41efc80c50130913e9bf2c7c679f3ca849022b1"
     },
     {
       "artifacts": [
@@ -555,7 +574,7 @@
         "u3ve-standalone.html",
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 13172,
+      "bytes": 14588,
       "pages": [
         "index.html",
         "mathesis.html",
@@ -563,18 +582,18 @@
         "synthesis.html"
       ],
       "path": "assets/domain/handoff.js",
-      "sha256": "3cb9c58a92fa2fb87c04252036eeb5b55955793cca92bc0d5e7c1cfdffafc7ac"
+      "sha256": "a57b44e2613c4affebf8c014f42e4aa4f238df1a535154d4bc8528a38b9beb54"
     },
     {
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 7952,
+      "bytes": 8326,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/domain/ladder.js",
-      "sha256": "326ae95fc4d1374a98d3efb7d1d77f16a6ddc1386e8bbe39251a2db2414609d0"
+      "sha256": "20d9a1f268e071d77c98848f537c08699a2a40d3ae320d0923e38977fb3e86a0"
     },
     {
       "artifacts": [
@@ -591,12 +610,12 @@
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 8880,
+      "bytes": 8893,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/domain/qualia.js",
-      "sha256": "ab3466935cd325eece20c5cbf9fb7848d68f50200c8cfea28f256c88e33c137e"
+      "sha256": "2d50c077da918bca45c6ac2f853b6b95d1c4bd9a7dd274aadafee9d30a2209ed"
     },
     {
       "artifacts": [
@@ -678,19 +697,19 @@
       "artifacts": [
         "u3ve-solver-standalone.html"
       ],
-      "bytes": 9809,
+      "bytes": 13869,
       "pages": [
         "solver.html"
       ],
       "path": "assets/engines/engine-registry.js",
-      "sha256": "d60146253ee5729506f6b6f54a8bea3a2a434897f92969111cac566310034db7"
+      "sha256": "f124a3e8d3427741b7c4cc5513f778d88b70beb80ed69bd98c5c375c2ce2329a"
     },
     {
       "artifacts": [],
-      "bytes": 2608,
+      "bytes": 2629,
       "pages": [],
       "path": "assets/engines/engine-worker.js",
-      "sha256": "8ce2c9f9a3d867ad0535dfd1966db5f921f9ff864613baf075db08bb4ab8b720"
+      "sha256": "7dd49a87ab4e88acd909baa440f71b9ff197a4dfdc8b7f5dbfdb211ca2f0680e"
     },
     {
       "artifacts": [
@@ -757,17 +776,19 @@
     },
     {
       "artifacts": [
-        "u3ve-standalone.html"
+        "u3ve-standalone.html",
+        "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 406980,
+      "bytes": 427609,
       "pages": [
         "atlas.html",
         "index.html",
         "integration-demo.html",
+        "synthesis.html",
         "universal-demo.html"
       ],
       "path": "assets/i18n.js",
-      "sha256": "dac2917c21bf978b38953f19497dec1aebd04620679a8c2d37e1877764e7169a"
+      "sha256": "14a27c62b37fc2c5976c6aa5224af5bcfce11bdc5df14f90c222c7b1cc87c96c"
     },
     {
       "artifacts": [
@@ -862,7 +883,7 @@
         "integration-demo.html"
       ],
       "path": "assets/integration/u3ve-bridge.js",
-      "sha256": "458d9d17ad4b63b92c4c5fa65735642f12ff79411c400c65d57f0e506e8cf74a"
+      "sha256": "a4ae0d511f213cb90014f28868127a2e9c3786a0fb9ab94fe0ccb6814fc23821"
     },
     {
       "artifacts": [],
@@ -879,36 +900,36 @@
         "universal-demo.html"
       ],
       "path": "assets/integration/u3ve-embed.js",
-      "sha256": "c4f1493ac9deafaf0454e9409c41253229f37064a62f39045ff37a386ce51f55"
+      "sha256": "98a856283592354dca0107df657f138e894a2334b53b6d6430b9c84902fe8a61"
     },
     {
       "artifacts": [],
       "bytes": 6219,
       "pages": [],
       "path": "assets/integration/u3ve-universal.js",
-      "sha256": "4da0f191c8b8dd0e9d80ab54d492c2bc1efa0ebb3f106c1a0f697ca3ec80e4a1"
+      "sha256": "fd3da46cf2a2a8a647d1aa532afd573e8ee37d88724ab4724325ed4608eaa1c8"
     },
     {
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 6151,
+      "bytes": 6348,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/mathesis/causal.js",
-      "sha256": "4b9f0398c41f0aec5be8f518fab1ecdc259c97e34bbe44739a70812abedfb310"
+      "sha256": "6ea055753973b438ac5f00d5e4a20717acde4d9500bb0c6fd9a93466a73ff660"
     },
     {
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 28960,
+      "bytes": 28954,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/mathesis/equations.js",
-      "sha256": "26fb740f73af584990d4dbd349978284b8d10e3dfc2605eeef758c89f01a0523"
+      "sha256": "e161ab0ea8f9bfbfe3eefc97dda6738d874a5314d96a2c5b09c92ce6e29731a1"
     },
     {
       "artifacts": [
@@ -925,34 +946,56 @@
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 40824,
+      "bytes": 41255,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/mathesis/lexicon.js",
-      "sha256": "59889a69726b2d33278c4c468817502ae73f405d5c43f0300baa7ee2df252d19"
+      "sha256": "40965d561a6c99fbbf257ff1bd4a8e39eb079e5f7ac2fd9ac86d92aeeb3429af"
     },
     {
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 42073,
+      "bytes": 79397,
+      "pages": [
+        "mathesis.html"
+      ],
+      "path": "assets/mathesis/llm-client.js",
+      "sha256": "c647f71f944645087b162e5d3331fa2df6f7666efa4d3a8d6bab2fd7870bf5e5"
+    },
+    {
+      "artifacts": [
+        "u3ve-mathesis-standalone.html"
+      ],
+      "bytes": 20714,
+      "pages": [
+        "mathesis.html"
+      ],
+      "path": "assets/mathesis/llm-ui.js",
+      "sha256": "d49c6bd3992b1d20361d93c3a05012ee5dca0013bafaeaa9be2525b0fd6058db"
+    },
+    {
+      "artifacts": [
+        "u3ve-mathesis-standalone.html"
+      ],
+      "bytes": 45720,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/mathesis/mathesis.js",
-      "sha256": "945975006424eed3f3ad030995c1b9fa5ff145d6f98d31e6982ebdfae0644650"
+      "sha256": "acfcdcb9c944969ab21582c0830c4ea8a77f19c85419c5640ee31b85734e02b6"
     },
     {
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 13507,
+      "bytes": 14578,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/mathesis/ontology.js",
-      "sha256": "5f7492f9bc459be39f93f80b497e8586f5c23473867e31ad2aaef58136b5036b"
+      "sha256": "d583fd530cdfe62cccdbf1a77253e5d55d0a7e87853233737bcecb7b7f331bdd"
     },
     {
       "artifacts": [
@@ -969,12 +1012,12 @@
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 30232,
+      "bytes": 31310,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/mathesis/ui.js",
-      "sha256": "968fd800b8118b85104381ed6da5b52eda20c19f76bd72e3ba41b1b352e0b1da"
+      "sha256": "47aeaae8538ef7d88a7ecdda4e4377a18e9078d696b43e3c62c95e3fa4b93b67"
     },
     {
       "artifacts": [
@@ -1085,12 +1128,12 @@
       "artifacts": [
         "u3ve-nexus-standalone.html"
       ],
-      "bytes": 6087,
+      "bytes": 7984,
       "pages": [
         "nexus.html"
       ],
       "path": "assets/nexus/extract.js",
-      "sha256": "91c62d2129c70efaaba2a9bc636d71bff86ef6215048bbe949a3e179e0577b73"
+      "sha256": "dc2f5465f1e2a656e3720b0e0d783d7c1ad892123baca2d08c7c424ff58671ce"
     },
     {
       "artifacts": [
@@ -1140,12 +1183,12 @@
       "artifacts": [
         "u3ve-nexus-standalone.html"
       ],
-      "bytes": 36363,
+      "bytes": 36879,
       "pages": [
         "nexus.html"
       ],
       "path": "assets/nexus/ui.js",
-      "sha256": "5be7cf2e1c586e380bc8330796ddf02c97189c46814469cf22261ddb2581a281"
+      "sha256": "8949fda88b44e3afda66695b201e5e92b62de8b94dbc252fedab089a96a2b039"
     },
     {
       "artifacts": [
@@ -1153,14 +1196,14 @@
         "u3ve-nexus-standalone.html",
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 20202,
+      "bytes": 21978,
       "pages": [
         "mathesis.html",
         "nexus.html",
         "synthesis.html"
       ],
       "path": "assets/nexus/units.js",
-      "sha256": "1a71bc9474cd8dedd811d5b0f0bfe050ddab2399597920868e9161b51c592610"
+      "sha256": "f56640dde8d47774a2edcf362ff3204749f0794655b4c515c8ae29fe24201bd8"
     },
     {
       "artifacts": [
@@ -1268,23 +1311,23 @@
       "artifacts": [
         "u3ve-solver-standalone.html"
       ],
-      "bytes": 11362,
+      "bytes": 11804,
       "pages": [
         "solver.html"
       ],
       "path": "assets/solver/solver-charts.js",
-      "sha256": "6c0122be7be8f8e33f1844c41d84f014a61881e54109089f4721dfa88b64c658"
+      "sha256": "627ad1076fc4f9cd1fbd0f6fca0da1c244ce979ab33437381a5420e15dbdf7ce"
     },
     {
       "artifacts": [
         "u3ve-solver-standalone.html"
       ],
-      "bytes": 59825,
+      "bytes": 104261,
       "pages": [
         "solver.html"
       ],
       "path": "assets/solver/solver-core.js",
-      "sha256": "68209cc0851f1438cbf80bc7ceff61fc4a1f8e72175d0ae17b866c35db6e6b3b"
+      "sha256": "54191ce6561320a0c023fa68471c22be68298d161757870256fd4f4f10b15548"
     },
     {
       "artifacts": [
@@ -1292,47 +1335,47 @@
         "u3ve-standalone.html",
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 8786,
+      "bytes": 13781,
       "pages": [
         "index.html",
         "solver.html",
         "synthesis.html"
       ],
       "path": "assets/solver/solver-handoff.js",
-      "sha256": "c6deb769147a96c4cfa1ab95b1d6fa54aaa20e8d5e0400378fe78612ac9a2295"
+      "sha256": "779eef4d6b6a40b29e97630080685a8ef5ea5e2f1c62ef9d682e2c182cb39545"
     },
     {
       "artifacts": [
         "u3ve-solver-standalone.html"
       ],
-      "bytes": 46423,
+      "bytes": 51587,
       "pages": [
         "solver.html"
       ],
       "path": "assets/solver/solver-ui.js",
-      "sha256": "0abafce5059565209920a0b4bd64a5c50c347c023e6e9dacd396d0bfabe411ce"
+      "sha256": "822099befa5a013f2213c3f3d0bd0e7f3f04d0f65072e702ece4e5780aa8424e"
     },
     {
       "artifacts": [
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 23369,
+      "bytes": 23466,
       "pages": [
         "synthesis.html"
       ],
       "path": "assets/synth/atlas-system-ui.js",
-      "sha256": "ddb594bdca764261a29d8a135eaac594dac03b8058532afc9d5bd38cdb191e93"
+      "sha256": "a52101930bc0479b696a372538dc3e14323a1e6443f85a69c2673d11ed313b2f"
     },
     {
       "artifacts": [
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 61424,
+      "bytes": 61708,
       "pages": [
         "synthesis.html"
       ],
       "path": "assets/synth/atlas-system.js",
-      "sha256": "c3078101146a2884a0a7c43c6fef91b71010d6ed39d840ce4fe65db7899f734c"
+      "sha256": "4c1db66a9758826c007d7c3a17c20b6c9672cb32fd8e97a2352b9a998c7d7773"
     },
     {
       "artifacts": [
@@ -1341,7 +1384,7 @@
         "u3ve-standalone.html",
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 24350,
+      "bytes": 25630,
       "pages": [
         "index.html",
         "mathesis.html",
@@ -1349,18 +1392,18 @@
         "synthesis.html"
       ],
       "path": "assets/synth/bank.js",
-      "sha256": "8168d414d81fb5e45927409cc83629b1b324c433916227868714fa257c4cea56"
+      "sha256": "d80834447994a9c0e37e4d08d485379acb8002352c14b9d9d7d157ac1fee8043"
     },
     {
       "artifacts": [
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 43770,
+      "bytes": 43778,
       "pages": [
         "synthesis.html"
       ],
       "path": "assets/synth/binding-ui.js",
-      "sha256": "2c1f75f2345725e96bb1e2332bd8e4a51e1866688ea0ef7b7df4d405ded4da49"
+      "sha256": "8aabb6ddeec5ecd53dd7f291b2a56534a39620167de002b0756093c728baa1b7"
     },
     {
       "artifacts": [
@@ -1368,14 +1411,14 @@
         "u3ve-standalone.html",
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 24066,
+      "bytes": 24970,
       "pages": [
         "index.html",
         "mathesis.html",
         "synthesis.html"
       ],
       "path": "assets/synth/bindings.js",
-      "sha256": "6493d08cbba24547a2f78a69898ab6040dbf1d221dd379b40824d3c4470b0513"
+      "sha256": "dc3a6032680162194c6fae04968a18dff9cf2b1b15fed2b48aef0bd42495bf3b"
     },
     {
       "artifacts": [
@@ -1462,13 +1505,13 @@
         "u3ve-standalone.html",
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 83913,
+      "bytes": 83996,
       "pages": [
         "index.html",
         "synthesis.html"
       ],
       "path": "assets/synth/ident-panel.js",
-      "sha256": "48cb9bd1226896b7b18ebe61269ab873deea729c21b3b7d9fdaa44ab4194b2d9"
+      "sha256": "a930d5bdbfbeab75545f0d852a0647914c47dbf25772d01b23ca34a2d4b843aa"
     },
     {
       "artifacts": [
@@ -1541,14 +1584,14 @@
         "u3ve-solver-standalone.html",
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 4253,
+      "bytes": 5923,
       "pages": [
         "mathesis.html",
         "solver.html",
         "synthesis.html"
       ],
       "path": "assets/synth/ode.js",
-      "sha256": "7e6779af45288011c43f3e9f59ed0728ee9a07801d9d428713156d40ac002183"
+      "sha256": "3bfb8bf390f87ea14ffc7ed0833fb3cc3b924fbda81f210b0a970d05eec99a72"
     },
     {
       "artifacts": [
@@ -1664,25 +1707,25 @@
         "u3ve-standalone.html",
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 18459,
+      "bytes": 20971,
       "pages": [
         "index.html",
         "mathesis.html",
         "synthesis.html"
       ],
       "path": "assets/synth/synth.js",
-      "sha256": "02a03e583972dd13cc581953d23ec973a85582741073d82dd219a803533b81aa"
+      "sha256": "c08444b39a4b8e1d13e01b981f4a7117a45be955dc54101a0d0286ee6ee19dfb"
     },
     {
       "artifacts": [
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 35815,
+      "bytes": 37315,
       "pages": [
         "synthesis.html"
       ],
       "path": "assets/synth/ui.js",
-      "sha256": "ab0fc916cf0e77a0fae6825733c7297a9f758a9b3010f43f5b7fcec4fc4ff6b6"
+      "sha256": "e8cfa21d459535db594f0c00fc6407c4d505ebae7ced7ef1bf27785cd09e503c"
     },
     {
       "artifacts": [
@@ -1711,13 +1754,13 @@
         "u3ve-mathesis-standalone.html",
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 4875,
+      "bytes": 4999,
       "pages": [
         "mathesis.html",
         "synthesis.html"
       ],
       "path": "assets/synth/units.js",
-      "sha256": "733cb88497b55dbf9da535308832e427faeaab49d6c697c7d55fd8ef05ea06b8"
+      "sha256": "7cffea52688cd403b5d855c4296a55a737a914229b919088ef86cc1f1f455b64"
     },
     {
       "artifacts": [
@@ -1745,12 +1788,12 @@
       "artifacts": [
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 9766,
+      "bytes": 10172,
       "pages": [
         "synthesis.html"
       ],
       "path": "assets/synth/v22-ui.js",
-      "sha256": "f9e58c070c9e9a08cf3394a418def8257f41b50ca1e87c58241ad51c63bb8939"
+      "sha256": "06f1b791b65fed03d9b37d80019a034a8427ebd81e01642ec9bc0f10de6a4aeb"
     },
     {
       "artifacts": [
@@ -1874,56 +1917,56 @@
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 7771,
+      "bytes": 8841,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/understanding/c1_lexicon.js",
-      "sha256": "a8191e2e5284002e9fcc7fe2cb6d4499d767900c2f5e78bf667baaf645263a61"
+      "sha256": "82abf7de777e87afdac8c6bb94fed12fdbf9dd40dd062f9098ed7d518e79b91a"
     },
     {
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 7137,
+      "bytes": 7448,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/understanding/c2_semgraph.js",
-      "sha256": "1af2b476600d8e17f1adfd08069d193609029005c5564c1b31e44630431ae8c1"
+      "sha256": "a980255a796dca3fb6cb927f27d39bde1985d5947ba06eee83bca97de8cb52c0"
     },
     {
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 11983,
+      "bytes": 13436,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/understanding/c4_quant.js",
-      "sha256": "b504146c31f2d2b671a2cf083d468678981462b039f0abb1d925c11f21ce28ba"
+      "sha256": "7394af86cf4ee7f84e31dab97ae70ddd0e456905ecd7f996e50ac0d083e59e90"
     },
     {
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 13075,
+      "bytes": 13230,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/understanding/c5_laws.js",
-      "sha256": "3330732cfc84c831a4d072744352d919242b84fee4be3ee08c530007e1d6a985"
+      "sha256": "986fe7285ab2b8504493238b2d67257cbd6c83c524a070e5b87939cf134b257b"
     },
     {
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 3761,
+      "bytes": 4360,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/understanding/pipeline.js",
-      "sha256": "03d53d353d2da320bde2234e8ca9959befcb89f1f8162d0ae2f27f6a5eb1e3e0"
+      "sha256": "7fa2480efbf63dfe5b39f1347498c41b206bc89c832e2f1cc7a58e4f488c3a6c"
     },
     {
       "artifacts": [
@@ -1961,9 +2004,29 @@
       ],
       "path": "assets/vendor/three.min.js",
       "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
+    },
+    {
+      "artifacts": [
+        "u3ve-mathesis-standalone.html",
+        "u3ve-nexus-standalone.html",
+        "u3ve-solver-standalone.html",
+        "u3ve-standalone.html",
+        "u3ve-synthesis-standalone.html"
+      ],
+      "bytes": 521,
+      "pages": [
+        "atlas.html",
+        "index.html",
+        "mathesis.html",
+        "nexus.html",
+        "solver.html",
+        "synthesis.html"
+      ],
+      "path": "assets/version.js",
+      "sha256": "4911267bc7d50f25c6a65af8a601b3bfb56db2a18fc6d21cf04d76115ecf2565"
     }
   ],
-  "name": "u3ve-model-stand-v26",
+  "name": "u3ve-model-stand-v29",
   "unreferenced_modules": [],
   "watch_dirs": [
     "assets/ingest",

@@ -9,12 +9,15 @@
 <title>U3VE Synthesis Studio — equation bank → system → model</title>
 <meta name="theme-color" content="#071018"/>
 <meta name="description" content="Assemble fragments into a deterministic equation bank, solve the resulting system, and project the solution onto a 3D surface."/>
-<script src="assets/theme-boot.js?v=240"></script>
-<link rel="stylesheet" href="assets/style.css?v=240"/>
-<link rel="stylesheet" href="assets/themes.css?v=240"/>
-<link rel="stylesheet" href="assets/synth/synth.css?v=240"/>
-<link rel="stylesheet" href="assets/vendor/katex/katex.min.css?v=240"/>
-<link rel="stylesheet" href="assets/scroll.css?v=240"/>
+<script src="assets/version.js?v=4911267bc7"></script>
+<script src="assets/i18n.js?v=14a27c62b3"></script>
+<script src="assets/adapters/clipboard.js?v=3b9e98dd61"></script>
+<script src="assets/theme-boot.js?v=677a90b09c"></script>
+<link rel="stylesheet" href="assets/style.css?v=96b3454ab9"/>
+<link rel="stylesheet" href="assets/themes.css?v=4f9819d445"/>
+<link rel="stylesheet" href="assets/synth/synth.css?v=859c0ad2c2"/>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css?v=f0dbfcc294"/>
+<link rel="stylesheet" href="assets/scroll.css?v=b16b793f38"/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3Z' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body class="synth-body">
@@ -30,8 +33,8 @@
       </svg>
     </div>
     <div class="brand-text">
-      <div class="wordmark">U3VE <span>v26.0</span></div>
-      <div class="tagline">Synthesis Studio · fragments → equation bank → solved model</div>
+      <div class="wordmark">U3VE <span>v29.7</span></div>
+      <div class="tagline" data-i18n="synth.tagline">Synthesis Studio · fragments → equation bank → solved model</div>
     </div>
   </div>
   <div class="top-status">
@@ -40,6 +43,9 @@
   </div>
   <div class="top-actions">
     <select data-theme-select aria-label="Theme"></select>
+    <select id="locale-select" class="locale-select" aria-label="Language" data-i18n-aria="top.language">
+      <option value="en">EN</option><option value="ru">RU</option><option value="nl">NL</option>
+    </select>
     <a class="btn ghost" href="index.html" style="text-decoration:none">← Main stand</a>
     <a class="btn ghost" href="atlas.html" style="text-decoration:none">Atlas tree</a>
     <a class="btn ghost" href="solver.html" style="text-decoration:none">Solver</a>
@@ -53,7 +59,7 @@
 <main class="synth-shell" id="synth-main">
   <section class="card synth-panel synth-bank" aria-labelledby="bank-title">
     <div class="synth-panel-head">
-      <div><div class="eyebrow">01 · FRAGMENT BANK</div><h1 id="bank-title">What is known</h1></div>
+      <div><div class="eyebrow">01 · FRAGMENT BANK</div><h1 id="bank-title" data-i18n="synth.block01.title">What is known</h1></div>
       <span class="tag" id="bank-count">—</span>
     </div>
     <p class="synth-lead">Paste definitions, equations and ranges. The parser builds a symbol bank and a dependency graph; it never executes uploaded code.</p>
@@ -94,10 +100,11 @@
   <div class="synth-center">
   <section class="card synth-panel synth-system" aria-labelledby="system-title">
     <div class="synth-panel-head">
-      <div><div class="eyebrow">02 · SYSTEM</div><h2 id="system-title">What follows</h2></div>
+      <div><div class="eyebrow">02 · SYSTEM</div><h2 id="system-title" data-i18n="synth.block02.title">What follows</h2></div>
       <span class="tag" id="system-method">—</span>
     </div>
     <div id="synth-symbols" class="synth-table-wrap"></div>
+    <div id="synth-entities" class="synth-table-wrap" aria-live="polite"></div>
     <div id="synth-equations" class="synth-table-wrap"></div>
     <div id="synth-system-report" class="synth-report"></div>
     <div id="sy-blockmap" class="synth-blockmap" aria-live="polite"></div>
@@ -105,7 +112,7 @@
 
   <section class="card synth-panel synth-projection" aria-labelledby="projection-title">
     <div class="synth-panel-head">
-      <div><div class="eyebrow">03 · PROJECTION</div><h2 id="projection-title">What to show</h2></div>
+      <div><div class="eyebrow">03 · PROJECTION</div><h2 id="projection-title" data-i18n="synth.block03.title">What to show</h2></div>
       <span class="tag" id="synth-projection-count">—</span>
     </div>
     <div class="synth-controls">
@@ -134,7 +141,7 @@
 
   <section class="card synth-panel synth-preview" aria-labelledby="preview-title">
     <div class="synth-panel-head">
-      <div><div class="eyebrow">04 · PREVIEW</div><h2 id="preview-title">What it looks like</h2></div>
+      <div><div class="eyebrow">04 · PREVIEW</div><h2 id="preview-title" data-i18n="synth.block04.title">What it looks like</h2></div>
       <span class="tag" id="synth-quality">—</span>
     </div>
     <div class="synth-stage">
@@ -153,7 +160,7 @@
 
   <section class="card synth-panel synth-kernel" aria-labelledby="kernel-title">
     <div class="synth-panel-head">
-      <div><div class="eyebrow">05 · KERNEL</div><h2 id="kernel-title">Why it is closed</h2></div>
+      <div><div class="eyebrow">05 · KERNEL</div><h2 id="kernel-title" data-i18n="synth.block05.title">Why it is closed</h2></div>
       <span class="tag" id="kernel-status">—</span>
     </div>
     <p class="synth-lead">One deterministic pass over structure, units, conflicts, estimability and data. The kernel never turns a disagreement into a colour; it names the layer and the next action.</p>
@@ -187,7 +194,7 @@
 
   <section class="card synth-panel synth-atlassystem" aria-labelledby="atlassystem-title">
     <div class="synth-panel-head">
-      <div><div class="eyebrow">06 · ATLAS AS ONE SYSTEM</div><h2 id="atlassystem-title">One bank, how many systems?</h2></div>
+      <div><div class="eyebrow">06 · ATLAS AS ONE SYSTEM</div><h2 id="atlassystem-title" data-i18n="synth.block06.title">One bank, how many systems?</h2></div>
       <span class="tag" id="asys-status">—</span>
     </div>
     <p class="synth-lead">Merge every node&apos;s own relations into a single bank and decompose it. A shared name is a hypothesis, not a fact: the numbers below state what merging created and what the atlas never declared.</p>
@@ -201,7 +208,7 @@
 
   <section class="card synth-panel synth-unify" aria-labelledby="unify-title">
     <div class="synth-panel-head">
-      <div><div class="eyebrow">06b · UNIFIED SYSTEMS</div><h2 id="unify-title">One system from scattered records</h2></div>
+      <div><div class="eyebrow">06b · UNIFIED SYSTEMS</div><h2 id="unify-title" data-i18n="synth.block06b.title">One system from scattered records</h2></div>
       <span class="tag" id="unify-status">—</span>
     </div>
     <p class="synth-lead">The unifier glues objective, rows and values into one system per connected cluster. It never merges unrelated problems and never averages two objectives; the panel prints only what the layer computed.</p>
@@ -219,7 +226,7 @@
        tools/build-gap-data.py — every number below is a measurement, none is authored here. -->
   <section class="card synth-panel synth-gaps" id="gaps-panel" aria-labelledby="gaps-title">
     <div class="synth-panel-head">
-      <div><div class="eyebrow">08 · WHAT THE ATLAS MUST BE TOLD</div><h2 id="gaps-title">Refused rows, as questions</h2></div>
+      <div><div class="eyebrow">08 · WHAT THE ATLAS MUST BE TOLD</div><h2 id="gaps-title" data-i18n="synth.block08.title">Refused rows, as questions</h2></div>
       <span class="tag" id="gaps-status">—</span>
     </div>
     <div class="synth-controls">
@@ -237,7 +244,7 @@
        29-locale parity rule in lint.js §5 stays untouched. -->
   <section class="card synth-panel synth-coupling" id="coupling-panel" aria-labelledby="coupling-title">
     <div class="synth-panel-head">
-      <div><div class="eyebrow">09 · COUPLING CONTRACTS</div><h2 id="coupling-title">Which node pairs are really one quantity?</h2></div>
+      <div><div class="eyebrow">09 · COUPLING CONTRACTS</div><h2 id="coupling-title" data-i18n="synth.block09.title">Which node pairs are really one quantity?</h2></div>
       <span class="tag" id="coupling-status">—</span>
     </div>
     <div class="synth-controls">
@@ -254,7 +261,7 @@
        present in the page and the inlined artifact before JS runs. -->
   <section class="card synth-panel synth-problem" id="problem-panel" aria-labelledby="problem-title">
     <div class="synth-panel-head">
-      <div><div class="eyebrow">10 · PROBLEM COMPILER</div><h2 id="problem-title">Which decision problems can the atlas compile?</h2></div>
+      <div><div class="eyebrow">10 · PROBLEM COMPILER</div><h2 id="problem-title" data-i18n="synth.block10.title">Which decision problems can the atlas compile?</h2></div>
       <span class="tag" id="problem-status">—</span>
     </div>
     <div class="synth-controls">
@@ -270,7 +277,7 @@
        by assets/synth/binding-ui.js from its own locale table. -->
   <section class="card synth-panel synth-binding" id="binding-panel" aria-labelledby="binding-title">
     <div class="synth-panel-head">
-      <div><div class="eyebrow" id="binding-eyebrow">07 · DATA BINDING</div><h2 id="binding-title">Which series feeds which symbol</h2></div>
+      <div><div class="eyebrow" id="binding-eyebrow">07 · DATA BINDING</div><h2 id="binding-title" data-i18n="synth.block07.title">Which series feeds which symbol</h2></div>
       <span class="tag" id="binding-count">—</span>
     </div>
     <p class="synth-lead" id="binding-lead">The bank proposes, you decide.</p>
@@ -303,84 +310,84 @@
 
 <div class="toast" id="synth-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-<script src="assets/theme.js?v=240"></script>
-<script src="assets/vendor/katex/katex.min.js?v=240"></script>
-<script src="assets/tex.js?v=240"></script>
-<script src="assets/scroll-mode.js?v=240"></script>
+<script src="assets/theme.js?v=5ce43b12d7"></script>
+<script src="assets/vendor/katex/katex.min.js?v=e6bfe5deeb"></script>
+<script src="assets/tex.js?v=d0caa58737"></script>
+<script src="assets/scroll-mode.js?v=31602a7387"></script>
 <script>U3VE.Theme.init();</script>
-<script src="assets/expr.js?v=240"></script>
-<script src="assets/engine/planner.js?v=240"></script>
-<script src="assets/engine/analysis.js?v=240"></script>
-<script src="assets/engine/runtime.js?v=240"></script>
-<script src="assets/engine/runtime2.js?v=240"></script>
-<script src="assets/engine/validation.js?v=240"></script>
-<script src="assets/models/catalog.js?v=240"></script>
-<script src="assets/models/energy.js?v=240"></script>
-<script src="assets/models/nodes.js?v=240"></script>
-<script src="assets/atlas/atlas-data.js?v=240"></script>
-<script src="assets/render/scene3d.js?v=240"></script>
-<script src="assets/render/canvas2d.js?v=240"></script>
-<script src="assets/render/charts.js?v=240"></script>
-<script src="assets/render/chart-basis.js?v=240"></script>
-<script src="assets/synth/bank.js?v=240"></script>
-<script src="assets/synth/solver.js?v=240"></script>
-<script src="assets/synth/synth.js?v=240"></script>
-<script src="assets/synth/presets.js?v=240"></script>
-<script src="assets/ingest/ingest-latex.js?v=240"></script>
-<script src="assets/synth/bindings.js?v=240"></script>
-<script src="assets/synth/symbolic.js?v=240"></script>
-<script src="assets/synth/graph.js?v=240"></script>
-<script src="assets/synth/ident.js?v=240"></script>
-<script src="assets/synth/ident-panel.js?v=240"></script>
-<script src="assets/synth/propagate.js?v=240"></script>
-<script src="assets/synth/diagnose.js?v=240"></script>
-<script src="assets/synth/linalg.js?v=240"></script>
-<script src="assets/synth/exact.js?v=240"></script>
-<script src="assets/synth/optimize.js?v=240"></script>
-<script src="assets/synth/ode.js?v=240"></script>
-<script src="assets/synth/discover.js?v=240"></script>
-<script src="assets/nexus/units.js?v=240"></script>
-<script src="assets/synth/units.js?v=240"></script>
-<script src="assets/synth/conflicts.js?v=240"></script>
-<script src="assets/synth/kernel.js?v=240"></script>
-<script src="assets/atlas/atlas-payload.js?v=240"></script>
-<script src="assets/synth/problem.js?v=240"></script>
-<script src="assets/synth/deriver.js?v=240"></script>
-<script src="assets/synth/v22-data.js?v=240"></script>
-<script src="assets/synth/v22-archetype-synth.js?v=240"></script>
-<script src="assets/synth/v22-ui.js?v=240"></script>
-<script src="assets/synth/problem-ui.js?v=240"></script>
-<script src="assets/atlas/atlas-synth.js?v=240"></script>
-<script src="assets/atlas/atlas-payload-fr.js?v=240"></script>
-<script src="assets/synth/atlas-system.js?v=240"></script>
-<script src="assets/synth/unify.js?v=240"></script>
-<script src="assets/synth/unify-ui.js?v=240"></script>
-<script src="assets/synth/problem-lift.js?v=240"></script>
-<script src="assets/domain/canonical-json.js?v=240"></script>
-<script src="assets/domain/fnv1a.js?v=240"></script>
-<script src="assets/domain/handoff.js?v=240"></script>
-<script src="assets/domain/dm.js?v=240"></script>
-<script src="assets/adapters/transfer-local.js?v=240"></script>
-<script src="assets/adapters/storage-local.js?v=240"></script>
-<script src="assets/adapters/clock-browser.js?v=240"></script>
-<script src="assets/adapters/telemetry-console.js?v=240"></script>
-<script src="assets/application/import-bank.js?v=240"></script>
-<script src="assets/adapters/transfer-file.js?v=240"></script>
-<script src="assets/adapters/transfer-url.js?v=240"></script>
-<script src="assets/synth/large-import.js?v=240"></script>
-<script src="assets/ui/handoff-panel.js?v=240"></script>
-<script src="assets/solver/solver-handoff.js?v=243"></script>
-<script src="assets/synth/ui.js?v=243"></script>
-<script src="assets/synth/kernel-ui.js?v=240"></script>
-<script src="assets/synth/atlas-system-ui.js?v=240"></script>
-<script src="assets/gaps/census.js?v=240"></script>
-<script src="assets/gaps/gap-data.js?v=240"></script>
-<script src="assets/gaps/panel.js?v=240"></script>
+<script src="assets/expr.js?v=34b3fd80d1"></script>
+<script src="assets/engine/planner.js?v=c011c72be8"></script>
+<script src="assets/engine/analysis.js?v=e9daedf69b"></script>
+<script src="assets/engine/runtime.js?v=f016c85bd2"></script>
+<script src="assets/engine/runtime2.js?v=2a3b942d6c"></script>
+<script src="assets/engine/validation.js?v=61efe3b660"></script>
+<script src="assets/models/catalog.js?v=ae505a8f53"></script>
+<script src="assets/models/energy.js?v=45b0fc936f"></script>
+<script src="assets/models/nodes.js?v=34fce719d5"></script>
+<script src="assets/atlas/atlas-data.js?v=80316f1f61"></script>
+<script src="assets/render/scene3d.js?v=e67d6946d8"></script>
+<script src="assets/render/canvas2d.js?v=8c988bdf7d"></script>
+<script src="assets/render/charts.js?v=1e69de0012"></script>
+<script src="assets/render/chart-basis.js?v=f6357c387e"></script>
+<script src="assets/synth/bank.js?v=d808344479"></script>
+<script src="assets/synth/solver.js?v=a57f00e4b7"></script>
+<script src="assets/synth/synth.js?v=c08444b39a"></script>
+<script src="assets/synth/presets.js?v=b92fafa692"></script>
+<script src="assets/ingest/ingest-latex.js?v=dbe536aa54"></script>
+<script src="assets/synth/bindings.js?v=dc3a603268"></script>
+<script src="assets/synth/symbolic.js?v=8545065f29"></script>
+<script src="assets/synth/graph.js?v=ec6fe2f47c"></script>
+<script src="assets/synth/ident.js?v=79b68a3ff4"></script>
+<script src="assets/synth/ident-panel.js?v=a930d5bdbf"></script>
+<script src="assets/synth/propagate.js?v=2c7d04c4a8"></script>
+<script src="assets/synth/diagnose.js?v=2d1968063d"></script>
+<script src="assets/synth/linalg.js?v=d73b93f89c"></script>
+<script src="assets/synth/exact.js?v=f7835eadf7"></script>
+<script src="assets/synth/optimize.js?v=47c458be72"></script>
+<script src="assets/synth/ode.js?v=3bfb8bf390"></script>
+<script src="assets/synth/discover.js?v=3d48812d4a"></script>
+<script src="assets/nexus/units.js?v=4636682ba3"></script>
+<script src="assets/synth/units.js?v=7cffea5268"></script>
+<script src="assets/synth/conflicts.js?v=42bcab8022"></script>
+<script src="assets/synth/kernel.js?v=abad53490a"></script>
+<script src="assets/atlas/atlas-payload.js?v=1177cb963a"></script>
+<script src="assets/synth/problem.js?v=ede20bc28c"></script>
+<script src="assets/synth/deriver.js?v=655a6ff172"></script>
+<script src="assets/synth/v22-data.js?v=b80e32fba4"></script>
+<script src="assets/synth/v22-archetype-synth.js?v=561185694b"></script>
+<script src="assets/synth/v22-ui.js?v=06f1b791b6"></script>
+<script src="assets/synth/problem-ui.js?v=3229337b7f"></script>
+<script src="assets/atlas/atlas-synth.js?v=5f661039bb"></script>
+<script src="assets/atlas/atlas-payload-fr.js?v=14a3ecccc7"></script>
+<script src="assets/synth/atlas-system.js?v=4c1db66a97"></script>
+<script src="assets/synth/unify.js?v=042b5446b0"></script>
+<script src="assets/synth/unify-ui.js?v=30c0bcd137"></script>
+<script src="assets/synth/problem-lift.js?v=2f6c35c31f"></script>
+<script src="assets/domain/canonical-json.js?v=a2f0d37439"></script>
+<script src="assets/domain/fnv1a.js?v=c687419226"></script>
+<script src="assets/domain/handoff.js?v=a57b44e261"></script>
+<script src="assets/domain/dm.js?v=467e019aad"></script>
+<script src="assets/adapters/transfer-local.js?v=fc21fe46bf"></script>
+<script src="assets/adapters/storage-local.js?v=10d813a31b"></script>
+<script src="assets/adapters/clock-browser.js?v=18c0aef79d"></script>
+<script src="assets/adapters/telemetry-console.js?v=ee882464bf"></script>
+<script src="assets/application/import-bank.js?v=a24ec142cd"></script>
+<script src="assets/adapters/transfer-file.js?v=828f058d81"></script>
+<script src="assets/adapters/transfer-url.js?v=8172234ef5"></script>
+<script src="assets/synth/large-import.js?v=746e287213"></script>
+<script src="assets/ui/handoff-panel.js?v=3d768d0310"></script>
+<script src="assets/solver/solver-handoff.js?v=779eef4d6b"></script>
+<script src="assets/synth/ui.js?v=e8cfa21d45"></script>
+<script src="assets/synth/kernel-ui.js?v=a727f3b39b"></script>
+<script src="assets/synth/atlas-system-ui.js?v=a52101930b"></script>
+<script src="assets/gaps/census.js?v=e96c3412e6"></script>
+<script src="assets/gaps/gap-data.js?v=3116ba851d"></script>
+<script src="assets/gaps/panel.js?v=2830aea196"></script>
 <!-- S9 · coupling contracts: kernel before the generated register, panel last of the three (it reads
      U.Coupling + U.CouplingData + the payload wrapper, all of which are above). -->
-<script src="assets/contracts/kernel.js?v=240"></script>
-<script src="assets/contracts/contract-data.js?v=240"></script>
-<script src="assets/contracts/panel.js?v=240"></script>
-<script src="assets/synth/binding-ui.js?v=240"></script>
+<script src="assets/contracts/kernel.js?v=c5ed4354f7"></script>
+<script src="assets/contracts/contract-data.js?v=4cdd9ade9b"></script>
+<script src="assets/contracts/panel.js?v=60341b4d98"></script>
+<script src="assets/synth/binding-ui.js?v=8aabb6ddee"></script>
 </body>
 </html>

@@ -341,11 +341,12 @@ check("U11 unify-ui panel ships, renders the layer's numbers and owns no solver"
   const src = fs.readFileSync(path.join(ROOT, "assets/synth/unify-ui.js"), "utf8");
   ["synthesis.html"].forEach(function (page) {
     const html = fs.readFileSync(path.join(ROOT, page), "utf8");
-    truth(/<script src="assets\/synth\/unify-ui\.js\?v=(\d+)"><\/script>/.test(html),
+    truth(/<script src="assets\/synth\/unify-ui\.js\?v=[0-9A-Za-z]+"><\/script>/.test(html),
       page + " does not load unify-ui.js");
-    const uv = /<script src="assets\/synth\/unify\.js\?v=(\d+)"><\/script>/.exec(html)[1];
-    const pv = /<script src="assets\/synth\/unify-ui\.js\?v=(\d+)"><\/script>/.exec(html)[1];
-    is(pv, uv, page + ": panel and layer must share one ?v= epoch");
+    truth(/<script src="assets\/synth\/unify\.js\?v=[0-9A-Za-z]+"><\/script>/.test(html),
+      page + " does not load unify.js");
+    /* ?v= is the content hash of each file (tools/asset-versions.py), so the panel and
+       the layer no longer share a number; they share a guarantee. */
     truth(html.indexOf('id="unify-report"') >= 0, page + " has no unify-report host");
     truth(html.indexOf('id="unify-run"') >= 0, page + " has no unify-run button");
   });

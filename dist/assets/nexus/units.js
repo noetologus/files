@@ -297,7 +297,7 @@
         if (!u) return { ok: true, dim: dim({}), known: false };
         var p = parse(u);
         if (!p.ok) return { ok: false, reason: "unknown unit '" + u + "' for " + node.name };
-        return { ok: true, dim: p.unit.dim, unit: u };
+        return { ok: true, dim: p.unit.dim, unit: u, factor: p.unit.factor };
       }
       if (ctx.consts && ctx.consts[node.name] != null) return { ok: true, dim: dim({}) };
       return { ok: false, reason: "unknown symbol '" + node.name + "'" };
@@ -305,7 +305,7 @@
     if (node.t === "un") {
       var a = dimOf(node.a, ctx);
       if (!a.ok) return a;
-      return { ok: true, dim: a.dim };
+      return { ok: true, dim: a.dim, unit: a.unit, factor: a.factor, scales: a.scales };
     }
     if (node.t === "bin") {
       var l = dimOf(node.a, ctx), r = dimOf(node.b, ctx);
@@ -314,10 +314,21 @@
       if (!l.dim || !r.dim) return { ok: true, dim: null, known: false };
       if (node.op === "+" || node.op === "-") {
         if (!compatDim(l, r)) return { ok: false, reason: "dimension mismatch: " + dimText(l.dim) + " " + node.op + " " + dimText(r.dim) };
-        return { ok: true, dim: l.dim };
+        /* MW + kW is dimensionally legal and numerically wrong: the same
+           dimension in two scales adds raw numbers. Keep the conflict so the
+           equation check can refuse instead of printing "units consistent". */
+        var carried = (l.scales || []).concat(r.scales || []);
+        if (l.unit && r.unit && l.unit !== r.unit && isFinite(l.factor) && isFinite(r.factor) && Math.abs(l.factor - r.factor) > 1e-12 * Math.max(Math.abs(l.factor), Math.abs(r.factor))) {
+          carried = carried.concat([{ left: l.unit, right: r.unit, factor: r.factor / l.factor }]);
+        }
+        return { ok: true, dim: l.dim, unit: l.unit || r.unit, factor: l.factor || r.factor, scales: carried.length ? carried : null };
       }
-      if (node.op === "*") return { ok: true, dim: addDim(l.dim, r.dim, 1) };
-      if (node.op === "/") return { ok: true, dim: addDim(l.dim, r.dim, -1) };
+      if (node.op === "*") return { ok: true, dim: addDim(l.dim, r.dim, 1),
+        unit: l.unit || r.unit, factor: (isFinite(l.factor) ? l.factor : 1) * (isFinite(r.factor) ? r.factor : 1),
+        scales: (l.scales || r.scales) ? (l.scales || []).concat(r.scales || []) : null };
+      if (node.op === "/") return { ok: true, dim: addDim(l.dim, r.dim, -1),
+        unit: l.unit, factor: isFinite(l.factor) && isFinite(r.factor) ? l.factor / r.factor : null,
+        scales: (l.scales || r.scales) ? (l.scales || []).concat(r.scales || []) : null };
       if (node.op === "^") {
         if (!r.constant || !dimensionless(r.dim)) return { ok: false, reason: "unit exponent must be a dimensionless constant" };
         return { ok: true, dim: scaleDim(l.dim, r.constant) };
@@ -392,7 +403,18 @@
     if (!r.ok) return { ok: false, side: "rhs", reason: r.reason };
     if (!l.dim || !r.dim) return { ok: true, unknown: true, lhs: l, rhs: r };
     if (!compatDim(l, r)) return { ok: false, reason: "dimension mismatch: " + dimText(l.dim) + " ≠ " + dimText(r.dim), lhs: l, rhs: r };
+    var clash = (l.scales || [])[0] || (r.scales || [])[0];
+    if (clash) {
+      /* clash.factor converts the right operand's number into the left scale:
+         a kW value times 1e-3 is the MW value. */
+      return { ok: false, code: "UNIT-SCALE-MISMATCH", lhs: l, rhs: r,
+        reason: "Cannot add [" + clash.left + "] and [" + clash.right + "] (apply " + fmtScale(clash.factor) + " factor to [" + clash.right + "] or normalize units)" };
+    }
     return { ok: true, lhs: l, rhs: r };
+  }
+  function fmtScale(x) {
+    var p = Math.round(Math.log10(x));
+    return Math.abs(Math.pow(10, p) - x) < 1e-9 * x ? "1e" + p : String(Number(x.toPrecision(6)));
   }
 
   U.NexusUnits = {

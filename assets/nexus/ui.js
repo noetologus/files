@@ -533,7 +533,17 @@
     e.components.forEach(function (c) {
       html += '<div class="nexus-candidate"><b>' + esc(c.type) + '</b> · ' + esc(c.words.join(", ")) + '<div class="nexus-actions"><button class="btn ghost" data-add-extracted="' + esc(c.type) + '">Add component</button></div></div>';
     });
-    if (e.numbers.length) html += '<div class="nexus-candidate"><b>quantities</b><br>' + e.numbers.slice(0, 8).map(function (n) { return esc(n.name + " = " + n.value + (n.unit ? " " + n.unit : "")); }).join("<br>") + "</div>";
+    if (e.numbers.length) {
+      /* A negative capacity and a kW value in a MW node are shown, not hidden:
+         the reader sees the bound error and the normalised value next to the
+         number they wrote. */
+      html += '<div class="nexus-candidate"><b>quantities</b><br>' + e.numbers.slice(0, 8).map(function (n) {
+        var line = esc(n.name + " = " + n.value + (n.unit ? " " + n.unit : ""));
+        if (n.normalized) line += ' <span class="nexus-small">→ ' + esc(String(Math.round(n.normalized.value * 1e6) / 1e6) + " " + n.normalized.unit) + "</span>";
+        if (n.invalid) line += ' <span class="nexus-small" style="color:#c33">non-negative required</span>';
+        return line;
+      }).join("<br>") + "</div>";
+    }
     if (e.warnings.length) html += e.warnings.map(function (w) { return '<div class="nexus-candidate">' + esc(w.message) + "</div>"; }).join("");
     host.innerHTML = html;
     var apply = $("#nexus-apply-extract"); if (apply) apply.addEventListener("click", function () { var a = U.NexusExtract.apply(state.model, e); solve(); renderAll(); renderExtraction(); toast("Applied " + a.fragments + " fragment(s)"); });

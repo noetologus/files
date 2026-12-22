@@ -15,7 +15,9 @@ def ratio(a: float, b: float) -> float:
 def wilson(successes: int, total: int, z: float = 1.96) -> tuple[float, float]:
     if total <= 0:
         return 0.0, 1.0
-    p = successes / total
+    # The interval is also computed over stored artifacts, so a counter that
+    # exceeds its total must widen the interval, not raise a domain error.
+    p = clip(successes / total)
     denom = 1 + z * z / total
     centre = (p + z * z / (2 * total)) / denom
     half = z * math.sqrt((p * (1 - p) + z * z / (4 * total)) / total) / denom

@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from ..core.enums import FormalizationLevel
 from ..core.models import FilterReport, Formula
+from ..core.numeric import as_constant
 from ..math.dim import Qualifiers, dim_mul, dims_equal, parse_unit
 from .context import Extraction
 from .law_templates import law_candidates
@@ -16,6 +17,8 @@ def _qmap(extraction: Extraction) -> dict[str, object]:
 def _eval_ast(ast: dict, qmap: dict) -> tuple[dict, Qualifiers, bool]:
     op = ast.get("op")
     if op == "var":
+        if as_constant(ast.get("name")) is not None:
+            return {}, Qualifiers(), True
         q = qmap.get(ast.get("name"))
         if q is None:
             return {}, Qualifiers(), False

@@ -289,6 +289,21 @@
       };
     });
     var id = opts.id || ("synth-" + slug(bank.id || bank.title));
+    /* An implicit system is solved point by point. The stand has no Newton
+       iteration of its own, so re-solving there produced an empty scene. The
+       solved 36×36 grid travels with the model and is drawn as-is. */
+    var grid = null;
+    if (analysis.method === "newton") {
+      var g = sample(analysis.bank, { resolution: 36, x: x, y: y, z: z });
+      if (!g.error) {
+        grid = {
+          x: g.x, y: g.y, z: g.z, xs: g.xs, ys: g.ys,
+          zs: g.zs.map(function (row) { return row.map(function (v) { return typeof v === "number" && isFinite(v) ? v : null; }); }),
+          feasible: g.feasible, domain: g.domain, labels: g.labels, stats: g.stats,
+          resolution: g.xs.length, method: "newton"
+        };
+      }
+    }
     return {
       id: id, family: "synthesis", title: opts.title || bank.title || "Synthesized system",
       description: opts.description || bank.description || ("A solved system built from " + analysis.counts.equations + " bank equations."),
@@ -300,7 +315,8 @@
         schema: "u3ve.synth/1.0", bank: analysis.bank,
         axes: { x: x, y: y, z: z }, inputs: analysis.axes.slice(), outputs: analysis.outputs.slice(),
         resolution: opts.resolution || analysis.bank.options.resolution || 42,
-        method: analysis.method
+        method: analysis.method,
+        grid: grid
       },
       units: (function () { var u = {}; u[x] = unitOf(analysis.bank, x); u[y] = unitOf(analysis.bank, y); u[z] = unitOf(analysis.bank, z); return u; })(),
       sources: ["U3VE equation bank synthesis"],
@@ -312,9 +328,41 @@
     return String(s || "system").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "system";
   }
 
+  /* The stored grid is valid only for the parameter values it was solved with;
+     a moved slider must fall back to a real solve. */
+  function gridUsable(model, params) {
+    var grid = model.synth && model.synth.grid;
+    if (!grid || !grid.zs || !grid.xs || !grid.ys) return false;
+    var defaults = model.params || {};
+    return Object.keys(params || {}).every(function (k) {
+      var p = defaults[k];
+      if (!p || typeof p.value !== "number") return false;
+      return Math.abs(Number(params[k]) - p.value) <= 1e-9 * (1 + Math.abs(p.value));
+    });
+  }
+  function gridSample(model) {
+    var grid = model.synth.grid;
+    var zs = grid.zs.map(function (row) { return row.map(function (v) { return v == null ? NaN : Number(v); }); });
+    var valid = zs.map(function (row) { return row.map(function (v) { return isFinite(v); }); });
+    return {
+      x: grid.x, y: grid.y, z: grid.z, xs: grid.xs, ys: grid.ys, zs: zs, valid: valid,
+      feasible: grid.feasible || valid, domain: grid.domain, labels: grid.labels,
+      rows: [], stats: grid.stats || {}, error: null, fromGrid: true,
+      analysis: U.SynthesisBank ? U.SynthesisBank.analyze(model.synth.bank) : null
+    };
+  }
   function compute(model, analysis, params, simState) {
     var bank = model.synth && model.synth.bank;
     if (!bank) return { family: "synthesis", scene: null, views: [], indicators: [], samples: [], warnings: ["No synthesis bank attached to this model."], meta: {} };
+    if (gridUsable(model, params) && !(simState && simState.basis && (simState.basis.x || simState.basis.y || simState.basis.z))) {
+      var gs = gridSample(model);
+      return {
+        family: "synthesis", scene: scene(gs), views: views(gs), indicators: indicators(gs), samples: [],
+        warnings: [],
+        meta: { method: model.synth.method || "newton", equations: (model.synth.bank.equations || []).length,
+          points: gs.stats.points, failures: gs.stats.failures || 0, residual: gs.stats.residual || 0, grid: true }
+      };
+    }
     var basis = simState && simState.basis || {};
     var bare = function (id) { return U.AxisBasis && U.AxisBasis.bare ? U.AxisBasis.bare(id) : String(id || "").replace(/^(param|out):/, ""); };
     var sx = bare(basis.x), sy = bare(basis.y), sz = bare(basis.z);

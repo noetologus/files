@@ -19,6 +19,7 @@ Usage:
 """
 from __future__ import annotations
 
+import gzip
 import hashlib
 import re
 import json
@@ -49,11 +50,11 @@ from standalone_lib import (
 # Полная версия поставки живёт ЗДЕСЬ; NAME несёт только мажор, поэтому минор
 # не мог попасть ни в один гейт (tools/lint.js выводил want = NAME + ".0" и
 # отбрасывал 17.1 как расхождение). Чиним источник истины, а не симптом.
-VERSION = "26.0"
+VERSION = "29.7"
 # Литерал, а не производная от VERSION: tools/lint.js и тесты ищут именно
 # NAME = "u3ve-model-stand-v<цифры>"; расхождение мажора ловит отдельная проверка lint.
-NAME = "u3ve-model-stand-v26"
-PLUS_NAME = "u3ve-solver-plus-v26"
+NAME = "u3ve-model-stand-v29"
+PLUS_NAME = "u3ve-solver-plus-v29"
 MANIFEST = "assets-manifest.json"
 # The base delivery keeps the engine client but not the 4 MiB HiGHS payload. A
 # recipient who wants the optional LP/MIP/QP layer downloads PLUS_NAME instead.
@@ -82,8 +83,8 @@ DOCS = [
     "TEST_STRATEGY.md", "QUALITY_GATES.md", "DEPENDENCY_GRAPH.md",
     "VISUAL_DESIGN_SYSTEM.md", "ADAPTER_DEVELOPMENT_GUIDE.md", "AGENTS.md",
     "INTEGRATION.md", "README_DEPLOY.md", "TZ_U3VE.md", "TZ_ATLAS_V3.md", "TZ_ATLAS_3D_UPGRADE.md", "ENTSOE.md",
-    "SOLVER_TZ.md", "SOLVER_PLUS_TZ.md", "ENGINE_LICENSES.md", "ENGINE_SBOM.json", "DELIVERY_V25.md",
-    "AUDIT_ARCHIVE.md", "AUDIT_PRODUCT.md", "REMARKS_ANALYSIS.md", "SOLUTION_STRUCTURE.md",
+    "SOLVER_TZ.md", "SOLVER_PLUS_TZ.md", "ENGINE_LICENSES.md", "ENGINE_SBOM.json", "DELIVERY_V25.md", "DELIVERY_V28.md", "DELIVERY_V29.md", "ENTITY_EXTRACTION_V28.md", "ENTITY_POLICY_V29.md",
+    "ROADMAP_V29.md", "AUDIT_ARCHIVE.md", "AUDIT_PRODUCT.md", "REMARKS_ANALYSIS.md", "SOLUTION_STRUCTURE.md",
     "TZ_IMPLEMENTATION_V4.md", "REPORT_V4.md", "UNIVERSAL.md", "REPORT_V5.md",
     "TZ_V6.md", "ANALYSIS_V6.md", "REPORT_V6.md", "INTEGRATION_EH3.md",
     "UI_AUDIT_V6.md", "LINT_GATES_V6.md", "INGEST_V7.md",
@@ -96,7 +97,7 @@ DOCS = [
     "TZ_MATHESIS.md", "RESEARCH_MATHESIS.md", "REPORT_MATHESIS.md", "DELIVERY_MATHESIS.md",
     "AUDIT_V15.md", "AUDIT_NL_V15.md", "TZ_V16.md", "RESEARCH_V16.md", "FINDINGS_V16.md",
     "ADR_013_NEXUS_ONTOLOGY.md", "ADR_014_TYPED_PORTS.md", "ADR_015_BOND_GRAPH_SEMANTICS.md",
-    "ADR_016_PROBLEM_COMPILATION.md", "SPEC_V19_MATHESIS.md",
+    "ADR_016_PROBLEM_COMPILATION.md", "SPEC_V19_MATHESIS.md", "LLM_CONTRACT_V30.md",
     "SPEC_UI_SCROLL_TEX.md", "TZ_V17.md", "AUDIT_V17.md", "GAPS_V17.md",
     # TZ_V20.md is a specification (the unificator contract), not a handoff note: it ships.
     "TZ_V20.md", "DEPLOY.md", "PORTING_REPORT.md", "PLAN.md", "REPORT.md", "DEMO.md",
@@ -129,9 +130,17 @@ TOOL_GLOBS = ("*.js", "*.py", "*.sh", "*.json")
 # archive carries contract tests it cannot run. Only regenerated subsets live there, never a payload.
 # "deploy" ships because a static stand is worthless to a recipient who cannot put it on a host:
 # the vhost, the release/ symlink switch and the link-gated build are part of the product.
+# "fixtures" ships because the v28 corpus and the normative fixture registry are the
+# specification the engine is measured against; without them the archive can run its
+# gates but cannot reproduce a single number. "artifacts" ships the evidence those
+# gates produced (corpus measurement, D28 red/green logs).
 EXTRA_DIRS = ("server", "mathesis-library", "integration", "source-docs", "ui-audit-v9", "data", "captain", "research",
-              "deploy", "tests", "dist", "audits", "s2m_atlas")
-EXTRA_FILES = ("universal.config.json", "atlas.html", "handoff-registry.json", "demo_v22.sh",
+              "deploy", "tests", "dist", "audits", "s2m_atlas", "fixtures", "artifacts", "lock", ".github")
+EXTRA_FILES = ("universal.config.json", "atlas.html", "llm-selftest.html", "handoff-registry.json", "demo_v22.sh",
+               # The gate suite reads these: the anti-fixture scope manifest, the pinned
+               # environment and the CI definition are part of what a delivery claims.
+               "scope-manifest.json", "package.json", "package-lock.json", "requirements.txt",
+               "deploy-manifest.json", "assets-manifest.json",
                "v22-synthesis.png", "v22-dist-synthesis.png", ".gitignore",
                "registry.json", "requirements.json", "version.json")
 TOP_HTML = ("index.html", "integration-demo.html", "universal-demo.html", "data-demo.html",
@@ -531,6 +540,16 @@ def stage_tree(dest: Path, include_engines: bool = True) -> None:
     (dest / "tools").mkdir()
     for tool in tool_files():
         shutil.copy2(tool, dest / "tools" / tool.name)
+    # The gate suite reads its forbidden-lexeme manifest from tools/gates, so the
+    # archive carries that directory; without it `s2m_atlas gates` cannot start.
+    gates_dir = ROOT / "tools" / "gates"
+    if gates_dir.is_dir():
+        shutil.copytree(gates_dir, dest / "tools" / "gates", ignore=IGNORE, dirs_exist_ok=True)
+    # tools/corpus is the authored 400-document corpus builder; without it the
+    # archive cannot rebuild fixtures/golden_corpus.json and its freshness gate fails.
+    corpus_dir = ROOT / "tools" / "corpus"
+    if corpus_dir.is_dir():
+        shutil.copytree(corpus_dir, dest / "tools" / "corpus", ignore=IGNORE, dirs_exist_ok=True)
     stage_optional_groups(dest)
 
 
@@ -547,6 +566,9 @@ def stage_optional_groups(dest: Path) -> None:
         shutil.copytree(legacy, dest / "legacy" / "firm-stand", ignore=IGNORE)
 
 
+STAMP = (1980, 1, 1, 0, 0, 0)
+
+
 def write_archives(dest: Path, name: str = NAME) -> int:
     zip_path = ROOT / f"{name}.zip"
     tar_path = ROOT / f"{name}.tar.gz"
@@ -555,15 +577,53 @@ def write_archives(dest: Path, name: str = NAME) -> int:
             path.unlink()
     files = sorted(p for p in dest.rglob("*") if p.is_file())
     stage = dest.parent
+    # A fixed stamp and a sorted tar keep one tree one archive: with mtimes in
+    # the entries, two builds of the same commit produced two different sha256
+    # values, so the checksum published next to an archive proved nothing.
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for path in files:
-            zf.write(path, path.relative_to(stage).as_posix())
-    with tarfile.open(tar_path, "w:gz") as tf:
-        tf.add(dest, arcname=name)
+            info = zipfile.ZipInfo(path.relative_to(stage).as_posix(), STAMP)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = (0o644 & 0xFFFF) << 16
+            zf.writestr(info, path.read_bytes())
+    # gzip stamps its own header with the current time, so the stream has to be
+    # opened with mtime=0 instead of letting tarfile pick it.
+    with tar_path.open("wb") as raw, \
+            gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=9) as gz, \
+            tarfile.open(fileobj=gz, mode="w", format=tarfile.GNU_FORMAT) as tf:
+        for path in sorted([dest] + files, key=lambda p: p.relative_to(stage).as_posix()):
+            info = tf.gettarinfo(str(path), arcname=path.relative_to(stage).as_posix())
+            info.mtime, info.uid, info.gid = 0, 0, 0
+            info.uname = info.gname = ""
+            info.mode = 0o755 if path.is_dir() else 0o644
+            if path.is_dir():
+                tf.addfile(info)
+            else:
+                with path.open("rb") as fh:
+                    tf.addfile(info, fh)
     print(f"packaged {len(files)} files")
     for path in (zip_path, tar_path):
         print(f"  {path.name}  {path.stat().st_size / 1024 / 1024:.2f} MiB")
     return len(files)
+
+
+def versions_consistent(staged: Path, label: str) -> bool:
+    """A page may not name a ?v= its own asset does not have.
+
+    The archive is staged from the git index while regenerated artifacts come
+    from disk, so a tree whose index is older than its files produced an archive
+    that was internally inconsistent: mathesis.html pointed at version.js?v=a0a8
+    while the version.js in the same archive hashed to 4911267. A browser then
+    caches the wrong bytes for a week. Check the staged tree, not the intent.
+    """
+    probe = subprocess.run([sys.executable, str(ROOT / "tools" / "asset-versions.py"),
+                            "--check", "--root", str(staged)],
+                           capture_output=True, text=True, cwd=str(ROOT))
+    if probe.returncode == 0:
+        return True
+    print(f"PACKAGE FAILED - {label} archive is internally inconsistent:")
+    print(probe.stdout.strip())
+    return False
 
 
 def main(argv: list[str]) -> int:
@@ -575,10 +635,14 @@ def main(argv: list[str]) -> int:
         dest = stage / NAME
         dest.mkdir(parents=True)
         stage_tree(dest, include_engines=False)
+        if not versions_consistent(dest, "base"):
+            return 1
         write_archives(dest)
         plus = stage / PLUS_NAME
         plus.mkdir(parents=True)
         stage_tree(plus, include_engines=True)
+        if not versions_consistent(plus, "plus"):
+            return 1
         write_archives(plus, PLUS_NAME)
         for note in unlisted_docs():
             print(f"[NOTE] root doc not in DOCS list (not delivered): {note}")

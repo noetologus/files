@@ -1,5 +1,6 @@
 """Honest L0-L9 ladder. Scores are clipped; L8/L9 are never awarded by data presence."""
 from __future__ import annotations
+from ..s2m.context import find_id
 from ..core.models import LadderLevel, LadderReport, Model
 from ..core.provenance import provenance_ratio
 
@@ -16,7 +17,7 @@ def build(extraction, model: Model, formulas, constraints, unknowns, dof: int, o
     n_facts = len(extraction.evidences)
     n_sources = len({str(e.fragment_id) for e in extraction.evidences})
     n_located = sum(1 for ev in extraction.evidences
-                    if any(f.id == ev.fragment_id and _valid(f) for f in extraction.fragments))
+                    if (f := find_id(extraction, "fragments", ev.fragment_id)) is not None and _valid(f))
     n_terms = len(extraction.terms)
     kinds = {t.get("pos") for t in extraction.terms}
     n_sorts = len({q.role for q in extraction.quantities})
@@ -27,7 +28,7 @@ def build(extraction, model: Model, formulas, constraints, unknowns, dof: int, o
     incident = set()
     for f in formulas:
         for qid in f.symbols:
-            q = next((x for x in extraction.quantities if x.id == qid), None)
+            q = find_id(extraction, "quantities", qid)
             if q and q.symbol:
                 incident.add(q.symbol)
     for r in extraction.relations:

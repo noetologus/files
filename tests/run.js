@@ -23,7 +23,7 @@ function load(rel) { require(path.join(ROOT, rel)); }
   "assets/synth/ode.js", "assets/synth/discover.js", "assets/synth/kernel.js",
   "assets/synth/synth.js",
   "assets/engine/runtime.js", "assets/engine/runtime2.js", "assets/render/axis-basis.js",
-  "assets/solver/solver-handoff.js",
+  "assets/solver/solver-handoff.js", "assets/solver/solver-core.js",
   "assets/adapters/transfer-local.js", "assets/adapters/transfer-file.js",
   "assets/adapters/transfer-url.js", "assets/adapters/storage-local.js",
   "assets/adapters/clock-browser.js", "assets/application/import-bank.js", "assets/application/import-mir.js",
@@ -210,12 +210,143 @@ test("solver task travels as a v2 solver-task envelope", function () {
   try {
     var out = U.SolverHandoff.offer("x + y = 2\nx = 1", { mode: "solve", source: "synthesis", node: "n1" });
     assert.strictEqual(out.ok, true);
-    assert.strictEqual(out.envelope.schema, "u3ve.handoff/2.0");
+    assert.strictEqual(out.envelope.schema, U.Handoff.SCHEMA);
     assert.strictEqual(out.envelope.kind, "solver-task");
     var got = U.SolverHandoff.consume();
     assert.strictEqual(got.meta.node, "n1");
-    assert.strictEqual(got.schema, "u3ve.handoff/2.0");
+    assert.strictEqual(got.schema, U.Handoff.SCHEMA);
   } finally { globalThis.localStorage = prev; }
+});
+
+test("stand is one page with one name: the alias is rewritten, not admitted", function () {
+  var sealed = U.Handoff.seal("bank", bank, { ts: 10, origin: { page: "stand", action: "send-to-solver" } });
+  assert.strictEqual(sealed.ok, true);
+  assert.strictEqual(sealed.envelope.origin.page, "index", "stand must canonicalise to index");
+  assert.strictEqual(U.Handoff.read(sealed.envelope, 11).ok, true);
+  assert.strictEqual(U.Handoff.seal("bank", bank, { origin: { page: "standish", action: "send-bank" } }).code, "H-07");
+  assert.strictEqual(U.Handoff.seal("bank", bank, { origin: { page: "index", action: "send-to-solver" } }).envelope.origin.page, "index");
+});
+
+test("solver task offered by the stand seals as a solver-task envelope", function () {
+  var st = memStorage(), prev = globalThis.localStorage;
+  globalThis.localStorage = st;
+  try {
+    var out = U.SolverHandoff.offer("maximize x\nx in [0, 1]", { mode: "optimize", source: "stand", title: "Stand model" });
+    assert.strictEqual(out.ok, true, out.message || "offer refused");
+    assert.strictEqual(out.envelope.kind, "solver-task");
+    assert.strictEqual(out.envelope.origin.page, "index");
+    assert.strictEqual(out.envelope.origin.action, "send-to-solver");
+    var got = U.SolverHandoff.consume();
+    assert.strictEqual(got.text, "maximize x\nx in [0, 1]");
+  } finally { globalThis.localStorage = prev; }
+});
+
+test("optimize reads standard LP spelling: min, subject to, bare rows and bounds", function () {
+  var problem = U.SolverCore.parseProblem(
+    "min 3*x + 2*y\nsubject to:\nx + y >= 10\nx >= 0\ny >= 0\nx <= 10\ny <= 10", { mode: "optimize" });
+  assert.strictEqual(problem.objectiveSense, "min");
+  assert.strictEqual(problem.bank.constraints.length, 1, "bare row must become one constraint");
+  assert.strictEqual(problem.bank.constraints[0].op, ">=");
+  assert.strictEqual(problem.bank.symbols.x.min, 0);
+  assert.strictEqual(problem.bank.symbols.x.max, 10);
+  var res = U.SolverCore.run(problem, {});
+  assert.strictEqual(res.status, "optimal-found");
+  assert.strictEqual(Math.round(res.objective), 20, "min 3x+2y over x+y>=10 is 20");
+});
+
+test("a one-sided bound refuses with the DSL hint instead of a bare no-variables", function () {
+  var problem = U.SolverCore.parseProblem("min 3*x + 2*y\nsubject to:\nx + y >= 10\nx >= 0\ny >= 0", { mode: "optimize" });
+  var res = U.SolverCore.run(problem, {});
+  assert.strictEqual(res.status, "unbounded");
+  assert.ok(res.diagnostics.some(function (d) { return d.code === "E-UNBOUNDED"; }), "E-UNBOUNDED is missing");
+  assert.ok(res.diagnostics.some(function (d) { return d.code === "optimize.grammar" && /x in \[0, 10\]/.test(d.message); }), "grammar hint is missing");
+});
+
+test("empty optimize text reports no variables and the DSL hint", function () {
+  var res = U.SolverCore.run(U.SolverCore.parseProblem("nothing to see here", { mode: "optimize" }), {});
+  assert.strictEqual(res.status, "no-variables");
+  assert.ok(res.diagnostics.some(function (d) { return d.code === "optimize.grammar"; }), "grammar hint is missing");
+});
+
+test("solve honours an interval: the range bounds the search, it does not pin x", function () {
+  var pos = U.SolverCore.run(U.SolverCore.parseProblem("x^2 = 4\nx in [0.1, 10]", { mode: "solve" }), {});
+  assert.strictEqual(pos.status, "solved");
+  assert.ok(Math.abs(pos.values.x - 2) < 1e-6, "positive range must keep the positive root: " + pos.values.x);
+  var neg = U.SolverCore.run(U.SolverCore.parseProblem("x^2 = 4\nx in [-10, -0.1]", { mode: "solve" }), {});
+  assert.ok(Math.abs(neg.values.x + 2) < 1e-6, "negative range must keep the negative root: " + neg.values.x);
+  var lin = U.SolverCore.run(U.SolverCore.parseProblem("x + y = 3\nx - y = 1\nx in [0, 10]\ny in [0, 10]", { mode: "solve" }), {});
+  assert.strictEqual(lin.status, "solved");
+  assert.ok(Math.abs(lin.values.x - 2) < 1e-6 && Math.abs(lin.values.y - 1) < 1e-6, JSON.stringify(lin.values));
+});
+
+test("one line may declare several parameters and several data series", function () {
+  var p = U.SolverCore.parseProblem("@param L = 100 G = 20\nx = L/G", { mode: "analyze" });
+  assert.strictEqual(p.params.L.value, 100);
+  assert.strictEqual(p.params.G.value, 20);
+  var r = U.SolverCore.run(p, {});
+  assert.strictEqual(r.status, "solved");
+  assert.ok(Math.abs(r.solution.values.x - 5) < 1e-9, "x = L/G must be 5, got " + r.solution.values.x);
+  var d = U.SolverCore.parseProblem("@data x = [0, 1, 2, 3] y = [1, 3, 5, 7]\ny = a*x + b", { mode: "estimate" });
+  assert.deepStrictEqual(d.data.x, [0, 1, 2, 3]);
+  assert.deepStrictEqual(d.data.y, [1, 3, 5, 7]);
+  var fit = U.SolverCore.run(d, {});
+  assert.strictEqual(fit.status, "fitted");
+  assert.ok(Math.abs(fit.params[0] - 2) < 1e-6 && Math.abs(fit.params[1] - 1) < 1e-6, JSON.stringify(fit.params));
+});
+
+test("an unknown directive names its line and never reaches the equation bank", function () {
+  var p = U.SolverCore.parseProblem("@sweep k in [1, 10] steps=10\n@outputs x\nx = k", { mode: "explore" });
+  var err = p.diagnostics.filter(function (d) { return d.code === "directive.unknown"; })[0];
+  assert.ok(err, "the unknown directive is not reported");
+  assert.ok(/line 2/.test(err.message), "the line number is missing: " + err.message);
+  assert.strictEqual(p.bank.equations.length, 1, "the directive leaked into the bank");
+});
+
+test("sweep directive carries the range and the step count", function () {
+  var p = U.SolverCore.parseProblem("@sweep k in [1, 10] steps=10\nx = a*k\na in [1, 5]\n@output x", { mode: "explore" });
+  assert.strictEqual(p.sweep, "k");
+  assert.strictEqual(p.sweepSteps, 10);
+  var r = U.SolverCore.run(p, {});
+  assert.strictEqual(r.status, "swept");
+  assert.strictEqual(r.series.length, 10);
+  assert.ok(r.series.every(function (pt) { return pt.ok; }), "some samples failed");
+  assert.strictEqual(r.certificate.verdict, "verified");
+});
+
+test("an integer modifier is read and the built-in engine names the engine it needs", function () {
+  var p = U.SolverCore.parseProblem("maximize x + y\nconstraint x + y <= 10\nx in [0, 10] integer\ny in [0, 10]", { mode: "optimize" });
+  assert.strictEqual(p.bank.symbols.x.kind, "integer");
+  assert.ok(p.bank.symbols.x.min === 0 && p.bank.symbols.x.max === 10);
+  var r = U.SolverCore.run(p, {});
+  assert.strictEqual(r.status, "unsupported");
+  assert.ok(r.diagnostics.some(function (d) { return d.code === "optimize.mip" && /HiGHS/.test(d.message); }), "the MIP hint is missing");
+});
+
+test("a blow-up keeps a finite trajectory, reports it and is rejected", function () {
+  var r = U.SolverCore.run(U.SolverCore.parseProblem("dx/dt = x^2\nx(0) = 1\n@time = [0, 2]", { mode: "simulate" }), {});
+  assert.strictEqual(r.status, "blow-up");
+  assert.ok(Array.isArray(r.times), "times must be an array");
+  assert.strictEqual(r.times.length, r.series.x.length);
+  assert.ok(r.series.x.every(function (v) { return isFinite(v); }), "the accepted history must stay finite");
+  assert.ok(r.diagnostics.some(function (d) { return d.code === "ode.blow-up"; }));
+  assert.strictEqual(r.certificate.verdict, "rejected");
+  assert.ok(r.certificate.checks.some(function (c) { return c.id === "finite-state" && !c.ok; }));
+});
+
+test("bank entity classes travel and an unknown class is refused", function () {
+  var bankWith = function (cls) {
+    return { schema: "u3ve.bank/1.2", symbols: { x: {} }, equations: [], constraints: [],
+             entities: [{ name: "котёл", "class": cls, reason: "default_object" }] };
+  };
+  var ok = U.Handoff.seal("bank", bankWith("object"), { ts: 10 });
+  assert.strictEqual(ok.ok, true);
+  assert.strictEqual(ok.envelope.schema, "u3ve.handoff/2.2");
+  assert.strictEqual(ok.envelope.payload.entities[0]["class"], "object");
+  assert.strictEqual(U.Handoff.read(ok.envelope, 11).ok, true);
+  var bad = U.Handoff.seal("bank", bankWith("planet"), { ts: 10 });
+  assert.strictEqual(bad.ok, false);
+  assert.strictEqual(bad.code, "H-05");
+  assert.ok(/entities\.class/.test(bad.message));
 });
 
 /* 3 · transfer + import use case */
@@ -309,10 +440,10 @@ test("qualia quotes bounds and monotone constraints", function () {
   assert.ok(q.constraints.some(function (c) { return c.kind === "bounded" && c.bound === 40; }));
   assert.ok(q.constraints.some(function (c) { return c.kind === "monotone" || c.kind === "positive"; }));
 });
-test("pipeline stops at L7 and names L8/L9 artifacts", function () {
+test("pipeline stops below L8 and names L8/L9 artifacts", function () {
   var r = U.Understanding.run(TEXT);
   assert.strictEqual(r.ok, true);
-  assert.strictEqual(r.ladder.level, 8);
+  assert.strictEqual(r.ladder.level, 4);
   assert.ok(r.ladder.levels.length === 10);
   assert.ok(r.ladder.levels[8].missing.indexOf("holdout") >= 0);
   assert.ok(r.ladder.levels[9].missing.indexOf("observables") >= 0);

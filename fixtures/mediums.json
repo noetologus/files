@@ -1,0 +1,38 @@
+{
+  "schema": "s2m.mediums/1.0",
+  "note": "Mediums: what an object moves through or carries. A medium is a qualifier (attribute medium), never the measured object.",
+  "mediums": [
+    {
+      "lemma": "воздух",
+      "lang": "ru"
+    },
+    {
+      "lemma": "пар",
+      "lang": "ru"
+    },
+    {
+      "lemma": "газ",
+      "lang": "ru"
+    },
+    {
+      "lemma": "дым",
+      "lang": "ru"
+    },
+    {
+      "lemma": "пыль",
+      "lang": "ru"
+    },
+    {
+      "lemma": "air",
+      "lang": "en"
+    },
+    {
+      "lemma": "steam",
+      "lang": "en"
+    },
+    {
+      "lemma": "gas",
+      "lang": "en"
+    }
+  ]
+}

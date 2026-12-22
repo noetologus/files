@@ -1,0 +1,8 @@
+# U3VE v29.0.0 — checksums of the published artifacts
+# generated 2026-12-19 from the tree at tag v29.0.0 (87f47ac)
+# sha256  size_bytes  name
+66fbbfb2aac352ee462606b9021570fb759e0ecc5e7d1e6687fa983544880559  29261722  u3ve-model-stand-v29.zip
+c56e63bdb8574a11fb886058bdc752786fd08a1321a17c3f39c2bc745b656934  28851919  u3ve-model-stand-v29.tar.gz
+90010a803f54d894b57a18ba5b6a21d3360c8a64c6f622b1bfe818871c40a361  34781243  u3ve-solver-plus-v29.zip
+784b806332e59f575882c7f14c4f2926ddbf354d8ec40fee49c342ff144a2414  34370537  u3ve-solver-plus-v29.tar.gz
+5ad399378f2e53a0990bf901a537450cb7f248b6208b38fdf8b9b5d24c224277  11641576  dist.zip

@@ -6,6 +6,7 @@
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const crypto = require("crypto");
 
 const ROOT = path.resolve(__dirname, "..");
 const SKIP_DIRS = new Set([".git", "node_modules", "__pycache__", "vendor", "ui-audit-v9", "source-docs", "research"]);
@@ -45,6 +46,45 @@ for (const p of files.filter((x) => x.endsWith(".json"))) {
   try { JSON.parse(fs.readFileSync(p, "utf8")); ok("json", "parses", rel(p)); }
   catch (e) { bad("json", e.message, rel(p)); }
 }
+
+/* ---------- 1b. served files are world-readable ---------- */
+/* A static stand is served by a process that does not own the tree (nginx,
+   Apache, a systemd unit). A module written with mode 0600 returns 403, the
+   page loses that script and every feature behind it dies silently — the
+   v29.4 Mathesis LLM panel shipped this way: no provider list, an inert Test
+   button, nothing saved. The mode is the defect, so the mode is the gate. */
+const SERVED = /\.(?:html|js|mjs|css|json|wasm|svg|png|woff2?|ttf|ico|webmanifest)$/i;
+for (const p of files) {
+  const relPath = rel(p);
+  if (!SERVED.test(relPath)) continue;
+  if (!/^(?:assets|dist|data|contracts|tools|s2m_atlas|server)\//.test(relPath) && !/^[^/]+\.html$/.test(relPath)) continue;
+  const mode = fs.statSync(p).mode & 0o777;
+  if ((mode & 0o444) !== 0o444) bad("deploy.mode", "served file is not world-readable (" + mode.toString(8) + ")", relPath);
+}
+ok("deploy.mode", "every served file is world-readable", "assets/, dist/, *.html");
+
+/* ---------- 1c. every mutable asset reference carries its content hash ---------- */
+/* nginx serves JS with a 7-day cache. Three releases in a row shipped a changed
+   asset behind an unversioned <script src>: the server had the new bytes, the
+   browser kept the old ones, and the fix looked like it had never been made.
+   A reference without ?v=, or with a ?v= that is not the file's own hash, is a
+   defect in the build — not something a proxy should paper over. */
+const ASSET_REF = /\b(?:src|href)=["']((?!https?:|data:|#|\/\/)[^"'?#]*\.(?:js|css))(?:\?v=([0-9A-Za-z]*))?["']/g;
+for (const p of htmlFiles) {
+  const html = fs.readFileSync(p, "utf8");
+  const page = rel(p);
+  for (const m of html.matchAll(ASSET_REF)) {
+    const ref = m[1];
+    if (!ref.startsWith("assets/")) continue;
+    const target = path.resolve(path.dirname(p), ref);
+    if (!fs.existsSync(target)) continue;
+    const want = crypto.createHash("sha256").update(fs.readFileSync(target)).digest("hex").slice(0, 10);
+    const report = page.startsWith("legacy/") ? caution : bad;
+    if (!m[2]) report("deploy.versioned", "asset referenced without ?v= — a 7-day cache would serve stale bytes (" + ref + ")", page);
+    else if (m[2] !== want) report("deploy.versioned", "?v=" + m[2] + " but the file hashes to " + want + " (" + ref + ")", page);
+  }
+}
+ok("deploy.versioned", "every HTML asset reference carries its content hash", "*.html");
 
 /* ---------- 2. page references, duplicate scripts, CSP ---------- */
 const LOCAL = /^(?!https?:|data:|mailto:|tel:|javascript:|#|\/\/)([^?#]+)(?:[?#].*)?$/;

@@ -4,20 +4,22 @@ import re
 from ..core.models import Evidence, ExtractionMeta, Frame, Participant, ProjectionLoss
 from ..core.provenance import locator_for
 from .archetypes import FRAME_PATTERNS
-from .context import SentenceCtx, Extraction
+from .context import SentenceCtx, Extraction, find_id
 
 
 def _q(extraction, role, ordinal=None):
     for q in extraction.quantities:
-        if q.role == role and (ordinal is None or (q.entity_id and any(e.id == q.entity_id and e.ordinal == ordinal for e in extraction.entities))):
+        if q.role == role and (ordinal is None or (
+                q.entity_id and (e := find_id(extraction, "entities", q.entity_id)) and e.ordinal == ordinal)):
             return q
     return None
 
 
 def _frame(extraction, ctx, predicate, participants, roles):
     fid = extraction.new_id("frame", f"{ctx.fragment.id}:{ctx.start}:{predicate}")
-    if any(f.id == fid for f in extraction.frames):
-        return next(f for f in extraction.frames if f.id == fid)
+    existing = find_id(extraction, "frames", fid)
+    if existing is not None:
+        return existing
     fr = Frame(
         id=fid, project_id=extraction.project_id, predicate=predicate,
         participants=participants, role_schema=roles, arity=len(participants),

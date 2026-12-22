@@ -20,7 +20,7 @@ from ..s2m.s04_coref import entities_from_sentence
 from ..s2m.degrade import detect as detect_degradation, latent_for_fragment
 from ..s2m.s05_frames import extract_frames
 from ..s2m.s06_scope import scope_for
-from ..s2m.s07_quant import extract_quantities
+from ..s2m.s07_quant import demote_secondary, drop_modifier_entities, extract_quantities
 from ..s2m.s08_time import extract_time
 from ..s2m.s09_reltype import extract_relations
 from ..s2m.s10_qualia import extract_qualitative
@@ -103,6 +103,7 @@ def analyze_texts(project_name: str, texts: Iterable[tuple[str, str]], tier: str
     # S7 two-pass: all quantities, then role quantities needed by frames/relations.
     for ctx in ex.sentences:
         extract_quantities(ctx, ex)
+    demote_secondary(ex)
     law_candidates(ex)
     for ctx in ex.sentences:
         extract_frames(ctx, ex)
@@ -118,8 +119,9 @@ def analyze_texts(project_name: str, texts: Iterable[tuple[str, str]], tier: str
     for frag in ex.fragments:
         latent_for_fragment(frag, ex)
     # A later document may activate a latent item; the original is never deleted.
+    position = {f.id: i for i, f in enumerate(ex.fragments)}
     for item in ex.latent:
-        idx = next((i for i, f in enumerate(ex.fragments) if f.id == item.fragment_id), -1)
+        idx = position.get(item.fragment_id, -1)
         later = ex.fragments[idx + 1:] if idx >= 0 else []
         if later and ex.entities:
             item.activation_history.append({
@@ -153,10 +155,11 @@ def _package(ex: Extraction, model, tier: str, seed: int, llm: bool) -> Research
         "diagnostics": ex.diagnostics, "alternatives": ex.alternatives,
     }
     manifest = ReproManifest(
-        version="25.0.0", seed=seed, tier=tier, llm=llm,
+        version="27.0.0", seed=seed, tier=tier, llm=llm,
         input_hashes=sorted({s.sha256 for s in ex.sources}),
         generated_at=ex.acquired_at, clock="fixed",
     )
+    drop_modifier_entities(ex)
     pkg = ResearchPackage(
         project_id=ex.project_id, tier=tier, mir_snapshot=snapshot, models=[model],
         validations=[model.validation], ambiguities=ex.ambiguities, gaps=ex.gaps,

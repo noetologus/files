@@ -1,0 +1,5 @@
+tree 41f039b, entity convention, after the D28-04 wiring
+command: python -m pytest -q tests/
+result: 417 passed in 503.44s (0:08:23)
+---
+417 passed in 503.44s (0:08:23)

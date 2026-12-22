@@ -304,7 +304,15 @@
     opts = opts || {};
     var base = baseOf(String(sym)), idx = String(sym).slice(base.length + 1);
     var lb = base.toLowerCase(), out = [];
+    var symUnit = opts.units && opts.units[sym] || "";
+    var symKind = opts.kinds && opts.kinds[sym] || "";
     (cat || []).forEach(function (d) {
+      /* A series measures one quantity. Offering a MW row to a MWh, °C or €/MWh
+         symbol is not a weak candidate, it is the wrong quantity: the panel then
+         asked the reader to confirm seventeen bindings for one row. Dimension
+         compatibility decides, and a discrete symbol takes no continuous row. */
+      if (symKind === "binary" || symKind === "integer") return;
+      if (symUnit && d.unit && !unitFits(d.unit, symUnit)) return;
       var score = 0, why = [];
       if (d.symbol && String(d.symbol) === String(sym)) { score += 6; why.push("declared symbol"); }
       if (d.base && String(d.base).toLowerCase() === lb) { score += 4; why.push("declared base"); }
@@ -312,12 +320,20 @@
       if (idx && d.index && String(d.index) === String(idx)) { score += 1; why.push("same index " + idx); }
       if (opts.series && d.id && opts.series.indexOf(d.id) >= 0) { score += 4; why.push("declared by node ds"); }
       if (opts.unit && d.unit && String(opts.unit) === String(d.unit)) { score += 2; why.push("unit " + d.unit); }
+      else if (symUnit && d.unit && String(symUnit) === String(d.unit)) { score += 2; why.push("unit " + d.unit); }
       if (!score) return;
       out.push({ dataset: d.id, n: d.n, unit: d.unit, score: score, reasons: why,
                  lengthAgrees: opts.n == null ? null : (d.n === opts.n) });
     });
     out.sort(function (a, b) { return b.score - a.score || (a.dataset < b.dataset ? -1 : a.dataset > b.dataset ? 1 : 0); });
     return out;
+  }
+
+  function unitFits(a, b) {
+    if (U.NexusUnits && U.NexusUnits.compatible) {
+      try { return U.NexusUnits.compatible(a, b); } catch (e) {}
+    }
+    return String(a).toLowerCase() === String(b).toLowerCase();
   }
 
   /* Decide from proposals.

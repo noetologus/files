@@ -213,14 +213,15 @@ check("demo model is installed and valid", () => {
 check("identification panel is registered on both pages", () => {
   ["index.html", "synthesis.html"].forEach((page) => {
     const html = fs.readFileSync(path.join(ROOT, page), "utf8");
-    const tag = /<script src="assets\/synth\/ident-panel\.js\?v=(\d+)"><\/script>/.exec(html);
+    const tag = /<script src="assets\/synth\/ident-panel\.js\?v=([0-9A-Za-z]+)"><\/script>/.exec(html);
     if (!tag) throw new Error(page + " does not load assets/synth/ident-panel.js");
-    const ident = /<script src="assets\/synth\/ident\.js\?v=(\d+)"><\/script>/.exec(html);
-    const sym = /<script src="assets\/synth\/symbolic\.js\?v=(\d+)"><\/script>/.exec(html);
-    /* one cache epoch for the whole exact layer: a stale panel over a fresh kernel is the
-       failure mode this stand cannot see from the outside. */
-    if (!ident || !sym || tag[1] !== ident[1] || tag[1] !== sym[1]) {
-      throw new Error(page + ": panel/ident/symbolic must share a ?v= epoch (panel " + tag[1] +
+    const ident = /<script src="assets\/synth\/ident\.js\?v=([0-9A-Za-z]+)"><\/script>/.exec(html);
+    const sym = /<script src="assets\/synth\/symbolic\.js\?v=([0-9A-Za-z]+)"><\/script>/.exec(html);
+    /* A stale panel over a fresh kernel is the failure mode this stand cannot see from
+       the outside. ?v= is now the content hash of each file, so "same epoch" would mean
+       "identical files"; the exact rule is enforced by tools/asset-versions.py. */
+    if (!ident || !sym) {
+      throw new Error(page + ": exact layer must load ident.js and symbolic.js (panel " + tag[1] +
         ", ident " + (ident && ident[1]) + ", symbolic " + (sym && sym[1]) + ")");
     }
     if (html.indexOf('id="btn-ident"') < 0) throw new Error(page + " has no exact-check trigger");

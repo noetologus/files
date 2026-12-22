@@ -2,19 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
 <meta http-equiv="Pragma" content="no-cache"/>
 <title>U3VE Mathesis — applied philosophy → ontology → digital twin</title>
 <meta name="theme-color" content="#071018"/>
 <meta name="description" content="A deterministic captain pipeline: collect domain language, build a typed ontology and causal graph, synthesize auditable equations, and climb to a calibrated digital twin."/>
-<script src="assets/theme-boot.js?v=240"></script>
-<link rel="stylesheet" href="assets/style.css?v=240"/>
-<link rel="stylesheet" href="assets/themes.css?v=240"/>
-<link rel="stylesheet" href="assets/mathesis/mathesis.css?v=240"/>
-<link rel="stylesheet" href="assets/vendor/katex/katex.min.css?v=240"/>
-<link rel="stylesheet" href="assets/scroll.css?v=240"/>
+<script src="assets/version.js?v=4911267bc7"></script>
+<script src="assets/theme-boot.js?v=677a90b09c"></script>
+<link rel="stylesheet" href="assets/style.css?v=96b3454ab9"/>
+<link rel="stylesheet" href="assets/themes.css?v=4f9819d445"/>
+<link rel="stylesheet" href="assets/mathesis/mathesis.css?v=01e2a2b486"/>
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css?v=f0dbfcc294"/>
+<link rel="stylesheet" href="assets/scroll.css?v=b16b793f38"/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3Z' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3C/svg%3E">
 </head>
 <body class="mathesis-body">
@@ -30,7 +31,7 @@
       </svg>
     </div>
     <div class="brand-text">
-      <div class="wordmark">MATHESIS <span>v26.0</span></div>
+      <div class="wordmark">MATHESIS <span>v29.7</span></div>
       <div class="tagline">Captain pipeline · language → ontology → equations → twin</div>
     </div>
   </div>
@@ -82,10 +83,59 @@
       </select>
       <div class="mg-row">
         <button class="btn primary" id="mg-run" type="button">Run Mathesis</button>
+        <button class="btn ghost" id="mg-deep-llm" type="button">Deep parse · LLM</button>
+        <button class="btn ghost" id="mg-llm-gate" type="button">Ask LLM to close the frontier gate</button>
         <button class="btn ghost" id="mg-deep" type="button">Deep parse · server</button>
         <button class="btn ghost" id="mg-copy-report" type="button">Copy report</button>
       </div>
-      <div class="mg-sub" id="mg-deep-status" data-kind="muted">deep · offline only</div>
+      <div class="mg-sub" id="mg-deep-status" data-kind="muted">deep · offline · LLM connector below</div>
+      <button class="btn ghost" id="mg-llm-restore" type="button" hidden>Back to the offline run</button>
+      <details class="mg-llm" id="mg-llm-panel">
+        <summary>LLM connector · bring your own key</summary>
+        <div class="mg-llm-body">
+          <div class="mg-sub mg-llm-stamp" id="mg-llm-stamp" data-kind="muted">connector · checking</div>
+          <label class="mg-label" for="mg-llm-name">Connection name</label>
+          <input id="mg-llm-name" class="mg-input" type="text" spellcheck="false" autocomplete="off" placeholder="OpenAI · gpt-4o-mini"/>
+          <label class="mg-label" for="mg-llm-saved">Saved connections</label>
+          <div class="mg-row mg-llm-row">
+            <select id="mg-llm-saved" class="mg-select" aria-label="Saved connections"></select>
+            <button class="btn ghost" id="mg-llm-use" type="button">Use</button>
+            <button class="btn ghost" id="mg-llm-delete" type="button" disabled>Delete</button>
+          </div>
+          <label class="mg-label" for="mg-llm-provider">Provider</label>
+          <select id="mg-llm-provider" class="mg-select"></select>
+          <label class="mg-label" for="mg-llm-base">Base URL</label>
+          <input id="mg-llm-base" class="mg-input" type="url" spellcheck="false" autocomplete="off"/>
+          <label class="mg-label" for="mg-llm-model">Model</label>
+          <input id="mg-llm-model" class="mg-input" type="text" spellcheck="false" autocomplete="off" list="mg-llm-models"/>
+          <datalist id="mg-llm-models"></datalist>
+          <label class="mg-label" for="mg-llm-key">API key</label>
+          <input id="mg-llm-key" class="mg-input" type="password" spellcheck="false" autocomplete="off"/>
+          <label class="mg-check"><input type="checkbox" id="mg-llm-remember"/> remember this key in this browser (otherwise it dies with the tab)</label>
+          <div class="mg-row mg-llm-row">
+            <label class="mg-label" for="mg-llm-json-mode">JSON mode</label>
+            <select id="mg-llm-json-mode" class="mg-select" aria-label="JSON mode">
+              <option value="auto">auto · try response_format, fall back to prompt</option>
+              <option value="json_object">response_format json_object</option>
+              <option value="prompt">prompt only</option>
+            </select>
+            <label class="mg-label" for="mg-llm-context">Context tokens</label>
+            <input id="mg-llm-context" class="mg-input" type="number" min="2048" max="2000000" step="1024" placeholder="model preset"/>
+          </div>
+          <div class="mg-row">
+            <button class="btn ghost" id="mg-llm-test" type="button">Test connection</button>
+            <button class="btn ghost" id="mg-llm-save" type="button">Save connection</button>
+            <button class="btn ghost" id="mg-llm-clear" type="button">Forget key</button>
+          </div>
+          <div class="mg-row">
+            <button class="btn ghost" id="mg-llm-export" type="button">Export connections (no keys)</button>
+            <button class="btn ghost" id="mg-llm-import" type="button">Import connections</button>
+            <input id="mg-llm-import-file" type="file" accept="application/json,.json" hidden/>
+          </div>
+          <div class="mg-sub" id="mg-llm-status" data-kind="muted">no key · offline only</div>
+          <div class="mg-sub mg-llm-note" id="mg-llm-note">The key stays in this browser and goes only to the endpoint above. The answer is checked by the local parser and unit algebra before it becomes a bank.</div>
+        </div>
+      </details>
       <div class="mg-foot">Optional measured lines: <code>@param price = 20 EUR/MWh</code>, <code>@param gain_* = 0.5</code>, <code>@data load = 48,52,61</code>. They are stripped before the lexicon and marked as measurements. No network. No eval. No random. The engine proposes; the kernel and the evidence decide.</div>
     </div>
     <div class="mg-card">
@@ -155,61 +205,157 @@
 
 <div class="mg-toast" id="mg-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-<script src="assets/theme.js?v=240"></script>
-<script src="assets/vendor/katex/katex.min.js?v=240"></script>
-<script src="assets/tex.js?v=240"></script>
-<script src="assets/scroll-mode.js?v=240"></script>
+<script src="assets/theme.js?v=5ce43b12d7"></script>
+<script src="assets/vendor/katex/katex.min.js?v=e6bfe5deeb"></script>
+<script src="assets/tex.js?v=d0caa58737"></script>
+<script src="assets/scroll-mode.js?v=31602a7387"></script>
 <script>U3VE.Theme.init();</script>
-<script src="assets/expr.js?v=240"></script>
-<script src="assets/nexus/units.js?v=240"></script>
-<script src="assets/synth/bank.js?v=240"></script>
-<script src="assets/synth/solver.js?v=240"></script>
-<script src="assets/synth/synth.js?v=240"></script>
-<script src="assets/synth/bindings.js?v=240"></script>
-<script src="assets/synth/symbolic.js?v=240"></script>
-<script src="assets/synth/graph.js?v=240"></script>
-<script src="assets/synth/ident.js?v=240"></script>
-<script src="assets/synth/propagate.js?v=240"></script>
-<script src="assets/synth/diagnose.js?v=240"></script>
-<script src="assets/synth/units.js?v=240"></script>
-<script src="assets/synth/conflicts.js?v=240"></script>
-<script src="assets/synth/linalg.js?v=240"></script>
-<script src="assets/synth/exact.js?v=240"></script>
-<script src="assets/synth/optimize.js?v=240"></script>
-<script src="assets/synth/ode.js?v=240"></script>
-<script src="assets/synth/discover.js?v=240"></script>
-<script src="assets/synth/kernel.js?v=240"></script>
-<script src="assets/mathesis/lexicon.js?v=240"></script>
-<script src="assets/mathesis/ontology.js?v=240"></script>
-<script src="assets/mathesis/graph.js?v=240"></script>
-<script src="assets/mathesis/causal.js?v=240"></script>
-<script src="assets/mathesis/equations.js?v=240"></script>
-<script src="assets/mathesis/reasoning.js?v=240"></script>
-<script src="assets/domain/canonical-json.js?v=240"></script>
-<script src="assets/domain/fnv1a.js?v=240"></script>
-<script src="assets/domain/handoff.js?v=240"></script>
-<script src="assets/domain/dim-algebra.js?v=240"></script>
-<script src="assets/domain/dm.js?v=240"></script>
-<script src="assets/domain/ladder.js?v=240"></script>
-<script src="assets/domain/qualia.js?v=240"></script>
-<script src="assets/domain/archetypes.js?v=240"></script>
-<script src="assets/domain/planner.js?v=240"></script>
-<script src="assets/understanding/c1_lexicon.js?v=240"></script>
-<script src="assets/understanding/c2_semgraph.js?v=240"></script>
-<script src="assets/understanding/c4_quant.js?v=240"></script>
-<script src="assets/understanding/c5_laws.js?v=240"></script>
-<script src="assets/understanding/pipeline.js?v=240"></script>
-<script src="assets/adapters/transfer-local.js?v=240"></script>
-<script src="assets/adapters/storage-local.js?v=240"></script>
-<script src="assets/adapters/clock-browser.js?v=240"></script>
-<script src="assets/adapters/telemetry-console.js?v=240"></script>
-<script src="assets/application/import-bank.js?v=240"></script>
-<script src="assets/application/import-mir.js?v=260"></script>
-<script src="assets/adapters/transfer-file.js?v=240"></script>
-<script src="assets/adapters/transfer-url.js?v=240"></script>
-<script src="assets/ui/handoff-panel.js?v=240"></script>
-<script src="assets/mathesis/mathesis.js?v=240"></script>
-<script src="assets/mathesis/ui.js?v=240"></script>
-<script src="assets/application/deep-api.js?v=240"></script>
+<script src="assets/expr.js?v=34b3fd80d1"></script>
+<script src="assets/nexus/units.js?v=f56640dde8"></script>
+<script src="assets/synth/bank.js?v=d808344479"></script>
+<script src="assets/synth/solver.js?v=a57f00e4b7"></script>
+<script src="assets/synth/synth.js?v=c08444b39a"></script>
+<script src="assets/synth/bindings.js?v=dc3a603268"></script>
+<script src="assets/synth/symbolic.js?v=8545065f29"></script>
+<script src="assets/synth/graph.js?v=ec6fe2f47c"></script>
+<script src="assets/synth/ident.js?v=79b68a3ff4"></script>
+<script src="assets/synth/propagate.js?v=2c7d04c4a8"></script>
+<script src="assets/synth/diagnose.js?v=2d1968063d"></script>
+<script src="assets/synth/units.js?v=7cffea5268"></script>
+<script src="assets/synth/conflicts.js?v=42bcab8022"></script>
+<script src="assets/synth/linalg.js?v=d73b93f89c"></script>
+<script src="assets/synth/exact.js?v=f7835eadf7"></script>
+<script src="assets/synth/optimize.js?v=47c458be72"></script>
+<script src="assets/synth/ode.js?v=3bfb8bf390"></script>
+<script src="assets/synth/discover.js?v=3d48812d4a"></script>
+<script src="assets/synth/kernel.js?v=abad53490a"></script>
+<script src="assets/mathesis/lexicon.js?v=40965d561a"></script>
+<script src="assets/mathesis/ontology.js?v=d583fd530c"></script>
+<script src="assets/mathesis/graph.js?v=12c89bbc5f"></script>
+<script src="assets/mathesis/causal.js?v=6ea0557539"></script>
+<script src="assets/mathesis/equations.js?v=e161ab0ea8"></script>
+<script src="assets/mathesis/reasoning.js?v=88ea16ca1a"></script>
+<script src="assets/domain/canonical-json.js?v=a2f0d37439"></script>
+<script src="assets/domain/fnv1a.js?v=c687419226"></script>
+<script src="assets/domain/handoff.js?v=a57b44e261"></script>
+<script src="assets/domain/dim-algebra.js?v=88207236ae"></script>
+<script src="assets/domain/dm.js?v=467e019aad"></script>
+<script src="assets/domain/ladder.js?v=20d9a1f268"></script>
+<script src="assets/domain/qualia.js?v=2d50c077da"></script>
+<script src="assets/domain/archetypes.js?v=0081dbca4f"></script>
+<script src="assets/domain/planner.js?v=3368c539e7"></script>
+<script src="assets/understanding/c1_lexicon.js?v=82abf7de77"></script>
+<script src="assets/understanding/c2_semgraph.js?v=a980255a79"></script>
+<script src="assets/understanding/c4_quant.js?v=7394af86cf"></script>
+<script src="assets/understanding/c5_laws.js?v=986fe7285a"></script>
+<script src="assets/understanding/pipeline.js?v=7fa2480efb"></script>
+<script src="assets/adapters/transfer-local.js?v=fc21fe46bf"></script>
+<script src="assets/adapters/storage-local.js?v=10d813a31b"></script>
+<script src="assets/adapters/clock-browser.js?v=18c0aef79d"></script>
+<script src="assets/adapters/telemetry-console.js?v=ee882464bf"></script>
+<script src="assets/application/import-bank.js?v=a24ec142cd"></script>
+<script src="assets/application/import-mir.js?v=281e1247c1"></script>
+<script src="assets/adapters/transfer-file.js?v=828f058d81"></script>
+<script src="assets/adapters/transfer-url.js?v=8172234ef5"></script>
+<script src="assets/ui/handoff-panel.js?v=3d768d0310"></script>
+<script src="assets/mathesis/mathesis.js?v=acfcdcb9c9"></script>
+<script src="assets/mathesis/ui.js?v=47aeaae853"></script>
+<script src="assets/mathesis/llm-client.js?v=c647f71f94"></script>
+<script src="assets/mathesis/llm-ui.js?v=d49c6bd399"></script>
+<script src="assets/application/deep-api.js?v=a2f9075703"></script>
+<script>
+/* A static stand is served by a process that may not own the tree, so a module
+   can arrive as 403 or 404. The panel then stays empty and every button does
+   nothing, which reads as "the feature is broken" rather than "the file never
+   loaded". This is the only place that can report a script that never ran, so
+   it probes the two module URLs itself and prints the HTTP status.
+
+   It also wires a temporary listener on every LLM button: until the panel is
+   demonstrably alive, a click must answer with a diagnosis, never with silence.
+   The rule is simple — no button may be quiet. */
+(function () {
+  var FILES = ["assets/mathesis/llm-client.js", "assets/mathesis/llm-ui.js"];
+  var BTNS = ["mg-llm-test", "mg-llm-save", "mg-llm-clear", "mg-llm-use", "mg-llm-delete", "mg-deep-llm"];
+  var stamp = document.getElementById("mg-llm-stamp");
+  var U = window.U3VE || {};
+
+  function version() {
+    return (window.U3VE && window.U3VE.VERSION && window.U3VE.VERSION.text) || "?";
+  }
+  function set(text, kind) {
+    var s = document.getElementById("mg-llm-status");
+    if (s) { s.textContent = text; s.setAttribute("data-kind", kind || "muted"); }
+  }
+  function alive() {
+    /* The panel is alive when the UI module filled the provider menu; that is a
+       side effect only the real module produces. */
+    return !!(window.U3VE && window.U3VE.MathesisLLMUI) &&
+      document.querySelectorAll("#mg-llm-provider option").length > 0;
+  }
+  function probe() {
+    var out = [];
+    var left = FILES.length;
+    FILES.forEach(function (file) {
+      var url = file + "?probe=" + Date.now();
+      fetch(url, { method: "GET", cache: "no-store" })
+        .then(function (r) { out.push(file.split("/").pop() + " " + r.status); })
+        .catch(function (e) { out.push(file.split("/").pop() + " " + (e && e.name === "TypeError" ? "unreachable" : "error")); })
+        .then(function () {
+          if (--left) return;
+          if (alive()) return;
+          set("connector not running · " + out.join(" · ") + " · the deploy tree is incomplete; run node tools/deploy-check.js" +
+            " · if llm-selftest.html is served, open it for the exact HTTP status", "error");
+        });
+    });
+  }
+  function diagnose() {
+    if (alive()) return;
+    var missing = [];
+    if (!(window.U3VE && window.U3VE.MathesisLLM)) missing.push("llm-client.js");
+    if (!(window.U3VE && window.U3VE.MathesisLLMUI)) missing.push("llm-ui.js");
+    set("no reaction because the panel never initialised · missing: " + (missing.join(" + ") || "provider list") +
+        " · " + location.protocol + "//" + location.host +
+        " · run node tools/deploy-check.js; open llm-selftest.html only if that page answers 200", "error");
+    probe();
+  }
+  function stampIt() {
+    if (!stamp) return;
+    if (alive()) {
+      stamp.textContent = "connector " + version() + " · ready · " + location.protocol.replace(":", "");
+      stamp.setAttribute("data-kind", "ok");
+    } else {
+      stamp.textContent = "connector " + version() + " · NOT initialised";
+      stamp.setAttribute("data-kind", "error");
+    }
+  }
+  function wire() {
+    BTNS.forEach(function (id) {
+      var b = document.getElementById(id);
+      if (!b) return;
+      b.addEventListener("click", function (ev) {
+        if (alive()) return;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        diagnose();
+      }, true);
+    });
+    setTimeout(function () {
+      if (alive()) { stampIt(); return; }
+      diagnose();
+      stampIt();
+      BTNS.forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) { b.disabled = false; b.title = "The connector is not loaded — click to see why"; }
+      });
+      var d = document.getElementById("mg-deep-status");
+      if (d) { d.textContent = "deep · LLM connector missing · offline only"; d.setAttribute("data-kind", "warn"); }
+    }, 400);
+    document.addEventListener("u3ve:llm-ready", stampIt);
+    stampIt();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+  else wire();
+})();
+</script>
 </body>
 </html>

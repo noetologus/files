@@ -12,7 +12,10 @@
     if (rel.mechanism === "constraint") return -1;
     if (rel.polarity > 0) return 1;
     if (rel.polarity < 0) return -1;
-    return 1;
+    /* An association is not a sign. The old default of +1 turned every
+       "relates" edge into evidence for L4, which made the gate look passed on
+       text that never stated a direction. */
+    return 0;
   }
   function roleOf(cls) {
     if (!cls) return "entity";

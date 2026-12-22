@@ -38,7 +38,9 @@ body.mathesis-body:not(.u3ve-stacked) .mg-pane {
 }
 
 /* Pane headers stay reachable while their pane scrolls. The strip repeats the pane's own
-   top colour, otherwise a sticky header reads as a band across the column. */
+   top colour, otherwise a sticky header reads as a band across the column. The fade is a
+   short feather (94%), not a wide band: at 78% a bordered card scrolling under the header
+   showed its first row through the title, which reads as a layout break. */
 body.mathesis-body:not(.u3ve-stacked) .mg-head {
   position: sticky;
   top: 0;
@@ -47,11 +49,11 @@ body.mathesis-body:not(.u3ve-stacked) .mg-head {
   margin-top: -18px;
 }
 body.mathesis-body:not(.u3ve-stacked) .mg-report .mg-head {
-  background: linear-gradient(180deg, var(--bg) 78%, transparent);
+  background: linear-gradient(180deg, var(--bg) 94%, transparent);
 }
 body.mathesis-body:not(.u3ve-stacked) .mg-input .mg-head,
 body.mathesis-body:not(.u3ve-stacked) .mg-artifacts .mg-head {
-  background: linear-gradient(180deg, var(--bg2) 78%, transparent);
+  background: linear-gradient(180deg, var(--bg2) 94%, transparent);
 }
 body.mathesis-body:not(.u3ve-stacked) .mg-tabs {
   position: sticky;

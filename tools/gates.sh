@@ -27,7 +27,7 @@ E2E_RUN=0
 E2E_SKIP=0
 E2E_FAIL=0
 
-E2E_GATES=(e2e deep-e2e ingest-e2e ui-audit ui-theme-audit data-e2e synthesis-e2e nexus-e2e scroll-e2e solver-plus-e2e theme-consistency)
+E2E_GATES=(e2e deep-e2e ingest-e2e ui-audit ui-theme-audit data-e2e synthesis-e2e nexus-e2e scroll-e2e solver-plus-e2e handoff-nav-e2e engine-serve-check theme-consistency llm-panel-e2e)
 
 skip_e2e() {  # skip_e2e <reason> [count]
   local count="${2:-${#E2E_GATES[@]}}"
@@ -49,6 +49,27 @@ else
   printf '[SKIP] solver-plus — base archive has no HiGHS adapter payload\n'
 fi
 # large-import: a 24 MB Mathesis report must yield its bank without parsing the source.
+# solver-v291: the five v29.1 regressions — DAE aliases and the integrator watchdog
+# (BUG-08), MILP integrality in the certificate (BUG-09), the NLP active boundary and
+# the KKT verdict (BUG-10), Explore coverage gaps (BUG-11), @data series names (BUG-12).
+node_gate "solver-v291" ../tests/test_solver_v291.mjs
+# solver-v292: DEFECT-01..04 — mixed quadratic/trig routing and the AST objective
+# check, feasibility restoration on linear + quadratic rows, one integrality
+# tolerance shared with the adapter, Explore sweep vs @output.
+node_gate "solver-v292" ../tests/test_solver_v292.mjs
+# solver-v293: the industrial-audit defects — no-objective status, MW+kW unit
+# scale, `name [unit] = value` parsing, the handoff strip/mode choice, the
+# binding unit gate, the Nexus extractor names/bounds, and the assignment target
+# that kept its pre-solve value.
+node_gate "solver-v293" ../tests/test_v293_defects.mjs
+# llm-contract: the v30 task envelope, the quote/span evidence gate, the
+# homogeneity verdict computed by the unit algebra, the merge that may only add,
+# and named connections with a separate key slot.
+node_gate "llm-contract" ../tests/test_v30_llm.mjs
+# llm-transport: the v29.4 BYOK round trip over real HTTP in three dialects.
+node_gate "llm-transport" ../tests/test_v294_llm.mjs
+# llm-v297: per-profile keys, quirks, test matrix, chunking, repair, merge fixes.
+node_gate "llm-v297" ../tests/test_v297_llm.mjs
 node_gate "large-import" large-import-check.js
 # audit-static: product-level checks a syntax linter cannot make — duplicate scripts, broken
 # local refs, CSP, postMessage origin, unsafe HTML, docs/memory drift, orphan modules.
@@ -56,6 +77,9 @@ node_gate "audit-static" audit-static.js
 # interface: every in-page anchor, aria reference, label/datalist target resolves and the
 # HTML tag stack is balanced. Static audit covers syntax/CSP; this covers the click path.
 py_gate "interface" tools/interface-check.py
+# asset-versions: every ?v= is the content hash of its file, so a changed module
+# can never be served from a week-old browser cache under the same URL.
+py_gate "asset-versions" tools/asset-versions.py --check
 # security: the invariants a static product can prove offline (no eval/new Function, no secret,
 # no remote script, CSP, postMessage surfaces). Warnings are review items, not failures.
 node_gate "security"    security-check.js
@@ -116,6 +140,7 @@ else
 fi
 py_gate "package manifest + coverage"  tools/package.py --check
 py_gate "deploy tree links"           tools/deploy-site.py --check dist
+node_gate "deploy-check"             deploy-check.js
 py_gate "deploy tree fresh"           tools/deploy-fresh-check.py
 py_gate "embed bundle freshness" tools/build-embed.py --check
 

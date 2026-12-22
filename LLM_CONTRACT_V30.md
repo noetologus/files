@@ -1,0 +1,161 @@
+# Контракт Mathesis ↔ внешняя LLM (v30)
+
+Документ описывает, что стенд отправляет модели, что принимает обратно, как ответ
+проверяется и почему это двигает лестницу L0–L9. Реализация:
+`assets/mathesis/llm-client.js` (домен, без DOM), панель — `assets/mathesis/llm-ui.js`.
+Гейты: `node tests/test_v30_llm.mjs` (48 проверок), `node tests/test_v294_llm.mjs`
+(41 проверка транспорта), `python3 tools/llm-panel-e2e.py` (21 проверка в браузере).
+
+## 1. Почему старый формат не помогал
+
+Прежний запрос просил «верни JSON с entities/symbols/equations» без единой связи с
+тем, где остановился локальный конвейер. Ответ нельзя было проверить: цитат нет,
+единицы необязательны, `homogeneous` не считался, а `fromBank` подставлял
+`homogeneous = eqs.length` и `sorts = 3` — то есть L2 и L5 «проходили» на
+выдуманных артефактах. Модель могла выдать красивый банк, который не двигал
+лестницу честно, и пользователь видел «ни на что не влияет».
+
+## 2. Запрос: `u3ve.mathesis.llm-task/1.1`
+
+Один JSON-объект в user-сообщении; system-сообщение — жёсткие правила компилятора.
+
+```jsonc
+{
+  "schema": "u3ve.mathesis.llm-task/1.1",
+  "task": "bank-draft",
+  "text": "…исходный текст целиком…",
+  "ladder": {                    // где остановился локальный прогон
+    "level": 3, "label": "Semantic graph",
+    "missing": ["at least three signed edges"],
+    "action": "assign signs: text → expert → data"
+  },
+  "known": {                     // что локальный конвейер уже нашёл
+    "terms": [{ "lemma": "turbine", "pos": "noun", "count": 3 }],
+    "quantities": [{ "name": "P_load", "unit": "MW" }],
+    "equations": [{ "lhs": "P_total", "rhs": "P_gas" }]
+  },
+  "rules": {
+    "evidence": "every row carries `quote`, an exact substring of `text`",
+    "units": "from the text or empty; never converted",
+    "numbers": "null when the text does not state them",
+    "refusals": "list what the text leaves open instead of deciding it"
+  },
+  "output": { /* схема ответа, см. §3 */ }
+}
+```
+
+Зачем каждое поле:
+
+| Поле | Что даёт |
+|---|---|
+| `ladder` | модель видит конкретный незакрытый гейт, а не «построй модель» |
+| `known` | ответ можно сверить построчно; модель не переизобретает имена |
+| `rules.evidence` | требует цитату, без которой строка не станет фактом (L0) |
+| `output` | схема ответа едет вместе с запросом, поэтому формат не дрейфует |
+
+Ключ API в теле запроса не передаётся никогда (проверяется гейтом
+`task.key-not-in-body`); он живёт в заголовке `Authorization`/`x-api-key` или в
+query Gemini.
+
+## 3. Ответ: `u3ve.mathesis.llm-payload/1.2`
+
+```jsonc
+{
+  "schema": "u3ve.mathesis.llm-payload/1.2",
+  "entities":    [{ "name": "GT1", "class": "process", "quote": "a gas turbine GT1", "reason": "the unit" }],
+  "symbols":     [{ "id": "P_gas", "label": "gas power", "unit": "MW", "role": "independent",
+                    "sort": "quantity", "pos": "noun", "domain": [0, 18], "value": null,
+                    "discrete": false, "quote": "The gas unit P_gas covers the peak." }],
+  "relations":   [{ "from": "P_wind", "to": "P_total", "sign": 1, "kind": "increases",
+                    "quote": "Wind adds to the balance P_wind." }],
+  "equations":   [{ "id": "e1", "lhs": "P_total", "rhs": "P_wind + P_gas - P_load",
+                    "law": "balance", "quote": "Wind adds to the balance P_wind." }],
+  "constraints": [{ "id": "c1", "lhs": "P_gas", "op": "<=", "rhs": "18",
+                    "quote": "limits the gas unit P_gas to 18 MW" }],
+  "objective":   { "sense": "min", "expr": "25 * P_gas", "quote": "…" },
+  "series":      [{ "id": "P_load", "unit": "MW", "x": [1, 2], "y": [10.1, 12.4], "quote": "…" }],
+  "refusals":    [{ "code": "TEXT-AMBIGUOUS", "construct": "efficiency",
+                    "why": "the text gives no curve", "unlock": "what is eta at part load?" }],
+  "notes": ["no efficiency curve"]
+}
+```
+
+Закрытые словари (значение вне словаря понижается, а не падает):
+
+- `role` ∈ `independent | output | parameter | constant`
+- `sort` ∈ `quantity | asset | process | entity | place`
+- `law` ∈ `balance | closure | constitutive | definition | constraint`
+- `sign` ∈ `1 | -1`; отсутствие знака = ребро без полярности (L4 его не считает)
+- `class` (entities) — словарь handoff; неизвестный класс переносится как `object`
+  с диагностикой `LLM-ENTITY-CLASS`
+
+## 4. Что проверяется локально
+
+| Проверка | Код диагностики | Эффект |
+|---|---|---|
+| `quote` — точная подстрока текста (пробелы нормализуются) | — | факт с реальным `span` → L0 |
+| `quote` найден только без учёта регистра | — | факт, помечен `folded` |
+| `quote` не найден (пересказ) | `LLM-EVIDENCE` | строка остаётся, но уровень не даёт |
+| синтаксис уравнения (`Expr.tryCompile`) | `LLM-SYNTAX-REJECTED` | строка выброшена |
+| размерность (`NexusUnits.checkEquation`) | `LLM-DIM-MISMATCH` / `UNIT-SCALE-MISMATCH` | `homogeneous:false`, строка остаётся |
+| единиц нет ни у одного символа уравнения | — | `homogeneous:null` (не «истина») |
+| неизвестный `sort` | `LLM-SORT` | `sort` снят → символ считается нетипизированным |
+| неизвестный `class` сущности | `LLM-ENTITY-CLASS` | `object` |
+
+`homogeneous` **всегда** считается стендом; флаг из ответа не используется.
+Нормализатор банка перезаписывает это поле своим — вердикт восстанавливается после
+нормализации (иначе «заявка модели» становилась бы фактом).
+
+## 5. Отображение на лестницу
+
+| Уровень | Что закрывает ответ | Как проверяется |
+|---|---|---|
+| L0 Evidence | `quote` в каждой строке | подстрока текста → `span` |
+| L1 Terms | `symbols[].pos` + глагол из `relations` | ≥5 терминов, есть noun и verb |
+| L2 Sorts | `symbols[].sort` | ≥3 сорта и **ноль** нетипизированных |
+| L3 Semantic graph | `relations` + `equations` | ≥3 ребра, изолированных <60% |
+| L4 Polarities | `relations[].sign` | ≥3 подписанных ребра |
+| L5 Dimensions | `symbols[].unit`, уравнения | все количества с единицей, все уравнения гомогенны |
+| L6 Laws | `equations[].law` | ≥1 закон |
+| L7 System | роли + `equations` | `dof = 0` (считает `SynthesisBank.analyze`) |
+| L8 Validation | `series` + уравнение для ряда | реальный holdout-фит (`SolverCore.estimate`) |
+| L9 Twin | — | стенд не ведёт цикл обновления состояния |
+
+Правило слияния: ответ **добавляется** к локальным артефактам. Локальный факт
+нельзя стереть, а уровень не может упасть из-за ответа; если падение всё же
+случилось, панель пишет `⚠ lost Lk` и показывает причину.
+
+## 6. Что видит пользователь
+
+- `#mg-llm-status`: `LLM CONNECTED · <имя соединения> · <мс> · N quote(s) verified · K unverified · R row(s) refused`
+- `#mg-deep-status`: `deep · L3 → L8 Validation · closed L3,L4,L5,L6,L7 · 12 quote(s) verified`
+- кнопка `Back to the offline run` возвращает детерминированный отчёт;
+- отказ модели (`refusals`) попадает в отчёт и в сертификат как вопрос инженеру.
+
+## 7. Соединения и ключи
+
+- Профиль = имя + провайдер + Base URL + модель. Хранится в
+  `u3ve.mathesis.llm.profiles` (localStorage), ключа там нет.
+- Ключ: `u3ve.mathesis.llm.key` в **sessionStorage** (умрёт с вкладкой) или в
+  localStorage только при отмеченном «remember».
+- `Save connection` пишет профиль, `Use` загружает, `Delete` удаляет,
+  `Forget key` стирает оба слота.
+- Смена провайдера не затирает введённый вручную endpoint.
+
+## 8. Отказы, которые видит пользователь вместо «ничего не произошло»
+
+| Код | Когда |
+|---|---|
+| `LLM-NO-FETCH` | окружение без fetch |
+| `LLM-HTTP` (+`status`, `hint`) | 401/403/404/429/5xx с подсказкой |
+| `LLM-TIMEOUT` | нет ответа за `timeoutMs` (по умолчанию 120 с) |
+| `LLM-NETWORK` | CORS/офлайн/недоступный хост |
+| `LLM-SHAPE` | ответ без текста или без JSON |
+| `LLM-SCHEMA` | JSON без `symbols` и `equations` |
+| `LLM-PROFILE-NOT-FOUND` | профиль удалён/не сохранён |
+| `connector not loaded` | модуль не загрузился (403 → режим файла 600) |
+
+Последняя строка — тот самый дефект v29.4: `llm-client.js` и `llm-ui.js` уехали с
+правами `0600`, сервер отвечал 403, `init()` молча выходил. Теперь панель пишет
+причину, а `tools/audit-static.js` (гейт `deploy.mode`) не даёт отгрузить
+нечитаемый файл.

@@ -36,7 +36,9 @@ def cli(tmp_path, *args):
     env = os.environ.copy()
     env["S2M_HOME"] = str(tmp_path / "home")
     return subprocess.run([sys.executable, "-m", "s2m_atlas", *args], cwd=ROOT,
-                          env=env, text=True, capture_output=True, timeout=120)
+                          # `gates` includes G-8 (coverage of tests/unit) and G-10 (mutation campaign);
+                          # their wall time follows the machine, so the ceiling is generous.
+                          env=env, text=True, capture_output=True, timeout=900)
 
 
 def test_all_structural_gates_pass():
@@ -270,12 +272,16 @@ def test_changeset_is_atomic_and_versioned():
     assert exc.value.code == "E-VERSION"
 
 
-def test_range_is_interval_not_endpoint():
+def test_range_names_two_readings():
+    # v29.6 (242f2db) changed the contract: "от A до B" names both ends, and the
+    # corpus labels them as two readings rather than one interval object. The
+    # v26 expectation (value None, interval (5, 10)) described the old model and
+    # had been failing since that commit.
     p = run("Мощность от 5 до 10 кВт.")
-    q = next(q for q in p.quantities if q.role == "power")
-    assert q.value is None
-    assert q.interval == (5.0, 10.0)
-    assert q.unit_norm == "kW"
+    power = [q for q in p.quantities if q.role == "power"]
+    assert [q.value for q in power] == [5.0, 10.0]
+    assert all(q.unit_norm == "kW" for q in power)
+    assert all(q.interval is None for q in power)
 
 
 def test_positive_and_negative_are_strict_bounds():

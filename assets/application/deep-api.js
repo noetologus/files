@@ -47,13 +47,25 @@
     var button = $("#mg-deep");
     if (button) button.disabled = true;
     status("deep parse · " + language() + " · contacting backend", "busy");
+    probeHealth().then(function (ready) {
+      if (!ready) {
+        if (button) button.disabled = false;
+        toast("Deep backend is not reachable; the offline bank is unchanged");
+        return;
+      }
+      sendDeep({ text: text, report: report, bank: bank, button: button });
+    });
+  }
+
+  function sendDeep(input) {
+    var text = input.text, report = input.report, bank = input.bank, button = input.button;
     request("/enrich", {
       text: text,
       lang: language(),
       report: report,
       bank: bank,
       save: true,
-      client_version: "24.0"
+      client_version: (U.VERSION && U.VERSION.full) || "29.7"
     }).then(function (data) {
       if (data.report) U.MathesisUI.setReport(data.report);
       else if (data.bank && U.Mathesis.fromBank) U.MathesisUI.setReport(U.Mathesis.fromBank(data.bank));
@@ -78,18 +90,33 @@
     });
   }
 
-  function init() {
-    var button = $("#mg-deep");
-    if (button) button.addEventListener("click", runDeep);
-    if (!button) return;
-    fetch(API + "/health").then(function (response) { return response.json(); }).then(function (data) {
-      if (!data.ok) { status("deep · backend degraded", "warn"); return; }
+  var health = null;
+
+  /* The pages are static: asking for /health at load puts a 404 in the console of
+     every visitor who has no backend.  Probe once, on the first deep request. */
+  function probeHealth() {
+    if (health) return health;
+    health = fetch(API + "/health").then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    }).then(function (data) {
+      if (!data.ok) { status("deep · backend degraded", "warn"); return false; }
       var models = data.models || {};
       var present = Object.keys(models).filter(function (key) { return models[key].present; });
       status("deep · ready · " + (present.join(", ") || "no models"), "ok");
+      return true;
     }).catch(function () {
-      status("deep · offline only", "muted");
+      status("deep · server unavailable · the local LLM connector is unaffected", "muted");
+      return false;
     });
+    return health;
+  }
+
+  function init() {
+    var button = $("#mg-deep");
+    if (!button) return;
+    button.addEventListener("click", runDeep);
+    status("deep · server path idle · LLM connector below", "muted");
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

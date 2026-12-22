@@ -319,7 +319,13 @@
     try { raw = localStorage.getItem("u3ve.handoff.evidence"); } catch (e) { return false; }
     if (!raw) return false;
     var got = U.Handoff.read(raw, Math.floor(Date.now() / 1000));
-    if (!got.ok) { handoffLine(got.code + " · " + (got.message || "solver result refused"), "error"); return false; }
+    if (!got.ok) {
+      /* An envelope from an earlier session is housekeeping, not a refusal:
+         H-04 must never greet a user who simply navigated here. */
+      if (got.code === "H-04") { try { localStorage.removeItem("u3ve.handoff.evidence"); } catch (e) {} return false; }
+      handoffLine(got.code + " · " + (got.message || "solver result refused"), "error");
+      return false;
+    }
     try { localStorage.removeItem("u3ve.handoff.evidence"); } catch (e) {}
     var text = got.payload && got.payload.text || "";
     if (text) $("#mg-text").value = text;
@@ -465,14 +471,26 @@
     setStatus: setStatus
   };
 
+  /* Only a live envelope is a pending transfer. An expired one is dropped
+     here, quietly, so `?from=solver` never opens on a stale H-04 banner. */
+  function pendingBank() {
+    var raw = null;
+    try { raw = localStorage.getItem("u3ve.handoff.bank"); } catch (e) { return { pending: false, stale: false }; }
+    if (!raw) return { pending: false, stale: false };
+    var got = U.Handoff && U.Handoff.read(raw, Math.floor(Date.now() / 1000));
+    if (got && got.ok) return { pending: true, stale: false };
+    try { localStorage.removeItem("u3ve.handoff.bank"); } catch (e) {}
+    if (U.HandoffPanel && U.HandoffPanel.log) U.HandoffPanel.log("expired", { channel: "localStorage", note: "bank envelope dropped at load" });
+    return { pending: false, stale: true };
+  }
   function init() {
     bind();
     var fromSynthesis = /(?:^|[?&])from=synthesis(?:&|$)/.test(location.search);
     var fromSolver = /(?:^|[?&])from=solver(?:&|$)/.test(location.search);
     if (fromSolver && importSolverEvidence()) { run(); return; }
-    var pending = false;
-    try { pending = !!localStorage.getItem("u3ve.handoff.bank"); } catch (e) { pending = false; }
-    if ((fromSynthesis || pending) && importPending()) return;
+    var bank = pendingBank();
+    if ((fromSynthesis || bank.pending) && importPending()) return;
+    if (bank.stale) handoffLine("No transfer consumed · an expired Synthesis envelope was discarded.", "");
     $("#mg-text").value = SAMPLES.energy;
     run();
   }

@@ -155,9 +155,17 @@
     if (!solClean) return "objective present; the system yields no trusted value";
     return "objective/constraints present and the system yields values";
   }
+  /* A layer can fail before it builds its counts (a thrown builder returns a
+     diagnostic object). The ladder reports that failure; it must not throw a
+     TypeError while doing so, and it must not print "undefined edges". */
+  function layerCount(layer, key) {
+    var counts = layer && layer.counts;
+    var value = counts ? Number(counts[key]) : NaN;
+    return isFinite(value) ? value : 0;
+  }
   function assess(lexicon, ontology, graph, causal, equations, kernel, reasoning) {
-    var terms = lexicon.counts.terms, relations = lexicon.counts.relations;
-    var eqCount = equations.counts.equations;
+    var terms = layerCount(lexicon, "terms"), relations = layerCount(lexicon, "relations");
+    var eqCount = layerCount(equations, "equations");
     var analysis = safe(function () { return U.SynthesisBank.analyze(equations.bank); }, null);
     var structure = kernel && kernel.layers && kernel.layers.structure;
     var units = kernel && kernel.layers && kernel.layers.units;
@@ -181,18 +189,20 @@
     var solTested = !!(solution && (solution.tested > 0 || solution.bounds_checked > 0));
     var solConflict = !!(solution && (solution.conflicts || []).length);
     var gates = [
-      { level: 0, id: "narrative", label: "Narrative", ok: lexicon.counts.sentences > 0, detail: lexicon.counts.sentences + " sentence(s)" },
+      { level: 0, id: "narrative", label: "Narrative", ok: layerCount(lexicon, "sentences") > 0, detail: layerCount(lexicon, "sentences") + " sentence(s)" },
       { level: 1, id: "lexicon", label: "Lexicon + hypergraph", ok: terms >= 3 && relations >= 1, detail: terms + " terms, " + relations + " relations" },
       { level: 2, id: "ontology", label: "Typed ontology", ok: !!ontology.ok, detail: Math.round(ontology.coverage.typed_ratio * 100) + "% typed, " + ontology.competencyQuestions.length + " CQs" },
-      { level: 3, id: "causal", label: "Causal graph", ok: !!causal.ok, detail: causal.counts.edges + " edges, " + causal.counts.loops + " loop(s)" },
-      { level: 4, id: "model", label: "Candidate model", ok: eqCount >= 1 && !!analysis && !!analysis.ok, detail: eqCount + " equation(s), " + (equations.counts.symbols) + " symbol(s)" },
+      { level: 3, id: "causal", label: "Causal graph", ok: !!(causal && causal.ok), detail: causal && causal.ok
+        ? layerCount(causal, "edges") + " edges, " + layerCount(causal, "loops") + " loop(s)"
+        : (causal && causal.error ? String(causal.error) : "no causal edges") },
+      { level: 4, id: "model", label: "Candidate model", ok: eqCount >= 1 && !!analysis && !!analysis.ok, detail: eqCount + " equation(s), " + layerCount(equations, "symbols") + " symbol(s)" },
       /* A twin is a model whose claims were CONFRONTED with data. Two legitimate routes:
          (a) free parameters estimated from a series and found identifiable;
          (b) no free parameter left, but the bank is over-determined so its own relations re-check the
              asserted numbers (a closure test, e.g. an energy balance).
          Neither route is satisfied by an asserted bank that nothing tests — that stays a candidate model. */
       { level: 5, id: "twin", label: "Calibrated twin", ok: determined && data && !!(units && units.ok) && !!(conflicts && conflicts.ok) && !solConflict && (idStatus === "identified" || (idStatus === "no-parameters" && solTested && solClean)), detail: twinDetail(determined, data, idStatus, idRanked.length, solTested, solClean) },
-      { level: 6, id: "decision", label: "Decision twin", ok: determined && data && !!(units && units.ok) && !!(conflicts && conflicts.ok) && !solConflict && (idStatus === "identified" || (idStatus === "no-parameters" && solTested && solClean)) && goals + constraints > 0 && reasoning.counts.moves > 0 && solClean, detail: decisionDetail(goals + constraints, solClean, solConflict, solution) }
+      { level: 6, id: "decision", label: "Decision twin", ok: determined && data && !!(units && units.ok) && !!(conflicts && conflicts.ok) && !solConflict && (idStatus === "identified" || (idStatus === "no-parameters" && solTested && solClean)) && goals + constraints > 0 && layerCount(reasoning, "moves") > 0 && solClean, detail: decisionDetail(goals + constraints, solClean, solConflict, solution) }
     ];
     var level = 0;
     for (var i = 0; i < gates.length; i++) {
@@ -214,10 +224,10 @@
   function plan(lexicon, ontology, causal, equations, kernel, reasoning, ladder) {
     var actions = [];
     function add(severity, code, message, fix, phase) { actions.push({ severity: severity, code: code, message: message, fix: fix, phase: phase || "collect" }); }
-    if (!lexicon.counts.relations) add("error", "collect.relations", "No subject-verb-object relations were extracted.", "Add sentences such as 'A increases B' or 'A limits B'.", "collect");
+    if (!layerCount(lexicon, "relations")) add("error", "collect.relations", "No subject-verb-object relations were extracted.", "Add sentences such as 'A increases B' or 'A limits B'.", "collect");
     if (!ontology.ok) add("error", "ontology.thin", "Ontology is thin or untyped.", "Add explicit roles: agent, asset, flow, stock, quantity, goal, constraint.", "collect");
     if (!causal.ok) add("error", "causal.none", "No causal edges were found.", "Use causal verbs or declare a relation type.", "model");
-    if (!equations.counts.equations) add("error", "model.equations", "No equation candidate was produced.", "Add a relation with a mechanism or a domain law.", "model");
+    if (!layerCount(equations, "equations")) add("error", "model.equations", "No equation candidate was produced.", "Add a relation with a mechanism or a domain law.", "model");
     if (kernel && kernel.layers && kernel.layers.structure && kernel.layers.structure.gap) {
       var gap = kernel.layers.structure.gap;
       if (gap.verdict !== "determined") add("error", "structure." + gap.verdict, gap.summary || "Structure is not closed.", "Use the kernel plan: add equations, measurements or constraints.", "model");
@@ -225,14 +235,14 @@
     }
     if (!ladder.dataBound) add("warn", "twin.data", "No measurement or dataset is bound.", "Attach at least one measured value or time series before calling this a calibrated twin.", "calibrate");
     (reasoning.contradictions || []).slice(0, 4).forEach(function (c) { add("warn", "reason.contradiction", c.statement, "Name the trade-off and test a design that dissolves it.", "decide"); });
-    if (!reasoning.counts.moves) add("warn", "reason.moves", "No reasoning moves were generated.", "Add goals/constraints and at least one leverage point.", "decide");
+    if (!layerCount(reasoning, "moves")) add("warn", "reason.moves", "No reasoning moves were generated.", "Add goals/constraints and at least one leverage point.", "decide");
     if (ladder.level >= 4 && !ladder.dataBound) add("info", "twin.next", "Candidate model exists; calibration is the next gate.", "Bind data, estimate parameters, then re-run the kernel.", "calibrate");
     if (ladder.level >= 5) add("ok", "twin.ready", "A closed, data-bound model is available.", "Validate out of sample before using it for decisions.", "validate");
     var order = [];
-    if (!lexicon.counts.relations) order.push("collect");
+    if (!layerCount(lexicon, "relations")) order.push("collect");
     if (!ontology.ok) order.push("type the ontology");
     if (!causal.ok) order.push("build causal graph");
-    if (!equations.counts.equations) order.push("synthesize equations");
+    if (!layerCount(equations, "equations")) order.push("synthesize equations");
     if (kernel && kernel.layers && kernel.layers.structure && kernel.layers.structure.gap && kernel.layers.structure.gap.verdict !== "determined") order.push("close structure");
     if (!ladder.dataBound) order.push("bind data");
     if (ladder.level >= 5) order.push("validate out of sample");
@@ -335,7 +345,7 @@
       },
       ladder: ladder, plan: planOut, diagnostics: diagnostics, understanding: understanding,
       provenance: prepared.provenance,
-      counts: { sentences: lexicon.counts.sentences, terms: lexicon.counts.terms, relations: lexicon.counts.relations, classes: count(ontology.classes), edges: causal.counts.edges, equations: eqView.counts.equations, candidates: eqView.counts.candidates, moves: reasoning.counts.moves },
+      counts: { sentences: layerCount(lexicon, "sentences"), terms: layerCount(lexicon, "terms"), relations: layerCount(lexicon, "relations"), classes: count(ontology.classes), edges: layerCount(causal, "edges"), equations: layerCount(eqView, "equations"), candidates: layerCount(eqView, "candidates"), moves: layerCount(reasoning, "moves") },
       version: "u3ve.mathgen/1.0"
     };
   }
@@ -516,13 +526,22 @@
       signed: { signed: relations.filter(function (r) { return r.polarity === 1 || r.polarity === -1; }).length },
       quantities: { quantities: termList.filter(function (t) { return !!t.unit; }), withUnit: withUnit },
       equations: { equations: eqs.map(function (e) { return { id: e.id, homogeneous: e.homogeneous !== false }; }), homogeneous: eqs.length },
-      laws: { laws: eqs.map(function (e) { return e.lawType || "imported"; }) },
-      system: { dof: analysis && analysis.unknowns ? analysis.unknowns.length : 0, variables: Object.keys(symbols).length, overConflicts: 0, blocks: analysis && analysis.implicit ? analysis.implicit.length : 0 },
+      laws: { laws: eqs.map(function (e) {
+        if (e.lawType) return e.lawType;
+        if (e.mechanism === "balance" || /balance|closure/.test(String(e.id || ""))) return /closure/.test(String(e.id || "")) ? "closure" : "balance";
+        if (e.kind === "constraint") return "constraint";
+        return "definition";
+      }) },
+      system: {
+        dof: analysis ? Math.max(0, analysis.unknowns.length - ((analysis.implicit || []).length)) : 0,
+        variables: Object.keys(symbols).length,
+        overConflicts: analysis ? (analysis.diagnostics || []).filter(function (d) { return d.code === "system.shape" && d.severity === "error"; }).length : 0,
+        blocks: analysis && analysis.implicit ? analysis.implicit.length : 0
+      },
       validation: validation,
       twin: { observables: validation.holdout || 0, estimator: !!validation.estimator, updates: validation.updates || 0 }
     };
     var ladder = U.Ladder ? U.Ladder.evaluate(artifacts) : { levels: [], level: 0, label: "imported", index: 0, missing: [], action: "" };
-    if (ladder.level > 9) { ladder.level = 9; ladder.label = "digital twin"; }
     ladder.dataBound = dataCount > 0;
     var next = U.Planner ? U.Planner.nextAction(ladder) : null;
     var planOut = { schema: "u3ve.mathgen.plan/1.0", order: [], actions: [], summary: next && next.action ? next.action.name : "inspect imported bank" };
@@ -548,6 +567,15 @@
         (report.understanding.bank.equations || []).length) selected = report.understanding.bank;
     else if (report && report.phases && report.phases.model && report.phases.model.equations) selected = report.phases.model.equations.bank;
     if (!selected) return null;
+    /* The C1-C5 bank carries laws; its lexical `cand-*` rows are not
+       model-bearing. The phase bank is the only source for a causal loop, so
+       there an assignment row is the model. A `mir` or `llm` row is already a
+       formal relation, not a lexical guess, and survives both banks. */
+    var fromUnderstanding = !!(report.understanding && selected === report.understanding.bank);
+    selected.equations = (selected.equations || []).filter(function (e) {
+      return e && (e.lawType || e.basis || e.source === "mir" || e.source === "llm" ||
+        (!fromUnderstanding && e.kind === "assignment" && e.target && e.rhs));
+    });
     selected = U.MathesisEquations.sanitizeBank(selected);
     U.MathesisEquations.recomputeGainUnits(selected);
     /* Carry the question with the bank. A reverse handoff otherwise shows only
@@ -558,17 +586,52 @@
     /* C1–C5 leaves bounds of output symbols open. Close only the non-finite
        numbers, in place, so the handoff is canonical JSON while the report
        keeps the same bank object and the solver still sees open unknowns. */
-    return autoInferRanges(closeOpenRanges(selected));
+    var bank = autoInferRanges(closeOpenRanges(selected));
+    /* Synthesis fills its Fragment Bank from this text. Sending only the JSON
+       envelope left the textarea empty and the page reported a bank error, so
+       the text travels with the bank and the receiver never has to guess. */
+    bank.meta = bank.meta || {};
+    bank.meta.fragmentsText = toFragments(bank);
+    return bank;
+  }
+  /* `symbol [unit] = expr` keeps the target, its unit and its domain, which is
+     what Synthesis parses; an intermediate stays an equation with no range. */
+  function toFragments(bank) {
+    var lines = [], symbols = bank && bank.symbols || {};
+    function unitTag(k) {
+      var u = symbols[k] && symbols[k].unit;
+      return u ? " [" + u + "]" : "";
+    }
+    Object.keys(symbols).forEach(function (k) {
+      var s = symbols[k] || {};
+      if (s.role === "constant" && finite(s.value) != null) { lines.push(k + unitTag(k) + " = " + s.value); return; }
+      if (s.range === false) return;
+      if ((s.role === "independent" || s.role === "parameter") && typeof s.min === "number" && typeof s.max === "number" && isFinite(s.min) && isFinite(s.max)) {
+        lines.push(k + unitTag(k) + " in [" + s.min + ", " + s.max + "]");
+      }
+    });
+    (bank && bank.equations || []).forEach(function (e) {
+      if (e && e.lhs && e.rhs) lines.push(e.lhs + unitTag(String(e.lhs).trim()) + " = " + e.rhs);
+    });
+    (bank && bank.constraints || []).forEach(function (c) {
+      if (c && c.lhs && c.rhs) lines.push("constraint " + c.lhs + " " + (c.op || "<=") + " " + c.rhs);
+    });
+    return lines.join("\n");
   }
   function toModelSpec(report) {
     var bank = toBank(report);
     if (!bank) return null;
     if (U.Synthesis && U.Synthesis.toModel) return safe(function () { return U.Synthesis.toModel(bank, { title: "Mathesis: " + (bank.title || "domain model") }); }, null);
-    return { id: "mathesis-" + (bank.id || "draft"), family: "synthesis", title: bank.title || "Mathesis model", synth: { schema: "u3ve.synth/1.0", bank: bank }, custom: true, version: "24.0", provenance: { sourcePage: "mathesis", createdAt: new Date().toISOString() } };
+    return { id: "mathesis-" + (bank.id || "draft"), family: "synthesis", title: bank.title || "Mathesis model", synth: { schema: "u3ve.synth/1.0", bank: bank }, custom: true, version: "27.0", provenance: { sourcePage: "mathesis", createdAt: new Date().toISOString() } };
   }
   function toSynthesis(report) {
     var bank = toBank(report);
     if (!bank) return { ok: false, error: "no bank" };
+    /* An empty envelope is not a handoff: Synthesis would open with zero
+       fragments and report a bank error, which reads as a lost model. */
+    if (!(bank.equations || []).length) {
+      return { ok: false, code: "E-BANK-EMPTY", error: "The draft has no equation to hand off. Add a relation or a formula, or run Deep parse · LLM." };
+    }
     if (!U.Handoff || !U.TransferLocal) {
       try {
         global.localStorage.setItem("u3ve.mathgen.pending", JSON.stringify(bank));
@@ -577,7 +640,7 @@
     }
     var sealed = U.Handoff.seal("bank", bank, {
       origin: { page: "mathesis", action: "send-bank" },
-      appVersion: (U.VERSION && U.VERSION.text) || "24.0",
+      appVersion: (U.VERSION && U.VERSION.text) || "unknown",
       clock: U.BrowserClock
     });
     if (!sealed.ok) return sealed;
@@ -607,7 +670,7 @@
   }
 
   U.Mathesis = {
-    analyze: analyze, fromBank: fromBank, toBank: toBank, toModelSpec: toModelSpec, toSynthesis: toSynthesis,
+    analyze: analyze, fromBank: fromBank, toBank: toBank, toFragments: toFragments, toModelSpec: toModelSpec, toSynthesis: toSynthesis,
     autoInferRanges: autoInferRanges,
     toMarkdown: toMarkdown, version: "u3ve.mathgen/1.0"
   };

@@ -125,7 +125,4 @@ def law_candidates(extraction: Extraction) -> list[dict]:
                 add(lq.symbol, f"{aq.symbol} + {bq.symbol}", _expr("+", _var(aq.symbol), _var(bq.symbol)),
                     "balance", "role+dimension", [lq, aq, bq])
 
-    # Demand is a relation target but still a modelled quantity for sign gates.
-    if any(r.sign is not None for r in extraction.relations):
-        ensure_role_quantity(extraction, "demand")
     return cands

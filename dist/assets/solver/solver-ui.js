@@ -9,9 +9,9 @@
 
   var MODES = {
     solve: { label: "Solve", hint: "Find x from equations and constraints. Linear, nonlinear, square and least-squares systems." },
-    optimize: { label: "Optimize", hint: "Minimise or maximise an objective under bounds and constraints. HiGHS handles LP, MIP and convex QP; other objectives use the deterministic projected-penalty method." },
-    simulate: { label: "Simulate", hint: "Integrate d<state>/dt = ... with RK4 or Dormand–Prince 5(4)." },
-    estimate: { label: "Estimate", hint: "Fit parameters to @data x and @data y with Levenberg–Marquardt." },
+    optimize: { label: "Optimize", hint: "Minimise or maximise an objective under bounds and constraints. HiGHS handles LP, MIP and convex QP; other objectives use a deterministic SLP trust-region method with a KKT check." },
+    simulate: { label: "Simulate", hint: "Integrate d<state>/dt = ... with RK4 or Dormand–Prince 5(4); algebraic aliases are substituted first, and a watchdog bounds the run." },
+    estimate: { label: "Estimate", hint: "Fit parameters to two @data series (any names) with Levenberg–Marquardt." },
     analyze: { label: "Analyze", hint: "Solve, then measure rank, conditioning, nullspace, identifiability, sensitivity and multiple roots." },
     explore: { label: "Explore", hint: "Sweep a bounded variable and project an output onto the solution path." }
   };
@@ -26,16 +26,19 @@
       { title: "Integer knapsack", text: "maximize 5*x + 4*y\nconstraint 6*x + 4*y <= 24\nconstraint x + 2*y <= 6\n@integer x [0,10]\n@integer y [0,10]" },
       { title: "Nonlinear objective", text: "maximize 3*x*y\nconstraint x + y <= 10\nx in [0,10]\ny in [0,10]" },
       { title: "Minimise cost", text: "minimize x^2 + y^2\nconstraint x + y >= 5\nx in [-10,10]\ny in [-10,10]" },
-      { title: "Equality constraint", text: "minimize x + y\nconstraint x + y = 4\nx in [0,10]\ny in [0,10]" }
+      { title: "Equality constraint", text: "minimize x + y\nconstraint x + y = 4\nx in [0,10]\ny in [0,10]" },
+      { title: "Boundary optimum (circle)", text: "maximize 50*P + 22*Q\nconstraint P^2 + Q^2 <= 10000\nconstraint Q - 0.3*P >= 0\nP in [0,100]\nQ in [0,100]" }
     ],
     simulate: [
       { title: "Exponential decay", text: "dydt = -0.4*y\ny(0) = 10\nt in [0,20]\n@dt 0.1" },
       { title: "Logistic growth", text: "dPdt = 0.6*P*(1 - P/100)\nP(0) = 5\nt in [0,30]\n@dt 0.1" },
-      { title: "Damped oscillator", text: "dxdt = v\ndvdt = -0.3*v - 2*x\nx(0) = 1\nv(0) = 0\nt in [0,20]\n@dt 0.05" }
+      { title: "Damped oscillator", text: "dxdt = v\ndvdt = -0.3*v - 2*x\nx(0) = 1\nv(0) = 0\nt in [0,20]\n@dt 0.05" },
+      { title: "Swing with an algebraic link", text: "ddelta/dt = w\ndw/dt = (Pm - Pe) / 8.0\nPe = 0.85 + 0.35 * sin(delta)\n@param Pm = 1.0\ndelta(0) = 0.5\nw(0) = 0\nt in [0,10]" }
     ],
     estimate: [
       { title: "Linear fit", text: "y = a*x + b\n@param a = 1\n@param b = 0\n@data x = 0,1,2,3,4\n@data y = 1.1,2.9,5.2,6.8,9.1" },
-      { title: "Exponential fit", text: "y = a*exp(-k*x)\n@param a = 5\n@param k = 0.5\n@data x = 0,1,2,3,4,5\n@data y = 5.2,3.1,1.9,1.1,0.7,0.4" }
+      { title: "Exponential fit", text: "y = a*exp(-k*x)\n@param a = 5\n@param k = 0.5\n@data x = 0,1,2,3,4,5\n@data y = 5.2,3.1,1.9,1.1,0.7,0.4" },
+      { title: "Damped PMU oscillation (t, f)", text: "f = 50 + A * exp(-sigma * t) * cos(w * t)\n@param A = 5\n@param sigma = 0.2\n@param w = 1.2\n@data t = 0,0.5,1,1.5,2,2.5,3\n@data f = 62.1,55.0,50.4,47.0,45.2,44.6,44.9" }
     ],
     analyze: [
       { title: "Two roots", text: "x^2 + y^2 = 25\nx - y = 1" },
@@ -43,14 +46,27 @@
     ],
     explore: [
       { title: "Linear response", text: "y = a*x\n@param a = 2\nx in [0,10]\n@output y" },
-      { title: "Quadratic response", text: "y = a*x^2\n@param a = 0.5\nx in [-5,5]\n@output y" }
+      { title: "Quadratic response", text: "y = a*x^2\n@param a = 0.5\nx in [-5,5]\n@output y" },
+      { title: "PV curve with a bifurcation", text: "V * sin(delta) + 0.25 * P_load = 0\nV^2 - V * cos(delta) + 0.1 * P_load = 0\n@param P_load = 0.5\n@sweep P_load in [0.5, 3.2] steps=30\n@output V" }
     ]
   };
+
+  /* A model written for another mode parses into an empty objective, no
+     equations, no derivatives or no data series. Running it produced a trivial
+     optimum at a bound, so these codes mean "wrong mode", not "bad line". */
+  var MODE_MISMATCH = { "objective.empty": 1, "solver.empty": 1, "ode.empty": 1, "estimate.data": 1 };
+  function modeMismatch(text, mode) {
+    var problem;
+    try { problem = Core.parseProblem(text, { mode: mode }); } catch (err) { return null; }
+    var hit = (problem.diagnostics || []).filter(function (d) { return d.severity === "error" && MODE_MISMATCH[d.code]; });
+    return hit.length ? hit[0] : null;
+  }
 
   function $(id) { return document.getElementById(id); }
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
+  function timesOf(result) { return Array.isArray(result && result.times) ? result.times : []; }
   function fmt(v, digits) {
     if (typeof v !== "number" || !isFinite(v)) return "—";
     var a = Math.abs(v);
@@ -80,6 +96,7 @@
       engine: $("solver-engine") && $("solver-engine").value || "builtin",
       enginePolicy: "prefer",
       seed: 0,
+      entities: state.entities || [],
       gapTolerance: 1e-6,
       nodeLimit: 100000
     };
@@ -97,7 +114,20 @@
   function refreshEngineState() {
     var id = $("solver-engine") && $("solver-engine").value || "builtin";
     state.engine = id;
-    if (id === "builtin") { setEngineState("built-in", "ready"); return; }
+    /* With the built-in engine selected there is nothing to fetch, so the
+       button used to be a silent no-op: a deploy check pressed "Load engine"
+       and concluded HiGHS never initialised. Disable it and say why. */
+    var loadBtn = $("solver-engine-load");
+    if (loadBtn) {
+      loadBtn.disabled = id === "builtin";
+      loadBtn.title = id === "builtin" ? "The built-in engine needs no loading — choose HiGHS to fetch its payload." : "";
+    }
+    if (id === "builtin") {
+      setEngineState("built-in", "ready");
+      var idleHint = $("solver-engine-hint");
+      if (idleHint) idleHint.textContent = "built-in engine · nothing to load";
+      return;
+    }
     var status = U.SolverEngines && U.SolverEngines.status(id);
     if (!status || status.status === "idle") setEngineState("not loaded · " + id, "");
     else if (status.status === "loading") setEngineState("loading · " + id, "busy");
@@ -144,6 +174,17 @@
       b.classList.toggle("active", b.getAttribute("data-solver-mode") === mode);
     });
     var hint = $("solver-mode-hint"); if (hint) hint.textContent = MODES[mode].hint;
+    if (!loadExample && state.ready) {
+      var stale = $("solver-text") ? modeMismatch($("solver-text").value, mode) : null;
+      var fallback = EXAMPLES[mode] || [];
+      if (stale && fallback.length) {
+        $("solver-text").value = fallback[0].text;
+        renderExamples();
+        setStatus("mode " + MODES[mode].label + " · example loaded (" + (stale.message || stale.code) + ")", "muted");
+        run();
+        return;
+      }
+    }
     if (loadExample) {
       var list = EXAMPLES[mode] || [];
       if (list.length) {
@@ -187,6 +228,17 @@
         populateSelectors(problem);
       } catch (err) {
         state.result = null; renderError(err); setStatus("error", "error");
+        state.busy = false; if (runButton) runButton.disabled = false;
+        return;
+      }
+      var wrongMode = (problem.diagnostics || []).filter(function (d) { return d.severity === "error" && MODE_MISMATCH[d.code]; })[0];
+      if (wrongMode) {
+        /* Leaving the previous numbers on screen next to an error read as if
+           they belonged to the rejected model. */
+        state.result = null;
+        renderError({ message: wrongMode.message || wrongMode.code });
+        renderDiagnostics(problem, {});
+        setStatus("check diagnostics · " + wrongMode.code, "warn");
         state.busy = false; if (runButton) runButton.disabled = false;
         return;
       }
@@ -276,7 +328,16 @@
     var rows = (cert.checks || []).map(function (c) {
       return '<div class="solver-diag ' + (c.ok ? "info" : (c.severity === "warn" ? "warn" : "error")) + '"><b>' + esc(c.id) + '</b> ' + esc(c.detail) + '</div>';
     }).join("");
-    return head + rows;
+    /* The certificate names the participants it was built on, with the rule
+       behind each class, so a reader can contest the class, not just the run. */
+    var ents = (cert.entities || []);
+    var table = ents.length
+      ? '<table class="solver-table"><thead><tr><th>entity</th><th>class</th><th>reason</th></tr></thead><tbody>'
+        + ents.map(function (e) {
+            return '<tr><td>' + esc(e.name) + '</td><td>' + esc(e["class"]) + '</td><td class="mono">' + esc(e.reason || "—") + '</td></tr>';
+          }).join("") + '</tbody></table>'
+      : "";
+    return head + rows + table;
   }
   function renderCertificate(result) {
     var host = $("solver-certificate"), badge = $("solver-cert-verdict");
@@ -297,6 +358,11 @@
     var r = state.result; if (!r) return "";
     var cert = r.certificate || {};
     var lines = ["# U3VE Solver report", "", "- mode: `" + state.mode + "`", "- status: `" + (r.status || "—") + "`", "- engine: `" + ((r.engine && r.engine.id) || "builtin") + " " + ((r.engine && r.engine.version) || "") + "`", "- certificate: `" + (cert.verdict || "—") + "` · digest `" + (cert.digest || "—") + "`", ""];
+    if ((cert.entities || []).length) {
+      lines.push("## Entities", "", "| entity | class | reason |", "| --- | --- | --- |");
+      cert.entities.forEach(function (e) { lines.push("| " + e.name + " | " + e["class"] + " | " + (e.reason || "—") + " |"); });
+      lines.push("");
+    }
     if (r.mode === "optimize") lines.push("## Objective", "", "`" + fmt(r.objective) + "` (" + (r.sense || "min") + ")", "");
     if (r.values) {
       lines.push("## Values", "", "| name | value |", "|---|---:|");
@@ -321,7 +387,7 @@
   }
 
   function stat(label, value, unit) {
-    return '<div class="solver-stat"><span>' + esc(label) + '</span><b>' + esc(value) + (unit ? '<i>' + esc(unit) + "</i>" : "") + "</b></div>";
+    return '<div class="solver-stat"><span>' + esc(label) + '</span><b>' + esc(value) + (unit ? '<i> · ' + esc(unit) + "</i>" : "") + "</b></div>";
   }
   function renderStats(problem, result) {
     var host = $("solver-stats"); if (!host) return;
@@ -331,6 +397,12 @@
       rows.push(stat("decisions", (result.names || []).length));
       rows.push(stat("constraints", (result.constraints || []).length));
       rows.push(stat("iterations", result.iterations || 0));
+      if (result.kkt) {
+        rows.push(stat("active constraints", result.kkt.activeConstraints || 0));
+        rows.push(stat("projected gradient", fmt(result.kkt.projectedGradient, 4)));
+        rows.push(stat("tangential gradient", fmt(result.kkt.tangentialGradient, 4)));
+      }
+      if (result.integrality) rows.push(stat("integer violations", result.integrality.violations || 0));
       if (result.engine) rows.push(stat("engine", result.engine.id + " " + (result.engine.version || "")));
       if (result.mip) rows.push(stat("MIP gap", fmt(result.mip.gap), result.mip.nodes != null ? result.mip.nodes + " nodes" : ""));
     } else if (result.mode === "simulate") {
@@ -338,6 +410,8 @@
       rows.push(stat("steps", result.steps || 0));
       rows.push(stat("method", result.method || "—"));
       rows.push(stat("rejected", result.rejected || 0));
+      if (result.aliases && result.aliases.length) rows.push(stat("algebraic", result.aliases.join(", ")));
+      if (result.attempts != null) rows.push(stat("attempts", result.attempts));
     } else if (result.mode === "estimate") {
       rows.push(stat("R²", fmt(result.r2, 4)));
       rows.push(stat("RMSE", fmt(result.rmse)));
@@ -352,7 +426,8 @@
       rows.push(stat("samples", (result.series || []).length));
       rows.push(stat("variable", result.variable || "—"));
       rows.push(stat("output", result.output || "—"));
-      rows.push(stat("ok", (result.series || []).filter(function (p) { return p.ok; }).length));
+      rows.push(stat("valid", (result.validSamples == null ? (result.series || []).filter(function (p) { return p.ok; }).length : result.validSamples) + " / " + (result.totalSamples || (result.series || []).length)));
+      rows.push(stat("coverage", fmt((result.coverage == null ? 0 : result.coverage) * 100, 1) + "%"));
     } else {
       rows.push(stat("residual", fmt(result.residual)));
       rows.push(stat("unknowns", (result.unknowns || []).length));
@@ -533,24 +608,24 @@
       if (note) note.textContent = "Pink dots are observations; the cyan line is the fitted model. The residual plot shows what the fit misses.";
     } else if (c === "series") {
       var series = (result.states || []).map(function (s, i) {
-        return { label: s, color: [Charts.colors.cyan, Charts.colors.amber, Charts.colors.green, Charts.colors.pink][i % 4], points: (result.times || []).map(function (t, j) { return { x: t, y: result.series[s][j] }; }) };
+        return { label: s, color: [Charts.colors.cyan, Charts.colors.amber, Charts.colors.green, Charts.colors.pink][i % 4], points: timesOf(result).map(function (t, j) { return { x: t, y: result.series[s][j] }; }) };
       });
       Charts.line(canvas, series, { title: "state trajectories" });
       if (note) note.textContent = "State trajectories over time. The integrator adapts its step; the series is sampled on the accepted grid.";
     } else if (c === "phase") {
       var st = result.states || [];
-      var pts2 = (result.times || []).map(function (_, j) { return { x: result.series[st[0]][j], y: st[1] ? result.series[st[1]][j] : result.derivatives[j][st[0]] }; });
+      var pts2 = timesOf(result).map(function (_, j) { return { x: result.series[st[0]][j], y: st[1] ? result.series[st[1]][j] : result.derivatives[j][st[0]] }; });
       Charts.phase(canvas, pts2, { title: (st[0] || "x") + " × " + (st[1] || "dx/dt"), });
       if (note) note.textContent = "Phase portrait: start is green, end is pink. Closed loops indicate oscillation; a spiral indicates damping.";
     } else if (c === "derivatives") {
       var ds = (result.states || []).map(function (s, i) {
-        return { label: "d" + s + "/dt", color: [Charts.colors.amber, Charts.colors.violet, Charts.colors.green][i % 3], points: (result.times || []).map(function (t, j) { return { x: t, y: result.derivatives[j][s] }; }) };
+        return { label: "d" + s + "/dt", color: [Charts.colors.amber, Charts.colors.violet, Charts.colors.green][i % 3], points: timesOf(result).map(function (t, j) { return { x: t, y: result.derivatives[j][s] }; }) };
       });
       Charts.line(canvas, ds, { title: "derivative field along the trajectory" });
       if (note) note.textContent = "The derivative that drives each state. Zero crossings are equilibria; sign changes show direction reversals.";
     } else if (c === "sweep") {
-      Charts.line(canvas, [{ label: (result.output || "output") + " vs " + (result.variable || "x"), color: Charts.colors.cyan, points: (result.series || []).map(function (p) { return { x: p.x, y: p.y }; }), dots: true }], { title: "solution sweep" });
-      if (note) note.textContent = "Each point re-solves the bank at a fixed value of the swept variable. Gaps mean no solution at that value.";
+      Charts.line(canvas, [{ label: (result.output || "output") + " vs " + (result.variable || "x"), color: Charts.colors.cyan, points: (result.series || []).map(function (p) { return { x: p.x, y: p.y }; }), dots: true }], { title: "solution sweep", spanGaps: false });
+      if (note) note.textContent = "Each point re-solves the bank at a fixed value of the swept variable. The line breaks where no real solution exists (" + (result.validSamples == null ? (result.series || []).filter(function (p) { return p.ok; }).length : result.validSamples) + " of " + (result.totalSamples || (result.series || []).length) + " samples valid).";
     } else if (c === "constraints") {
       var cs = result.constraints || [];
       Charts.bars(canvas, cs.map(function (x) { return x.id; }), cs.map(function (x) { return x.violation || 0; }), { title: "constraint violation", color: Charts.colors.pink });
@@ -576,8 +651,10 @@
   function copyJson() {
     if (!state.result) return;
     var text = JSON.stringify({ mode: state.mode, result: state.result }, function (k, v) { return typeof v === "number" && !isFinite(v) ? null : v; }, 2);
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { setStatus("result copied", "ok"); });
-    else { var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); setStatus("result copied", "ok"); }
+    U.copyText(text).then(function (ok) {
+      setStatus(ok ? "result copied" : "clipboard unavailable — use Export result JSON",
+                ok ? "ok" : "warn");
+    });
   }
 
   function bankToText(bank) {
@@ -678,6 +755,7 @@
       $("solver-text").value = (pending && pending.text) || EXAMPLES.solve[0].text;
     }
     if (pending) {
+      if (pending.meta && Array.isArray(pending.meta.entities)) state.entities = pending.meta.entities;
       var nodeLabel = pending.meta && pending.meta.node ? " · node " + pending.meta.node : "";
       setStatus("model received · " + ((pending.meta && pending.meta.title) || "handoff") + nodeLabel + " · review and press Run", "ok");
     }
@@ -695,6 +773,7 @@
         refreshEngineState();
       }).catch(function () {});
     }
+    state.ready = true;
     if (!pending) run();
   }
 

@@ -1,16 +1,30 @@
-/* HandoffEnvelope contract (TZ v25 §4). A sealed artifact is self-describing:
+/* HandoffEnvelope contract (TZ v27 §4). A sealed artifact is self-describing:
    schema, kind, origin, payload, checksum, tier and TTL. This module is pure:
    clock and storage are injected. Errors are returned as {ok:false, code:"H-xx"};
    expected refusals never throw. */
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
-  var SCHEMA = "u3ve.handoff/2.0";
+  var SCHEMA = "u3ve.handoff/2.2";
   var TTL = 86400;
   var MAX_BYTES = 32768;
+
+  /* assets/version.js owns the number; "unknown" is honest when a page forgets it. */
+  function appVersion() { return (U.VERSION && U.VERSION.text) || "unknown"; }
   var KINDS = { bank: 1, mir: 1, evidence: 1, "solver-task": 1, "model-spec": 1, report: 1 };
   var PAGES = { mathesis: 1, synthesis: 1, nexus: 1, atlas: 1, index: 1, solver: 1, pipeline: 1 };
+  /* The product calls index.html "the stand" and the solver button passes that
+     word, so one page had two names and seal() refused the second with H-07.
+     The set stays closed: a caller's alias is rewritten, never added. */
+  var PAGE_ALIASES = { stand: "index" };
+  function canonicalPage(page) { return PAGE_ALIASES[page] || page; }
   var TIERS = { A: 1, B: 1, C: 1 };
+  /* 2.2: a bank may carry the participant class and the rule behind it, so the
+     receiving page can show why a name is an object and not a measurement. */
+  var ENTITY_CLASSES = {
+    object: 1, attribute: 1, place: 1, source: 1, medium: 1, process: 1,
+    container: 1, gloss: 1, ordinal_instance: 1, "stable_id": 1
+  };
   var ACTIONS = {
     "send-bank": 1, "send-bank-node": 1, "send-bank-back": 1, "open-in-stand": 1, "export-file": 1,
     "import-file": 1, "export-url": 1, "import-url": 1, "copy-bank": 1,
@@ -49,6 +63,7 @@
     return U.CanonicalJSON.stringify(payload);
   }
   function utf8Length(str) {
+    if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(String(str)).length;
     if (!U.FNV1a || typeof U.FNV1a.utf8Bytes !== "function") throw new Error("handoff: fnv1a.js is not loaded");
     return U.FNV1a.utf8Bytes(str).length;
   }
@@ -93,10 +108,18 @@
   function validatePayload(kind, payload) {
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) return { ok: false, field: "payload" };
     if (kind === "bank") {
-      if (!payload.schema || !/^u3ve\.bank\/1\.[012]$/.test(String(payload.schema))) return { ok: false, field: "schema" };
+      if (!payload.schema || !/^u3ve\.bank\/1\.[0-9]+$/.test(String(payload.schema))) return { ok: false, field: "schema" };
       if (!payload.symbols || typeof payload.symbols !== "object") return { ok: false, field: "symbols" };
       if (!Array.isArray(payload.equations)) return { ok: false, field: "equations" };
       if (!Array.isArray(payload.constraints)) return { ok: false, field: "constraints" };
+      if (payload.entities != null) {
+        if (!Array.isArray(payload.entities)) return { ok: false, field: "entities" };
+        for (var i = 0; i < payload.entities.length; i++) {
+          var row = payload.entities[i];
+          if (!row || typeof row !== "object" || !String(row.name || "").trim()) return { ok: false, field: "entities.name" };
+          if (!ENTITY_CLASSES[String(row["class"] || "")]) return { ok: false, field: "entities.class" };
+        }
+      }
       return { ok: true };
     }
     if (kind === "mir") {
@@ -128,7 +151,7 @@
     if (!KINDS[kind]) return fail("H-06", { kind: kind });
     var action = (meta.origin && meta.origin.action) || meta.action || "send-bank";
     if (!ACTIONS[action]) return fail("H-07", { action: action });
-    var page = (meta.origin && meta.origin.page) || meta.page || "mathesis";
+    var page = canonicalPage((meta.origin && meta.origin.page) || meta.page || "mathesis");
     if (!PAGES[page]) return fail("H-07", { action: page });
     var tier = String(meta.tier || "B");
     if (!TIERS[tier]) return fail("H-14", { field: "tier" });
@@ -145,7 +168,7 @@
       page: page,
       action: action,
       ts: ts,
-      appVersion: String(meta.appVersion || (U.VERSION && U.VERSION.text) || "25.0.0")
+      appVersion: String(meta.appVersion || appVersion())
     };
     var sum = checksum(safe);
     var env = {
@@ -173,7 +196,7 @@
     if (!env.origin || typeof env.origin !== "object" || !env.origin.page || !env.origin.action) {
       return fail("H-05", { field: "origin" });
     }
-    if (!PAGES[env.origin.page]) return fail("H-07", { action: env.origin.page });
+    if (!PAGES[canonicalPage(env.origin.page)]) return fail("H-07", { action: env.origin.page });
     if (!ACTIONS[env.origin.action]) return fail("H-07", { action: env.origin.action });
     var pv = validatePayload(env.kind, env.payload);
     if (!pv.ok) return fail("H-05", { field: pv.field });
@@ -201,7 +224,7 @@
 
   function make(meta) {
     var ts = nowOf(meta && meta.clock);
-    return { schema: SCHEMA, kind: null, origin: { page: (meta && meta.page) || "index", action: (meta && meta.action) || "send-bank", ts: ts, appVersion: "25.0.0" }, payload: null, checksum: "", tier: (meta && meta.tier) || "B", expiresAt: ts + TTL, envelopeId: "" };
+    return { schema: SCHEMA, kind: null, origin: { page: (meta && meta.page) || "index", action: (meta && meta.action) || "send-bank", ts: ts, appVersion: appVersion() }, payload: null, checksum: "", tier: (meta && meta.tier) || "B", expiresAt: ts + TTL, envelopeId: "" };
   }
 
   /* Migrate v20 keys. Returns the artifacts it found; the caller owns removal. */

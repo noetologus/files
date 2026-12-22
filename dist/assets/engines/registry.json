@@ -10,7 +10,7 @@
       "moduleSha256": "2ff9053ac85e9474a4ad9b373c5ed85b71e3c49c549b61d4551301debb6bbaf5",
       "wasm": "highs/highs.wasm",
       "wasmSha256": "6d9b2ac11cf8e748df49ad1a55866dcc41ebf0669a907b4c7193fbeaa9cfe708",
-      "adapter": "highs/highs-adapter.mjs?v=244",
+      "adapter": "highs/highs-adapter.mjs?v=38ff7062a4",
       "sizeBytes": 4317764,
       "load": "lazy",
       "capabilities": ["lp", "mip", "qp", "duals", "reduced-costs", "ranging", "iis"],

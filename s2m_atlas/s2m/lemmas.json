@@ -1,0 +1,922 @@
+{
+  "schema": "s2m.lemmas/1.0",
+  "note": "Noun lemmas of the authored corpus; a form is mapped to its lemma through the stem index in s2m/lemmas.py.",
+  "nouns": [
+    {
+      "lemma": "автопарк",
+      "gender": "m"
+    },
+    {
+      "lemma": "агрегат",
+      "gender": "m"
+    },
+    {
+      "lemma": "аккумулятор",
+      "gender": "m"
+    },
+    {
+      "lemma": "акция",
+      "gender": "f"
+    },
+    {
+      "lemma": "аренда",
+      "gender": "f"
+    },
+    {
+      "lemma": "атом",
+      "gender": "m"
+    },
+    {
+      "lemma": "аудитор",
+      "gender": "m"
+    },
+    {
+      "lemma": "бак",
+      "gender": "m"
+    },
+    {
+      "lemma": "балансировка",
+      "gender": "f"
+    },
+    {
+      "lemma": "батарея",
+      "gender": "f"
+    },
+    {
+      "lemma": "брак",
+      "gender": "m"
+    },
+    {
+      "lemma": "бригада",
+      "gender": "f"
+    },
+    {
+      "lemma": "бутылка",
+      "gender": "f"
+    },
+    {
+      "lemma": "вал",
+      "gender": "m"
+    },
+    {
+      "lemma": "валюта",
+      "gender": "f"
+    },
+    {
+      "lemma": "вентилятор",
+      "gender": "m"
+    },
+    {
+      "lemma": "вершина",
+      "gender": "f"
+    },
+    {
+      "lemma": "ветряк",
+      "gender": "m"
+    },
+    {
+      "lemma": "влажность",
+      "gender": "f"
+    },
+    {
+      "lemma": "вода",
+      "gender": "f"
+    },
+    {
+      "lemma": "водитель",
+      "gender": "m"
+    },
+    {
+      "lemma": "воздух",
+      "gender": "m"
+    },
+    {
+      "lemma": "волна",
+      "gender": "f"
+    },
+    {
+      "lemma": "вулканизация",
+      "gender": "f"
+    },
+    {
+      "lemma": "выработка",
+      "gender": "f"
+    },
+    {
+      "lemma": "выручка",
+      "gender": "f"
+    },
+    {
+      "lemma": "газ",
+      "gender": "m"
+    },
+    {
+      "lemma": "генератор",
+      "gender": "m"
+    },
+    {
+      "lemma": "глубина",
+      "gender": "f"
+    },
+    {
+      "lemma": "граф",
+      "gender": "m"
+    },
+    {
+      "lemma": "груз",
+      "gender": "m"
+    },
+    {
+      "lemma": "грузовик",
+      "gender": "m"
+    },
+    {
+      "lemma": "гэс",
+      "gender": "m"
+    },
+    {
+      "lemma": "давление",
+      "gender": "n"
+    },
+    {
+      "lemma": "датчик",
+      "gender": "m"
+    },
+    {
+      "lemma": "двигатель",
+      "gender": "m"
+    },
+    {
+      "lemma": "движение",
+      "gender": "n"
+    },
+    {
+      "lemma": "демпфирование",
+      "gender": "n"
+    },
+    {
+      "lemma": "дерево",
+      "gender": "n"
+    },
+    {
+      "lemma": "деталь",
+      "gender": "f"
+    },
+    {
+      "lemma": "диаметр",
+      "gender": "m"
+    },
+    {
+      "lemma": "дилер",
+      "gender": "m"
+    },
+    {
+      "lemma": "дисконтирование",
+      "gender": "n"
+    },
+    {
+      "lemma": "диспетчер",
+      "gender": "m"
+    },
+    {
+      "lemma": "длина",
+      "gender": "f"
+    },
+    {
+      "lemma": "добыча",
+      "gender": "f"
+    },
+    {
+      "lemma": "доставка",
+      "gender": "f"
+    },
+    {
+      "lemma": "жидкость",
+      "gender": "f"
+    },
+    {
+      "lemma": "завод",
+      "gender": "m"
+    },
+    {
+      "lemma": "заземление",
+      "gender": "n"
+    },
+    {
+      "lemma": "закупка",
+      "gender": "f"
+    },
+    {
+      "lemma": "замыкание",
+      "gender": "n"
+    },
+    {
+      "lemma": "запрос",
+      "gender": "m"
+    },
+    {
+      "lemma": "заявка",
+      "gender": "f"
+    },
+    {
+      "lemma": "изделие",
+      "gender": "n"
+    },
+    {
+      "lemma": "изоляция",
+      "gender": "f"
+    },
+    {
+      "lemma": "импульс",
+      "gender": "m"
+    },
+    {
+      "lemma": "индекс",
+      "gender": "m"
+    },
+    {
+      "lemma": "инженер",
+      "gender": "m"
+    },
+    {
+      "lemma": "инфляция",
+      "gender": "f"
+    },
+    {
+      "lemma": "история",
+      "gender": "f"
+    },
+    {
+      "lemma": "кабель",
+      "gender": "m"
+    },
+    {
+      "lemma": "канал",
+      "gender": "m"
+    },
+    {
+      "lemma": "капитал",
+      "gender": "m"
+    },
+    {
+      "lemma": "кипение",
+      "gender": "n"
+    },
+    {
+      "lemma": "клапан",
+      "gender": "m"
+    },
+    {
+      "lemma": "кластер",
+      "gender": "m"
+    },
+    {
+      "lemma": "клей",
+      "gender": "m"
+    },
+    {
+      "lemma": "клиент",
+      "gender": "m"
+    },
+    {
+      "lemma": "колебание",
+      "gender": "n"
+    },
+    {
+      "lemma": "компания",
+      "gender": "f"
+    },
+    {
+      "lemma": "компонента",
+      "gender": "f"
+    },
+    {
+      "lemma": "компрессор",
+      "gender": "m"
+    },
+    {
+      "lemma": "конвейер",
+      "gender": "m"
+    },
+    {
+      "lemma": "контейнер",
+      "gender": "m"
+    },
+    {
+      "lemma": "контракт",
+      "gender": "m"
+    },
+    {
+      "lemma": "контур",
+      "gender": "m"
+    },
+    {
+      "lemma": "коррозия",
+      "gender": "f"
+    },
+    {
+      "lemma": "котел",
+      "gender": "m"
+    },
+    {
+      "lemma": "кран",
+      "gender": "m"
+    },
+    {
+      "lemma": "краска",
+      "gender": "f"
+    },
+    {
+      "lemma": "кредит",
+      "gender": "m"
+    },
+    {
+      "lemma": "курс",
+      "gender": "m"
+    },
+    {
+      "lemma": "курьер",
+      "gender": "m"
+    },
+    {
+      "lemma": "линия",
+      "gender": "f"
+    },
+    {
+      "lemma": "логистика",
+      "gender": "f"
+    },
+    {
+      "lemma": "магазин",
+      "gender": "m"
+    },
+    {
+      "lemma": "магистраль",
+      "gender": "f"
+    },
+    {
+      "lemma": "манометр",
+      "gender": "m"
+    },
+    {
+      "lemma": "маршрут",
+      "gender": "m"
+    },
+    {
+      "lemma": "масса",
+      "gender": "f"
+    },
+    {
+      "lemma": "материал",
+      "gender": "m"
+    },
+    {
+      "lemma": "машина",
+      "gender": "f"
+    },
+    {
+      "lemma": "маятник",
+      "gender": "m"
+    },
+    {
+      "lemma": "менеджер",
+      "gender": "m"
+    },
+    {
+      "lemma": "модель",
+      "gender": "f"
+    },
+    {
+      "lemma": "момент",
+      "gender": "m"
+    },
+    {
+      "lemma": "мост",
+      "gender": "m"
+    },
+    {
+      "lemma": "мотор",
+      "gender": "m"
+    },
+    {
+      "lemma": "мощность",
+      "gender": "f"
+    },
+    {
+      "lemma": "нагреватель",
+      "gender": "m"
+    },
+    {
+      "lemma": "нагрузка",
+      "gender": "f"
+    },
+    {
+      "lemma": "налог",
+      "gender": "m"
+    },
+    {
+      "lemma": "напиток",
+      "gender": "m"
+    },
+    {
+      "lemma": "напор",
+      "gender": "m"
+    },
+    {
+      "lemma": "напряжение",
+      "gender": "n"
+    },
+    {
+      "lemma": "население",
+      "gender": "n"
+    },
+    {
+      "lemma": "насос",
+      "gender": "m"
+    },
+    {
+      "lemma": "начало",
+      "gender": "n"
+    },
+    {
+      "lemma": "обмотка",
+      "gender": "f"
+    },
+    {
+      "lemma": "оборот",
+      "gender": "m"
+    },
+    {
+      "lemma": "оборудование",
+      "gender": "n"
+    },
+    {
+      "lemma": "обход",
+      "gender": "m"
+    },
+    {
+      "lemma": "окраска",
+      "gender": "f"
+    },
+    {
+      "lemma": "оператор",
+      "gender": "m"
+    },
+    {
+      "lemma": "остаток",
+      "gender": "m"
+    },
+    {
+      "lemma": "ось",
+      "gender": "f"
+    },
+    {
+      "lemma": "отклик",
+      "gender": "m"
+    },
+    {
+      "lemma": "отклонение",
+      "gender": "n"
+    },
+    {
+      "lemma": "отопление",
+      "gender": "n"
+    },
+    {
+      "lemma": "отправка",
+      "gender": "f"
+    },
+    {
+      "lemma": "отчетность",
+      "gender": "f"
+    },
+    {
+      "lemma": "ошибка",
+      "gender": "f"
+    },
+    {
+      "lemma": "падение",
+      "gender": "n"
+    },
+    {
+      "lemma": "партия",
+      "gender": "f"
+    },
+    {
+      "lemma": "пассажиропоток",
+      "gender": "m"
+    },
+    {
+      "lemma": "перевозка",
+      "gender": "f"
+    },
+    {
+      "lemma": "перегрузка",
+      "gender": "f"
+    },
+    {
+      "lemma": "период",
+      "gender": "m"
+    },
+    {
+      "lemma": "персонал",
+      "gender": "m"
+    },
+    {
+      "lemma": "печь",
+      "gender": "f"
+    },
+    {
+      "lemma": "питание",
+      "gender": "n"
+    },
+    {
+      "lemma": "плита",
+      "gender": "f"
+    },
+    {
+      "lemma": "площадка",
+      "gender": "f"
+    },
+    {
+      "lemma": "площадь",
+      "gender": "f"
+    },
+    {
+      "lemma": "пневмосистема",
+      "gender": "f"
+    },
+    {
+      "lemma": "погрузка",
+      "gender": "f"
+    },
+    {
+      "lemma": "подключение",
+      "gender": "n"
+    },
+    {
+      "lemma": "подшипник",
+      "gender": "m"
+    },
+    {
+      "lemma": "поезд",
+      "gender": "m"
+    },
+    {
+      "lemma": "порт",
+      "gender": "m"
+    },
+    {
+      "lemma": "поставка",
+      "gender": "f"
+    },
+    {
+      "lemma": "поставщик",
+      "gender": "m"
+    },
+    {
+      "lemma": "потеря",
+      "gender": "f"
+    },
+    {
+      "lemma": "поток",
+      "gender": "m"
+    },
+    {
+      "lemma": "потребление",
+      "gender": "n"
+    },
+    {
+      "lemma": "пресс",
+      "gender": "m"
+    },
+    {
+      "lemma": "прибыль",
+      "gender": "f"
+    },
+    {
+      "lemma": "привод",
+      "gender": "m"
+    },
+    {
+      "lemma": "примесь",
+      "gender": "f"
+    },
+    {
+      "lemma": "пробег",
+      "gender": "m"
+    },
+    {
+      "lemma": "проводник",
+      "gender": "m"
+    },
+    {
+      "lemma": "программа",
+      "gender": "f"
+    },
+    {
+      "lemma": "продажа",
+      "gender": "f"
+    },
+    {
+      "lemma": "продукция",
+      "gender": "f"
+    },
+    {
+      "lemma": "проект",
+      "gender": "m"
+    },
+    {
+      "lemma": "производительность",
+      "gender": "f"
+    },
+    {
+      "lemma": "пружина",
+      "gender": "f"
+    },
+    {
+      "lemma": "путь",
+      "gender": "m"
+    },
+    {
+      "lemma": "работа",
+      "gender": "f"
+    },
+    {
+      "lemma": "район",
+      "gender": "m"
+    },
+    {
+      "lemma": "распад",
+      "gender": "m"
+    },
+    {
+      "lemma": "раствор",
+      "gender": "m"
+    },
+    {
+      "lemma": "расход",
+      "gender": "m"
+    },
+    {
+      "lemma": "реакция",
+      "gender": "f"
+    },
+    {
+      "lemma": "ребро",
+      "gender": "n"
+    },
+    {
+      "lemma": "регулирование",
+      "gender": "n"
+    },
+    {
+      "lemma": "регулятор",
+      "gender": "m"
+    },
+    {
+      "lemma": "режим",
+      "gender": "m"
+    },
+    {
+      "lemma": "резервуар",
+      "gender": "m"
+    },
+    {
+      "lemma": "рейс",
+      "gender": "m"
+    },
+    {
+      "lemma": "робот",
+      "gender": "m"
+    },
+    {
+      "lemma": "рост",
+      "gender": "m"
+    },
+    {
+      "lemma": "свет",
+      "gender": "m"
+    },
+    {
+      "lemma": "свойство",
+      "gender": "n"
+    },
+    {
+      "lemma": "сервер",
+      "gender": "m"
+    },
+    {
+      "lemma": "сеть",
+      "gender": "f"
+    },
+    {
+      "lemma": "сила",
+      "gender": "f"
+    },
+    {
+      "lemma": "система",
+      "gender": "f"
+    },
+    {
+      "lemma": "скважина",
+      "gender": "f"
+    },
+    {
+      "lemma": "скидка",
+      "gender": "f"
+    },
+    {
+      "lemma": "склад",
+      "gender": "m"
+    },
+    {
+      "lemma": "скорость",
+      "gender": "f"
+    },
+    {
+      "lemma": "слесарь",
+      "gender": "m"
+    },
+    {
+      "lemma": "служба",
+      "gender": "f"
+    },
+    {
+      "lemma": "смена",
+      "gender": "f"
+    },
+    {
+      "lemma": "срок",
+      "gender": "m"
+    },
+    {
+      "lemma": "ставка",
+      "gender": "f"
+    },
+    {
+      "lemma": "станок",
+      "gender": "m"
+    },
+    {
+      "lemma": "станция",
+      "gender": "f"
+    },
+    {
+      "lemma": "сток",
+      "gender": "m"
+    },
+    {
+      "lemma": "сушка",
+      "gender": "f"
+    },
+    {
+      "lemma": "сырье",
+      "gender": "n"
+    },
+    {
+      "lemma": "тариф",
+      "gender": "m"
+    },
+    {
+      "lemma": "тело",
+      "gender": "n"
+    },
+    {
+      "lemma": "температура",
+      "gender": "f"
+    },
+    {
+      "lemma": "тепло",
+      "gender": "n"
+    },
+    {
+      "lemma": "теплоноситель",
+      "gender": "m"
+    },
+    {
+      "lemma": "теплообменник",
+      "gender": "m"
+    },
+    {
+      "lemma": "терминал",
+      "gender": "m"
+    },
+    {
+      "lemma": "ток",
+      "gender": "m"
+    },
+    {
+      "lemma": "топливо",
+      "gender": "n"
+    },
+    {
+      "lemma": "траектория",
+      "gender": "f"
+    },
+    {
+      "lemma": "транспорт",
+      "gender": "m"
+    },
+    {
+      "lemma": "трансформатор",
+      "gender": "m"
+    },
+    {
+      "lemma": "трафик",
+      "gender": "m"
+    },
+    {
+      "lemma": "трение",
+      "gender": "n"
+    },
+    {
+      "lemma": "труба",
+      "gender": "f"
+    },
+    {
+      "lemma": "турбина",
+      "gender": "f"
+    },
+    {
+      "lemma": "тэц",
+      "gender": "m"
+    },
+    {
+      "lemma": "узел",
+      "gender": "m"
+    },
+    {
+      "lemma": "упаковщик",
+      "gender": "m"
+    },
+    {
+      "lemma": "урожай",
+      "gender": "m"
+    },
+    {
+      "lemma": "ускорение",
+      "gender": "n"
+    },
+    {
+      "lemma": "условие",
+      "gender": "n"
+    },
+    {
+      "lemma": "участок",
+      "gender": "m"
+    },
+    {
+      "lemma": "ученый",
+      "gender": "m"
+    },
+    {
+      "lemma": "фильтр",
+      "gender": "m"
+    },
+    {
+      "lemma": "фура",
+      "gender": "f"
+    },
+    {
+      "lemma": "ход",
+      "gender": "m"
+    },
+    {
+      "lemma": "цена",
+      "gender": "f"
+    },
+    {
+      "lemma": "цепочка",
+      "gender": "f"
+    },
+    {
+      "lemma": "цех",
+      "gender": "m"
+    },
+    {
+      "lemma": "цикл",
+      "gender": "m"
+    },
+    {
+      "lemma": "частота",
+      "gender": "f"
+    },
+    {
+      "lemma": "чек",
+      "gender": "m"
+    },
+    {
+      "lemma": "число",
+      "gender": "n"
+    },
+    {
+      "lemma": "штраф",
+      "gender": "m"
+    },
+    {
+      "lemma": "энергия",
+      "gender": "f"
+    }
+  ]
+}

@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from ..core.enums import FormalizationLevel
 from ..core.models import Evidence, ExtractionMeta, FilterReport, Formula, Quantity
-from .context import Extraction
+from .context import Extraction, find_id
 
 EQ = re.compile(r"(?i)\b([A-Za-z])\s*=\s*([A-Za-z0-9_*/().+\-^ ]+)")
 
@@ -22,15 +22,27 @@ def _ast(expr: str, names: set[str]) -> dict:
         if post:
             node = {"op": "*", "args": [node, _ast(post, names)]}
         return node
+    # Sums bind loosest, then differences, then products and quotients.
+    # Parentheses are only understood around exp(...), so a grouped sum inside
+    # a product is not supported here.
+    if "+" in expr[1:]:
+        parts = [x for x in expr.split("+") if x.strip()]
+        if len(parts) > 1:
+            return {"op": "+", "args": [_ast(x, names) for x in parts]}
+    if expr.startswith("-"):
+        return {"op": "*", "args": [{"op": "var", "name": "-1"}, _ast(expr[1:], names)]}
+    if "-" in expr[1:]:
+        parts = [x for x in expr.split("-") if x.strip()]
+        if len(parts) > 1:
+            node = _ast(parts[0], names)
+            for part in parts[1:]:
+                node = {"op": "-", "args": [node, _ast(part, names)]}
+            return node
     if "*" in expr:
         return {"op": "*", "args": [_ast(x, names) for x in expr.split("*") if x.strip()]}
     if "/" in expr:
         parts = [x for x in expr.split("/") if x.strip()]
         return {"op": "/", "args": [_ast(x, names) for x in parts]}
-    if "+" in expr:
-        return {"op": "+", "args": [_ast(x, names) for x in expr.split("+") if x.strip()]}
-    if expr.startswith("-"):
-        return {"op": "*", "args": [{"op": "var", "name": "-1"}, _ast(expr[1:], names)]}
     if re.fullmatch(r"\d+(?:\.\d+)?", expr):
         return {"op": "var", "name": expr}
     return {"op": "var", "name": expr.strip()}
@@ -61,7 +73,7 @@ def extract(extraction: Extraction) -> list[Formula]:
         ast = _ast(rhs, names)
         qs = [q for q in (_ensure(extraction, n) for n in sorted(names)) if q]
         fid = extraction.new_id("formula", f"explicit:{lhs}:{rhs}")
-        if any(f.id == fid for f in extraction.formulas):
+        if find_id(extraction, "formulas", fid) is not None:
             continue
         f = Formula(id=fid, project_id=extraction.project_id, lhs=lhs, rhs=rhs, ast=ast,
                     law_type="definition", basis="textual equation",

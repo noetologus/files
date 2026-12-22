@@ -8,6 +8,13 @@
 <meta name="theme-color" content="#071018"/>
 <meta name="description" content="Assemble typed energy components into a DAE system: ports, balances, units, structural analysis, provenance, uncertainty."/>
 <script>
+(function (root) {
+"use strict";
+var U = root.U3VE = root.U3VE || {};
+U.VERSION = { text: "29.7", full: "29.7.0" };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
 (function () {
 "use strict";
 var known = ["midnight", "neon-cyan", "neon-magenta", "neon-emerald", "neon-solar", "graphite", "paper", "arctic", "sand", "lilac"];
@@ -1605,11 +1612,11 @@ padding-top: 18px;
 margin-top: -18px;
 }
 body.mathesis-body:not(.u3ve-stacked) .mg-report .mg-head {
-background: linear-gradient(180deg, var(--bg) 78%, transparent);
+background: linear-gradient(180deg, var(--bg) 94%, transparent);
 }
 body.mathesis-body:not(.u3ve-stacked) .mg-input .mg-head,
 body.mathesis-body:not(.u3ve-stacked) .mg-artifacts .mg-head {
-background: linear-gradient(180deg, var(--bg2) 78%, transparent);
+background: linear-gradient(180deg, var(--bg2) 94%, transparent);
 }
 body.mathesis-body:not(.u3ve-stacked) .mg-tabs {
 position: sticky;
@@ -1806,7 +1813,7 @@ display: none;
       </svg>
     </div>
     <div class="brand-text">
-      <div class="wordmark">U3VE <span>NEXUS</span> <em>v26.0</em></div>
+      <div class="wordmark">U3VE <span>NEXUS</span> <em>v29.7</em></div>
       <div class="tagline">typed model synthesis · energy nodes · ports → equations → DAE</div>
     </div>
   </div>
@@ -2986,7 +2993,7 @@ var u = ctx.symbols[node.name].unit;
 if (!u) return { ok: true, dim: dim({}), known: false };
 var p = parse(u);
 if (!p.ok) return { ok: false, reason: "unknown unit '" + u + "' for " + node.name };
-return { ok: true, dim: p.unit.dim, unit: u };
+return { ok: true, dim: p.unit.dim, unit: u, factor: p.unit.factor };
 }
 if (ctx.consts && ctx.consts[node.name] != null) return { ok: true, dim: dim({}) };
 return { ok: false, reason: "unknown symbol '" + node.name + "'" };
@@ -2994,7 +3001,7 @@ return { ok: false, reason: "unknown symbol '" + node.name + "'" };
 if (node.t === "un") {
 var a = dimOf(node.a, ctx);
 if (!a.ok) return a;
-return { ok: true, dim: a.dim };
+return { ok: true, dim: a.dim, unit: a.unit, factor: a.factor, scales: a.scales };
 }
 if (node.t === "bin") {
 var l = dimOf(node.a, ctx), r = dimOf(node.b, ctx);
@@ -3003,10 +3010,18 @@ if (!r.ok) return r;
 if (!l.dim || !r.dim) return { ok: true, dim: null, known: false };
 if (node.op === "+" || node.op === "-") {
 if (!compatDim(l, r)) return { ok: false, reason: "dimension mismatch: " + dimText(l.dim) + " " + node.op + " " + dimText(r.dim) };
-return { ok: true, dim: l.dim };
+var carried = (l.scales || []).concat(r.scales || []);
+if (l.unit && r.unit && l.unit !== r.unit && isFinite(l.factor) && isFinite(r.factor) && Math.abs(l.factor - r.factor) > 1e-12 * Math.max(Math.abs(l.factor), Math.abs(r.factor))) {
+carried = carried.concat([{ left: l.unit, right: r.unit, factor: r.factor / l.factor }]);
 }
-if (node.op === "*") return { ok: true, dim: addDim(l.dim, r.dim, 1) };
-if (node.op === "/") return { ok: true, dim: addDim(l.dim, r.dim, -1) };
+return { ok: true, dim: l.dim, unit: l.unit || r.unit, factor: l.factor || r.factor, scales: carried.length ? carried : null };
+}
+if (node.op === "*") return { ok: true, dim: addDim(l.dim, r.dim, 1),
+unit: l.unit || r.unit, factor: (isFinite(l.factor) ? l.factor : 1) * (isFinite(r.factor) ? r.factor : 1),
+scales: (l.scales || r.scales) ? (l.scales || []).concat(r.scales || []) : null };
+if (node.op === "/") return { ok: true, dim: addDim(l.dim, r.dim, -1),
+unit: l.unit, factor: isFinite(l.factor) && isFinite(r.factor) ? l.factor / r.factor : null,
+scales: (l.scales || r.scales) ? (l.scales || []).concat(r.scales || []) : null };
 if (node.op === "^") {
 if (!r.constant || !dimensionless(r.dim)) return { ok: false, reason: "unit exponent must be a dimensionless constant" };
 return { ok: true, dim: scaleDim(l.dim, r.constant) };
@@ -3080,7 +3095,16 @@ if (!l.ok) return { ok: false, side: "lhs", reason: l.reason };
 if (!r.ok) return { ok: false, side: "rhs", reason: r.reason };
 if (!l.dim || !r.dim) return { ok: true, unknown: true, lhs: l, rhs: r };
 if (!compatDim(l, r)) return { ok: false, reason: "dimension mismatch: " + dimText(l.dim) + " ≠ " + dimText(r.dim), lhs: l, rhs: r };
+var clash = (l.scales || [])[0] || (r.scales || [])[0];
+if (clash) {
+return { ok: false, code: "UNIT-SCALE-MISMATCH", lhs: l, rhs: r,
+reason: "Cannot add [" + clash.left + "] and [" + clash.right + "] (apply " + fmtScale(clash.factor) + " factor to [" + clash.right + "] or normalize units)" };
+}
 return { ok: true, lhs: l, rhs: r };
+}
+function fmtScale(x) {
+var p = Math.round(Math.log10(x));
+return Math.abs(Math.pow(10, p) - x) < 1e-9 * x ? "1e" + p : String(Number(x.toPrecision(6)));
 }
 U.NexusUnits = {
 DIM_KEYS: DIM_KEYS, UNITS: UNITS, parse: parse, compatible: compatible, convert: convert,
@@ -4461,6 +4485,14 @@ var COMPONENTS = [
 { type: "Bus", words: ["bus", "node", "узел", "шина", "knooppunt"] }
 ];
 var UNIT_RE = /(?:[A-Za-z%°€$µ][A-Za-z0-9%°€$µ\/^*().-]*)/;
+var NAME = "(?:[A-Za-z_\\u0400-\\u04FF][A-Za-z0-9_\\u0400-\\u04FF]*\\s+){0,2}[A-Za-z_\\u0400-\\u04FF][A-Za-z0-9_\\u0400-\\u04FF]*";
+var NON_NEGATIVE = /(energy|capacity|demand|load|power|энерг|мощност|нагруз|потреб)/i;
+var NORMALISE = { kW: ["MW", 1e-3], GW: ["MW", 1e3], MW: ["MW", 1], kWh: ["MWh", 1e-3], GWh: ["MWh", 1e3], MWh: ["MWh", 1] };
+function normaliseUnit(value, unit) {
+var m = NORMALISE[unit];
+if (!m || m[0] === unit) return null;
+return { value: value * m[1], unit: m[0] };
+}
 function num(s) { return Number(String(s).replace(",", ".")); }
 function lower(s) { return String(s == null ? "" : s).toLowerCase(); }
 function clean(s) { return String(s == null ? "" : s).replace(/[−–—]/g, "-").replace(/[·×]/g, "*").replace(/÷/g, "/").trim(); }
@@ -4471,15 +4503,26 @@ var lines = src.split(/\r?\n/), numbers = [], equations = [], assumptions = [], 
 lines.forEach(function (raw, i) {
 var line = raw.trim();
 if (!line) return;
-var re = /([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|:)\s*(-?\d+(?:[.,]\d+)?)\s*([A-Za-z%°€$µ][A-Za-z0-9%°€$µ\/^*().-]*)?/g, m;
+var re = new RegExp("(" + NAME + ")\\s*(?:=|:)\\s*(-?\\d+(?:[.,]\\d+)?)\\s*([A-Za-z%\u00b0\u20ac$\u00b5][A-Za-z0-9%\u00b0\u20ac$\u00b5\\/^*().-]*)?", "g"), m;
+var spans = [];
 while ((m = re.exec(line))) {
+spans.push([m.index, m.index + m[0].length]);
 var unit = (m[3] || "").replace(/[.,;:]+$/, "");
 var ok = !unit || U.NexusUnits.parse(unit).ok;
-numbers.push({
-name: m[1], value: num(m[2]), unit: ok ? unit : "",
+var value = num(m[2]), name = m[1].replace(/\s+/g, " ").trim();
+var row = {
+name: name, value: value, unit: ok ? unit : "",
 line: i + 1, confidence: ok ? 0.85 : 0.5,
 provenance: U.NexusIR.prov("text", "quantity", "line " + (i + 1), { line: i + 1 })
-});
+};
+var scaled = ok ? normaliseUnit(value, unit) : null;
+if (scaled) row.normalized = scaled;
+if (value < 0 && NON_NEGATIVE.test(name)) {
+row.invalid = true;
+warnings.push({ severity: "error", code: "extract.bounds",
+message: "'" + name + "' is negative (" + value + " " + (unit || "") + "); capacity, energy and demand are non-negative. Line " + (i + 1) + "." });
+}
+numbers.push(row);
 if (unit && !ok) warnings.push({ severity: "warn", code: "extract.unit", message: "Unknown unit '" + unit + "' on line " + (i + 1) + "." });
 }
 var eq = /^([^=<>!]+?)\s*=\s*([^=].*)$/.exec(line);
@@ -4501,8 +4544,12 @@ COMPONENTS.forEach(function (c) {
 var hits = c.words.filter(function (w) { return low.indexOf(w) >= 0; });
 if (hits.length) components.push({ type: c.type, words: hits, confidence: Math.min(0.9, 0.5 + hits.length * 0.1), provenance: U.NexusIR.prov("text", "component", c.type) });
 });
-var nre = /(\d+(?:[.,]\d+)?)\s*(MW|GW|MWh|GWh|kW|kV|EUR\/MWh|tCO2\/MWh|%)\b/gi, nm;
+var named = Object.create(null);
+numbers.forEach(function (n) { named[n.value + "|" + n.unit] = (named[n.value + "|" + n.unit] || 0) + 1; });
+var nre = /(-?\d+(?:[.,]\d+)?)\s*(MW|GW|MWh|GWh|kW|kV|EUR\/MWh|tCO2\/MWh|%)\b/gi, nm;
 while ((nm = nre.exec(src))) {
+var key = num(nm[1]) + "|" + nm[2];
+if (named[key] > 0) { named[key]--; continue; }
 numbers.push({ name: "value" + numbers.length, value: num(nm[1]), unit: nm[2], line: null, confidence: 0.4, provenance: U.NexusIR.prov("text", "quantity", "number") });
 }
 if (typeof U.NexusExtract.llm === "function") {
@@ -5229,7 +5276,14 @@ html += '<div class="nexus-candidate"><b>equations</b><br>' + e.equations.slice(
 e.components.forEach(function (c) {
 html += '<div class="nexus-candidate"><b>' + esc(c.type) + '</b> · ' + esc(c.words.join(", ")) + '<div class="nexus-actions"><button class="btn ghost" data-add-extracted="' + esc(c.type) + '">Add component</button></div></div>';
 });
-if (e.numbers.length) html += '<div class="nexus-candidate"><b>quantities</b><br>' + e.numbers.slice(0, 8).map(function (n) { return esc(n.name + " = " + n.value + (n.unit ? " " + n.unit : "")); }).join("<br>") + "</div>";
+if (e.numbers.length) {
+html += '<div class="nexus-candidate"><b>quantities</b><br>' + e.numbers.slice(0, 8).map(function (n) {
+var line = esc(n.name + " = " + n.value + (n.unit ? " " + n.unit : ""));
+if (n.normalized) line += ' <span class="nexus-small">→ ' + esc(String(Math.round(n.normalized.value * 1e6) / 1e6) + " " + n.normalized.unit) + "</span>";
+if (n.invalid) line += ' <span class="nexus-small" style="color:#c33">non-negative required</span>';
+return line;
+}).join("<br>") + "</div>";
+}
 if (e.warnings.length) html += e.warnings.map(function (w) { return '<div class="nexus-candidate">' + esc(w.message) + "</div>"; }).join("");
 host.innerHTML = html;
 var apply = $("#nexus-apply-extract"); if (apply) apply.addEventListener("click", function () { var a = U.NexusExtract.apply(state.model, e); solve(); renderAll(); renderExtraction(); toast("Applied " + a.fragments + " fragment(s)"); });

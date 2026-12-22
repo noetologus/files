@@ -1,0 +1,67 @@
+baseline 79d631d v28.3 delivery commit, before the entity-convention fixes
+command: python -m pytest -q tests/
+result: 57 failed, 360 passed in 268.64s (0:04:28)
+note: earlier drafts quoted "72 failures" for this baseline; that figure could
+not be reproduced at any commit in this branch, so the stored run is the
+measured one and the number is corrected to 57.  D28-04 is claimed on this
+evidence only.
+---
+FAILED tests/test_v25_engine.py::test_all_structural_gates_pass - AssertionEr...
+FAILED tests/test_v25_engine.py::test_cli_gates_accept_audit_lab - AssertionE...
+FAILED tests/unit/test_requirements_v27.py::test_t_102_delivery_honesty - ass...
+FAILED tests/unit/test_requirements_v27.py::test_t_116_version_single_source
+FAILED tests/unit/test_requirements_v27.py::test_t_121 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_122 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_123 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_124 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_125 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_126 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_127 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_128 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_129 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_130 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_131 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_132 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_133 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_134 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_135 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_136 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_137 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_138 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_139 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_140 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_141 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_142 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_143 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_144 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_145 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_146 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_147 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_148 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_149 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_150 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_151 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_152 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_153 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_154 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_155 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_156 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_157 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_158 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_159 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_160 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_161 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_162 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_163 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_164 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_165 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_166 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_167 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_168 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_169 - assert False
+FAILED tests/unit/test_requirements_v27.py::test_t_170 - assert False
+FAILED tests/unit/test_requirements_v28.py::test_t_206_version_is_28_everywhere
+FAILED tests/unit/test_v28_core.py::test_version_carriers_are_28 - AssertionE...
+FAILED tests/unit/test_v28_core.py::test_anti_fixture_is_clean_in_both_languages
+---
+57 failed, 360 passed in 268.64s (0:04:28)

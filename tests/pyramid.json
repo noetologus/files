@@ -1,0 +1,14 @@
+{
+  "schema": "u3ve.test-pyramid/1.0",
+  "version": "28.0.0",
+  "layers": {
+    "unit": {"path": "tests/unit", "minimum": 60, "purpose": "pure functions, models, registry"},
+    "contract": {"path": "tests/contract", "minimum": 5, "purpose": "handoff, bank, MIR and fixture contracts"},
+    "integration": {"path": "tests/integration", "minimum": 4, "purpose": "pipeline to solver to report"},
+    "property": {"path": "tests/property", "minimum": 4, "purpose": "invariants over generated inputs"},
+    "metamorphic": {"path": "tests/metamorphic", "minimum": 3, "purpose": "paraphrase, reorder, unit scaling"},
+    "adversarial": {"path": "tests/adversarial", "minimum": 3, "purpose": "injection, malformed input, forbidden reads"},
+    "e2e": {"path": "tests/e2e", "minimum": 2, "purpose": "CLI and standalone artifacts"},
+    "regression": {"path": "tests/regression", "minimum": 19, "purpose": "D28 RED/GREEN evidence"}
+  }
+}

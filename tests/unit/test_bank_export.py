@@ -23,7 +23,7 @@ def test_bank_export_never_ranges_an_output():
 def test_bank_export_is_a_v2_envelope():
     pkg = analyze_texts("bank", [("f", F.F01)])
     env = send_bank(pkg, now=100)
-    assert env["schema"] == "u3ve.handoff/2.0"
+    assert env["schema"] == handoff.SCHEMA
     assert env["kind"] == "bank"
     assert handoff.validate(env, now=101)["ok"]
 
@@ -68,3 +68,31 @@ def test_evidence_export_is_a_named_kind():
     ev = to_evidence(pkg)
     assert ev["schema"] == "u3ve.evidence/1.0"
     assert isinstance(ev["items"], list)
+
+
+def test_bank_names_each_entity_class_with_the_rule_behind_it():
+    pkg = analyze_texts("bank", [("f", "Влажность воздуха 60 %. Котёл выдаёт 250 кВт.")])
+    bank = to_bank(pkg)
+    rows = {row["name"]: row for row in bank["entities"]}
+    assert rows, "a bank with entities must list them"
+    for row in rows.values():
+        assert row["class"] in {"object", "attribute", "place", "source", "medium",
+                                "process", "container", "gloss", "ordinal_instance", "stable_id"}
+        assert row["reason"] and row["reason"] != "—"
+    assert bank["meta"]["entities"] == len(pkg.entities)
+    assert bank["meta"]["entities_shown"] == len(bank["entities"])
+    assert handoff.validate(send_bank(pkg, now=100), now=101)["ok"]
+
+
+def test_mir_entities_carry_class_and_reason():
+    pkg = analyze_texts("bank", [("f", "Влажность воздуха 60 %.")])
+    rows = to_mir(pkg)["entities"]
+    assert rows
+    assert all(row["class"] and row["class_reason"] for row in rows)
+
+
+def test_entity_list_is_capped_for_the_envelope_quota():
+    from s2m_atlas.app import bank_export
+    pkg = analyze_texts("bank", [("f", F.F01)])
+    rows = bank_export._entity_rows(pkg, limit=1)
+    assert len(rows) <= 1

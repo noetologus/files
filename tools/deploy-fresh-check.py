@@ -47,9 +47,7 @@ def main() -> int:
     builder = load_builder()
     with tempfile.TemporaryDirectory(prefix="u3ve-dist-") as tmp:
         fresh = Path(tmp) / "dist"
-        builder.copy_tree(fresh)
-        builder.copy_docs(fresh)
-        builder.sanitize_dist(fresh)
+        builder.assemble(fresh)
         expected = files_under(fresh)
     actual = files_under(DIST)
     missing = sorted(set(expected) - set(actual))

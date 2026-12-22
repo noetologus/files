@@ -23,7 +23,7 @@
         return;
       }
       var r = U.NexusUnits.checkEquation(e.lhs, e.rhs, bank.symbols || {});
-      var row = { id: e.id, lhs: e.lhs, rhs: e.rhs, ok: !!r.ok, unknown: !!r.unknown, reason: r.reason || "" };
+      var row = { id: e.id, lhs: e.lhs, rhs: e.rhs, ok: !!r.ok, unknown: !!r.unknown, code: r.code || null, reason: r.reason || "" };
       out.equations.push(row);
       out.checked++;
       if (!r.ok) {
@@ -34,7 +34,11 @@
         var l = r.lhs, rr = r.rhs;
         var coeff = l && rr && l.dim && rr.dim && (U.NexusUnits.dimensionless(l.dim) || U.NexusUnits.dimensionless(rr.dim));
         if (coeff) out.warnings.push({ code: "units.coefficient", equation: e.id, message: (r.reason || "unit mismatch") + " (unitless coefficient)" });
-        else { out.ok = false; out.errors.push({ code: "units.equation", equation: e.id, message: r.reason || "unit mismatch" }); }
+        else {
+          out.ok = false;
+          var why = (r.reason || "unit mismatch") + " in equation " + (target || e.id);
+          out.errors.push({ code: r.code || "units.equation", equation: e.id, message: why });
+        }
       } else if (r.unknown) out.unknown++;
     });
     (bank.constraints || []).forEach(function (c) {

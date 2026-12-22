@@ -1,0 +1,28 @@
+{
+  "schema": "s2m.containers/1.0",
+  "note": "Metadata nouns: a document talking about itself or about its own medium names no object.",
+  "containers": [
+    {"lemma": "страниц", "lang": "ru"},
+    {"lemma": "документ", "lang": "ru"},
+    {"lemma": "файл", "lang": "ru"},
+    {"lemma": "строк", "lang": "ru"},
+    {"lemma": "таблиц", "lang": "ru"},
+    {"lemma": "рисунок", "lang": "ru"},
+    {"lemma": "приложени", "lang": "ru"},
+    {"lemma": "раздел", "lang": "ru"},
+    {"lemma": "пункт", "lang": "ru"},
+    {"lemma": "схем", "lang": "ru"},
+    {"lemma": "контекст", "lang": "ru"},
+    {"lemma": "указани", "lang": "ru"},
+    {"lemma": "пояснени", "lang": "ru"},
+    {"lemma": "комментари", "lang": "ru"},
+    {"lemma": "page", "lang": "en"},
+    {"lemma": "document", "lang": "en"},
+    {"lemma": "file", "lang": "en"},
+    {"lemma": "table", "lang": "en"},
+    {"lemma": "figure", "lang": "en"},
+    {"lemma": "appendix", "lang": "en"},
+    {"lemma": "section", "lang": "en"},
+    {"lemma": "context", "lang": "en"}
+  ]
+}

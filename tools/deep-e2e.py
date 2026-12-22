@@ -43,7 +43,9 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-class QuietServer(socketserver.TCPServer):
+class QuietServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
+    daemon_threads = True
+    allow_reuse_address = True
     allow_reuse_address = True
 
     def handle_error(self, request, client_address):
@@ -88,9 +90,14 @@ def check_page(page, base, path, label, errors):
       return [...new Set(out)]; }""")
     assert not dup, label + ": duplicate ids " + ",".join(dup[:8])
     # accessible names on controls
+    # A control inside a closed <details> is not in the accessibility tree, and
+    # Chrome reports an empty innerText for it while still resolving geometry:
+    # judging it would flag a collapsed panel as an unnamed button. Text comes
+    # from textContent as a fallback for the same reason.
     unnamed = page.evaluate("""() => [...document.querySelectorAll('button, [role=button]')]
+      .filter(e => !e.closest('details:not([open])'))
       .filter(e => !e.hidden && e.offsetParent !== null &&
-                    !(e.innerText || '').trim() && !e.getAttribute('aria-label') && !e.getAttribute('title') &&
+                    !(e.innerText || e.textContent || '').trim() && !e.getAttribute('aria-label') && e.getAttribute('title') === null &&
                     !e.getAttribute('aria-labelledby'))
       .map(e => e.outerHTML.slice(0, 90))""")
     assert not unnamed, label + ": unnamed buttons " + str(unnamed[:3])

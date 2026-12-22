@@ -12,6 +12,10 @@
     return v === key && fallback != null ? fallback : v;
   }
   var LS_CUSTOM = "u3ve.custom.v2", LS_EXP = "u3ve.experiments.v2", LS_CATALOG = "u3ve.catalog.v4";
+  /* Models synthesized in Synthesis Studio keep their own registry: they carry
+     a solved grid and belong to the catalog after a reload, not only for the
+     visit that created them. */
+  var LS_SYNTH_MODELS = "u3ve.customModels";
 
   function loadJSON(key, fb) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
   function saveJSON(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
@@ -80,10 +84,33 @@
     var pending = loadJSON("u3ve.synth.pending", null);
     if (pending && pending.id && pending.synth && !U.Catalog.byId[pending.id]) {
       pending = U.Catalog.normalize ? U.Catalog.normalize(pending) : pending;
-      pending.custom = true; pending.transient = true; pending._compiled = null;
+      pending.custom = true; pending.transient = false; pending._compiled = null;
       U.Catalog.register(pending);
+      saveSynthModel(pending);
       try { localStorage.removeItem("u3ve.synth.pending"); } catch (e) {}
     }
+    loadSynthModels();
+  }
+  function saveSynthModel(model) {
+    if (!model || !model.id) return;
+    var rows = loadJSON(LS_SYNTH_MODELS, []);
+    if (!Array.isArray(rows)) rows = [];
+    var clean = {};
+    Object.keys(model).forEach(function (k) { if (k !== "_compiled") clean[k] = model[k]; });
+    var at = rows.findIndex(function (m) { return m && m.id === clean.id; });
+    if (at >= 0) rows[at] = clean; else rows.push(clean);
+    while (rows.length > 40) rows.shift();
+    saveJSON(LS_SYNTH_MODELS, rows);
+  }
+  function loadSynthModels() {
+    var rows = loadJSON(LS_SYNTH_MODELS, []);
+    if (!Array.isArray(rows)) return;
+    rows.forEach(function (m) {
+      if (!m || !m.id || U.Catalog.byId[m.id]) return;
+      var model = U.Catalog.normalize ? U.Catalog.normalize(m) : m;
+      model.custom = true; model.transient = false; model._compiled = null;
+      U.Catalog.register(model);
+    });
   }
   function persistCustom() {
     var arr = U.Catalog.models.filter(function (m) { return m.custom && !m.transient; }).map(function (m) {
@@ -1029,21 +1056,28 @@
      иначе из анализа, иначе из идентификатора. */
   function currentModel() { return U.Catalog.byId[State.modelId] || null; }
 
-  function openSolver() {
-    var model = currentModel();
-    if (!model) { toast("No model is selected."); return; }
-    if (!U.SolverHandoff) { toast("Solver handoff is not loaded."); return; }
-    var text = U.SolverHandoff.fromModel(model);
-    var isOpt = model.family === "optimization";
-    var res = U.SolverHandoff.offer(text, {
-      mode: isOpt ? "optimize" : "solve",
-      engine: isOpt ? "highs" : "builtin",
-      title: model.title || model.id,
-      modelId: model.id,
-      source: "stand"
-    });
-    if (!res.ok) { toast(res.message || "Could not open Solver."); return; }
-    location.href = "solver.html?from=stand";
+  function openSolver(opts) {
+    var nav = !!(opts && opts.nav);
+    var model = currentModel(), sent = false;
+    if (model && U.SolverHandoff) {
+      var isOpt = model.family === "optimization";
+      var res = U.SolverHandoff.offer(U.SolverHandoff.fromModel(model), {
+        mode: isOpt ? "optimize" : "solve",
+        engine: isOpt ? "highs" : "builtin",
+        title: model.title || model.id,
+        modelId: model.id,
+        source: "stand"
+      });
+      sent = !!res.ok;
+      if (!res.ok) toast(res.message || "Could not open Solver.");
+    } else if (!model) {
+      toast("No model is selected.");
+    } else {
+      toast("Solver handoff is not loaded.");
+    }
+    /* The header link is navigation first: an empty Solver is better than a
+       dead click, so a failed handoff no longer strands the reader here. */
+    if (sent || nav) location.href = "solver.html?from=stand";
   }
   function modelLabel(m) {
     if (m && m.title) return m.title;
@@ -1189,7 +1223,7 @@
     return {
       schema: "u3ve.stand.audit/1.0",
       generatedAt: new Date().toISOString(),
-      product: "U3VE v26.0",
+      product: "U3VE v29.7",
       model: { id: (m && m.id) || State.modelId, title: modelLabel(m), family: State.analysis ? State.analysis.family : null },
       params: clone(State.params),
       indicators: State.result ? State.result.indicators : [],
@@ -1236,7 +1270,7 @@
       panels: (r ? r.views : []).map(function (x) { return { id: x.id, title: x.title, type: x.type }; }),
       animations: [{ type: "auto-rotate", enabled: State.autoRotate }],
       performance: r ? r.meta : {}, validation: v ? { score: v.score, status: v.status, checks: v.checks } : null,
-      provenance: { generatedBy: "U3VE v26.0", runtime: "u3ve/26.0", timestamp: new Date().toISOString() }
+      provenance: { generatedBy: "U3VE v29.7", runtime: "u3ve/29.7", timestamp: new Date().toISOString() }
     };
   }
 
@@ -1614,7 +1648,11 @@
       else if (act === "set-b") { State.compareB = id; renderTab(); }
       else if (act === "download-exp") download("u3ve-experiments.json", JSON.stringify(State.experiments, null, 2));
       else if (act === "download-audit") download("u3ve-stand-audit.json", JSON.stringify(buildAuditPackage(), null, 2));
-      else if (act === "copy-spec") { navigator.clipboard && navigator.clipboard.writeText($("#spec-pre").textContent); toast(T("experiments.copied")); }
+      else if (act === "copy-spec") {
+        U.copyText($("#spec-pre").textContent).then(function (ok) {
+          toast(ok ? T("experiments.copied") : "Clipboard unavailable — use Download");
+        });
+      }
       else if (act === "download-spec") download("u3ve-scene-" + State.modelId + ".json", JSON.stringify(buildSpec(), null, 2));
       else if (act === "open-atlas") openAtlasNode(id);
     });
@@ -1641,7 +1679,7 @@
     $("#btn-save").addEventListener("click", function () { State.tab = "experiments"; renderTab(); var i = $("#exp-name"); if (i) i.focus(); });
     $("#btn-export").addEventListener("click", function () { download("u3ve-scene-" + State.modelId + ".json", JSON.stringify(buildSpec(), null, 2)); });
     if ($("#btn-solver")) $("#btn-solver").addEventListener("click", openSolver);
-    if ($("#nav-solver")) $("#nav-solver").addEventListener("click", function (e) { e.preventDefault(); openSolver(); });
+    if ($("#nav-solver")) $("#nav-solver").addEventListener("click", function (e) { e.preventDefault(); openSolver({ nav: true }); });
     $("#btn-compose").addEventListener("click", function () { if (U.Composer) U.Composer.open(); });
     $("#btn-support").addEventListener("click", function () { if (U.Composer) U.Composer.support(); });
     $("#btn-arch").addEventListener("click", function () { if (U.Composer) U.Composer.architecture(); });
@@ -1846,7 +1884,7 @@
     var routeAtlas = State.treeNode && U.AtlasImport ? U.AtlasImport.byId(State.treeNode) : null;
     State.context = route.context || (routeAtlas ? routeAtlas.label : "");
     postToHost("u3ve:ready", {
-      version: "26.0", schemaVersion: "13.0", locale: State.locale,
+      version: "29.7", schemaVersion: "13.0", locale: State.locale,
       context: State.context, treeNode: State.treeNode, node: State.nodeId,
       nodes: U.Nodes ? U.Nodes.list.map(function (n) {
         var list = nodeModels(n.id);
