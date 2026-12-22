@@ -97,7 +97,7 @@ DOCS = [
     "TZ_MATHESIS.md", "RESEARCH_MATHESIS.md", "REPORT_MATHESIS.md", "DELIVERY_MATHESIS.md",
     "AUDIT_V15.md", "AUDIT_NL_V15.md", "TZ_V16.md", "RESEARCH_V16.md", "FINDINGS_V16.md",
     "ADR_013_NEXUS_ONTOLOGY.md", "ADR_014_TYPED_PORTS.md", "ADR_015_BOND_GRAPH_SEMANTICS.md",
-    "ADR_016_PROBLEM_COMPILATION.md", "SPEC_V19_MATHESIS.md", "LLM_CONTRACT_V30.md",
+    "ADR_016_PROBLEM_COMPILATION.md", "SPEC_V19_MATHESIS.md", "LLM_CONTRACT_V30.md", "API_MAP.md",
     "SPEC_UI_SCROLL_TEX.md", "TZ_V17.md", "AUDIT_V17.md", "GAPS_V17.md",
     # TZ_V20.md is a specification (the unificator contract), not a handoff note: it ships.
     "TZ_V20.md", "DEPLOY.md", "PORTING_REPORT.md", "PLAN.md", "REPORT.md", "DEMO.md",
@@ -136,7 +136,7 @@ TOOL_GLOBS = ("*.js", "*.py", "*.sh", "*.json")
 # gates produced (corpus measurement, D28 red/green logs).
 EXTRA_DIRS = ("server", "mathesis-library", "integration", "source-docs", "ui-audit-v9", "data", "captain", "research",
               "deploy", "tests", "dist", "audits", "s2m_atlas", "fixtures", "artifacts", "lock", ".github")
-EXTRA_FILES = ("universal.config.json", "atlas.html", "llm-selftest.html", "handoff-registry.json", "demo_v22.sh",
+EXTRA_FILES = ("universal.config.json", "atlas.html", "llm-selftest.html", "workbench.html", "handoff-registry.json", "demo_v22.sh",
                # The gate suite reads these: the anti-fixture scope manifest, the pinned
                # environment and the CI definition are part of what a delivery claims.
                "scope-manifest.json", "package.json", "package-lock.json", "requirements.txt",
@@ -144,7 +144,7 @@ EXTRA_FILES = ("universal.config.json", "atlas.html", "llm-selftest.html", "hand
                "v22-synthesis.png", "v22-dist-synthesis.png", ".gitignore",
                "registry.json", "requirements.json", "version.json")
 TOP_HTML = ("index.html", "integration-demo.html", "universal-demo.html", "data-demo.html",
-            "synthesis.html", "nexus.html", "mathesis.html", "solver.html")
+            "synthesis.html", "nexus.html", "mathesis.html", "solver.html", "workbench.html")
 
 
 def sha256_file(path: Path) -> str:

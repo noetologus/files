@@ -27,7 +27,7 @@ E2E_RUN=0
 E2E_SKIP=0
 E2E_FAIL=0
 
-E2E_GATES=(e2e deep-e2e ingest-e2e ui-audit ui-theme-audit data-e2e synthesis-e2e nexus-e2e scroll-e2e solver-plus-e2e handoff-nav-e2e engine-serve-check theme-consistency llm-panel-e2e)
+E2E_GATES=(e2e deep-e2e ingest-e2e ui-audit ui-theme-audit data-e2e synthesis-e2e nexus-e2e scroll-e2e solver-plus-e2e handoff-nav-e2e engine-serve-check theme-consistency llm-panel-e2e workbench-e2e)
 
 skip_e2e() {  # skip_e2e <reason> [count]
   local count="${2:-${#E2E_GATES[@]}}"
@@ -126,6 +126,18 @@ node_gate "problem"     problem-check.js
 # coverage closes over every author row, contradictions and index-open goals are named, and
 # the layer owns no second solver (INV-3 checked by counting call sites).
 node_gate "unify"       unify-check.js
+# v30 workbench M1: API map, store, journal, refine, gates, migration,
+# determinism, pack export and the S1 end-to-end stateHash contract.
+node_gate "api-map"     api-map-check.js
+node_gate "wb-store"    store-check.js
+node_gate "wb-journal"  journal-check.js
+node_gate "wb-refine"   refine-check.js
+node_gate "wb-gates"    gates-check.js
+node_gate "wb-migration" migration-check.js
+node_gate "wb-security" v30-security-check.js
+node_gate "wb-determinism" determinism-check.js
+node_gate "wb-export"   export-check.js
+node_gate "wb-s1"       s1-check.js
 
 banner "packaging gates"
 PY="$(command -v python3 || true)"

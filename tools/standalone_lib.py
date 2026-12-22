@@ -49,6 +49,7 @@ PAGE_CSS = {
 PAGES = (
     "index.html", "synthesis.html", "nexus.html", "atlas.html",
     "data-demo.html", "universal-demo.html", "integration-demo.html", "mathesis.html", "solver.html",
+    "workbench.html",
 )
 
 

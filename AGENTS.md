@@ -768,3 +768,19 @@ network at runtime. Three pages share one runtime:
   `llm-transport` (42), `deploy-check`, `deploy-site.py --check`.
 - `tools/build-release.py` writes the full-tree zip with 0644 entries and a
   fixed stamp; `--check` rejects an archive whose entries are not readable.
+
+## v30 Workbench M1 (current)
+- `workbench.html` + `assets/shell.js` / `assets/workbench.css` are the M1 UI:
+  fork from the atlas, edit typed layers, run gates, commit, branch/checkout,
+  export/import packs, Markdown report and JSON certificate.
+- Core modules are pure: `assets/hash.js` (canonical JSON, SHA-256, stateHash,
+  journalHash, commitId), `assets/journal.js` (operations, replay, commits,
+  branches, verify), `assets/store.js` (IndexedDB + memory adapter, packs),
+  `assets/refine.js`, `assets/gates.js`, `assets/migrate.js`, `assets/report.js`.
+- S1 contract: the same semantic state always yields the same `stateHash`;
+  a pack round-trip preserves it. Datasets are inline in the materialized IR and
+  recorded in `project.datasets[hash]`, so `exportPack` carries their rows.
+- Gates: `wb-store`, `wb-journal`, `wb-refine`, `wb-gates`, `wb-migration`,
+  `wb-security`, `wb-determinism`, `wb-export`, `wb-s1`, `api-map`, plus the
+  `workbench-e2e` browser gate and `workbench.html` in the theme gate.
+- `node tools/api-map.js` writes `API_MAP.md`; `--check` is part of the gate.

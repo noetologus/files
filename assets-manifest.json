@@ -74,6 +74,8 @@
     "assets/gaps/census.js",
     "assets/gaps/gap-data.js",
     "assets/gaps/panel.js",
+    "assets/gates.js",
+    "assets/hash.js",
     "assets/i18n-data.js",
     "assets/i18n.js",
     "assets/ingest/ingest-docx.js",
@@ -85,6 +87,7 @@
     "assets/ingest/ingest.js",
     "assets/integration/u3ve-bridge.js",
     "assets/integration/u3ve-embed.js",
+    "assets/journal.js",
     "assets/mathesis/causal.js",
     "assets/mathesis/equations.js",
     "assets/mathesis/graph.js",
@@ -96,6 +99,7 @@
     "assets/mathesis/ontology.js",
     "assets/mathesis/reasoning.js",
     "assets/mathesis/ui.js",
+    "assets/migrate.js",
     "assets/models/catalog.js",
     "assets/models/energy.js",
     "assets/models/nodes.js",
@@ -114,19 +118,23 @@
     "assets/nexus/ui.js",
     "assets/nexus/units.js",
     "assets/presentation.js",
+    "assets/refine.js",
     "assets/render/axis-basis.js",
     "assets/render/canvas2d.js",
     "assets/render/chart-basis.js",
     "assets/render/charts.js",
     "assets/render/holo3d.js",
     "assets/render/scene3d.js",
+    "assets/report.js",
     "assets/scroll-mode.js",
     "assets/scroll.css",
+    "assets/shell.js",
     "assets/solver/solver-charts.js",
     "assets/solver/solver-core.js",
     "assets/solver/solver-handoff.js",
     "assets/solver/solver-ui.js",
     "assets/solver/solver.css",
+    "assets/store.js",
     "assets/style.css",
     "assets/synth/atlas-system-ui.js",
     "assets/synth/atlas-system.js",
@@ -181,7 +189,8 @@
     "assets/vendor/katex/katex.min.js",
     "assets/vendor/three-warning-filter.js",
     "assets/vendor/three.min.js",
-    "assets/version.js"
+    "assets/version.js",
+    "assets/workbench.css"
   ],
   "modules": [
     {
@@ -725,7 +734,8 @@
         "mathesis.html",
         "nexus.html",
         "solver.html",
-        "synthesis.html"
+        "synthesis.html",
+        "workbench.html"
       ],
       "path": "assets/expr.js",
       "sha256": "34b3fd80d186018a7270c9d583ea2eb362cdf9324b95e26d1e42b0b938aab452"
@@ -762,6 +772,24 @@
       ],
       "path": "assets/gaps/panel.js",
       "sha256": "2830aea1968465ade19fa8fcc86a9e6d6c20a5f6335e8278c685c7f79d50891b"
+    },
+    {
+      "artifacts": [],
+      "bytes": 7671,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/gates.js",
+      "sha256": "98d1aa2ceb73bed595932e6c9b789b621a68c33891773f0be7780287357df5b6"
+    },
+    {
+      "artifacts": [],
+      "bytes": 6715,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/hash.js",
+      "sha256": "0e16d15ab82cbecb63a584fcdd5e782820fec5e982a02dd636e5efd2e4f6f004"
     },
     {
       "artifacts": [
@@ -910,6 +938,15 @@
       "sha256": "fd3da46cf2a2a8a647d1aa532afd573e8ee37d88724ab4724325ed4608eaa1c8"
     },
     {
+      "artifacts": [],
+      "bytes": 25943,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/journal.js",
+      "sha256": "caced61a297864b5e1d3aba36df2f0168291d910e01a543e5d10ac44f50ccfeb"
+    },
+    {
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
@@ -1020,6 +1057,15 @@
       "sha256": "47aeaae8538ef7d88a7ecdda4e4377a18e9078d696b43e3c62c95e3fa4b93b67"
     },
     {
+      "artifacts": [],
+      "bytes": 6720,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/migrate.js",
+      "sha256": "9389e71b6f7b095e68e2ba21b745e90bb650464c8332a544d4eec13d955b270a"
+    },
+    {
       "artifacts": [
         "u3ve-standalone.html",
         "u3ve-synthesis-standalone.html"
@@ -1086,7 +1132,8 @@
       ],
       "bytes": 22516,
       "pages": [
-        "nexus.html"
+        "nexus.html",
+        "workbench.html"
       ],
       "path": "assets/nexus/assembler.js",
       "sha256": "01229713868f74e6d025217dcd351f7a6914ccda32d267f15f20b56d62e7d03c"
@@ -1108,7 +1155,8 @@
       ],
       "bytes": 4259,
       "pages": [
-        "nexus.html"
+        "nexus.html",
+        "workbench.html"
       ],
       "path": "assets/nexus/conflicts.js",
       "sha256": "faca28e87c9cbd1421047fa820a241ed817229cf3378462cb1ecdcecf1c86292"
@@ -1141,7 +1189,8 @@
       ],
       "bytes": 11546,
       "pages": [
-        "nexus.html"
+        "nexus.html",
+        "workbench.html"
       ],
       "path": "assets/nexus/ontology.js",
       "sha256": "bc18adb675c85ff6bbb1736ca820ea48a3eca1308ab8c837ea3d99a4ca316947"
@@ -1152,7 +1201,8 @@
       ],
       "bytes": 7945,
       "pages": [
-        "nexus.html"
+        "nexus.html",
+        "workbench.html"
       ],
       "path": "assets/nexus/presets.js",
       "sha256": "b708c3429b89b0d46f8306a635c8b2276d93228aac538bf8d2db976a187cd16a"
@@ -1163,7 +1213,8 @@
       ],
       "bytes": 7345,
       "pages": [
-        "nexus.html"
+        "nexus.html",
+        "workbench.html"
       ],
       "path": "assets/nexus/structure.js",
       "sha256": "835bae1620be036b33429ea196f5f0ee9c7fbbe3a7a61bf341d831432979a650"
@@ -1174,7 +1225,8 @@
       ],
       "bytes": 9721,
       "pages": [
-        "nexus.html"
+        "nexus.html",
+        "workbench.html"
       ],
       "path": "assets/nexus/typed.js",
       "sha256": "fde0d24082879ed12f34efdd57570ed251a847f0ed56e3ccbaccde0a017ba171"
@@ -1200,7 +1252,8 @@
       "pages": [
         "mathesis.html",
         "nexus.html",
-        "synthesis.html"
+        "synthesis.html",
+        "workbench.html"
       ],
       "path": "assets/nexus/units.js",
       "sha256": "f56640dde8d47774a2edcf362ff3204749f0794655b4c515c8ae29fe24201bd8"
@@ -1215,6 +1268,15 @@
       ],
       "path": "assets/presentation.js",
       "sha256": "f286f5fc3db3b99cf9524c166c5b0f1d452f73d56badbc78d82e9ce94d287123"
+    },
+    {
+      "artifacts": [],
+      "bytes": 3424,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/refine.js",
+      "sha256": "302b287e430edfadee2f42916928263956f6cfa214b2abdac579b5a36f9734e6"
     },
     {
       "artifacts": [
@@ -1291,6 +1353,15 @@
       "sha256": "e67d6946d84d52ec472e43ceb17ec93c179439878182e14eddbeb88a167971aa"
     },
     {
+      "artifacts": [],
+      "bytes": 4986,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/report.js",
+      "sha256": "1bfd28633002f54f832ad52a1445b8cc61baf7938bf1f6665e594470b186774c"
+    },
+    {
       "artifacts": [
         "u3ve-mathesis-standalone.html",
         "u3ve-nexus-standalone.html",
@@ -1306,6 +1377,15 @@
       ],
       "path": "assets/scroll-mode.js",
       "sha256": "31602a738754293cb92d2403122e3ad1d81200f1b0a44524e615af3b0e12646c"
+    },
+    {
+      "artifacts": [],
+      "bytes": 23301,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/shell.js",
+      "sha256": "1862b07c2dba8f75d01ab2d925c43b006a9759b4b671e6b58dabe8578fca6ef7"
     },
     {
       "artifacts": [
@@ -1356,6 +1436,15 @@
       "sha256": "822099befa5a013f2213c3f3d0bd0e7f3f04d0f65072e702ece4e5780aa8424e"
     },
     {
+      "artifacts": [],
+      "bytes": 14145,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/store.js",
+      "sha256": "c1eb1b083f7e9e72954c05e4d923db9288bfd525d703c4b2d03782773c8c948c"
+    },
+    {
       "artifacts": [
         "u3ve-synthesis-standalone.html"
       ],
@@ -1389,7 +1478,8 @@
         "index.html",
         "mathesis.html",
         "solver.html",
-        "synthesis.html"
+        "synthesis.html",
+        "workbench.html"
       ],
       "path": "assets/synth/bank.js",
       "sha256": "d80834447994a9c0e37e4d08d485379acb8002352c14b9d9d7d157ac1fee8043"
@@ -1827,7 +1917,8 @@
         "nexus.html",
         "solver.html",
         "synthesis.html",
-        "universal-demo.html"
+        "universal-demo.html",
+        "workbench.html"
       ],
       "path": "assets/theme-boot.js",
       "sha256": "677a90b09cf1aa72283e850c60554ef13b5e0257f2e06f209b9e6329f1fa5dc8"
@@ -2020,7 +2111,8 @@
         "mathesis.html",
         "nexus.html",
         "solver.html",
-        "synthesis.html"
+        "synthesis.html",
+        "workbench.html"
       ],
       "path": "assets/version.js",
       "sha256": "4911267bc7d50f25c6a65af8a601b3bfb56db2a18fc6d21cf04d76115ecf2565"

@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Browser E2E for the v30 Workbench S1 path.
+
+Fork a project, add a formula layer, see the gate refuse an invented symbol,
+commit, reload from IndexedDB, toggle the layer and export a pack.
+"""
+from __future__ import annotations
+
+import contextlib
+import http.server
+import os
+import socket
+import socketserver
+import sys
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+class QuietServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def handle_error(self, request, client_address):
+        pass
+
+
+@contextlib.contextmanager
+def server():
+    port = free_port()
+    handler = lambda *a, **k: QuietHandler(*a, directory=str(ROOT), **k)  # noqa: E731
+    httpd = QuietServer(("127.0.0.1", port), handler)
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield port
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def run() -> int:
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception as exc:  # pragma: no cover - optional dependency
+        print(f"SKIP workbench-e2e: Playwright is not installed ({exc.__class__.__name__}).")
+        return 0
+
+    with server() as port:
+        base = f"http://127.0.0.1:{port}"
+        with sync_playwright() as pw:
+            try:
+                browser = pw.chromium.launch()
+            except Exception:
+                try:
+                    browser = pw.chromium.launch(executable_path=os.environ.get("U3VE_CHROMIUM"), args=["--no-sandbox"])
+                except Exception as exc:
+                    print(f"SKIP workbench-e2e: Chromium is not available ({exc.__class__.__name__}).")
+                    return 0
+            context = browser.new_context(viewport={"width": 1600, "height": 1100}, accept_downloads=True)
+            page = context.new_page()
+            errors: list[str] = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+
+            page.goto(f"{base}/workbench.html?theme=midnight", wait_until="networkidle")
+            page.wait_for_selector("#u3ve-workbench .wb", timeout=15000)
+            page.wait_for_selector(".wb-layer", timeout=15000)
+            assert page.evaluate("() => !!U3VE.Hash && !!U3VE.Journal && !!U3VE.ProjectStore && !!U3VE.Gates"), "workbench modules did not load"
+            assert page.evaluate("() => !!U3VE.Shell"), "shell did not expose U3VE.Shell"
+            project_id = page.eval_on_selector("#wb-project", "el => el.value")
+            assert project_id, "project selector is empty"
+
+            page.click('[data-action="add-layer"]')
+            page.fill("#wb-add-title", "E2E formulas")
+            page.select_option("#wb-add-kind", "equations")
+            page.fill("#wb-add-text", "gas_p = 0.5 * gas_p_max")
+            page.click('[data-action="add-submit"]')
+            page.wait_for_function("() => [...document.querySelectorAll('.wb-frag')].some(x => x.textContent.includes('gas_p'))", timeout=15000)
+            assert "BLOCKED" in page.text_content(".wb-verdict"), "an invented symbol must block the gate"
+            assert page.evaluate("() => document.querySelectorAll('.wb-layer').length") >= 2, "new layer is not visible"
+
+            page.click('[data-action="add-layer"]')
+            page.fill("#wb-add-title", "E2E SCADA")
+            page.select_option("#wb-add-kind", "data")
+            page.set_input_files("#wb-add-file", {
+                "name": "scada.csv", "mimeType": "text/csv",
+                "buffer": b"t,gas_p\n1,4.1\n2,4.0\n3,3.9\n4,4.2\n5,4.0\n6,3.8\n",
+            })
+            page.click('[data-action="add-submit"]')
+            page.wait_for_function("() => document.querySelectorAll('.wb-layer').length >= 3", timeout=15000)
+            assert page.evaluate("() => document.querySelectorAll('.wb-frag').length") >= 1, "formula fragment was lost after CSV import"
+
+            page.once("dialog", lambda d: d.accept("E2E commit"))
+            page.click('[data-action="commit"]')
+            page.wait_for_selector(".wb-commit-row", timeout=15000)
+            page.click('[data-action="verify-chain"]')
+            assert "verified" in page.text_content(".wb-status"), "commit chain did not verify"
+            before = page.evaluate(
+                """async (id) => {
+                  const s = U3VE.ProjectStore.create(U3VE.ProjectStore.idbAdapter('u3ve'));
+                  const p = await s.getProject(id);
+                  const m = U3VE.Journal.materialize(p);
+                  return U3VE.Hash.stateHash({ ir: m.ir, interface: m.interface, pins: m.pins });
+                }""",
+                project_id,
+            )
+
+            page.reload(wait_until="networkidle")
+            page.wait_for_selector(".wb-layer", timeout=15000)
+            page.wait_for_selector(".wb-commit-row", timeout=15000)
+            after = page.evaluate(
+                """async (id) => {
+                  const s = U3VE.ProjectStore.create(U3VE.ProjectStore.idbAdapter('u3ve'));
+                  const p = await s.getProject(id);
+                  const m = U3VE.Journal.materialize(p);
+                  return U3VE.Hash.stateHash({ ir: m.ir, interface: m.interface, pins: m.pins });
+                }""",
+                project_id,
+            )
+            assert before == after, f"reload changed stateHash: {before} != {after}"
+
+            page.locator('.wb-layer input[data-action="toggle"]').nth(1).uncheck()
+            page.wait_for_timeout(300)
+            assert "BLOCKED" not in page.text_content(".wb-verdict") or page.evaluate("() => document.querySelectorAll('.wb-frag').length") == 0, "toggle did not remove the layer"
+
+            with page.expect_download() as dl:
+                page.click('[data-action="export"]')
+            download = dl.value
+            path = download.path()
+            assert path and Path(path).stat().st_size > 100, "export is empty"
+            with page.expect_download() as md:
+                page.click('[data-action="report"]')
+            report = Path(md.value.path()).read_text(encoding="utf-8")
+            assert report.startswith("# ") and "stateHash:" in report, "markdown report is incomplete"
+            with page.expect_download() as cert:
+                page.click('[data-action="certificate"]')
+            certificate = Path(cert.value.path()).read_text(encoding="utf-8")
+            assert "u3ve.certificate/1.0" in certificate and "stateHash" in certificate, "certificate is incomplete"
+            assert not errors, "page errors: " + "; ".join(errors)
+            context.close()
+            browser.close()
+    print("PASS workbench-e2e · add/commit/reload/toggle/export")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(run())
