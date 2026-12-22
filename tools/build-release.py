@@ -7,12 +7,13 @@ delivery archive from tools/package.py already writes 0644; this builder does
 the same for the "full" archive, from the git index, with a fixed timestamp.
 
 Usage:
-    python3 tools/build-release.py --out /tmp/u3ve-v29.7-full.zip
-    python3 tools/build-release.py --check /tmp/u3ve-v29.7-full.zip
+    python3 tools/build-release.py --out releases/u3ve-v30.0-full.zip
+    python3 tools/build-release.py --check releases/u3ve-v30.0-full.zip
 """
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 import zipfile
@@ -20,7 +21,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STAMP = (1980, 1, 1, 0, 0, 0)
-PREFIX = "u3ve-v29.7"
+def release_version() -> str:
+    data = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
+    parts = str(data.get("version", "0.0.0")).split(".")
+    return f"{parts[0]}.{parts[1] if len(parts) > 1 else '0'}"
+
+PREFIX = f"u3ve-v{release_version()}"
 MODE = 0o644
 # The base deploy tree intentionally omits the Solver Plus artifact and two
 # generated adapters. The full release is the complete tree, so include them
