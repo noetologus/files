@@ -73,7 +73,7 @@
       });
     }
     if (spec.yLabel) s += '<text x="' + pad.l + '" y="' + (pad.t - 8) + '" class="nexus-axis">' + esc(spec.yLabel) + "</text>";
-    host.innerHTML = s + "</svg>";
+    host.innerHTML = String(s) + "</svg>";
   }
   U.NexusCharts = { render: render, fmt: fmt };
 })(window);

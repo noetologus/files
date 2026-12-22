@@ -9,7 +9,7 @@
 <title>U3VE Mathesis — applied philosophy → ontology → digital twin</title>
 <meta name="theme-color" content="#071018"/>
 <meta name="description" content="A deterministic captain pipeline: collect domain language, build a typed ontology and causal graph, synthesize auditable equations, and climb to a calibrated digital twin."/>
-<script src="assets/version.js?v=9aa24b2c86"></script>
+<script src="assets/version.js?v=bd85e9df24"></script>
 <script src="assets/theme-boot.js?v=677a90b09c"></script>
 <link rel="stylesheet" href="assets/style.css?v=96b3454ab9"/>
 <link rel="stylesheet" href="assets/themes.css?v=4f9819d445"/>
@@ -43,6 +43,7 @@
     <select data-theme-select aria-label="Theme"></select>
     <a class="btn ghost" href="index.html" style="text-decoration:none">← Main stand</a>
     <a class="btn ghost" href="synthesis.html?v=240" style="text-decoration:none">Synthesis</a>
+    <a class="btn ghost" href="workbench.html" style="text-decoration:none">Workbench</a>
     <a class="btn ghost" href="solver.html" style="text-decoration:none">Solver</a>
     <a class="btn ghost" href="nexus.html" style="text-decoration:none">Nexus</a>
     <a class="btn ghost" href="atlas.html" style="text-decoration:none">Atlas tree</a>
@@ -111,6 +112,8 @@
           <datalist id="mg-llm-models"></datalist>
           <label class="mg-label" for="mg-llm-key">API key</label>
           <input id="mg-llm-key" class="mg-input" type="password" spellcheck="false" autocomplete="off"/>
+          <label class="mg-label" for="mg-llm-proxy">Proxy / relay (optional)</label>
+          <input id="mg-llm-proxy" class="mg-input" type="url" spellcheck="false" autocomplete="off" placeholder="http://localhost:8787"/>
           <label class="mg-check"><input type="checkbox" id="mg-llm-remember"/> remember this key in this browser (otherwise it dies with the tab)</label>
           <div class="mg-row mg-llm-row">
             <label class="mg-label" for="mg-llm-json-mode">JSON mode</label>
@@ -124,6 +127,8 @@
           </div>
           <div class="mg-row">
             <button class="btn ghost" id="mg-llm-test" type="button">Test connection</button>
+            <button class="btn ghost" id="mg-llm-verify" type="button">Verify model</button>
+            <button class="btn ghost" id="mg-llm-diagnose" type="button">Diagnostics</button>
             <button class="btn ghost" id="mg-llm-save" type="button">Save connection</button>
             <button class="btn ghost" id="mg-llm-clear" type="button">Forget key</button>
           </div>
@@ -207,7 +212,7 @@
 
 <script src="assets/theme.js?v=5ce43b12d7"></script>
 <script src="assets/vendor/katex/katex.min.js?v=e6bfe5deeb"></script>
-<script src="assets/tex.js?v=d0caa58737"></script>
+<script src="assets/tex.js?v=e14d3e5b6a"></script>
 <script src="assets/scroll-mode.js?v=31602a7387"></script>
 <script>U3VE.Theme.init();</script>
 <script src="assets/expr.js?v=34b3fd80d1"></script>
@@ -260,8 +265,8 @@
 <script src="assets/ui/handoff-panel.js?v=3d768d0310"></script>
 <script src="assets/mathesis/mathesis.js?v=acfcdcb9c9"></script>
 <script src="assets/mathesis/ui.js?v=47aeaae853"></script>
-<script src="assets/mathesis/llm-client.js?v=276f5fae29"></script>
-<script src="assets/mathesis/llm-ui.js?v=ab5f957c90"></script>
+<script src="assets/mathesis/llm-client.js?v=05700d53f2"></script>
+<script src="assets/mathesis/llm-ui.js?v=14b93351c3"></script>
 <script src="assets/application/deep-api.js?v=a2f9075703"></script>
 <script>
 /* A static stand is served by a process that may not own the tree, so a module
@@ -275,7 +280,7 @@
    The rule is simple — no button may be quiet. */
 (function () {
   var FILES = ["assets/mathesis/llm-client.js", "assets/mathesis/llm-ui.js"];
-  var BTNS = ["mg-llm-test", "mg-llm-save", "mg-llm-clear", "mg-llm-use", "mg-llm-delete", "mg-deep-llm"];
+  var BTNS = ["mg-llm-test", "mg-llm-verify", "mg-llm-diagnose", "mg-llm-save", "mg-llm-clear", "mg-llm-use", "mg-llm-delete", "mg-deep-llm"];
   var stamp = document.getElementById("mg-llm-stamp");
   var U = window.U3VE || {};
 

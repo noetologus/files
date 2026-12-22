@@ -92,3 +92,14 @@
 .wb-agg-row { display: flex; gap: 7px; align-items: center; padding: 5px 6px; border: 1px solid var(--line, #1d3a46); border-radius: 6px; }
 .wb-agg-row input[type="text"] { width: 90px; }
 .wb-agg-row span { color: var(--muted, #7fa4b0); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wb-crossnav { display:flex; gap:6px; flex-wrap:wrap; padding:8px 14px; border-bottom:1px solid var(--line,#1d3a46); background:var(--panel,#08141b); position:sticky; top:0; z-index:5; }
+.wb-crossnav a { color:var(--muted,#7fa4b0); text-decoration:none; font:11px/1.4 ui-monospace,monospace; padding:4px 7px; border:1px solid var(--line,#1d3a46); border-radius:4px; }
+.wb-crossnav a:hover, .wb-crossnav a:focus-visible { color:var(--text,#e8f4f7); border-color:var(--accent,#5ef2ff); }
+.wb-fork, .wb-iface, .wb-diff { border-color: var(--cyan, #5ef2ff); }
+.wb-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.wb-diff-table { display: grid; gap: 4px; margin-top: 6px; }
+.wb-diff-row { display: flex; gap: 8px; align-items: center; padding: 4px 6px; border: 1px solid var(--line, #1d3a46); border-radius: 5px; font-size: 11px; }
+.wb-diff-row.added { border-left: 3px solid #7dffb0; }
+.wb-diff-row.removed { border-left: 3px solid #ff8b7a; }
+.wb-diff-row.changed { border-left: 3px solid #ffb15c; }
+.wb-diff-row code { color: var(--muted, #7fa4b0); }

@@ -691,7 +691,7 @@ _no enumerable exports_
 | `PAYLOAD_SCHEMA` | string "u3ve.mathesis.llm-payload/1.2" |
 | `PROFILES_KEY` | string "u3ve.mathesis.llm.profiles" |
 | `PROFILES_SCHEMA` | string "u3ve.mathesis.llm-profiles/1.1" |
-| `PROVIDERS` | array[8] |
+| `PROVIDERS` | array[9] |
 | `ROLES` | array[4] |
 | `SCHEMA` | string "u3ve.mathesis.llm/1.2" |
 | `SORTS` | array[5] |
@@ -737,6 +737,7 @@ _no enumerable exports_
 | `profilesDoc` | function(1) · function profilesDoc(storage) { |
 | `provider` | function(1) · function provider(id) { |
 | `providers` | function(0) · function () { return PROVIDERS.slice(); } |
+| `proxyRequired` | function(1) · function proxyRequired(cfg) { |
 | `runTask` | function(2) · function runTask(cfg, opts) { |
 | `saveConfig` | function(2) · function saveConfig(storage, cfg) { |
 | `saveKey` | function(3) · function saveKey(browserStorage, session, cfg) { |
@@ -747,6 +748,8 @@ _no enumerable exports_
 | `testConnection` | function(2) · function testConnection(cfg, opts) { |
 | `toBank` | function(2) · function toBank(payload, opts) { |
 | `userPrompt` | function(2) · function userPrompt(text, ctx) { |
+| `validateModel` | function(2) · function validateModel(cfg, models) { |
+| `verifyModel` | function(2) · function verifyModel(cfg, opts) { |
 
 ## `U.MathesisLLMUI`
 
@@ -754,6 +757,7 @@ _no enumerable exports_
 |---|---|
 | `askGate` | function(0) · function askGate() { |
 | `config` | function(0) · function config() { |
+| `diagnose` | function(0) · function diagnose() { |
 | `exportConnections` | function(0) · function exportConnections() { |
 | `forget` | function(0) · function forget() { |
 | `importConnections` | function(1) · function importConnections(file) { |
@@ -768,6 +772,7 @@ _no enumerable exports_
 | `steps` | function(0) · function steps() { |
 | `test` | function(0) · function test() { |
 | `use` | function(0) · function use() { |
+| `verify` | function(0) · function verify() { |
 
 ## `U.MathesisLexicon`
 
@@ -1517,8 +1522,8 @@ _no enumerable exports_
 
 | export | signature |
 |---|---|
-| `full` | string "30.0.0" |
-| `text` | string "30.0" |
+| `full` | string "30.1.0" |
+| `text` | string "30.1" |
 
 ## `U.Validation`
 

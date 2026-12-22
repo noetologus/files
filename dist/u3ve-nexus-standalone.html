@@ -11,7 +11,7 @@
 (function (root) {
 "use strict";
 var U = root.U3VE = root.U3VE || {};
-U.VERSION = { text: "30.0", full: "30.0.0" };
+U.VERSION = { text: "30.1", full: "30.1.0" };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script>
@@ -1813,7 +1813,7 @@ display: none;
       </svg>
     </div>
     <div class="brand-text">
-      <div class="wordmark">U3VE <span>NEXUS</span> <em>v30.0</em></div>
+      <div class="wordmark">U3VE <span>NEXUS</span> <em>v30.1</em></div>
       <div class="tagline">typed model synthesis · energy nodes · ports → equations → DAE</div>
     </div>
   </div>
@@ -1827,6 +1827,7 @@ display: none;
     <a class="btn ghost" href="u3ve-synthesis-standalone.html" style="text-decoration:none">Synthesis Studio</a>
     <a class="btn ghost" href="u3ve-solver-standalone.html" style="text-decoration:none">Solver</a>
     <a class="btn ghost" href="u3ve-mathesis-standalone.html" style="text-decoration:none">Mathesis</a>
+    <a class="btn ghost" href="workbench.html" style="text-decoration:none">Workbench</a>
     <a class="btn ghost" href="atlas.html" style="text-decoration:none">Atlas tree</a>
     <a class="btn ghost" href="TZ_V14.md" style="text-decoration:none">TZ v14</a>
   </div>
@@ -2305,7 +2306,11 @@ var el = list[i];
 if (el.getAttribute("data-tex-done") === "1") continue;
 var src = el.getAttribute("data-tex") || el.textContent;
 var html = render(src, Object.assign({ display: el.hasAttribute("data-tex-display") }, opts || {}));
-if (html) { el.innerHTML = html; el.setAttribute("data-tex-done", "1"); n++; }
+if (html) {
+el.innerHTML = html;
+el.setAttribute("data-tex-done", "1");
+n++;
+}
 }
 return n;
 }
@@ -4768,7 +4773,7 @@ s += '<text x="' + (pad.l + si * 100 + 11) + '" y="15" class="nexus-legend">' + 
 });
 }
 if (spec.yLabel) s += '<text x="' + pad.l + '" y="' + (pad.t - 8) + '" class="nexus-axis">' + esc(spec.yLabel) + "</text>";
-host.innerHTML = s + "</svg>";
+host.innerHTML = String(s) + "</svg>";
 }
 U.NexusCharts = { render: render, fmt: fmt };
 })(window);
@@ -5084,7 +5089,7 @@ var r = state.result, host = $("#nexus-metrics"), status = $("#nexus-result-stat
 if (!r || !r.ok) {
 status.textContent = r ? "failed" : "not solved"; status.className = "nexus-tag bad";
 host.innerHTML = '<div class="nexus-empty">' + esc(r && r.error || "No solution yet.") + "</div>";
-["supply", "soc", "lines", "import"].forEach(function (k) { $("#nexus-chart-" + k).innerHTML = ""; });
+["supply", "soc", "lines", "import"].forEach(function (k) { $("#nexus-chart-" + k).textContent = ""; });
 return;
 }
 status.textContent = "solved"; status.className = "nexus-tag good";
@@ -5148,7 +5153,7 @@ function renderModelTab(host) {
 var c = state.model.components.filter(function (x) { return x.id === state.selected; })[0];
 if (!c) {
 host.innerHTML = '<div class="nexus-note">Select a component on the canvas. The inspector shows its typed parameters, provenance and connections.</div>' +
-'<div class="nexus-kv"><div>components</div><div>' + state.model.components.length + '</div><div>connections</div><div>' + state.model.connections.length + '</div><div>datasets</div><div>' + state.model.datasets.length + '</div><div>equations</div><div>' + (state.system ? state.system.equations.length : "—") + '</div></div>' + diagnosticsHtml();
+'<div class="nexus-kv"><div>components</div><div>' + String(state.model.components.length) + '</div><div>connections</div><div>' + String(state.model.connections.length) + '</div><div>datasets</div><div>' + String(state.model.datasets.length) + '</div><div>equations</div><div>' + String(state.system ? state.system.equations.length : "—") + '</div></div>' + diagnosticsHtml();
 return;
 }
 var type = U.NexusOntology.types[c.type];
@@ -5183,7 +5188,7 @@ var rows = state.system.equations.map(function (e) {
 var u = e.unitCheck || {};
 return '<tr><td class="mono">' + esc(e.id) + '</td><td class="tex-cell">' + eqHtml(e.lhs, "=", e.rhs, e.tex || (e.provenance && e.provenance.tex)) + '</td><td>' + esc(e.kind) + '</td><td class="' + (u.ok ? "ok" : "bad") + '">' + (u.ok ? (u.unknown ? "data" : "ok") : esc(u.reason)) + '</td><td>' + esc(e.provenance && e.provenance.source || "") + '</td></tr>';
 }).join("");
-host.innerHTML = '<div class="nexus-small">' + state.system.equations.length + " equations · " + state.system.stats.symbols + " symbols · " + state.system.stats.states + " state(s)</div>" + diagnosticsHtml() +
+host.innerHTML = '<div class="nexus-small">' + String(state.system.equations.length) + " equations · " + String(state.system.stats.symbols) + " symbols · " + String(state.system.stats.states) + " state(s)</div>" + diagnosticsHtml() +
 '<div class="nexus-table-wrap"><table class="nexus-table"><thead><tr><th>id</th><th>equation</th><th>kind</th><th>unit</th><th>source</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
 }
 function renderUnitsTab(host) {
@@ -5199,7 +5204,7 @@ return '<tr><td class="mono">' + esc(id) + '</td><td>' + esc(s.role) + '</td><td
 var verdict = issues.length
 ? '<span class="bad">' + issues.length + " unit/type issue(s)</span>"
 : '<span class="ok">all equations are dimensionally consistent</span>' + (deferred.length ? ' <span class="nexus-warn-inline" style="color:var(--muted)">· ' + deferred.length + " checked at runtime</span>" : "");
-host.innerHTML = '<div class="nexus-small">' + verdict + "</div>" +
+host.innerHTML = '<div class="nexus-small">' + String(verdict) + "</div>" +
 '<div class="nexus-table-wrap"><table class="nexus-table"><thead><tr><th>symbol</th><th>role</th><th>unit</th><th>dimension</th></tr></thead><tbody>' + symbols + "</tbody></table></div>";
 }
 function renderStructureTab(host) {
@@ -5221,7 +5226,7 @@ return '<div class="nexus-conflict"><b>' + esc(c.code) + '</b> · ' + esc(c.mess
 var rows = U.NexusConflicts.table(state.system).map(function (e) {
 return '<tr><td class="mono">' + esc(e.id) + '</td><td>' + esc(e.kind) + '</td><td>' + esc(e.source) + '</td><td class="mono">' + esc(e.ref) + '</td><td>' + esc(e.assumptions.join("; ") || "—") + '</td></tr>';
 }).join("");
-host.innerHTML = '<h3>Conflicts</h3>' + cHtml + '<h3>Equation provenance</h3><div class="nexus-table-wrap"><table class="nexus-table"><thead><tr><th>id</th><th>kind</th><th>source</th><th>ref</th><th>assumptions</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+host.innerHTML = '<h3>Conflicts</h3>' + String(cHtml) + '<h3>Equation provenance</h3><div class="nexus-table-wrap"><table class="nexus-table"><thead><tr><th>id</th><th>kind</th><th>source</th><th>ref</th><th>assumptions</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
 }
 function renderUncertaintyTab(host) {
 if (!state.system) { host.innerHTML = '<div class="nexus-empty">No system.</div>'; return; }
@@ -5229,7 +5234,7 @@ var s = state.sensitivity;
 var rows = s && s.ok ? s.rows.map(function (r) { return '<tr><td class="mono">' + esc(r.id) + '</td><td>' + esc(r.unit) + '</td><td class="mono">' + fmt(r.sensitivity, 4) + '</td><td class="' + (r.status === "identifiable" ? "ok" : r.status === "weak" ? "warn" : "bad") + '">' + esc(r.status) + '</td></tr>'; }).join("") : "";
 host.innerHTML = '<div class="nexus-small">Sensitivity is a local finite-difference probe. Rank is a numerical rank of the sensitivity matrix; it is not a proof of global identifiability.</div>' +
 '<div class="nexus-actions"><button class="btn ghost" id="nexus-run-sensitivity">Run sensitivity</button><button class="btn ghost" id="nexus-run-uncertainty">Run Monte Carlo</button></div>' +
-(s && s.ok ? '<h3>Identifiability · rank ' + s.rank + " / " + s.params.length + '</h3><div class="nexus-table-wrap"><table class="nexus-table"><thead><tr><th>parameter</th><th>unit</th><th>sensitivity</th><th>status</th></tr></thead><tbody>' + rows + "</tbody></table></div>" : "") +
+(s && s.ok ? '<h3>Identifiability · rank ' + String(s.rank) + " / " + String(s.params.length) + '</h3><div class="nexus-table-wrap"><table class="nexus-table"><thead><tr><th>parameter</th><th>unit</th><th>sensitivity</th><th>status</th></tr></thead><tbody>' + rows + "</tbody></table></div>" : "") +
 '<div id="nexus-uncertainty-chart" class="nexus-chart" style="margin-top:8px"></div>';
 var bs = $("#nexus-run-sensitivity"); if (bs) bs.addEventListener("click", runSensitivity);
 var bu = $("#nexus-run-uncertainty"); if (bu) bu.addEventListener("click", runUncertainty);

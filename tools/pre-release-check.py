@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Release preflight: no red or skipped gate, one manifest, one version, readable files."""
+from __future__ import annotations
+import argparse, hashlib, json, pathlib, subprocess, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+problems = []
+
+def check(ok: bool, label: str, detail: str = "") -> None:
+    print(("[PASS] " if ok else "[FAIL] ") + label + ((" · " + detail) if detail else ""))
+    if not ok:
+        problems.append(label)
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--live", default="")
+    a = ap.parse_args()
+    report = ROOT / "artifacts" / "gates-report.json"
+    data = {}
+    if report.is_file():
+        try:
+            data = json.loads(report.read_text(encoding="utf-8"))
+        except Exception as exc:
+            check(False, "gates-report", str(exc))
+    check(report.is_file(), "gates-report exists", str(report.relative_to(ROOT)))
+    check(int(data.get("failed", 0)) == 0, "gates-report failed=0", str(data.get("failed")))
+    check(int(data.get("skipped", 0)) == 0, "gates-report skipped=0", str(data.get("skipped")))
+    root_man = ROOT / "deploy-manifest.json"
+    dist_man = ROOT / "dist" / "deploy-manifest.json"
+    same = root_man.is_file() and dist_man.is_file() and root_man.read_bytes() == dist_man.read_bytes()
+    check(same, "deploy manifest parity root/dist")
+    workbench = [ROOT / "dist" / "workbench.html"] + [ROOT / "dist" / "assets" / n for n in (
+        "shell.js", "journal.js", "store.js", "gates.js", "aggregate.js", "xray.js",
+        "reactive.js", "worker.js", "hash.js", "migrate.js", "report.js", "refine.js",
+        "lib/ast.js", "lib/graph.js")]
+    missing = [str(p.relative_to(ROOT)) for p in workbench if not p.is_file()]
+    check(not missing, "dist carries the Workbench", ", ".join(missing[:3]))
+    modes = [p for p in workbench if p.is_file() and (p.stat().st_mode & 0o444) != 0o444]
+    check(not modes, "served files are world-readable", ", ".join(str(p) for p in modes[:3]))
+    ver = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))["version"]
+    check(ver.startswith("30."), "version is v30", ver)
+    if a.live:
+        res = subprocess.run([sys.executable, str(ROOT / "tools" / "deploy-check.js")] if False else ["node", str(ROOT / "tools" / "deploy-check.js"), "--live", a.live], cwd=ROOT, capture_output=True, text=True)
+        check(res.returncode == 0, "live deploy parity", (res.stdout or res.stderr).strip().splitlines()[-1] if (res.stdout or res.stderr).strip() else "")
+    print("PRE-RELEASE CHECK PASSED" if not problems else f"PRE-RELEASE CHECK FAILED · {len(problems)} problem(s)")
+    return 1 if problems else 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())

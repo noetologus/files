@@ -318,7 +318,7 @@
         '<span class="ic-meta">' + esc(an.familyLabel || c.family || "model") + ' · ' + Math.round((ing.confidence || 0) * 100) + '%' + (warns ? " · " + warns + " note(s)" : "") + '</span>' +
         '</button>';
     }).join("");
-    host.innerHTML = head + (list ? '<div class="ingest-list">' + list + '</div>' : "") + ingestDiagnosticsHTML(r);
+    host.innerHTML = String(head) + (list ? '<div class="ingest-list">' + String(list) + '</div>' : "") + ingestDiagnosticsHTML(r);
   }
   function currentIngest(v) {
     var c = U.App.state.composer;

@@ -315,7 +315,7 @@
     var body = rows.map(function (e) {
       return '<tr><td>' + esc(e.name) + '</td><td class="role">' + esc(e["class"] || "—") + '</td><td class="mono">' + esc(e.reason || "—") + '</td><td>' + esc(e.identity || "—") + '</td></tr>';
     }).join("");
-    host.innerHTML = '<table class="synth-table"><thead><tr><th>entity</th><th>class</th><th>reason</th><th>identity</th></tr></thead><tbody>' + body + '</tbody></table>';
+    host.innerHTML = '<table class="synth-table"><thead><tr><th>entity</th><th>class</th><th>reason</th><th>identity</th></tr></thead><tbody>' + String(body) + '</tbody></table>';
   }
 
   function renderTables(a) {
@@ -323,12 +323,12 @@
       var s = a.bank.symbols[k];
       return '<tr><td class="mono">' + esc(k) + '</td><td class="role ' + esc(s.role) + '">' + esc(s.role) + '</td><td class="mono">' + esc(symbolRange(s)) + '</td><td>' + esc(s.unit || "—") + '</td><td>' + esc(s.source || "—") + '</td></tr>';
     }).join("");
-    $("#synth-symbols").innerHTML = '<table class="synth-table"><thead><tr><th>symbol</th><th>role</th><th>range / value</th><th>unit</th><th>source</th></tr></thead><tbody>' + symbols + '</tbody></table>';
+    $("#synth-symbols").innerHTML = '<table class="synth-table"><thead><tr><th>symbol</th><th>role</th><th>range / value</th><th>unit</th><th>source</th></tr></thead><tbody>' + String(symbols) + '</tbody></table>';
     renderEntities(a.bank);
     var eqs = a.equations.map(function (e) {
       return '<tr><td class="mono">' + esc(e.id) + '</td><td class="tex-cell">' + eqHtml(e.lhs, "=", e.rhs, e.tex || (e.provenance && e.provenance.tex)) + '</td><td>' + esc(e.status) + '</td><td>' + esc(e.source || "—") + '</td></tr>';
     }).join("");
-    $("#synth-equations").innerHTML = '<table class="synth-table"><thead><tr><th>equation</th><th>expression</th><th>status</th><th>source</th></tr></thead><tbody>' + eqs + '</tbody></table>';
+    $("#synth-equations").innerHTML = '<table class="synth-table"><thead><tr><th>equation</th><th>expression</th><th>status</th><th>source</th></tr></thead><tbody>' + String(eqs) + '</tbody></table>';
     $("#synth-system-report").innerHTML =
       '<b>' + a.counts.symbols + '</b> symbols · <b>' + a.counts.equations + '</b> equations · <b>' + a.counts.unknowns + '</b> unknowns · <b>' + (a.bank.datasets || []).length + '</b> dataset(s) · method <b>' + esc(a.method) + '</b>' +
       (a.square ? " · square system" : " · <span style=\"color:var(--amber)\">non-square system</span>") +

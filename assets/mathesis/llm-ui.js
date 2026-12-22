@@ -34,6 +34,7 @@
       baseUrl: $("#mg-llm-base") ? $("#mg-llm-base").value : "",
       model: $("#mg-llm-model") ? $("#mg-llm-model").value : "",
       key: $("#mg-llm-key") ? $("#mg-llm-key").value : "",
+      proxy: $("#mg-llm-proxy") ? $("#mg-llm-proxy").value : "",
       remember: $("#mg-llm-remember") ? $("#mg-llm-remember").checked : false,
       jsonMode: $("#mg-llm-json-mode") ? $("#mg-llm-json-mode").value : "auto",
       contextWindow: $("#mg-llm-context") ? $("#mg-llm-context").value : ""
@@ -51,14 +52,18 @@
     var p = LLM.provider(id) || LLM.provider("openai");
     var prev = keep && lastProvider ? LLM.provider(lastProvider) : null;
     var base = $("#mg-llm-base"), model = $("#mg-llm-model"), list = $("#mg-llm-models"), note = $("#mg-llm-note");
+    var hints = p.modelsHint || p.models || [];
     if (base && (!keep || !base.value || (prev && base.value === prev.baseUrl))) base.value = p.baseUrl;
-    if (model && (!keep || !model.value || (prev && prev.models.indexOf(model.value) >= 0))) model.value = p.models[0] || "";
-    if (list) list.innerHTML = p.models.map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join("");
+    if (model && (!keep || !model.value || (prev && prev.models.indexOf(model.value) >= 0))) model.value = hints[0] || "";
+    if (list) list.innerHTML = hints.map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join("");
+    var jsonSel = $("#mg-llm-json-mode");
+    if (jsonSel && !keep && p.jsonMode) jsonSel.value = p.jsonMode;
     if (note) {
       var text = p.note || "The key stays in this browser and goes only to the endpoint above.";
       if (/^https:/.test(global.location && global.location.protocol) && /localhost|127\.0\.0\.1|\[::1\]/.test(p.baseUrl)) {
         text += " Chrome blocks a public https page from calling localhost (PNA); open the stand from http://localhost:8080 for a local model.";
       }
+      if (p.needsProxy) text += " This provider needs a proxy/relay; a direct browser call fails CORS.";
       note.textContent = text;
     }
     var ctx = $("#mg-llm-context");
@@ -91,8 +96,9 @@
     if (select) select.value = cfg.provider;
     paintProvider(cfg.provider);
     var base = $("#mg-llm-base"), model = $("#mg-llm-model"), keyEl = $("#mg-llm-key"), remember = $("#mg-llm-remember");
-    var jsonSel = $("#mg-llm-json-mode"), ctxEl = $("#mg-llm-context");
+    var jsonSel = $("#mg-llm-json-mode"), ctxEl = $("#mg-llm-context"), proxyEl = $("#mg-llm-proxy");
     if (base) base.value = cfg.baseUrl;
+    if (proxyEl) proxyEl.value = cfg.proxy || "";
     if (model) model.value = cfg.model;
     if (jsonSel) jsonSel.value = cfg.jsonMode || "auto";
     if (ctxEl) ctxEl.value = cfg.contextWindow && cfg.contextWindow !== (LLM.provider(cfg.provider) || {}).contextWindow ? String(cfg.contextWindow) : "";
@@ -122,6 +128,8 @@
     var button = $("#mg-llm-test");
     if (!cfg.baseUrl) { status("Base URL is empty", "error"); return; }
     if (LLM.provider(cfg.provider).needsKey && !cfg.key) { status("This provider needs a key", "error"); return; }
+    var blocked = LLM.proxyRequired(cfg);
+    if (blocked) { status(blocked.code + " · " + blocked.message + " · " + blocked.hint, "error"); return; }
     if (button) button.disabled = true;
     status("testing " + cfg.name + " · chat ping, JSON probe, model list", "busy");
     LLM.testConnection(cfg, { timeoutMs: 30000 }).then(function (res) {
@@ -148,6 +156,63 @@
     });
   }
 
+  function verify() {
+    var LLM = U.MathesisLLM, cfg = persist();
+    var button = $("#mg-llm-verify"), modelEl = $("#mg-llm-model");
+    if (button) button.disabled = true;
+    status("verifying model id against /models", "busy");
+    LLM.verifyModel(cfg, { timeoutMs: 30000 }).then(function (res) {
+      if (button) button.disabled = false;
+      if (modelEl) modelEl.setAttribute("data-model-state", res.ok ? "ok" : "bad");
+      if (!res.ok) {
+        var e = res.error || res.validation || {};
+        status((res.code || e.code || "LLM-MODEL-UNKNOWN") + " · " + (e.message || "model verification failed") + (e.hint ? " · " + e.hint : ""), "error");
+        return;
+      }
+      var check = res.validation || {};
+      var list = $("#mg-llm-models");
+      if (list && (res.models || []).length) list.innerHTML = res.models.map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join("");
+      status("MODEL OK · " + cfg.model + " · " + (res.models || []).length + " model(s) · " + Math.round(res.latencyMs || 0) + " ms" +
+        (check.code === "LLM-MODELS-UNAVAILABLE" ? " · /models unavailable, chat accepted the id" : ""), "ok");
+    }).catch(function (e) { if (button) button.disabled = false; status("LLM-MODEL-UNKNOWN · " + (e && e.message || e), "error"); });
+  }
+
+  function diagnose() {
+    var LLM = U.MathesisLLM, cfg = config();
+    var url = null;
+    try { url = new URL(cfg.baseUrl); } catch (e) { url = null; }
+    if (!url || !/^https?:$/.test(url.protocol)) {
+      status("LLM-CONFIG · Base URL must be an absolute http(s) URL", "error");
+      return;
+    }
+    var blocked = LLM.proxyRequired(cfg);
+    if (blocked) {
+      status(blocked.code + " · " + blocked.message + " · " + blocked.hint, "error");
+      return;
+    }
+    if (global.location && global.location.protocol === "https:" && /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(url.hostname)) {
+      status("LLM-PNA · a public https page cannot call " + url.origin +
+        " · open the stand from http://localhost:8080 (python3 -m http.server 8080) or use a proxy with Access-Control-Allow-Private-Network: true", "error");
+      return;
+    }
+    var button = $("#mg-llm-diagnose");
+    if (button) button.disabled = true;
+    status("diagnosing " + cfg.name + " · DNS/TLS → CSP → preflight → chat → JSON → /models", "busy");
+    LLM.testConnection(cfg, { timeoutMs: 30000 }).then(function (res) {
+      if (button) button.disabled = false;
+      var trail = (res.steps || []).map(function (s) {
+        return s.id + ":" + (s.ok ? "ok" : ((s.error && (s.error.code || s.error.message)) || "fail"));
+      }).join(" · ");
+      if (!res.ok) {
+        var e = res.error || {};
+        status((e.code || "LLM-NETWORK") + " · " + (e.message || "request failed") + (e.hint ? " · " + e.hint : "") + (trail ? " · " + trail : ""), "error");
+        return;
+      }
+      status("DIAGNOSIS OK · " + cfg.name + " · " + Math.round(res.latencyMs) + " ms · JSON " + res.jsonMode +
+        " · " + (res.models || []).length + " model(s) · " + trail, "ok");
+    }).catch(function (e) { if (button) button.disabled = false; status("LLM-NETWORK · " + (e && e.message || e), "error"); });
+  }
+
   function save() {
     var LLM = U.MathesisLLM, cfg = persist();
     var out = LLM.saveProfile(LS, cfg);
@@ -163,11 +228,12 @@
     if (!got.ok) { status(got.code + " · " + got.name, "error"); return; }
     var cfg = got.config;
     var name = $("#mg-llm-name"), select = $("#mg-llm-provider"), base = $("#mg-llm-base"), model = $("#mg-llm-model"), remember = $("#mg-llm-remember");
-    var jsonSel = $("#mg-llm-json-mode"), ctxEl = $("#mg-llm-context");
+    var jsonSel = $("#mg-llm-json-mode"), ctxEl = $("#mg-llm-context"), proxyEl = $("#mg-llm-proxy");
     if (name) name.value = cfg.name;
     if (select) select.value = cfg.provider;
     paintProvider(cfg.provider);
     if (base) base.value = cfg.baseUrl;
+    if (proxyEl) proxyEl.value = cfg.proxy || "";
     if (model) model.value = cfg.model;
     if (remember) remember.checked = !!cfg.remember;
     if (jsonSel) jsonSel.value = cfg.jsonMode || "auto";
@@ -269,6 +335,8 @@
     var cfg = persist();
     var p = LLM.provider(cfg.provider);
     if (p.needsKey && !cfg.key) { status("This provider needs a key", "error"); deepStatus("deep · LLM needs a key", "warn"); return; }
+    var blocked = LLM.proxyRequired(cfg);
+    if (blocked) { status(blocked.code + " · " + blocked.message + " · " + blocked.hint, "error"); deepStatus("deep · " + blocked.code + " · start the relay or use the server proxy", "warn"); return; }
     var focus = typeof focusLevel === "number" ? focusLevel : null;
     var button = focus == null ? $("#mg-deep-llm") : $("#mg-llm-gate");
     if (button) button.disabled = true;
@@ -342,7 +410,7 @@
     if (!U.MathesisLLM) {
       status("connector not loaded · run node tools/deploy-check.js; if it passes, open llm-selftest.html", "error");
       deepStatus("deep · LLM connector missing · offline only", "warn");
-      ["#mg-llm-test", "#mg-llm-save", "#mg-llm-use", "#mg-llm-delete", "#mg-deep-llm", "#mg-llm-gate"].forEach(function (sel) {
+      ["#mg-llm-test", "#mg-llm-verify", "#mg-llm-save", "#mg-llm-use", "#mg-llm-delete", "#mg-deep-llm", "#mg-llm-gate"].forEach(function (sel) {
         var b = $(sel); if (b) b.disabled = true;
       });
       return;
@@ -350,13 +418,15 @@
     load();
     var select = $("#mg-llm-provider");
     if (select) select.addEventListener("change", function () { paintProvider(select.value, true); persist(); });
-    ["#mg-llm-base", "#mg-llm-model", "#mg-llm-key", "#mg-llm-remember", "#mg-llm-name", "#mg-llm-json-mode", "#mg-llm-context"].forEach(function (sel) {
+    ["#mg-llm-base", "#mg-llm-model", "#mg-llm-key", "#mg-llm-proxy", "#mg-llm-remember", "#mg-llm-name", "#mg-llm-json-mode", "#mg-llm-context"].forEach(function (sel) {
       var el = $(sel);
       if (el) el.addEventListener("change", function () { persist(); });
     });
     var saved = $("#mg-llm-saved");
     if (saved) saved.addEventListener("change", function () { var del = $("#mg-llm-delete"); if (del) del.disabled = !saved.value; });
     var t = $("#mg-llm-test"); if (t) t.addEventListener("click", test);
+    var v = $("#mg-llm-verify"); if (v) v.addEventListener("click", verify);
+    var dg = $("#mg-llm-diagnose"); if (dg) dg.addEventListener("click", diagnose);
     var s = $("#mg-llm-save"); if (s) s.addEventListener("click", save);
     var u = $("#mg-llm-use"); if (u) u.addEventListener("click", use);
     var d0 = $("#mg-llm-delete"); if (d0) d0.addEventListener("click", remove);
@@ -386,7 +456,7 @@
     try { document.dispatchEvent(new CustomEvent("u3ve:llm-ready", { detail: { providers: select ? select.options.length : 0 } })); } catch (e) {}
   }
 
-  U.MathesisLLMUI = { init: init, runDeep: runDeep, askGate: askGate, test: test, config: config, forget: forget, load: load, persist: persist,
+  U.MathesisLLMUI = { init: init, runDeep: runDeep, askGate: askGate, test: test, verify: verify, diagnose: diagnose, config: config, forget: forget, load: load, persist: persist,
     save: save, use: use, remove: remove, restore: restore, ladderContext: ladderContext, steps: steps,
     exportConnections: exportConnections, importConnections: importConnections };
   /* A UI module is inert without a document: the domain tests load every

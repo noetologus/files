@@ -120,7 +120,7 @@ query Gemini.
 | L6 Laws | `equations[].law` | ≥1 закон |
 | L7 System | роли + `equations` | `dof = 0` (считает `SynthesisBank.analyze`) |
 | L8 Validation | `series` + уравнение для ряда | реальный holdout-фит (`SolverCore.estimate`) |
-| L9 Twin | — | стенд не ведёт цикл обновления состояния |
+| L9 Twin | `holdout().updates` | фит обновил хотя бы один параметр; стенд не ведёт живой цикл оценивания состояния |
 
 Правило слияния: ответ **добавляется** к локальным артефактам. Локальный факт
 нельзя стереть, а уровень не может упасть из-за ответа; если падение всё же
@@ -187,3 +187,35 @@ Ping шлёт `maxTokens: 2048`, JSON-проба — `4096`. Малый лими
 правами `0600`, сервер отвечал 403, `init()` молча выходил. Теперь панель пишет
 причину, а `tools/audit-static.js` (гейт `deploy.mode`) не даёт отгрузить
 нечитаемый файл.
+
+## 8. Qwen / Alibaba Model Studio (v30.1)
+
+Пресет `qwen` — OpenAI-совместимый endpoint:
+
+| Вариант | Base URL |
+|---|---|
+| Model Studio (международный) | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` |
+| Model Studio (Китай) | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+| Qwen Cloud | `https://token-plan.maas.qwencloudapi.com/compatible-mode/v1` |
+
+Провайдер помечен `needsProxy:true`: браузерный CORS этот endpoint не отдаёт.
+Клиент **до сети** возвращает `LLM-CORS-PROXY-REQUIRED` и подсказывает два пути:
+
+1. loopback-релей `python3 tools/llm-relay.py` (или `tools/llm-local.sh`), Base URL
+   `http://localhost:8787/compatible-mode/v1`;
+2. same-origin маршрут хоста `/llm-proxy/qwen/` (пример nginx:
+   `deploy/nginx-llm-proxy.conf`).
+
+Поле `Proxy` в панели принимает loopback-мост и отправляет реальный адрес в
+`X-LLM-Target`. Релей разрешает только allowlist хостов и никогда не печатает
+`Authorization`.
+
+`jsonMode` по умолчанию `prompt`. `Verify model` делает `/models` и требует
+точного id; при отсутствии `/models` возвращается `LLM-MODELS-UNAVAILABLE`, а не
+выдуманный «успех». Ошибка неизвестного id — `LLM-MODEL-UNKNOWN`.
+
+## 9. Что не входит в L9
+
+`holdout()` возвращает число обновлённых параметров, поэтому L9 достижим на
+статическом прогоне. Это не цикл оценивания состояния: стенд не хранит
+обновлённое состояние между запусками и не выдаёт фильтр Калмана за twin.

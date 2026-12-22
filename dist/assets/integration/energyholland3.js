@@ -99,7 +99,7 @@
       card.style.cssText = "width:min(1420px,98vw);height:min(920px,94vh);display:flex;flex-direction:column;border:1px solid rgba(94,242,255,.32);border-radius:7px;background:#050a0e;overflow:hidden";
       var bar = global.document.createElement("div");
       bar.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid rgba(138,178,196,.16);font-family:monospace;font-size:10px;color:#e8f4f7";
-      bar.innerHTML = "<span>U3VE · " + ctx.node + " · " + (ctx.model || "") + "</span>";
+      bar.textContent = "U3VE · " + ctx.node + " · " + (ctx.model || "");
       var close = global.document.createElement("button");
       close.textContent = "Закрыть ✕";
       close.style.cssText = "border:1px solid rgba(138,178,196,.3);background:transparent;color:#8aa2b3;border-radius:3px;padding:4px 7px;cursor:pointer";

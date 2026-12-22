@@ -811,3 +811,16 @@ network at runtime. Three pages share one runtime:
 - Release version is `30.0`; the base archive is `u3ve-model-stand-v30.zip`,
   plus `u3ve-solver-plus-v30.zip`. Archives stay out of git; rebuild with
   `python3 tools/package.py`.
+
+## v30.1 remediation + Qwen (current)
+- Qwen preset: `qwen` in `assets/mathesis/llm-client.js`, `needsProxy:true`,
+  `jsonMode:"prompt"`; a direct call fails closed with `LLM-CORS-PROXY-REQUIRED`
+  before the network. Loopback relay: `tools/llm-relay.py` / `tools/llm-local.sh`;
+  same-origin nginx example: `deploy/nginx-llm-proxy.conf`.
+- The panel has a `Proxy / relay` field (sent as `X-LLM-Target`) and a
+  `Verify model` button. Model codes: `LLM-MODEL-UNKNOWN`,
+  `LLM-MODELS-UNAVAILABLE`.
+- Workbench adds Fork (microgrid/blank/JSON), per-layer Cherry, Pin A/B + diff,
+  Interface port editor, sub-node `Refresh pins`, Ctrl+Z undo.
+- Gates: `node tests/test_v301_qwen.mjs`, `python3 tools/llm-relay-check.py`.
+  Version is `30.1.0`; release note is `RELEASE_V30.1.md`.

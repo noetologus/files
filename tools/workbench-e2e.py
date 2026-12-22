@@ -163,11 +163,29 @@ def run() -> int:
             page.locator(".wb-agg-row input[type=checkbox]").first.check()
             page.click('[data-action="aggregate-submit"]')
             page.wait_for_function("() => /aggregate/.test(document.querySelector('.wb-status').textContent)", timeout=15000)
-            assert page.locator("#wb-project option").count() >= 3, "aggregate project did not enter the project index"
+            page.wait_for_function("() => document.querySelectorAll('#wb-project option').length >= 3", timeout=15000)
+
+            page.click('[data-action="pin-a"]')
+            page.click('[data-action="iface-open"]')
+            page.fill("#wb-iface-id", "P_grid")
+            page.fill("#wb-iface-domain", "electrical")
+            page.fill("#wb-iface-role", "input")
+            page.fill("#wb-iface-unit", "MW")
+            page.fill("#wb-iface-map", "comp:grid.p")
+            page.click('[data-action="iface-submit"]')
+            page.wait_for_function("() => /saved|operation refused/.test(document.querySelector('.wb-status').textContent)", timeout=15000)
+            page.click('[data-action="pin-b"]')
+            page.click('[data-action="diff-open"]')
+            page.wait_for_selector(".wb-diff-row", timeout=15000)
+            assert page.locator(".wb-diff-row").count() >= 1, "diff between the pins is empty"
+
+            page.click('[data-action="fork-open"]')
+            page.click('[data-action="fork-blank"]')
+            page.wait_for_function("() => document.querySelectorAll('#wb-project option').length >= 4", timeout=15000)
             assert not errors, "page errors: " + "; ".join(errors)
             context.close()
             browser.close()
-    print("PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate")
+    print("PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface")
     return 0
 
 

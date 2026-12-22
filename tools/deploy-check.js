@@ -13,7 +13,12 @@ var path = require("path");
 var crypto = require("crypto");
 
 var ROOT = path.resolve(__dirname, "..");
-var DIR = path.resolve(ROOT, process.argv[2] || "dist");
+var args = process.argv.slice(2);
+var LIVE = null;
+for (var ai = 0; ai < args.length; ai++) {
+  if (args[ai] === "--live") { LIVE = args[++ai] || null; }
+}
+var DIR = path.resolve(ROOT, args.filter(function (a, i) { return a !== "--live" && args[i - 1] !== "--live"; })[0] || "dist");
 var TOKEN_LEN = 10;
 var REF = /\b(?:src|href)=["']([^"']+)["']/g;
 var EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|data:)/i;
@@ -103,9 +108,47 @@ else {
   }
 }
 
-if (problems.length) {
-  problems.forEach(function (p) { console.log("[FAIL] " + p); });
-  console.log("DEPLOY CHECK FAILED - " + problems.length + " problem(s)");
-  process.exit(1);
+function finish() {
+  if (problems.length) {
+    problems.forEach(function (p) { console.log("[FAIL] " + p); });
+    console.log("DEPLOY CHECK FAILED - " + problems.length + " problem(s)");
+    process.exit(1);
+  }
+  console.log("DEPLOY CHECK PASSED · " + checked + " local references, " + pages.length + " page(s), manifest complete" + (LIVE ? ", live parity" : ""));
 }
-console.log("DEPLOY CHECK PASSED · " + checked + " local references, " + pages.length + " page(s), manifest complete");
+
+async function liveCheck(base) {
+  if (typeof fetch !== "function") { fail("live", "Node has no fetch(); use Node 18+"); return; }
+  var root = String(base).replace(/\/+$/, "") + "/";
+  var wanted = new Set();
+  pages.forEach(function (page) {
+    var html = fs.readFileSync(page, "utf8");
+    var m; REF.lastIndex = 0;
+    while ((m = REF.exec(html))) {
+      var ref = m[1].trim();
+      if (!ref || EXTERNAL.test(ref) || ref.charAt(0) === "/") continue;
+      var q = ref.split("?")[0].split("#")[0];
+      if (!q || /\/$/.test(q)) continue;
+      var relPath = path.relative(DIR, path.resolve(page, "..", q)).replace(/\\/g, "/");
+      if (!relPath.startsWith("..")) wanted.add(relPath);
+    }
+  });
+  wanted.add("deploy-manifest.json");
+  for (var relPath of wanted) {
+    var url = root + relPath.split("/").map(encodeURIComponent).join("/");
+    try {
+      var res = await fetch(url, { redirect: "follow" });
+      if (res.status !== 200) { fail("live", url + " answered HTTP " + res.status); continue; }
+      var buf = Buffer.from(await res.arrayBuffer());
+      var local = path.join(DIR, relPath);
+      if (fs.existsSync(local) && crypto.createHash("sha256").update(buf).digest("hex") !== crypto.createHash("sha256").update(fs.readFileSync(local)).digest("hex")) {
+        fail("live", url + " bytes differ from the deploy tree");
+      }
+    } catch (e) { fail("live", url + " failed: " + (e && e.message || e)); }
+  }
+}
+
+(async function () {
+  if (LIVE) await liveCheck(LIVE);
+  finish();
+})();

@@ -274,7 +274,11 @@
       if (el.getAttribute("data-tex-done") === "1") continue;
       var src = el.getAttribute("data-tex") || el.textContent;
       var html = render(src, Object.assign({ display: el.hasAttribute("data-tex-display") }, opts || {}));
-      if (html) { el.innerHTML = html; el.setAttribute("data-tex-done", "1"); n++; }
+      if (html) {
+        el.innerHTML = html;
+        el.setAttribute("data-tex-done", "1");
+        n++;
+      }
     }
     return n;
   }

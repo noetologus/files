@@ -12,12 +12,19 @@ banner() { printf '\n== %s\n' "$1"; }
 
 mark_failed() { FAILED+=("$1"); }
 
+GATE_REPORT_FILE="${GATE_REPORT_FILE:-$ROOT/artifacts/gates-report.tsv}"
+record_gate() {  # record_gate <gate> <status> <rc> <detail>
+  mkdir -p "$(dirname "$GATE_REPORT_FILE")"
+  printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" >> "$GATE_REPORT_FILE"
+}
+
 # node_gate <label> <file.js>  — a checker that does not exist yet is a visible
 # SKIP, not a silent no-op: tracks run in parallel and add checkers over time.
 node_gate() {
   local label="$1" script="tools/$2"
   if [[ ! -f "$script" ]]; then
     printf '[SKIP] %s — %s does not exist yet\n' "$label" "$script"
+    record_gate "$label" "SKIP" "0" "missing $script"
     return 0
   fi
   if ! command -v node >/dev/null 2>&1; then
@@ -29,10 +36,12 @@ node_gate() {
   out=$(node "$script" 2>&1); rc=$?
   if [[ $rc -eq 0 ]]; then
     printf '[PASS] %s · %s\n' "$label" "$(printf '%s' "$out" | tail -1)"
+    record_gate "$label" "PASS" "0" "$(printf '%s' "$out" | tail -1)"
   else
     printf '[FAIL] %s (%s, rc=%s)\n' "$label" "$script" "$rc"
     printf '%s\n' "$out" | tail -8 | sed 's/^/       /'
     mark_failed "$label"
+    record_gate "$label" "FAIL" "$rc" "$(printf '%s' "$out" | tail -1)"
   fi
   return $rc
 }
@@ -53,10 +62,12 @@ py_gate() {
   out=$("$py" "$script" "$@" 2>&1); rc=$?
   if [[ $rc -eq 0 ]]; then
     printf '[PASS] %s · %s\n' "$label" "$(printf '%s' "$out" | tail -1)"
+    record_gate "$label" "PASS" "0" "$(printf '%s' "$out" | tail -1)"
   else
     printf '[FAIL] %s (%s, rc=%s)\n' "$label" "$script" "$rc"
     printf '%s\n' "$out" | tail -10 | sed 's/^/       /'
     mark_failed "$label"
+    record_gate "$label" "FAIL" "$rc" "$(printf '%s' "$out" | tail -1)"
   fi
   return $rc
 }
@@ -103,8 +114,8 @@ playwright_ready() {
   if [[ ! -d "$where" ]]; then
     # A system Chromium is enough: the gates fall back to executable_path when
     # Playwright's own browser cache is absent (common in CI images).
-    local system="${U3VE_CHROMIUM:-chromium}"
-    if [[ -x "$system" ]]; then
+    local system="${U3VE_CHROMIUM:-$(command -v chromium || command -v chromium-browser || command -v google-chrome || true)}"
+    if [[ -n "$system" && -x "$system" ]]; then
       export U3VE_CHROMIUM="$system"
       printf 'python=%s browsers=system:%s\n' "$py" "$system"
       return 0

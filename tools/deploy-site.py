@@ -291,6 +291,7 @@ def write_zip(dest: Path, zip_path: Path) -> int:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dest", type=Path)
+    ap.add_argument("--build", type=Path, help="alias for --dest (single-source build)")
     ap.add_argument("--zip", type=Path)
     ap.add_argument("--check", type=Path)
     ap.add_argument("--force", action="store_true")
@@ -303,9 +304,10 @@ def main(argv: list[str]) -> int:
         print("DEPLOY CHECK PASSED" if not problems else "DEPLOY CHECK FAILED - %d" % len(problems))
         return 1 if problems else 0
 
-    if not args.dest:
-        ap.error("--dest обязателен при сборке")
-    dest = args.dest
+    dest = args.dest or args.build
+    if not dest:
+        ap.error("--dest or --build is required")
+
     if dest.exists() and any(dest.iterdir()) and not args.force:
         raise SystemExit("%s непустой — нужен --force (или новый stamp-каталог)" % dest)
     if dest.exists() and args.force:
@@ -329,8 +331,12 @@ def main(argv: list[str]) -> int:
     payload = dict(man)
     payload["docs"] = docs
     payload["built_by"] = "tools/deploy-site.py"
-    (dest / "deploy-manifest.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
+    manifest_text = json.dumps(payload, ensure_ascii=False, indent=1)
+    (dest / "deploy-manifest.json").write_text(manifest_text, encoding="utf-8")
+    # The repository root carries the same proof for archive consumers. Keeping
+    # two independently edited manifests is how the v30.0 audit found drift.
+    if dest.resolve() == (ROOT / "dist").resolve():
+        (ROOT / "deploy-manifest.json").write_text(manifest_text, encoding="utf-8")
     problems = check(dest)
     for p in problems:
         print("[FAIL] " + p)

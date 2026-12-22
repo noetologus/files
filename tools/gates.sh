@@ -17,6 +17,9 @@ cd "$(dirname "$0")/.."
 # shellcheck source=gate-lib.sh
 source "$(dirname "$0")/gate-lib.sh"
 START_TS=$(date +%s)
+export GATE_REPORT_FILE="$PWD/artifacts/gates-report.tsv"
+mkdir -p "$(dirname "$GATE_REPORT_FILE")"
+: > "$GATE_REPORT_FILE"
 
 FAST=0
 [[ "${1:-}" == "--fast" ]] && FAST=1
@@ -33,11 +36,13 @@ skip_e2e() {  # skip_e2e <reason> [count]
   local count="${2:-${#E2E_GATES[@]}}"
   printf '[SKIP] browser gates — %s\n' "$1"
   E2E_SKIP=$((E2E_SKIP + count))
+  record_gate "browser gates" "SKIP" "0" "$1"
   [[ "$STRICT" == "1" ]] && mark_failed "browser gates skipped under STRICT ($count)"
   return 0
 }
 
 banner "node gates"
+node_gate "lint-all"    lint-all.js
 node_gate "lint"        lint.js
 node_gate "v21-tests"   ../tests/run.js
 # solver-plus: HiGHS LP/MIP/QP, fallback provenance and the handoff envelope.
@@ -138,6 +143,12 @@ node_gate "wb-security" v30-security-check.js
 node_gate "wb-determinism" determinism-check.js
 node_gate "wb-export"   export-check.js
 node_gate "wb-s1"       s1-check.js
+node_gate "v301-hardening" ../tests/test_v301_hardening.mjs
+# v30.1 Qwen: direct browser calls must fail with LLM-CORS-PROXY-REQUIRED before
+# the network; a loopback relay must receive X-LLM-Target and the key; model ids
+# are verified against /models instead of guessed.
+node_gate "llm-qwen" ../tests/test_v301_qwen.mjs
+py_gate "llm-relay" tools/llm-relay-check.py
 
 banner "packaging gates"
 PY="$(command -v python3 || true)"
@@ -167,6 +178,7 @@ else
       script="tools/$gate.py"
       if [[ ! -f "$script" ]]; then
         printf '[SKIP] %s — %s does not exist yet\n' "$gate" "$script"
+        record_gate "$gate" "SKIP" "0" "missing $script"
         E2E_SKIP=$((E2E_SKIP + 1))
         continue
       fi
@@ -174,14 +186,17 @@ else
       skip_line=$(printf '%s\n' "$out" | grep -m1 '^SKIP' || true)
       if [[ -n "$skip_line" ]]; then
         printf '[SKIP] %s — %s\n' "$gate" "${skip_line#SKIP }"
+        record_gate "$gate" "SKIP" "0" "${skip_line#SKIP }"
         E2E_SKIP=$((E2E_SKIP + 1))
         [[ "$STRICT" == "1" ]] && mark_failed "$gate skipped under STRICT"
       elif [[ $rc -ne 0 ]]; then
         printf '[FAIL] %s (%s, rc=%s)\n' "$gate" "$script" "$rc"
         printf '%s\n' "$out" | tail -8 | sed 's/^/       /'
         E2E_FAIL=$((E2E_FAIL + 1)); mark_failed "$gate"
+        record_gate "$gate" "FAIL" "$rc" "$(printf '%s' "$out" | tail -1)"
       else
         printf '[PASS] %s · %s\n' "$gate" "$(printf '%s' "$out" | tail -1)"
+        record_gate "$gate" "PASS" "0" "$(printf '%s' "$out" | tail -1)"
         E2E_RUN=$((E2E_RUN + 1))
       fi
     done
@@ -191,6 +206,15 @@ else
 fi
 
 banner "summary"
+if command -v python3 >/dev/null 2>&1; then
+  python3 tools/gate-report.py --tsv "$GATE_REPORT_FILE" --json artifacts/gates-report.json || true
+fi
+if [[ $FAST -eq 0 ]]; then
+  py_gate "pre-release" tools/pre-release-check.py
+  if command -v python3 >/dev/null 2>&1; then
+    python3 tools/gate-report.py --tsv "$GATE_REPORT_FILE" --json artifacts/gates-report.json || true
+  fi
+fi
 printf 'e2e: run %s, skipped %s, failed %s\n' "$E2E_RUN" "$E2E_SKIP" "$E2E_FAIL"
 ELAPSED=$(( $(date +%s) - START_TS ))
 printf 'total: %ss\n' "$ELAPSED"

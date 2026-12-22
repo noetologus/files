@@ -55,6 +55,17 @@
       note: "The key travels in the query string, as the API requires." },
     { id: "openrouter", label: "OpenRouter", kind: "openai", baseUrl: "https://openrouter.ai/api/v1", models: ["openai/gpt-4o-mini", "anthropic/claude-3.5-sonnet"], needsKey: true, contextWindow: 128000 },
     { id: "deepseek", label: "DeepSeek", kind: "openai", baseUrl: "https://api.deepseek.com/v1", models: ["deepseek-chat"], needsKey: true, contextWindow: 64000 },
+    { id: "qwen", label: "Qwen · Alibaba Model Studio (DashScope)", kind: "openai",
+      baseUrl: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      baseUrlVariants: [
+        "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+        "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1"
+      ],
+      models: ["qwen-flash", "qwen-plus", "qwen-turbo", "qwen-max", "qwen3-32b", "qwen3-235b-a22b"],
+      modelsHint: ["qwen-flash", "qwen-plus", "qwen-turbo", "qwen-max", "qwen3-32b", "qwen3-235b-a22b"],
+      needsKey: true, needsProxy: true, jsonMode: "prompt", contextWindow: 131072,
+      note: "Alibaba Model Studio does not send browser CORS headers. Use tools/llm-relay.py (loopback) or the host /llm-proxy/qwen/ route; verify the exact model id via /models." },
     { id: "ollama", label: "Ollama (local)", kind: "openai", baseUrl: "http://localhost:11434/v1", models: ["llama3.1", "qwen2.5", "mistral"], needsKey: false, contextWindow: 8192,
       note: "Start it with OLLAMA_ORIGINS set to this page's origin." },
     { id: "lmstudio", label: "LM Studio (local)", kind: "openai", baseUrl: "http://localhost:1234/v1", models: ["local-model"], needsKey: false, contextWindow: 8192 },
@@ -74,7 +85,7 @@
   function defaults() {
     return {
       schema: SCHEMA, name: "", provider: "openai", baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini",
-      key: "", keyRef: "", remember: false, temperature: 0, maxTokens: 8000, contextWindow: 0,
+      key: "", keyRef: "", proxy: "", remember: false, temperature: 0, maxTokens: 8000, contextWindow: 0,
       jsonMode: "auto", lastTest: null
     };
   }
@@ -93,6 +104,7 @@
     if (p && p.id === "deepseek" && /^https?:\/\/api\.deepseek\.com$/i.test(u)) u += "/v1";
     if (p && p.id === "openrouter" && /^https?:\/\/openrouter\.ai$/i.test(u)) u += "/api/v1";
     if (p && p.id === "gemini" && /^https?:\/\/generativelanguage\.googleapis\.com$/i.test(u)) u += "/v1beta";
+    if (p && p.id === "qwen" && /^https?:\/\/(dashscope-intl\.aliyuncs\.com|dashscope\.aliyuncs\.com|token-plan\.maas\.qwencloudapi\.com)$/i.test(u)) u += "/compatible-mode/v1";
     return u;
   }
   function normalizeConfig(input) {
@@ -106,6 +118,7 @@
     out.key = cleanKey(out.key);
     out.name = str(out.name);
     out.keyRef = str(out.keyRef);
+    out.proxy = trimSlash(str(out.proxy));
     out.temperature = num(Number(out.temperature)) ? Number(out.temperature) : 0;
     out.maxTokens = num(Number(out.maxTokens)) ? Math.max(64, Math.min(32000, Number(out.maxTokens))) : 8000;
     out.contextWindow = num(Number(out.contextWindow)) && Number(out.contextWindow) > 0
@@ -418,6 +431,26 @@
   function isReasoningModel(model) {
     return /^(o\d|o\d-|o\d\.|gpt-5|gpt-5-|gpt-5\.|o3|o4)/i.test(str(model)) || /reason/i.test(str(model));
   }
+  function isSameOriginProxy(baseUrl) {
+    var u = str(baseUrl);
+    if (/\/llm-proxy\//i.test(u)) return true;
+    try {
+      var parsed = new URL(u);
+      return !!(global.location && parsed.origin === global.location.origin);
+    } catch (e) { return false; }
+  }
+  function proxyRequired(cfg) {
+    var c = normalizeConfig(cfg), p = provider(c.provider);
+    if (!p || !p.needsProxy || c.proxy || isLoopback(c.baseUrl) || isSameOriginProxy(c.baseUrl)) return null;
+    return { code: "LLM-CORS-PROXY-REQUIRED", status: 0,
+      message: p.label + " does not send Access-Control-Allow-Origin; a browser cannot call it directly.",
+      hint: "Run `RELAY_TARGET=" + (p.baseUrl || c.baseUrl).replace(/\/compatible-mode\/v1$/i, "") + " python3 tools/llm-relay.py`, set Base URL to http://localhost:8787/compatible-mode/v1, or ask the host owner to enable /llm-proxy/qwen/. The Proxy field also accepts a loopback bridge.",
+      unlock: "Start the relay or use the same-origin proxy; the key and model stay unchanged." };
+  }
+  function requestBase(cfg) {
+    var c = normalizeConfig(cfg);
+    return c.proxy ? trimSlash(c.proxy) : trimSlash(c.baseUrl);
+  }
   function buildRequest(cfg, opts) {
     opts = opts || {};
     var c = normalizeConfig(cfg);
@@ -433,16 +466,17 @@
     var systemRole = opts.systemRole || (reasoning ? "developer" : "system");
     var jsonMode = opts.jsonMode || c.jsonMode || "auto";
     var wantFormat = json && jsonMode !== "prompt" && opts.responseFormat !== "none";
-    var url, headers = { "Content-Type": "application/json" }, body;
+    var base = requestBase(c), url, headers = { "Content-Type": "application/json" }, body;
+    if (c.proxy) headers["X-LLM-Target"] = trimSlash(c.baseUrl);
     if (p.kind === "anthropic") {
-      url = trimSlash(c.baseUrl) + "/messages";
+      url = base + "/messages";
       if (c.key) headers["x-api-key"] = c.key;
       headers["anthropic-version"] = "2023-06-01";
       headers["anthropic-dangerous-direct-browser-access"] = "true";
       body = { model: c.model, max_tokens: maxTokens, system: system, messages: messages };
       if (!omitTemperature) body.temperature = temperature;
     } else if (p.kind === "gemini") {
-      url = trimSlash(c.baseUrl) + "/models/" + encodeURIComponent(c.model) + ":generateContent" + (c.key ? "?key=" + encodeURIComponent(c.key) : "");
+      url = base + "/models/" + encodeURIComponent(c.model) + ":generateContent" + (c.key ? "?key=" + encodeURIComponent(c.key) : "");
       body = {
         systemInstruction: { parts: [{ text: system }] },
         contents: messages.map(function (m) { return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content || "") }] }; }),
@@ -450,7 +484,7 @@
       };
       if (!omitTemperature) body.generationConfig.temperature = temperature;
     } else {
-      url = trimSlash(c.baseUrl) + "/chat/completions";
+      url = base + "/chat/completions";
       if (c.key) headers.Authorization = "Bearer " + c.key;
       body = { model: c.model, messages: [{ role: systemRole, content: system }].concat(messages) };
       body[maxField] = maxTokens;
@@ -554,7 +588,9 @@
         hint: "Chrome blocks a public https page from calling localhost (Private Network Access). Open the stand from http://localhost:8080, or run a local proxy that sends Access-Control-Allow-Private-Network: true." };
     }
     if (/cors|failed to fetch|networkerror|load failed/i.test(message)) {
-      return { code: "LLM-NETWORK", message: message, hint: "CORS, an unreachable host, or an offline page. For Ollama set OLLAMA_ORIGINS to this page's origin." };
+      var blocked = proxyRequired(cfg);
+      if (blocked) return blocked;
+      return { code: "LLM-NETWORK", message: message, hint: "CORS, an unreachable host, or an offline page. For Ollama set OLLAMA_ORIGINS to this page's origin; for Qwen start tools/llm-relay.py." };
     }
     return { code: "LLM-NETWORK", message: message, hint: "The browser refused the request: CORS, an unreachable host, or an offline page." };
   }
@@ -581,6 +617,8 @@
     var fetchImpl = opts.fetch || (typeof global.fetch === "function" ? global.fetch.bind(global) : null);
     var clock = opts.clock || { now: function () { return Date.now(); } };
     if (!fetchImpl) return Promise.resolve({ ok: false, error: { code: "LLM-NO-FETCH", message: "This environment has no fetch." } });
+    var blocked = proxyRequired(c);
+    if (blocked) return Promise.resolve({ ok: false, error: blocked, latencyMs: 0, url: c.baseUrl, jsonMode: c.jsonMode });
     var started = clock.now();
     var timeoutMs = num(opts.timeoutMs) ? opts.timeoutMs : 120000;
     function attempt(useOpts) {
@@ -637,16 +675,19 @@
     var p = provider(c.provider) || provider("openai");
     var fetchImpl = opts.fetch || (typeof global.fetch === "function" ? global.fetch.bind(global) : null);
     if (!fetchImpl) return Promise.resolve({ ok: false, code: "LLM-NO-FETCH", models: [] });
-    var headers = {}, url;
+    var blocked = proxyRequired(c);
+    if (blocked) return Promise.resolve({ ok: false, code: blocked.code, error: blocked, models: [] });
+    var base = requestBase(c), headers = {}, url;
+    if (c.proxy) headers["X-LLM-Target"] = trimSlash(c.baseUrl);
     if (p.kind === "anthropic") {
-      url = trimSlash(c.baseUrl) + "/models";
+      url = base + "/models";
       if (c.key) headers["x-api-key"] = c.key;
       headers["anthropic-version"] = "2023-06-01";
       headers["anthropic-dangerous-direct-browser-access"] = "true";
     } else if (p.kind === "gemini") {
-      url = trimSlash(c.baseUrl) + "/models" + (c.key ? "?key=" + encodeURIComponent(c.key) : "");
+      url = base + "/models" + (c.key ? "?key=" + encodeURIComponent(c.key) : "");
     } else {
-      url = trimSlash(c.baseUrl) + "/models";
+      url = base + "/models";
       if (c.key) headers.Authorization = "Bearer " + c.key;
     }
     var controller = typeof global.AbortController === "function" ? new global.AbortController() : null;
@@ -666,6 +707,36 @@
     }).catch(function (err) {
       if (timer) global.clearTimeout(timer);
       return { ok: false, code: networkError(err, c, url).code, models: [] };
+    });
+  }
+
+  function validateModel(cfg, models) {
+    var c = normalizeConfig(cfg), list = asArray(models).map(str).filter(Boolean);
+    if (!c.model) return { ok: false, code: "LLM-MODEL-UNKNOWN", model: "", models: list,
+      message: "No model id is set.", hint: "Pick a model from /models or enter the exact id." };
+    if (!list.length) return { ok: null, code: "LLM-MODELS-UNAVAILABLE", model: c.model, models: [],
+      message: "The endpoint did not return /models; the id cannot be verified here.",
+      hint: "Run `curl <base>/models -H \"Authorization: Bearer KEY\"` and paste an id from the answer." };
+    if (list.indexOf(c.model) >= 0) return { ok: true, code: "LLM-MODEL-OK", model: c.model, models: list };
+    return { ok: false, code: "LLM-MODEL-UNKNOWN", model: c.model, models: list,
+      message: "Model id `" + c.model + "` is not in /models.",
+      hint: "Typical ids: " + list.slice(0, 8).join(", ") + ". A prefix such as openai/ is not part of the id." };
+  }
+  function verifyModel(cfg, opts) {
+    opts = opts || {};
+    var c = normalizeConfig(cfg), clock = opts.clock || { now: function () { return Date.now(); } };
+    return listModels(c, { fetch: opts.fetch, timeoutMs: opts.timeoutMs || 15000 }).then(function (models) {
+      var check = validateModel(c, models.models || []);
+      check.models = models.models || [];
+      check.modelsOk = !!models.ok;
+      if (check.ok === false) return { ok: false, code: check.code, error: check, validation: check, models: check.models };
+      return send(c, {
+        messages: [{ role: "user", content: "Reply with the single word ready." }],
+        json: false, maxTokens: 2048, timeoutMs: opts.timeoutMs || 30000, fetch: opts.fetch, clock: clock
+      }).then(function (ping) {
+        if (!ping.ok) return { ok: false, code: (ping.error && ping.error.code) || "LLM-NETWORK", error: ping.error, validation: check, models: check.models };
+        return { ok: true, code: check.code, validation: check, models: check.models, latencyMs: ping.latencyMs, text: ping.text };
+      });
     });
   }
 
@@ -1452,6 +1523,7 @@
     normalizePayload: normalizePayload, toBank: toBank, homogeneity: homogeneity, holdout: holdout,
     artifactsFor: artifactsFor, applyMonotone: applyMonotone, ladderDelta: ladderDelta, levelSummary: levelSummary,
     buildReport: buildReport, send: send, listModels: listModels, testConnection: testConnection,
+    validateModel: validateModel, verifyModel: verifyModel, proxyRequired: proxyRequired,
     estimateTokens: estimateTokens, contextWindow: contextWindow, chunkText: chunkText,
     mergePayloads: mergePayloads, runTask: runTask
   };

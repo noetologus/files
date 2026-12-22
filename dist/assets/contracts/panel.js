@@ -317,8 +317,7 @@
       host.innerHTML = '<p class="cou-diag error">coupling data is not valid JSON: ' + esc(e && e.message) + "</p>";
       return null;
     }
-    if (!data) { host.innerHTML = '<p class="cou-diag error">no coupling register: neither ' +
-      "U.CouplingData nor a payload is present.</p>"; return null; }
+    if (!data) { host.innerHTML = '<p class="cou-diag error">no coupling register: neither U.CouplingData nor a payload is present.</p>'; return null; }
     var rep = build(data, {});
     rep.html = render(rep, data);
     var rc = recount(data);

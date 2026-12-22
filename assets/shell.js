@@ -23,7 +23,8 @@
   function mount(root) {
     if (!root || root.getAttribute("data-mounted") === "1") return;
     root.setAttribute("data-mounted", "1");
-    var S = { store: null, project: null, gate: null, status: "ready", busy: false, selected: null };
+    var S = { store: null, project: null, gate: null, status: "ready", busy: false, selected: null,
+      pins: { A: null, B: null }, diffRows: null, undo: [] };
     var ui = {};
 
     function store() {
@@ -44,8 +45,18 @@
         render();
       });
     }
+    function remember() {
+      S.undo.push(JSON.parse(JSON.stringify(S.project)));
+      if (S.undo.length > 20) S.undo.shift();
+    }
+    function undo() {
+      var prev = S.undo.pop();
+      if (!prev) { status("nothing to undo", true); return; }
+      store().putProject(prev).then(function (p) { S.project = p; S.selected = null; status("undo · journal restored"); return refresh(); });
+    }
     function apply(op) {
       if (S.project.head.mode === "history") { status("history mode is read-only", true); return Promise.resolve(); }
+      remember();
       return store().appendOp(S.project.id, op).then(function (r) {
         if (!r.op) { status((r.diagnostics[0] || {}).code || "operation refused", true); return; }
         status("saved · " + r.op.id);
@@ -85,6 +96,7 @@
       if (!(ev.ctrlKey || ev.metaKey)) return;
       if (ev.key === "s" || ev.key === "S") { ev.preventDefault(); commitProject(); }
       else if (ev.key === "e" || ev.key === "E") { ev.preventDefault(); exportProject(); }
+      else if (ev.key === "z" || ev.key === "Z") { ev.preventDefault(); undo(); }
     }
 
     function build() {
@@ -127,8 +139,13 @@
       head.appendChild(button("Export", "export"));
       head.appendChild(button("Report", "report"));
       head.appendChild(button("Certificate", "certificate"));
+      head.appendChild(button("Fork", "fork-open"));
+      head.appendChild(button("Pin A", "pin-a"));
+      head.appendChild(button("Pin B", "pin-b"));
+      head.appendChild(button("Diff", "diff-open"));
+      head.appendChild(button("Interface", "iface-open"));
       head.appendChild(button("New", "new"));
-      head.appendChild(button("Aggregate", "aggregate-open"));
+      head.appendChild(button("VPP / Aggregate", "aggregate-open"));
       var importWrap = el("label", "wb-btn file");
       importWrap.appendChild(doc.createTextNode("Import"));
       ui.import = doc.createElement("input"); ui.import.type = "file"; ui.import.accept = ".json,.u3ve.json";
@@ -153,6 +170,15 @@
       ui.agg = el("section", "wb-panel wb-add wb-aggregate");
       ui.agg.hidden = true;
       wrap.appendChild(ui.agg);
+      ui.fork = el("section", "wb-panel wb-add wb-fork");
+      ui.fork.hidden = true;
+      wrap.appendChild(ui.fork);
+      ui.iface = el("section", "wb-panel wb-add wb-iface");
+      ui.iface.hidden = true;
+      wrap.appendChild(ui.iface);
+      ui.diff = el("section", "wb-panel wb-add wb-diff");
+      ui.diff.hidden = true;
+      wrap.appendChild(ui.diff);
       root.appendChild(wrap);
 
       root.addEventListener("click", onClick);
@@ -177,6 +203,9 @@
       renderHistory();
       renderAdd();
       renderAggregate();
+      renderFork();
+      renderInterface();
+      renderDiff();
       if (p.head.mode === "history") status("history mode · read-only", true);
     }
 
@@ -198,6 +227,9 @@
         row.appendChild(ok);
       }
       if (id !== "L0") {
+        var cherry = el("button", "wb-btn ghost", "Cherry");
+        cherry.type = "button"; cherry.setAttribute("data-action", "cherry"); cherry.setAttribute("data-layer", id);
+        row.appendChild(cherry);
         var arch = el("button", "wb-btn ghost", "Archive");
         arch.type = "button"; arch.setAttribute("data-action", "archive"); arch.setAttribute("data-layer", id);
         row.appendChild(arch);
@@ -384,8 +416,12 @@
       var h = el("div", "wb-panel-head");
       h.appendChild(el("span", "wb-eyebrow", "⊕ AGGREGATE · CHILD PROJECTS"));
       var close = el("button", "wb-btn ghost", "Close"); close.type = "button"; close.setAttribute("data-action", "close-agg");
-      h.appendChild(close); ui.agg.appendChild(h);
+      h.appendChild(close);
+      var check = el("button", "wb-btn", "Refresh pins"); check.type = "button"; check.setAttribute("data-action", "check-pins");
+      h.appendChild(check); ui.agg.appendChild(h);
       ui.agg.appendChild(el("p", "wb-note", "Each child is materialized at its current commit and namespaced by alias. Pins are recorded in the parent; the child itself is never edited."));
+      var pinCount = Object.keys(S.project.pins || {}).length;
+      ui.agg.appendChild(el("p", "wb-note", pinCount ? "Pinned sub-nodes: " + Object.keys(S.project.pins).join(", ") : "No pinned sub-nodes yet."));
       var list = el("div", "wb-agg-list");
       store().listProjects().then(function (projects) {
         projects.filter(function (x) { return x.id !== S.project.id; }).forEach(function (x, i) {
@@ -415,6 +451,97 @@
           if (!out.ok) { status((out.diagnostics[0] || {}).code || "aggregate refused", true); return; }
           return store().putProject(out.project).then(function () { S.project = out.project; ui.agg.hidden = true; status("aggregate · " + Object.keys(out.pins).length + " child pin(s)"); return refresh(); });
         }).catch(function (e) { status(e.message, true); });
+    }
+
+    function renderFork() {
+      if (!ui.fork || ui.fork.hidden) return;
+      clear(ui.fork);
+      var h = el("div", "wb-panel-head");
+      h.appendChild(el("span", "wb-eyebrow", "⑂ FORK · NEW PROJECT"));
+      var close = el("button", "wb-btn ghost", "Close"); close.type = "button"; close.setAttribute("data-action", "close-fork");
+      h.appendChild(close); ui.fork.appendChild(h);
+      var form = el("div", "wb-form");
+      var title = doc.createElement("input"); title.id = "wb-fork-title"; title.placeholder = "Project title"; title.value = "Fork " + new Date().toISOString().slice(0, 10);
+      var area = doc.createElement("textarea"); area.id = "wb-fork-json"; area.rows = 5; area.placeholder = "Optional JSON: a Nexus snapshot, or an export pack with project/snapshot.";
+      var row = el("div", "wb-row");
+      [["fork-microgrid", "From microgrid"], ["fork-blank", "Blank"], ["fork-json", "From JSON"]].forEach(function (x) {
+        var b = el("button", "wb-btn" + (x[0] === "fork-microgrid" ? " primary" : ""), x[1]);
+        b.type = "button"; b.setAttribute("data-action", x[0]); row.appendChild(b);
+      });
+      form.appendChild(title); form.appendChild(area); form.appendChild(row);
+      ui.fork.appendChild(form);
+    }
+
+    function doFork(kind) {
+      var titleEl = doc.getElementById("wb-fork-title"), area = doc.getElementById("wb-fork-json");
+      var title = (titleEl && titleEl.value.trim()) || "Fork " + new Date().toISOString().slice(0, 10);
+      var snapshot = null;
+      if (kind === "fork-json") {
+        try {
+          var parsed = JSON.parse((area && area.value) || "{}");
+          snapshot = parsed.snapshot || (parsed.project && parsed.project.prototype && parsed.project.prototype.snapshot) || parsed;
+        } catch (e) { status("LLM-CONFIG · fork JSON does not parse: " + e.message, true); return; }
+      } else if (kind === "fork-microgrid") {
+        snapshot = U.NexusPresets ? U.NexusPresets.get("microgrid") : U.NexusIR.empty({});
+      }
+      var p = snapshot
+        ? store().forkFromAtlas({ snapshot: snapshot, title: title }, { title: title })
+        : Promise.resolve(U.Journal.blank({ title: title })).then(function (project) { return store().putProject(project); });
+      p.then(function (project) {
+        S.project = project; S.selected = null; ui.fork.hidden = true; status("forked · " + project.id);
+        return refresh();
+      }).catch(function (e) { status(e.message, true); });
+    }
+
+    function renderInterface() {
+      if (!ui.iface || ui.iface.hidden) return;
+      clear(ui.iface);
+      var h = el("div", "wb-panel-head");
+      h.appendChild(el("span", "wb-eyebrow", "⇄ INTERFACE · PORT"));
+      var close = el("button", "wb-btn ghost", "Close"); close.type = "button"; close.setAttribute("data-action", "close-iface");
+      h.appendChild(close); ui.iface.appendChild(h);
+      ui.iface.appendChild(el("p", "wb-note", "A port is the stable boundary of the model. It has a domain, a role and a unit; mapsTo links it to a symbol or component parameter."));
+      var form = el("div", "wb-form");
+      [["wb-iface-id", "port id", "P_grid"], ["wb-iface-domain", "domain", "electrical"], ["wb-iface-role", "role", "input"], ["wb-iface-unit", "unit", "MW"], ["wb-iface-map", "mapsTo", "comp:grid.p"]].forEach(function (x) {
+        var i = doc.createElement("input"); i.id = x[0]; i.placeholder = x[1]; i.value = x[2] || "";
+        form.appendChild(i);
+      });
+      var go = el("button", "wb-btn primary", "Set port"); go.type = "button"; go.setAttribute("data-action", "iface-submit");
+      form.appendChild(go); ui.iface.appendChild(form);
+    }
+
+    function addInterface() {
+      var id = doc.getElementById("wb-iface-id").value.trim();
+      if (!/^[A-Za-z_][A-Za-z0-9_-]{0,63}$/.test(id)) { status("MAPS-TO-NOT-FOUND · port id must be a simple name", true); return; }
+      var active = Object.keys(S.gate.materialized.layers).filter(function (x) { return S.gate.materialized.layers[x].status === "active"; })[0] || "L0";
+      apply({ op: "iface", action: "set", layer: active, payload: {
+        id: id,
+        domain: doc.getElementById("wb-iface-domain").value.trim(),
+        role: doc.getElementById("wb-iface-role").value.trim(),
+        unit: doc.getElementById("wb-iface-unit").value.trim(),
+        mapsTo: doc.getElementById("wb-iface-map").value.trim()
+      }, source: { module: "workbench", actor: "human" } }).then(function () { ui.iface.hidden = true; });
+    }
+
+    function renderDiff() {
+      if (!ui.diff || ui.diff.hidden) return;
+      clear(ui.diff);
+      var h = el("div", "wb-panel-head");
+      h.appendChild(el("span", "wb-eyebrow", "Δ DIFF · PIN A / PIN B"));
+      var close = el("button", "wb-btn ghost", "Close"); close.type = "button"; close.setAttribute("data-action", "close-diff");
+      h.appendChild(close); ui.diff.appendChild(h);
+      if (!S.pins.A || !S.pins.B) { ui.diff.appendChild(el("p", "wb-note", "Pin A and Pin B first; a pin is a read-only snapshot of the current project.")); return; }
+      var rows = S.diffRows || U.Journal.diff(S.pins.A, S.pins.B);
+      ui.diff.appendChild(el("p", "wb-note", "A " + (S.pins.A.head.commit || "working") + " → B " + (S.pins.B.head.commit || "working") + " · " + rows.length + " row(s)"));
+      if (!rows.length) { ui.diff.appendChild(el("p", "wb-note", "No difference between the pins.")); return; }
+      var table = el("div", "wb-diff-table");
+      rows.forEach(function (r) {
+        var row = el("div", "wb-diff-row " + r.kind);
+        row.appendChild(el("span", "wb-badge", r.kind));
+        row.appendChild(el("code", null, r.address));
+        table.appendChild(row);
+      });
+      ui.diff.appendChild(table);
     }
 
     function addLayer() {
@@ -471,6 +598,37 @@
       } else if (action === "aggregate-open") { ui.agg.hidden = false; renderAggregate(); }
       else if (action === "close-agg") { ui.agg.hidden = true; }
       else if (action === "aggregate-submit") { compileAggregate(); }
+      else if (action === "check-pins") {
+        U.Aggregate.checkPins(S.project, store()).then(function (r) {
+          status(r.ok ? "pins verified · " + Object.keys(S.project.pins || {}).length + " child(ren)" : (r.diagnostics[0].code + " · " + r.diagnostics[0].why), !r.ok);
+        });
+      }
+      else if (action === "fork-open") { ui.fork.hidden = false; renderFork(); }
+      else if (action === "close-fork") { ui.fork.hidden = true; }
+      else if (/^fork-(microgrid|blank|json)$/.test(action)) { doFork(action); }
+      else if (action === "iface-open") { ui.iface.hidden = false; renderInterface(); }
+      else if (action === "close-iface") { ui.iface.hidden = true; }
+      else if (action === "iface-submit") { addInterface(); }
+      else if (action === "pin-a" || action === "pin-b") {
+        S.pins[action === "pin-a" ? "A" : "B"] = JSON.parse(JSON.stringify(S.project));
+        S.diffRows = null;
+        status("pin " + (action === "pin-a" ? "A" : "B") + " · " + (S.project.head.commit || "working copy"));
+      }
+      else if (action === "diff-open") {
+        if (S.pins.A && S.pins.B) S.diffRows = U.Journal.diff(S.pins.A, S.pins.B);
+        ui.diff.hidden = false; renderDiff();
+      }
+      else if (action === "close-diff") { ui.diff.hidden = true; }
+      else if (action === "cherry") {
+        var cherryId = t.getAttribute("data-layer");
+        var other = Object.keys(S.project.branches || {}).filter(function (b) { return b !== S.project.head.branch; })[0];
+        var from = global.prompt("Cherry-pick layer from branch", other || S.project.head.branch);
+        if (!from) return;
+        var picked = U.Journal.cherryPickLayer(S.project, from, cherryId, cherryId + "-copy");
+        if (!picked.op && picked.diagnostics && picked.diagnostics.length) { status(picked.diagnostics[0].code + " · " + picked.diagnostics[0].why, true); return; }
+        remember();
+        store().putProject(picked.project).then(function (p) { S.project = p; status("cherry-picked " + cherryId + " from " + from); return refresh(); });
+      }
       else if (action === "new") {
         var snap = U.NexusPresets ? U.NexusPresets.get("microgrid") : U.NexusIR.empty({});
         store().forkFromAtlas({ snapshot: snap, title: "Microgrid" }, { title: "Microgrid " + new Date().toISOString().slice(0, 10) }).then(function (p) { S.project = p; return refresh(); });
