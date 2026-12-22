@@ -70,6 +70,22 @@
     lines.push("- units: " + cert.unitsAudit);
     lines.push("- route: " + (gates && gates.route && gates.route.id || "refused"));
     lines.push("- structure: " + (gates && gates.structure && gates.structure.square ? "square" : "not square"));
+    if (gates && gates.structure) {
+      lines.push("- equations / unknowns: " + gates.structure.equations + " / " + gates.structure.unknowns);
+      lines.push("- DM over / under: " + (gates.structure.unmatchedEquations || []).length + " / " + (gates.structure.unmatchedVariables || []).length);
+      lines.push("- SCC / BLT blocks: " + ((gates.structure.blocks || []).length));
+      if (gates.structure.blocks && gates.structure.blocks.length) {
+        lines.push("- BLT order: " + gates.structure.blocks.map(function (b) { return b.id + "(" + b.equations.join(",") + ")"; }).join(" → "));
+      }
+    }
+    lines.push("");
+    lines.push("## Provenance");
+    lines.push("");
+    lines.push("- atlasVersion: `" + (cert.atlasVersion || "—") + "`");
+    lines.push("- snapshotHash: `" + (project.prototype && project.prototype.snapshotHash || "—") + "`");
+    lines.push("- journalHash: `" + cert.journalHash + "`");
+    var ds = Object.keys(project.datasets || {});
+    lines.push("- datasets: " + (ds.length ? ds.join(", ") : "_none_"));
     lines.push("");
     if (cert.warnings.length) {
       lines.push("## Warnings");
@@ -101,5 +117,26 @@
     return JSON.stringify(certificate(project, gates, opts), null, 2);
   }
 
-  U.Report = { certificate: certificate, markdown: markdown, json: json, resultHash: resultHash };
+  function verify(cert) {
+    var problems = [];
+    if (!cert || cert.schema !== "u3ve.certificate/1.0") problems.push("SCHEMA-VERSION");
+    if (!/^sha256:[0-9a-f]{64}$/.test(String(cert && cert.stateHash))) problems.push("STATE-HASH");
+    if (!/^sha256:[0-9a-f]{64}$/.test(String(cert && cert.journalHash))) problems.push("JOURNAL-HASH");
+    if (cert && cert.resultHash && !/^sha256:[0-9a-f]{64}$/.test(String(cert.resultHash))) problems.push("RESULT-HASH");
+    return { ok: !problems.length, problems: problems };
+  }
+  function compare(a, b, opts) {
+    opts = opts || {};
+    var metrics = opts.metrics || ["objective", "cost", "co2", "deficit"];
+    var rows = [];
+    metrics.forEach(function (m) {
+      var av = a && a[m] == null ? null : Number(a[m]);
+      var bv = b && b[m] == null ? null : Number(b[m]);
+      if (av == null && bv == null) return;
+      var delta = av != null && bv != null ? bv - av : null;
+      rows.push({ metric: m, a: av, b: bv, delta: delta, percent: delta != null && av ? (delta / av) * 100 : null });
+    });
+    return rows;
+  }
+  U.Report = { certificate: certificate, markdown: markdown, json: json, resultHash: resultHash, verify: verify, compare: compare };
 })(typeof window !== "undefined" ? window : globalThis);

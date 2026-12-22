@@ -784,3 +784,30 @@ network at runtime. Three pages share one runtime:
   `wb-security`, `wb-determinism`, `wb-export`, `wb-s1`, `api-map`, plus the
   `workbench-e2e` browser gate and `workbench.html` in the theme gate.
 - `node tools/api-map.js` writes `API_MAP.md`; `--check` is part of the gate.
+
+## v30 Workbench M2/M3 modules (aggregate, X-RAY, reactive, worker)
+- `assets/lib/ast.js` and `assets/lib/graph.js` are pure helpers: an
+  expression AST with a `rename` visitor (functions stay functions, `t`/`dt`
+  stay global) and a deterministic SCC/layout builder. Neither touches the DOM.
+- `assets/aggregate.js` compiles child projects into a namespaced parent IR.
+  It pins each child by `stateHash`, renames every component/connection/fragment
+  and AST variable, keeps the parent bus typed, and refuses alias collisions,
+  stale pins, mixed time grids, depth > 2 and more than 8 children. The child
+  project is never edited.
+- `assets/xray.js` turns the assembled system + structure into a stable
+  bipartite layout: equations left, symbols right, matched/over/under/known
+  status, SCC row grouping and optional layer/diff filters. The same state and
+  seed always produce the same coordinates and node ids.
+- `assets/reactive.js` is the pure reactive evaluator; `assets/worker.js`
+  exposes `U.WorkerPipeline.run(task)` and boots a module worker with
+  `importScripts` only in a worker scope. The main thread falls back to the
+  direct pipeline when a Worker is unavailable.
+- `assets/shell.js` renders the X-RAY SVG, an `+ Component` palette and an
+  Aggregate panel that compiles selected projects through `U.Aggregate.compile`
+  and stores the parent with `store.putProject`.
+- New gates: `aggregate-check` (16), `xray-check` (12), `reactive-check` (7),
+  `worker-check` (6), `purity-check` (60), `perf-check` (7). Browser
+  `workbench-e2e` now also checks X-RAY, add-component and aggregate.
+- Release version is `30.0`; the base archive is `u3ve-model-stand-v30.zip`,
+  plus `u3ve-solver-plus-v30.zip`. Archives stay out of git; rebuild with
+  `python3 tools/package.py`.

@@ -1,29 +1,29 @@
 {
   "artifacts": [
     {
-      "bytes": 2058848,
+      "bytes": 2058846,
       "path": "u3ve-mathesis-standalone.html",
-      "sha256": "96ba91aee89757e5fa99e63849dabd131adca1a1b3bdad775dabe700517c6513"
+      "sha256": "26b67c00137a0c2add7ffbe83d454e4b1bc1dd78bb5868b76c9aea374eafe4b3"
     },
     {
       "bytes": 3537441,
       "path": "u3ve-standalone.html",
-      "sha256": "ffb9f04968a431297735d736f4431a14f0dc35c0319d35025f9fe369e84411e3"
+      "sha256": "687df1ad9876e7d16167bb21428b6d92de157ef4e0f3454800a9f1076e31682b"
     },
     {
       "bytes": 4260612,
       "path": "u3ve-synthesis-standalone.html",
-      "sha256": "3d4d5fb39767ae900de959e3e218e51189387af0726e5092461c1127464da54c"
+      "sha256": "e496ae3af13e45b915574962b54afd91033083c9813894bc7fad7074722882ff"
     },
     {
       "bytes": 1599687,
       "path": "u3ve-nexus-standalone.html",
-      "sha256": "89ed367ac96a070d01fc5e266bea6c581305cce1e9b723ab3ade7f843296f70e"
+      "sha256": "224130a2025799cf72ca49b5801ba33dd384f93f2a097d508c8b27a39487e578"
     },
     {
       "bytes": 1030789,
       "path": "u3ve-solver-standalone.html",
-      "sha256": "489cdddcc771271ea2d112966cee1078160f6c7ce4dbcdc73878c569eddb3ab6"
+      "sha256": "c24f7430f363aea0b5e47c87eb1441590f12d604fe3635f8b9a9dccb4b3d463e"
     }
   ],
   "loaded_by_any_page": [
@@ -34,6 +34,7 @@
     "assets/adapters/transfer-file.js",
     "assets/adapters/transfer-local.js",
     "assets/adapters/transfer-url.js",
+    "assets/aggregate.js",
     "assets/app.js",
     "assets/application/deep-api.js",
     "assets/application/import-bank.js",
@@ -88,6 +89,8 @@
     "assets/integration/u3ve-bridge.js",
     "assets/integration/u3ve-embed.js",
     "assets/journal.js",
+    "assets/lib/ast.js",
+    "assets/lib/graph.js",
     "assets/mathesis/causal.js",
     "assets/mathesis/equations.js",
     "assets/mathesis/graph.js",
@@ -118,6 +121,7 @@
     "assets/nexus/ui.js",
     "assets/nexus/units.js",
     "assets/presentation.js",
+    "assets/reactive.js",
     "assets/refine.js",
     "assets/render/axis-basis.js",
     "assets/render/canvas2d.js",
@@ -190,7 +194,9 @@
     "assets/vendor/three-warning-filter.js",
     "assets/vendor/three.min.js",
     "assets/version.js",
-    "assets/workbench.css"
+    "assets/workbench.css",
+    "assets/worker.js",
+    "assets/xray.js"
   ],
   "modules": [
     {
@@ -291,6 +297,15 @@
       "sha256": "8172234ef54bfe7f87a5b369adca39d49c4ccb0f6ef575d51124ce2cd55ca038"
     },
     {
+      "artifacts": [],
+      "bytes": 16400,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/aggregate.js",
+      "sha256": "13fce094bfa3588e1eeb4bc948e7a9275fb1d0ca3cf6105d982facd0b9fa89c8"
+    },
+    {
       "artifacts": [
         "u3ve-standalone.html"
       ],
@@ -299,7 +314,7 @@
         "index.html"
       ],
       "path": "assets/app.js",
-      "sha256": "9345fe0741b0953f2b47fede1fc9d6dd0ce2c6e76b78dc1aac3b2cc47bbbae41"
+      "sha256": "80dde0ea4056b12b28a3766ae47f31fa622e695dc7b156a486f341af5bd0368d"
     },
     {
       "artifacts": [
@@ -775,12 +790,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 7671,
+      "bytes": 11187,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/gates.js",
-      "sha256": "98d1aa2ceb73bed595932e6c9b789b621a68c33891773f0be7780287357df5b6"
+      "sha256": "4b53f66b174203658ccc2a5cf9e265651289ac2fab7dede634039d0e4ae613a4"
     },
     {
       "artifacts": [],
@@ -816,7 +831,7 @@
         "universal-demo.html"
       ],
       "path": "assets/i18n.js",
-      "sha256": "14a27c62b37fc2c5976c6aa5224af5bcfce11bdc5df14f90c222c7b1cc87c96c"
+      "sha256": "e19e79761860319018d9cf77303ee3efde86975f2b5f5a2f401ea55f6de8d81b"
     },
     {
       "artifacts": [
@@ -911,7 +926,7 @@
         "integration-demo.html"
       ],
       "path": "assets/integration/u3ve-bridge.js",
-      "sha256": "a4ae0d511f213cb90014f28868127a2e9c3786a0fb9ab94fe0ccb6814fc23821"
+      "sha256": "5959102b8969b9a4a4c45f1c4584f2f49b9594cce99a267eb20f2ef936fe613f"
     },
     {
       "artifacts": [],
@@ -928,23 +943,41 @@
         "universal-demo.html"
       ],
       "path": "assets/integration/u3ve-embed.js",
-      "sha256": "98a856283592354dca0107df657f138e894a2334b53b6d6430b9c84902fe8a61"
+      "sha256": "0adf615003591e1598589679d95eb58a083a85639bd674625a70b9a484489648"
     },
     {
       "artifacts": [],
       "bytes": 6219,
       "pages": [],
       "path": "assets/integration/u3ve-universal.js",
-      "sha256": "fd3da46cf2a2a8a647d1aa532afd573e8ee37d88724ab4724325ed4608eaa1c8"
+      "sha256": "95fda2b9ae6371d6d5580281b9866908a859640a9ca059bc471707471aa32453"
     },
     {
       "artifacts": [],
-      "bytes": 25943,
+      "bytes": 34446,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/journal.js",
-      "sha256": "caced61a297864b5e1d3aba36df2f0168291d910e01a543e5d10ac44f50ccfeb"
+      "sha256": "fc2eefe144fa04d925ade004a3fd403b35c1e5c146952c631913843daee4510d"
+    },
+    {
+      "artifacts": [],
+      "bytes": 3534,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/lib/ast.js",
+      "sha256": "b82a7eed2a0b17bee74a04d13debadaf122fc0724353ce516f1d09a5f89829fb"
+    },
+    {
+      "artifacts": [],
+      "bytes": 2186,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/lib/graph.js",
+      "sha256": "8a1962d9e20485cda044410a2eef495af677f128a349ea4b5281c864cb01d100"
     },
     {
       "artifacts": [
@@ -1058,12 +1091,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 6720,
+      "bytes": 7990,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/migrate.js",
-      "sha256": "9389e71b6f7b095e68e2ba21b745e90bb650464c8332a544d4eec13d955b270a"
+      "sha256": "2a00a3142d28d3daff010230e25eb188f0928b55b4b978e0de71ed5c3495f967"
     },
     {
       "artifacts": [
@@ -1271,6 +1304,15 @@
     },
     {
       "artifacts": [],
+      "bytes": 5044,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/reactive.js",
+      "sha256": "c680adf8df0d92076a316a62b3dc1f827426fee22f3d669b4386667ebb0cf5a9"
+    },
+    {
+      "artifacts": [],
       "bytes": 3424,
       "pages": [
         "workbench.html"
@@ -1354,12 +1396,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 4986,
+      "bytes": 7145,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/report.js",
-      "sha256": "1bfd28633002f54f832ad52a1445b8cc61baf7938bf1f6665e594470b186774c"
+      "sha256": "0c5a140a945ef22b93988b2b9cb1f3e6e1a741277c7c1d38972ef36839d852b3"
     },
     {
       "artifacts": [
@@ -1380,12 +1422,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 23301,
+      "bytes": 30965,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/shell.js",
-      "sha256": "1862b07c2dba8f75d01ab2d925c43b006a9759b4b671e6b58dabe8578fca6ef7"
+      "sha256": "1d409b7063491fa8d39d5fd3e563d2c83a7f53c00e19da36657cfc038737db7a"
     },
     {
       "artifacts": [
@@ -1437,12 +1479,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 14145,
+      "bytes": 16307,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/store.js",
-      "sha256": "c1eb1b083f7e9e72954c05e4d923db9288bfd525d703c4b2d03782773c8c948c"
+      "sha256": "0b0d6c8433f44d6988f1460f572e6099b83bfb849ffc6120cb0fc628019c1720"
     },
     {
       "artifacts": [
@@ -2115,10 +2157,28 @@
         "workbench.html"
       ],
       "path": "assets/version.js",
-      "sha256": "4911267bc7d50f25c6a65af8a601b3bfb56db2a18fc6d21cf04d76115ecf2565"
+      "sha256": "9aa24b2c8612878286e557ec146ed0309a9d546a55fed46790d57320d1c15ef8"
+    },
+    {
+      "artifacts": [],
+      "bytes": 2073,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/worker.js",
+      "sha256": "7e476710632ae25a059c5d33636ccc3e021c06ca9b26166cc8f0b1cb0ed1b4fc"
+    },
+    {
+      "artifacts": [],
+      "bytes": 6105,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/xray.js",
+      "sha256": "45beb735830929c3bfb8dbd21aa819ed588279043dceda987ba59f0334f6fe1f"
     }
   ],
-  "name": "u3ve-model-stand-v29",
+  "name": "u3ve-model-stand-v30",
   "unreferenced_modules": [],
   "watch_dirs": [
     "assets/ingest",

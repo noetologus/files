@@ -71,3 +71,24 @@
 .wb-commit-row span { color: var(--muted, #7fa4b0); font-size: 10px; }
 .wb-form { display: grid; gap: 6px; }
 @media (max-width: 1000px) { .wb-grid { grid-template-columns: 1fr; } }
+.wb-xray { border: 1px solid var(--line, #1d3a46); border-radius: 8px; margin: 6px 0 8px; overflow: auto; max-height: 460px; background: var(--field, #0b1b24); }
+.wb-xray-svg { display: block; min-width: 100%; }
+.xr-edge { stroke: var(--line, #1d3a46); stroke-width: 1; }
+.xr-node rect { fill: transparent; stroke: var(--cyan, #5ef2ff); stroke-width: 1; }
+.xr-node circle { fill: var(--muted, #7fa4b0); stroke: none; }
+.xr-label { fill: var(--ink, #e8f4f8); font: 10px ui-monospace, monospace; pointer-events: none; }
+.xr-over rect, .xr-over circle { stroke: #ff8b7a; fill: rgba(255, 139, 122, .12); }
+.xr-under rect, .xr-under circle { stroke: #ffb15c; fill: rgba(255, 177, 92, .12); }
+.xr-known circle { fill: var(--line, #1d3a46); }
+.xr-node:focus rect, .xr-node:focus circle { stroke-width: 2; }
+.wb-xray-legend { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; padding: 4px 6px; color: var(--muted, #7fa4b0); font-size: 10px; }
+.wb-xray-key { display: inline-flex; align-items: center; gap: 4px; }
+.wb-xray-key i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--cyan, #5ef2ff); display: inline-block; }
+.wb-xray-key.xr-over i { border-color: #ff8b7a; background: rgba(255, 139, 122, .2); }
+.wb-xray-key.xr-under i { border-color: #ffb15c; background: rgba(255, 177, 92, .2); }
+.wb-xray-key.xr-known i { border-color: var(--line, #1d3a46); background: var(--line, #1d3a46); }
+.wb-aggregate { border-color: var(--amber, #ffb15c); }
+.wb-agg-list { display: grid; gap: 5px; margin: 6px 0 9px; }
+.wb-agg-row { display: flex; gap: 7px; align-items: center; padding: 5px 6px; border: 1px solid var(--line, #1d3a46); border-radius: 6px; }
+.wb-agg-row input[type="text"] { width: 90px; }
+.wb-agg-row span { color: var(--muted, #7fa4b0); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -86,8 +86,26 @@
     return out;
   }
 
-  function create(adapter) {
+  function create(adapter, opts) {
     adapter = adapter || memoryAdapter();
+    opts = opts || {};
+    function withLock(projectId, fn) {
+      if (opts.locks && typeof opts.locks.request === "function") {
+        return opts.locks.request("u3ve-project-" + projectId, fn);
+      }
+      return Promise.resolve().then(fn);
+    }
+    function notify(project) {
+      if (opts.channel && typeof opts.channel.postMessage === "function") {
+        try { opts.channel.postMessage({ type: "project-updated", id: project.id, rev: project.rev }); } catch (e) {}
+      }
+    }
+    function quota(e) {
+      if (e && (e.name === "QuotaExceededError" || /quota/i.test(String(e.message || "")))) {
+        return new Error("QUOTA: storage is full; move datasets to an external file and keep the hash manifest");
+      }
+      return e;
+    }
 
     function listProjects() {
       return adapter.get("kv", "u3ve.projects.index").then(function (index) { return Array.isArray(index) ? index : []; });
@@ -107,7 +125,7 @@
     }
     function putProject(project) {
       if (!project || project.schema !== PROJECT) return Promise.reject(new Error("SCHEMA-VERSION: project"));
-      return adapter.put("projects", project.id, project).then(function () { return writeIndex(project); }).then(function () { return project; });
+      return adapter.put("projects", project.id, project).catch(function (e) { throw quota(e); }).then(function () { return writeIndex(project); }).then(function () { notify(project); return project; });
     }
     function deleteProject(projectId) {
       return adapter.delete("projects", projectId).then(function () {
@@ -141,11 +159,14 @@
       });
     }
     function appendOp(projectId, op, opts) {
-      return getProject(projectId).then(function (p) {
-        if (!p) throw new Error("TARGET-NOT-FOUND: project " + projectId);
-        var r = U.Journal.append(p, op, opts);
-        if (!r.op) return r;
-        return putProject(r.project).then(function () { return r; });
+      opts = opts || {};
+      return withLock(projectId, function () {
+        return getProject(projectId).then(function (p) {
+          if (!p) throw new Error("TARGET-NOT-FOUND: project " + projectId);
+          var r = U.Journal.append(p, op, opts);
+          if (!r.op) return r;
+          return putProject(r.project).then(function () { return r; });
+        });
       });
     }
     function commit(projectId, title, opts) {
@@ -183,6 +204,14 @@
       var seq = commit ? commit.seq : (c.journal || []).length;
       c.journal = (c.journal || []).filter(function (op) { return op.seq <= seq; });
       c.commits = (c.commits || []).filter(function (x) { return x.seq <= seq; });
+      var branches = {};
+      Object.keys(c.branches || {}).forEach(function (name) {
+        var b = c.branches[name];
+        if (!b || (b.base && b.base.seq > seq)) return;
+        branches[name] = { base: b.base || null, tip: (c.commits.filter(function (x) { return x.branch === name; }).slice(-1)[0] || {}).id || null, enabled: clone(b.enabled || { L0: true }) };
+      });
+      c.branches = branches;
+      c.layers = (c.layers || []).filter(function (l) { return l.id === "L0" || !l.branch || branches[l.branch]; });
       c.head = { branch: pin.branch || "main", mode: "history", commit: pin.commit || null };
       return c;
     }
@@ -196,7 +225,14 @@
         var ref = project.datasets[key];
         var hash = typeof ref === "string" ? ref : (ref && ref.hash) || key;
         jobs.push(getDataset(hash).then(function (d) {
-          if (d) pack.datasets[hash] = { meta: d.meta || {}, rows: d.rows || [] };
+          if (!d) return;
+          var rowBytes = bytes(JSON.stringify(d.rows || []));
+          if (rowBytes > MAX_INLINE) {
+            pack.external.push({ hash: hash, name: (d.meta && d.meta.name) || hash, bytes: rowBytes });
+            pack.datasets[hash] = { meta: d.meta || {}, external: true };
+          } else {
+            pack.datasets[hash] = { meta: d.meta || {}, rows: d.rows || [] };
+          }
         }));
       });
       Object.keys(project.pins || {}).forEach(function (alias) {
@@ -227,6 +263,11 @@
       if (!pack.project || pack.project.schema !== PROJECT) return Promise.reject(new Error("SCHEMA-VERSION: project"));
       if (bytes(JSON.stringify(pack)) > (opts.maxBytes || MAX_PACK)) return Promise.reject(new Error("CAP-PACK: import too large"));
       var incoming = pack.project;
+      if (pack.manifest && pack.manifest.stateHash) {
+        var mat = U.Journal.materialize(incoming);
+        var actual = U.Hash.stateHash({ ir: mat.ir, interface: mat.interface, pins: mat.pins });
+        if (actual !== pack.manifest.stateHash) return Promise.reject(new Error("IMPORT-INVALID: manifest stateHash " + pack.manifest.stateHash + " but project hashes to " + actual));
+      }
       return getProject(incoming.id).then(function (existing) {
         var project = clone(incoming);
         if (existing) {

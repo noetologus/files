@@ -63,4 +63,19 @@ checks.push(H.check("diff-rows", d.some((x) => x.address === "comp:Main9") && d.
 const disabled = U.Journal.setLayerEnabled(committed.project, "main", "L1", false);
 checks.push(H.check("toggle-restores-snapshot", U.Journal.materialize(disabled.project, "main").ir.components.length < U.Journal.materialize(committed.project, "main").ir.components.length));
 
+let setp = U.Journal.append(p, { op: "set", target: "comp:gas.param:eta", layer: "L1", value: 0.61, at: AT }).project;
+checks.push(H.check("set-param", U.Journal.materialize(setp).ir.components.find((c) => c.id === "gas").params.eta === 0.61));
+let rem = U.Journal.append(setp, { op: "remove", target: "comp:gas.param:eta", layer: "L1", at: AT }).project;
+checks.push(H.check("remove-param", U.Journal.materialize(rem).ir.components.find((c) => c.id === "gas").params.eta === 0.55));
+const missingBind = U.Journal.append(p, { op: "bind", target: "comp:wind", layer: "L1", payload: { datasetHash: "sha256:" + "0".repeat(64) }, at: AT });
+checks.push(H.check("bind-needs-dataset", missingBind.op === null && missingBind.diagnostics.some((d) => d.code === "DATASET-NOT-FOUND")));
+const conflict = U.Journal.append(p, { op: "add", kind: "component", layer: "L1", payload: { id: "Bus7", type: "Bus" }, at: AT }, { expectedRev: 999 });
+checks.push(H.check("rev-conflict", conflict.op === null && conflict.diagnostics.some((d) => d.code === "REV-CONFLICT")));
+const historyAppend = U.Journal.append(co.project, { op: "add", kind: "component", layer: "L1", payload: { id: "Bus6", type: "Bus" }, at: AT });
+checks.push(H.check("history-append-blocked", historyAppend.op === null && historyAppend.diagnostics.some((d) => d.code === "TARGET-NOT-FOUND")));
+const pFrag = U.Journal.append(p, { op: "add", kind: "fragment", layer: "L1", payload: { id: "gas-balance", kind: "equation", lhs: "gas_p", rhs: "gas_p_max" }, at: AT }).project;
+const setEq = U.Journal.append(pFrag, { op: "set", target: "eq:gas-balance", layer: "L1", value: "gs_f=gas_f", at: AT }).project;
+checks.push(H.check("set-equation", U.Journal.materialize(setEq).ir.fragments.find((f) => f.id === "gas-balance").rhs === "gas_f"));
+checks.push(H.check("diff-sorted", d.every((row, i) => i === 0 || d[i - 1].address <= row.address)));
+
 H.report("journal", checks);

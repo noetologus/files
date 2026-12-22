@@ -74,10 +74,61 @@
     return out;
   }
 
-  function routeOf(system, structure) {
-    if (!structure || !structure.square) return { id: "refused", reason: "structure is not square" };
-    if (system.states && system.states.length) return { id: "dae", reason: "state variables present" };
-    return { id: "explicit", reason: "square explicit system" };
+  function problemOf(ir) {
+    var frags = (ir && ir.fragments) || [];
+    return {
+      objectives: frags.filter(function (f) { return f.kind === "objective"; }),
+      constraints: frags.filter(function (f) { return f.kind === "constraint"; }),
+      declarations: frags.filter(function (f) { return f.kind === "declaration"; })
+    };
+  }
+  function routeOf(system, structure, ir) {
+    if (!structure) return { id: "refused", reason: "no structure" };
+    var problem = problemOf(ir);
+    if (structure.square) {
+      if (system.states && system.states.length) return { id: "dae", reason: "state variables present" };
+      return { id: "explicit", reason: "square explicit system" };
+    }
+    if (problem.objectives.length && problem.declarations.length) {
+      var text = problem.objectives.map(function (f) { return (f.lhs || "") + "=" + (f.rhs || ""); }).join(" ");
+      var integer = problem.declarations.some(function (d) { return /integer|binary|int\b/i.test(JSON.stringify(d)); });
+      var quadratic = /\^\s*2|\*\s*[A-Za-z_][A-Za-z0-9_]*\s*\*/.test(text);
+      return { id: integer ? "milp" : quadratic ? "qp" : "lp", reason: "underdetermined system with objective and declaration", problem: problem };
+    }
+    if (problem.objectives.length) return { id: "refused", reason: "objective without declaration", problem: problem };
+    return { id: "refused", reason: "structure is not square" };
+  }
+
+  function capRefusals(ir) {
+    var out = [];
+    var caps = [["CAP-COMPONENTS", "components", 120], ["CAP-CONNECTIONS", "connections", 240], ["CAP-FRAGMENTS", "fragments", 400], ["CAP-DATASETS", "datasets", 80]];
+    caps.forEach(function (c) {
+      var n = (ir && ir[c[1]] || []).length;
+      if (n > c[2]) out.push(refusal(c[0], c[1], n + " exceeds the limit " + c[2], "remove entries or move data to an external file"));
+    });
+    return out;
+  }
+  function indexSetRefusals(ir) {
+    var out = [];
+    ((ir && ir.fragments) || []).forEach(function (f) {
+      var sets = f.indexSets || (f.provenance && f.provenance.indexSets);
+      if (!sets) return;
+      var product = 1;
+      Object.keys(sets).forEach(function (k) { product *= Math.max(1, Number(sets[k]) || 1); });
+      if (product > 64) out.push(refusal("INDEX-SET-CAP", "eq:" + f.id, "index product " + product + " exceeds 64", "narrow the fleet or split the problem"));
+    });
+    return out;
+  }
+  function timeGridRefusals(mat) {
+    var steps = {};
+    Object.keys(mat.bindings || {}).forEach(function (target) {
+      var b = mat.bindings[target] || {};
+      var step = b.agg && b.agg.step;
+      if (step) steps[String(step)] = (steps[String(step)] || []).concat(target);
+    });
+    var keys = Object.keys(steps);
+    if (keys.length <= 1) return [];
+    return [refusal("TIME-GRID-MISMATCH", "bindings", "bindings use different steps: " + keys.join(", "), "choose one step and resample explicitly (GAPS D1)")];
   }
 
   function draftLayers(mat) {
@@ -103,7 +154,12 @@
       if (!r && SEVERITY[d.code]) r = refusal(d.code, d.construct || d.equation || d.component, d.why || d.message || d.code, d.unlock || "inspect the operation");
       if (r) (r.severity === "WARN" ? warnings : refusals).push(r);
     });
-    var system = U.NexusAssembler ? U.NexusAssembler.assemble(ir) : null;
+    capRefusals(ir).forEach(function (r) { refusals.push(r); });
+    indexSetRefusals(ir).forEach(function (r) { refusals.push(r); });
+    timeGridRefusals(mat).forEach(function (r) { refusals.push(r); });
+    var assemblyIr = JSON.parse(JSON.stringify(ir));
+    assemblyIr.fragments = (assemblyIr.fragments || []).filter(function (f) { return f.kind !== "objective" && f.kind !== "declaration"; });
+    var system = U.NexusAssembler ? U.NexusAssembler.assemble(assemblyIr) : null;
     if (!system) {
       refusals.push(refusal("SCHEMA-VERSION", "ir", "Nexus assembler is not loaded", "load assets/nexus/assembler.js"));
       return { ok: false, refusals: refusals, warnings: warnings, materialized: mat, route: { id: "refused" } };
@@ -120,7 +176,12 @@
       else refusals.push(refusal("SYMBOL-CONFLICT", ids, c.message, "rename or namespace the definition"));
     });
     structureRefusals(structure).forEach(function (r) { refusals.push(r); });
-    var route = routeOf(system, structure);
+    var route = routeOf(system, structure, ir);
+    if (route.problem && route.problem.objectives.length && route.problem.declarations.length) {
+      var declarations = route.problem.declarations;
+      var missing = declarations.filter(function (d) { var sets = d.indexSets || (d.provenance && d.provenance.indexSets); return !sets || !Object.keys(sets).length; });
+      if (missing.length) refusals.push(refusal("INDEX-SET-MISSING", "decl:" + (missing[0].id || "declaration"), "a declaration has no indexSets", "name t/s/i/ell explicitly"));
+    }
     var stateHash = U.Hash ? U.Hash.stateHash({ ir: ir, interface: mat.interface, pins: mat.pins }) : null;
     var seen = {};
     refusals = refusals.filter(function (r) {

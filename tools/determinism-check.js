@@ -33,6 +33,17 @@ async function build(store, name) {
   const cert = U.Report.certificate(a, U.Gates.run(a), { at: AT });
   const cert2 = U.Report.certificate(b, U.Gates.run(b), { at: AT });
   checks.push(H.check("certificate", cert.stateHash === cert2.stateHash && cert.journalHash === cert2.journalHash));
+  checks.push(H.check("certificate-verify", U.Report.verify(cert).ok));
+
+  const c1 = await build(U.ProjectStore.create(), "C1");
+  const c2 = await build(U.ProjectStore.create(), "C2");
+  const agg1 = U.Aggregate.compile([{ alias: "a", project: c1 }, { alias: "b", project: c2 }], { title: "Agg", at: AT });
+  const agg2 = U.Aggregate.compile([{ alias: "a", project: c1 }, { alias: "b", project: c2 }], { title: "Agg", at: AT });
+  checks.push(H.check("aggregate-hash", agg1.stateHash === agg2.stateHash, agg1.stateHash));
+  const g1 = U.Gates.run(agg1.project), g2 = U.Gates.run(agg2.project);
+  const x1 = U.Xray.layout(g1.system, g1.structure, { materialized: g1.materialized });
+  const x2 = U.Xray.layout(g2.system, g2.structure, { materialized: g2.materialized });
+  checks.push(H.check("xray-deterministic", U.Hash.canonical(x1) === U.Hash.canonical(x2)));
 
   H.report("determinism", checks);
 })().catch((err) => { console.error(err); process.exitCode = 1; });

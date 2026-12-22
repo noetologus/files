@@ -25,10 +25,15 @@ const AT = "2026-12-22T00:00:00.000Z";
   const childDoc = pack.children.wind.project;
   checks.push(H.check("child-truncated", childDoc.journal.every((op) => op.seq <= pin.seq) && !childDoc.journal.some((op) => op.payload && op.payload.id === "Wind10")));
   checks.push(H.check("pack-manifest", /^sha256:[0-9a-f]{64}$/.test(pack.manifest.stateHash)));
+  checks.push(H.check("pack-journal-hash", pack.manifest.journalHash === U.Hash.journalHash(pinned.project.journal)));
+  checks.push(H.check("pack-no-key", !/sk-/.test(JSON.stringify(pack))));
 
   const clean = U.ProjectStore.create();
   const imported = await clean.importPack(pack);
   checks.push(H.check("child-imported", !!(await clean.getProject(child.id))));
+  const tampered = JSON.parse(JSON.stringify(pack)); tampered.manifest.stateHash = "sha256:" + "0".repeat(64);
+  let rejected = false; try { await U.ProjectStore.create().importPack(tampered); } catch (e) { rejected = /IMPORT-INVALID/.test(e.message); }
+  checks.push(H.check("manifest-tamper-rejected", rejected));
   const reopened = await clean.getProject(imported.project.id);
   checks.push(H.check("parent-pin-intact", reopened.pins.wind.commit === pin.id));
   const cm = U.Journal.materialize(childDoc);
@@ -38,6 +43,8 @@ const AT = "2026-12-22T00:00:00.000Z";
   const missing = await clean.appendOp(missingParent.id, { op: "pin", alias: "gone", projectId: "prj-nope", branch: "main", commit: "c-nope", layer: "L1", at: AT });
   const mp = await clean.exportPack(missing.project);
   checks.push(H.check("missing-child-external", mp.external.some((x) => x.alias === "gone" && x.missing)));
+  const copy = await clean.importPack(pack);
+  checks.push(H.check("duplicate-copy", copy.project.id !== imported.project.id && /импорт/.test(copy.project.title)));
 
   H.report("export", checks);
 })().catch((err) => { console.error(err); process.exitCode = 1; });

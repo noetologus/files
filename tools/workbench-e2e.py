@@ -81,6 +81,13 @@ def run() -> int:
             assert page.evaluate("() => !!U3VE.Shell"), "shell did not expose U3VE.Shell"
             project_id = page.eval_on_selector("#wb-project", "el => el.value")
             assert project_id, "project selector is empty"
+            assert page.evaluate("() => !!U3VE.Aggregate && !!U3VE.Xray && !!U3VE.WorkerPipeline"), "v30 modules did not load"
+            assert page.locator(".wb-xray-svg").count() == 1, "X-RAY graph did not render"
+            xray_nodes = page.locator(".wb-xray-svg .xr-node").count()
+            assert xray_nodes >= 2, f"X-RAY graph has too few nodes ({xray_nodes})"
+            page.click('[data-action="add-component"]')
+            page.wait_for_function("() => document.querySelectorAll('.wb-xray-svg .xr-node').length > " + str(xray_nodes), timeout=15000)
+            assert page.locator(".wb-xray-svg .xr-node").count() > xray_nodes, "adding a component did not update X-RAY"
 
             page.click('[data-action="add-layer"]')
             page.fill("#wb-add-title", "E2E formulas")
@@ -148,10 +155,19 @@ def run() -> int:
                 page.click('[data-action="certificate"]')
             certificate = Path(cert.value.path()).read_text(encoding="utf-8")
             assert "u3ve.certificate/1.0" in certificate and "stateHash" in certificate, "certificate is incomplete"
+
+            page.click('[data-action="new"]')
+            page.wait_for_timeout(500)
+            page.click('[data-action="aggregate-open"]')
+            page.wait_for_selector(".wb-agg-row", timeout=15000)
+            page.locator(".wb-agg-row input[type=checkbox]").first.check()
+            page.click('[data-action="aggregate-submit"]')
+            page.wait_for_function("() => /aggregate/.test(document.querySelector('.wb-status').textContent)", timeout=15000)
+            assert page.locator("#wb-project option").count() >= 3, "aggregate project did not enter the project index"
             assert not errors, "page errors: " + "; ".join(errors)
             context.close()
             browser.close()
-    print("PASS workbench-e2e · add/commit/reload/toggle/export")
+    print("PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate")
     return 0
 
 

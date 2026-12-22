@@ -128,6 +128,7 @@
       head.appendChild(button("Report", "report"));
       head.appendChild(button("Certificate", "certificate"));
       head.appendChild(button("New", "new"));
+      head.appendChild(button("Aggregate", "aggregate-open"));
       var importWrap = el("label", "wb-btn file");
       importWrap.appendChild(doc.createTextNode("Import"));
       ui.import = doc.createElement("input"); ui.import.type = "file"; ui.import.accept = ".json,.u3ve.json";
@@ -149,6 +150,9 @@
       ui.add = el("section", "wb-panel wb-add");
       ui.add.hidden = true;
       wrap.appendChild(ui.add);
+      ui.agg = el("section", "wb-panel wb-add wb-aggregate");
+      ui.agg.hidden = true;
+      wrap.appendChild(ui.agg);
       root.appendChild(wrap);
 
       root.addEventListener("click", onClick);
@@ -172,6 +176,7 @@
       renderGates();
       renderHistory();
       renderAdd();
+      renderAggregate();
       if (p.head.mode === "history") status("history mode · read-only", true);
     }
 
@@ -211,12 +216,74 @@
       if (draft.length) ui.layers.appendChild(el("p", "wb-note", "Draft layers are visible but block solve until a human confirms them."));
     }
 
+    function svgEl(tag, attrs) {
+      var n = doc.createElementNS("http://www.w3.org/2000/svg", tag);
+      Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      return n;
+    }
+    function renderXray() {
+      if (!ui.xray) return;
+      clear(ui.xray);
+      if (!S.gate.system || !S.gate.structure) { ui.xray.appendChild(el("p", "wb-note", "No structure to draw.")); return; }
+      var layout = U.Xray.layout(S.gate.system, S.gate.structure, { materialized: S.gate.materialized, seed: S.gate.stateHash });
+      var rows = layout.nodes.map(function (n) { return n.row; });
+      var minRow = rows.length ? Math.min.apply(null, rows) : 0;
+      var maxRow = rows.length ? Math.max.apply(null, rows) : 0;
+      var height = Math.max(220, (maxRow - minRow + 1) * 22 + 24);
+      var width = Math.max(320, layout.columns * 180 + 40);
+      var svg = svgEl("svg", { viewBox: "0 0 " + width + " " + height, role: "img", "aria-label": "X-RAY bipartite graph" });
+      svg.setAttribute("class", "wb-xray-svg");
+      var pos = {};
+      layout.nodes.forEach(function (n) {
+        pos[n.id] = { x: 100 + n.column * 180, y: 16 + (n.row - minRow) * 22 };
+      });
+      layout.edges.forEach(function (e) {
+        var a = pos[e[0]], b = pos[e[1]];
+        if (!a || !b) return;
+        svg.appendChild(svgEl("line", { x1: a.x + 58, y1: a.y, x2: b.x - 6, y2: b.y, "class": "xr-edge" }));
+      });
+      layout.nodes.forEach(function (n) {
+        var pt = pos[n.id];
+        var g = svgEl("g", { "class": "xr-node xr-" + n.kind + " xr-" + (n.status || "matched"), "data-action": "select", "data-target": n.kind === "eq" ? "eq:" + n.key : "comp:" + n.key });
+        g.setAttribute("tabindex", "0");
+        if (n.kind === "eq") {
+          g.appendChild(svgEl("rect", { x: pt.x - 58, y: pt.y - 8, width: 116, height: 16, rx: 3 }));
+          var t = svgEl("text", { x: pt.x - 52, y: pt.y + 4, "class": "xr-label" });
+          t.textContent = String(n.label).slice(0, 22);
+          g.appendChild(t);
+        } else {
+          g.appendChild(svgEl("circle", { cx: pt.x, cy: pt.y, r: 5 }));
+          var t2 = svgEl("text", { x: pt.x + 9, y: pt.y + 4, "class": "xr-label" });
+          t2.textContent = String(n.label || n.key).slice(0, 18);
+          g.appendChild(t2);
+        }
+        var title = svgEl("title", {});
+        title.textContent = n.kind + " · " + n.key + (n.unit ? " [" + n.unit + "]" : "") + " · " + n.status;
+        g.appendChild(title);
+        svg.appendChild(g);
+      });
+      ui.xray.appendChild(svg);
+      var legend = el("div", "wb-xray-legend");
+      [["xr-matched", "matched"], ["xr-over", "over"], ["xr-under", "under"], ["xr-known", "known"]].forEach(function (x) {
+        var s = el("span", "wb-xray-key " + x[0]); s.appendChild(el("i", null, "")); s.appendChild(doc.createTextNode(x[1])); legend.appendChild(s);
+      });
+      legend.appendChild(el("span", "wb-meta", layout.counts.equations + " eq · " + layout.counts.symbols + " sym · " + layout.counts.blocks + " blocks"));
+      ui.xray.appendChild(legend);
+    }
+
     function renderCanvas() {
       clear(ui.canvas);
       var h = el("div", "wb-panel-head");
       h.appendChild(el("span", "wb-eyebrow", "02 · X-RAY"));
       h.appendChild(el("span", "wb-meta", S.gate.route.id + " · " + (S.gate.structure ? (S.gate.structure.square ? "square" : "not square") : "no structure")));
+      var type = doc.createElement("select"); type.setAttribute("aria-label", "Component type"); type.id = "wb-comp-type";
+      var types = U.NexusOntology ? Object.keys(U.NexusOntology.types).sort() : [];
+      types.forEach(function (t) { type.appendChild(opt(t, t)); });
+      h.appendChild(type);
+      var addComp = el("button", "wb-btn", "+ Component"); addComp.type = "button"; addComp.setAttribute("data-action", "add-component");
+      h.appendChild(addComp);
       ui.canvas.appendChild(h);
+      ui.xray = el("div", "wb-xray"); ui.xray.setAttribute("aria-label", "X-RAY graph"); ui.canvas.appendChild(ui.xray);
       var m = S.gate.materialized;
       var stats = el("div", "wb-stats");
       [["components", m.ir.components.length], ["connections", m.ir.connections.length],
@@ -224,6 +291,7 @@
        ["equations", S.gate.structure ? S.gate.structure.equations : 0], ["SCC blocks", S.gate.structure ? S.gate.structure.blocks.length : 0]]
         .forEach(function (x) { var c = el("div", "wb-stat"); c.appendChild(el("b", null, x[1])); c.appendChild(el("span", null, x[0])); stats.appendChild(c); });
       ui.canvas.appendChild(stats);
+      renderXray();
       var list = el("div", "wb-fragments");
       m.ir.fragments.forEach(function (f) {
         var row = el("button", "wb-frag" + (S.selected === "eq:" + f.id ? " selected" : ""), f.id + " · " + f.lhs + " = " + f.rhs);
@@ -310,6 +378,45 @@
       ui.add.appendChild(form);
     }
 
+    function renderAggregate() {
+      if (!ui.agg || ui.agg.hidden) return;
+      clear(ui.agg);
+      var h = el("div", "wb-panel-head");
+      h.appendChild(el("span", "wb-eyebrow", "⊕ AGGREGATE · CHILD PROJECTS"));
+      var close = el("button", "wb-btn ghost", "Close"); close.type = "button"; close.setAttribute("data-action", "close-agg");
+      h.appendChild(close); ui.agg.appendChild(h);
+      ui.agg.appendChild(el("p", "wb-note", "Each child is materialized at its current commit and namespaced by alias. Pins are recorded in the parent; the child itself is never edited."));
+      var list = el("div", "wb-agg-list");
+      store().listProjects().then(function (projects) {
+        projects.filter(function (x) { return x.id !== S.project.id; }).forEach(function (x, i) {
+          var row = el("label", "wb-agg-row");
+          var cb = doc.createElement("input"); cb.type = "checkbox"; cb.checked = false; cb.setAttribute("data-agg-project", x.id);
+          var alias = doc.createElement("input"); alias.type = "text"; alias.value = "p" + (i + 1); alias.setAttribute("data-agg-alias", x.id); alias.setAttribute("aria-label", "Alias for " + x.title);
+          row.appendChild(cb); row.appendChild(alias); row.appendChild(el("span", null, x.title || x.id));
+          list.appendChild(row);
+        });
+        if (!list.children.length) list.appendChild(el("p", "wb-note", "Create or import a second project first."));
+        ui.agg.appendChild(list);
+        var go = el("button", "wb-btn primary", "Compile aggregate"); go.type = "button"; go.setAttribute("data-action", "aggregate-submit");
+        ui.agg.appendChild(go);
+      });
+    }
+
+    function compileAggregate() {
+      var picked = Array.prototype.slice.call(ui.agg.querySelectorAll("[data-agg-project]:checked")).map(function (cb) {
+        var id = cb.getAttribute("data-agg-project");
+        var input = ui.agg.querySelector('[data-agg-alias="' + id + '"]');
+        return { id: id, alias: input && input.value.trim() || "p1" };
+      });
+      if (!picked.length) { status("aggregate needs at least one child", true); return; }
+      Promise.all(picked.map(function (x) { return store().getProject(x.id).then(function (project) { return { alias: x.alias, project: project, branch: project.head.branch, commit: project.head.commit }; }); }))
+        .then(function (children) {
+          var out = U.Aggregate.compile(children, { title: "Aggregate " + new Date().toISOString().slice(0, 10) });
+          if (!out.ok) { status((out.diagnostics[0] || {}).code || "aggregate refused", true); return; }
+          return store().putProject(out.project).then(function () { S.project = out.project; ui.agg.hidden = true; status("aggregate · " + Object.keys(out.pins).length + " child pin(s)"); return refresh(); });
+        }).catch(function (e) { status(e.message, true); });
+    }
+
     function addLayer() {
       var title = doc.getElementById("wb-add-title").value.trim() || "Layer";
       var kind = doc.getElementById("wb-add-kind").value;
@@ -361,7 +468,10 @@
       } else if (action === "certificate") {
         download(S.project.id + ".certificate.json", U.Report.json(S.project, S.gate));
         status("certificate ready");
-      } else if (action === "new") {
+      } else if (action === "aggregate-open") { ui.agg.hidden = false; renderAggregate(); }
+      else if (action === "close-agg") { ui.agg.hidden = true; }
+      else if (action === "aggregate-submit") { compileAggregate(); }
+      else if (action === "new") {
         var snap = U.NexusPresets ? U.NexusPresets.get("microgrid") : U.NexusIR.empty({});
         store().forkFromAtlas({ snapshot: snap, title: "Microgrid" }, { title: "Microgrid " + new Date().toISOString().slice(0, 10) }).then(function (p) { S.project = p; return refresh(); });
       } else if (action === "toggle") {
@@ -375,6 +485,16 @@
       } else if (action === "add-layer") { ui.add.hidden = false; renderAdd(); }
       else if (action === "close-add") { ui.add.hidden = true; }
       else if (action === "add-submit") { addLayer(); }
+      else if (action === "add-component") {
+        var pick = doc.getElementById("wb-comp-type");
+        var compType = pick ? pick.value : "Bus";
+        var prefix = compType.replace(/[^A-Za-z0-9]/g, "") + "-";
+        var used = {};
+        S.gate.materialized.ir.components.forEach(function (c) { used[c.id] = 1; });
+        var n = 1; while (used[prefix + n]) n++;
+        var activeLayer = Object.keys(S.gate.materialized.layers).filter(function (id) { return S.gate.materialized.layers[id].status === "active"; })[0] || "L0";
+        apply({ op: "add", kind: "component", layer: activeLayer, payload: { id: prefix + n, type: compType } });
+      }
       else if (action === "select") { S.selected = t.getAttribute("data-target"); renderCanvas(); renderInspector(); }
       else if (action === "verify-chain") {
         var v = U.Journal.verify(S.project);

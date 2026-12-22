@@ -38,7 +38,7 @@ CARRIERS: list[tuple[str, str, str]] = [
     ("nexus.html", rf"<em>v({VERSION})</em>", "<em>v{v}</em>"),
     # MATHESIS keeps its own studio label and an integer-only version; it was discovered
     # still reading "MATHESIS <span>v15" after the v17 sweep, because nothing checked it.
-    ("mathesis.html", r"MATHESIS <span>v(\d+)", "MATHESIS <span>v{maj}"),
+    ("mathesis.html", r"MATHESIS <span>v(\d+)(?:\.\d+)?", "MATHESIS <span>v{maj}"),
     # assets/version.js is the runtime source every provenance field reads; a bump
     # that skipped it left handoff envelopes claiming the previous release
     ("assets/version.js", rf'text: "({VERSION})"', 'text: "{v}"'),

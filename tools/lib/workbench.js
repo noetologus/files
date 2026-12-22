@@ -4,11 +4,11 @@
 const path = require("path");
 
 const FILES = [
-  "domain/canonical-json.js", "hash.js", "expr.js",
+  "domain/canonical-json.js", "lib/ast.js", "lib/graph.js", "hash.js", "expr.js",
   "nexus/ontology.js", "nexus/typed.js", "nexus/units.js", "nexus/conflicts.js",
   "nexus/assembler.js", "nexus/structure.js", "nexus/presets.js",
   "synth/bank.js", "journal.js", "refine.js", "gates.js", "store.js",
-  "migrate.js", "report.js"
+  "aggregate.js", "xray.js", "reactive.js", "worker.js", "migrate.js", "report.js"
 ];
 
 function load() {

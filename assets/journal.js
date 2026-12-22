@@ -163,24 +163,55 @@
         if (!q) { miss(); return; }
         var fidelity = op.op === "calibrate" ? "L2" : (op.fidelity || "L1");
         var evidence = op.op === "calibrate" ? { datasetHash: op.datasetHash, fitReport: op.fitReport } : op.evidence;
+        var val = op.value !== undefined ? op.value : (p && p.value !== undefined ? p.value : p);
+        if (op.op === "calibrate" && op.values && op.values[t] !== undefined) val = op.values[t];
         if (q.kind === "component") {
           var c = findComponent(state, q.id);
           if (!c) { miss(); return; }
-          if (q.param) c.params[q.param] = p.value !== undefined ? p.value : p;
-          else Object.assign(c, p);
+          if (q.param) {
+            if (val === undefined || val === null) { d.push({ severity: "error", code: "IMPORT-INVALID", construct: t, why: "set needs a value", unlock: "provide a number or a parameter object" }); return; }
+            c.params[q.param] = val;
+          } else if (val && typeof val === "object" && !Array.isArray(val)) {
+            Object.assign(c, val);
+          } else {
+            d.push({ severity: "error", code: "IMPORT-INVALID", construct: t, why: "a whole component needs an object value", unlock: "set a parameter address instead" });
+            return;
+          }
           record("comp:" + q.id + (q.param ? ".param:" + q.param : ""), fidelity, evidence);
         } else if (q.kind === "eq" || q.kind === "obj" || q.kind === "decl") {
           var f = findFragment(state, q.id);
           if (!f) { miss(); return; }
-          if (p.text !== undefined) { var sp2 = splitText(p.text); f.lhs = sp2.lhs; f.rhs = sp2.rhs; }
-          else if (p.lhs !== undefined || p.rhs !== undefined) { f.lhs = p.lhs; f.rhs = p.rhs; }
-          if (p.kind) f.kind = p.kind;
-          if (p.confidence !== undefined) f.confidence = p.confidence;
+          if (typeof val === "string") {
+            var sp2 = splitText(val);
+            f.lhs = sp2.lhs; f.rhs = sp2.rhs;
+          } else if (val && typeof val === "object") {
+            if (val.text !== undefined) { var sp3 = splitText(val.text); f.lhs = sp3.lhs; f.rhs = sp3.rhs; }
+            if (val.lhs !== undefined) f.lhs = val.lhs;
+            if (val.rhs !== undefined) f.rhs = val.rhs;
+            if (val.kind !== undefined) f.kind = val.kind;
+            if (val.confidence !== undefined) f.confidence = val.confidence;
+            if (val.indexSets !== undefined) f.indexSets = val.indexSets;
+          } else {
+            d.push({ severity: "error", code: "IMPORT-INVALID", construct: t, why: "an equation needs text or lhs/rhs", unlock: "write lhs = rhs" });
+            return;
+          }
           record("eq:" + q.id, fidelity, evidence);
+        } else if (q.kind === "conn") {
+          var conn = arr(state.connections).filter(function (x) { return x.id === q.id; })[0];
+          if (!conn) { miss(); return; }
+          if (val && typeof val === "object") Object.assign(conn, val);
+          else { d.push({ severity: "error", code: "IMPORT-INVALID", construct: t, why: "a connection needs an object value", unlock: "set its endpoints or metadata" }); return; }
+          record("conn:" + q.id, fidelity, evidence);
+        } else if (q.kind === "series") {
+          var ds = arr(state.datasets).filter(function (x) { return x.id === q.id; })[0];
+          if (!ds) { miss(); return; }
+          if (val && typeof val === "object") Object.assign(ds, val);
+          else { d.push({ severity: "error", code: "IMPORT-INVALID", construct: t, why: "a series needs an object value", unlock: "provide x/series data" }); return; }
+          record("series:" + q.id, fidelity, evidence);
         } else if (q.kind === "iface") {
           var it = arr(ctx.iface).filter(function (x) { return x.id === q.id; })[0];
           if (!it) { miss(); return; }
-          Object.assign(it, p);
+          if (val && typeof val === "object") Object.assign(it, val);
           record("iface:" + q.id, fidelity, evidence);
         } else { miss(); }
       });
@@ -190,22 +221,42 @@
     if (op.op === "remove") {
       if (!parsed) { miss(); return d; }
       if (parsed.kind === "component") {
+        var comp = findComponent(state, parsed.id);
+        if (!comp) { miss(); return d; }
+        if (parsed.param) {
+          delete comp.params[parsed.param];
+          delete ctx.origin["comp:" + parsed.id + ".param:" + parsed.param];
+          return d;
+        }
         state.components = arr(state.components).filter(function (c) { return c.id !== parsed.id; });
         state.connections = arr(state.connections).filter(function (c) {
           var bad = (c.from && c.from.component === parsed.id) || (c.to && c.to.component === parsed.id);
           if (bad) d.push({ severity: "warn", code: "DANGLING-CONNECTION", construct: "conn:" + c.id, why: "connection lost its component", unlock: "remove the dangling connections" });
           return !bad;
         });
-      } else if (parsed.kind === "conn") state.connections = arr(state.connections).filter(function (c) { return c.id !== parsed.id; });
-      else if (parsed.kind === "eq") state.fragments = arr(state.fragments).filter(function (f) { return f.id !== parsed.id; });
-      else if (parsed.kind === "series") state.datasets = arr(state.datasets).filter(function (x) { return x.id !== parsed.id; });
-      else { miss(); return d; }
+      } else if (parsed.kind === "conn") {
+        if (!arr(state.connections).some(function (c) { return c.id === parsed.id; })) { miss(); return d; }
+        state.connections = arr(state.connections).filter(function (c) { return c.id !== parsed.id; });
+      } else if (parsed.kind === "eq") {
+        if (!findFragment(state, parsed.id)) { miss(); return d; }
+        state.fragments = arr(state.fragments).filter(function (f) { return f.id !== parsed.id; });
+      } else if (parsed.kind === "series") {
+        if (!arr(state.datasets).some(function (x) { return x.id === parsed.id; })) { miss(); return d; }
+        state.datasets = arr(state.datasets).filter(function (x) { return x.id !== parsed.id; });
+      } else if (parsed.kind === "iface") {
+        if (!arr(ctx.iface).some(function (x) { return x.id === parsed.id; })) { miss(); return d; }
+        ctx.iface = arr(ctx.iface).filter(function (x) { return x.id !== parsed.id; });
+      } else { miss(); return d; }
       delete ctx.origin[target];
       return d;
     }
 
     if (op.op === "bind") {
       if (!p.datasetHash) { d.push({ severity: "error", code: "DATASET-NOT-FOUND", construct: target, why: "bind has no datasetHash", unlock: "attach a dataset file" }); return d; }
+      if (!ctx.datasets[p.datasetHash] && !p.inline) {
+        d.push({ severity: "error", code: "DATASET-NOT-FOUND", construct: target, why: "dataset " + p.datasetHash + " is not attached to the project", unlock: "attach the dataset file with that hash" });
+        return d;
+      }
       ctx.bindings[target] = { target: target, datasetHash: p.datasetHash, column: p.column || null, map: p.map || null, agg: p.agg || null, seq: op.seq };
       record(target, "L2", { datasetHash: p.datasetHash });
       return d;
@@ -232,6 +283,40 @@
     return d;
   }
 
+  /* NexusIR.normalize assigns a time-based uid when an id is absent. That is
+     fine for an editor, but a stateHash must not change because two machines
+     normalized the same snapshot at different milliseconds. Replace only
+     generated ids with a content hash; explicit ids are left alone. */
+  function generated(id, prefix) { return !id || new RegExp("^" + prefix + "-[a-z0-9]+-[a-z0-9]+$").test(String(id)); }
+  function stable(prefix, parts) { return prefix + "-" + (U.Hash ? U.Hash.sha256Hex(parts.join("|")).slice(0, 12) : "x"); }
+  function stabilizeIR(ir) {
+    if (!ir || typeof ir !== "object") return ir;
+    var used = Object.create(null);
+    arr(ir.connections).forEach(function (c, i) {
+      var key = [c.from && c.from.component, c.from && c.from.port, c.to && c.to.component, c.to && c.to.port].join("|");
+      var id = generated(c.id, "conn") ? stable("conn", [key, i]) : c.id;
+      while (used[id]) id += "-" + i;
+      used[id] = 1; c.id = id;
+    });
+    used = Object.create(null);
+    arr(ir.fragments).forEach(function (f, i) {
+      var key = [f.lhs, f.rhs, f.kind || "equation"].join("|");
+      var id = generated(f.id, "frag") ? stable("frag", [key, i]) : f.id;
+      while (used[id]) id += "-" + i;
+      used[id] = 1; f.id = id;
+    });
+    used = Object.create(null);
+    arr(ir.datasets).forEach(function (d, i) {
+      var id = generated(d.id, "ds") ? stable("ds", [d.title || "", i]) : d.id;
+      while (used[id]) id += "-" + i;
+      used[id] = 1; d.id = id;
+    });
+    if (generated(ir.id, "nexus")) {
+      ir.id = stable("nexus", [ir.title || "", arr(ir.components).map(function (c) { return c.id; }).join(","), arr(ir.fragments).map(function (f) { return f.id; }).join(",")]);
+    }
+    return ir;
+  }
+
   function materialize(project, branchId, commitId) {
     project = project || blank();
     branchId = branchId || project.head.branch || "main";
@@ -244,7 +329,7 @@
     var state = clone(project.prototype && project.prototype.snapshot || {});
     state.components = arr(state.components); state.connections = arr(state.connections);
     state.fragments = arr(state.fragments); state.datasets = arr(state.datasets);
-    var ctx = { origin: {}, bindings: {}, iface: clone(project.interface || []), pins: clone(project.pins || {}) };
+    var ctx = { origin: {}, bindings: {}, iface: clone(project.interface || []), pins: clone(project.pins || {}), datasets: clone(project.datasets || {}) };
     var diagnostics = [];
 
     lineage.forEach(function (seg) {
@@ -258,8 +343,9 @@
     });
 
     var ir = U.NexusIR ? U.NexusIR.normalize(state) : state;
+    ir = stabilizeIR(ir);
     return {
-      ir: ir, origin: ctx.origin, bindings: ctx.bindings, interface: ctx.iface, pins: ctx.pins,
+      ir: ir, origin: ctx.origin, bindings: ctx.bindings, interface: ctx.iface, pins: ctx.pins, datasets: ctx.datasets,
       layers: layers, enabled: enabled, lineage: lineage, diagnostics: diagnostics.concat(arr(ir.diagnostics)),
       branch: branchId, commit: commit
     };
@@ -272,6 +358,29 @@
     if (op.op === "add" && op.kind === "component" && op.payload && findComponent(mat.ir, op.payload.id)) {
       d.push({ severity: "error", code: "SYMBOL-CONFLICT", construct: "comp:" + op.payload.id, why: "component id already exists", unlock: "rename or namespace the component" });
     }
+    if (op.op === "add") {
+      var caps = { component: [120, "CAP-COMPONENTS"], connection: [240, "CAP-CONNECTIONS"], fragment: [400, "CAP-FRAGMENTS"], dataset: [80, "CAP-DATASETS"] };
+      var cap = caps[op.kind];
+      var current = op.kind === "component" ? arr(mat.ir.components).length : op.kind === "connection" ? arr(mat.ir.connections).length : op.kind === "fragment" ? arr(mat.ir.fragments).length : arr(mat.ir.datasets).length;
+      if (cap && current >= cap[0]) d.push({ severity: "error", code: cap[1], construct: op.kind, why: "limit " + cap[0] + " reached", unlock: "split the model or move data to an external file" });
+    }
+    if (op.op === "layer" && op.action === "create" && !(op.layerId || (op.payload && op.payload.id))) {
+      d.push({ severity: "error", code: "IMPORT-INVALID", construct: "layer", why: "layer create needs an id", unlock: "name the layer" });
+    }
+    if (op.op === "bind") {
+      var b = op.payload || {};
+      if (!b.datasetHash) d.push({ severity: "error", code: "DATASET-NOT-FOUND", construct: op.target, why: "bind has no datasetHash", unlock: "attach a dataset file" });
+      else if (!b.inline && !(mat.datasets && mat.datasets[b.datasetHash])) d.push({ severity: "error", code: "DATASET-NOT-FOUND", construct: op.target, why: "dataset " + b.datasetHash + " is not attached to the project", unlock: "attach the dataset file with that hash" });
+    }
+    if (op.op === "pin" && (!op.alias || !op.projectId)) {
+      d.push({ severity: "error", code: "PIN-TARGET", construct: "pin", why: "pin needs alias and projectId", unlock: "choose a child project" });
+    }
+    if (op.op === "layer" && op.action === "confirm" && op.source && op.source.actor !== "human") {
+      d.push({ severity: "error", code: "DRAFT-LLM", construct: "layer:" + (op.layerId || op.layer), why: "only a human may confirm a draft layer", unlock: "confirm the layer in the UI" });
+    }
+    if (op.op === "layer" && ["create", "confirm", "rename", "archive"].indexOf(op.action) < 0) {
+      d.push({ severity: "error", code: "IMPORT-INVALID", construct: op.action, why: "unknown layer action", unlock: "use create/confirm/rename/archive" });
+    }
     if ((op.op === "refine" || op.op === "calibrate") && (op.fidelity === "L2" || op.fidelity === "L3" || op.op === "calibrate")) {
       if (!op.evidence && !op.fitReport && !op.datasetHash) d.push({ severity: "error", code: "FIT-QUALITY", construct: op.target || "calibrate", why: "L2/L3 needs evidence", unlock: "attach a dataset or fit report" });
     }
@@ -282,17 +391,23 @@
     opts = opts || {};
     project = clone(project);
     project.datasets = project.datasets || {};
+    if (project.head && project.head.mode === "history") {
+      return { project: project, op: null, diagnostics: [{ severity: "error", code: "TARGET-NOT-FOUND", construct: "history", why: "history checkout is read-only", unlock: "create a branch from this commit before editing" }] };
+    }
+    if (opts.expectedRev != null && project.rev !== opts.expectedRev) {
+      return { project: project, op: null, diagnostics: [{ severity: "error", code: "REV-CONFLICT", construct: "rev", why: "another tab saved first", unlock: "reload and reapply the operation" }] };
+    }
     var next = Object.assign({}, op);
     next.branch = next.branch || project.head.branch || "main";
     next.layer = next.layer || "L1";
-    next.at = opts.at || now(opts);
+    next.at = opts.at || next.at || now(opts);
+    next.seq = project.journal.reduce(function (m, x) { return Math.max(m, x.seq || 0); }, 0) + 1;
     next.id = U.Hash ? U.Hash.opId(next) : "op-" + project.journal.length;
     var dup = project.journal.filter(function (x) { return x.id === next.id; })[0];
     if (dup) return { project: project, op: dup, diagnostics: [], duplicate: true };
-    var mat = materialize(project);
-    var pre = validateOp(project, op, mat);
+    var mat = materialize(project, next.branch);
+    var pre = validateOp(project, next, mat);
     if (pre.some(function (x) { return x.severity === "error"; })) return { project: project, op: null, diagnostics: pre };
-    next.seq = project.journal.reduce(function (m, x) { return Math.max(m, x.seq || 0); }, 0) + 1;
     project.journal.push(next);
     project.rev = (project.rev || 0) + 1;
     project.updatedAt = next.at;
@@ -317,8 +432,11 @@
     if (next.op === "layer") {
       var lid = next.layerId || (next.payload && next.payload.id);
       var p = next.payload || {};
-      if (next.action === "create" && lid) project.layers.push({ id: lid, title: p.title || lid, kind: p.kind || "equations", branch: next.branch, status: p.status || "draft", fidelity: p.fidelity || "L1", source: p.source || next.source || null });
-      else project.layers.forEach(function (l) {
+      if (next.action === "create" && lid) {
+        if (!project.layers.some(function (l) { return l.id === lid; })) {
+          project.layers.push({ id: lid, title: p.title || lid, kind: p.kind || "equations", branch: next.branch, status: p.status || "draft", fidelity: p.fidelity || "L1", source: p.source || next.source || null });
+        }
+      } else project.layers.forEach(function (l) {
         if (l.id !== lid) return;
         if (next.action === "confirm") l.status = "active";
         else if (next.action === "archive") l.status = "archived";
@@ -440,13 +558,22 @@
     var am = materialize(a), bm = materialize(b);
     var rows = [];
     function index(list, key) { var o = {}; arr(list).forEach(function (x) { o[x[key]] = x; }); return o; }
-    var ac = index(am.ir.components, "id"), bc = index(bm.ir.components, "id");
-    Object.keys(ac).forEach(function (k) { if (!bc[k]) rows.push({ kind: "removed", address: "comp:" + k }); else if (U.Hash.canonical(ac[k]) !== U.Hash.canonical(bc[k])) rows.push({ kind: "changed", address: "comp:" + k }); });
-    Object.keys(bc).forEach(function (k) { if (!ac[k]) rows.push({ kind: "added", address: "comp:" + k }); });
-    var af = index(am.ir.fragments, "id"), bf = index(bm.ir.fragments, "id");
-    Object.keys(af).forEach(function (k) { if (!bf[k]) rows.push({ kind: "removed", address: "eq:" + k }); else if (U.Hash.canonical(af[k]) !== U.Hash.canonical(bf[k])) rows.push({ kind: "changed", address: "eq:" + k }); });
-    Object.keys(bf).forEach(function (k) { if (!af[k]) rows.push({ kind: "added", address: "eq:" + k }); });
-    return rows;
+    function compare(kind, prefix, alist, blist) {
+      var ac = index(alist, "id"), bc = index(blist, "id");
+      Object.keys(ac).forEach(function (k) {
+        if (!bc[k]) rows.push({ kind: "removed", address: prefix + k });
+        else if (U.Hash.canonical(ac[k]) !== U.Hash.canonical(bc[k])) rows.push({ kind: "changed", address: prefix + k, before: ac[k], after: bc[k] });
+      });
+      Object.keys(bc).forEach(function (k) { if (!ac[k]) rows.push({ kind: "added", address: prefix + k, after: bc[k] }); });
+    }
+    compare("component", "comp:", am.ir.components, bm.ir.components);
+    compare("connection", "conn:", am.ir.connections, bm.ir.connections);
+    compare("fragment", "eq:", am.ir.fragments, bm.ir.fragments);
+    compare("dataset", "series:", am.ir.datasets, bm.ir.datasets);
+    var ai = index(am.interface, "id"), bi = index(bm.interface, "id");
+    Object.keys(ai).forEach(function (k) { if (!bi[k]) rows.push({ kind: "removed", address: "iface:" + k }); else if (U.Hash.canonical(ai[k]) !== U.Hash.canonical(bi[k])) rows.push({ kind: "changed", address: "iface:" + k }); });
+    Object.keys(bi).forEach(function (k) { if (!ai[k]) rows.push({ kind: "added", address: "iface:" + k }); });
+    return rows.sort(function (x, y) { return x.address < y.address ? -1 : x.address > y.address ? 1 : 0; });
   }
 
   U.Journal = {
@@ -454,6 +581,6 @@
     blank: blank, fork: fork, materialize: materialize, append: append, commit: commit, verify: verify,
     createBranch: createBranch, checkout: checkout, setLayerEnabled: setLayerEnabled,
     cherryPickLayer: cherryPickLayer, squash: squash, diff: diff, validateOp: validateOp,
-    layerFold: layerFold, lineageOf: lineageOf, parseTarget: parseTarget
+    layerFold: layerFold, lineageOf: lineageOf, parseTarget: parseTarget, stabilizeIR: stabilizeIR
   };
 })(typeof window !== "undefined" ? window : globalThis);

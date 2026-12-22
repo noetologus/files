@@ -42,4 +42,21 @@ checks.push(H.check("evidence-block", !badRefine.op && badRefine.diagnostics.som
 const one = U.Gates.run(p), two = U.Gates.run(p);
 checks.push(H.check("deterministic-gates", one.stateHash === two.stateHash && U.Hash.canonical(one.refusals) === U.Hash.canonical(two.refusals)));
 
+/* Problem routing: an underdetermined model with an objective and a declaration
+   is an optimization problem, not a refusal. */
+let opt = U.Journal.blank({ title: "opt", snapshot: U.NexusIR.empty({ title: "opt" }), at: AT });
+opt = U.Journal.append(opt, { op: "layer", action: "create", layerId: "L1", layer: "L1", payload: { title: "Opt", kind: "equations", status: "active" }, at: AT }).project;
+opt = U.Journal.append(opt, { op: "add", kind: "component", layer: "L1", payload: { id: "Bus1", type: "Bus" }, at: AT }).project;
+opt = U.Journal.append(opt, { op: "add", kind: "fragment", layer: "L1", payload: { id: "obj", kind: "objective", lhs: "obj", rhs: "0" }, at: AT }).project;
+opt = U.Journal.append(opt, { op: "add", kind: "fragment", layer: "L1", payload: { id: "decl", kind: "declaration", lhs: "decl", rhs: "0", provenance: { indexSets: { i: 2 }, integer: true } }, at: AT }).project;
+const og = U.Gates.run(opt);
+checks.push(H.check("problem-route", og.route.id === "milp", JSON.stringify(og.route)));
+checks.push(H.check("problem-ok", og.ok));
+
+let cap = U.Journal.blank({ title: "cap", snapshot: U.NexusIR.empty({ title: "cap" }), at: AT });
+cap = U.Journal.append(cap, { op: "layer", action: "create", layerId: "L1", layer: "L1", payload: { title: "Cap", kind: "equations", status: "active" }, at: AT }).project;
+cap = U.Journal.append(cap, { op: "add", kind: "fragment", layer: "L1", payload: { id: "f", kind: "equation", lhs: "x", rhs: "1", provenance: { indexSets: { i: 100 } } }, at: AT }).project;
+const cg = U.Gates.run(cap);
+checks.push(H.check("index-cap", cg.refusals.some((r) => r.code === "INDEX-SET-CAP")));
+
 H.report("gates", checks);
