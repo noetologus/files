@@ -1,9 +1,9 @@
 {
   "artifacts": [
     {
-      "bytes": 2055921,
+      "bytes": 2056902,
       "path": "u3ve-mathesis-standalone.html",
-      "sha256": "69411f44b59dc567e942127287646348f8da7033f8f48e5371be44b7499bc6e0"
+      "sha256": "4f4c7d98e36fcc599c6cffd3051c8169e80c1506c3b1fa9ea37d7d8ad1348f82"
     },
     {
       "bytes": 3537441,
@@ -994,23 +994,23 @@
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 80366,
+      "bytes": 81114,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/mathesis/llm-client.js",
-      "sha256": "7844e42687423299c13913fba2fc3959274bb10acbc3822773f52b7d40fd9ed2"
+      "sha256": "98c9148f49ac9aa5141d786f7f66e51d1bd197f04b7b7f278498cb905f32c72e"
     },
     {
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 20714,
+      "bytes": 21029,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/mathesis/llm-ui.js",
-      "sha256": "d49c6bd3992b1d20361d93c3a05012ee5dca0013bafaeaa9be2525b0fd6058db"
+      "sha256": "7bbb72c571d9850ebe1fcca7d0fbefd40c8031fb457ed5bd85809fecbfd47511"
     },
     {
       "artifacts": [

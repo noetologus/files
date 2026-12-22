@@ -105,6 +105,18 @@ const corsHidden = (url) => /\/models$/.test(url)
 const hidden = await LLM.testConnection({ provider: "openai", baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", key: "bad" }, { fetch: corsHidden });
 check("test.cors-hidden-401", !hidden.ok && hidden.error.code === "LLM-HTTP" && hidden.error.status === 401 && /key/i.test(hidden.error.hint), JSON.stringify(hidden.error || {}));
 check("test.cors-hidden-steps", hidden.steps.map((s) => s.id).join(",") === "chat,models", JSON.stringify(hidden.steps));
+/* Chrome's Private Network Access rejects a public https page calling
+   loopback; the code must say so instead of blaming CORS. */
+const oldLocation = globalThis.location;
+globalThis.location = { protocol: "https:" };
+const pna = await LLM.send({ provider: "ollama", baseUrl: "http://127.0.0.1:11434/v1", model: "llama3.1", key: "" },
+  { text: "x", fetch: () => Promise.reject(new TypeError("Failed to fetch")) });
+check("test.pna-hint", pna.error.code === "LLM-PNA" && /Private Network Access/.test(pna.error.hint), JSON.stringify(pna.error));
+globalThis.location = oldLocation;
+const geminiKey = LLM.send({ provider: "gemini", baseUrl: "https://generativelanguage.googleapis.com/v1beta", model: "gemini-2.5-flash", key: "bad" },
+  { text: "x", fetch: () => Promise.resolve(jsonResponse({ error: { message: "API key not valid. Please pass a valid API key." } }, 400)) });
+const gk = await geminiKey;
+check("test.gemini-key", gk.error.reason === "auth" && /key/i.test(gk.error.hint), JSON.stringify(gk.error));
 
 /* ---- 5. chunking and map-reduce ----------------------------------------- */
 const longText = Array.from({ length: 80 }, (_, i) => "Sentence " + i + " describes the gas unit and its load in the city grid.").join(" ");

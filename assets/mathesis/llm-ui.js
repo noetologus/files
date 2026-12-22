@@ -54,7 +54,13 @@
     if (base && (!keep || !base.value || (prev && base.value === prev.baseUrl))) base.value = p.baseUrl;
     if (model && (!keep || !model.value || (prev && prev.models.indexOf(model.value) >= 0))) model.value = p.models[0] || "";
     if (list) list.innerHTML = p.models.map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join("");
-    if (note) note.textContent = p.note || "The key stays in this browser and goes only to the endpoint above.";
+    if (note) {
+      var text = p.note || "The key stays in this browser and goes only to the endpoint above.";
+      if (/^https:/.test(global.location && global.location.protocol) && /localhost|127\.0\.0\.1|\[::1\]/.test(p.baseUrl)) {
+        text += " Chrome blocks a public https page from calling localhost (PNA); open the stand from http://localhost:8080 for a local model.";
+      }
+      note.textContent = text;
+    }
     var ctx = $("#mg-llm-context");
     if (ctx) ctx.placeholder = p.contextWindow ? String(p.contextWindow) : "model preset";
     lastProvider = p.id;

@@ -3,8 +3,9 @@
 Документ описывает, что стенд отправляет модели, что принимает обратно, как ответ
 проверяется и почему это двигает лестницу L0–L9. Реализация:
 `assets/mathesis/llm-client.js` (домен, без DOM), панель — `assets/mathesis/llm-ui.js`.
-Гейты: `node tests/test_v30_llm.mjs` (48 проверок), `node tests/test_v294_llm.mjs`
-(41 проверка транспорта), `python3 tools/llm-panel-e2e.py` (21 проверка в браузере).
+Гейты: `node tests/test_v30_llm.mjs` (48 проверок), `node tests/test_v297_llm.mjs`
+(38 проверок соединений и слияния), `node tests/test_v294_llm.mjs` (43 проверки
+транспорта), `python3 tools/llm-panel-e2e.py` (49 проверок в браузере).
 
 ## 1. Почему старый формат не помогал
 
@@ -136,11 +137,29 @@ query Gemini.
 
 - Профиль = имя + провайдер + Base URL + модель. Хранится в
   `u3ve.mathesis.llm.profiles` (localStorage), ключа там нет.
-- Ключ: `u3ve.mathesis.llm.key` в **sessionStorage** (умрёт с вкладкой) или в
-  localStorage только при отмеченном «remember».
+- Ключ принадлежит профилю: слот `u3ve.mathesis.llm.keys.<keyRef>` в
+  **sessionStorage** (умрёт с вкладкой) или в localStorage только при
+  отмеченном «remember». `Use` читает ключ своего профиля и никогда не
+  подставляет ключ другого провайдера.
 - `Save connection` пишет профиль, `Use` загружает, `Delete` удаляет,
   `Forget key` стирает оба слота.
 - Смена провайдера не затирает введённый вручную endpoint.
+
+### 7.1 Локальные модели и Chrome Private Network Access
+
+Публичная https-страница не может звать `http://localhost:11434` в Chrome:
+Private Network Access блокирует запрос до CORS, даже если CSP разрешает
+`http://localhost:*`. Клиент возвращает `LLM-PNA` с подсказкой. Рабочие пути:
+
+1. открыть стенд с локального origin: `python3 -m http.server 8080` и
+   `http://localhost:8080/mathesis.html`;
+2. поставить локальный прокси, который отвечает
+   `Access-Control-Allow-Private-Network: true` на preflight;
+3. для Ollama всё равно нужен `OLLAMA_ORIGINS=<origin страницы>`.
+
+Проверено: страница с `http://127.0.0.1:8080` подключается к мок-провайдеру на
+`http://127.0.0.1:18080/v1`; та же страница с публичного https получает
+`LLM-PNA`.
 
 ## 8. Отказы, которые видит пользователь вместо «ничего не произошло»
 
@@ -150,6 +169,8 @@ query Gemini.
 | `LLM-HTTP` (+`status`, `hint`) | 401/403/404/429/5xx с подсказкой |
 | `LLM-TIMEOUT` | нет ответа за `timeoutMs` (по умолчанию 120 с) |
 | `LLM-NETWORK` | CORS/офлайн/недоступный хост |
+| `LLM-PNA` | Chrome не пускает публичную https-страницу к localhost |
+| `LLM-CSP` / `LLM-MIXED-CONTENT` | CSP или mixed content заблокировали запрос |
 | `LLM-SHAPE` | ответ без текста или без JSON |
 | `LLM-SCHEMA` | JSON без `symbols` и `equations` |
 | `LLM-PROFILE-NOT-FOUND` | профиль удалён/не сохранён |

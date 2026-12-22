@@ -13110,6 +13110,9 @@ hint = "Check the API key for this provider. A key saved for another provider re
 } else if (status === 404) {
 reason = "endpoint";
 hint = "Check the Base URL and the model name. A local server also needs the /v1 path.";
+} else if (/api key|incorrect api key|invalid.*key|authentication|unauthorized|credential/.test(text)) {
+reason = "auth";
+hint = "Check the API key for this provider. A key saved for another provider returns 401 here.";
 } else if (status === 429) {
 reason = "rate";
 hint = "Rate limit or quota. Wait, or pick another model.";
@@ -13136,7 +13139,10 @@ hint = "The endpoint rejected the request shape; the message above names the fie
 }
 return { code: "LLM-HTTP", status: status, message: message, hint: hint, reason: reason };
 }
-function networkError(err) {
+function isLoopback(url) {
+return /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::|\/|$)/i.test(str(url));
+}
+function networkError(err, cfg, url) {
 var message = String(err && err.message || err);
 if (err && (err.name === "AbortError" || /abort/i.test(message))) {
 return { code: "LLM-TIMEOUT", message: "No answer within the timeout.", hint: "A local model may still be loading." };
@@ -13146,6 +13152,10 @@ return { code: "LLM-CSP", message: message, hint: "CSP blocked the origin. Add i
 }
 if (/mixed content/i.test(message)) {
 return { code: "LLM-MIXED-CONTENT", message: message, hint: "An https page cannot call a plain http endpoint unless the browser treats it as localhost." };
+}
+if (isLoopback(url) && global.location && global.location.protocol === "https:") {
+return { code: "LLM-PNA", message: message,
+hint: "Chrome blocks a public https page from calling localhost (Private Network Access). Open the stand from http://localhost:8080, or run a local proxy that sends Access-Control-Allow-Private-Network: true." };
 }
 if (/cors|failed to fetch|networkerror|load failed/i.test(message)) {
 return { code: "LLM-NETWORK", message: message, hint: "CORS, an unreachable host, or an offline page. For Ollama set OLLAMA_ORIGINS to this page's origin." };
@@ -13195,7 +13205,7 @@ var out = extractText(c, r.body);
 if (!out.ok) return done({ ok: false, error: { code: "LLM-SHAPE", message: out.error } });
 return done({ ok: true, text: out.text, usage: out.usage });
 }).catch(function (err) {
-return done({ ok: false, error: networkError(err) });
+return done({ ok: false, error: networkError(err, c, req.url) });
 });
 }
 return attempt(opts).then(function (res) {
@@ -13244,7 +13254,7 @@ return { ok: true, models: rows.map(function (r) { return str(r && (r.id || r.na
 });
 }).catch(function (err) {
 if (timer) global.clearTimeout(timer);
-return { ok: false, code: networkError(err).code, models: [] };
+return { ok: false, code: networkError(err, c, url).code, models: [] };
 });
 }
 function testConnection(cfg, opts) {
@@ -13985,7 +13995,13 @@ var base = $("#mg-llm-base"), model = $("#mg-llm-model"), list = $("#mg-llm-mode
 if (base && (!keep || !base.value || (prev && base.value === prev.baseUrl))) base.value = p.baseUrl;
 if (model && (!keep || !model.value || (prev && prev.models.indexOf(model.value) >= 0))) model.value = p.models[0] || "";
 if (list) list.innerHTML = p.models.map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join("");
-if (note) note.textContent = p.note || "The key stays in this browser and goes only to the endpoint above.";
+if (note) {
+var text = p.note || "The key stays in this browser and goes only to the endpoint above.";
+if (/^https:/.test(global.location && global.location.protocol) && /localhost|127\.0\.0\.1|\[::1\]/.test(p.baseUrl)) {
+text += " Chrome blocks a public https page from calling localhost (PNA); open the stand from http://localhost:8080 for a local model.";
+}
+note.textContent = text;
+}
 var ctx = $("#mg-llm-context");
 if (ctx) ctx.placeholder = p.contextWindow ? String(p.contextWindow) : "model preset";
 lastProvider = p.id;

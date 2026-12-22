@@ -480,6 +480,9 @@
     } else if (status === 404) {
       reason = "endpoint";
       hint = "Check the Base URL and the model name. A local server also needs the /v1 path.";
+    } else if (/api key|incorrect api key|invalid.*key|authentication|unauthorized|credential/.test(text)) {
+      reason = "auth";
+      hint = "Check the API key for this provider. A key saved for another provider returns 401 here.";
     } else if (status === 429) {
       reason = "rate";
       hint = "Rate limit or quota. Wait, or pick another model.";
@@ -506,7 +509,10 @@
     }
     return { code: "LLM-HTTP", status: status, message: message, hint: hint, reason: reason };
   }
-  function networkError(err) {
+  function isLoopback(url) {
+    return /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::|\/|$)/i.test(str(url));
+  }
+  function networkError(err, cfg, url) {
     var message = String(err && err.message || err);
     if (err && (err.name === "AbortError" || /abort/i.test(message))) {
       return { code: "LLM-TIMEOUT", message: "No answer within the timeout.", hint: "A local model may still be loading." };
@@ -516,6 +522,10 @@
     }
     if (/mixed content/i.test(message)) {
       return { code: "LLM-MIXED-CONTENT", message: message, hint: "An https page cannot call a plain http endpoint unless the browser treats it as localhost." };
+    }
+    if (isLoopback(url) && global.location && global.location.protocol === "https:") {
+      return { code: "LLM-PNA", message: message,
+        hint: "Chrome blocks a public https page from calling localhost (Private Network Access). Open the stand from http://localhost:8080, or run a local proxy that sends Access-Control-Allow-Private-Network: true." };
     }
     if (/cors|failed to fetch|networkerror|load failed/i.test(message)) {
       return { code: "LLM-NETWORK", message: message, hint: "CORS, an unreachable host, or an offline page. For Ollama set OLLAMA_ORIGINS to this page's origin." };
@@ -571,7 +581,7 @@
         if (!out.ok) return done({ ok: false, error: { code: "LLM-SHAPE", message: out.error } });
         return done({ ok: true, text: out.text, usage: out.usage });
       }).catch(function (err) {
-        return done({ ok: false, error: networkError(err) });
+        return done({ ok: false, error: networkError(err, c, req.url) });
       });
     }
     return attempt(opts).then(function (res) {
@@ -623,7 +633,7 @@
       });
     }).catch(function (err) {
       if (timer) global.clearTimeout(timer);
-      return { ok: false, code: networkError(err).code, models: [] };
+      return { ok: false, code: networkError(err, c, url).code, models: [] };
     });
   }
 
