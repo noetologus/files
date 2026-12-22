@@ -641,7 +641,22 @@
       json: false, maxTokens: 16, timeoutMs: opts.timeoutMs || 30000, fetch: opts.fetch, clock: clock
     }).then(function (ping) {
       steps.push({ id: "chat", ok: !!ping.ok, latencyMs: ping.latencyMs, error: ping.error || null });
-      if (!ping.ok) return { ok: false, steps: steps, error: ping.error, latencyMs: clock.now() - started };
+      if (!ping.ok) {
+        /* OpenAI's chat 401 omits `Access-Control-Allow-Origin`, so a wrong key
+           reaches the browser as "Failed to fetch". Its /models 401 does carry
+           the header. Probe that before reporting a network failure. */
+        return listModels(c, { fetch: opts.fetch, timeoutMs: 10000 }).then(function (models) {
+          var error = ping.error;
+          if (models && (models.status === 401 || models.status === 403)) {
+            error = httpError(models.status, "", c);
+            error.message = "The key was rejected by the provider's /models endpoint (the chat error is hidden by CORS).";
+            error.hint = "Check the API key for this provider. A key saved for another provider returns 401 here.";
+            error.reason = "auth";
+          }
+          steps.push({ id: "models", ok: !!models.ok, count: (models.models || []).length, error: models.ok ? null : (models.code || ("HTTP " + models.status)) });
+          return { ok: false, steps: steps, error: error, latencyMs: clock.now() - started };
+        });
+      }
       return send(c, {
         messages: [{ role: "user", content: "Return exactly {\"ok\":true} and nothing else." }],
         json: true, maxTokens: 32, timeoutMs: opts.timeoutMs || 30000, fetch: opts.fetch, clock: clock

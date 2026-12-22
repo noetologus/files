@@ -97,6 +97,14 @@ check("test.ok", tested.ok === true && tested.jsonMode === "json_object", JSON.s
 check("test.models", tested.models.length === 2, JSON.stringify(tested.models));
 check("test.lastTest", tested.lastTest && tested.lastTest.ok && tested.lastTest.jsonMode === "json_object", JSON.stringify(tested.lastTest));
 check("test.three-steps", tested.steps.map((s) => s.id).join(",") === "chat,json,models", JSON.stringify(tested.steps));
+/* OpenAI's chat 401 hides behind CORS; /models carries the header, so the
+   test must still name the rejected key instead of "Failed to fetch". */
+const corsHidden = (url) => /\/models$/.test(url)
+  ? Promise.resolve(jsonResponse({ error: { message: "Incorrect API key" } }, 401))
+  : Promise.reject(new TypeError("Failed to fetch"));
+const hidden = await LLM.testConnection({ provider: "openai", baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", key: "bad" }, { fetch: corsHidden });
+check("test.cors-hidden-401", !hidden.ok && hidden.error.code === "LLM-HTTP" && hidden.error.status === 401 && /key/i.test(hidden.error.hint), JSON.stringify(hidden.error || {}));
+check("test.cors-hidden-steps", hidden.steps.map((s) => s.id).join(",") === "chat,models", JSON.stringify(hidden.steps));
 
 /* ---- 5. chunking and map-reduce ----------------------------------------- */
 const longText = Array.from({ length: 80 }, (_, i) => "Sentence " + i + " describes the gas unit and its load in the city grid.").join(" ");
