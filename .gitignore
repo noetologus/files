@@ -72,3 +72,6 @@ u3ve-solver-plus-v30.sha256
 u3ve-v30.4-full.zip
 u3ve-v30.4-full.zip.sha256
 dist-v29.7.zip
+# archives and their checksums are release outputs; a checksum file inside
+# an archive cannot describe that archive.
+*.zip.sha256
