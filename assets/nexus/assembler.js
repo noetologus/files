@@ -270,6 +270,20 @@
     model.fragments.forEach(function (f) {
       if (f.enabled === false) return;
       var lhs = f.lhs, rhs = f.rhs;
+      if (f.kind === "parameter") {
+        if (!/^[A-Za-z_]\w*$/.test(lhs)) {
+          diag("error", "fragment.parameter", "Parameter fragment needs a plain identifier: " + lhs, { fragment: f.id });
+          return;
+        }
+        var pv = Number(rhs);
+        if (!isFinite(pv)) {
+          diag("error", "fragment.parameter", "Parameter " + lhs + " needs a numeric value, got " + rhs, { fragment: f.id });
+          return;
+        }
+        addSym(lhs, { role: "parameter", unit: f.unit, quantity: f.quantity, label: f.label || lhs,
+          value: pv, component: "user", source: f.provenance.source || "user" });
+        return;
+      }
       if (/^[A-Za-z_]\w*$/.test(lhs) && !sys.symbols[lhs]) addSym(lhs, { role: "algebraic", unit: f.unit, quantity: f.quantity, label: lhs, component: "user", source: f.provenance.source || "user" });
       addEq({ id: f.id, lhs: lhs, rhs: rhs, kind: f.kind || "constitutive", origin: "user", unit: f.unit, provenance: f.provenance, validity: f.validity, assumptions: f.assumptions, userFragment: true });
     });

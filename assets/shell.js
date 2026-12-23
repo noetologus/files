@@ -889,15 +889,30 @@
 
     function declareMissing(name) {
       if (!name) return;
-      var value = global.prompt("Declare " + name + " as an external input (a number or a parameter expression)", "1");
+      var value = global.prompt("Declare " + name + " as an external input (a number)", "1");
       if (value == null) return;
       value = value.trim();
       if (!value) return;
       var layer = activeLayer();
-      if (layer === "L0") layer = "L0";
+      var sym = S.gate && S.gate.system && S.gate.system.symbols && S.gate.system.symbols[name];
+      var unit = sym && sym.unit || "";
+      var num = Number(value);
+      var source = { module: "workbench", actor: "human" };
+      if (!isFinite(num)) {
+        apply({ op: "add", kind: "fragment", layer: layer,
+          payload: { id: "decl-" + U.Hash.sha256Hex(name + "=" + value).slice(0, 12), kind: "constraint", lhs: name, rhs: value, unit: unit },
+          source: source }).then(function () { status("declared " + name + " = " + value); });
+        return;
+      }
+      var param = "decl_" + name.replace(/[^A-Za-z0-9_]/g, "_");
+      var stamp = U.Hash.sha256Hex(name + "=" + value).slice(0, 12);
       apply({ op: "add", kind: "fragment", layer: layer,
-        payload: { id: "decl-" + U.Hash.sha256Hex(name + "=" + value).slice(0, 12), kind: "constraint", lhs: name, rhs: value },
-        source: { module: "workbench", actor: "human" } }).then(function () { status("declared " + name + " = " + value); });
+        payload: { id: "decl-p-" + stamp, kind: "parameter", lhs: param, rhs: String(num), unit: unit, label: name + " input" },
+        source: source }).then(function () {
+        return apply({ op: "add", kind: "fragment", layer: layer,
+          payload: { id: "decl-e-" + stamp, kind: "definition", lhs: name, rhs: param, unit: unit },
+          source: source });
+      }).then(function () { status("declared " + name + " = " + num + (unit ? " " + unit : "")); });
     }
 
     function onClick(ev) {

@@ -659,7 +659,7 @@ network at runtime. Three pages share one runtime:
   `solver.empty`, `ode.empty`, `estimate.data`). On a mode switch it loads that
   mode's first example and says so; pressing Run on an incompatible model clears
   the previous numbers, shows the diagnostics and refuses to solve.
-- Pinned in `tests/test_solver_v292.mjs` (17 checks) and in the browser probe:
+- Pinned in `tests/test_solver_v292.mjs` (18 checks) and in the browser probe:
   Solve → Optimize gives `solved · optimal-found` on the LP example, and a Solve
   system pasted into Optimize gives `check diagnostics · objective.empty` with an
   empty solution panel.
@@ -836,9 +836,10 @@ network at runtime. Three pages share one runtime:
   real `L<n>` id and `status:"active"`. Empty input is blocked.
 - X-RAY supports wheel zoom around the cursor, drag pan, reset and fit.
 - `+ Component` templates keep the model square where the bus is present; a
-  `STRUCT-UNDER` card exposes `→ declare <symbol>` instead of a dead end.
+  `STRUCT-UNDER` card exposes `→ declare <symbol>`, which writes a typed
+  `kind:"parameter"` fragment plus `symbol = decl_<symbol>` (unit preserved).
 - VPP rows are dynamic (`MAX_CHILDREN=24`); `obj = 0` is never emitted.
 - `Open in Solver` seals `u3ve.handoff/2.2` with `origin.page="workbench"`;
   `workbench` is in the closed `PAGES` set in JS and Python.
-- Gates: `node tools/m2-check.js` (17 checks) and `wb-m2` in
+- Gates: `node tools/m2-check.js` (18 checks) and `wb-m2` in
   `bash tools/gates.sh --fast`.

@@ -16,9 +16,9 @@
       "sha256": "f824c323db2f8a886522fc8c93859aaf8eee757bd378c0e2875a80ffe4780b63"
     },
     {
-      "bytes": 1599873,
+      "bytes": 1600403,
       "path": "u3ve-nexus-standalone.html",
-      "sha256": "55d466a2e5bed1dee126a905f4c56bd9c5cf62498e0c48e6c77a7f1f23f08cf7"
+      "sha256": "3d066456b25a6d480cf9575bdd1dd13ddc0da5a129c0ecaa015247ace4db0b31"
     },
     {
       "bytes": 1030893,
@@ -1185,13 +1185,13 @@
       "artifacts": [
         "u3ve-nexus-standalone.html"
       ],
-      "bytes": 22516,
+      "bytes": 23164,
       "pages": [
         "nexus.html",
         "workbench.html"
       ],
       "path": "assets/nexus/assembler.js",
-      "sha256": "01229713868f74e6d025217dcd351f7a6914ccda32d267f15f20b56d62e7d03c"
+      "sha256": "b6951fd1934823e57bc578700dad56b0b6e1a263a7ff172fd04bcdf662b1fbb5"
     },
     {
       "artifacts": [
@@ -1444,12 +1444,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 61651,
+      "bytes": 62512,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/shell.js",
-      "sha256": "86afa4a5aff75edf8de175198f96fb3133a3ad3c7088fb1d834f22029078655e"
+      "sha256": "ca10690adec2c693d3d71567f85e5f6a141f0bf7687f3bb1deae400339023f2a"
     },
     {
       "artifacts": [

@@ -53,6 +53,20 @@ const M = U.WorkbenchM2;
   checks.push(H.check("aggregate-no-placeholder", objectiveFragment && objectiveFragment.rhs !== "0"));
   checks.push(H.check("aggregate-cap", U.Aggregate.MAX_CHILDREN >= 20));
 
+  const under = await store.createProject({ title: "Under fixture", snapshot: U.NexusPresets.get("microgrid") });
+  await store.appendOp(under.id, { op: "add", kind: "component", layer: "L2", payload: { id: "Interconnector-1", type: "Interconnector" } });
+  for (const op of M.componentTemplate("Interconnector", under.prototype.snapshot, "Interconnector-1").ops) {
+    await store.appendOp(under.id, Object.assign({ layer: "L2" }, op));
+  }
+  const ug = U.Gates.run(await store.getProject(under.id));
+  const missing = Object.keys(ug.system.symbols).find((k) => /Interconnector_1_p$/.test(k));
+  await store.appendOp(under.id, { op: "add", kind: "fragment", layer: "L2",
+    payload: { id: "decl-p-test", kind: "parameter", lhs: "decl_test_p", rhs: "1", unit: "MW" } });
+  await store.appendOp(under.id, { op: "add", kind: "fragment", layer: "L2",
+    payload: { id: "decl-e-test", kind: "definition", lhs: missing, rhs: "decl_test_p", unit: "MW" } });
+  const dg = U.Gates.run(await store.getProject(under.id));
+  checks.push(H.check("declare-parameter-closes", !!dg.structure && dg.structure.square, dg.refusals.map((r) => r.code).join(",")));
+
   const bank = M.bankFromGate(bg);
   checks.push(H.check("solver-bank", bank && bank.symbols && bank.equations.length > 0 && bank.constraints.length > 0));
 

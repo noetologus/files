@@ -17,7 +17,7 @@
 - Пустой ввод блокируется на кнопке и в обработчике.
 - Фрагменты участвуют в `NexusAssembler`, `Gates`, X-RAY и Solver handoff.
 - `+ Component` использует полный шаблон: Battery/Gas замыкаются policy-законом, Solar/Wind/Load — constitutive, HeatPump/шины/Interconnector — по возможности соединяются с существующими шинами.
-- `STRUCT-UNDER` теперь даёт actionable-кнопку `→ declare <symbol>`: форма добавляет уравнение `symbol = value` в активный слой.
+- `STRUCT-UNDER` теперь даёт actionable-кнопку `→ declare <symbol>`: форма добавляет типизированный параметр `decl_<symbol>` и уравнение `symbol = decl_<symbol>`, поэтому единица сохраняется и гейт действительно закрывается.
 
 ### X-RAY
 
@@ -55,7 +55,7 @@
 - `workbench.html` — подключение модулей и handoff-зависимостей.
 - `index.html`, `synthesis.html`, `mathesis.html` — `firm-nodes.js`.
 - `assets/domain/handoff.js`, `s2m_atlas/core/handoff.py` — `workbench` в `PAGES`.
-- `tools/m2-check.js` — 17 headless-проверок.
+- `tools/m2-check.js` — 18 headless-проверок.
 - `tools/lib/workbench.js` — новые модули в тестовом загрузчике.
 - `TZ_V30_M2_WORKBENCH.md` — формальное ТЗ.
 - `RELEASE_V30_M2.md` — этот файл.
@@ -74,7 +74,7 @@ python3 tools/interface-check.py
 bash tools/gates.sh --fast
 ```
 
-Текущий прогон: M2 17/17, S1 12/12, gates 12/12, deploy PASSED, lint PASSED, audit PASSED, security PASSED, interface PASSED. Chromium E2E: WB-01…WB-06, rename/delete, Atlas fork, Solver handoff — без `pageerror`.
+Текущий прогон: M2 18/18, S1 12/12, gates 12/12, deploy PASSED, lint PASSED, audit PASSED, security PASSED, interface PASSED. Chromium E2E: WB-01…WB-06, rename/delete, Atlas fork, Solver handoff — без `pageerror`.
 
 ## Архив
 
