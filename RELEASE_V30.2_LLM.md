@@ -54,8 +54,9 @@ or the host `/llm-proxy/qwen/` route from `deploy/nginx-llm-proxy.conf`.
 
 ```bash
 node tests/test_v301_qwen.mjs        # 20/20
+node tests/test_v297_llm.mjs         # 42/42
 node tools/lint.js                   # PASSED
-bash tools/gates.sh --fast           # all gates
+bash tools/gates.sh --fast           # 70 gates, 0 failed
 ```
 
 The sandbox has no live Qwen key. The direct CORS path is proven by the
