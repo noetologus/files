@@ -1444,12 +1444,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 67680,
+      "bytes": 67670,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/shell.js",
-      "sha256": "54f1f55aef89cf7f54fbdc8e855b3d47f55d21fff829135774e969333c588829"
+      "sha256": "bd49b8307de4e2ac64a110d9cd5b9417d32e7c4f665aca58f6fe50aa1bd58b36"
     },
     {
       "artifacts": [
