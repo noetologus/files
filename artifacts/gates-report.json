@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-23T11:37:29.696045+00:00",
+ "at": "2026-12-23T11:51:58.603724+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -66,7 +66,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 180 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 183 ms"
   },
   {
    "gate": "audit-static",
@@ -508,9 +508,9 @@
   },
   {
    "gate": "llm-panel-e2e",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "52/53 checks passed"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "53/53 checks passed"
   },
   {
    "gate": "llm-relay-e2e",
@@ -520,17 +520,17 @@
   },
   {
    "gate": "workbench-e2e",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "       - waiting 500ms"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface"
   },
   {
    "gate": "pre-release",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "PRE-RELEASE CHECK FAILED · 1 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PRE-RELEASE CHECK PASSED"
   }
  ],
- "failed": 3,
+ "failed": 0,
  "skipped": 0
 }
