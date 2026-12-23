@@ -24,7 +24,8 @@
     if (!root || root.getAttribute("data-mounted") === "1") return;
     root.setAttribute("data-mounted", "1");
     var S = { store: null, project: null, gate: null, status: "ready", busy: false, selected: null,
-      pins: { A: null, B: null }, diffRows: null, undo: [] };
+      pins: { A: null, B: null }, diffRows: null, undo: [], view: null, viewProject: null, drag: null,
+      aggRows: null, aggObjective: { preset: "min_total_cost", custom: "" } };
     var ui = {};
 
     function store() {
@@ -42,6 +43,7 @@
       return store().getProject(S.project.id).then(function (p) {
         S.project = p || S.project;
         S.gate = U.Gates.run(S.project);
+        if (U.FirmNodes) { U.FirmNodes.upsert(S.project); U.FirmNodes.select(S.project.id); }
         render();
       });
     }
@@ -70,6 +72,36 @@
       doc.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
     }
+    function panelList() { return [ui.add, ui.agg, ui.fork, ui.iface, ui.diff, ui.atlas].filter(Boolean); }
+    function openModal(panel) {
+      panelList().forEach(function (p) { p.hidden = p !== panel; });
+      if (ui.modal) ui.modal.hidden = false;
+      if (panel) {
+        var first = panel.querySelector("input:not([type=file]), select, textarea") || panel.querySelector("button");
+        if (first) setTimeout(function () { try { first.focus(); } catch (e) {} }, 0);
+        if (panel.scrollIntoView) setTimeout(function () { try { panel.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 0);
+      }
+    }
+    function closeModal() {
+      panelList().forEach(function (p) { p.hidden = true; });
+      if (ui.modal) ui.modal.hidden = true;
+    }
+    function activeLayer() {
+      var ids = Object.keys(S.gate.materialized.layers || {}).filter(function (id) {
+        var l = S.gate.materialized.layers[id];
+        return id !== "L0" && l.status === "active";
+      });
+      return ids.length ? ids[0] : "L0";
+    }
+    function uniqueProjectTitle(base) {
+      return store().listProjects().then(function (list) { return U.WorkbenchM2.uniqueTitle(list, base); });
+    }
+    function loadProject(project) {
+      if (!project) return Promise.resolve();
+      S.project = project; S.selected = null; S.view = null; S.viewProject = null;
+      if (U.FirmNodes) { U.FirmNodes.upsert(project); U.FirmNodes.select(project.id); }
+      return refresh();
+    }
     function parseCsv(text) {
       var lines = String(text || "").split(/\r?\n/).filter(function (x) { return x.trim(); });
       if (!lines.length) return null;
@@ -93,6 +125,7 @@
       }).catch(function (e) { status(e.message, true); });
     }
     function onKey(ev) {
+      if (ev.key === "Escape" && ui.modal && !ui.modal.hidden) { ev.preventDefault(); closeModal(); return; }
       if (!(ev.ctrlKey || ev.metaKey)) return;
       if (ev.key === "s" || ev.key === "S") { ev.preventDefault(); commitProject(); }
       else if (ev.key === "e" || ev.key === "E") { ev.preventDefault(); exportProject(); }
@@ -105,7 +138,7 @@
       var head = el("header", "wb-head");
       var brand = el("div", "wb-brand");
       brand.appendChild(el("strong", null, "U3VE · WORKBENCH"));
-      brand.appendChild(el("span", "wb-version", "v30 · M1"));
+      brand.appendChild(el("span", "wb-version", "v30 · M2"));
       head.appendChild(brand);
 
       var themeWrap = el("label", "wb-field");
@@ -120,6 +153,9 @@
       projectWrap.appendChild(el("span", null, "Project"));
       ui.project = doc.createElement("select"); ui.project.id = "wb-project"; ui.project.setAttribute("aria-label", "Project");
       projectWrap.appendChild(ui.project); head.appendChild(projectWrap);
+      head.appendChild(button("Load from Atlas", "atlas-open"));
+      head.appendChild(button("Rename", "rename-project"));
+      head.appendChild(button("Delete", "delete-project", "ghost"));
 
       var branchWrap = el("label", "wb-field");
       branchWrap.appendChild(el("span", null, "Branch"));
@@ -145,6 +181,8 @@
       head.appendChild(button("Diff", "diff-open"));
       head.appendChild(button("Interface", "iface-open"));
       head.appendChild(button("New", "new"));
+      head.appendChild(button("Open in Solver", "open-solver", "primary"));
+      head.appendChild(button("Open in Stand", "open-stand"));
       head.appendChild(button("VPP / Aggregate", "aggregate-open"));
       var importWrap = el("label", "wb-btn file");
       importWrap.appendChild(doc.createTextNode("Import"));
@@ -164,34 +202,45 @@
       ui.history = el("section", "wb-panel wb-history"); ui.history.setAttribute("aria-label", "History");
       wrap.appendChild(ui.gates); wrap.appendChild(ui.history);
 
+      ui.modal = el("div", "wb-modal");
+      ui.modal.hidden = true;
+      ui.modalBody = el("div", "wb-modal-body");
+      ui.modal.appendChild(ui.modalBody);
+      wrap.appendChild(ui.modal);
       ui.add = el("section", "wb-panel wb-add");
       ui.add.hidden = true;
-      wrap.appendChild(ui.add);
+      ui.modalBody.appendChild(ui.add);
       ui.agg = el("section", "wb-panel wb-add wb-aggregate");
       ui.agg.hidden = true;
-      wrap.appendChild(ui.agg);
+      ui.modalBody.appendChild(ui.agg);
       ui.fork = el("section", "wb-panel wb-add wb-fork");
       ui.fork.hidden = true;
-      wrap.appendChild(ui.fork);
+      ui.modalBody.appendChild(ui.fork);
       ui.iface = el("section", "wb-panel wb-add wb-iface");
       ui.iface.hidden = true;
-      wrap.appendChild(ui.iface);
+      ui.modalBody.appendChild(ui.iface);
       ui.diff = el("section", "wb-panel wb-add wb-diff");
       ui.diff.hidden = true;
-      wrap.appendChild(ui.diff);
+      ui.modalBody.appendChild(ui.diff);
+      ui.atlas = el("section", "wb-panel wb-add wb-atlas");
+      ui.atlas.hidden = true;
+      ui.modalBody.appendChild(ui.atlas);
       root.appendChild(wrap);
 
       root.addEventListener("click", onClick);
       root.addEventListener("change", onChange);
       ui.import.addEventListener("change", onImport);
+      ui.modal.addEventListener("click", function (ev) { if (ev.target === ui.modal) closeModal(); });
     }
 
     function render() {
       var p = S.project, gate = S.gate;
+      if (S.viewProject !== p.id) { S.view = null; S.viewProject = p.id; }
       clear(ui.project); clear(ui.branch);
       store().listProjects().then(function (list) {
-        if (!list.some(function (x) { return x.id === p.id; })) list.push({ id: p.id, title: p.title });
-        list.forEach(function (x) { ui.project.appendChild(opt(x.id, x.title || x.id, x.id === p.id)); });
+        var merged = U.FirmNodes ? U.FirmNodes.merge(list) : list;
+        if (!merged.some(function (x) { return x.id === p.id; })) merged.push({ id: p.id, title: p.title });
+        merged.forEach(function (x) { ui.project.appendChild(opt(x.id, x.title || x.id, x.id === p.id)); });
         Object.keys(p.branches || {}).forEach(function (b) { ui.branch.appendChild(opt(b, b, b === p.head.branch)); });
       });
       ui.commit.textContent = p.head.commit || "no commit";
@@ -206,6 +255,7 @@
       renderFork();
       renderInterface();
       renderDiff();
+      renderAtlas();
       if (p.head.mode === "history") status("history mode · read-only", true);
     }
 
@@ -217,7 +267,7 @@
       var main = el("div", "wb-layer-main");
       main.appendChild(el("strong", null, id + " · " + (layer.title || id)));
       var meta = el("div", "wb-meta");
-      meta.appendChild(el("span", "wb-badge", layer.fidelity || "L1"));
+      meta.appendChild(el("span", "wb-badge", layer.fidelity || layer.id || "L1"));
       meta.appendChild(el("span", "wb-kind", layer.kind || "equations"));
       meta.appendChild(el("span", "wb-state " + (layer.status || "active"), layer.status || "active"));
       main.appendChild(meta); row.appendChild(main);
@@ -253,6 +303,57 @@
       Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
       return n;
     }
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function fitView(contentW, contentH, vw, vh) {
+      var scale = clamp(Math.min((vw - 36) / Math.max(1, contentW), (vh - 30) / Math.max(1, contentH)), 0.25, 1.25);
+      return { scale: scale, x: (vw - contentW * scale) / 2, y: (vh - contentH * scale) / 2, vw: vw, vh: vh, contentW: contentW, contentH: contentH };
+    }
+    function applyView() {
+      if (!ui.world || !S.view) return;
+      ui.world.setAttribute("transform", "translate(" + S.view.x + "," + S.view.y + ") scale(" + S.view.scale + ")");
+      if (ui.zoomLabel) ui.zoomLabel.textContent = Math.round(S.view.scale * 100) + "%";
+    }
+    function zoomAt(factor, px, py) {
+      if (!S.view) return;
+      var v = S.view, next = clamp(v.scale * factor, 0.25, 3);
+      var k = next / v.scale;
+      v.x = px - (px - v.x) * k;
+      v.y = py - (py - v.y) * k;
+      v.scale = next;
+      applyView();
+    }
+    function pointInView(ev) {
+      var rect = ui.xray.getBoundingClientRect();
+      var v = S.view || { vw: rect.width || 1, vh: rect.height || 1 };
+      return { x: (ev.clientX - rect.left) * (v.vw / (rect.width || v.vw)), y: (ev.clientY - rect.top) * (v.vh / (rect.height || v.vh)) };
+    }
+    function bindXray() {
+      if (!ui.xray) return;
+      ui.xray.addEventListener("wheel", function (ev) {
+        if (!S.view) return;
+        ev.preventDefault();
+        var p = pointInView(ev);
+        zoomAt(ev.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y);
+      }, { passive: false });
+      ui.xray.addEventListener("pointerdown", function (ev) {
+        if (!S.view || ev.button !== 0 || ev.target.closest("button")) return;
+        var p = pointInView(ev);
+        S.drag = { x: p.x, y: p.y, vx: S.view.x, vy: S.view.y, moved: false };
+        try { ui.xray.setPointerCapture(ev.pointerId); } catch (e) {}
+      });
+      ui.xray.addEventListener("pointermove", function (ev) {
+        if (!S.drag || !S.view) return;
+        var p = pointInView(ev);
+        var dx = p.x - S.drag.x, dy = p.y - S.drag.y;
+        if (Math.abs(dx) + Math.abs(dy) > 2) S.drag.moved = true;
+        S.view.x = S.drag.vx + dx;
+        S.view.y = S.drag.vy + dy;
+        applyView();
+      });
+      ui.xray.addEventListener("pointerup", function () { S.drag = null; });
+      ui.xray.addEventListener("pointercancel", function () { S.drag = null; });
+    }
+
     function renderXray() {
       if (!ui.xray) return;
       clear(ui.xray);
@@ -261,10 +362,16 @@
       var rows = layout.nodes.map(function (n) { return n.row; });
       var minRow = rows.length ? Math.min.apply(null, rows) : 0;
       var maxRow = rows.length ? Math.max.apply(null, rows) : 0;
-      var height = Math.max(220, (maxRow - minRow + 1) * 22 + 24);
-      var width = Math.max(320, layout.columns * 180 + 40);
-      var svg = svgEl("svg", { viewBox: "0 0 " + width + " " + height, role: "img", "aria-label": "X-RAY bipartite graph" });
+      var contentH = Math.max(220, (maxRow - minRow + 1) * 22 + 30);
+      var contentW = Math.max(320, layout.columns * 180 + 140);
+      var vw = Math.max(360, Math.round(ui.xray.clientWidth || 900));
+      var vh = 460;
+      if (!S.view || S.view.vw !== vw) S.view = fitView(contentW, contentH, vw, vh);
+      var svg = svgEl("svg", { viewBox: "0 0 " + vw + " " + vh, width: "100%", height: "100%", preserveAspectRatio: "none", role: "img", "aria-label": "X-RAY bipartite graph" });
       svg.setAttribute("class", "wb-xray-svg");
+      var world = svgEl("g", { "class": "wb-xray-world" });
+      ui.world = world;
+      svg.appendChild(world);
       var pos = {};
       layout.nodes.forEach(function (n) {
         pos[n.id] = { x: 100 + n.column * 180, y: 16 + (n.row - minRow) * 22 };
@@ -272,7 +379,7 @@
       layout.edges.forEach(function (e) {
         var a = pos[e[0]], b = pos[e[1]];
         if (!a || !b) return;
-        svg.appendChild(svgEl("line", { x1: a.x + 58, y1: a.y, x2: b.x - 6, y2: b.y, "class": "xr-edge" }));
+        world.appendChild(svgEl("line", { x1: a.x + 58, y1: a.y, x2: b.x - 6, y2: b.y, "class": "xr-edge" }));
       });
       layout.nodes.forEach(function (n) {
         var pt = pos[n.id];
@@ -292,9 +399,19 @@
         var title = svgEl("title", {});
         title.textContent = n.kind + " · " + n.key + (n.unit ? " [" + n.unit + "]" : "") + " · " + n.status;
         g.appendChild(title);
-        svg.appendChild(g);
+        world.appendChild(g);
       });
       ui.xray.appendChild(svg);
+      var tools = el("div", "wb-xray-tools");
+      [["zoom-in", "+", "Zoom in"], ["zoom-out", "−", "Zoom out"], ["zoom-reset", "100%", "Reset zoom"], ["zoom-fit", "Fit to screen", "Fit to screen"]].forEach(function (x) {
+        var b = el("button", "wb-btn", x[1]); b.type = "button"; b.setAttribute("data-action", x[0]); b.title = x[2]; b.setAttribute("aria-label", x[2]);
+        tools.appendChild(b);
+      });
+      ui.zoomLabel = el("span", "wb-zoom-label", Math.round(S.view.scale * 100) + "%");
+      tools.appendChild(ui.zoomLabel);
+      ui.xray.appendChild(tools);
+      applyView();
+      bindXray();
       var legend = el("div", "wb-xray-legend");
       [["xr-matched", "matched"], ["xr-over", "over"], ["xr-under", "under"], ["xr-known", "known"]].forEach(function (x) {
         var s = el("span", "wb-xray-key " + x[0]); s.appendChild(el("i", null, "")); s.appendChild(doc.createTextNode(x[1])); legend.appendChild(s);
@@ -368,7 +485,15 @@
         var card = el("div", "wb-refusal " + (r.severity || "BLOCK"));
         card.appendChild(el("strong", null, r.code + " · " + r.construct));
         card.appendChild(el("p", null, r.why));
-        if (r.unlock) card.appendChild(el("p", "wb-unlock", "→ " + r.unlock));
+        if (r.unlock) {
+          if (r.code === "STRUCT-UNDER" && r.construct) {
+            String(r.construct).split(",").filter(Boolean).slice(0, 6).forEach(function (name) {
+              var b = el("button", "wb-btn wb-unlock", "→ declare " + name);
+              b.type = "button"; b.setAttribute("data-action", "declare-missing"); b.setAttribute("data-var", name.trim());
+              card.appendChild(b);
+            });
+          } else card.appendChild(el("p", "wb-unlock", "→ " + r.unlock));
+        }
         ui.gates.appendChild(card);
       });
     }
@@ -406,8 +531,25 @@
       area.placeholder = "One equation per line: lhs = rhs\nFor CSV, choose a file below.";
       var file = doc.createElement("input"); file.type = "file"; file.id = "wb-add-file"; file.accept = ".csv,.json";
       var go = el("button", "wb-btn primary", "Add"); go.type = "button"; go.setAttribute("data-action", "add-submit");
+      function sync() {
+        var hasText = !!area.value.trim();
+        var hasFile = !!(file.files && file.files[0]);
+        go.disabled = kind.value === "data" ? !hasFile : !hasText;
+      }
+      area.addEventListener("input", sync); file.addEventListener("change", sync); kind.addEventListener("change", sync);
       form.appendChild(title); form.appendChild(kind); form.appendChild(area); form.appendChild(file); form.appendChild(go);
       ui.add.appendChild(form);
+      sync();
+    }
+
+    function seedAggregateRows(projects) {
+      if (S.aggRows) return;
+      var pins = Object.keys(S.project.pins || {});
+      if (pins.length) {
+        S.aggRows = pins.map(function (alias) { return { id: S.project.pins[alias].projectId, alias: alias, checked: true }; });
+      } else {
+        S.aggRows = projects.slice(0, 2).map(function (p, i) { return { id: p.id, alias: "p" + (i + 1), checked: false }; });
+      }
     }
 
     function renderAggregate() {
@@ -422,34 +564,58 @@
       ui.agg.appendChild(el("p", "wb-note", "Each child is materialized at its current commit and namespaced by alias. Pins are recorded in the parent; the child itself is never edited."));
       var pinCount = Object.keys(S.project.pins || {}).length;
       ui.agg.appendChild(el("p", "wb-note", pinCount ? "Pinned sub-nodes: " + Object.keys(S.project.pins).join(", ") : "No pinned sub-nodes yet."));
-      var list = el("div", "wb-agg-list");
       store().listProjects().then(function (projects) {
-        projects.filter(function (x) { return x.id !== S.project.id; }).forEach(function (x, i) {
+        var available = projects.filter(function (x) { return x.id !== S.project.id; });
+        seedAggregateRows(available);
+        var list = el("div", "wb-agg-list");
+        S.aggRows.forEach(function (rowState, i) {
           var row = el("label", "wb-agg-row");
-          var cb = doc.createElement("input"); cb.type = "checkbox"; cb.checked = false; cb.setAttribute("data-agg-project", x.id);
-          var alias = doc.createElement("input"); alias.type = "text"; alias.value = "p" + (i + 1); alias.setAttribute("data-agg-alias", x.id); alias.setAttribute("aria-label", "Alias for " + x.title);
-          row.appendChild(cb); row.appendChild(alias); row.appendChild(el("span", null, x.title || x.id));
+          var cb = doc.createElement("input"); cb.type = "checkbox"; cb.checked = !!rowState.checked; cb.setAttribute("data-agg-project", rowState.id || "");
+          var pick = doc.createElement("select"); pick.setAttribute("data-agg-select", String(i)); pick.setAttribute("aria-label", "Child project " + (i + 1));
+          available.forEach(function (x) { pick.appendChild(opt(x.id, x.title || x.id, x.id === rowState.id)); });
+          var alias = doc.createElement("input"); alias.type = "text"; alias.value = rowState.alias || "p" + (i + 1); alias.setAttribute("data-agg-alias", String(i)); alias.setAttribute("aria-label", "Alias " + (i + 1));
+          var rm = el("button", "wb-btn ghost", "Remove"); rm.type = "button"; rm.setAttribute("data-action", "agg-remove"); rm.setAttribute("data-agg-index", String(i));
+          row.appendChild(cb); row.appendChild(pick); row.appendChild(alias); row.appendChild(rm);
           list.appendChild(row);
         });
         if (!list.children.length) list.appendChild(el("p", "wb-note", "Create or import a second project first."));
         ui.agg.appendChild(list);
+        var add = el("button", "wb-btn", "+ Add child node"); add.type = "button"; add.setAttribute("data-action", "agg-add-child");
+        ui.agg.appendChild(add);
+        var objective = el("div", "wb-form");
+        var objLabel = el("label", "wb-field"); objLabel.appendChild(el("span", null, "Aggregate Objective"));
+        var obj = doc.createElement("select"); obj.id = "wb-agg-objective";
+        [["min_total_cost", "Minimize total cost"], ["min_total_co2", "Minimize total CO2"], ["min_grid_import", "Minimize grid import"], ["custom", "Custom formula"]].forEach(function (x) { obj.appendChild(opt(x[0], x[1], x[0] === S.aggObjective.preset)); });
+        objLabel.appendChild(obj); objective.appendChild(objLabel);
+        var custom = doc.createElement("input"); custom.id = "wb-agg-objective-custom"; custom.placeholder = "p1__gas_p * p1__gas_cost + ..."; custom.value = S.aggObjective.custom || "";
+        custom.hidden = S.aggObjective.preset !== "custom"; objective.appendChild(custom);
+        obj.addEventListener("change", function () { S.aggObjective.preset = obj.value; custom.hidden = obj.value !== "custom"; });
+        custom.addEventListener("input", function () { S.aggObjective.custom = custom.value; });
+        ui.agg.appendChild(objective);
         var go = el("button", "wb-btn primary", "Compile aggregate"); go.type = "button"; go.setAttribute("data-action", "aggregate-submit");
         ui.agg.appendChild(go);
       });
     }
 
     function compileAggregate() {
-      var picked = Array.prototype.slice.call(ui.agg.querySelectorAll("[data-agg-project]:checked")).map(function (cb) {
-        var id = cb.getAttribute("data-agg-project");
-        var input = ui.agg.querySelector('[data-agg-alias="' + id + '"]');
-        return { id: id, alias: input && input.value.trim() || "p1" };
-      });
+      var picked = Array.prototype.slice.call(ui.agg.querySelectorAll("[data-agg-project]")).map(function (cb, i) {
+        if (!cb.checked) return null;
+        var select = ui.agg.querySelector('[data-agg-select="' + i + '"]');
+        var input = ui.agg.querySelector('[data-agg-alias="' + i + '"]');
+        return { id: select && select.value || cb.getAttribute("data-agg-project"), alias: input && input.value.trim() || ("p" + (i + 1)) };
+      }).filter(Boolean);
       if (!picked.length) { status("aggregate needs at least one child", true); return; }
+      var objectivePreset = doc.getElementById("wb-agg-objective") ? doc.getElementById("wb-agg-objective").value : "min_total_cost";
+      var custom = doc.getElementById("wb-agg-objective-custom") ? doc.getElementById("wb-agg-objective-custom").value : "";
       Promise.all(picked.map(function (x) { return store().getProject(x.id).then(function (project) { return { alias: x.alias, project: project, branch: project.head.branch, commit: project.head.commit }; }); }))
         .then(function (children) {
-          var out = U.Aggregate.compile(children, { title: "Aggregate " + new Date().toISOString().slice(0, 10) });
+          var title = "Aggregate " + new Date().toISOString().slice(0, 10);
+          var probe = U.Aggregate.compile(children, { title: title, problem: false });
+          if (!probe.ok) { status((probe.diagnostics[0] || {}).code || "aggregate refused", true); return; }
+          var objective = U.WorkbenchM2.aggregateObjective(probe.ir, objectivePreset, custom);
+          var out = U.Aggregate.compile(children, { title: title, objective: objective.expression, objectiveLabel: objective.label });
           if (!out.ok) { status((out.diagnostics[0] || {}).code || "aggregate refused", true); return; }
-          return store().putProject(out.project).then(function () { S.project = out.project; ui.agg.hidden = true; status("aggregate · " + Object.keys(out.pins).length + " child pin(s)"); return refresh(); });
+          return store().putProject(out.project).then(function () { S.project = out.project; closeModal(); status("aggregate · " + Object.keys(out.pins).length + " child pin(s) · " + objective.label); return refresh(); });
         }).catch(function (e) { status(e.message, true); });
     }
 
@@ -484,12 +650,13 @@
       } else if (kind === "fork-microgrid") {
         snapshot = U.NexusPresets ? U.NexusPresets.get("microgrid") : U.NexusIR.empty({});
       }
-      var p = snapshot
-        ? store().forkFromAtlas({ snapshot: snapshot, title: title }, { title: title })
-        : Promise.resolve(U.Journal.blank({ title: title })).then(function (project) { return store().putProject(project); });
-      p.then(function (project) {
-        S.project = project; S.selected = null; ui.fork.hidden = true; status("forked · " + project.id);
-        return refresh();
+      uniqueProjectTitle(title).then(function (unique) {
+        return snapshot
+          ? store().forkFromAtlas({ snapshot: snapshot, title: unique }, { title: unique })
+          : Promise.resolve(U.Journal.blank({ title: unique })).then(function (project) { return store().putProject(project); });
+      }).then(function (project) {
+        closeModal(); status("forked · " + project.title);
+        return loadProject(project);
       }).catch(function (e) { status(e.message, true); });
     }
 
@@ -544,41 +711,193 @@
       ui.diff.appendChild(table);
     }
 
+    function renderAtlas() {
+      if (!ui.atlas || ui.atlas.hidden) return;
+      clear(ui.atlas);
+      var h = el("div", "wb-panel-head");
+      h.appendChild(el("span", "wb-eyebrow", "LOAD FROM ATLAS · FIRM NODE"));
+      var close = el("button", "wb-btn ghost", "Close"); close.type = "button"; close.setAttribute("data-action", "close-atlas");
+      h.appendChild(close); ui.atlas.appendChild(h);
+      ui.atlas.appendChild(el("p", "wb-note", "Atlas is read-only. Loading a node forks an immutable L0 snapshot into a new firm project; all later layers belong to the company."));
+      var nodes = U.WorkbenchM2.atlasNodes();
+      if (!nodes.length) { ui.atlas.appendChild(el("p", "wb-note", "Atlas data is not loaded; use New or Import.")); return; }
+      var search = doc.createElement("input"); search.id = "wb-atlas-search"; search.placeholder = "Filter nodes, classes, tags"; search.setAttribute("aria-label", "Filter Atlas nodes");
+      ui.atlas.appendChild(search);
+      var pick = doc.createElement("select"); pick.id = "wb-atlas-node"; pick.size = 12; pick.setAttribute("aria-label", "Atlas node");
+      function fill() {
+        var q = search.value.trim().toLowerCase();
+        clear(pick);
+        nodes.filter(function (n) { return !q || (n.label + " " + n.id + " " + n.path.join(" ")).toLowerCase().indexOf(q) >= 0; }).forEach(function (n) {
+          var label = (n.path.length ? n.path.join(" / ") + " / " : "") + n.label + " · " + n.id;
+          pick.appendChild(opt(n.id, label));
+        });
+      }
+      search.addEventListener("input", fill); fill();
+      ui.atlas.appendChild(pick);
+      var row = el("div", "wb-row");
+      var go = el("button", "wb-btn primary", "Fork Atlas Node"); go.type = "button"; go.setAttribute("data-action", "atlas-submit");
+      row.appendChild(go); ui.atlas.appendChild(row);
+    }
+
+    function forkAtlasNode() {
+      var pick = doc.getElementById("wb-atlas-node");
+      if (!pick || !pick.value) { status("choose an Atlas node", true); return; }
+      var item = U.WorkbenchM2.atlasNodes().filter(function (n) { return n.id === pick.value; })[0];
+      if (!item) { status("ATLAS-NODE-NOT-FOUND · " + pick.value, true); return; }
+      var snapshot = U.WorkbenchM2.atlasSnapshot(item.node);
+      if (!snapshot) { status("Atlas snapshot is unavailable", true); return; }
+      uniqueProjectTitle(U.WorkbenchM2.atlasTitle(item.node)).then(function (title) {
+        return store().forkFromAtlas({ snapshot: snapshot, title: title, atlasNodeId: item.id, atlasVersion: "EH3" }, { title: title, atlasNodeId: item.id, atlasVersion: "EH3" });
+      }).then(function (project) {
+        closeModal(); status("forked from Atlas · " + item.label + " · " + project.title);
+        return loadProject(project);
+      }).catch(function (e) { status(e.message, true); });
+    }
+
     function addLayer() {
-      var title = doc.getElementById("wb-add-title").value.trim() || "Layer";
-      var kind = doc.getElementById("wb-add-kind").value;
-      var text = doc.getElementById("wb-add-text").value;
-      var file = doc.getElementById("wb-add-file").files[0];
-      var next = "L" + (S.project.layers.filter(function (l) { return /^L\d+$/.test(l.id); }).length);
-      var status = kind === "text" ? "draft" : "active";
+      var titleEl = doc.getElementById("wb-add-title"), kindEl = doc.getElementById("wb-add-kind");
+      var textEl = doc.getElementById("wb-add-text"), fileEl = doc.getElementById("wb-add-file");
+      var title = titleEl.value.trim() || "Layer";
+      var kind = kindEl.value;
+      var text = textEl.value;
+      var file = fileEl.files[0];
+      if (kind === "data" && !file) { status("choose a CSV or JSON file", true); return; }
+      if (kind !== "data" && !text.trim()) { status("enter at least one equation", true); return; }
+      var next = U.WorkbenchM2.nextLayerId(S.project);
+      var parsed = kind === "data" ? null : U.WorkbenchM2.parseFragments(text, next, 0);
+      if (parsed && !parsed.fragments.length) {
+        status("IMPORT-INVALID · " + (parsed.errors[0] && parsed.errors[0].why || "no equations found"), true);
+        return;
+      }
+      var skipped = parsed && parsed.errors.length ? " · " + parsed.errors.length + " line(s) skipped" : "";
       apply({ op: "layer", action: "create", layerId: next, layer: next,
-        payload: { title: title, kind: kind, status: status, fidelity: kind === "data" ? "L2" : "L1" },
+        payload: { title: title, kind: kind, status: "active", fidelity: next },
         source: { module: "workbench", actor: "human" } }).then(function () {
-        if (kind === "equations") {
-          var lines = text.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
-          return lines.reduce(function (chain, line, i) {
+        if (parsed) {
+          return parsed.fragments.reduce(function (chain, fragment) {
             return chain.then(function () {
-              var k = line.indexOf("=");
-              if (k < 0) return null;
-              return apply({ op: "add", kind: "fragment", layer: next,
-                payload: { id: "eq-" + next + "-" + (i + 1), kind: "equation", lhs: line.slice(0, k).trim(), rhs: line.slice(k + 1).trim() } });
+              return apply({ op: "add", kind: "fragment", layer: next, payload: fragment,
+                source: { module: "workbench", actor: "human" } });
             });
           }, Promise.resolve());
         }
         if (kind === "data" && file) {
           return file.text().then(function (raw) {
-            var parsed = parseCsv(raw);
-            if (!parsed) { status("CSV is empty", true); return; }
+            var csv = parseCsv(raw);
+            if (!csv) { status("CSV is empty", true); return; }
             var hash = "sha256:" + U.Hash.sha256Hex(raw);
-            return store().saveDataset(hash, { meta: { name: file.name, columns: parsed.head }, rows: parsed.x.map(function (x, i) { return [x, parsed.series[0].data[i]]; }) }).then(function () {
-              return apply({ op: "add", kind: "dataset", layer: next, payload: { id: "ds-" + next, title: file.name, x: parsed.x, series: parsed.series, source: "file", hash: hash } });
+            return store().saveDataset(hash, { meta: { name: file.name, columns: csv.head }, rows: csv.x.map(function (x, i) { return [x, csv.series[0].data[i]]; }) }).then(function () {
+              return apply({ op: "add", kind: "dataset", layer: next, payload: { id: "ds-" + next, title: file.name, x: csv.x, series: csv.series, source: "file", hash: hash } });
             }).then(function () {
-              return apply({ op: "bind", target: "series:ds-" + next, layer: next, payload: { datasetHash: hash, column: parsed.head[1] || "value" }, evidence: { datasetHash: hash } });
+              return apply({ op: "bind", target: "series:ds-" + next, layer: next, payload: { datasetHash: hash, column: csv.head[1] || "value" }, evidence: { datasetHash: hash } });
             });
           });
         }
         return null;
-      }).then(function () { ui.add.hidden = true; });
+      }).then(function () {
+        closeModal();
+        status("layer " + next + " added" + skipped);
+      }).catch(function (e) { status(e.message, true); });
+    }
+
+    function openSolver() {
+      if (!S.gate || !S.gate.system) { status("no compiled system for the solver", true); return; }
+      if (!U.SolverHandoff) { status("solver handoff module is not loaded", true); return; }
+      var bank = U.WorkbenchM2.bankFromGate(S.gate);
+      var text = U.SolverHandoff.fromBank(bank);
+      if (!text) { status("the compiled model has no solver text", true); return; }
+      var offered = U.SolverHandoff.offer(text, {
+        source: "workbench", projectId: S.project.id, project: S.project.title, node: "workbench",
+        layers: Object.keys(S.gate.materialized.layers || {}), stateHash: S.gate.stateHash || null,
+        ports: (S.gate.materialized.interface || []).map(function (p) { return p.id; })
+      });
+      if (!offered.ok) { status(offered.message || "handoff refused", true); return; }
+      global.open("solver.html", "_blank");
+      status("solver handoff ready · " + text.split(/\n/).length + " line(s)");
+    }
+
+    function openStand() {
+      var types = {};
+      S.gate.materialized.ir.components.forEach(function (c) { types[c.type] = 1; });
+      var model = types.Battery ? "sim-energy-storage" : types.HeatPump ? "sim-heat-day" : "sim-energy-day";
+      var url = "index.html?model=" + encodeURIComponent(model) + "&context=" + encodeURIComponent(S.project.title) + "&v=" + Date.now();
+      global.open(url, "_blank");
+      status("stand opened · " + model);
+    }
+
+    function renameProject() {
+      var next = global.prompt("Rename firm node", S.project.title);
+      if (next == null) return;
+      next = next.trim();
+      if (!next || next === S.project.title) return;
+      store().listProjects().then(function (list) {
+        var others = list.filter(function (x) { return x.id !== S.project.id; });
+        var title = U.WorkbenchM2.uniqueTitle(others, next);
+        var p = JSON.parse(JSON.stringify(S.project));
+        p.title = title; p.updatedAt = new Date().toISOString(); p.rev = (p.rev || 0) + 1;
+        return store().putProject(p).then(function (saved) {
+          if (U.FirmNodes) U.FirmNodes.rename(saved.id, saved.title);
+          S.project = saved;
+          status("renamed · " + title);
+          return refresh();
+        });
+      }).catch(function (e) { status(e.message, true); });
+    }
+
+    function deleteProject() {
+      if (!global.confirm("Delete firm node \"" + S.project.title + "\"? The journal and datasets stay only in this browser.")) return;
+      var id = S.project.id;
+      store().deleteProject(id).then(function () {
+        if (U.FirmNodes) U.FirmNodes.remove(id);
+        return store().listProjects();
+      }).then(function (list) {
+        if (list.length) return store().getProject(list[0].id);
+        var snap = U.NexusPresets ? U.NexusPresets.get("microgrid") : U.NexusIR.empty({});
+        return store().forkFromAtlas({ snapshot: snap, title: "Microgrid" }, { title: "Microgrid" });
+      }).then(function (p) { status("project deleted"); return loadProject(p); })
+        .catch(function (e) { status(e.message, true); });
+    }
+
+    function ensureComponentLayer() {
+      var id = activeLayer();
+      if (id !== "L0") return Promise.resolve(id);
+      var next = U.WorkbenchM2.nextLayerId(S.project);
+      return apply({ op: "layer", action: "create", layerId: next, layer: next,
+        payload: { title: "Firm components", kind: "components", status: "active", fidelity: next },
+        source: { module: "workbench", actor: "human" } }).then(function () { return next; });
+    }
+
+    function addComponent() {
+      var pick = doc.getElementById("wb-comp-type");
+      var compType = pick ? pick.value : "Bus";
+      var prefix = compType.replace(/[^A-Za-z0-9]/g, "") + "-";
+      var used = {};
+      S.gate.materialized.ir.components.forEach(function (c) { used[c.id] = 1; });
+      var n = 1; while (used[prefix + n]) n++;
+      var compId = prefix + n;
+      ensureComponentLayer().then(function (layer) {
+        var template = U.WorkbenchM2.componentTemplate(compType, S.gate.materialized.ir, compId);
+        return apply({ op: "add", kind: "component", layer: layer, payload: { id: compId, type: compType } }).then(function () {
+          return template.ops.reduce(function (chain, op) {
+            return chain.then(function () { op.layer = layer; op.source = { module: "workbench", actor: "human" }; return apply(op); });
+          }, Promise.resolve());
+        }).then(function () { return template; });
+      }).then(function (template) {
+        status("component " + compId + " added" + (template.notes.length ? " · " + template.notes.join(" ") : ""));
+      }).catch(function (e) { status(e.message, true); });
+    }
+
+    function declareMissing(name) {
+      if (!name) return;
+      var value = global.prompt("Declare " + name + " as an external input (a number or a parameter expression)", "1");
+      if (value == null) return;
+      value = value.trim();
+      if (!value) return;
+      var layer = activeLayer();
+      if (layer === "L0") layer = "L0";
+      apply({ op: "add", kind: "fragment", layer: layer,
+        payload: { id: "decl-" + U.Hash.sha256Hex(name + "=" + value).slice(0, 12), kind: "constraint", lhs: name, rhs: value },
+        source: { module: "workbench", actor: "human" } }).then(function () { status("declared " + name + " = " + value); });
     }
 
     function onClick(ev) {
@@ -595,19 +914,41 @@
       } else if (action === "certificate") {
         download(S.project.id + ".certificate.json", U.Report.json(S.project, S.gate));
         status("certificate ready");
-      } else if (action === "aggregate-open") { ui.agg.hidden = false; renderAggregate(); }
-      else if (action === "close-agg") { ui.agg.hidden = true; }
+      } else if (action === "atlas-open") { openModal(ui.atlas); renderAtlas(); }
+      else if (action === "close-atlas") { closeModal(); }
+      else if (action === "atlas-submit") { forkAtlasNode(); }
+      else if (action === "rename-project") { renameProject(); }
+      else if (action === "delete-project") { deleteProject(); }
+      else if (action === "open-solver") { openSolver(); }
+      else if (action === "open-stand") { openStand(); }
+      else if (action === "aggregate-open") { openModal(ui.agg); renderAggregate(); }
+      else if (action === "close-agg") { closeModal(); }
       else if (action === "aggregate-submit") { compileAggregate(); }
+      else if (action === "agg-add-child") {
+        store().listProjects().then(function (projects) {
+          var available = projects.filter(function (x) { return x.id !== S.project.id; });
+          var used = {};
+          (S.aggRows || []).forEach(function (r) { used[r.id] = 1; });
+          var next = available.filter(function (x) { return !used[x.id]; })[0] || available[0];
+          if (!S.aggRows) S.aggRows = [];
+          S.aggRows.push({ id: next && next.id || "", alias: "p" + (S.aggRows.length + 1), checked: true });
+          renderAggregate();
+        });
+      }
+      else if (action === "agg-remove") {
+        var ri = Number(t.getAttribute("data-agg-index"));
+        if (S.aggRows && isFinite(ri)) { S.aggRows.splice(ri, 1); renderAggregate(); }
+      }
       else if (action === "check-pins") {
         U.Aggregate.checkPins(S.project, store()).then(function (r) {
           status(r.ok ? "pins verified · " + Object.keys(S.project.pins || {}).length + " child(ren)" : (r.diagnostics[0].code + " · " + r.diagnostics[0].why), !r.ok);
         });
       }
-      else if (action === "fork-open") { ui.fork.hidden = false; renderFork(); }
-      else if (action === "close-fork") { ui.fork.hidden = true; }
+      else if (action === "fork-open") { openModal(ui.fork); renderFork(); }
+      else if (action === "close-fork") { closeModal(); }
       else if (/^fork-(microgrid|blank|json)$/.test(action)) { doFork(action); }
-      else if (action === "iface-open") { ui.iface.hidden = false; renderInterface(); }
-      else if (action === "close-iface") { ui.iface.hidden = true; }
+      else if (action === "iface-open") { openModal(ui.iface); renderInterface(); }
+      else if (action === "close-iface") { closeModal(); }
       else if (action === "iface-submit") { addInterface(); }
       else if (action === "pin-a" || action === "pin-b") {
         S.pins[action === "pin-a" ? "A" : "B"] = JSON.parse(JSON.stringify(S.project));
@@ -616,9 +957,9 @@
       }
       else if (action === "diff-open") {
         if (S.pins.A && S.pins.B) S.diffRows = U.Journal.diff(S.pins.A, S.pins.B);
-        ui.diff.hidden = false; renderDiff();
+        openModal(ui.diff); renderDiff();
       }
-      else if (action === "close-diff") { ui.diff.hidden = true; }
+      else if (action === "close-diff") { closeModal(); }
       else if (action === "cherry") {
         var cherryId = t.getAttribute("data-layer");
         var other = Object.keys(S.project.branches || {}).filter(function (b) { return b !== S.project.head.branch; })[0];
@@ -631,7 +972,9 @@
       }
       else if (action === "new") {
         var snap = U.NexusPresets ? U.NexusPresets.get("microgrid") : U.NexusIR.empty({});
-        store().forkFromAtlas({ snapshot: snap, title: "Microgrid" }, { title: "Microgrid " + new Date().toISOString().slice(0, 10) }).then(function (p) { S.project = p; return refresh(); });
+        uniqueProjectTitle("Microgrid " + new Date().toISOString().slice(0, 10)).then(function (title) {
+          return store().forkFromAtlas({ snapshot: snap, title: title }, { title: title });
+        }).then(function (p) { status("new firm node · " + p.title); return loadProject(p); });
       } else if (action === "toggle") {
         store().setLayerEnabled(S.project.id, t.getAttribute("data-layer"), t.checked).then(refresh);
       } else if (action === "confirm") {
@@ -640,18 +983,18 @@
       } else if (action === "archive") {
         var aid = t.getAttribute("data-layer");
         apply({ op: "layer", action: "archive", layerId: aid, layer: aid, payload: { title: aid } });
-      } else if (action === "add-layer") { ui.add.hidden = false; renderAdd(); }
-      else if (action === "close-add") { ui.add.hidden = true; }
+      } else if (action === "add-layer") { openModal(ui.add); renderAdd(); }
+      else if (action === "close-add") { closeModal(); }
       else if (action === "add-submit") { addLayer(); }
-      else if (action === "add-component") {
-        var pick = doc.getElementById("wb-comp-type");
-        var compType = pick ? pick.value : "Bus";
-        var prefix = compType.replace(/[^A-Za-z0-9]/g, "") + "-";
-        var used = {};
-        S.gate.materialized.ir.components.forEach(function (c) { used[c.id] = 1; });
-        var n = 1; while (used[prefix + n]) n++;
-        var activeLayer = Object.keys(S.gate.materialized.layers).filter(function (id) { return S.gate.materialized.layers[id].status === "active"; })[0] || "L0";
-        apply({ op: "add", kind: "component", layer: activeLayer, payload: { id: prefix + n, type: compType } });
+      else if (action === "add-component") { addComponent(); }
+      else if (action === "declare-missing") { declareMissing(t.getAttribute("data-var")); }
+      else if (action === "zoom-in") { zoomAt(1.2, (S.view && S.view.vw || 900) / 2, (S.view && S.view.vh || 460) / 2); }
+      else if (action === "zoom-out") { zoomAt(1 / 1.2, (S.view && S.view.vw || 900) / 2, (S.view && S.view.vh || 460) / 2); }
+      else if (action === "zoom-reset") {
+        if (S.view) { S.view.scale = 1; S.view.x = (S.view.vw - (S.view.contentW || S.view.vw)) / 2; S.view.y = (S.view.vh - (S.view.contentH || S.view.vh)) / 2; applyView(); }
+      }
+      else if (action === "zoom-fit") {
+        if (S.view) { var f = fitView(S.view.contentW, S.view.contentH, S.view.vw, S.view.vh); S.view = f; applyView(); }
       }
       else if (action === "select") { S.selected = t.getAttribute("data-target"); renderCanvas(); renderInspector(); }
       else if (action === "verify-chain") {
@@ -675,8 +1018,18 @@
         try { global.localStorage.setItem("u3ve.theme", theme); } catch (e) {}
         return;
       }
+      var aggSelect = ev.target.getAttribute && ev.target.getAttribute("data-agg-select");
+      if (aggSelect != null && S.aggRows) { S.aggRows[Number(aggSelect)].id = ev.target.value; return; }
+      var aggAlias = ev.target.getAttribute && ev.target.getAttribute("data-agg-alias");
+      if (aggAlias != null && S.aggRows) { S.aggRows[Number(aggAlias)].alias = ev.target.value; return; }
+      var aggCheck = ev.target.getAttribute && ev.target.getAttribute("data-agg-project");
+      if (aggCheck != null && S.aggRows) {
+        var rowIndex = Array.prototype.indexOf.call(ui.agg.querySelectorAll("[data-agg-project]"), ev.target);
+        if (rowIndex >= 0) S.aggRows[rowIndex].checked = ev.target.checked;
+        return;
+      }
       if (ev.target === ui.project) {
-        store().getProject(ev.target.value).then(function (p) { if (p) { S.project = p; S.selected = null; return refresh(); } });
+        store().getProject(ev.target.value).then(function (p) { if (p) return loadProject(p); });
       } else if (ev.target === ui.branch) {
         store().checkout(S.project.id, ev.target.value, null).then(function (r) { S.project = r.project; return refresh(); });
       }
@@ -684,17 +1037,26 @@
     function onImport(ev) {
       var file = ev.target.files[0];
       if (!file) return;
-      file.text().then(function (raw) { return store().importPack(raw); }).then(function (r) { S.project = r.project; status("imported"); return refresh(); })
+      file.text().then(function (raw) { return store().importPack(raw); }).then(function (r) { status("imported"); return loadProject(r.project); })
         .catch(function (e) { status(e.message, true); });
     }
 
     build();
     doc.addEventListener("keydown", onKey);
-    return store().listProjects().then(function (list) {
-      if (list.length) return store().getProject(list[0].id);
+    function defaultProject() {
       var snap = U.NexusPresets ? U.NexusPresets.get("microgrid") : U.NexusIR.empty({});
       return store().forkFromAtlas({ snapshot: snap, title: "Microgrid" }, { title: "Microgrid" });
+    }
+    return store().listProjects().then(function (list) {
+      var preferred = U.FirmNodes && U.FirmNodes.current();
+      var job = preferred ? store().getProject(preferred) : Promise.resolve(null);
+      return job.then(function (p) {
+        if (p) return p;
+        if (list.length) return store().getProject(list[0].id);
+        return defaultProject();
+      });
     }).then(function (p) {
+      if (!p) return defaultProject();
       S.project = p;
       return refresh();
     }).catch(function (e) { status("store error: " + e.message, true); });

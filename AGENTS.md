@@ -824,3 +824,21 @@ network at runtime. Three pages share one runtime:
   Interface port editor, sub-node `Refresh pins`, Ctrl+Z undo.
 - Gates: `node tests/test_v301_qwen.mjs`, `python3 tools/llm-relay-check.py`.
   Version is `30.1.0`; release note is `RELEASE_V30.1.md`.
+
+## Workbench M2 (v30.2 · Firm Nodes)
+- `workbench.html` is the editable Firm Node; Atlas (`assets/atlas/atlas-data.js`) is
+  read-only and `Load from Atlas` always forks a new project. Titles are unique.
+- `assets/firm-nodes.js` keeps `u3ve.firmNodes/1.0` and `u3ve.firmNodes.current`
+  in localStorage so the project list survives across Workbench tabs and pages.
+- `assets/workbench-m2.js` owns the text-layer parser, component templates,
+  Atlas snapshot adapter, VPP objective builder and the Solver bank projection.
+- `+ Add layer` parses every `lhs = rhs` into a fragment; the layer gets the next
+  real `L<n>` id and `status:"active"`. Empty input is blocked.
+- X-RAY supports wheel zoom around the cursor, drag pan, reset and fit.
+- `+ Component` templates keep the model square where the bus is present; a
+  `STRUCT-UNDER` card exposes `→ declare <symbol>` instead of a dead end.
+- VPP rows are dynamic (`MAX_CHILDREN=24`); `obj = 0` is never emitted.
+- `Open in Solver` seals `u3ve.handoff/2.2` with `origin.page="workbench"`;
+  `workbench` is in the closed `PAGES` set in JS and Python.
+- Gates: `node tools/m2-check.js` (17 checks) and `wb-m2` in
+  `bash tools/gates.sh --fast`.

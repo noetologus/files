@@ -8,7 +8,7 @@
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
-  var MAX_CHILDREN = 8;
+  var MAX_CHILDREN = 24;
   var MAX_DEPTH = 2;
 
   function arr(v) { return Array.isArray(v) ? v : []; }
@@ -168,10 +168,12 @@
     }
     if (opts.problem !== false) {
       var childObjectives = ir.fragments.filter(function (f) { return f.kind === "objective"; });
-      var expr = childObjectives.length ? childObjectives.map(function (f) { return "(" + (f.rhs || f.lhs || "0") + ")"; }).join("+") : "0";
+      var expr = opts.objective != null && String(opts.objective).trim()
+        ? String(opts.objective).trim()
+        : childObjectives.length ? childObjectives.map(function (f) { return "(" + (f.rhs || f.lhs || "0") + ")"; }).join("+") : "0";
       var sets = clone(opts.indexSets || { i: Math.max(1, children.length) });
       ir.fragments.push({ id: "aggregate_objective", kind: "objective", lhs: "obj", rhs: expr, weight: 1,
-        aggregateAlias: "aggregate", provenance: { source: "aggregate", kind: "objective", weight: 1 } });
+        aggregateAlias: "aggregate", provenance: { source: "aggregate", kind: "objective", weight: 1, preset: opts.objectiveLabel || null } });
       ir.fragments.push({ id: "aggregate_declaration", kind: "declaration", lhs: "aggregate_declaration", rhs: "0",
         integer: opts.integer !== false, indexSets: sets, aggregateAlias: "aggregate",
         tags: ["integer:" + (opts.integer !== false), "indexSets:" + JSON.stringify(sets)],

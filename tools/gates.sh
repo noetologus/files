@@ -143,6 +143,7 @@ node_gate "wb-security" v30-security-check.js
 node_gate "wb-determinism" determinism-check.js
 node_gate "wb-export"   export-check.js
 node_gate "wb-s1"       s1-check.js
+node_gate "wb-m2"       m2-check.js
 node_gate "v301-hardening" ../tests/test_v301_hardening.mjs
 # v30.1 Qwen: direct browser calls must fail with LLM-CORS-PROXY-REQUIRED before
 # the network; a loopback relay must receive X-LLM-Target and the key; model ids

@@ -12,7 +12,7 @@
   /* assets/version.js owns the number; "unknown" is honest when a page forgets it. */
   function appVersion() { return (U.VERSION && U.VERSION.text) || "unknown"; }
   var KINDS = { bank: 1, mir: 1, evidence: 1, "solver-task": 1, "model-spec": 1, report: 1 };
-  var PAGES = { mathesis: 1, synthesis: 1, nexus: 1, atlas: 1, index: 1, solver: 1, pipeline: 1 };
+  var PAGES = { mathesis: 1, synthesis: 1, nexus: 1, atlas: 1, index: 1, solver: 1, pipeline: 1, workbench: 1 };
   /* The product calls index.html "the stand" and the solver button passes that
      word, so one page had two names and seal() refused the second with H-07.
      The set stays closed: a caller's alias is rewritten, never added. */

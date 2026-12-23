@@ -19,7 +19,7 @@ SCHEMA = "u3ve.handoff/2.2"
 TTL_SECONDS = 86400
 MAX_BYTES = 32768
 KINDS = {"bank", "mir", "evidence", "report", "model-spec", "solver-task"}
-PAGES = {"mathesis", "synthesis", "nexus", "atlas", "index", "solver", "pipeline"}
+PAGES = {"mathesis", "synthesis", "nexus", "atlas", "index", "solver", "pipeline", "workbench"}
 # The product calls index.html "the stand". One page must have one name in the
 # contract, so a caller's alias is rewritten rather than admitted to PAGES.
 PAGE_ALIASES = {"stand": "index"}
