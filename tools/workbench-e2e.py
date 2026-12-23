@@ -96,6 +96,8 @@ def run() -> int:
             page.click('[data-action="add-submit"]')
             page.wait_for_function("() => [...document.querySelectorAll('.wb-frag')].some(x => x.textContent.includes('gas_p'))", timeout=15000)
             assert "BLOCKED" in page.text_content(".wb-verdict"), "an invented symbol must block the gate"
+            formula_layer = page.evaluate(
+                "() => [...document.querySelectorAll('.wb-layer')].map(r => r.querySelector('input[data-action=toggle]').getAttribute('data-layer')).pop()")
             assert page.evaluate("() => document.querySelectorAll('.wb-layer').length") >= 2, "new layer is not visible"
 
             page.click('[data-action="add-layer"]')
@@ -138,9 +140,9 @@ def run() -> int:
             )
             assert before == after, f"reload changed stateHash: {before} != {after}"
 
-            page.locator('.wb-layer input[data-action="toggle"]').nth(1).uncheck()
-            page.wait_for_timeout(300)
-            assert "BLOCKED" not in page.text_content(".wb-verdict") or page.evaluate("() => document.querySelectorAll('.wb-frag').length") == 0, "toggle did not remove the layer"
+            page.locator(f'.wb-layer input[data-action="toggle"][data-layer="{formula_layer}"]').uncheck()
+            page.wait_for_function("() => document.querySelectorAll('.wb-frag').length === 0", timeout=15000)
+            assert "BLOCKED" not in page.text_content(".wb-verdict"), "disabling the invented-symbol layer must clear the block"
 
             with page.expect_download() as dl:
                 page.click('[data-action="export"]')
@@ -174,10 +176,12 @@ def run() -> int:
             page.fill("#wb-iface-map", "comp:grid.p")
             page.click('[data-action="iface-submit"]')
             page.wait_for_function("() => /saved|operation refused/.test(document.querySelector('.wb-status').textContent)", timeout=15000)
+            page.click('[data-action="close-iface"]')
             page.click('[data-action="pin-b"]')
             page.click('[data-action="diff-open"]')
             page.wait_for_selector(".wb-diff-row", timeout=15000)
             assert page.locator(".wb-diff-row").count() >= 1, "diff between the pins is empty"
+            page.click('[data-action="close-diff"]')
 
             page.click('[data-action="fork-open"]')
             page.click('[data-action="fork-blank"]')

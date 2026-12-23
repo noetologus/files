@@ -8,6 +8,10 @@ Usage:
 The client sends the normal OpenAI-compatible path. With a fixed target the
 relay forwards it verbatim. With no fixed target the X-LLM-Target header names
 the real base URL, and the host must be in the allowlist.
+
+GET /__relay is the liveness contract: the LLM panel asks it before a request,
+so a relay that was never started reports LLM-RELAY-DEAD instead of looking
+like a provider outage. It never echoes the Authorization header.
 """
 import http.server
 import json
@@ -17,14 +21,36 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse
 
+RELAY_ID = "u3ve.llm-relay/1.0"
+TOKEN_PLAN_HOST = "token-plan.maas.qwencloudapi.com"
+# qwencloudapi.com is the host with a DNS record; the qwencodeapi.com spelling
+# is canonicalised here so a copied note does not become an unreachable target.
+HOST_ALIASES = {"token-plan.maas.qwencodeapi.com": TOKEN_PLAN_HOST}
 ALLOW = {
-    "token-plan.maas.qwencloudapi.com", "dashscope-intl.aliyuncs.com",
+    TOKEN_PLAN_HOST, "dashscope-intl.aliyuncs.com",
     "dashscope.aliyuncs.com", "api.openai.com", "api.anthropic.com",
     "openrouter.ai", "api.deepseek.com", "generativelanguage.googleapis.com",
     "localhost", "127.0.0.1", "::1", "[::1]",
 }
-FIXED = os.environ.get("RELAY_TARGET", "").rstrip("/")
+
+
+def canonical(url: str) -> str:
+    parsed = urlparse(url)
+    host = parsed.hostname or ""
+    alias = HOST_ALIASES.get(host)
+    if not alias:
+        return url
+    port = f":{parsed.port}" if parsed.port else ""
+    return f"{parsed.scheme}://{alias}{port}{parsed.path}"
+
+
+FIXED = canonical(os.environ.get("RELAY_TARGET", "").rstrip("/"))
 PORT = int(os.environ.get("RELAY_PORT", "8787"))
+
+
+def alias_note(raw: str) -> str:
+    host = (urlparse(raw).hostname or "") if raw else ""
+    return "" if not HOST_ALIASES.get(host) else f"  (alias {host} -> {HOST_ALIASES[host]}: the alias does not resolve)"
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -39,10 +65,26 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self._cors()
         self.end_headers()
 
+    def _liveness(self):
+        body = json.dumps({"ok": True, "relay": RELAY_ID, "target": FIXED, "port": PORT,
+                           "allowed": sorted(ALLOW), "aliases": HOST_ALIASES}).encode()
+        self.send_response(200)
+        self._cors()
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def _target(self):
-        target = self.headers.get("X-LLM-Target") or FIXED
+        # A fixed target is the operator's choice and wins over the header:
+        # `RELAY_TARGET=... python3 tools/llm-relay.py` must forward to that
+        # base even though the panel always sends X-LLM-Target with its Base URL.
+        if FIXED:
+            return FIXED
+        target = self.headers.get("X-LLM-Target")
         if not target:
             raise ValueError("no target: set RELAY_TARGET or X-LLM-Target")
+        target = canonical(target)
         parsed = urlparse(target)
         host = parsed.hostname or ""
         if host not in ALLOW and not host.endswith(".aliyuncs.com"):
@@ -80,8 +122,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    do_GET = _proxy
     do_POST = _proxy
+
+    def do_GET(self):
+        if urlparse(self.path).path.rstrip("/") == "/__relay":
+            self._liveness()
+            return
+        self._proxy()
 
     def log_message(self, *args):
         # Never print Authorization or the key-bearing URL.
@@ -90,7 +137,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def main():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print("LLM relay on http://127.0.0.1:%d  target=%s" % (PORT, FIXED or "X-LLM-Target"), flush=True)
+    raw = os.environ.get("RELAY_TARGET", "")
+    print("LLM relay %s on http://localhost:%d  target=%s%s"
+          % (RELAY_ID, PORT, FIXED or "X-LLM-Target", alias_note(raw)), flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

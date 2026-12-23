@@ -25,6 +25,37 @@
     node.setAttribute("data-kind", kind || "muted");
   }
   function deepStatus(text, kind) { status(text, kind, "#mg-deep-status"); }
+  /* The active route is part of the connection's identity: a Token Plan key
+     works only through the relay, and a saved profile that forgets its proxy
+     is a profile that fails after a reload. */
+  function routeLine(text, kind) {
+    var node = $("#mg-llm-route");
+    if (!node) return;
+    node.textContent = text;
+    node.setAttribute("data-kind", kind || "muted");
+  }
+  function paintRoute(cfg) {
+    var r = U.MathesisLLM.routeOf(cfg);
+    routeLine("route · " + r.label + (r.mode === "relay"
+      ? " · the browser calls the relay, which forwards to the Base URL"
+      : " · the browser calls the Base URL directly"), r.mode === "relay" ? "ok" : "muted");
+    return r;
+  }
+  /* No request may start against a relay the page never checked: a dead
+     relay must name itself, not look like a bad key or a CORS black hole. */
+  function relayReady(cfg) {
+    var LLM = U.MathesisLLM;
+    if (!cfg.proxy) return Promise.resolve(true);
+    status("checking " + cfg.proxy + " · GET /__relay", "busy");
+    return LLM.relayProbe(cfg, { timeoutMs: 3000 }).then(function (p) {
+      if (p.ok) {
+        status("relay alive · " + p.label + " · " + p.latencyMs + " ms", "ok");
+        return true;
+      }
+      status(p.code + " · " + p.message + (p.hint ? " · " + p.hint : ""), "error");
+      return false;
+    });
+  }
 
   function config() {
     var LLM = U.MathesisLLM;
@@ -105,6 +136,7 @@
     if (keyEl) { keyEl.value = key; keyEl.placeholder = key ? LLM.maskKey(key) : "sk-… (kept in this tab only)"; }
     if (remember) remember.checked = !!cfg.remember;
     paintProfiles(cfg.name);
+    paintRoute(cfg);
     status(key ? "key loaded for this connection · " + LLM.maskKey(key) : "no key · offline only", key ? "ok" : "muted");
   }
 
@@ -136,9 +168,14 @@
     if (LLM.provider(cfg.provider).needsKey && !cfg.key) { status("This provider needs a key", "error"); return; }
     var blocked = LLM.proxyRequired(cfg);
     if (blocked) { status(blocked.code + " · " + blocked.message + " · " + blocked.hint, "error"); return; }
+    var route = paintRoute(cfg);
     if (button) button.disabled = true;
-    status("testing " + cfg.name + " · chat ping, JSON probe, model list", "busy");
-    LLM.testConnection(cfg, { timeoutMs: 30000 }).then(function (res) {
+    relayReady(cfg).then(function (ready) {
+      if (!ready) { if (button) button.disabled = false; return null; }
+      status("testing " + cfg.name + " · " + route.label + " · chat ping, JSON probe, model list", "busy");
+      return LLM.testConnection(cfg, { timeoutMs: 30000 });
+    }).then(function (res) {
+      if (!res) return;
       if (button) button.disabled = false;
       if (!res.ok) {
         paintModelList(res.models);
@@ -158,9 +195,9 @@
       if (jsonSel) jsonSel.value = res.jsonMode;
       paintModelList(res.models);
       var models = (res.models || []).length;
-      status("CONNECTED · " + cfg.name + " · " + Math.round(res.latencyMs) + " ms · json " + res.jsonMode +
+      status("CONNECTED · " + cfg.name + " · " + route.label + " · " + Math.round(res.latencyMs) + " ms · json " + res.jsonMode +
         (models ? " · " + models + " model(s)" : " · no /models endpoint") + " · connection saved", "ok");
-      toast("LLM connected and saved: " + cfg.name + " · JSON " + res.jsonMode);
+      toast("LLM connected and saved: " + cfg.name + " · " + route.label + " · JSON " + res.jsonMode);
     });
   }
 
@@ -168,8 +205,12 @@
     var LLM = U.MathesisLLM, cfg = persist();
     var button = $("#mg-llm-verify"), modelEl = $("#mg-llm-model");
     if (button) button.disabled = true;
-    status("verifying model id against /models", "busy");
-    LLM.verifyModel(cfg, { timeoutMs: 30000 }).then(function (res) {
+    relayReady(cfg).then(function (ready) {
+      if (!ready) { if (button) button.disabled = false; return null; }
+      status("verifying model id against /models · " + LLM.routeOf(cfg).label, "busy");
+      return LLM.verifyModel(cfg, { timeoutMs: 30000 });
+    }).then(function (res) {
+      if (!res) return;
       if (button) button.disabled = false;
       if (modelEl) modelEl.setAttribute("data-model-state", res.ok ? "ok" : "bad");
       if (!res.ok) {
@@ -224,7 +265,8 @@
     var LLM = U.MathesisLLM, cfg = persist();
     var out = LLM.saveProfile(LS, cfg);
     paintProfiles(out.name);
-    status("saved · " + out.name, "ok");
+    paintRoute(cfg);
+    status("saved · " + out.name + " · " + LLM.routeOf(cfg).label, "ok");
     toast("Connection saved: " + out.name);
   }
   function use() {
@@ -252,7 +294,8 @@
        empty field: "Use" must never erase the key it just failed to find. */
     LLM.saveConfig(LS, cfg);
     paintProfiles(cfg.name);
-    status("loaded · " + cfg.name + (key ? " · key present" : " · enter the key for this connection"),
+    paintRoute(cfg);
+    status("loaded · " + cfg.name + " · " + LLM.routeOf(cfg).label + (key ? " · key present" : " · enter the key for this connection"),
       key ? "ok" : (LLM.provider(cfg.provider).needsKey ? "warn" : "muted"));
   }
   function remove() {
@@ -344,17 +387,26 @@
     if (p.needsKey && !cfg.key) { status("This provider needs a key", "error"); deepStatus("deep · LLM needs a key", "warn"); return; }
     var blocked = LLM.proxyRequired(cfg);
     if (blocked) { status(blocked.code + " · " + blocked.message + " · " + blocked.hint, "error"); deepStatus("deep · " + blocked.code + " · start the relay or use the server proxy", "warn"); return; }
+    var route = paintRoute(cfg);
     var focus = typeof focusLevel === "number" ? focusLevel : null;
     var button = focus == null ? $("#mg-deep-llm") : $("#mg-llm-gate");
     if (button) button.disabled = true;
+    relayReady(cfg).then(function (ready) {
+      if (!ready) { if (button) button.disabled = false; deepStatus("deep · " + (LLM.routeOf(cfg).label) + " is not answering · offline report kept", "warn"); return null; }
+      return deepRequest(cfg, text, focus, button, route);
+    });
+  }
+
+  function deepRequest(cfg, text, focus, button, route) {
+    var LLM = U.MathesisLLM;
     var ctx = ladderContext();
     var before = ctx.ladder;
     if (focus == null && before) focus = before.level;
     var gate = LLM.gateTask(focus);
     offlineReport = offlineReport || (U.MathesisUI.getReport ? U.MathesisUI.getReport() : null);
-    deepStatus("deep · " + cfg.name + " · local frontier " + (before ? "L" + before.level : "—") +
+    deepStatus("deep · " + cfg.name + " · " + (route ? route.label : "direct") + " · local frontier " + (before ? "L" + before.level : "—") +
       (gate ? " · asking for L" + gate.level + " " + gate.label : "") + " · waiting for the draft", "busy");
-    status("request sent · " + cfg.name + (gate ? " · focus L" + gate.level : ""), "busy");
+    status("request sent · " + cfg.name + " · " + (route ? route.label : "direct") + (gate ? " · focus L" + gate.level : ""), "busy");
     LLM.runTask(cfg, { text: text, context: ctx, focusLevel: focus, timeoutMs: 120000,
       at: new Date().toISOString(), stamp: String(Date.now()) }).then(function (res) {
       if (button) button.disabled = false;
@@ -388,7 +440,7 @@
       var closed = delta.closed.map(function (c) { return "L" + c.level; });
       var opened = delta.opened.map(function (c) { return "L" + c.level; });
       var ev = norm.evidence || { verified: 0, unverified: 0 };
-      status("LLM CONNECTED · " + cfg.name + " · " + Math.round(res.latencyMs) + " ms" +
+      status("LLM CONNECTED · " + cfg.name + " · " + (route ? route.label : "direct") + " · " + Math.round(res.latencyMs) + " ms" +
         (res.chunks > 1 ? " · " + res.chunks + " chunk(s)" : "") +
         (res.repaired ? " · repair round" : "") +
         " · " + ev.verified + " quote(s) verified" +
