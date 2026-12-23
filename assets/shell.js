@@ -481,9 +481,9 @@
       var addr = S.selected, isEq = /^eq:/.test(addr), eq = isEq ? currentEquation(addr.slice(3)) : null;
       var hit = isEq ? null : symbolForAddress(addr);
       var identity = isEq ? addr.slice(3) : (hit ? hit.id : addr);
-      var sourceAddr = addr;
+      var sourceAddr = addr, defining = null;
       if (!isEq) {
-        var defining = (S.gate.system && S.gate.system.equations || []).filter(function (e) { return e && e.lhs === identity; })[0];
+        defining = (S.gate.system && S.gate.system.equations || []).filter(function (e) { return e && e.lhs === identity; })[0];
         if (defining) sourceAddr = "eq:" + defining.id;
       }
       var layer = "L0";
@@ -498,6 +498,7 @@
         ui.inspector.appendChild(inspectorRow("unit", eq.unit || "—"));
       } else if (hit && hit.symbol) {
         var sym = hit.symbol;
+        if (defining) ui.inspector.appendChild(inspectorRow("formula", defining.lhs + " = " + defining.rhs));
         ui.inspector.appendChild(inspectorRow("role", sym.role || "—"));
         ui.inspector.appendChild(inspectorRow("value", sym.value != null ? sym.value : (sym.initial != null ? sym.initial : "—")));
         ui.inspector.appendChild(inspectorRow("unit", sym.unit || "—"));
