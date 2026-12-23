@@ -708,7 +708,7 @@ _no enumerable exports_
 | `PAYLOAD_SCHEMA` | string "u3ve.mathesis.llm-payload/1.2" |
 | `PROFILES_KEY` | string "u3ve.mathesis.llm.profiles" |
 | `PROFILES_SCHEMA` | string "u3ve.mathesis.llm-profiles/1.1" |
-| `PROVIDERS` | array[9] |
+| `PROVIDERS` | array[10] |
 | `ROLES` | array[4] |
 | `SCHEMA` | string "u3ve.mathesis.llm/1.2" |
 | `SORTS` | array[5] |

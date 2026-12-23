@@ -274,18 +274,21 @@ def main() -> int:
             names_end = page.evaluate("() => [...document.querySelectorAll('#mg-llm-saved option')].map(o => o.value)")
             check("profile-deleted", "North CHP · mock" not in names_end, names_end)
 
-            # Qwen direct is refused before the network; the same profile reaches
-            # the mock through the loopback relay field.
-            page.fill("#mg-llm-name", "Qwen relay")
+            # The direct Qwen preset must reach the endpoint without the
+            # pre-network proxy guard; Token Plan remains a separate,
+            # proxy-required preset.
+            page.fill("#mg-llm-name", "Qwen direct")
             page.select_option("#mg-llm-provider", "qwen")
-            page.fill("#mg-llm-base", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1")
+            page.fill("#mg-llm-base", endpoint)
             page.fill("#mg-llm-model", "qwen-flash")
             page.fill("#mg-llm-key", "sk-qwen-test")
             page.fill("#mg-llm-proxy", "")
             page.click("#mg-llm-test")
-            page.wait_for_timeout(500)
+            page.wait_for_timeout(1200)
             direct_status = page.evaluate("() => document.querySelector('#mg-llm-status')?.textContent || ''")
-            check("qwen-direct-refused", "LLM-CORS-PROXY-REQUIRED" in direct_status, direct_status)
+            check("qwen-direct-connected", "CONNECTED" in direct_status, direct_status)
+
+            page.fill("#mg-llm-base", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1")
             page.fill("#mg-llm-proxy", endpoint)
             page.click("#mg-llm-test")
             page.wait_for_timeout(1200)
@@ -293,6 +296,13 @@ def main() -> int:
             check("qwen-relay-connected", "CONNECTED" in relay_status, relay_status)
             relay_req = next((r for r in MockLLM.requests if r["path"].endswith("/chat/completions")), None)
             check("qwen-relay-path", relay_req is not None, len(MockLLM.requests))
+
+            page.select_option("#mg-llm-provider", "qwen-token-plan")
+            page.fill("#mg-llm-proxy", "")
+            page.click("#mg-llm-test")
+            page.wait_for_timeout(400)
+            token_status = page.evaluate("() => document.querySelector('#mg-llm-status')?.textContent || ''")
+            check("qwen-token-plan-blocked", "LLM-CORS-PROXY-REQUIRED" in token_status, token_status)
 
             real_errors = [e for e in errors if "favicon" not in e]
             check("no-page-errors", not real_errors, real_errors[:3])

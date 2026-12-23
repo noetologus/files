@@ -188,31 +188,38 @@ Ping шлёт `maxTokens: 2048`, JSON-проба — `4096`. Малый лими
 причину, а `tools/audit-static.js` (гейт `deploy.mode`) не даёт отгрузить
 нечитаемый файл.
 
-## 8. Qwen / Alibaba Model Studio (v30.1)
+## 8. Qwen / Alibaba Model Studio (v30.1, исправлено)
 
-Пресет `qwen` — OpenAI-совместимый endpoint:
+Qwen разделён на два пресета, потому что это два разных хоста с разным CORS:
 
-| Вариант | Base URL |
-|---|---|
-| Model Studio (международный) | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` |
-| Model Studio (Китай) | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
-| Qwen Cloud | `https://token-plan.maas.qwencloudapi.com/compatible-mode/v1` |
+| Пресет | Base URL | Браузерный вызов |
+|---|---|---|
+| `qwen` — DashScope (direct) | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | прямой: хост отвечает на preflight и присылает `Access-Control-Allow-Origin` |
+| `qwen` — DashScope China | `https://dashscope.aliyuncs.com/compatible-mode/v1` | прямой |
+| `qwen-token-plan` | `https://token-plan.maas.qwencloudapi.com/compatible-mode/v1` | только через релей/прокси: CORS-заголовков нет |
 
-Провайдер помечен `needsProxy:true`: браузерный CORS этот endpoint не отдаёт.
-Клиент **до сети** возвращает `LLM-CORS-PROXY-REQUIRED` и подсказывает два пути:
+`needsProxy:true` теперь стоит только у `qwen-token-plan`. Прямой пресет
+`qwen` **не блокируется до сети**. Старый профиль `provider:"qwen"` с
+Token Plan URL при загрузке автоматически мигрирует в `qwen-token-plan`;
+обратная замена DashScope URL возвращает прямой пресет.
 
-1. loopback-релей `python3 tools/llm-relay.py` (или `tools/llm-local.sh`), Base URL
-   `http://localhost:8787/compatible-mode/v1`;
-2. same-origin маршрут хоста `/llm-proxy/qwen/` (пример nginx:
+Для Token Plan клиент до сети возвращает `LLM-CORS-PROXY-REQUIRED` и
+подсказывает:
+
+1. переключиться на `qwen` (DashScope direct) — это рабочий путь для браузера;
+2. loopback-релей `python3 tools/llm-relay.py` (или `tools/llm-local.sh`),
+   Base URL `http://localhost:8787/compatible-mode/v1`;
+3. same-origin маршрут хоста `/llm-proxy/qwen/` (пример nginx:
    `deploy/nginx-llm-proxy.conf`).
 
 Поле `Proxy` в панели принимает loopback-мост и отправляет реальный адрес в
 `X-LLM-Target`. Релей разрешает только allowlist хостов и никогда не печатает
 `Authorization`.
 
-`jsonMode` по умолчанию `prompt`. `Verify model` делает `/models` и требует
-точного id; при отсутствии `/models` возвращается `LLM-MODELS-UNAVAILABLE`, а не
-выдуманный «успех». Ошибка неизвестного id — `LLM-MODEL-UNKNOWN`.
+`jsonMode` по умолчанию `prompt`. `Verify model` и `Test connection` делают
+`/models`; если список доступен и запрошенного id в нём нет, тест соединения
+возвращает `LLM-MODEL-UNKNOWN` и не сохраняет зелёный профиль. При отсутствии
+`/models` возвращается `LLM-MODELS-UNAVAILABLE`, а не выдуманный «успех».
 
 ## 9. Что не входит в L9
 

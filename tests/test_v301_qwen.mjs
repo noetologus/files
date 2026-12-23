@@ -1,6 +1,7 @@
-/* v30.1 Qwen: a provider without browser CORS must fail with an actionable
-   code before the network, and a loopback relay must receive the real target
-   and the key. Model ids are verified against /models instead of guessed. */
+/* v30.1 Qwen: DashScope International is browser-CORS-ready, so the direct
+   preset must not be blocked before the network. The Token Plan host is a
+   different endpoint and still needs a relay/proxy. Model ids are verified
+   against /models instead of guessed. */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
@@ -12,15 +13,23 @@ const checks = [];
 function check(id, ok, detail) { checks.push({ id, ok: !!ok, detail: detail == null ? "" : String(detail) }); }
 
 const qwen = LLM.provider("qwen");
+const token = LLM.provider("qwen-token-plan");
 check("qwen.preset", qwen && qwen.kind === "openai" && /dashscope/.test(qwen.baseUrl), qwen && qwen.baseUrl);
-check("qwen.needs-proxy", qwen && qwen.needsProxy === true && qwen.jsonMode === "prompt", JSON.stringify(qwen));
+check("qwen.direct", qwen && !qwen.needsProxy && qwen.jsonMode === "prompt", JSON.stringify(qwen));
 check("qwen.models-hint", qwen && qwen.modelsHint.length >= 4 && qwen.models.indexOf("qwen-flash") >= 0, JSON.stringify(qwen && qwen.modelsHint));
 check("qwen.clean-base", LLM.normalizeConfig({ provider: "qwen", baseUrl: "https://dashscope-intl.aliyuncs.com" }).baseUrl === "https://dashscope-intl.aliyuncs.com/compatible-mode/v1");
+check("qwen-token.preset", token && token.kind === "openai" && token.needsProxy === true && /token-plan/.test(token.baseUrl), JSON.stringify(token));
 
 const direct = LLM.normalizeConfig({ provider: "qwen", baseUrl: qwen.baseUrl, model: "qwen-flash", key: "sk-qwen" });
-const blocked = LLM.proxyRequired(direct);
-check("qwen.direct-cors-code", blocked && blocked.code === "LLM-CORS-PROXY-REQUIRED", JSON.stringify(blocked));
-check("qwen.direct-cors-hint", blocked && /llm-relay/.test(blocked.hint), blocked && blocked.hint);
+check("qwen.direct-allowed", LLM.proxyRequired(direct) === null, JSON.stringify(LLM.proxyRequired(direct)));
+const tokenCfg = LLM.normalizeConfig({ provider: "qwen-token-plan", baseUrl: token.baseUrl, model: "qwen-flash", key: "sk-qwen" });
+const blocked = LLM.proxyRequired(tokenCfg);
+check("qwen-token.proxy-code", blocked && blocked.code === "LLM-CORS-PROXY-REQUIRED", JSON.stringify(blocked));
+check("qwen-token.proxy-hint", blocked && /DashScope \(direct\)/.test(blocked.hint), blocked && blocked.hint);
+const legacy = LLM.normalizeConfig({ provider: "qwen", baseUrl: token.baseUrl, model: "qwen-flash" });
+check("qwen-token.legacy-migrates", legacy.provider === "qwen-token-plan", legacy.provider);
+const back = LLM.normalizeConfig({ provider: "qwen-token-plan", baseUrl: qwen.baseUrl, model: "qwen-flash" });
+check("qwen.direct-restores", back.provider === "qwen", back.provider);
 
 let seen = null;
 const fakeFetch = (url, init) => {
@@ -43,6 +52,23 @@ LLM.send(relayed, { text: "hi", fetch: fakeFetch, timeoutMs: 1000 }).then((res) 
   const none = LLM.validateModel({ provider: "qwen", model: "qwen-flash" }, []);
   check("model.no-list", none.ok === null && none.code === "LLM-MODELS-UNAVAILABLE", JSON.stringify(none));
 
+  const modelFetch = (url) => {
+    const u = String(url);
+    const body = /\/models(\?|$)/.test(u)
+      ? { data: [{ id: "qwen-flash" }, { id: "qwen-plus" }] }
+      : { choices: [{ message: { content: "ready" }, finish_reason: "stop" }], usage: { total_tokens: 2 } };
+    return Promise.resolve({ ok: true, status: 200, text: () => Promise.resolve(JSON.stringify(body)) });
+  };
+  const bad = LLM.normalizeConfig({ provider: "qwen", baseUrl: qwen.baseUrl, model: "qwen3.8-flash", key: "sk-qwen" });
+  const good = LLM.normalizeConfig({ provider: "qwen", baseUrl: qwen.baseUrl, model: "qwen-flash", key: "sk-qwen" });
+  return Promise.all([
+    LLM.testConnection(bad, { fetch: modelFetch, timeoutMs: 1000 }),
+    LLM.testConnection(good, { fetch: modelFetch, timeoutMs: 1000 })
+  ]).then(([badRes, goodRes]) => {
+    check("test.rejects-unknown-model", badRes.ok === false && badRes.code === "LLM-MODEL-UNKNOWN", JSON.stringify(badRes));
+    check("test.accepts-known-model", goodRes.ok === true, JSON.stringify(goodRes));
+  });
+}).then(() => {
   const failed = checks.filter((c) => !c.ok);
   for (const c of checks) console.log(`${c.ok ? "ok" : "FAIL"} ${c.id}${c.detail ? " · " + c.detail : ""}`);
   console.log(`V30.1 QWEN · ${checks.length - failed.length}/${checks.length} checks passed`);

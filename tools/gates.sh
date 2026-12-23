@@ -145,9 +145,9 @@ node_gate "wb-export"   export-check.js
 node_gate "wb-s1"       s1-check.js
 node_gate "wb-m2"       m2-check.js
 node_gate "v301-hardening" ../tests/test_v301_hardening.mjs
-# v30.1 Qwen: direct browser calls must fail with LLM-CORS-PROXY-REQUIRED before
-# the network; a loopback relay must receive X-LLM-Target and the key; model ids
-# are verified against /models instead of guessed.
+# Qwen: DashScope International is direct/CORS-ready; the Token Plan host is a
+# separate proxy-required preset. A loopback relay must receive X-LLM-Target and
+# the key; model ids are verified against /models instead of guessed.
 node_gate "llm-qwen" ../tests/test_v301_qwen.mjs
 py_gate "llm-relay" tools/llm-relay-check.py
 

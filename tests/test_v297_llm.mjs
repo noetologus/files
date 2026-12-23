@@ -95,7 +95,7 @@ check("fallback.prompt", fallback.jsonMode === "prompt", fallback.jsonMode);
 const seen = [];
 const matrixFetch = (url, init) => {
   seen.push({ url, body: init && init.body ? JSON.parse(init.body) : null });
-  if (/\/models$/.test(url)) return Promise.resolve(jsonResponse({ data: [{ id: "m1" }, { id: "m2" }] }));
+  if (/\/models$/.test(url)) return Promise.resolve(jsonResponse({ data: [{ id: "gpt-4o-mini" }, { id: "m2" }] }));
   return Promise.resolve(openAi("ready"));
 };
 const tested = await LLM.testConnection({ provider: "openai", baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini", key: "k" }, { fetch: matrixFetch, at: "2026-12-22T00:00:00Z" });

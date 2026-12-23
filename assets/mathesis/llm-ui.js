@@ -123,6 +123,12 @@
     return cfg;
   }
 
+  function paintModelList(models) {
+    var list = $("#mg-llm-models");
+    if (list && (models || []).length) {
+      list.innerHTML = models.map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join("");
+    }
+  }
   function test() {
     var LLM = U.MathesisLLM, cfg = persist();
     var button = $("#mg-llm-test");
@@ -135,6 +141,7 @@
     LLM.testConnection(cfg, { timeoutMs: 30000 }).then(function (res) {
       if (button) button.disabled = false;
       if (!res.ok) {
+        paintModelList(res.models);
         var trail = (res.steps || []).map(function (s) {
           return s.id + ":" + (s.ok ? "ok" : ((s.error && (s.error.code || s.error.message)) || "fail"));
         }).join(" · ");
@@ -149,6 +156,7 @@
       paintProfiles(cfg.name);
       var jsonSel = $("#mg-llm-json-mode");
       if (jsonSel) jsonSel.value = res.jsonMode;
+      paintModelList(res.models);
       var models = (res.models || []).length;
       status("CONNECTED · " + cfg.name + " · " + Math.round(res.latencyMs) + " ms · json " + res.jsonMode +
         (models ? " · " + models + " model(s)" : " · no /models endpoint") + " · connection saved", "ok");
@@ -170,8 +178,7 @@
         return;
       }
       var check = res.validation || {};
-      var list = $("#mg-llm-models");
-      if (list && (res.models || []).length) list.innerHTML = res.models.map(function (m) { return '<option value="' + esc(m) + '"></option>'; }).join("");
+      paintModelList(res.models);
       status("MODEL OK · " + cfg.model + " · " + (res.models || []).length + " model(s) · " + Math.round(res.latencyMs || 0) + " ms" +
         (check.code === "LLM-MODELS-UNAVAILABLE" ? " · /models unavailable, chat accepted the id" : ""), "ok");
     }).catch(function (e) { if (button) button.disabled = false; status("LLM-MODEL-UNKNOWN · " + (e && e.message || e), "error"); });

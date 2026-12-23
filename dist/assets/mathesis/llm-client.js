@@ -55,17 +55,23 @@
       note: "The key travels in the query string, as the API requires." },
     { id: "openrouter", label: "OpenRouter", kind: "openai", baseUrl: "https://openrouter.ai/api/v1", models: ["openai/gpt-4o-mini", "anthropic/claude-3.5-sonnet"], needsKey: true, contextWindow: 128000 },
     { id: "deepseek", label: "DeepSeek", kind: "openai", baseUrl: "https://api.deepseek.com/v1", models: ["deepseek-chat"], needsKey: true, contextWindow: 64000 },
-    { id: "qwen", label: "Qwen · Alibaba Model Studio (DashScope)", kind: "openai",
+    { id: "qwen", label: "Qwen · DashScope (direct)", kind: "openai",
       baseUrl: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
       baseUrlVariants: [
         "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
-        "https://dashscope.aliyuncs.com/compatible-mode/v1",
-        "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1"
+        "https://dashscope.aliyuncs.com/compatible-mode/v1"
       ],
       models: ["qwen-flash", "qwen-plus", "qwen-turbo", "qwen-max", "qwen3-32b", "qwen3-235b-a22b"],
       modelsHint: ["qwen-flash", "qwen-plus", "qwen-turbo", "qwen-max", "qwen3-32b", "qwen3-235b-a22b"],
+      needsKey: true, jsonMode: "prompt", contextWindow: 131072,
+      note: "DashScope International answers browser CORS preflights, so this preset calls the model directly with your key. Verify the exact model id via /models. A Token Plan key belongs to the separate Token Plan preset." },
+    { id: "qwen-token-plan", label: "Qwen · Token Plan (proxy required)", kind: "openai",
+      baseUrl: "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
+      baseUrlVariants: ["https://token-plan.maas.qwencloudapi.com/compatible-mode/v1"],
+      models: ["qwen-flash", "qwen-plus", "qwen-turbo", "qwen-max", "qwen3-32b", "qwen3-235b-a22b"],
+      modelsHint: ["qwen-flash", "qwen-plus", "qwen-turbo", "qwen-max", "qwen3-32b", "qwen3-235b-a22b"],
       needsKey: true, needsProxy: true, jsonMode: "prompt", contextWindow: 131072,
-      note: "Alibaba Model Studio does not send browser CORS headers. Use tools/llm-relay.py (loopback) or the host /llm-proxy/qwen/ route; verify the exact model id via /models." },
+      note: "The Token Plan host does not send Access-Control-Allow-Origin. Use tools/llm-relay.py (loopback) or the host /llm-proxy/qwen/ route; for a direct browser call switch to the DashScope direct preset." },
     { id: "ollama", label: "Ollama (local)", kind: "openai", baseUrl: "http://localhost:11434/v1", models: ["llama3.1", "qwen2.5", "mistral"], needsKey: false, contextWindow: 8192,
       note: "Start it with OLLAMA_ORIGINS set to this page's origin." },
     { id: "lmstudio", label: "LM Studio (local)", kind: "openai", baseUrl: "http://localhost:1234/v1", models: ["local-model"], needsKey: false, contextWindow: 8192 },
@@ -76,6 +82,16 @@
   function provider(id) {
     for (var i = 0; i < PROVIDERS.length; i++) if (PROVIDERS[i].id === id) return PROVIDERS[i];
     return null;
+  }
+  function hostOf(value) {
+    try { return new URL(str(value)).hostname.toLowerCase(); } catch (e) { return ""; }
+  }
+  function isTokenPlanHost(value) {
+    return hostOf(value) === "token-plan.maas.qwencloudapi.com";
+  }
+  function isDashscopeHost(value) {
+    var h = hostOf(value);
+    return h === "dashscope-intl.aliyuncs.com" || h === "dashscope.aliyuncs.com";
   }
   function str(v) { return String(v == null ? "" : v).trim(); }
   function num(v) { return typeof v === "number" && isFinite(v); }
@@ -104,13 +120,19 @@
     if (p && p.id === "deepseek" && /^https?:\/\/api\.deepseek\.com$/i.test(u)) u += "/v1";
     if (p && p.id === "openrouter" && /^https?:\/\/openrouter\.ai$/i.test(u)) u += "/api/v1";
     if (p && p.id === "gemini" && /^https?:\/\/generativelanguage\.googleapis\.com$/i.test(u)) u += "/v1beta";
-    if (p && p.id === "qwen" && /^https?:\/\/(dashscope-intl\.aliyuncs\.com|dashscope\.aliyuncs\.com|token-plan\.maas\.qwencloudapi\.com)$/i.test(u)) u += "/compatible-mode/v1";
+    if (p && (p.id === "qwen" || p.id === "qwen-token-plan") && /^https?:\/\/(dashscope-intl\.aliyuncs\.com|dashscope\.aliyuncs\.com|token-plan\.maas\.qwencloudapi\.com)$/i.test(u)) u += "/compatible-mode/v1";
     return u;
   }
   function normalizeConfig(input) {
     var base = defaults(), out = Object.assign(base, input && typeof input === "object" ? input : {});
     var p = provider(out.provider);
     if (!p) { out.provider = base.provider; p = provider(base.provider); }
+    /* A saved v30.1 `qwen` profile may point at the Token Plan host. Treat that
+       as the proxy-required preset instead of letting it attempt a direct call
+       that the browser will block. The inverse keeps a pasted DashScope URL on
+       the direct preset. */
+    if (p.id === "qwen" && isTokenPlanHost(out.baseUrl)) { out.provider = "qwen-token-plan"; p = provider(out.provider); }
+    else if (p.id === "qwen-token-plan" && isDashscopeHost(out.baseUrl)) { out.provider = "qwen"; p = provider(out.provider); }
     if (!str(out.baseUrl)) out.baseUrl = p.baseUrl;
     out.baseUrl = cleanBaseUrl(out.baseUrl, p);
     out.model = str(out.model) || (p.models[0] || "");
@@ -441,11 +463,20 @@
   }
   function proxyRequired(cfg) {
     var c = normalizeConfig(cfg), p = provider(c.provider);
-    if (!p || !p.needsProxy || c.proxy || isLoopback(c.baseUrl) || isSameOriginProxy(c.baseUrl)) return null;
+    if (!p) return null;
+    var tokenPlan = p.id === "qwen-token-plan" || isTokenPlanHost(c.baseUrl);
+    if (!(p.needsProxy || tokenPlan) || c.proxy || isLoopback(c.baseUrl) || isSameOriginProxy(c.baseUrl)) return null;
+    var target = (p.baseUrl || c.baseUrl).replace(/\/compatible-mode\/v1$/i, "");
     return { code: "LLM-CORS-PROXY-REQUIRED", status: 0,
-      message: p.label + " does not send Access-Control-Allow-Origin; a browser cannot call it directly.",
-      hint: "Run `RELAY_TARGET=" + (p.baseUrl || c.baseUrl).replace(/\/compatible-mode\/v1$/i, "") + " python3 tools/llm-relay.py`, set Base URL to http://localhost:8787/compatible-mode/v1, or ask the host owner to enable /llm-proxy/qwen/. The Proxy field also accepts a loopback bridge.",
-      unlock: "Start the relay or use the same-origin proxy; the key and model stay unchanged." };
+      message: tokenPlan
+        ? "The Qwen Token Plan endpoint does not send Access-Control-Allow-Origin; a browser cannot call it directly."
+        : p.label + " does not send Access-Control-Allow-Origin; a browser cannot call it directly.",
+      hint: tokenPlan
+        ? "Switch to the Qwen · DashScope (direct) preset with https://dashscope-intl.aliyuncs.com/compatible-mode/v1 for a direct browser call, or run `RELAY_TARGET=" + target + " python3 tools/llm-relay.py` and set Proxy to http://localhost:8787. The host /llm-proxy/qwen/ route also works."
+        : "Run `RELAY_TARGET=" + target + " python3 tools/llm-relay.py`, set Base URL to http://localhost:8787/compatible-mode/v1, or ask the host owner to enable /llm-proxy/qwen/. The Proxy field also accepts a loopback bridge.",
+      unlock: tokenPlan
+        ? "Use the direct DashScope preset, or start the relay / same-origin proxy; the key and model stay unchanged."
+        : "Start the relay or use the same-origin proxy; the key and model stay unchanged." };
   }
   function requestBase(cfg) {
     var c = normalizeConfig(cfg);
@@ -590,7 +621,7 @@
     if (/cors|failed to fetch|networkerror|load failed/i.test(message)) {
       var blocked = proxyRequired(cfg);
       if (blocked) return blocked;
-      return { code: "LLM-NETWORK", message: message, hint: "CORS, an unreachable host, or an offline page. For Ollama set OLLAMA_ORIGINS to this page's origin; for Qwen start tools/llm-relay.py." };
+      return { code: "LLM-NETWORK", message: message, hint: "CORS, an unreachable host, or an offline page. For Ollama set OLLAMA_ORIGINS to this page's origin; for Qwen use the DashScope direct preset, or a relay/proxy for Token Plan." };
     }
     return { code: "LLM-NETWORK", message: message, hint: "The browser refused the request: CORS, an unreachable host, or an offline page." };
   }
@@ -702,7 +733,10 @@
         var parsed = {};
         try { parsed = JSON.parse(body); } catch (e) { return { ok: false, models: [] }; }
         var rows = asArray(parsed.data || parsed.models);
-        return { ok: true, models: rows.map(function (r) { return str(r && (r.id || r.name)); }).filter(Boolean) };
+        return { ok: true, models: rows.map(function (r) {
+          var id = str(r && (r.id || r.name));
+          return p.kind === "gemini" ? id.replace(/^models\//i, "") : id;
+        }).filter(Boolean) };
       });
     }).catch(function (err) {
       if (timer) global.clearTimeout(timer);
@@ -781,6 +815,15 @@
         steps.push({ id: "json", ok: !!probe.ok, jsonMode: jsonMode, error: probe.error || null });
         return listModels(c, { fetch: opts.fetch, timeoutMs: 10000 }).then(function (models) {
           steps.push({ id: "models", ok: !!models.ok, count: (models.models || []).length, error: models.ok ? null : (models.code || ("HTTP " + models.status)) });
+          /* The chat can answer "ready" while the requested id is not actually
+             in /models (a typo, or a token-plan alias). The connection is not
+             usable for a deep run until the id is real, so the test fails with
+             the exact code instead of saving a green profile. */
+          var modelCheck = validateModel(c, models.models || []);
+          if (modelCheck.ok === false) {
+            return { ok: false, code: modelCheck.code, error: modelCheck, validation: modelCheck,
+              steps: steps, models: modelCheck.models, latencyMs: Math.round(clock.now() - started) };
+          }
           var lastTest = { ok: true, at: opts.at || (typeof Date !== "undefined" ? new Date().toISOString() : ""), latencyMs: Math.round(clock.now() - started), jsonMode: jsonMode, models: (models.models || []).slice(0, 40) };
           return { ok: true, steps: steps, jsonMode: jsonMode, models: models.models || [], latencyMs: lastTest.latencyMs, lastTest: lastTest, usage: ping.usage || null };
         });

@@ -812,14 +812,19 @@ network at runtime. Three pages share one runtime:
   plus `u3ve-solver-plus-v30.zip`. Archives stay out of git; rebuild with
   `python3 tools/package.py`.
 
-## v30.1 remediation + Qwen (current)
-- Qwen preset: `qwen` in `assets/mathesis/llm-client.js`, `needsProxy:true`,
-  `jsonMode:"prompt"`; a direct call fails closed with `LLM-CORS-PROXY-REQUIRED`
-  before the network. Loopback relay: `tools/llm-relay.py` / `tools/llm-local.sh`;
-  same-origin nginx example: `deploy/nginx-llm-proxy.conf`.
-- The panel has a `Proxy / relay` field (sent as `X-LLM-Target`) and a
-  `Verify model` button. Model codes: `LLM-MODEL-UNKNOWN`,
-  `LLM-MODELS-UNAVAILABLE`.
+## v30.1 remediation + Qwen (corrected in v30.2)
+- Qwen has two presets. `qwen` is DashScope International/China and calls it
+  directly: the host answers the browser preflight and sends ACAO, so it must
+  not carry `needsProxy`. `qwen-token-plan` is the Token Plan host and keeps
+  `needsProxy:true`; it fails closed with `LLM-CORS-PROXY-REQUIRED` before the
+  network. Legacy `qwen` profiles on the Token Plan URL migrate automatically.
+- Loopback relay: `tools/llm-relay.py` / `tools/llm-local.sh`; same-origin nginx
+  example: `deploy/nginx-llm-proxy.conf`. The panel has a `Proxy / relay` field
+  (sent as `X-LLM-Target`).
+- `Test connection` now checks the id against `/models`; a successful chat with
+  an unknown id fails as `LLM-MODEL-UNKNOWN` and fills the datalist with real
+  ids. `Verify model` uses the same codes; missing `/models` is
+  `LLM-MODELS-UNAVAILABLE`, not a fake success.
 - Workbench adds Fork (microgrid/blank/JSON), per-layer Cherry, Pin A/B + diff,
   Interface port editor, sub-node `Refresh pins`, Ctrl+Z undo.
 - Gates: `node tests/test_v301_qwen.mjs`, `python3 tools/llm-relay-check.py`.
