@@ -876,7 +876,9 @@ network at runtime. Three pages share one runtime:
 ## Qwen Token Plan relay (v30.4)
 - `tools/llm-relay.py` serves `GET /__relay` (`u3ve.llm-relay/1.0`) as its
   liveness contract. A fixed `RELAY_TARGET` wins over `X-LLM-Target`, because
-  the panel always sends its Base URL header.
+  the panel always sends its Base URL header. A bare Qwen host is completed to
+  `/compatible-mode/v1`; the host-only one-liner then reaches the API instead
+  of the host root (404).
 - `qwencloudapi.com` is the host that resolves. `qwencodeapi.com` has no DNS
   record; both the relay and `LLM.normalizeConfig` canonicalise the alias and
   the panel rewrites the field with the reason. Do not "fix" the alias by

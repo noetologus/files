@@ -37,11 +37,19 @@ ALLOW = {
 def canonical(url: str) -> str:
     parsed = urlparse(url)
     host = parsed.hostname or ""
-    alias = HOST_ALIASES.get(host)
-    if not alias:
-        return url
     port = f":{parsed.port}" if parsed.port else ""
-    return f"{parsed.scheme}://{alias}{port}{parsed.path}"
+    alias = HOST_ALIASES.get(host)
+    if alias:
+        host = alias
+    if host == "token-plan.maas.qwencloudapi.com" or host.endswith(".aliyuncs.com"):
+        # The one-liner in the docs names the host; every Qwen route lives under
+        # /compatible-mode/v1, so a bare host would forward to /chat/completions
+        # and 404. Accept the host alone and complete it.
+        path = parsed.path.rstrip("/")
+        if path in ("", "/v1"):
+            path = "/compatible-mode/v1"
+        return f"{parsed.scheme or 'https'}://{host}{port}{path}"
+    return url
 
 
 FIXED = canonical(os.environ.get("RELAY_TARGET", "").rstrip("/"))

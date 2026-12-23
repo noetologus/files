@@ -232,7 +232,10 @@ loopback-прокси — это `LLM-RELAY-DEAD` с командой запус
 `LLM-RELAY-HOST` (хост не в allowlist).
 
 Фиксированный `RELAY_TARGET` сильнее заголовка `X-LLM-Target`: панель всегда
-шлёт свой Base URL, поэтому оператор должен побеждать.
+шлёт свой Base URL, поэтому оператор должен побеждать. Голый хост Qwen
+(`…qwencloudapi.com`, `….aliyuncs.com`) дополняется до
+`/compatible-mode/v1`: иначе однострочник из документации отправлял
+`/chat/completions` в корень хоста и получал 404.
 
 `token-plan.maas.qwencodeapi.com` не имеет DNS-записи. Канонический хост —
 `token-plan.maas.qwencloudapi.com`; алиас принимается и переписывается в

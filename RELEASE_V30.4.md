@@ -24,6 +24,9 @@ practice:
   - a fixed `RELAY_TARGET` wins over `X-LLM-Target` (the panel always sends its
     Base URL header), so `RELAY_TARGET=… python3 tools/llm-relay.py` forwards
     where the operator said;
+  - a bare Qwen host (`…qwencloudapi.com`, `….aliyuncs.com`) is completed to
+    `…/compatible-mode/v1`; without that the advised one-liner forwarded
+    `/chat/completions` to the host root and the provider answered 404;
   - `token-plan.maas.qwencodeapi.com` is canonicalised to
     `token-plan.maas.qwencloudapi.com`; the startup line prints the rewrite.
 - `assets/mathesis/llm-client.js`
@@ -54,7 +57,7 @@ practice:
 
 ```bash
 RELAY_TARGET=https://token-plan.maas.qwencloudapi.com python3 tools/llm-relay.py
-# LLM relay u3ve.llm-relay/1.0 on http://localhost:8787  target=…
+# LLM relay u3ve.llm-relay/1.0 on http://localhost:8787  target=https://token-plan.maas.qwencloudapi.com/compatible-mode/v1
 ```
 
 Panel:

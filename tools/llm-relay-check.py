@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Prove the loopback relay forwards only allowlisted targets and adds CORS."""
+import importlib.util
 import json
 import os
 import socket
@@ -66,6 +67,15 @@ def main():
             check("relay.host-allowlist", False, "evil.example was accepted")
         except urllib.error.HTTPError as exc:
             check("relay.host-allowlist", exc.code == 400, exc.code)
+        spec = importlib.util.spec_from_file_location("llm_relay", "tools/llm-relay.py")
+        relay = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(relay)
+        host_only = "https://token-plan.maas.qwencloudapi.com"
+        full = host_only + "/compatible-mode/v1"
+        check("relay.qwen-host-completed", relay.canonical(host_only) == full, relay.canonical(host_only))
+        check("relay.qwen-path-kept", relay.canonical(full) == full, relay.canonical(full))
+        check("relay.alias-completed", relay.canonical("https://token-plan.maas.qwencodeapi.com") == full,
+              relay.canonical("https://token-plan.maas.qwencodeapi.com"))
     finally:
         proc.terminate()
         try:
