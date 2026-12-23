@@ -37,6 +37,10 @@ def main() -> int:
     check(not missing, "dist carries the Workbench", ", ".join(missing[:3]))
     modes = [p for p in workbench if p.is_file() and (p.stat().st_mode & 0o444) != 0o444]
     check(not modes, "served files are world-readable", ", ".join(str(p) for p in modes[:3]))
+    archive = subprocess.run([sys.executable, str(ROOT / "tools" / "archive-check.py")],
+                             cwd=ROOT, capture_output=True, text=True)
+    check(archive.returncode == 0, "archives carry a complete dist",
+          (archive.stdout or archive.stderr).strip().splitlines()[-1] if (archive.stdout or archive.stderr).strip() else "")
     ver = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))["version"]
     check(ver.startswith("30."), "version is v30", ver)
     if a.live:

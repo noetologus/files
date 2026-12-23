@@ -91,38 +91,40 @@ def sanitize_dist(dest: Path) -> int:
     return changed
 
 
-def tracked(rel: str) -> list[str]:
+def tracked(rel: str, src_root: Path = ROOT) -> list[str]:
     """Files under rel, from the git index when there is one.
 
     An unpacked delivery archive has no .git, and this tool has to build the
     same dist/ from it — otherwise the site is assembled by hand and drifts from
     the archive. The walk keeps the same relative-path shape.
     """
-    if not (ROOT / ".git").exists():
-        base = ROOT / rel
+    src_root = Path(src_root)
+    if src_root.resolve() != ROOT.resolve() or not (src_root / ".git").exists():
+        base = src_root / rel
         if base.is_file():
             return [rel]
         if not base.is_dir():
             return []
-        return sorted(str(p.relative_to(ROOT)) for p in base.rglob("*") if p.is_file())
-    out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--", rel],
+        return sorted(str(p.relative_to(src_root)) for p in base.rglob("*") if p.is_file())
+    out = subprocess.run(["git", "-C", str(src_root), "ls-files", "--", rel],
                          capture_output=True, text=True)
     if out.returncode != 0:
         raise SystemExit("git ls-files failed: " + out.stderr.strip())
     return out.stdout.splitlines()
 
 
-def copy_tree(dest: Path) -> list[str]:
+def copy_tree(dest: Path, src_root: Path = ROOT) -> list[str]:
+    src_root = Path(src_root)
     dest.mkdir(parents=True, exist_ok=True)
     copied: list[str] = []
     for page in PAGES + ARTIFACTS:
-        src = ROOT / page
+        src = src_root / page
         if src.is_file():
             shutil.copy2(src, dest / page)
             copied.append(page)
     for directory in DIRS:
-        for rel in tracked(directory):
-            src = ROOT / rel
+        for rel in tracked(directory, src_root):
+            src = src_root / rel
             if not src.is_file():
                 continue
             tgt = dest / rel
@@ -132,23 +134,24 @@ def copy_tree(dest: Path) -> list[str]:
     return copied
 
 
-def copy_docs(dest: Path) -> list[str]:
+def copy_docs(dest: Path, src_root: Path = ROOT) -> list[str]:
     """Документы, на которые ссылаются страницы, — под тем же относительным именем.
 
     Правило: деплой не переписывает продукт. Раз разметка просит AUDIT_V12.md рядом,
     рядом и кладётся; переделывать разметку под раскладку сервера — значит рассинхронить
     её с архивом поставки.
     """
+    src_root = Path(src_root)
     needed: set[str] = set()
     for page in PAGES + ARTIFACTS:
-        src = ROOT / page
+        src = src_root / page
         if src.is_file():
             needed.update(MD_LINK.findall(src.read_text(encoding="utf-8", errors="replace")))
     placed = []
     for name in sorted(needed):
         rel = name.lstrip("./")
-        src = ROOT / rel
-        if not src.is_file() or not tracked(rel):
+        src = src_root / rel
+        if not src.is_file() or not tracked(rel, src_root):
             continue
         tgt = dest / Path(rel).name
         tgt.parent.mkdir(parents=True, exist_ok=True)
@@ -162,11 +165,16 @@ def sha_manifest(dest: Path) -> dict:
     # the same files a different JSON key order and therefore a different hash.
     files = sorted(p for p in dest.rglob("*") if p.is_file())
     return {
-        "schema": "u3ve.deploy/1.0",
+        "schema": "u3ve.deploy/1.1",
+        # All paths below are relative to this root. The archive also carries a
+        # copy of this file at its top level; without this field a reader can
+        # mistake the copy for a manifest of the archive root and compare a
+        # dist/ hash with the source page.
+        "tree": "dist",
         "files": len(files),
         "bytes": sum(p.stat().st_size for p in files),
         "sha256": {str(p.relative_to(dest)): hashlib.sha256(p.read_bytes()).hexdigest()
-                   for p in files if p.suffix in (".js", ".html", ".json")},
+                   for p in files if p.name != "deploy-manifest.json"},
     }
 
 
@@ -182,11 +190,12 @@ def rehash_versions(dest: Path) -> None:
         raise SystemExit("deploy-site: could not version the sanitised tree")
 
 
-def assemble(dest: Path) -> None:
-    """The one assembly path: copy, sanitise, version. deploy-fresh-check calls
-    this too, so a freshness claim and the build cannot describe different trees."""
-    copy_tree(dest)
-    copy_docs(dest)
+def assemble(dest: Path, src_root: Path = ROOT) -> None:
+    """The one assembly path: copy, sanitise, version. deploy-fresh-check and
+    package.py call this too, so a freshness claim and the build cannot describe
+    different trees."""
+    copy_tree(dest, src_root)
+    copy_docs(dest, src_root)
     sanitize_dist(dest)
     rehash_versions(dest)
 
@@ -218,21 +227,23 @@ def check_manifest(dest: Path) -> list[str]:
         got = hashlib.sha256(path.read_bytes()).hexdigest()
         if got != want:
             problems.append(f"deploy-manifest.json: {rel} sha256 {want[:12]} but the file is {got[:12]}")
-    # The manifest hashes a fixed suffix set (see sha_manifest); compare exactly
-    # that set, and check the file count for everything else.
-    hashed = {rel for rel in on_disk if Path(rel).suffix in (".js", ".html", ".json")}
-    for rel in sorted(hashed - set(listed)):
+    # Every served file is hashed, including CSS and binary payloads. A manifest
+    # that silently omits workbench.css cannot prove the page's stylesheet shipped.
+    for rel in sorted(set(on_disk) - set(listed)):
         problems.append(f"deploy-manifest.json: does not list {rel}, which the tree serves")
     # sha_manifest runs before the manifest is written, so its count excludes
     # deploy-manifest.json itself — and so does on_disk.
     if isinstance(man.get("files"), int) and man["files"] != len(on_disk):
         problems.append(f"deploy-manifest.json: says {man['files']} files, the tree has {len(on_disk)}")
+    if man.get("tree") not in (None, "dist"):
+        problems.append(f"deploy-manifest.json: tree is {man.get('tree')!r}, expected 'dist'")
     return problems
 
 
-def check(dest: Path) -> list[str]:
+def check(dest: Path, src_root: Path = ROOT) -> list[str]:
     """Гейт ссылок и гейт манифеста: ни одна ссылка не ведёт в никуда, и ни
     одна запись манифеста не обещает файл, которого нет."""
+    src_root = Path(src_root)
     problems: list[str] = []
     problems.extend(check_manifest(dest))
     for path in dest.rglob("*"):
@@ -249,7 +260,7 @@ def check(dest: Path) -> list[str]:
         # The base archive ships without the solver-plus artifact, so a page is
         # required only where the source tree has it. The repository has all of
         # them, and tools/package.py --check proves the artifacts are fresh.
-        if not (ROOT / page).is_file():
+        if not (src_root / page).is_file():
             continue
         f = dest / page
         if not f.is_file():
@@ -292,13 +303,16 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dest", type=Path)
     ap.add_argument("--build", type=Path, help="alias for --dest (single-source build)")
+    ap.add_argument("--source", type=Path, default=ROOT,
+                    help="source tree (default: repository root); used by package.py on the staged archive")
     ap.add_argument("--zip", type=Path)
     ap.add_argument("--check", type=Path)
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args(argv)
+    src_root = args.source.resolve()
 
     if args.check:
-        problems = check(args.check)
+        problems = check(args.check, src_root)
         for p in problems:
             print("[FAIL] " + p)
         print("DEPLOY CHECK PASSED" if not problems else "DEPLOY CHECK FAILED - %d" % len(problems))
@@ -317,14 +331,15 @@ def main(argv: list[str]) -> int:
         shutil.rmtree(dest)
     # A site whose JS changed but whose ?v= did not is served from the browser
     # cache for a week (stand12). Refuse to build such a tree.
-    stale = subprocess.run([sys.executable, str(ROOT / "tools" / "asset-versions.py"), "--check"],
+    stale = subprocess.run([sys.executable, str(ROOT / "tools" / "asset-versions.py"),
+                            "--check", "--root", str(src_root)],
                            capture_output=True, text=True)
     if stale.returncode != 0:
         sys.stdout.write(stale.stdout)
         print("DEPLOY BUILD FAILED - stale asset versions; run tools/asset-versions.py --write")
         return 1
-    copied = copy_tree(dest)
-    docs = copy_docs(dest)
+    copied = copy_tree(dest, src_root)
+    docs = copy_docs(dest, src_root)
     sanitize_dist(dest)
     rehash_versions(dest)
     man = sha_manifest(dest)

@@ -1522,8 +1522,8 @@ _no enumerable exports_
 
 | export | signature |
 |---|---|
-| `full` | string "30.1.0" |
-| `text` | string "30.1" |
+| `full` | string "30.2.0" |
+| `text` | string "30.2" |
 
 ## `U.Validation`
 

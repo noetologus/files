@@ -162,6 +162,7 @@ else
   printf '[SKIP] standalone fresh (solver plus) — base archive has no engine payload\n'
 fi
 py_gate "package manifest + coverage"  tools/package.py --check
+py_gate "archive completeness"         tools/archive-check.py
 py_gate "deploy tree links"           tools/deploy-site.py --check dist
 node_gate "deploy-check"             deploy-check.js
 py_gate "deploy tree fresh"           tools/deploy-fresh-check.py

@@ -50,7 +50,7 @@ from standalone_lib import (
 # Полная версия поставки живёт ЗДЕСЬ; NAME несёт только мажор, поэтому минор
 # не мог попасть ни в один гейт (tools/lint.js выводил want = NAME + ".0" и
 # отбрасывал 17.1 как расхождение). Чиним источник истины, а не симптом.
-VERSION = "30.1"
+VERSION = "30.2"
 # Литерал, а не производная от VERSION: tools/lint.js и тесты ищут именно
 # NAME = "u3ve-model-stand-v<цифры>"; расхождение мажора ловит отдельная проверка lint.
 NAME = "u3ve-model-stand-v30"
@@ -99,6 +99,7 @@ DOCS = [
     "ADR_013_NEXUS_ONTOLOGY.md", "ADR_014_TYPED_PORTS.md", "ADR_015_BOND_GRAPH_SEMANTICS.md",
     "ADR_016_PROBLEM_COMPILATION.md", "SPEC_V19_MATHESIS.md", "LLM_CONTRACT_V30.md", "API_MAP.md",
     "SPEC_UI_SCROLL_TEX.md", "TZ_V17.md", "AUDIT_V17.md", "GAPS_V17.md", "RELEASE_V30.1.md",
+    "TZ_V30.2_WORKBENCH_DEPLOY.md", "RELEASE_V30.2.md",
     # TZ_V20.md is a specification (the unificator contract), not a handoff note: it ships.
     "TZ_V20.md", "DEPLOY.md", "PORTING_REPORT.md", "PLAN.md", "REPORT.md", "DEMO.md",
     # The index-sets fixture ships through EXTRA_DIRS("data"), which copies data/ whole; its README
@@ -135,7 +136,7 @@ TOOL_GLOBS = ("*.js", "*.py", "*.sh", "*.json")
 # gates but cannot reproduce a single number. "artifacts" ships the evidence those
 # gates produced (corpus measurement, D28 red/green logs).
 EXTRA_DIRS = ("server", "mathesis-library", "integration", "source-docs", "ui-audit-v9", "data", "captain", "research",
-              "deploy", "tests", "dist", "audits", "s2m_atlas", "fixtures", "artifacts", "lock", ".github")
+              "deploy", "tests", "audits", "s2m_atlas", "fixtures", "artifacts", "lock", ".github")
 EXTRA_FILES = ("universal.config.json", "atlas.html", "llm-selftest.html", "workbench.html", "handoff-registry.json", "demo_v22.sh",
                # The gate suite reads these: the anti-fixture scope manifest, the pinned
                # environment and the CI definition are part of what a delivery claims.
@@ -151,13 +152,14 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def artifact_membership() -> dict[str, list[str]]:
+def artifact_membership(root: Path = ROOT) -> dict[str, list[str]]:
     """module path -> standalone artifacts that embed it (probed by rebuilding)."""
+    root = Path(root)
     membership: dict[str, list[str]] = {}
     for out_name, (page, _css) in ARTIFACTS.items():
-        if not (ROOT / page).is_file():
+        if not (root / page).is_file():
             continue
-        for ref in local_refs((ROOT / page).read_text(encoding="utf-8")):
+        for ref in local_refs((root / page).read_text(encoding="utf-8")):
             if ref.endswith(".js"):
                 membership.setdefault(ref, [])
                 if out_name not in membership[ref]:
@@ -165,14 +167,15 @@ def artifact_membership() -> dict[str, list[str]]:
     return membership
 
 
-def build_manifest() -> dict:
-    pages = {name: local_refs((ROOT / name).read_text(encoding="utf-8"))
-             for name in PAGES if (ROOT / name).is_file()}
-    membership = artifact_membership()
+def build_manifest(root: Path = ROOT) -> dict:
+    root = Path(root)
+    pages = {name: local_refs((root / name).read_text(encoding="utf-8"))
+             for name in PAGES if (root / name).is_file()}
+    membership = artifact_membership(root)
     modules = []
-    for rel in module_files():
+    for rel in module_files(root):
         posix = rel.as_posix()
-        path = ROOT / posix
+        path = root / posix
         modules.append({
             "path": posix,
             "bytes": path.stat().st_size,
@@ -182,7 +185,7 @@ def build_manifest() -> dict:
         })
     artifacts = []
     for out_name in ARTIFACTS:
-        path = ROOT / out_name
+        path = root / out_name
         if path.is_file():
             artifacts.append({"path": out_name, "bytes": path.stat().st_size,
                               "sha256": sha256_file(path)})
@@ -191,8 +194,8 @@ def build_manifest() -> dict:
         "watch_dirs": list(WATCH_DIRS),
         "modules": modules,
         "artifacts": artifacts,
-        "unreferenced_modules": sorted(orphan_modules()),
-        "loaded_by_any_page": sorted(loaded_modules()),
+        "unreferenced_modules": sorted(orphan_modules(root)),
+        "loaded_by_any_page": sorted(loaded_modules(root)),
     }
 
 
@@ -365,10 +368,20 @@ def check_archive_split() -> list[str]:
     return failures
 
 
+def check_archives() -> list[str]:
+    """The ZIP must contain its own complete dist/, not the builder's subset."""
+    proc = subprocess.run([sys.executable, str(ROOT / "tools" / "archive-check.py")],
+                          cwd=str(ROOT), capture_output=True, text=True)
+    if proc.returncode == 0:
+        return []
+    return [line for line in (proc.stdout + proc.stderr).splitlines()
+            if line.startswith("[FAIL]") or line.startswith("ARCHIVE CHECK FAILED")]
+
+
 def check() -> int:
     """Verify the delivery is current and reproducible. Writes nothing."""
-    failures = (check_artifacts() + check_archive_split() + check_plus_artifact()
-                + check_engine_integrity())
+    failures = (check_artifacts() + check_archive_split() + check_archives()
+                + check_plus_artifact() + check_engine_integrity())
     if not loaded_modules():
         failures.append("no shipped page found — cannot verify coverage")
     manifest = build_manifest()
@@ -394,9 +407,10 @@ def check() -> int:
     return 0
 
 
-def write_manifest() -> dict:
-    manifest = build_manifest()
-    (ROOT / MANIFEST).write_text(
+def write_manifest(root: Path = ROOT) -> dict:
+    root = Path(root)
+    manifest = build_manifest(root)
+    (root / MANIFEST).write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {MANIFEST}  ({len(manifest['modules'])} modules)")
     return manifest
@@ -551,6 +565,37 @@ def stage_tree(dest: Path, include_engines: bool = True) -> None:
     if corpus_dir.is_dir():
         shutil.copytree(corpus_dir, dest / "tools" / "corpus", ignore=IGNORE, dirs_exist_ok=True)
     stage_optional_groups(dest)
+    # The archive carries a manifest of its own modules, not of the checkout
+    # that happened to build it, and a deploy tree generated from its own files.
+    write_manifest(dest)
+    build_staged_dist(dest)
+
+
+def build_staged_dist(dest: Path) -> None:
+    """Build dist/ from the staged archive, never from the working tree.
+
+    The old flow copied whatever dist/ files happened to be tracked by git.
+    Workbench was generated but untracked, so it vanished from the archive while
+    twelve pages linked to it. Building here makes the archive the source of
+    truth for its own deploy tree and keeps the manifest free of ghosts.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("deploy_site", ROOT / "tools" / "deploy-site.py")
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    out = dest / "dist"
+    if out.exists():
+        shutil.rmtree(out)
+    module.assemble(out, src_root=dest)
+    man = module.sha_manifest(out)
+    payload = dict(man)
+    payload["docs"] = []
+    payload["built_by"] = "tools/package.py (staged)"
+    text = json.dumps(payload, ensure_ascii=False, indent=1)
+    (out / "deploy-manifest.json").write_text(text, encoding="utf-8")
+    (dest / "deploy-manifest.json").write_text(text, encoding="utf-8")
 
 
 def stage_optional_groups(dest: Path) -> None:
@@ -614,16 +659,21 @@ def versions_consistent(staged: Path, label: str) -> bool:
     from disk, so a tree whose index is older than its files produced an archive
     that was internally inconsistent: mathesis.html pointed at version.js?v=a0a8
     while the version.js in the same archive hashed to 4911267. A browser then
-    caches the wrong bytes for a week. Check the staged tree, not the intent.
+    caches the wrong bytes for a week. Check the staged tree and its generated
+    dist/, not the intent.
     """
-    probe = subprocess.run([sys.executable, str(ROOT / "tools" / "asset-versions.py"),
-                            "--check", "--root", str(staged)],
-                           capture_output=True, text=True, cwd=str(ROOT))
-    if probe.returncode == 0:
-        return True
-    print(f"PACKAGE FAILED - {label} archive is internally inconsistent:")
-    print(probe.stdout.strip())
-    return False
+    ok = True
+    for root, where in ((staged, "source"), (staged / "dist", "dist")):
+        if not root.is_dir():
+            continue
+        probe = subprocess.run([sys.executable, str(ROOT / "tools" / "asset-versions.py"),
+                                "--check", "--root", str(root)],
+                               capture_output=True, text=True, cwd=str(ROOT))
+        if probe.returncode != 0:
+            ok = False
+            print(f"PACKAGE FAILED - {label} {where} is internally inconsistent:")
+            print(probe.stdout.strip())
+    return ok
 
 
 def main(argv: list[str]) -> int:

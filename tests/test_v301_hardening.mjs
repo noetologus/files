@@ -8,6 +8,7 @@ const root = resolve(import.meta.dirname, "..");
 let passed = 0;
 function check(name, fn) { fn(); passed++; console.log("  ok " + name); }
 function run(rel) { return execFileSync(process.execPath, [resolve(root, rel)], { cwd: root, encoding: "utf8" }); }
+function runPy(rel) { return execFileSync("python3", [resolve(root, rel)], { cwd: root, encoding: "utf8" }); }
 
 check("deploy tree passes", () => assert.match(run("tools/deploy-check.js"), /DEPLOY CHECK PASSED/));
 check("architecture deps pass", () => assert.match(run("tools/arch-deps.js"), /ARCH DEPS PASSED/));
@@ -17,6 +18,13 @@ check("wrapper LOC budget", () => assert.match(run("tools/loc-budget.js"), /LOC 
 check("root and dist manifests are identical", () => {
   assert.equal(readFileSync(resolve(root, "deploy-manifest.json"), "utf8"), readFileSync(resolve(root, "dist/deploy-manifest.json"), "utf8"));
 });
+check("manifest names its tree and hashes the Workbench stylesheet", () => {
+  const manifest = JSON.parse(readFileSync(resolve(root, "deploy-manifest.json"), "utf8"));
+  assert.equal(manifest.tree, "dist");
+  assert.match(manifest.sha256["workbench.html"], /^[0-9a-f]{64}$/);
+  assert.match(manifest.sha256["assets/workbench.css"], /^[0-9a-f]{64}$/);
+});
+check("archives carry a complete dist and Workbench", () => assert.match(runPy("tools/archive-check.py"), /ARCHIVE CHECK PASSED/));
 const workbench = ["shell", "journal", "store", "gates", "aggregate", "xray", "reactive", "worker", "hash", "migrate", "report", "refine", "lib/ast", "lib/graph"];
 check("dist carries every Workbench module", () => {
   for (const name of workbench) assert.ok(existsSync(resolve(root, "dist/assets", name + ".js")), name);

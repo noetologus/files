@@ -101,10 +101,11 @@ else {
       fs.readdirSync(dir, { withFileTypes: true }).forEach(function (ent) {
         var p = path.join(dir, ent.name);
         if (ent.isDirectory()) all(p);
-        else if (ent.isFile() && /\.(?:js|html|json)$/i.test(ent.name) && ent.name !== "deploy-manifest.json") onDisk.push(rel(p));
+        else if (ent.isFile() && ent.name !== "deploy-manifest.json") onDisk.push(rel(p));
       });
     })(DIR);
     onDisk.forEach(function (p) { if (!Object.prototype.hasOwnProperty.call(listed, p)) fail("deploy-manifest.json", "does not list " + p); });
+    if (manifest.tree && manifest.tree !== "dist") fail("deploy-manifest.json", "tree is " + manifest.tree + ", expected dist");
   }
 }
 

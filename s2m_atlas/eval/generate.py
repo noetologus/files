@@ -14,7 +14,7 @@ PKG = Path(__file__).resolve().parents[1]
 
 VERSION = {
     "name": "S2M-ATLAS",
-    "version": "30.1.0",
+    "version": "30.2.0",
     "schema": "s2m.mir/1.1",
     "release": "v29",
 }
