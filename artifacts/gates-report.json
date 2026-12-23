@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-23T12:03:18.873503+00:00",
+ "at": "2026-12-23T13:14:42.945653+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -66,7 +66,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 182 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 183 ms"
   },
   {
    "gate": "audit-static",
