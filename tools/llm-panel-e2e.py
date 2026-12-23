@@ -111,12 +111,32 @@ class MockLLM(http.server.BaseHTTPRequestHandler):
     def _cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Headers", "*")
-        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+
+    def _json(self, obj):
+        raw = json.dumps(obj).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self._cors()
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
 
     def do_OPTIONS(self):
         self.send_response(204)
         self._cors()
         self.end_headers()
+
+    def do_GET(self):
+        # This mock stands in for tools/llm-relay.py, so it answers the relay's
+        # liveness contract; otherwise the panel correctly reports a dead relay.
+        # It deliberately has no /models: the mock answers any model id, and a
+        # fake list would make the strict model gate refuse that id.
+        if self.path.split("?")[0].rstrip("/").endswith("/__relay"):
+            self._json({"ok": True, "relay": "u3ve.llm-relay/1.0", "target": self.headers.get("X-LLM-Target") or "mock",
+                        "port": 0, "allowed": [], "aliases": {}})
+            return
+        self.send_error(404)
 
     def do_POST(self):
         length = int(self.headers.get("content-length") or 0)

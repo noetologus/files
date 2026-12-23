@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-23T11:26:30.326478+00:00",
+ "at": "2026-12-23T11:37:29.696045+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -66,7 +66,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 190 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 180 ms"
   },
   {
    "gate": "audit-static",
@@ -268,9 +268,9 @@
   },
   {
    "gate": "api-map",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "API_MAP STALE · /workspace/project/files/API_MAP.md differs from a fresh scan; run node tools/api-map.js"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "API_MAP CHECK PASSED · 116 namespaces · 10 load error(s)"
   },
   {
    "gate": "wb-store",
@@ -340,9 +340,9 @@
   },
   {
    "gate": "v301-hardening",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "Node.js v24.22.3"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "V30.1 HARDENING · 11 checks passed"
   },
   {
    "gate": "llm-qwen",
@@ -394,15 +394,15 @@
   },
   {
    "gate": "package manifest + coverage",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "PACKAGE CHECK FAILED · 8 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PACKAGE CHECK PASSED · 166 js modules with sha256, 5 artifacts fresh"
   },
   {
    "gate": "archive completeness",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "[FAIL] archive-check: no archives found"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete"
   },
   {
    "gate": "deploy tree links",
@@ -424,17 +424,113 @@
   },
   {
    "gate": "embed bundle freshness",
-   "status": "FAIL",
-   "rc": 3,
-   "detail": "        rebuild with: python3 tools/build-embed.py"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "[OK] u3ve-embed.js is fresh (127688 bytes)"
   },
   {
-   "gate": "browser gates",
-   "status": "SKIP",
+   "gate": "e2e",
+   "status": "PASS",
    "rc": 0,
-   "detail": "--fast given, 16 gates not run"
+   "detail": "E2E PASSED: v11 themes, focus, basis, grid, 29 locales, persistence, Atlas, bridge and universal config"
+  },
+  {
+   "gate": "deep-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEEP E2E PASSED: 10 pages, critical flows, mobile, no-JS, storage corruption, no console/page errors"
+  },
+  {
+   "gate": "ingest-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "INGEST E2E PASSED · LaTeX/DOCX/CSV + bridge (45 -> 48 models)"
+  },
+  {
+   "gate": "ui-audit",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "UI AUDIT PASSED · 66 controls exercised, 0 page errors, modal focus, tabs and mobile catalog"
+  },
+  {
+   "gate": "ui-theme-audit",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "UI THEME AUDIT PASSED · 10 themes, persistence, URL selection, Atlas, type floor"
+  },
+  {
+   "gate": "data-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DATA E2E PASSED: upload, units, quality, real axis, Atlas and live window"
+  },
+  {
+   "gate": "synthesis-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SYNTHESIS E2E PASSED: studio, projection matrix, fragment parse, LaTeX channel, diagnosis, Atlas wiring, kernel + atlas-system panels and main-stand handoff"
+  },
+  {
+   "gate": "nexus-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "NEXUS E2E PASSED: graph, DAE, units, structure, provenance, sensitivity and text extraction"
+  },
+  {
+   "gate": "scroll-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SCROLL/TEX E2E PASSED · studios × modes × viewports + standalone artifacts"
+  },
+  {
+   "gate": "solver-plus-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SOLVER PLUS E2E PASSED · embedded HiGHS LP + MIP + equality, no engine requests"
+  },
+  {
+   "gate": "handoff-nav-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "handoff-nav-e2e: 8 checks, 0 failed"
+  },
+  {
+   "gate": "engine-serve-check",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "engine-serve: 2 hosts, HiGHS loaded and solved on both"
+  },
+  {
+   "gate": "theme-consistency",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "THEME CONSISTENCY PASSED · 15 pages, selector + CSS variable + persistence"
+  },
+  {
+   "gate": "llm-panel-e2e",
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "52/53 checks passed"
+  },
+  {
+   "gate": "llm-relay-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "25/25 checks passed"
+  },
+  {
+   "gate": "workbench-e2e",
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "       - waiting 500ms"
+  },
+  {
+   "gate": "pre-release",
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "PRE-RELEASE CHECK FAILED · 1 problem(s)"
   }
  ],
- "failed": 5,
- "skipped": 1
+ "failed": 3,
+ "skipped": 0
 }

@@ -216,6 +216,39 @@ Token Plan URL при загрузке автоматически мигриру
 `X-LLM-Target`. Релей разрешает только allowlist хостов и никогда не печатает
 `Authorization`.
 
+### 8.1 Релей и живой маршрут (v30.4)
+
+Релей отвечает на `GET /__relay`:
+
+```json
+{"ok": true, "relay": "u3ve.llm-relay/1.0", "target": "https://…", "port": 8787,
+ "allowed": ["dashscope-intl.aliyuncs.com", "…"], "aliases": {"token-plan.maas.qwencodeapi.com": "token-plan.maas.qwencloudapi.com"}}
+```
+
+Панель вызывает этот адрес до `Test`, `Verify` и глубокого разбора. Молчащий
+loopback-прокси — это `LLM-RELAY-DEAD` с командой запуска, а не `LLM-NETWORK`:
+«процесс не запущен» и «провайдер недоступен» требуют разных действий.
+Собственные JSON-ошибки релея — `LLM-RELAY-UPSTREAM` (цель ответила ошибкой) и
+`LLM-RELAY-HOST` (хост не в allowlist).
+
+Фиксированный `RELAY_TARGET` сильнее заголовка `X-LLM-Target`: панель всегда
+шлёт свой Base URL, поэтому оператор должен побеждать.
+
+`token-plan.maas.qwencodeapi.com` не имеет DNS-записи. Канонический хост —
+`token-plan.maas.qwencloudapi.com`; алиас принимается и переписывается в
+`normalizeConfig`, релее и видимом поле Base (с пояснением в строке маршрута).
+
+Сохранённый профиль хранит `proxy` (`publicProfile`), поэтому `Test → Save → Use`
+после перезагрузки сохраняет маршрут. Строка `route · relay
+http://localhost:8787` показывает активный маршрут, а успешный статус содержит
+`relay http://localhost:8787`.
+
+Гейты: `node tests/test_v304_handoff_llm.js` (35 проверок: реальный процесс
+релея + реальный upstream, Test/Save/Use через перезагрузку, мёртвый релей,
+точные id из `/models`, ключ только в `Authorization`) и
+`python3 tools/llm-relay-e2e.py` (25 проверок в Chromium: алиас, неверный id,
+Test → Save → Use, убитый релей).
+
 `jsonMode` по умолчанию `prompt`. `Verify model` и `Test connection` делают
 `/models`; если список доступен и запрошенного id в нём нет, тест соединения
 возвращает `LLM-MODEL-UNKNOWN` и не сохраняет зелёный профиль. При отсутствии

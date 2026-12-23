@@ -742,7 +742,7 @@
         role: doc.getElementById("wb-iface-role").value.trim(),
         unit: doc.getElementById("wb-iface-unit").value.trim(),
         mapsTo: doc.getElementById("wb-iface-map").value.trim()
-      }, source: { module: "workbench", actor: "human" } }).then(function () { ui.iface.hidden = true; });
+      }, source: { module: "workbench", actor: "human" } }).then(function () { closeModal(); });
     }
 
     function renderDiff() {

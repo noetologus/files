@@ -872,3 +872,22 @@ network at runtime. Three pages share one runtime:
 - Gate: `node tests/test_v302_m3.js` (`wb-m3`, 23 checks) plus the usual
   `bash tools/gates.sh --fast`. Version is `30.3.0`; release note
   `RELEASE_V30_M3.md`.
+
+## Qwen Token Plan relay (v30.4)
+- `tools/llm-relay.py` serves `GET /__relay` (`u3ve.llm-relay/1.0`) as its
+  liveness contract. A fixed `RELAY_TARGET` wins over `X-LLM-Target`, because
+  the panel always sends its Base URL header.
+- `qwencloudapi.com` is the host that resolves. `qwencodeapi.com` has no DNS
+  record; both the relay and `LLM.normalizeConfig` canonicalise the alias and
+  the panel rewrites the field with the reason. Do not "fix" the alias by
+  deleting it: users copy that spelling from notes.
+- A saved profile carries `proxy` (`publicProfile`), so `Test → Save → Use`
+  after a reload keeps the route. A loopback proxy that does not answer is
+  `LLM-RELAY-DEAD` (probe, `send`, `testConnection`), the relay's own JSON
+  errors are `LLM-RELAY-UPSTREAM` / `LLM-RELAY-HOST`, and the panel shows
+  `route · relay http://localhost:8787` plus the active route in the success
+  status.
+- Gates: `node tests/test_v304_handoff_llm.js` (`llm-handoff-v304`, 35 checks,
+  real relay process + real upstream), `python3 tools/llm-relay-e2e.py`
+  (`llm-relay-e2e`, 25 checks in Chromium: alias, wrong id, Test → Save → Use,
+  dead relay). Version is `30.4.0`; release note `RELEASE_V30.4.md`.

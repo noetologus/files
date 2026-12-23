@@ -176,7 +176,9 @@ def run() -> int:
             page.fill("#wb-iface-map", "comp:grid.p")
             page.click('[data-action="iface-submit"]')
             page.wait_for_function("() => /saved|operation refused/.test(document.querySelector('.wb-status').textContent)", timeout=15000)
-            page.click('[data-action="close-iface"]')
+            # A successful port closes its own sheet; clicking Close would wait
+            # on a button that is no longer visible.
+            page.wait_for_function("() => document.querySelectorAll('.wb-modal:not([hidden])').length === 0", timeout=15000)
             page.click('[data-action="pin-b"]')
             page.click('[data-action="diff-open"]')
             page.wait_for_selector(".wb-diff-row", timeout=15000)
