@@ -1,0 +1,5 @@
+# U3VE v30.4.0 — published artifacts
+# sha256  size_bytes  name
+a5978bd37cac8c1c1568e6e7f70f91b88333ee0e735669022798b8f30c024451    27609344  u3ve-model-stand-v30.zip
+f5661b6b65bca8a2ea5a51472c7e7ce35637068cc37852f1150cc37c7908da48    35758830  u3ve-solver-plus-v30.zip
+52388a4ea6e4e5682d5a2dc2f178ec5137cf2023b098e1a8f34c622416af17af    12028987  dist-v30.4.zip

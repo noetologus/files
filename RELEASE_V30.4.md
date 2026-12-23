@@ -95,3 +95,12 @@ is accepted and rewritten so a copied note does not become a dead endpoint.
 
 Archives stay out of git; `python3 tools/package.py` rebuilds them
 deterministically.
+
+## Full archive
+
+`u3ve-v30.4-full.zip` is built by `tools/build-release.py` from the git index
+plus the three deploy extras the base tree omits, and now also carries
+`dist-v30.4.zip` and `SHA256SUMS-v30.4[-files].txt`. Those delivery files are
+generated per release and never committed; `--check` recomputes every embedded
+checksum. The v29.7 leftovers (`dist-v29.7.zip`, `SHA256SUMS-v29*.txt`) that had
+travelled inside the first v30.4 build are gone.

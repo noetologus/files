@@ -13,7 +13,9 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 import subprocess
 import sys
 import zipfile
@@ -36,17 +38,56 @@ EXTRA_RELEASE_FILES = (
     "dist/assets/version.js",
     "dist/assets/adapters/clipboard.js",
 )
+# Each release ships its own deploy zip and checksum manifests inside the full
+# archive. v30.3 committed them; v30.4 lost that, so a stale dist-v29.7.zip and
+# v29 sums travelled instead. They are generated here, never committed.
+DELIVERY_RE = re.compile(r"^(dist-v[\d.]+\.zip|SHA256SUMS-v[\d.]+(-files)?\.txt)$")
+SUM_LINE = re.compile(r"^([0-9a-f]{64})\s+(\d+)\s{2}(.+)$")
+
+
+def delivery_names() -> tuple[str, str, str]:
+    short = release_version()
+    return (f"dist-v{short}.zip", f"SHA256SUMS-v{short}.txt", f"SHA256SUMS-v{short}-files.txt")
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def write_sums(files: list[str]) -> tuple[str, str]:
+    """Write the per-file and per-artifact manifests; return their names."""
+    _, artifact_sums, file_sums = delivery_names()
+    lines = [f"{sha256_file(ROOT / rel)}  {(ROOT / rel).stat().st_size:>10}  {rel}" for rel in files]
+    (ROOT / file_sums).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    dist_zip = delivery_names()[0]
+    artifacts = [p for p in sorted(ROOT.glob("u3ve-*.zip")) if p.name != f"{PREFIX}-full.zip"]
+    if (ROOT / dist_zip).is_file():
+        artifacts.append(ROOT / dist_zip)
+    body = [f"# U3VE v{json.loads((ROOT / 'version.json').read_text(encoding='utf-8'))['version']} — published artifacts",
+            "# sha256  size_bytes  name"]
+    body += [f"{sha256_file(p)}  {p.stat().st_size:>10}  {p.name}" for p in artifacts]
+    (ROOT / artifact_sums).write_text("\n".join(body) + "\n", encoding="utf-8")
+    return artifact_sums, file_sums
 
 
 def tracked() -> list[str]:
     out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout
-    files = {p for p in out.decode("utf-8").split("\0") if p}
+    # Per-release delivery artifacts are generated; anything tracked with that
+    # name is a leftover from an older release and must not ship.
+    files = {p for p in out.decode("utf-8").split("\0") if p and not DELIVERY_RE.match(p)}
     files.update(rel for rel in EXTRA_RELEASE_FILES if (ROOT / rel).is_file())
     return sorted(files)
 
 
 def build(out: Path) -> int:
     files = tracked()
+    artifact_sums, file_sums = write_sums(files)
+    delivery = [name for name in (delivery_names()[0], artifact_sums, file_sums) if (ROOT / name).is_file()]
+    files = sorted(set(files) | set(delivery))
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for rel in files:
@@ -58,7 +99,8 @@ def build(out: Path) -> int:
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = (MODE & 0xFFFF) << 16
             zf.writestr(info, src.read_bytes())
-    print(f"RELEASE BUILT · {out} · {len(files)} files · {out.stat().st_size / 1024 / 1024:.2f} MiB · mode {MODE:04o}")
+    print(f"RELEASE BUILT · {out} · {len(files)} files · {out.stat().st_size / 1024 / 1024:.2f} MiB · mode {MODE:04o}"
+          f" · {', '.join(delivery) or 'no delivery files'}")
     return 0
 
 
@@ -75,12 +117,41 @@ def check(path: Path) -> int:
                 continue
             if mode & 0o444 != 0o444:
                 problems.append(f"{info.filename}: mode {mode:04o} is not readable")
+        _, artifact_sums, file_sums = delivery_names()
+        name_set = {i.filename for i in infos}
+        if f"{PREFIX}/{file_sums}" in name_set:
+            for line in zf.read(f"{PREFIX}/{file_sums}").decode("utf-8").splitlines():
+                match = SUM_LINE.match(line)
+                if not match:
+                    problems.append(f"{file_sums}: malformed line {line!r}")
+                    continue
+                digest, size, rel = match.group(1), match.group(2), match.group(3)
+                member = f"{PREFIX}/{rel}"
+                if member not in name_set:
+                    problems.append(f"{rel}: listed in {file_sums} but absent from the archive")
+                    continue
+                data = zf.read(member)
+                if hashlib.sha256(data).hexdigest() != digest or len(data) != int(size):
+                    problems.append(f"{rel}: does not match {file_sums}")
+        if f"{PREFIX}/{artifact_sums}" in name_set:
+            rows = [l for l in zf.read(f"{PREFIX}/{artifact_sums}").decode("utf-8").splitlines() if not l.startswith("#")]
+            for line in rows:
+                match = SUM_LINE.match(line)
+                if not match:
+                    problems.append(f"{artifact_sums}: malformed line {line!r}")
+                    continue
+                digest, name = match.group(1), match.group(3)
+                member = f"{PREFIX}/{name}"
+                if member not in name_set:
+                    continue
+                if hashlib.sha256(zf.read(member)).hexdigest() != digest:
+                    problems.append(f"{name}: does not match {artifact_sums}")
     if problems:
         for line in problems[:20]:
             print(f"[FAIL] {line}")
-        print(f"RELEASE CHECK FAILED · {len(problems)} unreadable file(s) in {path}")
+        print(f"RELEASE CHECK FAILED · {len(problems)} problem(s) in {path}")
         return 1
-    print(f"RELEASE CHECK PASSED · {len(infos)} entries in {path} are world-readable")
+    print(f"RELEASE CHECK PASSED · {len(infos)} entries in {path} are world-readable and match their manifests")
     return 0
 
 

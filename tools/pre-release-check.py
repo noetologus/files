@@ -41,6 +41,10 @@ def main() -> int:
                              cwd=ROOT, capture_output=True, text=True)
     check(archive.returncode == 0, "archives carry a complete dist",
           (archive.stdout or archive.stderr).strip().splitlines()[-1] if (archive.stdout or archive.stderr).strip() else "")
+    release = subprocess.run([sys.executable, str(ROOT / "tools" / "build-release.py"), "--check"],
+                             cwd=ROOT, capture_output=True, text=True)
+    tail = (release.stdout or release.stderr).strip().splitlines()
+    check(release.returncode == 0, "full release archive matches its manifests", tail[-1] if tail else "")
     ver = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))["version"]
     check(ver.startswith("30."), "version is v30", ver)
     if a.live:

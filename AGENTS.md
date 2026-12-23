@@ -196,6 +196,12 @@ network at runtime. Three pages share one runtime:
 - No wildcard origin. `postMessage` targets and message listeners must use a
   concrete `scheme://host[:port]`; `*`, `null` and empty origins fail closed.
 - `SEC-ORIGIN` in `tools/security-check.js` is a hard failure, not a warning.
+- `python3 tools/build-release.py --out u3ve-v<X.Y>-full.zip` builds the full
+  release archive: git index + deploy extras + a generated `dist-v<X.Y>.zip` and
+  `SHA256SUMS-v<X.Y>[-files].txt`. Those three delivery files are never
+  committed; `--check` (and `pre-release-check`) verifies every embedded
+  checksum. Stale `dist-v*`/`SHA256SUMS-v*` leftovers must be `git rm`'d, not
+  shipped: v30.4's first archive still carried v29.7's.
 - `python3 tools/build-embed.py --check` is a blocking gate. Rebuild
   `assets/integration/u3ve-embed.js` after touching bridge/data/universal.
 - `s2m_atlas/build/` is generated output and must never be committed or packaged.
