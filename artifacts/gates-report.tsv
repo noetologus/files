@@ -8,7 +8,7 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 183 ms
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 182 ms
 audit-static	PASS	0	STATIC AUDIT PASSED · 77 warning(s) recorded for the audit
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 262 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 195 files carry a content-hash ?v=
@@ -56,7 +56,7 @@ wb-m2	PASS	0	18/18 checks passed
 wb-m3	PASS	0	23/23 checks passed
 v301-hardening	PASS	0	V30.1 HARDENING · 11 checks passed
 llm-qwen	PASS	0	V30.1 QWEN · 20/20 checks passed
-llm-relay	PASS	0	V30.1 RELAY · 3/3 checks passed
+llm-relay	PASS	0	V30.1 RELAY · 6/6 checks passed
 llm-handoff-v304	PASS	0	V30.4 HANDOFF LLM · 35/35 checks passed
 standalone fresh (index)	PASS	0	[OK] u3ve-standalone.html is fresh (3458.5 KiB)
 standalone fresh (synthesis)	PASS	0	[OK] u3ve-synthesis-standalone.html is fresh (4165.4 KiB)
