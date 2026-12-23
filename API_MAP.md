@@ -713,10 +713,13 @@ _no enumerable exports_
 | `SCHEMA` | string "u3ve.mathesis.llm/1.2" |
 | `SORTS` | array[5] |
 | `TASK_SCHEMA` | string "u3ve.mathesis.llm-task/1.1" |
+| `TOKEN_PLAN_ALIASES` | array[1] |
+| `TOKEN_PLAN_HOST` | string "token-plan.maas.qwencloudapi.com" |
 | `applyMonotone` | function(2) · function applyMonotone(ladder, before) { |
 | `artifactsFor` | function(3) · function artifactsFor(bank, payload, opts) { |
 | `buildReport` | function(2) · function buildReport(payload, opts) { |
 | `buildRequest` | function(2) · function buildRequest(cfg, opts) { |
+| `canonicalTokenPlan` | function(1) · function canonicalTokenPlan(value) { |
 | `chunkText` | function(3) · function chunkText(text, cfg, ctx) { |
 | `clearConfig` | function(1) · function clearConfig(storage) { try { if (storage) storage.removeItem(CONFIG_KEY); } catch (e) {} } |
 | `connectionName` | function(1) · function connectionName(cfg) { |
@@ -732,6 +735,7 @@ _no enumerable exports_
 | `homogeneity` | function(3) · function homogeneity(lhs, rhs, symbols) { |
 | `importProfiles` | function(3) · function importProfiles(storage, input, opts) { |
 | `isReasoningModel` | function(1) · function isReasoningModel(model) { |
+| `isTokenPlanHost` | function(1) · function isTokenPlanHost(value) { |
 | `keyRefFor` | function(1) · function keyRefFor(cfg) { |
 | `keySlot` | function(1) · function keySlot(cfg) { return KEY_PREFIX + keyRefFor(cfg); } |
 | `ladderDelta` | function(2) · function ladderDelta(before, after) { |
@@ -755,6 +759,9 @@ _no enumerable exports_
 | `provider` | function(1) · function provider(id) { |
 | `providers` | function(0) · function () { return PROVIDERS.slice(); } |
 | `proxyRequired` | function(1) · function proxyRequired(cfg) { |
+| `relayHint` | function(1) · function relayHint(cfg) { |
+| `relayProbe` | function(2) · function relayProbe(cfg, opts) { |
+| `routeOf` | function(1) · function routeOf(cfg) { |
 | `runTask` | function(2) · function runTask(cfg, opts) { |
 | `saveConfig` | function(2) · function saveConfig(storage, cfg) { |
 | `saveKey` | function(3) · function saveKey(browserStorage, session, cfg) { |
@@ -1539,8 +1546,8 @@ _no enumerable exports_
 
 | export | signature |
 |---|---|
-| `full` | string "30.3.0" |
-| `text` | string "30.3" |
+| `full` | string "30.4.0" |
+| `text` | string "30.4" |
 
 ## `U.Validation`
 

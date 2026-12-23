@@ -1,0 +1,63 @@
+{
+ "schema": "u3ve.lint/1.0",
+ "at": "2026-12-23T11:25:18.050Z",
+ "checks": [
+  {
+   "id": "ARCH-01",
+   "file": "arch-deps.js",
+   "rc": 0,
+   "status": "PASS",
+   "detail": "ARCH DEPS PASSED · 166 modules, 3 internal edge(s)",
+   "durationMs": 837
+  },
+  {
+   "id": "ARCH-02",
+   "file": "arch-cycles.js",
+   "rc": 0,
+   "status": "PASS",
+   "detail": "ARCH CYCLES PASSED · 166 modules, 0 cycle(s)",
+   "durationMs": 844
+  },
+  {
+   "id": "CODE-04",
+   "file": "secret-scan.js",
+   "rc": 0,
+   "status": "PASS",
+   "detail": "SECRET SCAN PASSED · no token-shaped secrets in shipped files",
+   "durationMs": 65
+  },
+  {
+   "id": "CODE-05",
+   "file": "complexity.js",
+   "rc": 0,
+   "status": "PASS",
+   "detail": "COMPLEXITY REPORT · 855 warning(s)",
+   "durationMs": 1259
+  },
+  {
+   "id": "MOD-04",
+   "file": "loc-budget.js",
+   "rc": 0,
+   "status": "PASS",
+   "detail": "LOC BUDGET PASSED",
+   "durationMs": 31
+  },
+  {
+   "id": "SEC-HTML",
+   "file": "security-check.js",
+   "rc": 0,
+   "status": "PASS",
+   "detail": "SECURITY CHECK PASSED · 0 reviewable warning(s)",
+   "durationMs": 319
+  },
+  {
+   "id": "UI-03",
+   "file": "ui-binding-check.js",
+   "rc": 0,
+   "status": "PASS",
+   "detail": "UI-BINDING CHECK PASSED · 15 checks",
+   "durationMs": 256
+  }
+ ],
+ "failed": 0
+}

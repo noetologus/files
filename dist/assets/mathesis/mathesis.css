@@ -90,4 +90,6 @@ body.mathesis-body{overflow:hidden}
 .mg-llm-stamp[data-kind="error"], #mg-llm-status[data-kind="error"] { color: var(--bad, #c0392b); }
 #mg-llm-status[data-kind="ok"] { color: var(--ok, #3f9d6b); }
 #mg-llm-status[data-kind="busy"] { color: var(--cyan, #0a7); }
+#mg-llm-route[data-kind="ok"] { color: var(--accent, #5ef2ff); }
+#mg-llm-route[data-kind="error"] { color: var(--bad, #c0392b); }
 

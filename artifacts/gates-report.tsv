@@ -1,0 +1,72 @@
+lint-all	PASS	0	LINT REPORT · 7 checks, 0 blocking failure(s) · artifacts/lint-report.json
+lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
+v21-tests	PASS	0	125 passed, 0 failed
+solver-plus	PASS	0	solver plus: certificate carries entity classes with the rule behind each class
+solver-v291	PASS	0	14 passed, 0 failed
+solver-v292	PASS	0	17 passed, 0 failed
+solver-v293	PASS	0	22 passed, 0 failed
+llm-contract	PASS	0	48/48 checks passed
+llm-transport	PASS	0	43/43 checks passed
+llm-v297	PASS	0	42/42 checks passed
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 190 ms
+audit-static	PASS	0	STATIC AUDIT PASSED · 77 warning(s) recorded for the audit
+interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 262 anchors/aria/label refs, tag stacks balanced
+asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 195 files carry a content-hash ?v=
+security	PASS	0	SECURITY CHECK PASSED · 0 reviewable warning(s)
+smoke	PASS	0	ALL CHECKS PASSED
+sim	PASS	0	SIM CHECK PASSED · 6 sim models
+universal	PASS	0	UNIVERSAL CHECK PASSED · 20 checks
+modular	PASS	0	MODULAR CHECK PASSED · partial specs + atlas adapter
+ingest	PASS	0	INGEST CHECK PASSED · 14 formats, all families compute
+data	PASS	0	DATA CHECK PASSED · 23 checks
+synthesis	PASS	0	SYNTHESIS CHECK PASSED · 21 checks
+nexus	PASS	0	NEXUS CHECK PASSED · 27 checks
+atlas-synth	PASS	0	ATLAS-SYNTH CHECK PASSED · 33 checks
+atlas-system	PASS	0	ATLAS-SYSTEM CHECK PASSED · 42 checks, 0 failed
+latex	PASS	0	LATEX CHECK PASSED · 33 checks, 0 failed
+symbolic	PASS	0	SYMBOLIC CHECK PASSED · 57 checks, 0 failed
+propagate	PASS	0	PROPAGATE CHECK PASSED · 18 checks, 0 failed
+problem-lift	PASS	0	PROBLEM-LIFT CHECK PASSED · 20 checks, 0 failed
+ident	PASS	0	IDENT CHECK PASSED · 29 checks, 0 failed
+graph	PASS	0	GRAPH CHECK PASSED · 47 checks, 0 failed
+kernel	PASS	0	KERNEL CHECK PASSED · 31 checks, 0 failed
+mathesis	PASS	0	MATHESIS CHECK PASSED · 77 checks, 0 failed
+anti-fixture	PASS	0	}
+tz-acceptance	PASS	0	}
+solver	PASS	0	SOLVER CHECK PASSED · 37 checks, 0 failed
+ui-binding	PASS	0	UI-BINDING CHECK PASSED · 15 checks
+scroll-tex	PASS	0	SCROLL-TEX CHECK PASSED · 15 checks, 0 failed
+gaps	PASS	0	GAPS CHECK PASSED · 22 checks, 0 failed
+coupling	PASS	0	COUPLING CHECK PASSED · 22 checks, 0 failed
+index-sets	PASS	0	INDEX SETS CHECK PASSED · 9 checks (7 ran without the raw corpus, so their comparison was skipped)
+index-sets-measure	PASS	0	INDEX SETS MEASURE OK · 6 forms, yield reported not promised
+problem	PASS	0	PROBLEM CHECK PASSED · 48 checks, 3 skipped (external corpus)
+unify	PASS	0	UNIFY CHECK PASSED · 12 checks, 0 failed
+api-map	FAIL	1	API_MAP STALE · /workspace/project/files/API_MAP.md differs from a fresh scan; run node tools/api-map.js
+wb-store	PASS	0	13/13 checks passed
+wb-journal	PASS	0	18/18 checks passed
+wb-refine	PASS	0	7/7 checks passed
+wb-gates	PASS	0	12/12 checks passed
+wb-migration	PASS	0	13/13 checks passed
+wb-security	PASS	0	26/26 checks passed
+wb-determinism	PASS	0	10/10 checks passed
+wb-export	PASS	0	12/12 checks passed
+wb-s1	PASS	0	12/12 checks passed
+wb-m2	PASS	0	18/18 checks passed
+wb-m3	PASS	0	23/23 checks passed
+v301-hardening	FAIL	1	Node.js v24.22.3
+llm-qwen	PASS	0	V30.1 QWEN · 20/20 checks passed
+llm-relay	PASS	0	V30.1 RELAY · 3/3 checks passed
+llm-handoff-v304	PASS	0	V30.4 HANDOFF LLM · 35/35 checks passed
+standalone fresh (index)	PASS	0	[OK] u3ve-standalone.html is fresh (3458.5 KiB)
+standalone fresh (synthesis)	PASS	0	[OK] u3ve-synthesis-standalone.html is fresh (4165.4 KiB)
+standalone fresh (nexus)	PASS	0	[OK] u3ve-nexus-standalone.html is fresh (1563.8 KiB)
+standalone fresh (solver)	PASS	0	[OK] u3ve-solver-standalone.html is fresh (1007.5 KiB)
+standalone fresh (solver plus)	PASS	0	[OK] u3ve-solver-plus-standalone.html is fresh (6610.5 KiB)
+package manifest + coverage	FAIL	1	PACKAGE CHECK FAILED · 8 problem(s)
+archive completeness	FAIL	1	[FAIL] archive-check: no archives found
+deploy tree links	PASS	0	DEPLOY CHECK PASSED
+deploy-check	PASS	0	DEPLOY CHECK PASSED · 416 local references, 17 page(s), manifest complete
+deploy tree fresh	PASS	0	DEPLOY FRESHNESS PASSED · 279 files match a fresh build
+embed bundle freshness	FAIL	3	        rebuild with: python3 tools/build-embed.py
+browser gates	SKIP	0	--fast given, 16 gates not run

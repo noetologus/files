@@ -30,7 +30,7 @@ E2E_RUN=0
 E2E_SKIP=0
 E2E_FAIL=0
 
-E2E_GATES=(e2e deep-e2e ingest-e2e ui-audit ui-theme-audit data-e2e synthesis-e2e nexus-e2e scroll-e2e solver-plus-e2e handoff-nav-e2e engine-serve-check theme-consistency llm-panel-e2e workbench-e2e)
+E2E_GATES=(e2e deep-e2e ingest-e2e ui-audit ui-theme-audit data-e2e synthesis-e2e nexus-e2e scroll-e2e solver-plus-e2e handoff-nav-e2e engine-serve-check theme-consistency llm-panel-e2e llm-relay-e2e workbench-e2e)
 
 skip_e2e() {  # skip_e2e <reason> [count]
   local count="${2:-${#E2E_GATES[@]}}"
@@ -153,6 +153,10 @@ node_gate "v301-hardening" ../tests/test_v301_hardening.mjs
 # the key; model ids are verified against /models instead of guessed.
 node_gate "llm-qwen" ../tests/test_v301_qwen.mjs
 py_gate "llm-relay" tools/llm-relay-check.py
+# v30.4: the Token Plan path end to end — the real relay process, a real
+# upstream, Test -> Save -> Use across a reload, a refused model id and a
+# dead relay that names itself instead of looking like a provider outage.
+node_gate "llm-handoff-v304" ../tests/test_v304_handoff_llm.js
 
 banner "packaging gates"
 PY="$(command -v python3 || true)"

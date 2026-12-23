@@ -83,11 +83,25 @@
     for (var i = 0; i < PROVIDERS.length; i++) if (PROVIDERS[i].id === id) return PROVIDERS[i];
     return null;
   }
+  var TOKEN_PLAN_HOST = "token-plan.maas.qwencloudapi.com";
+  /* `qwencloudapi.com` is the host that resolves. `qwencodeapi.com` is the
+     spelling people copy from notes and it has no DNS record, so it is
+     canonicalised to the resolvable host once, visibly, instead of surfacing
+     as an unreachable endpoint. */
+  var TOKEN_PLAN_ALIASES = ["token-plan.maas.qwencodeapi.com"];
   function hostOf(value) {
     try { return new URL(str(value)).hostname.toLowerCase(); } catch (e) { return ""; }
   }
   function isTokenPlanHost(value) {
-    return hostOf(value) === "token-plan.maas.qwencloudapi.com";
+    var h = hostOf(value);
+    return h === TOKEN_PLAN_HOST || TOKEN_PLAN_ALIASES.indexOf(h) >= 0;
+  }
+  function canonicalTokenPlan(value) {
+    var u = str(value);
+    if (!isTokenPlanHost(u)) return u;
+    var h = hostOf(u);
+    if (h === TOKEN_PLAN_HOST) return u;
+    return u.replace(/token-plan\.maas\.qwencodeapi\.com/i, TOKEN_PLAN_HOST);
   }
   function isDashscopeHost(value) {
     var h = hostOf(value);
@@ -120,7 +134,8 @@
     if (p && p.id === "deepseek" && /^https?:\/\/api\.deepseek\.com$/i.test(u)) u += "/v1";
     if (p && p.id === "openrouter" && /^https?:\/\/openrouter\.ai$/i.test(u)) u += "/api/v1";
     if (p && p.id === "gemini" && /^https?:\/\/generativelanguage\.googleapis\.com$/i.test(u)) u += "/v1beta";
-    if (p && (p.id === "qwen" || p.id === "qwen-token-plan") && /^https?:\/\/(dashscope-intl\.aliyuncs\.com|dashscope\.aliyuncs\.com|token-plan\.maas\.qwencloudapi\.com)$/i.test(u)) u += "/compatible-mode/v1";
+    if (p && (p.id === "qwen" || p.id === "qwen-token-plan") && /^https?:\/\/(dashscope-intl\.aliyuncs\.com|dashscope\.aliyuncs\.com|token-plan\.maas\.qwencloudapi\.com|token-plan\.maas\.qwencodeapi\.com)$/i.test(u)) u += "/compatible-mode/v1";
+    if (p && (p.id === "qwen" || p.id === "qwen-token-plan")) u = canonicalTokenPlan(u);
     return u;
   }
   function normalizeConfig(input) {
@@ -217,7 +232,7 @@
     return {
       provider: c.provider, baseUrl: c.baseUrl, model: c.model, temperature: c.temperature,
       maxTokens: c.maxTokens, contextWindow: c.contextWindow, jsonMode: c.jsonMode,
-      remember: c.remember, keyRef: keyRefFor(c), lastTest: c.lastTest || null
+      remember: c.remember, keyRef: keyRefFor(c), lastTest: c.lastTest || null, proxy: c.proxy || ""
     };
   }
   function listProfiles(storage) {
@@ -226,6 +241,7 @@
       var p = doc.items[name] || {};
       return {
         name: name, provider: p.provider || "", baseUrl: p.baseUrl || "", model: p.model || "",
+        proxy: p.proxy || "",
         keyRef: p.keyRef || keyRefFor({ name: name, provider: p.provider, model: p.model }),
         lastTest: p.lastTest || null, active: doc.active === name
       };
@@ -466,7 +482,7 @@
     if (!p) return null;
     var tokenPlan = p.id === "qwen-token-plan" || isTokenPlanHost(c.baseUrl);
     if (!(p.needsProxy || tokenPlan) || c.proxy || isLoopback(c.baseUrl) || isSameOriginProxy(c.baseUrl)) return null;
-    var target = (p.baseUrl || c.baseUrl).replace(/\/compatible-mode\/v1$/i, "");
+    var target = (isTokenPlanHost(c.baseUrl) ? c.baseUrl : (p.baseUrl || c.baseUrl)).replace(/\/compatible-mode\/v1$/i, "");
     return { code: "LLM-CORS-PROXY-REQUIRED", status: 0,
       message: tokenPlan
         ? "The Qwen Token Plan endpoint does not send Access-Control-Allow-Origin; a browser cannot call it directly."
@@ -477,6 +493,62 @@
       unlock: tokenPlan
         ? "Use the direct DashScope preset, or start the relay / same-origin proxy; the key and model stay unchanged."
         : "Start the relay or use the same-origin proxy; the key and model stay unchanged." };
+  }
+  /* The proxy field names a real relay, not a hint. The panel asks it whether
+     it is alive before a request, so a relay that was never started says so
+     instead of looking like a provider outage or a silent CORS failure. */
+  function routeOf(cfg) {
+    var c = normalizeConfig(cfg);
+    return c.proxy
+      ? { mode: "relay", proxy: c.proxy, label: "relay " + c.proxy }
+      : { mode: "direct", proxy: "", label: "direct" };
+  }
+  function relayHint(cfg) {
+    var c = normalizeConfig(cfg);
+    var target = canonicalTokenPlan(trimSlash(c.baseUrl) || ((provider(c.provider) || {}).baseUrl || ""));
+    return "Start it in a terminal: RELAY_TARGET=" + target + " python3 tools/llm-relay.py, then keep Proxy at " + (c.proxy || "http://localhost:8787") + ".";
+  }
+  /* GET <proxy>/__relay: the liveness contract of tools/llm-relay.py. */
+  function relayProbe(cfg, opts) {
+    opts = opts || {};
+    var c = normalizeConfig(cfg);
+    var fetchImpl = opts.fetch || (typeof global.fetch === "function" ? global.fetch.bind(global) : null);
+    var clock = opts.clock || { now: function () { return Date.now(); } };
+    if (!c.proxy) return Promise.resolve({ ok: null, code: "LLM-RELAY-NONE", relay: "", target: c.baseUrl,
+      message: "No proxy configured; the request goes to the endpoint directly." });
+    var started = clock.now();
+    if (!fetchImpl) return Promise.resolve({ ok: false, code: "LLM-NO-FETCH", relay: c.proxy, target: c.baseUrl, latencyMs: 0,
+      message: "This environment has no fetch.", hint: relayHint(c) });
+    var url = trimSlash(c.proxy) + "/__relay";
+    var controller = typeof global.AbortController === "function" ? new global.AbortController() : null;
+    var timer = null;
+    if (controller && typeof global.setTimeout === "function") {
+      timer = global.setTimeout(function () { try { controller.abort(); } catch (e) {} }, opts.timeoutMs || 3000);
+    }
+    var init = { method: "GET" };
+    if (controller) init.signal = controller.signal;
+    return Promise.resolve(fetchImpl(url, init)).then(function (res) {
+      if (timer) global.clearTimeout(timer);
+      return res.text().then(function (body) {
+        var parsed = {};
+        try { parsed = JSON.parse(body) || {}; } catch (e) { parsed = {}; }
+        var latencyMs = Math.round(clock.now() - started);
+        if (!res.ok || parsed.ok !== true) {
+          return { ok: false, code: "LLM-RELAY-UNKNOWN", relay: c.proxy, target: c.baseUrl, latencyMs: latencyMs,
+            message: "Something answers at " + c.proxy + ", but it is not the U3VE relay (GET /__relay did not confirm).",
+            hint: "Use tools/llm-relay.py, or point Proxy at the root of that relay." };
+        }
+        return { ok: true, code: "LLM-RELAY-OK", relay: c.proxy, relayId: str(parsed.relay) || "u3ve.llm-relay",
+          target: str(parsed.target) || c.baseUrl, latencyMs: latencyMs };
+      });
+    }).catch(function (err) {
+      if (timer) global.clearTimeout(timer);
+      return { ok: false, code: "LLM-RELAY-DEAD", relay: c.proxy, target: c.baseUrl,
+        latencyMs: Math.round(clock.now() - started),
+        error: { code: "LLM-RELAY-DEAD", message: String(err && err.message || err) },
+        message: "Nothing answers at " + c.proxy + " (the relay is not running, or it is on another port).",
+        hint: relayHint(c) };
+    });
   }
   function requestBase(cfg) {
     var c = normalizeConfig(cfg);
@@ -558,12 +630,24 @@
   }
 
   function httpError(status, body, cfg) {
-    var hint = "", reason = "";
+    var hint = "", reason = "", providerCode = "";
     var message = str(body).slice(0, 240);
     try {
       var j = JSON.parse(body);
       message = (j.error && (j.error.message || j.error.type)) || message;
+      providerCode = str(j.error && j.error.code);
     } catch (e) {}
+    /* The relay answers in JSON with its own code when the upstream, not the
+       browser, is the problem. Passing that through as a bare LLM-HTTP 502
+       hid the difference between "the relay is down" and "the provider is". */
+    if (providerCode === "LLM-RELAY-NETWORK") {
+      return { code: "LLM-RELAY-UPSTREAM", status: status, message: message, reason: "relay",
+        hint: "The relay reached the endpoint and got a network error. Check RELAY_TARGET and this machine's access to the provider; the proxy itself is running." };
+    }
+    if (providerCode === "LLM-RELAY-HOST") {
+      return { code: "LLM-RELAY-HOST", status: status, message: message, reason: "relay",
+        hint: "The relay refused that host. Pass X-LLM-Target only for an allowlisted provider, or start the relay with RELAY_TARGET set to the Token Plan base." };
+    }
     var text = str(message).toLowerCase();
     if (status === 401 || status === 403) {
       reason = "auth";
@@ -617,6 +701,13 @@
     if (isLoopback(url) && global.location && global.location.protocol === "https:") {
       return { code: "LLM-PNA", message: message,
         hint: "Chrome blocks a public https page from calling localhost (Private Network Access). Open the stand from http://localhost:8080, or run a local proxy that sends Access-Control-Allow-Private-Network: true." };
+    }
+    /* A loopback proxy that does not answer is a dead relay, whatever the
+       browser calls it: CORS, refused connection or an aborted preflight. */
+    if (cfg && cfg.proxy && isLoopback(cfg.proxy) && /failed to fetch|networkerror|load failed|fetch failed|econnrefused|aborted|cors/i.test(message)) {
+      return { code: "LLM-RELAY-DEAD", status: 0,
+        message: "The relay at " + cfg.proxy + " did not answer (" + message + ").",
+        hint: relayHint(cfg) };
     }
     if (/cors|failed to fetch|networkerror|load failed/i.test(message)) {
       var blocked = proxyRequired(cfg);
@@ -1567,6 +1658,9 @@
     artifactsFor: artifactsFor, applyMonotone: applyMonotone, ladderDelta: ladderDelta, levelSummary: levelSummary,
     buildReport: buildReport, send: send, listModels: listModels, testConnection: testConnection,
     validateModel: validateModel, verifyModel: verifyModel, proxyRequired: proxyRequired,
+    TOKEN_PLAN_HOST: TOKEN_PLAN_HOST, TOKEN_PLAN_ALIASES: TOKEN_PLAN_ALIASES,
+    isTokenPlanHost: isTokenPlanHost, canonicalTokenPlan: canonicalTokenPlan,
+    routeOf: routeOf, relayProbe: relayProbe, relayHint: relayHint,
     estimateTokens: estimateTokens, contextWindow: contextWindow, chunkText: chunkText,
     mergePayloads: mergePayloads, runTask: runTask
   };

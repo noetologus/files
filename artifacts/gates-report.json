@@ -1,0 +1,440 @@
+{
+ "schema": "u3ve.gates/1.0",
+ "at": "2026-12-23T11:26:30.326478+00:00",
+ "gates": [
+  {
+   "gate": "lint-all",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "LINT REPORT · 7 checks, 0 blocking failure(s) · artifacts/lint-report.json"
+  },
+  {
+   "gate": "lint",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution"
+  },
+  {
+   "gate": "v21-tests",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "125 passed, 0 failed"
+  },
+  {
+   "gate": "solver-plus",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "solver plus: certificate carries entity classes with the rule behind each class"
+  },
+  {
+   "gate": "solver-v291",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "14 passed, 0 failed"
+  },
+  {
+   "gate": "solver-v292",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "17 passed, 0 failed"
+  },
+  {
+   "gate": "solver-v293",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "22 passed, 0 failed"
+  },
+  {
+   "gate": "llm-contract",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "48/48 checks passed"
+  },
+  {
+   "gate": "llm-transport",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "43/43 checks passed"
+  },
+  {
+   "gate": "llm-v297",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "42/42 checks passed"
+  },
+  {
+   "gate": "large-import",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 190 ms"
+  },
+  {
+   "gate": "audit-static",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "STATIC AUDIT PASSED · 77 warning(s) recorded for the audit"
+  },
+  {
+   "gate": "interface",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "INTERFACE CHECK PASSED · 15 pages, 262 anchors/aria/label refs, tag stacks balanced"
+  },
+  {
+   "gate": "asset-versions",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "ASSET VERSION CHECK PASSED · 195 files carry a content-hash ?v="
+  },
+  {
+   "gate": "security",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SECURITY CHECK PASSED · 0 reviewable warning(s)"
+  },
+  {
+   "gate": "smoke",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "ALL CHECKS PASSED"
+  },
+  {
+   "gate": "sim",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SIM CHECK PASSED · 6 sim models"
+  },
+  {
+   "gate": "universal",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "UNIVERSAL CHECK PASSED · 20 checks"
+  },
+  {
+   "gate": "modular",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "MODULAR CHECK PASSED · partial specs + atlas adapter"
+  },
+  {
+   "gate": "ingest",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "INGEST CHECK PASSED · 14 formats, all families compute"
+  },
+  {
+   "gate": "data",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DATA CHECK PASSED · 23 checks"
+  },
+  {
+   "gate": "synthesis",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SYNTHESIS CHECK PASSED · 21 checks"
+  },
+  {
+   "gate": "nexus",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "NEXUS CHECK PASSED · 27 checks"
+  },
+  {
+   "gate": "atlas-synth",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "ATLAS-SYNTH CHECK PASSED · 33 checks"
+  },
+  {
+   "gate": "atlas-system",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "ATLAS-SYSTEM CHECK PASSED · 42 checks, 0 failed"
+  },
+  {
+   "gate": "latex",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "LATEX CHECK PASSED · 33 checks, 0 failed"
+  },
+  {
+   "gate": "symbolic",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SYMBOLIC CHECK PASSED · 57 checks, 0 failed"
+  },
+  {
+   "gate": "propagate",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PROPAGATE CHECK PASSED · 18 checks, 0 failed"
+  },
+  {
+   "gate": "problem-lift",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PROBLEM-LIFT CHECK PASSED · 20 checks, 0 failed"
+  },
+  {
+   "gate": "ident",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "IDENT CHECK PASSED · 29 checks, 0 failed"
+  },
+  {
+   "gate": "graph",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "GRAPH CHECK PASSED · 47 checks, 0 failed"
+  },
+  {
+   "gate": "kernel",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "KERNEL CHECK PASSED · 31 checks, 0 failed"
+  },
+  {
+   "gate": "mathesis",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "MATHESIS CHECK PASSED · 77 checks, 0 failed"
+  },
+  {
+   "gate": "anti-fixture",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "}"
+  },
+  {
+   "gate": "tz-acceptance",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "}"
+  },
+  {
+   "gate": "solver",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SOLVER CHECK PASSED · 37 checks, 0 failed"
+  },
+  {
+   "gate": "ui-binding",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "UI-BINDING CHECK PASSED · 15 checks"
+  },
+  {
+   "gate": "scroll-tex",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SCROLL-TEX CHECK PASSED · 15 checks, 0 failed"
+  },
+  {
+   "gate": "gaps",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "GAPS CHECK PASSED · 22 checks, 0 failed"
+  },
+  {
+   "gate": "coupling",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "COUPLING CHECK PASSED · 22 checks, 0 failed"
+  },
+  {
+   "gate": "index-sets",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "INDEX SETS CHECK PASSED · 9 checks (7 ran without the raw corpus, so their comparison was skipped)"
+  },
+  {
+   "gate": "index-sets-measure",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "INDEX SETS MEASURE OK · 6 forms, yield reported not promised"
+  },
+  {
+   "gate": "problem",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PROBLEM CHECK PASSED · 48 checks, 3 skipped (external corpus)"
+  },
+  {
+   "gate": "unify",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "UNIFY CHECK PASSED · 12 checks, 0 failed"
+  },
+  {
+   "gate": "api-map",
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "API_MAP STALE · /workspace/project/files/API_MAP.md differs from a fresh scan; run node tools/api-map.js"
+  },
+  {
+   "gate": "wb-store",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "13/13 checks passed"
+  },
+  {
+   "gate": "wb-journal",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "18/18 checks passed"
+  },
+  {
+   "gate": "wb-refine",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "7/7 checks passed"
+  },
+  {
+   "gate": "wb-gates",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "12/12 checks passed"
+  },
+  {
+   "gate": "wb-migration",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "13/13 checks passed"
+  },
+  {
+   "gate": "wb-security",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "26/26 checks passed"
+  },
+  {
+   "gate": "wb-determinism",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "10/10 checks passed"
+  },
+  {
+   "gate": "wb-export",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "12/12 checks passed"
+  },
+  {
+   "gate": "wb-s1",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "12/12 checks passed"
+  },
+  {
+   "gate": "wb-m2",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "18/18 checks passed"
+  },
+  {
+   "gate": "wb-m3",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "23/23 checks passed"
+  },
+  {
+   "gate": "v301-hardening",
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "Node.js v24.22.3"
+  },
+  {
+   "gate": "llm-qwen",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "V30.1 QWEN · 20/20 checks passed"
+  },
+  {
+   "gate": "llm-relay",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "V30.1 RELAY · 3/3 checks passed"
+  },
+  {
+   "gate": "llm-handoff-v304",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "V30.4 HANDOFF LLM · 35/35 checks passed"
+  },
+  {
+   "gate": "standalone fresh (index)",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "[OK] u3ve-standalone.html is fresh (3458.5 KiB)"
+  },
+  {
+   "gate": "standalone fresh (synthesis)",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "[OK] u3ve-synthesis-standalone.html is fresh (4165.4 KiB)"
+  },
+  {
+   "gate": "standalone fresh (nexus)",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "[OK] u3ve-nexus-standalone.html is fresh (1563.8 KiB)"
+  },
+  {
+   "gate": "standalone fresh (solver)",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "[OK] u3ve-solver-standalone.html is fresh (1007.5 KiB)"
+  },
+  {
+   "gate": "standalone fresh (solver plus)",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "[OK] u3ve-solver-plus-standalone.html is fresh (6610.5 KiB)"
+  },
+  {
+   "gate": "package manifest + coverage",
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "PACKAGE CHECK FAILED · 8 problem(s)"
+  },
+  {
+   "gate": "archive completeness",
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "[FAIL] archive-check: no archives found"
+  },
+  {
+   "gate": "deploy tree links",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEPLOY CHECK PASSED"
+  },
+  {
+   "gate": "deploy-check",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEPLOY CHECK PASSED · 416 local references, 17 page(s), manifest complete"
+  },
+  {
+   "gate": "deploy tree fresh",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEPLOY FRESHNESS PASSED · 279 files match a fresh build"
+  },
+  {
+   "gate": "embed bundle freshness",
+   "status": "FAIL",
+   "rc": 3,
+   "detail": "        rebuild with: python3 tools/build-embed.py"
+  },
+  {
+   "gate": "browser gates",
+   "status": "SKIP",
+   "rc": 0,
+   "detail": "--fast given, 16 gates not run"
+  }
+ ],
+ "failed": 5,
+ "skipped": 1
+}

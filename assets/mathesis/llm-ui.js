@@ -152,6 +152,12 @@
     }
     var key = $("#mg-llm-key");
     if (key) key.placeholder = cfg.key ? LLM.maskKey(cfg.key) : "sk-… (kept in this tab only)";
+    var baseEl = $("#mg-llm-base");
+    if (baseEl && LLM.isTokenPlanHost(baseEl.value) && baseEl.value !== cfg.baseUrl) {
+      baseEl.value = cfg.baseUrl;
+      routeLine("route · alias " + LLM.TOKEN_PLAN_ALIASES.join("/") + " rewritten to " + LLM.TOKEN_PLAN_HOST +
+        " (the alias has no DNS record)", "warn");
+    }
     return cfg;
   }
 
