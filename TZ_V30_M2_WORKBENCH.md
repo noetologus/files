@@ -193,7 +193,7 @@ E2E (Playwright, Chromium): открыть `workbench.html` и проверит�
 - `m2-check.js` — 18/18.
 - `s1-check.js` — 12/12.
 - `gates-check.js` — 12/12.
-- `deploy-check.js` — 406 ссылок, 17 страниц, PASSED.
+- `deploy-check.js` — 416 ссылок, 17 страниц, PASSED.
 - `lint.js` — PASSED.
 - `audit-static.js` — PASSED, 75 предупреждений (исторические).
 - `security-check.js` — PASSED, 0 предупреждений.
