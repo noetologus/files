@@ -21,3 +21,6 @@ node_modules/
 *.zip.sha256
 *.tar.gz
 *.sha256
+dist-v*.zip
+SHA256SUMS-v*.txt
+SHA256SUMS-v*-files.txt
