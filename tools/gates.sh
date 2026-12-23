@@ -144,6 +144,9 @@ node_gate "wb-determinism" determinism-check.js
 node_gate "wb-export"   export-check.js
 node_gate "wb-s1"       s1-check.js
 node_gate "wb-m2"       m2-check.js
+# m3: X-RAY selection/zoom, [unit] layers, dynamic badges and a Solver export
+# that resolves interp() profiles and closes the battery SOC in Solve/Simulate.
+node_gate "wb-m3"       ../tests/test_v302_m3.js
 node_gate "v301-hardening" ../tests/test_v301_hardening.mjs
 # Qwen: DashScope International is direct/CORS-ready; the Token Plan host is a
 # separate proxy-required preset. A loopback relay must receive X-LLM-Target and

@@ -848,3 +848,27 @@ network at runtime. Three pages share one runtime:
   `workbench` is in the closed `PAGES` set in JS and Python.
 - Gates: `node tools/m2-check.js` (18 checks) and `wb-m2` in
   `bash tools/gates.sh --fast`.
+
+## Workbench M3 (v30.3 · X-RAY, units, Solver handoff)
+- X-RAY positions are pure: `U.Xray.positions(layout)` enforces an 18 px row
+  pitch per column. The shell rebuilds the node group on each render, so zoom and
+  selection never duplicate labels or nodes.
+- Every X-RAY node exports a Journal address: `eq:<id>`, `sym:<id>` for user
+  fragments, `comp:<id>.param:<key>` for parameters and `…:<key>0` for states.
+  `03 · INSPECTOR` resolves the defining equation, shows source layer, role,
+  value, unit and history, and offers `Edit in layer`. Generated component
+  equations are read-only there; edit their parameters instead.
+- `＋ ADD LAYER` accepts `lhs [unit] = rhs`. A numeric right side carries the
+  left-side unit; `NexusUnits.checkEquation` compares the scale of two simple
+  symbols, so kW vs MW is `UNIT-SCALE-MISMATCH` (not a silent conversion).
+- `WorkbenchM2.bankFromGate(gate, {mode})` resolves `interp(...)` to `*_cf` for
+  wind/solar or to the dataset mean, closes battery states in Solve/Optimize, and
+  emits `dbatt_soc/dt` plus `meta.time` in Simulate. `SolverHandoff.fromBank`
+  writes `t in [...]`, `@dt`, `batt_soc(0)` and `@param dt`.
+- `Open in Solver` uses `meta.mode`: Simulate for a horizon without an objective,
+  Optimize when the aggregate has one, Solve otherwise.
+- `SolverCore` accepts `@dt 1`, and an assignment whose right side contains a
+  comparison inside `if(...)` is not mistaken for a bare constraint.
+- Gate: `node tests/test_v302_m3.js` (`wb-m3`, 23 checks) plus the usual
+  `bash tools/gates.sh --fast`. Version is `30.3.0`; release note
+  `RELEASE_V30_M3.md`.

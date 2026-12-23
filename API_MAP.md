@@ -1539,8 +1539,8 @@ _no enumerable exports_
 
 | export | signature |
 |---|---|
-| `full` | string "30.2.0" |
-| `text` | string "30.2" |
+| `full` | string "30.3.0" |
+| `text` | string "30.3" |
 
 ## `U.Validation`
 
@@ -1557,8 +1557,11 @@ _no enumerable exports_
 | `atlasNodes` | function(0) · function atlasNodes() { |
 | `atlasSnapshot` | function(1) · function atlasSnapshot(node) { |
 | `atlasTitle` | function(2) · function atlasTitle(node, at) { |
-| `bankFromGate` | function(1) · function bankFromGate(gate) { |
+| `bankFromGate` | function(2) · function bankFromGate(gate, opts) { |
 | `componentTemplate` | function(3) · function componentTemplate(type, ir, componentId) { |
+| `datasetMeans` | function(1) · function datasetMeans(ir) { |
+| `layerBadge` | function(2) · function layerBadge(id, layer) { |
+| `modeForGate` | function(1) · function modeForGate(gate) { |
 | `nextLayerId` | function(1) · function nextLayerId(project) { |
 | `parseFragments` | function(3) · function parseFragments(text, layerId, start) { |
 | `uniqueTitle` | function(2) · function uniqueTitle(existing, base) { |
@@ -1577,6 +1580,7 @@ _no enumerable exports_
 | `filter` | function(2) · function filter(layout, layer) { |
 | `layout` | function(3) · function layout(system, structure, opts) { |
 | `nodeId` | function(2) · function nodeId(kind, id) { return kind + ":" + id; } |
+| `positions` | function(1) · function positions(layout) { |
 
 ## `U.bindValues`
 

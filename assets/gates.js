@@ -46,6 +46,8 @@
     var out = [];
     if (!U.NexusUnits || !system || !system.equations) return out;
     system.equations.forEach(function (e) {
+      var literalValue = /^[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?$/.test(String(e.rhs).trim());
+      if (literalValue && e.unit) return;
       var r = U.NexusUnits.checkEquation(e.lhs, e.rhs, system.symbols);
       if (r && r.ok === false) {
         out.push(refusal(r.code || "UNIT-CONFLICT", e.id, r.reason || "equation sides are not dimensionally compatible",

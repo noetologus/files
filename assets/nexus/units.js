@@ -403,6 +403,14 @@
     if (!r.ok) return { ok: false, side: "rhs", reason: r.reason };
     if (!l.dim || !r.dim) return { ok: true, unknown: true, lhs: l, rhs: r };
     if (!compatDim(l, r)) return { ok: false, reason: "dimension mismatch: " + dimText(l.dim) + " ≠ " + dimText(r.dim), lhs: l, rhs: r };
+    var le = global.Expr && global.Expr.tryCompile ? global.Expr.tryCompile(lhs) : null;
+    var re = global.Expr && global.Expr.tryCompile ? global.Expr.tryCompile(rhs) : null;
+    var simpleVariable = !!(le && le.ok && re && re.ok && le.ast && re.ast && le.ast.t === "var" && re.ast.t === "var");
+    if (simpleVariable && l.unit && r.unit && l.unit !== r.unit && isFinite(l.factor) && isFinite(r.factor) &&
+        Math.abs(l.factor - r.factor) > 1e-12 * Math.max(Math.abs(l.factor), Math.abs(r.factor))) {
+      return { ok: false, code: "UNIT-SCALE-MISMATCH", lhs: l, rhs: r,
+        reason: "Cannot equate [" + l.unit + "] and [" + r.unit + "] (apply " + fmtScale(r.factor / l.factor) + " factor to [" + r.unit + "] or normalize units)" };
+    }
     var clash = (l.scales || [])[0] || (r.scales || [])[0];
     if (clash) {
       /* clash.factor converts the right operand's number into the left scale:

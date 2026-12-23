@@ -175,7 +175,7 @@
         addEq({ id: "eq_" + dsoc, lhs: dsoc, rhs: "if(" + S(c, "p") + ">=0,-" + S(c, "p") + "/(" + cap + "*" + etaD + "),-" + S(c, "p") + "*" + etaC + "/" + cap + ")", kind: "differential", origin: "component", derivative: dsoc, state: soc, provenance: prov("ontology", "storage-ode", c.id), assumptions: ["backward Euler integration"] });
         var st = sys.symbols[soc];
         if (st) { st.initial = c.params.soc0; st.value = c.params.soc0; }
-        sys.states.push({ id: soc, derivative: dsoc, initial: c.params.soc0, min: 0, max: 1, unit: "p.u." });
+        sys.states.push({ id: soc, derivative: dsoc, initial: c.params.soc0, initialSymbol: S(c, "soc0"), component: c.id, min: 0, max: 1, unit: "p.u." });
       } else if (c.type === "Line") {
         lineIds.push(c.id);
         var pa = S(c, "p_a"), pb = S(c, "p_b"), ta = S(c, "theta_a"), tb = S(c, "theta_b"), b = S(c, "b");
@@ -325,7 +325,10 @@
       if (l && l.ok) vars = vars.concat(global.Expr.varsOf(l.ast));
       if (r && r.ok) vars = vars.concat(global.Expr.varsOf(r.ast));
       e.vars = uniq(vars).filter(function (v) { return !!sys.symbols[v]; });
-      var dc = U.NexusUnits.checkEquation(e.lhs, e.rhs, sys.symbols);
+      /* `P_test [kW] = 5000` is a declared value: the literal carries the
+         left-side scale. Only a compound right side can be a dimension clash. */
+      var literalValue = /^[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?$/.test(String(e.rhs).trim());
+      var dc = literalValue && e.unit ? { ok: true, literal: true } : U.NexusUnits.checkEquation(e.lhs, e.rhs, sys.symbols);
       e.unitCheck = dc;
       if (!dc.ok) diag("error", unitDiagnosticCode(dc), "Equation " + e.id + ": " + dc.reason, { equation: e.id, lhs: e.lhs, rhs: e.rhs });
       else if (dc.unknown) diag("info", "unit.unknown", "Equation " + e.id + " has a data-dependent unit; checked at runtime.", { equation: e.id });

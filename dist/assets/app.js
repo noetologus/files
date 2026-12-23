@@ -1223,7 +1223,7 @@
     return {
       schema: "u3ve.stand.audit/1.0",
       generatedAt: new Date().toISOString(),
-      product: "U3VE v30.2",
+      product: "U3VE v30.3",
       model: { id: (m && m.id) || State.modelId, title: modelLabel(m), family: State.analysis ? State.analysis.family : null },
       params: clone(State.params),
       indicators: State.result ? State.result.indicators : [],
@@ -1270,7 +1270,7 @@
       panels: (r ? r.views : []).map(function (x) { return { id: x.id, title: x.title, type: x.type }; }),
       animations: [{ type: "auto-rotate", enabled: State.autoRotate }],
       performance: r ? r.meta : {}, validation: v ? { score: v.score, status: v.status, checks: v.checks } : null,
-      provenance: { generatedBy: "U3VE v30.2", runtime: "u3ve/30.2", timestamp: new Date().toISOString() }
+      provenance: { generatedBy: "U3VE v30.3", runtime: "u3ve/30.3", timestamp: new Date().toISOString() }
     };
   }
 
@@ -1884,7 +1884,7 @@
     var routeAtlas = State.treeNode && U.AtlasImport ? U.AtlasImport.byId(State.treeNode) : null;
     State.context = route.context || (routeAtlas ? routeAtlas.label : "");
     postToHost("u3ve:ready", {
-      version: "30.2", schemaVersion: "13.0", locale: State.locale,
+      version: "30.3", schemaVersion: "13.0", locale: State.locale,
       context: State.context, treeNode: State.treeNode, node: State.nodeId,
       nodes: U.Nodes ? U.Nodes.list.map(function (n) {
         var list = nodeModels(n.id);

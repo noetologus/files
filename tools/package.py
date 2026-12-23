@@ -50,7 +50,7 @@ from standalone_lib import (
 # Полная версия поставки живёт ЗДЕСЬ; NAME несёт только мажор, поэтому минор
 # не мог попасть ни в один гейт (tools/lint.js выводил want = NAME + ".0" и
 # отбрасывал 17.1 как расхождение). Чиним источник истины, а не симптом.
-VERSION = "30.2"
+VERSION = "30.3"
 # Литерал, а не производная от VERSION: tools/lint.js и тесты ищут именно
 # NAME = "u3ve-model-stand-v<цифры>"; расхождение мажора ловит отдельная проверка lint.
 NAME = "u3ve-model-stand-v30"
@@ -100,7 +100,7 @@ DOCS = [
     "ADR_016_PROBLEM_COMPILATION.md", "SPEC_V19_MATHESIS.md", "LLM_CONTRACT_V30.md", "API_MAP.md",
     "SPEC_UI_SCROLL_TEX.md", "TZ_V17.md", "AUDIT_V17.md", "GAPS_V17.md", "RELEASE_V30.1.md",
     "TZ_V30.2_WORKBENCH_DEPLOY.md", "RELEASE_V30.2.md",
-    "TZ_V30_M2_WORKBENCH.md", "RELEASE_V30_M2.md", "RELEASE_V30.2_LLM.md",
+    "TZ_V30_M2_WORKBENCH.md", "RELEASE_V30_M2.md", "RELEASE_V30.2_LLM.md", "RELEASE_V30_M3.md",
     # TZ_V20.md is a specification (the unificator contract), not a handoff note: it ships.
     "TZ_V20.md", "DEPLOY.md", "PORTING_REPORT.md", "PLAN.md", "REPORT.md", "DEMO.md",
     # The index-sets fixture ships through EXTRA_DIRS("data"), which copies data/ whole; its README

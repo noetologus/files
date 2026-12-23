@@ -159,7 +159,7 @@
         time = { t0: num(m[1], 0), t1: num(m[2], 1) };
         return;
       }
-      if ((m = /^@?dt\s*=\s*([0-9.eE+\-]+)$/i.exec(line))) { dt = num(m[1], NaN); return; }
+      if ((m = /^@?dt\s*(?:=|\s)\s*([0-9.eE+\-]+)$/i.exec(line))) { dt = num(m[1], NaN); return; }
       if ((m = /^@?sweep\s+([A-Za-z_]\w*)\s*(?:in\s*\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\])?\s*(?:steps?\s*=\s*(\d+))?$/i.exec(line))) {
         sweep = m[1];
         if (m[2] != null && m[3] != null) sweepRange = { min: num(m[2], NaN), max: num(m[3], NaN) };
@@ -193,7 +193,7 @@
          Both used to fall through to the equation bank, which dropped them, so
          Optimize answered "no decision variables" to a correct problem. */
       if (/^(subject\s+to|s\.?\s?t\.?|such\s+that|where)\s*:?\s*$/i.test(line)) return;
-      if (!/^constraint\s/i.test(line) && (m = /^(.+?)\s*(<=|>=|<|>)\s*(.+)$/.exec(line))) {
+      if (!/^constraint\s/i.test(line) && !/^[A-Za-z_]\w*\s*=/.test(line) && (m = /^(.+?)\s*(<=|>=|<|>)\s*(.+)$/.exec(line))) {
         var boundLhs = clean(m[1]), boundRhs = clean(m[3]), boundOp = m[2];
         if (/^[A-Za-z_]\w*$/.test(boundLhs) && isNum(num(boundRhs, NaN))) {
           var bd = bounds[boundLhs] = bounds[boundLhs] || { min: NaN, max: NaN };

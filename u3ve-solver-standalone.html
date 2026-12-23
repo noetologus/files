@@ -13,7 +13,7 @@
 (function (root) {
 "use strict";
 var U = root.U3VE = root.U3VE || {};
-U.VERSION = { text: "30.2", full: "30.2.0" };
+U.VERSION = { text: "30.3", full: "30.3.0" };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script>
@@ -3441,7 +3441,7 @@ if ((m = /^(?:@?time|@?t)\s*(?:=|in)?\s*\[\s*([^,]+)\s*,\s*([^\]]+)\s*\]$/i.exec
 time = { t0: num(m[1], 0), t1: num(m[2], 1) };
 return;
 }
-if ((m = /^@?dt\s*=\s*([0-9.eE+\-]+)$/i.exec(line))) { dt = num(m[1], NaN); return; }
+if ((m = /^@?dt\s*(?:=|\s)\s*([0-9.eE+\-]+)$/i.exec(line))) { dt = num(m[1], NaN); return; }
 if ((m = /^@?sweep\s+([A-Za-z_]\w*)\s*(?:in\s*\[\s*([^,\]]+)\s*,\s*([^\]]+)\s*\])?\s*(?:steps?\s*=\s*(\d+))?$/i.exec(line))) {
 sweep = m[1];
 if (m[2] != null && m[3] != null) sweepRange = { min: num(m[2], NaN), max: num(m[3], NaN) };
@@ -3470,7 +3470,7 @@ algebraic.push(m[1] + " in [" + m[2] + ", " + m[3] + "]");
 return;
 }
 if (/^(subject\s+to|s\.?\s?t\.?|such\s+that|where)\s*:?\s*$/i.test(line)) return;
-if (!/^constraint\s/i.test(line) && (m = /^(.+?)\s*(<=|>=|<|>)\s*(.+)$/.exec(line))) {
+if (!/^constraint\s/i.test(line) && !/^[A-Za-z_]\w*\s*=/.test(line) && (m = /^(.+?)\s*(<=|>=|<|>)\s*(.+)$/.exec(line))) {
 var boundLhs = clean(m[1]), boundRhs = clean(m[3]), boundOp = m[2];
 if (/^[A-Za-z_]\w*$/.test(boundLhs) && isNum(num(boundRhs, NaN))) {
 var bd = bounds[boundLhs] = bounds[boundLhs] || { min: NaN, max: NaN };
@@ -5337,26 +5337,41 @@ return plan.base[NU.dimText(p.unit.dim)] || unit;
 function fromBank(bank) {
 var lines = [], symbols = bank && bank.symbols || {};
 var plan = unitPlan(bank);
+var mode = bank && bank.meta && bank.meta.mode || "solve";
 var defined = {};
 (bank && bank.equations || []).forEach(function (e) { if (e.lhs) defined[e.lhs] = 1; });
 Object.keys(symbols).forEach(function (k) {
 var s = symbols[k] || {};
 var leaf = !defined[k];
 var f = plan.factor[k];
+if (k === "t" && mode === "simulate") return;
+if (k === "dt") { if (num(s.value)) lines.push("@param dt = " + s.value); return; }
 if (s.kind === "binary") lines.push("@binary " + k + (leaf ? range(s) : ""));
 else if (s.kind === "integer") lines.push("@integer " + k + (leaf ? range(s) : ""));
 else if (leaf && s.role === "independent" && num(s.min) && num(s.max)) lines.push(k + " in [" + (num(f) ? s.min * f : s.min) + ", " + (num(f) ? s.max * f : s.max) + "]");
 else if (s.role === "parameter") lines.push("@param " + k + " = " + (num(s.value) ? (num(f) ? s.value * f : s.value) : 1) +
 (num(s.min) && num(s.max) ? " [" + (num(f) ? s.min * f : s.min) + ", " + (num(f) ? s.max * f : s.max) + "]" : "") +
 (s.unit ? " unit=" + baseUnitFor(plan, s.unit) : ""));
-else if (s.role === "constant" && num(s.value)) lines.push(k + " = " + (num(f) ? s.value * f : s.value));
+else if (s.role === "constant" && num(s.value)) lines.push("@param " + k + " = " + (num(f) ? s.value * f : s.value));
 });
+var time = bank && bank.meta && bank.meta.time;
+if (mode === "simulate" && time && num(time.t0) && num(time.t1) && time.t1 > time.t0) {
+lines.push("t in [" + time.t0 + ", " + time.t1 + "]");
+if (num(time.dt) && time.dt > 0) lines.push("@dt " + time.dt);
+}
 (bank && bank.equations || []).forEach(function (e) {
 if (!e.lhs || !e.rhs) return;
 var f = plan.factor[String(e.lhs).trim()];
 var literal = num(f) ? literalValue(e.rhs) : null;
 lines.push(e.lhs + " = " + (literal == null ? e.rhs : scaled(f, literal)));
 });
+if (mode === "simulate" && bank && bank.ode && Array.isArray(bank.ode.states)) {
+bank.ode.states.forEach(function (st) {
+var s = symbols[st.id] || {};
+var initial = num(s.value) ? s.value : st.initial;
+if (num(initial)) lines.push(st.id + "(0) = " + initial);
+});
+}
 (bank && bank.constraints || []).forEach(function (c) {
 if (!c.lhs || !c.rhs) return;
 var f = plan.factor[String(c.lhs).trim()];
@@ -5466,6 +5481,7 @@ return line.replace(/\b([A-Za-z_]\w*)\s*\[([^,\]\n]*[A-Za-z\u20ac$\u20bd][^,\]\n
 }
 function modeFor(bank) {
 if (!bank) return "solve";
+if (bank.meta && bank.meta.mode) return bank.meta.mode;
 var rows = bank.equations || [];
 var ode = !!(bank.ode && ((bank.ode.equations || []).length || (bank.ode.states || []).length));
 if (!ode) ode = rows.some(function (e) { return /\bd[A-Za-z_]*\s*\/\s*d\s*t\b/.test(String(e.lhs || "") + String(e.rhs || "")); });

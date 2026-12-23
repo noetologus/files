@@ -138,7 +138,7 @@
       var head = el("header", "wb-head");
       var brand = el("div", "wb-brand");
       brand.appendChild(el("strong", null, "U3VE · WORKBENCH"));
-      brand.appendChild(el("span", "wb-version", "v30 · M2"));
+      brand.appendChild(el("span", "wb-version", "v30 · M3"));
       head.appendChild(brand);
 
       var themeWrap = el("label", "wb-field");
@@ -267,7 +267,7 @@
       var main = el("div", "wb-layer-main");
       main.appendChild(el("strong", null, id + " · " + (layer.title || id)));
       var meta = el("div", "wb-meta");
-      meta.appendChild(el("span", "wb-badge", layer.fidelity || layer.id || "L1"));
+      meta.appendChild(el("span", "wb-badge", U.WorkbenchM2.layerBadge(id, layer)));
       meta.appendChild(el("span", "wb-kind", layer.kind || "equations"));
       meta.appendChild(el("span", "wb-state " + (layer.status || "active"), layer.status || "active"));
       main.appendChild(meta); row.appendChild(main);
@@ -336,7 +336,7 @@
         zoomAt(ev.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y);
       }, { passive: false });
       ui.xray.addEventListener("pointerdown", function (ev) {
-        if (!S.view || ev.button !== 0 || ev.target.closest("button")) return;
+        if (!S.view || ev.button !== 0 || ev.target.closest("[data-action]")) return;
         var p = pointInView(ev);
         S.drag = { x: p.x, y: p.y, vx: S.view.x, vy: S.view.y, moved: false };
         try { ui.xray.setPointerCapture(ev.pointerId); } catch (e) {}
@@ -372,10 +372,7 @@
       var world = svgEl("g", { "class": "wb-xray-world" });
       ui.world = world;
       svg.appendChild(world);
-      var pos = {};
-      layout.nodes.forEach(function (n) {
-        pos[n.id] = { x: 100 + n.column * 180, y: 16 + (n.row - minRow) * 22 };
-      });
+      var pos = U.Xray.positions(layout);
       layout.edges.forEach(function (e) {
         var a = pos[e[0]], b = pos[e[1]];
         if (!a || !b) return;
@@ -383,7 +380,7 @@
       });
       layout.nodes.forEach(function (n) {
         var pt = pos[n.id];
-        var g = svgEl("g", { "class": "xr-node xr-" + n.kind + " xr-" + (n.status || "matched"), "data-action": "select", "data-target": n.kind === "eq" ? "eq:" + n.key : "comp:" + n.key });
+        var g = svgEl("g", { "class": "xr-node xr-" + n.kind + " xr-" + (n.status || "matched"), "data-action": "select", "data-target": n.target || (n.kind === "eq" ? "eq:" + n.key : "sym:" + n.key) });
         g.setAttribute("tabindex", "0");
         if (n.kind === "eq") {
           g.appendChild(svgEl("rect", { x: pt.x - 58, y: pt.y - 8, width: 116, height: 16, rx: 3 }));
@@ -451,22 +448,79 @@
       ui.canvas.appendChild(list);
     }
 
+    function symbolForAddress(addr) {
+      var symbols = S.gate.system && S.gate.system.symbols || {};
+      var m = /^sym:([A-Za-z_][A-Za-z0-9_]*)$/.exec(addr || "");
+      if (m) return { id: m[1], symbol: symbols[m[1]] || null };
+      m = /^comp:([^.]+)(?:\.param:([^.]*))?$/.exec(addr || "");
+      if (!m) return null;
+      var found = Object.keys(symbols).map(function (k) {
+        var x = symbols[k] || {};
+        return { id: k, symbol: x };
+      }).filter(function (row) {
+        return row.symbol.component === m[1] && (!m[2] || row.symbol.quantity === m[2] || row.id === m[1] + "_" + m[2]);
+      })[0];
+      return found || null;
+    }
+    function currentEquation(id) {
+      var rows = (S.gate.system && S.gate.system.equations || []).concat((S.gate.materialized && S.gate.materialized.ir && S.gate.materialized.ir.fragments) || []);
+      return rows.filter(function (e) { return e && e.id === id; })[0] || null;
+    }
+    function inspectorRow(label, value) {
+      var row = el("div", "wb-meta");
+      row.appendChild(el("span", "wb-kind", label));
+      row.appendChild(el("code", "wb-address", value == null || value === "" ? "—" : String(value)));
+      return row;
+    }
     function renderInspector() {
       clear(ui.inspector);
       var h = el("div", "wb-panel-head");
       h.appendChild(el("span", "wb-eyebrow", "03 · INSPECTOR"));
       ui.inspector.appendChild(h);
       if (!S.selected) { ui.inspector.appendChild(el("p", "wb-note", "Select a fragment in X-RAY to inspect its provenance.")); return; }
-      ui.inspector.appendChild(el("code", "wb-address", S.selected));
-      var chain = U.Refine.chain(S.gate.materialized, S.selected);
-      if (!chain.length) ui.inspector.appendChild(el("p", "wb-note", "No refine stack; the definition comes from the snapshot."));
+      var addr = S.selected, isEq = /^eq:/.test(addr), eq = isEq ? currentEquation(addr.slice(3)) : null;
+      var hit = isEq ? null : symbolForAddress(addr);
+      var identity = isEq ? addr.slice(3) : (hit ? hit.id : addr);
+      var sourceAddr = addr;
+      if (!isEq) {
+        var defining = (S.gate.system && S.gate.system.equations || []).filter(function (e) { return e && e.lhs === identity; })[0];
+        if (defining) sourceAddr = "eq:" + defining.id;
+      }
+      var layer = "L0";
+      var active = U.Refine.active(S.gate.materialized, sourceAddr);
+      if (active) layer = active.layer;
+      ui.inspector.appendChild(el("code", "wb-address", addr));
+      ui.inspector.appendChild(inspectorRow("id", identity));
+      ui.inspector.appendChild(inspectorRow("source layer", layer));
+      if (isEq && eq) {
+        ui.inspector.appendChild(inspectorRow("formula", eq.lhs + " = " + eq.rhs));
+        ui.inspector.appendChild(inspectorRow("kind", eq.kind || "equation"));
+        ui.inspector.appendChild(inspectorRow("unit", eq.unit || "—"));
+      } else if (hit && hit.symbol) {
+        var sym = hit.symbol;
+        ui.inspector.appendChild(inspectorRow("role", sym.role || "—"));
+        ui.inspector.appendChild(inspectorRow("value", sym.value != null ? sym.value : (sym.initial != null ? sym.initial : "—")));
+        ui.inspector.appendChild(inspectorRow("unit", sym.unit || "—"));
+        ui.inspector.appendChild(inspectorRow("quantity", sym.quantity || "—"));
+        ui.inspector.appendChild(inspectorRow("component", sym.component || "—"));
+      } else {
+        ui.inspector.appendChild(el("p", "wb-note", "This address is not present in the enabled model."));
+      }
+      var chain = U.Refine.chain(S.gate.materialized, sourceAddr);
+      var history = el("div", "wb-inspector-history");
+      history.appendChild(el("strong", null, "Override history"));
+      if (!chain.length) history.appendChild(el("p", "wb-note", "No refine stack; the definition comes from the snapshot."));
       chain.forEach(function (x) {
         var row = el("div", "wb-chain");
         row.appendChild(el("span", "wb-badge", x.badge));
         row.appendChild(el("span", null, "L" + x.seq + " · " + x.layer));
         if (x.evidence) row.appendChild(el("span", "wb-evidence", x.evidence.datasetHash || x.evidence.fileHash || "evidence"));
-        ui.inspector.appendChild(row);
+        history.appendChild(row);
       });
+      ui.inspector.appendChild(history);
+      var edit = el("button", "wb-btn", "Edit in layer");
+      edit.type = "button"; edit.setAttribute("data-action", "edit-selected");
+      ui.inspector.appendChild(edit);
       var layers = Object.keys(S.gate.materialized.layers).filter(function (id) { return S.gate.materialized.layers[id].status === "draft"; });
       if (layers.length) ui.inspector.appendChild(el("p", "wb-note", "Draft: " + layers.join(", ")));
     }
@@ -800,20 +854,50 @@
       }).catch(function (e) { status(e.message, true); });
     }
 
+    function editSelected() {
+      var addr = S.selected;
+      if (!addr) { status("select an X-RAY node first", true); return; }
+      if (/^eq:/.test(addr)) {
+        var eq = currentEquation(addr.slice(3));
+        if (!eq) { status("the selected equation is not in the enabled layers", true); return; }
+        var owned = (S.gate.materialized.ir.fragments || []).filter(function (f) { return f.id === eq.id; })[0];
+        if (!owned) { status("this equation is generated by a component template; edit its parameters instead", true); return; }
+        var text = global.prompt("Edit " + eq.id, eq.lhs + " = " + eq.rhs);
+        if (text == null || !text.trim()) return;
+        apply({ op: "set", target: addr, layer: activeLayer(), fidelity: "L1", value: text.trim(), source: { module: "workbench", actor: "human" } })
+          .then(function () { status("edited " + addr); });
+        return;
+      }
+      var hit = symbolForAddress(addr), sym = hit && hit.symbol;
+      if (!sym) { status("the selected symbol is not in the enabled model", true); return; }
+      var current = sym.value != null ? sym.value : (sym.initial != null ? sym.initial : "");
+      var value = global.prompt("Set " + hit.id, String(current));
+      if (value == null || !value.trim()) return;
+      var n = Number(value);
+      var target = addr;
+      if (sym.role !== "parameter" && sym.role !== "state") {
+        var defining = (S.gate.system.equations || []).filter(function (e) { return e && e.lhs === hit.id; })[0];
+        if (defining) target = "eq:" + defining.id;
+      }
+      apply({ op: "set", target: target, layer: activeLayer(), fidelity: "L1", value: isFinite(n) ? n : value.trim(), source: { module: "workbench", actor: "human" } })
+        .then(function () { status("edited " + target); });
+    }
+
     function openSolver() {
       if (!S.gate || !S.gate.system) { status("no compiled system for the solver", true); return; }
       if (!U.SolverHandoff) { status("solver handoff module is not loaded", true); return; }
       var bank = U.WorkbenchM2.bankFromGate(S.gate);
       var text = U.SolverHandoff.fromBank(bank);
       if (!text) { status("the compiled model has no solver text", true); return; }
+      var mode = bank && bank.meta && bank.meta.mode || "solve";
       var offered = U.SolverHandoff.offer(text, {
         source: "workbench", projectId: S.project.id, project: S.project.title, node: "workbench",
-        layers: Object.keys(S.gate.materialized.layers || {}), stateHash: S.gate.stateHash || null,
+        layers: Object.keys(S.gate.materialized.layers || {}), stateHash: S.gate.stateHash || null, mode: mode,
         ports: (S.gate.materialized.interface || []).map(function (p) { return p.id; })
       });
       if (!offered.ok) { status(offered.message || "handoff refused", true); return; }
       global.open("solver.html", "_blank");
-      status("solver handoff ready · " + text.split(/\n/).length + " line(s)");
+      status("solver handoff ready · " + mode + " · " + text.split(/\n/).length + " line(s)");
     }
 
     function openStand() {
@@ -1012,6 +1096,7 @@
         if (S.view) { var f = fitView(S.view.contentW, S.view.contentH, S.view.vw, S.view.vh); S.view = f; applyView(); }
       }
       else if (action === "select") { S.selected = t.getAttribute("data-target"); renderCanvas(); renderInspector(); }
+      else if (action === "edit-selected") { editSelected(); }
       else if (action === "verify-chain") {
         var v = U.Journal.verify(S.project);
         status(v.ok ? "chain verified · " + v.commits + " commit(s)" : v.problems[0].code + " · " + v.problems[0].construct, !v.ok);

@@ -11,7 +11,7 @@
 (function (root) {
 "use strict";
 var U = root.U3VE = root.U3VE || {};
-U.VERSION = { text: "30.2", full: "30.2.0" };
+U.VERSION = { text: "30.3", full: "30.3.0" };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script>
@@ -1813,7 +1813,7 @@ display: none;
       </svg>
     </div>
     <div class="brand-text">
-      <div class="wordmark">U3VE <span>NEXUS</span> <em>v30.2</em></div>
+      <div class="wordmark">U3VE <span>NEXUS</span> <em>v30.3</em></div>
       <div class="tagline">typed model synthesis · energy nodes · ports → equations → DAE</div>
     </div>
   </div>
@@ -3100,6 +3100,14 @@ if (!l.ok) return { ok: false, side: "lhs", reason: l.reason };
 if (!r.ok) return { ok: false, side: "rhs", reason: r.reason };
 if (!l.dim || !r.dim) return { ok: true, unknown: true, lhs: l, rhs: r };
 if (!compatDim(l, r)) return { ok: false, reason: "dimension mismatch: " + dimText(l.dim) + " ≠ " + dimText(r.dim), lhs: l, rhs: r };
+var le = global.Expr && global.Expr.tryCompile ? global.Expr.tryCompile(lhs) : null;
+var re = global.Expr && global.Expr.tryCompile ? global.Expr.tryCompile(rhs) : null;
+var simpleVariable = !!(le && le.ok && re && re.ok && le.ast && re.ast && le.ast.t === "var" && re.ast.t === "var");
+if (simpleVariable && l.unit && r.unit && l.unit !== r.unit && isFinite(l.factor) && isFinite(r.factor) &&
+Math.abs(l.factor - r.factor) > 1e-12 * Math.max(Math.abs(l.factor), Math.abs(r.factor))) {
+return { ok: false, code: "UNIT-SCALE-MISMATCH", lhs: l, rhs: r,
+reason: "Cannot equate [" + l.unit + "] and [" + r.unit + "] (apply " + fmtScale(r.factor / l.factor) + " factor to [" + r.unit + "] or normalize units)" };
+}
 var clash = (l.scales || [])[0] || (r.scales || [])[0];
 if (clash) {
 return { ok: false, code: "UNIT-SCALE-MISMATCH", lhs: l, rhs: r,
@@ -3669,7 +3677,7 @@ var soc = S(c, "soc"), dsoc = S(c, "d_soc"), cap = S(c, "capacity"), etaC = S(c,
 addEq({ id: "eq_" + dsoc, lhs: dsoc, rhs: "if(" + S(c, "p") + ">=0,-" + S(c, "p") + "/(" + cap + "*" + etaD + "),-" + S(c, "p") + "*" + etaC + "/" + cap + ")", kind: "differential", origin: "component", derivative: dsoc, state: soc, provenance: prov("ontology", "storage-ode", c.id), assumptions: ["backward Euler integration"] });
 var st = sys.symbols[soc];
 if (st) { st.initial = c.params.soc0; st.value = c.params.soc0; }
-sys.states.push({ id: soc, derivative: dsoc, initial: c.params.soc0, min: 0, max: 1, unit: "p.u." });
+sys.states.push({ id: soc, derivative: dsoc, initial: c.params.soc0, initialSymbol: S(c, "soc0"), component: c.id, min: 0, max: 1, unit: "p.u." });
 } else if (c.type === "Line") {
 lineIds.push(c.id);
 var pa = S(c, "p_a"), pb = S(c, "p_b"), ta = S(c, "theta_a"), tb = S(c, "theta_b"), b = S(c, "b");
@@ -3813,7 +3821,8 @@ var vars = [];
 if (l && l.ok) vars = vars.concat(global.Expr.varsOf(l.ast));
 if (r && r.ok) vars = vars.concat(global.Expr.varsOf(r.ast));
 e.vars = uniq(vars).filter(function (v) { return !!sys.symbols[v]; });
-var dc = U.NexusUnits.checkEquation(e.lhs, e.rhs, sys.symbols);
+var literalValue = /^[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?$/.test(String(e.rhs).trim());
+var dc = literalValue && e.unit ? { ok: true, literal: true } : U.NexusUnits.checkEquation(e.lhs, e.rhs, sys.symbols);
 e.unitCheck = dc;
 if (!dc.ok) diag("error", unitDiagnosticCode(dc), "Equation " + e.id + ": " + dc.reason, { equation: e.id, lhs: e.lhs, rhs: e.rhs });
 else if (dc.unknown) diag("info", "unit.unknown", "Equation " + e.id + " has a data-dependent unit; checked at runtime.", { equation: e.id });

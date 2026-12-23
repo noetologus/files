@@ -78,20 +78,28 @@
   function fromBank(bank) {
     var lines = [], symbols = bank && bank.symbols || {};
     var plan = unitPlan(bank);
+    var mode = bank && bank.meta && bank.meta.mode || "solve";
     var defined = {};
     (bank && bank.equations || []).forEach(function (e) { if (e.lhs) defined[e.lhs] = 1; });
     Object.keys(symbols).forEach(function (k) {
       var s = symbols[k] || {};
       var leaf = !defined[k];
       var f = plan.factor[k];
+      if (k === "t" && mode === "simulate") return;
+      if (k === "dt") { if (num(s.value)) lines.push("@param dt = " + s.value); return; }
       if (s.kind === "binary") lines.push("@binary " + k + (leaf ? range(s) : ""));
       else if (s.kind === "integer") lines.push("@integer " + k + (leaf ? range(s) : ""));
       else if (leaf && s.role === "independent" && num(s.min) && num(s.max)) lines.push(k + " in [" + (num(f) ? s.min * f : s.min) + ", " + (num(f) ? s.max * f : s.max) + "]");
       else if (s.role === "parameter") lines.push("@param " + k + " = " + (num(s.value) ? (num(f) ? s.value * f : s.value) : 1) +
         (num(s.min) && num(s.max) ? " [" + (num(f) ? s.min * f : s.min) + ", " + (num(f) ? s.max * f : s.max) + "]" : "") +
         (s.unit ? " unit=" + baseUnitFor(plan, s.unit) : ""));
-      else if (s.role === "constant" && num(s.value)) lines.push(k + " = " + (num(f) ? s.value * f : s.value));
+      else if (s.role === "constant" && num(s.value)) lines.push("@param " + k + " = " + (num(f) ? s.value * f : s.value));
     });
+    var time = bank && bank.meta && bank.meta.time;
+    if (mode === "simulate" && time && num(time.t0) && num(time.t1) && time.t1 > time.t0) {
+      lines.push("t in [" + time.t0 + ", " + time.t1 + "]");
+      if (num(time.dt) && time.dt > 0) lines.push("@dt " + time.dt);
+    }
     (bank && bank.equations || []).forEach(function (e) {
       if (!e.lhs || !e.rhs) return;
       var f = plan.factor[String(e.lhs).trim()];
@@ -100,6 +108,13 @@
          symbols whose units are already handled by their own values. */
       lines.push(e.lhs + " = " + (literal == null ? e.rhs : scaled(f, literal)));
     });
+    if (mode === "simulate" && bank && bank.ode && Array.isArray(bank.ode.states)) {
+      bank.ode.states.forEach(function (st) {
+        var s = symbols[st.id] || {};
+        var initial = num(s.value) ? s.value : st.initial;
+        if (num(initial)) lines.push(st.id + "(0) = " + initial);
+      });
+    }
     (bank && bank.constraints || []).forEach(function (c) {
       if (!c.lhs || !c.rhs) return;
       var f = plan.factor[String(c.lhs).trim()];
@@ -216,6 +231,7 @@
      explicit sweep in Explore. */
   function modeFor(bank) {
     if (!bank) return "solve";
+    if (bank.meta && bank.meta.mode) return bank.meta.mode;
     var rows = bank.equations || [];
     var ode = !!(bank.ode && ((bank.ode.equations || []).length || (bank.ode.states || []).length));
     if (!ode) ode = rows.some(function (e) { return /\bd[A-Za-z_]*\s*\/\s*d\s*t\b/.test(String(e.lhs || "") + String(e.rhs || "")); });
