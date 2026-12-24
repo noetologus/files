@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-24T01:32:59.148982+00:00",
+ "at": "2026-12-24T11:57:21.670021+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -13,6 +13,30 @@
    "status": "PASS",
    "rc": 0,
    "detail": "PASS test_v31_constructor · 0 failure(s)"
+  },
+  {
+   "gate": "v32-semantic",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PASS test_v32_semantic · 0 failure(s)"
+  },
+  {
+   "gate": "semantic-purity",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SEMANTIC PURITY PASSED · CAL gates are pure"
+  },
+  {
+   "gate": "cal-coverage",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "CAL COVERAGE PASSED · every CAL gate is tested and fixtured"
+  },
+  {
+   "gate": "dead-button",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEAD BUTTON PASSED · every declared action has a handler"
   },
   {
    "gate": "adapter-contract",
@@ -54,7 +78,7 @@
    "gate": "build-manifest",
    "status": "PASS",
    "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 1076 files · 30.4.0"
+   "detail": "BUILD MANIFEST CHECK PASSED · 1086 files · 30.4.0"
   },
   {
    "gate": "lint",
@@ -114,13 +138,13 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 187 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 179 ms"
   },
   {
    "gate": "audit-static",
    "status": "PASS",
    "rc": 0,
-   "detail": "STATIC AUDIT PASSED · 79 warning(s) recorded for the audit"
+   "detail": "STATIC AUDIT PASSED · 81 warning(s) recorded for the audit"
   },
   {
    "gate": "interface",
@@ -132,7 +156,7 @@
    "gate": "asset-versions",
    "status": "PASS",
    "rc": 0,
-   "detail": "ASSET VERSION CHECK PASSED · 198 files carry a content-hash ?v="
+   "detail": "ASSET VERSION CHECK PASSED · 202 files carry a content-hash ?v="
   },
   {
    "gate": "security",
@@ -318,7 +342,7 @@
    "gate": "api-map",
    "status": "PASS",
    "rc": 0,
-   "detail": "API_MAP CHECK PASSED · 120 namespaces · 10 load error(s)"
+   "detail": "API_MAP CHECK PASSED · 123 namespaces · 10 load error(s)"
   },
   {
    "gate": "wb-store",
@@ -414,7 +438,7 @@
    "gate": "standalone fresh (index)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-standalone.html is fresh (3458.5 KiB)"
+   "detail": "[OK] u3ve-standalone.html is fresh (3458.7 KiB)"
   },
   {
    "gate": "standalone fresh (synthesis)",
@@ -444,7 +468,7 @@
    "gate": "package manifest + coverage",
    "status": "PASS",
    "rc": 0,
-   "detail": "PACKAGE CHECK PASSED · 169 js modules with sha256, 5 artifacts fresh"
+   "detail": "PACKAGE CHECK PASSED · 172 js modules with sha256, 5 artifacts fresh"
   },
   {
    "gate": "archive completeness",
@@ -462,13 +486,13 @@
    "gate": "deploy-check",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEPLOY CHECK PASSED · 419 local references, 17 page(s), manifest complete"
+   "detail": "DEPLOY CHECK PASSED · 422 local references, 17 page(s), manifest complete"
   },
   {
    "gate": "deploy tree fresh",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEPLOY FRESHNESS PASSED · 282 files match a fresh build"
+   "detail": "DEPLOY FRESHNESS PASSED · 286 files match a fresh build"
   },
   {
    "gate": "embed bundle freshness",
@@ -571,6 +595,12 @@
    "status": "PASS",
    "rc": 0,
    "detail": "PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality"
+  },
+  {
+   "gate": "studio-handoff-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task"
   },
   {
    "gate": "pre-release",
