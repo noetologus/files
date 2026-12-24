@@ -91,14 +91,13 @@ check("monotone-allows-improvement", Q.monotone(before0, { total: 1, actionable:
 check("pipeline-reports-delta", P.ok && P.delta && typeof P.delta.total === "number", JSON.stringify(P.ok && P.delta));
 const empty = Q.pipeline({ schema: Q.SCHEMA, taskId: request.taskId, findings: [] }, base, { taskId: request.taskId });
 check("pipeline-refuses-empty-proposal", empty.ok === false && empty.code === "LQ-EVIDENCE", JSON.stringify(empty.code));
-// NOTE: the journal accepts an op whose target does not exist (remove of an unknown
-// id is appended as a no-op), so a dangling op is not a refusal path. It is recorded
-// as a known gap in PLAN.md rather than asserted here.
+// v32.1: the journal refuses an op whose target does not exist, so a dangling
+// proposal is rejected in the sandbox and never reaches a receipt.
 const dangling = Q.pipeline({
   schema: Q.SCHEMA, taskId: request.taskId,
   findings: [{ code: "LL-05", target: "comp:wind", claim: "remove an unknown component", evidence: ["comp:wind"], ops: [{ op: "remove", target: "comp:phantom" }] }]
 }, base, { taskId: request.taskId });
-check("pipeline-detects-dangling-effect", dangling.ok === false || dangling.delta.total >= 0, "dangling ops change nothing and are reported as such");
+check("pipeline-refuses-dangling-op", dangling.ok === false && dangling.code === "LQ-OP-REFUSED", JSON.stringify(dangling.code));
 
 // --- G. confirmation -------------------------------------------------------
 check("confirm-needs-human", Q.confirm(P, { at: AT }).code === "LQ-CONFIRM-ANON", "no name");
