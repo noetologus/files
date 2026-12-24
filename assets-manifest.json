@@ -422,12 +422,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 24200,
+      "bytes": 24501,
       "pages": [
         "atlas.html"
       ],
       "path": "assets/atlas/atlas.js",
-      "sha256": "d508950c154c984cc5d0d286b685ab13925d9129d029d7d6ffed52f16a5108fc"
+      "sha256": "f05959e7066f78ed41a9bd9ccf9bb22c527b12f838475f0df94b3aaccf039ba8"
     },
     {
       "artifacts": [

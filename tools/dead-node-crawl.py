@@ -24,6 +24,9 @@ PAGES = os.environ.get("U3VE_CRAWL_PAGES", "workbench.html,index.html,solver.htm
 LIMIT = int(os.environ.get("U3VE_CRAWL_LIMIT", "60"))
 SELECTOR = "button, [role=button], a[href], menuitem, input[type=checkbox], input[type=radio], select, [data-action]"
 SKIP_TAGS = {"OPTION", "OPTGROUP"}
+# A control that clears an empty field is a no-op by definition, not dead: give it
+# something to clear before judging it.
+CLEARISH = r"(clear|reset|empty|очист|сброс)"
 
 
 def free_port() -> int:
@@ -106,10 +109,15 @@ def run() -> int:
             entry = {"page": page_name, "clicked": 0, "dead": [], "errors": []}
             seen = 0
             index = 0
-            while seen < LIMIT:
+            passes = 0
+            while seen < LIMIT and passes < 2:
                 handles = page.query_selector_all(SELECTOR)
                 if index >= len(handles):
-                    break
+                    passes += 1
+                    if passes >= 2:
+                        break
+                    index = 0
+                    continue
                 handle = handles[index]
                 index += 1
                 try:
@@ -126,6 +134,18 @@ def run() -> int:
                     if disabled:
                         entry["clicked"] += 1
                         continue
+                    probe = False
+                    if tag in ("BUTTON", "A") and __import__("re").search(CLEARISH, label_text := (handle.inner_text() or ""), __import__("re").I):
+                        probe = page.evaluate("""() => {
+                          const t = document.querySelector('textarea, input[type=text], input:not([type])');
+                          if (!t) return false;
+                          const proto = Object.getPrototypeOf(t);
+                          const setter = Object.getOwnPropertyDescriptor(proto, 'value') && Object.getOwnPropertyDescriptor(proto, 'value').set;
+                          if (!setter) return false;
+                          setter.call(t, 'crawl-probe');
+                          t.dispatchEvent(new Event('input', { bubbles: true }));
+                          return true;
+                        }""")
                     if tag == "SELECT":
                         # A native dropdown opens no DOM mutation; switch the value and
                         # require the page to react to the change instead.
@@ -148,8 +168,17 @@ def run() -> int:
                     if pending_http:
                         for status, url in pending_http[:3]:
                             report["failedRequests"].append(f"{page_name}:{label}:{status}:{url}")
+                    if probe:
+                        still = page.evaluate("""() => {
+                          const t = document.querySelector('textarea, input[type=text], input:not([type])');
+                          return !!t && String(t.value).indexOf('crawl-probe') >= 0;
+                        }""")
+                        mutated = mutated or not still
                     if not mutated and not navigated and not opened and not repainted:
-                        entry["dead"].append({"label": label, "tag": tag})
+                        entry["dead"].append({"label": label, "tag": tag,
+                            "html": (handle.evaluate("e => e.outerHTML") or "")[:220],
+                            "id": handle.evaluate("e => e.id || null"),
+                            "cls": handle.evaluate("e => (e.className || '').toString().slice(0, 60)")})
                         report["dead"].append(f"{page_name}:{label}")
                     if navigated:
                         page.go_back(wait_until="networkidle", timeout=15000)

@@ -3,7 +3,7 @@
   "pages": [
     {
       "page": "workbench.html",
-      "clicked": 2,
+      "clicked": 8,
       "dead": [],
       "errors": []
     },
@@ -16,34 +16,19 @@
     {
       "page": "solver.html",
       "clicked": 10,
-      "dead": [
-        {
-          "label": "Actual load \u00b7 MW Actual generation per t",
-          "tag": "SELECT"
-        }
-      ],
+      "dead": [],
       "errors": []
     },
     {
       "page": "nexus.html",
-      "clicked": 10,
-      "dead": [
-        {
-          "label": "Actual load \u00b7 MW Actual generation per t",
-          "tag": "SELECT"
-        }
-      ],
+      "clicked": 9,
+      "dead": [],
       "errors": []
     },
     {
       "page": "mathesis.html",
-      "clicked": 12,
-      "dead": [
-        {
-          "label": "Actual load \u00b7 MW Actual generation per t",
-          "tag": "SELECT"
-        }
-      ],
+      "clicked": 11,
+      "dead": [],
       "errors": []
     },
     {
@@ -53,13 +38,9 @@
       "errors": []
     }
   ],
-  "dead": [
-    "solver.html:Actual load \u00b7 MW Actual generation per t",
-    "nexus.html:Actual load \u00b7 MW Actual generation per t",
-    "mathesis.html:Actual load \u00b7 MW Actual generation per t"
-  ],
+  "dead": [],
   "console": [],
   "failedRequests": [],
-  "ok": false,
+  "ok": true,
   "transientRequests": []
 }

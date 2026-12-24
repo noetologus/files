@@ -188,6 +188,10 @@
       "</div><div class=\"detail-side\">" + dataPanel(node) + "</div></div></div>";
     var sel = $("#dataset-select");
     if (sel && loadedDatasetFor(node)) sel.value = loadedDatasetFor(node).dataset || sel.value;
+    // v32: choosing a dataset used to do nothing until a separate button was
+    // pressed, which reads as a dead control. Offline-first means the demo set
+    // loads on change; the Load button still covers explicit reloads.
+    if (sel) sel.onchange = function () { loadDataset(node, "demo"); };
     var up = $("#data-upload");
     if (up) up.onchange = function () {
       var file = up.files && up.files[0];
