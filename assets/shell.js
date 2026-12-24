@@ -1083,12 +1083,31 @@
     }
 
     function openStand() {
-      var types = {};
-      S.gate.materialized.ir.components.forEach(function (c) { types[c.type] = 1; });
-      var model = types.Battery ? "sim-energy-storage" : types.HeatPump ? "sim-heat-day" : "sim-energy-day";
-      var url = "index.html?model=" + encodeURIComponent(model) + "&context=" + encodeURIComponent(S.project.title) + "&v=" + Date.now();
+      // v32: the stand must plot *this* model. The spec is sealed with the same
+      // envelope the Mathesis handoff uses, so the stand adopts it identically.
+      var spec = null;
+      if (S.gate && S.gate.system && U.WorkbenchStand && U.WorkbenchM2) {
+        var bank = U.WorkbenchM2.bankFromGate(S.gate);
+        spec = U.WorkbenchStand.toStandSpec(bank, {
+          title: S.project.title, projectId: S.project.id, stateHash: S.gate.stateHash,
+          branch: S.project.head.branch, commit: S.project.head.commit, at: new Date().toISOString()
+        });
+      }
+      if (!spec) { status("stand needs a compiled model with at least three equations", true); return; }
+      if (U.Handoff && U.TransferLocal && U.BrowserClock) {
+        var sealed = U.Handoff.seal("model-spec", spec, {
+          origin: { page: "workbench", action: "open-in-stand" },
+          appVersion: (U.VERSION && U.VERSION.text) || "unknown", clock: U.BrowserClock
+        });
+        if (!sealed.ok) { status("stand handoff refused · " + (sealed.code || "seal"), true); return; }
+        var channel = U.TransferLocal.create({ storage: global.localStorage, key: "u3ve.handoff.spec", clock: U.BrowserClock });
+        var offered = channel.offer(sealed.envelope);
+        if (!offered.ok) { status("stand handoff refused · " + (offered.code || "offer"), true); return; }
+      }
+      var url = "index.html?from=workbench&model=" + encodeURIComponent(spec.id) +
+        "&context=" + encodeURIComponent(S.project.title) + "&v=" + Date.now();
       global.open(url, "_blank");
-      status("stand opened · " + model);
+      status("stand opened · " + Object.keys(spec.exprs).length + " series from " + S.project.title);
     }
 
     function renameProject() {

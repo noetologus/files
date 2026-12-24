@@ -6,9 +6,9 @@
       "sha256": "621ea54b50d3316997df6a6b175e37d160b3d18e26ad206378da485052fcf5db"
     },
     {
-      "bytes": 3541469,
+      "bytes": 3541679,
       "path": "u3ve-standalone.html",
-      "sha256": "3a71d8e4479c392a3d803bf04af25a3bd42ecdf184cae77ea5d5857031c8bf7d"
+      "sha256": "4abc3dcd9209b5aead77bd201ba833f1d2374b7010ab11c0be4390a3f16bc8dd"
     },
     {
       "bytes": 4265353,
@@ -199,6 +199,7 @@
     "assets/vendor/three.min.js",
     "assets/version.js",
     "assets/workbench-m2.js",
+    "assets/workbench-stand.js",
     "assets/workbench.css",
     "assets/worker.js",
     "assets/xray.js"
@@ -229,7 +230,8 @@
       "pages": [
         "index.html",
         "mathesis.html",
-        "synthesis.html"
+        "synthesis.html",
+        "workbench.html"
       ],
       "path": "assets/adapters/clock-browser.js",
       "sha256": "18c0aef79dcbd0a2237e952b8fcac0a6736484ab9c6d119de37dd4df5e4eec95"
@@ -283,7 +285,8 @@
       "bytes": 1824,
       "pages": [
         "mathesis.html",
-        "synthesis.html"
+        "synthesis.html",
+        "workbench.html"
       ],
       "path": "assets/adapters/transfer-local.js",
       "sha256": "fc21fe46bf4a46b333913b6c6f6a15cbd9ec003b8d5f64f731b59d7276db6d2f"
@@ -303,23 +306,23 @@
     },
     {
       "artifacts": [],
-      "bytes": 16543,
+      "bytes": 17979,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/aggregate.js",
-      "sha256": "086b4d5c2cceafb2e8cf0a006b65f829849ce16cc2c3c5f6cc1897f32667f546"
+      "sha256": "da9f7b692b6ef622c78bbc6020b492d70918af3407dbfca3ca3a334416da2dab"
     },
     {
       "artifacts": [
         "u3ve-standalone.html"
       ],
-      "bytes": 113363,
+      "bytes": 113790,
       "pages": [
         "index.html"
       ],
       "path": "assets/app.js",
-      "sha256": "ec5066ba6e8916f6d0a8b5eb6c296bb1cdc1c6c1d942c77796d4a642f75976e4"
+      "sha256": "14d094cae0187eb854257aa750871a48d49f5b9a027fe5db7ff434e0a5da1042"
     },
     {
       "artifacts": [
@@ -480,6 +483,13 @@
       ],
       "path": "assets/data/binding.js",
       "sha256": "f4938ae30b127b9bff9a6bbd23eae4507365558e8df9d59e6fcbd7a5aae9cff8"
+    },
+    {
+      "artifacts": [],
+      "bytes": 4036,
+      "pages": [],
+      "path": "assets/data/concepts.js",
+      "sha256": "dfd0be1c599393249b61cdcb4cd682eaeb79ad03130a681ebda9f280cf316a48"
     },
     {
       "artifacts": [
@@ -979,12 +989,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 34887,
+      "bytes": 35617,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/journal.js",
-      "sha256": "35f94104bef8dd73f5df84e2e6aa04f887fe7e21e3a7b35298caf8082288227f"
+      "sha256": "0d6b0987debb47e99edab9f6cc7762e50a2b33058f5c3707758b91639ae80ad7"
     },
     {
       "artifacts": [],
@@ -1474,12 +1484,19 @@
     },
     {
       "artifacts": [],
-      "bytes": 76570,
+      "bytes": 10487,
+      "pages": [],
+      "path": "assets/semantic.js",
+      "sha256": "20d20d9c77ba6f3a5a64869e00690e062d54d2475fca28c9fd25f86829a50d5a"
+    },
+    {
+      "artifacts": [],
+      "bytes": 77807,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/shell.js",
-      "sha256": "bb0375a2d357b3f83969e200fea521ebcd8710ab2906cad8e70276ad28923ea6"
+      "sha256": "f9d7f26f3b4241389456064c72c985413a0b87ba914e7907de3c1c48666e8a4b"
     },
     {
       "artifacts": [

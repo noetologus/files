@@ -70,11 +70,18 @@
         if (spec.ok && spec.payload && spec.payload.id && !U.Catalog.byId[spec.payload.id]) {
           var adopted = U.Catalog.normalize ? U.Catalog.normalize(spec.payload) : spec.payload;
           adopted.custom = true; adopted.transient = true; adopted._compiled = null;
-          adopted.provenance = Object.assign({}, adopted.provenance, { sourcePage: "mathesis", handoffId: spec.envelope.envelopeId });
+          // The origin is what the envelope says, not what this page used to assume:
+          // a workbench handoff must not be relabelled as a Mathesis one.
+          var originPage = (spec.envelope && spec.envelope.origin && spec.envelope.origin.page) || "mathesis";
+          adopted.provenance = Object.assign({}, adopted.provenance, { sourcePage: originPage, handoffId: spec.envelope.envelopeId });
           U.Catalog.register(adopted);
           localStorage.removeItem("u3ve.handoff.spec");
           var badge = document.getElementById("ix-adopt");
-          if (badge) { badge.hidden = false; badge.textContent = "from Mathesis · " + adopted.id; }
+          if (badge) {
+            var src = adopted.provenance && adopted.provenance.sourcePage === "workbench" ? "Workbench" : "Mathesis";
+            badge.hidden = false;
+            badge.textContent = "from " + src + " · " + adopted.id;
+          }
         } else if (!spec.ok) {
           localStorage.removeItem("u3ve.handoff.spec");
           if (U.HandoffPanel) U.HandoffPanel.log(spec.code, { channel: "localStorage" });

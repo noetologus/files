@@ -113,6 +113,27 @@
     children = arr(children);
     if (children.length > MAX_CHILDREN) diagnostics.push(diag("CAP-CHILDREN", "aggregate", "more than " + MAX_CHILDREN + " children", "split the aggregate or raise the limit deliberately"));
     if (children.length < 1) diagnostics.push(diag("CHILD-NOT-FOUND", "aggregate", "no child projects", "add at least one project"));
+    // v32 §2.1: the conceptual gate runs BEFORE any structural compilation. Two
+    // models that both say "electrical/flow/MW" can still mean different things;
+    // glueing them is refused with a reason instead of producing a plausible lie.
+    var calCache = {};
+    var materialOf = function (child) {
+      var key = String(child.alias);
+      if (!(key in calCache)) calCache[key] = child.project ? U.Journal.materialize(child.project, child.branch || "main", child.commit || null) : null;
+      return calCache[key];
+    };
+    var calInput = children.map(function (child) {
+      var mat = materialOf(child);
+      return { alias: child.alias, model: mat ? mat.ir : null, interface: mat ? mat.interface : null, assumptions: child.assumptions };
+    });
+    var semantic = U.Semantic ? U.Semantic.align(calInput) : { rows: [], gates: [], unmapped: 0 };
+    var reconcile = U.Semantic ? U.Semantic.reconcile(calInput) : { gates: [] };
+    var conceptual = arr(semantic.gates).concat(arr(reconcile.gates));
+    // INFO hints stay out of `diagnostics` so a structurally clean aggregate reads
+    // clean; they travel in semanticGates for the certificate and the panel.
+    conceptual.filter(function (g) { return g.severity !== "INFO"; }).forEach(function (g) {
+      diagnostics.push(diag(g.code, g.target || "aggregate", g.why, g.unlock, g.severity === "BLOCK" ? "error" : "warn"));
+    });
     var ir = U.NexusIR ? U.NexusIR.empty({ title: opts.title || "Aggregate" }) : { schema: "u3ve.nexus/1.0", components: [], connections: [], fragments: [], datasets: [] };
     ir.id = opts.id || "aggregate";
     ir.components = []; ir.connections = []; ir.fragments = []; ir.datasets = [];
@@ -123,7 +144,7 @@
       if (aliases[alias]) { diagnostics.push(diag("SYMBOL-CONFLICT", "alias:" + alias, "duplicate alias", "rename one child")); return; }
       aliases[alias] = 1;
       if (!child.project) { diagnostics.push(diag("CHILD-NOT-FOUND", alias, "project is missing", "import the child project")); return; }
-      var mat = U.Journal.materialize(child.project, child.branch || "main", child.commit || null);
+      var mat = materialOf(child);
       var actual = U.Hash.stateHash({ ir: mat.ir, interface: mat.interface, pins: mat.pins });
       if (child.stateHash && child.stateHash !== actual) {
         diagnostics.push(diag("PIN-STATE-MISMATCH", alias, "pin stateHash " + child.stateHash + " but the child is " + actual, "update the pin or restore the pinned version"));
@@ -194,6 +215,7 @@
     if (project.aggregate.depth > MAX_DEPTH) diagnostics.push(diag("CAP-DEPTH", "aggregate", "nesting exceeds " + MAX_DEPTH, "flatten the aggregate"));
     var ok = !diagnostics.some(function (d) { return d.severity === "error"; });
     return { ok: ok, project: project, ir: ir, interface: iface, pins: pins, diagnostics: diagnostics,
+      alignment: semantic.rows, conceptConfidence: semantic.confidence, semanticGates: conceptual,
       stateHash: U.Hash.stateHash({ ir: ir, interface: iface, pins: pins }) };
   }
 
