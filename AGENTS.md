@@ -971,3 +971,19 @@ network at runtime. Three pages share one runtime:
   a full archive only after `build-release.py`, or it ships without the newest files.
 - `file_editor` creates files 0600; `deploy-check` refuses served files that are not
   world-readable, so `chmod 644` new assets before building `dist/`.
+
+## v32 shipped (tag v32, version 32.0.0)
+- `assets/llm-quality.js` (`U.LLMQuality`) is the §10–§11 contract: closed schema
+  (unknown keys are problems), evidence that must resolve to a real id, a sandbox on a
+  deep copy through `Journal.append` + gates, a monotone rule, and a
+  `u3ve.quality-receipt/1.0` that needs a named human and an ISO time. An answer
+  cannot set its own `source`; the repository rewrites it to `llm`.
+- A proposal with no analyzer available is refused (`LQ-NO-EVIDENCE`): an unproven
+  improvement is not an improvement.
+- Version sweep: `tools/set_version.py 32` rewrites every carrier; `solver.html` is
+  one of them now (its wordmark sits inside a `<span>` and was missed once).
+- `pre-release-check.py` compares the major with `version.json`, not a literal.
+- `deploy-site.py` copies `assets/` from the git index: commit new modules before
+  building `dist/`, or `deploy-check`/`audit-static` fail with a missing asset.
+- Gates: 104, 0 failed, 0 skipped. Archives: `u3ve-v32.0-full.zip`,
+  `u3ve-solver-plus-v32.zip`.
