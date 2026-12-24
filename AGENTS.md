@@ -987,3 +987,21 @@ network at runtime. Three pages share one runtime:
   building `dist/`, or `deploy-check`/`audit-static` fail with a missing asset.
 - Gates: 104, 0 failed, 0 skipped. Archives: `u3ve-v32.0-full.zip`,
   `u3ve-solver-plus-v32.zip`.
+
+## v32.1: references, crawl depth, archive freshness
+- `Journal.validateOp` resolves an op target before the write (`comp:`, `conn:`,
+  `eq:`, `iface:`) and refuses an unknown one with the existing
+  `TARGET-NOT-FOUND`; a fragment introduced earlier in the same branch counts as
+  existing. Opaque targets stay permissive. Gate: `v32-refs` (`tests/test_v32_refs.mjs`).
+- `tools/dead-node-crawl.py` walks `[data-tab]`/`[data-panel]`/`[data-accordion]`
+  states: each state starts from a clean shell (`localStorage.clear()` + `goto`,
+  never `reload` — after a navigation `reload` returns the wrong page). Depth is
+  a contract: a page with fewer than two states fails `[SHALLOW]`. Current:
+  29 states, 2873 controls.
+- `tools/package.py` reuses an existing archive unless `--force` is passed. A
+  build once shipped a Solver Plus zip whose `solver.html` said `v30.4`.
+  `tools/pre-release-check.py` now reads the wordmark inside every archive of the
+  current release and compares it with `version.json`.
+- `assets/data/core.js` resolves `U.Ontology` at use time (`O()`), so load order
+  against `assets/ontology.js` no longer matters. `tools/api-map.js` reports
+  browser-only modules separately; load errors should stay at 0.

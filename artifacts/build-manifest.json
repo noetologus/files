@@ -50,8 +50,8 @@
     },
     {
       "path": "AGENTS.md",
-      "size": 65367,
-      "sha256": "4c9342c700dd590950134567d1f42b24e2b72461db0a46af994fcd511474ee5c"
+      "size": 66598,
+      "sha256": "cfe3df3784f176c681abe22277f5c642f25eb2a0aa3d2742322d6a2341171711"
     },
     {
       "path": "ANALYSIS_V6.md",
@@ -225,8 +225,8 @@
     },
     {
       "path": "PLAN.md",
-      "size": 16552,
-      "sha256": "cc1a6bd8602b403666765a8b13e157764f8ab88ac73e1a079df94e47c74602c4"
+      "size": 17648,
+      "sha256": "10be1703b4277733fc01e54804e7f08ad96e746b2078fa0c81b61c92526fd66a"
     },
     {
       "path": "PORTING_REPORT.md",
@@ -5461,6 +5461,6 @@
   ],
   "counts": {
     "files": 1091,
-    "bytes": 82033400
+    "bytes": 82035727
   }
 }
