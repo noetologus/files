@@ -3,7 +3,7 @@
   "pages": [
     {
       "page": "workbench.html",
-      "clicked": 8,
+      "clicked": 2,
       "dead": [],
       "errors": []
     },
@@ -21,7 +21,7 @@
     },
     {
       "page": "nexus.html",
-      "clicked": 9,
+      "clicked": 3,
       "dead": [],
       "errors": []
     },

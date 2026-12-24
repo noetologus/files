@@ -10,7 +10,7 @@ tab-integrity	PASS	0	TAB INTEGRITY PASSED
 op-coverage	PASS	0	OP COVERAGE PASSED · every op kind has UI and test
 version-parity	PASS	0	VERSION PARITY PASSED · 30.4.0 (release v30)
 coverage	PASS	0	COVERAGE GATE PASSED · artifacts/coverage.json
-build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 1086 files · 30.4.0
+build-manifest	FAIL	1	BUILD MANIFEST CHECK FAILED · 12 problem(s)
 lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
 v21-tests	PASS	0	125 passed, 0 failed
 solver-plus	PASS	0	solver plus: certificate carries entity classes with the rule behind each class
@@ -98,5 +98,5 @@ llm-panel-e2e	PASS	0	53/53 checks passed
 llm-relay-e2e	PASS	0	25/25 checks passed
 workbench-e2e	PASS	0	PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality
 studio-handoff-e2e	PASS	0	STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task
-dead-node-crawl	FAIL	1	DEAD NODE CRAWL FAILED
+dead-node-crawl	PASS	0	DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests
 pre-release	FAIL	1	PRE-RELEASE CHECK FAILED · 1 problem(s)

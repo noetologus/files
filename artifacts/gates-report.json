@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-24T12:11:48.161777+00:00",
+ "at": "2026-12-24T12:24:00.714594+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -76,9 +76,9 @@
   },
   {
    "gate": "build-manifest",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 1086 files · 30.4.0"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "BUILD MANIFEST CHECK FAILED · 12 problem(s)"
   },
   {
    "gate": "lint",
@@ -604,9 +604,9 @@
   },
   {
    "gate": "dead-node-crawl",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "DEAD NODE CRAWL FAILED"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests"
   },
   {
    "gate": "pre-release",
