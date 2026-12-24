@@ -9,7 +9,7 @@
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
-  var VERSION = "32.1";
+  var VERSION = "32.2";
   var doc = global.document;
 
   function enc(v) { return encodeURIComponent(v); }
@@ -2610,7 +2610,7 @@
   }
 
   U.Universal = {
-    version: "32.1", prepare: prepare, mount: mount, fromUrl: fromUrl,
+    version: "32.2", prepare: prepare, mount: mount, fromUrl: fromUrl,
     apply: apply, auto: auto, datasetToModel: datasetToModel
   };
 

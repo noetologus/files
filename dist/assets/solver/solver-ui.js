@@ -5,7 +5,34 @@
   "use strict";
   var U = global.U3VE = global.U3VE || {};
   var Core = U.SolverCore, Charts = U.SolverCharts;
-  var state = { mode: "solve", problem: null, result: null, chart: "convergence", busy: false, engine: "builtin", pins: { A: null, B: null } };
+  var state = { mode: "solve", problem: null, result: null, chart: "convergence", busy: false, engine: "builtin", pins: { A: null, B: null }, incoming: null };
+  var tabsApi = null;
+
+    /* v32.2 · the task tab shows what arrived from Synthesis or Mathesis before the
+       run, including the envelope checksum, so the numbers can be traced back. */
+    function refreshTask() {
+      var box = $("solver-task-envelope"), source = $("solver-task-source");
+      if (!box) return;
+      var pending = state.incoming;
+      if (!pending) {
+        box.textContent = "Входящих конвертов нет. Откройте Solver из Synthesis или Mathesis, либо вставьте модель на вкладке «Решение».";
+        if (source) source.textContent = "—";
+        return;
+      }
+      var env = pending.envelope || {};
+      var origin = env.origin || {};
+      box.textContent = [
+        "schema: " + (env.schema || pending.schema || "—"),
+        "kind: " + (env.kind || "—"),
+        "origin: " + (origin.page || "—") + " → " + (origin.action || "—"),
+        "checksum: " + (env.checksum || "—"),
+        "expiresAt: " + (env.expiresAt ? new Date(env.expiresAt * 1000).toISOString() : "—"),
+        "mode: " + ((pending.meta && pending.meta.mode) || "solve"),
+        "text: " + String(pending.text || "").length + " символов"
+      ].join("\n");
+      if (source) source.textContent = (origin.page || "handoff") + " · " + ((pending.meta && pending.meta.title) || "bank");
+    }
+
 
   var MODES = {
     solve: { label: "Solve", hint: "Find x from equations and constraints. Linear, nonlinear, square and least-squares systems." },
@@ -735,6 +762,18 @@
     ["solver-variable", "solver-output"].forEach(function (id) { var n = $(id); if (n) n.addEventListener("change", function () { if (state.problem) run(); }); });
     if ($("solver-engine")) $("solver-engine").addEventListener("change", function () { refreshEngineState(); });
     if ($("solver-engine-load")) $("solver-engine-load").addEventListener("click", function () { loadSelectedEngine().catch(function () {}); });
+    if ($("solver-task-accept")) $("solver-task-accept").addEventListener("click", function () {
+      if (tabsApi) tabsApi.show("run");
+      run();
+    });
+    if ($("solver-task-import")) $("solver-task-import").addEventListener("click", function () {
+      var source = $("solver-import");
+      if (source) source.click();
+    });
+    if ($("solver-task-clear")) $("solver-task-clear").addEventListener("click", function () {
+      state.incoming = null;
+      refreshTask();
+    });
     global.addEventListener("resize", function () { if (state.result) drawChart(); });
   }
 
@@ -743,9 +782,21 @@
   function init() {
     if (!Core || !Charts) { setStatus("solver modules failed to load", "error"); return; }
     bind();
+    if (U.Tabs) {
+      tabsApi = U.Tabs.init({
+        bar: $("solver-tabs"),
+        panels: Array.prototype.slice.call(document.querySelectorAll("[data-tab-panel]")),
+        key: "u3ve.solver.tab",
+        storage: localStorage,
+        onChange: function (id) { if (id === "task") refreshTask(); }
+      });
+      if (state.incoming && tabsApi) tabsApi.show("task");
+    }
+    refreshTask();
     var qp = null;
     try { qp = new URLSearchParams(location.search); } catch (e) {}
     var pending = U.SolverHandoff ? U.SolverHandoff.consume() : null;
+    state.incoming = pending || null;
     var wantedMode = pending && pending.meta && pending.meta.mode || (qp && qp.get("mode"));
     if (wantedMode && MODES[wantedMode]) {
       setMode(wantedMode, false);

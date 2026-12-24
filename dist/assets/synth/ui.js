@@ -671,6 +671,94 @@
       if (!res.ok) { toast(res.message || "Could not open Solver"); return; }
       location.href = "solver.html?from=synthesis";
     });
+    /* v32.2 · the handoff tab. The old buttons keep working; the new ones delegate
+       to them, so there is one implementation of each transfer, not two. */
+    var ALIAS = {
+      "sy-go-mathesis": "sy-send-back",
+      "sy-go-solver": "synth-solver",
+      "sy-go-stand": "synth-open",
+      "sy-go-export": "synth-export",
+      "sy-go-copy": "synth-copy",
+      "sy-go-import": "sy-import-btn"
+    };
+    Object.keys(ALIAS).forEach(function (id) {
+      var button = $("#" + id);
+      if (!button) return;
+      button.addEventListener("click", function () {
+        var source = $("#" + ALIAS[id]);
+        if (source) source.click();
+        refreshTransfer();
+      });
+    });
+
+    function transferText(id, text) {
+      var node = $("#" + id);
+      if (node) node.textContent = text;
+    }
+
+    function refreshTransfer() {
+      var box = $("#synth-envelope");
+      var targets = ["sy-target-mathesis", "sy-target-solver", "sy-target-stand"];
+      if (!state.bank) {
+        targets.forEach(function (id) { transferText(id, "банк ещё не разобран"); });
+        if (box) box.textContent = "Сначала разберите банк на вкладке «Банк» — тогда конверт соберётся здесь.";
+        return;
+      }
+      var lines = [];
+      if (U.Handoff && U.BrowserClock) {
+        var sealed = U.Handoff.seal("bank", state.bank, {
+          origin: { page: "synthesis", action: "send-bank-back" }, clock: U.BrowserClock
+        });
+        if (sealed.ok) {
+          var env = sealed.envelope;
+          lines.push("schema: " + env.schema,
+                     "kind: " + env.kind,
+                     "origin: " + env.origin.page + " → " + env.origin.action,
+                     "checksum: " + env.checksum,
+                     "expiresAt: " + new Date(env.expiresAt * 1000).toISOString(),
+                     "envelopeId: " + env.envelopeId,
+                     "payload: " + (state.bank.equations || []).length + " уравнений, " +
+                       (state.bank.symbols || []).length + " символов");
+          transferText("sy-target-mathesis", "готов · " + String(env.checksum).slice(0, 20) + "…");
+        } else {
+          transferText("sy-target-mathesis", sealed.code || "не готов");
+        }
+      }
+      if (U.SolverHandoff && U.SolverHandoff.fromBank) {
+        try {
+          var text = U.SolverHandoff.fromBank(state.bank);
+          transferText("sy-target-solver", "готов · " + text.length + " символов модели");
+        } catch (e) { transferText("sy-target-solver", "не готов: " + e.message); }
+      }
+      if (U.Synthesis && U.Synthesis.toModel) {
+        try {
+          var model = U.Synthesis.toModel(state.bank, optionsFromUI());
+          transferText("sy-target-stand", "готов · " + ((model.equations || []).length) + " уравнений");
+        } catch (e) { transferText("sy-target-stand", "не готов: " + e.message); }
+      }
+      if (U.Handoff && U.TransferLocal && U.BrowserClock) {
+        try {
+          var incoming = U.TransferLocal.create({ storage: localStorage, key: "u3ve.handoff.bank", clock: U.BrowserClock })
+            .read(Math.floor(Date.now() / 1000));
+          if (incoming && incoming.ok) {
+            lines.push("", "входящий: " + incoming.envelope.kind + " от " + incoming.envelope.origin.page +
+              ", checksum " + incoming.envelope.checksum);
+          }
+        } catch (e) {}
+      }
+      if (box) box.textContent = lines.length ? lines.join("\n") : "Конверт не собрался: нет банка.";
+    }
+    U.SynthUI.refreshTransfer = refreshTransfer;
+    if (U.Tabs) {
+      U.Tabs.init({
+        bar: $("#synth-tabs"),
+        panels: Array.prototype.slice.call(document.querySelectorAll("[data-tab-panel]")),
+        key: "u3ve.synth.tab",
+        storage: localStorage,
+        onChange: function (id) { if (id === "handoff") refreshTransfer(); }
+      });
+    }
+    refreshTransfer();
     window.addEventListener("resize", function () { if (state.scene3d) state.scene3d.resize(); });
     setTimeout(function () { if (state.scene3d) state.scene3d.resize(); }, 60);
   }

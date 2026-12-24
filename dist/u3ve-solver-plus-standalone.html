@@ -14,7 +14,7 @@
 (function (root) {
 "use strict";
 var U = root.U3VE = root.U3VE || {};
-U.VERSION = { text: "32.1", full: "32.1.0" };
+U.VERSION = { text: "32.2", full: "32.2.0" };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script>
@@ -1806,6 +1806,7 @@ border-radius: 3px; padding: 5px 6px; font: 10px var(--mono);
 .solver-engine-badge.mip { color: var(--amber); border-color: rgba(var(--amber-rgb), .4); }
 .top-actions [aria-current="page"] { color: var(--cyan); border-color: rgba(var(--accent-rgb), .45); }
 </style>
+<link rel="stylesheet" href="assets/tabs.css?v=adf37fe1ef"/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3Z' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3Ccircle cx='16' cy='19' r='3' fill='%23ffb15c'/%3E%3C/svg%3E">
 </head>
 <body class="solver-body">
@@ -1821,7 +1822,7 @@ border-radius: 3px; padding: 5px 6px; font: 10px var(--mono);
       </svg>
     </div>
     <div class="brand-text">
-      <div class="wordmark">U3VE <span>v32.1</span></div>
+      <div class="wordmark">U3VE <span>v32.2</span></div>
       <div class="tagline">Solver Workbench · model → solution → evidence</div>
     </div>
   </div>
@@ -1842,7 +1843,26 @@ border-radius: 3px; padding: 5px 6px; font: 10px var(--mono);
 </header>
 
 <main class="solver-shell" id="solver-main">
-  <section class="card solver-panel" aria-labelledby="solver-problem-title">
+  <div class="studio-tabs" id="solver-tabs" role="tablist" aria-label="Solver stages" style="grid-column:1/-1">
+    <button type="button" class="studio-tab" role="tab" data-tab="task" aria-selected="true" aria-controls="solver-panel-task"><b>Задача</b><small>что пришло из Synthesis</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="run" aria-selected="false" aria-controls="solver-panel-problem"><b>Решение</b><small>модель → ответ</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="evidence" aria-selected="false" aria-controls="solver-panel-cert"><b>Доказательства</b><small>сертификат и возврат</small></button>
+  </div>
+
+  <section class="card solver-panel" id="solver-panel-task" data-tab-panel="task" aria-labelledby="solver-task-title" style="grid-column:1/-1">
+    <div class="solver-panel-head">
+      <div><div class="eyebrow">00 · TASK</div><h2 id="solver-task-title">What arrived</h2></div>
+      <span class="tag" id="solver-task-source">—</span>
+    </div>
+    <p class="solver-lead">Synthesis or Mathesis sends a sealed envelope: schema, kind, origin, checksum and a 24-hour TTL. The text below is the model that will be solved — nothing is executed.</p>
+    <div class="transfer-envelope" id="solver-task-envelope" aria-live="polite">Входящих конвертов нет. Откройте Solver из Synthesis или Mathesis, либо вставьте модель на вкладке «Решение».</div>
+    <div class="solver-actions">
+      <button class="btn primary" id="solver-task-accept" type="button">Принять и решить</button>
+      <button class="btn ghost" id="solver-task-import" type="button">Импорт банка</button>
+      <button class="btn ghost" id="solver-task-clear" type="button">Отклонить</button>
+    </div>
+  </section>
+  <section class="card solver-panel" id="solver-panel-problem" data-tab-panel="run" aria-labelledby="solver-problem-title">
     <div class="solver-panel-head">
       <div><div class="eyebrow">01 · PROBLEM</div><h1 id="solver-problem-title">What should be solved</h1></div>
       <span class="tag">static · deterministic</span>
@@ -1896,7 +1916,7 @@ border-radius: 3px; padding: 5px 6px; font: 10px var(--mono);
   </section>
 
   <div class="solver-center">
-    <section class="card solver-panel" aria-labelledby="solver-verdict-title">
+    <section class="card solver-panel" id="solver-panel-verdict" data-tab-panel="run" aria-labelledby="solver-verdict-title">
       <div class="solver-panel-head">
         <div><div class="eyebrow">02 · VERDICT</div><h2 id="solver-verdict-title">What the run found</h2></div>
         <span class="tag">live evidence</span>
@@ -1909,7 +1929,7 @@ border-radius: 3px; padding: 5px 6px; font: 10px var(--mono);
       <div id="solver-chart-note" class="solver-chart-note"></div>
     </section>
 
-    <section class="card solver-panel" aria-labelledby="solver-evidence-title">
+    <section class="card solver-panel" id="solver-panel-evidence" data-tab-panel="run evidence" aria-labelledby="solver-evidence-title">
       <div class="solver-panel-head">
         <div><div class="eyebrow">03 · EVIDENCE</div><h2 id="solver-evidence-title">Constraints, iterations, roots</h2></div>
         <span class="tag">no hidden state</span>
@@ -1923,11 +1943,11 @@ border-radius: 3px; padding: 5px 6px; font: 10px var(--mono);
   </div>
 
   <aside class="solver-inspector" aria-label="Inspector">
-    <section class="card solver-panel" aria-labelledby="solver-metrics-title">
+    <section class="card solver-panel" id="solver-panel-metrics" data-tab-panel="run evidence" aria-labelledby="solver-metrics-title">
       <div class="solver-panel-head"><div><div class="eyebrow">04 · DIAGNOSTICS</div><h2 id="solver-metrics-title">Machine state</h2></div></div>
       <div id="solver-metrics"></div>
     </section>
-    <section class="card solver-panel" aria-labelledby="solver-export-title">
+    <section class="card solver-panel" id="solver-panel-export" data-tab-panel="evidence" aria-labelledby="solver-export-title">
       <div class="solver-panel-head"><div><div class="eyebrow">05 · HANDOFF</div><h2 id="solver-export-title">Take it with you</h2></div></div>
       <p class="solver-lead">Export the complete problem, solution, trace and diagnostics as one JSON envelope. Nothing leaves the browser.</p>
       <div class="solver-export">
@@ -1940,7 +1960,7 @@ border-radius: 3px; padding: 5px 6px; font: 10px var(--mono);
         <b>Contract</b> · <code>u3ve.solver.solution/1.1</code>
       </div>
     </section>
-    <section class="card solver-panel" aria-labelledby="solver-cert-title">
+    <section class="card solver-panel" id="solver-panel-cert" data-tab-panel="evidence" aria-labelledby="solver-cert-title">
       <div class="solver-panel-head"><div><div class="eyebrow">06 · CERTIFICATE</div><h2 id="solver-cert-title">Independent check</h2></div><span class="tag" id="solver-cert-verdict">—</span></div>
       <p class="solver-lead">Every run carries a deterministic certificate: finite values, equation residuals, constraint satisfaction, uniqueness and a digest. Verify recomputes the evidence, it does not trust the first run.</p>
       <div id="solver-certificate"></div>
@@ -1953,7 +1973,7 @@ border-radius: 3px; padding: 5px 6px; font: 10px var(--mono);
       <div id="solver-compare" class="solver-table-wrap" style="margin-top:10px"></div>
     </section>
 
-    <section class="card solver-panel" aria-labelledby="solver-about-title">
+    <section class="card solver-panel" id="solver-panel-about" data-tab-panel="evidence" aria-labelledby="solver-about-title">
       <div class="solver-panel-head"><div><div class="eyebrow">07 · METHOD</div><h2 id="solver-about-title">What runs</h2></div></div>
       <div class="solver-metrics">
         <dt>linear</dt><dd>LU / least squares</dd>
@@ -1970,7 +1990,7 @@ border-radius: 3px; padding: 5px 6px; font: 10px var(--mono);
   </aside>
 </main>
 <footer class="solver-footer">
-  <b>U3VE Solver Workbench v25.0 · Solver Plus</b> · static, offline-first, no backend required. The page reads a U3VE equation bank, never executes uploaded code, and keeps every numerical claim traceable to a residual, a constraint or an iteration.
+  <b>U3VE Solver Workbench v32.2 · Solver Plus</b> · static, offline-first, no backend required. The page reads a U3VE equation bank, never executes uploaded code, and keeps every numerical claim traceable to a residual, a constraint or an iteration.
 </footer>
 
 <script>
@@ -6050,8 +6070,113 @@ U.SolverCharts = { line: line, bars: bars, heatmap: heatmap, phase: phase, scatt
 (function (global) {
 "use strict";
 var U = global.U3VE = global.U3VE || {};
+function ids(bar) {
+if (!bar || !bar.children) return [];
+return Array.prototype.map.call(bar.children, function (child) {
+return child.getAttribute ? child.getAttribute("data-tab") : null;
+}).filter(Boolean);
+}
+function resolve(list, id) {
+if (!list || !list.length) return null;
+return list.indexOf(id) >= 0 ? id : list[0];
+}
+function step(list, id, delta) {
+if (!list || !list.length) return null;
+var at = list.indexOf(resolve(list, id));
+var next = (at + (delta || 0)) % list.length;
+if (next < 0) next += list.length;
+return list[next];
+}
+function tokens(value) {
+return String(value == null ? "" : value).split(/\s+/).filter(Boolean);
+}
+function visible(panelTokens, active) {
+return tokens(panelTokens).indexOf(active) >= 0;
+}
+function init(opts) {
+opts = opts || {};
+var bar = opts.bar;
+var panels = opts.panels || [];
+var list = ids(bar);
+if (!list.length) return null;
+var storage = opts.storage || null;
+var key = opts.key || "";
+var active = list[0];
+if (storage && key) {
+try { active = resolve(list, storage.getItem(key)); } catch (e) { active = list[0]; }
+}
+function apply(id, silent) {
+active = resolve(list, id);
+Array.prototype.forEach.call(bar.children, function (button) {
+if (!button.getAttribute) return;
+var on = button.getAttribute("data-tab") === active;
+button.setAttribute("aria-selected", on ? "true" : "false");
+button.setAttribute("tabindex", on ? "0" : "-1");
+if (button.classList) button.classList.toggle("is-active", on);
+});
+panels.forEach(function (panel) {
+panel.hidden = !visible(panel.getAttribute("data-tab-panel"), active);
+});
+if (storage && key) {
+try { storage.setItem(key, active); } catch (e) {}
+}
+if (!silent && typeof opts.onChange === "function") opts.onChange(active);
+}
+bar.addEventListener("click", function (ev) {
+var button = ev.target && ev.target.closest ? ev.target.closest("[data-tab]") : null;
+if (button && bar.contains(button)) apply(button.getAttribute("data-tab"));
+});
+bar.addEventListener("keydown", function (ev) {
+var delta = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+var target = null;
+if (delta) target = step(list, active, delta);
+else if (ev.key === "Home") target = list[0];
+else if (ev.key === "End") target = list[list.length - 1];
+if (!target) return;
+ev.preventDefault();
+apply(target);
+var next = bar.querySelector('[data-tab="' + target + '"]');
+if (next && next.focus) next.focus();
+});
+apply(active, true);
+return {
+ids: list,
+active: function () { return active; },
+show: apply
+};
+}
+U.Tabs = { ids: ids, resolve: resolve, step: step, tokens: tokens, visible: visible, init: init };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+(function (global) {
+"use strict";
+var U = global.U3VE = global.U3VE || {};
 var Core = U.SolverCore, Charts = U.SolverCharts;
-var state = { mode: "solve", problem: null, result: null, chart: "convergence", busy: false, engine: "builtin", pins: { A: null, B: null } };
+var state = { mode: "solve", problem: null, result: null, chart: "convergence", busy: false, engine: "builtin", pins: { A: null, B: null }, incoming: null };
+var tabsApi = null;
+function refreshTask() {
+var box = $("solver-task-envelope"), source = $("solver-task-source");
+if (!box) return;
+var pending = state.incoming;
+if (!pending) {
+box.textContent = "Входящих конвертов нет. Откройте Solver из Synthesis или Mathesis, либо вставьте модель на вкладке «Решение».";
+if (source) source.textContent = "—";
+return;
+}
+var env = pending.envelope || {};
+var origin = env.origin || {};
+box.textContent = [
+"schema: " + (env.schema || pending.schema || "—"),
+"kind: " + (env.kind || "—"),
+"origin: " + (origin.page || "—") + " → " + (origin.action || "—"),
+"checksum: " + (env.checksum || "—"),
+"expiresAt: " + (env.expiresAt ? new Date(env.expiresAt * 1000).toISOString() : "—"),
+"mode: " + ((pending.meta && pending.meta.mode) || "solve"),
+"text: " + String(pending.text || "").length + " символов"
+].join("\n");
+if (source) source.textContent = (origin.page || "handoff") + " · " + ((pending.meta && pending.meta.title) || "bank");
+}
 var MODES = {
 solve: { label: "Solve", hint: "Find x from equations and constraints. Linear, nonlinear, square and least-squares systems." },
 optimize: { label: "Optimize", hint: "Minimise or maximise an objective under bounds and constraints. HiGHS handles LP, MIP and convex QP; other objectives use a deterministic SLP trust-region method with a KKT check." },
@@ -6748,15 +6873,39 @@ $("solver-text").addEventListener("keydown", function (e) { if ((e.ctrlKey || e.
 ["solver-variable", "solver-output"].forEach(function (id) { var n = $(id); if (n) n.addEventListener("change", function () { if (state.problem) run(); }); });
 if ($("solver-engine")) $("solver-engine").addEventListener("change", function () { refreshEngineState(); });
 if ($("solver-engine-load")) $("solver-engine-load").addEventListener("click", function () { loadSelectedEngine().catch(function () {}); });
+if ($("solver-task-accept")) $("solver-task-accept").addEventListener("click", function () {
+if (tabsApi) tabsApi.show("run");
+run();
+});
+if ($("solver-task-import")) $("solver-task-import").addEventListener("click", function () {
+var source = $("solver-import");
+if (source) source.click();
+});
+if ($("solver-task-clear")) $("solver-task-clear").addEventListener("click", function () {
+state.incoming = null;
+refreshTask();
+});
 global.addEventListener("resize", function () { if (state.result) drawChart(); });
 }
 function run() { parseAndRun(); }
 function init() {
 if (!Core || !Charts) { setStatus("solver modules failed to load", "error"); return; }
 bind();
+if (U.Tabs) {
+tabsApi = U.Tabs.init({
+bar: $("solver-tabs"),
+panels: Array.prototype.slice.call(document.querySelectorAll("[data-tab-panel]")),
+key: "u3ve.solver.tab",
+storage: localStorage,
+onChange: function (id) { if (id === "task") refreshTask(); }
+});
+if (state.incoming && tabsApi) tabsApi.show("task");
+}
+refreshTask();
 var qp = null;
 try { qp = new URLSearchParams(location.search); } catch (e) {}
 var pending = U.SolverHandoff ? U.SolverHandoff.consume() : null;
+state.incoming = pending || null;
 var wantedMode = pending && pending.meta && pending.meta.mode || (qp && qp.get("mode"));
 if (wantedMode && MODES[wantedMode]) {
 setMode(wantedMode, false);
