@@ -64,6 +64,8 @@ CARRIERS: list[tuple[str, str, str]] = [
     # sweep made a bump write 28.5 into every carrier while the authority stayed 28.4,
     # so `--check` reported the freshly swept files as unlisted carriers.
     ("version.json", rf'"version": "({VERSION3})"', '"version": "{v3}"'),
+    # the release label stayed at v29 through the v30 line because nothing swept it
+    ("version.json", rf'"release": "v(\d+)"', '"release": "v{maj}"'),
     ("package.json", rf'"version": "({VERSION3})"', '"version": "{v3}"'),
     # s2m_atlas is the authority the root carriers are generated from. A bump that
     # skipped it left the engine at 29.0.0 while version.json and package.json said
