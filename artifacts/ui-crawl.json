@@ -3,7 +3,7 @@
   "pages": [
     {
       "page": "workbench.html",
-      "clicked": 40,
+      "clicked": 42,
       "dead": [],
       "errors": [],
       "states": 5,
@@ -11,7 +11,7 @@
     },
     {
       "page": "index.html",
-      "clicked": 17,
+      "clicked": 16,
       "dead": [],
       "errors": [],
       "states": 8,
@@ -19,7 +19,7 @@
     },
     {
       "page": "solver.html",
-      "clicked": 9,
+      "clicked": 10,
       "dead": [],
       "errors": [],
       "states": 1,
@@ -43,7 +43,7 @@
     },
     {
       "page": "synthesis.html",
-      "clicked": 10,
+      "clicked": 24,
       "dead": [],
       "errors": [],
       "states": 1,
@@ -55,8 +55,7 @@
   "failedRequests": [],
   "ok": true,
   "transientRequests": [
-    "workbench.html:https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap",
-    "index.html:http://127.0.0.1:48623/assets/theme-boot.js?v=677a90b09c"
+    "workbench.html:https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
   ],
   "states": 29,
   "controls": 2873,

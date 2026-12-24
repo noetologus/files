@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-24T15:26:56.557420+00:00",
+ "at": "2026-12-24T15:55:21.062948+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -10,9 +10,9 @@
   },
   {
    "gate": "v31-constructor",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "FAIL test_v31_constructor · 1 failure(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PASS test_v31_constructor · 0 failure(s)"
   },
   {
    "gate": "v32-semantic",
@@ -156,7 +156,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 230 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 226 ms"
   },
   {
    "gate": "audit-static",
@@ -574,11 +574,77 @@
   },
   {
    "gate": "pre-release",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "PRE-RELEASE CHECK FAILED · 1 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PRE-RELEASE CHECK PASSED"
+  },
+  {
+   "gate": "scroll-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SCROLL/TEX E2E PASSED · studios × modes × viewports + standalone artifacts"
+  },
+  {
+   "gate": "solver-plus-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SOLVER PLUS E2E PASSED · embedded HiGHS LP + MIP + equality, no engine requests"
+  },
+  {
+   "gate": "handoff-nav-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "handoff-nav-e2e: 8 checks, 0 failed"
+  },
+  {
+   "gate": "engine-serve-check",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "engine-serve: 2 hosts, HiGHS loaded and solved on both"
+  },
+  {
+   "gate": "theme-consistency",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "THEME CONSISTENCY PASSED · 15 pages, selector + CSS variable + persistence"
+  },
+  {
+   "gate": "llm-panel-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "53/53 checks passed"
+  },
+  {
+   "gate": "llm-relay-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "25/25 checks passed"
+  },
+  {
+   "gate": "workbench-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality"
+  },
+  {
+   "gate": "studio-handoff-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task"
+  },
+  {
+   "gate": "dead-node-crawl",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 29 states, 2873 controls discovered"
+  },
+  {
+   "gate": "pre-release",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PRE-RELEASE CHECK PASSED"
   }
  ],
- "failed": 2,
+ "failed": 0,
  "skipped": 0
 }

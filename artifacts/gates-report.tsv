@@ -1,5 +1,5 @@
 lint-all	PASS	0	LINT REPORT · 7 checks, 0 blocking failure(s) · artifacts/lint-report.json
-v31-constructor	FAIL	1	FAIL test_v31_constructor · 1 failure(s)
+v31-constructor	PASS	0	PASS test_v31_constructor · 0 failure(s)
 v32-semantic	PASS	0	PASS test_v32_semantic · 0 failure(s)
 v32-adequacy	PASS	0	PASS test_v32_adequacy · 0 failure(s)
 v32-llm-quality	PASS	0	PASS test_v32_llm_quality · 0 failure(s)
@@ -23,7 +23,7 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 230 ms
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 226 ms
 audit-static	PASS	0	STATIC AUDIT PASSED · 81 warning(s) recorded for the audit
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 262 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 204 files carry a content-hash ?v=
@@ -93,7 +93,7 @@ data-e2e	PASS	0	DATA E2E PASSED: upload, units, quality, real axis, Atlas and li
 synthesis-e2e	PASS	0	SYNTHESIS E2E PASSED: studio, projection matrix, fragment parse, LaTeX channel, diagnosis, Atlas wiring, kernel + atlas-system panels and main-stand handoff
 nexus-e2e	PASS	0	NEXUS E2E PASSED: graph, DAE, units, structure, provenance, sensitivity and text extraction
 dead-node-crawl	PASS	0	DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 29 states, 2873 controls discovered
-pre-release	FAIL	1	PRE-RELEASE CHECK FAILED · 1 problem(s)
+pre-release	PASS	0	PRE-RELEASE CHECK PASSED
 scroll-e2e	PASS	0	SCROLL/TEX E2E PASSED · studios × modes × viewports + standalone artifacts
 solver-plus-e2e	PASS	0	SOLVER PLUS E2E PASSED · embedded HiGHS LP + MIP + equality, no engine requests
 handoff-nav-e2e	PASS	0	handoff-nav-e2e: 8 checks, 0 failed
@@ -103,3 +103,5 @@ llm-panel-e2e	PASS	0	53/53 checks passed
 llm-relay-e2e	PASS	0	25/25 checks passed
 workbench-e2e	PASS	0	PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality
 studio-handoff-e2e	PASS	0	STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task
+dead-node-crawl	PASS	0	DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 29 states, 2873 controls discovered
+pre-release	PASS	0	PRE-RELEASE CHECK PASSED
