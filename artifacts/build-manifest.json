@@ -1,7 +1,7 @@
 {
   "schema": "u3ve.build-manifest/1.0",
-  "version": "30.4.0",
-  "release": "v30",
+  "version": "32.0.0",
+  "release": "v32",
   "files": [
     {
       "path": ".github/workflows/quality.yml",
@@ -50,8 +50,8 @@
     },
     {
       "path": "AGENTS.md",
-      "size": 63130,
-      "sha256": "c4954b848373f66ce3b83bde468d8007a9c714ba3a0114f6363f0a568f4a8422"
+      "size": 64313,
+      "sha256": "009ab0051504f39ae021b089f7b497686202a5166807abb49f48508d7d38449e"
     },
     {
       "path": "ANALYSIS_V6.md",
@@ -60,8 +60,8 @@
     },
     {
       "path": "API_MAP.md",
-      "size": 74582,
-      "sha256": "dbd9a1f5a6bf4772173ef2a50def38df299c954442e2097d079cc644e73a2d65"
+      "size": 75503,
+      "sha256": "817d96c389b452598d6df52d9df7bc218c038197fce6198c092f784e6b0384ac"
     },
     {
       "path": "ARCHITECTURE.md",
@@ -225,8 +225,8 @@
     },
     {
       "path": "PLAN.md",
-      "size": 13650,
-      "sha256": "8dd67f77045dc9a313668e56fa96777bd2069b5f0cb2435cad2706815a302963"
+      "size": 14618,
+      "sha256": "edd174f0b8818460f2f6cd05ff1d3f65aa4fd7f2d773a09bd658c62294a525bd"
     },
     {
       "path": "PORTING_REPORT.md",
@@ -515,8 +515,8 @@
     },
     {
       "path": "assets-manifest.json",
-      "size": 60412,
-      "sha256": "3c2cc876c613668023f026da2f4f532d96f3e96ab18f1ee7acd1348c013607e6"
+      "size": 60441,
+      "sha256": "90abb0bdc1a224675405156ec39bb509a0517c4a36c4b4d9153c20357cedb363"
     },
     {
       "path": "assets/adapters/clipboard.js",
@@ -566,7 +566,7 @@
     {
       "path": "assets/app.js",
       "size": 113790,
-      "sha256": "14d094cae0187eb854257aa750871a48d49f5b9a027fe5db7ff434e0a5da1042"
+      "sha256": "dd804211161d79b4f209819c9b75ded2b8114e7d9730e02ee7327f34c30f46a4"
     },
     {
       "path": "assets/application/deep-api.js",
@@ -836,7 +836,7 @@
     {
       "path": "assets/i18n.js",
       "size": 427701,
-      "sha256": "83ee60041ed53577b11eab1b45e78af8d72fe6aab63b89426c22c3f22a4dcab2"
+      "sha256": "d7beb2e18f3f2e84d34b85810131babc5a474ab39470d31d63bc0e7a3277f279"
     },
     {
       "path": "assets/ingest/ingest-docx.js",
@@ -881,7 +881,7 @@
     {
       "path": "assets/integration/u3ve-bridge.js",
       "size": 14896,
-      "sha256": "36e80fcbbfd303b646649a66c44687d1dfe4115df245e6a5eaf1adddaa86b1fb"
+      "sha256": "99b389146138ab70def44c571aceabb4e18479c7bc79a109901071c76061eea4"
     },
     {
       "path": "assets/integration/u3ve-data.js",
@@ -891,12 +891,12 @@
     {
       "path": "assets/integration/u3ve-embed.js",
       "size": 127688,
-      "sha256": "d0e1c9790f06c78cde0873d6d310a1af6ff7ba7676d2cecf299602a82d90a771"
+      "sha256": "425b5b882337f4caee944c97c95d7106de880fec76ad284186be88368718b882"
     },
     {
       "path": "assets/integration/u3ve-universal.js",
       "size": 6219,
-      "sha256": "44dc4d05e120ff6553a662dd86f3842ef68f82661e30be9600679f3e5abf8e85"
+      "sha256": "9e92d87f541a992d1ce690cc755564da530e3cca2104759ed94005f5dffd0d76"
     },
     {
       "path": "assets/journal.js",
@@ -1140,8 +1140,8 @@
     },
     {
       "path": "assets/shell.js",
-      "size": 80790,
-      "sha256": "efdf0abd4b1419f99e1daa537c4ac9ec5ec875399bda06128e63387d7bd53ea9"
+      "size": 85897,
+      "sha256": "20d09d1a4f982ba82dd0601c4b41acdea26ff8c4655cba4f5480b593dbded58d"
     },
     {
       "path": "assets/solver/solver-charts.js",
@@ -1646,7 +1646,7 @@
     {
       "path": "assets/version.js",
       "size": 521,
-      "sha256": "924454d5c4093b309c16b64ec4f190b7aa7b88e7b50fad914be9f48cde7e52df"
+      "sha256": "32d0202fa9f345fd6c64c265a7233599179fe0fc54fd09b5f2c727efb02cd9fb"
     },
     {
       "path": "assets/workbench-m2.js",
@@ -1676,7 +1676,7 @@
     {
       "path": "atlas.html",
       "size": 5624,
-      "sha256": "b43d9294e35369b5412fdb1f3fd1ac494406c95eaaa85f0b256d19b89b025597"
+      "sha256": "e5fee6a4b9fcd2539ab3222cacd00a8b4a12051d3d154f5cf7a2e49810407cca"
     },
     {
       "path": "audits/01_AUDIT_OTHER_AI_v20.md",
@@ -1801,7 +1801,7 @@
     {
       "path": "data-demo.html",
       "size": 11388,
-      "sha256": "580aaf2f51dd5cbdf0d467612cf2be9a1e0fb3dd151e7afe668b30ce8918c831"
+      "sha256": "bc5a43cfe0f668e8b7c2664ac945d83adfeac9ed6fd09399f5fc4ee2c676b2f9"
     },
     {
       "path": "data/atlas/archetype-bindings.json",
@@ -1891,7 +1891,7 @@
     {
       "path": "deploy-manifest.json",
       "size": 29270,
-      "sha256": "cf1433488132c75717c398b4e746d9f6eef1b1d10749564d136fd9d1851d2fc2"
+      "sha256": "8c594231b70cec2c475e793f972f57e8df4ed5e7c828c05fd18e85fa9426dd33"
     },
     {
       "path": "deploy/Dockerfile.api",
@@ -2011,7 +2011,7 @@
     {
       "path": "dist/assets/app.js",
       "size": 113790,
-      "sha256": "14d094cae0187eb854257aa750871a48d49f5b9a027fe5db7ff434e0a5da1042"
+      "sha256": "dd804211161d79b4f209819c9b75ded2b8114e7d9730e02ee7327f34c30f46a4"
     },
     {
       "path": "dist/assets/application/deep-api.js",
@@ -2271,7 +2271,7 @@
     {
       "path": "dist/assets/i18n.js",
       "size": 427701,
-      "sha256": "83ee60041ed53577b11eab1b45e78af8d72fe6aab63b89426c22c3f22a4dcab2"
+      "sha256": "d7beb2e18f3f2e84d34b85810131babc5a474ab39470d31d63bc0e7a3277f279"
     },
     {
       "path": "dist/assets/ingest/ingest-docx.js",
@@ -2316,7 +2316,7 @@
     {
       "path": "dist/assets/integration/u3ve-bridge.js",
       "size": 14896,
-      "sha256": "36e80fcbbfd303b646649a66c44687d1dfe4115df245e6a5eaf1adddaa86b1fb"
+      "sha256": "99b389146138ab70def44c571aceabb4e18479c7bc79a109901071c76061eea4"
     },
     {
       "path": "dist/assets/integration/u3ve-data.js",
@@ -2326,12 +2326,12 @@
     {
       "path": "dist/assets/integration/u3ve-embed.js",
       "size": 127688,
-      "sha256": "d0e1c9790f06c78cde0873d6d310a1af6ff7ba7676d2cecf299602a82d90a771"
+      "sha256": "425b5b882337f4caee944c97c95d7106de880fec76ad284186be88368718b882"
     },
     {
       "path": "dist/assets/integration/u3ve-universal.js",
       "size": 6219,
-      "sha256": "44dc4d05e120ff6553a662dd86f3842ef68f82661e30be9600679f3e5abf8e85"
+      "sha256": "9e92d87f541a992d1ce690cc755564da530e3cca2104759ed94005f5dffd0d76"
     },
     {
       "path": "dist/assets/journal.js",
@@ -2555,8 +2555,8 @@
     },
     {
       "path": "dist/assets/shell.js",
-      "size": 80790,
-      "sha256": "efdf0abd4b1419f99e1daa537c4ac9ec5ec875399bda06128e63387d7bd53ea9"
+      "size": 85897,
+      "sha256": "20d09d1a4f982ba82dd0601c4b41acdea26ff8c4655cba4f5480b593dbded58d"
     },
     {
       "path": "dist/assets/solver/solver-charts.js",
@@ -3061,7 +3061,7 @@
     {
       "path": "dist/assets/version.js",
       "size": 521,
-      "sha256": "924454d5c4093b309c16b64ec4f190b7aa7b88e7b50fad914be9f48cde7e52df"
+      "sha256": "32d0202fa9f345fd6c64c265a7233599179fe0fc54fd09b5f2c727efb02cd9fb"
     },
     {
       "path": "dist/assets/workbench-m2.js",
@@ -3086,7 +3086,7 @@
     {
       "path": "dist/atlas.html",
       "size": 5624,
-      "sha256": "b43d9294e35369b5412fdb1f3fd1ac494406c95eaaa85f0b256d19b89b025597"
+      "sha256": "e5fee6a4b9fcd2539ab3222cacd00a8b4a12051d3d154f5cf7a2e49810407cca"
     },
     {
       "path": "dist/captain/CAPTAIN.md",
@@ -3171,7 +3171,7 @@
     {
       "path": "dist/data-demo.html",
       "size": 11388,
-      "sha256": "580aaf2f51dd5cbdf0d467612cf2be9a1e0fb3dd151e7afe668b30ce8918c831"
+      "sha256": "bc5a43cfe0f668e8b7c2664ac945d83adfeac9ed6fd09399f5fc4ee2c676b2f9"
     },
     {
       "path": "dist/data/atlas/archetype-bindings.json",
@@ -3256,17 +3256,17 @@
     {
       "path": "dist/deploy-manifest.json",
       "size": 29270,
-      "sha256": "cf1433488132c75717c398b4e746d9f6eef1b1d10749564d136fd9d1851d2fc2"
+      "sha256": "8c594231b70cec2c475e793f972f57e8df4ed5e7c828c05fd18e85fa9426dd33"
     },
     {
       "path": "dist/index.html",
       "size": 16658,
-      "sha256": "a1da651aba8f8925a414126115a542c7b74c91d604d8dc87e867479217b88a0c"
+      "sha256": "bb837681ea6c6c39c47a505f39029d73a3672710ab0fffd216ea422cfb337500"
     },
     {
       "path": "dist/integration-demo.html",
       "size": 21226,
-      "sha256": "ee8fb5ffad66af7d9c0e0a12046bf3f5844361f0a65196ca8950d78fc4d1be85"
+      "sha256": "49548920a119aa153eefb634a4eaecaa12f8bdb955b38ebf9718bb5a50fde1e7"
     },
     {
       "path": "dist/integration/energyholland3.progs.pro.json",
@@ -3281,62 +3281,62 @@
     {
       "path": "dist/mathesis.html",
       "size": 21412,
-      "sha256": "9fa703c39823583d9cc8797d58adee3c212883a53a736c25b2ac8c69874c3fc7"
+      "sha256": "86705e062e724ac5a797aaa31079d9a64a5abf5633134bad9c951fe9b357edfa"
     },
     {
       "path": "dist/nexus.html",
       "size": 10400,
-      "sha256": "cd30ff20a90744e4660cef35f7ac577be6aace44c598fd45ba4d6d40b5a067d7"
+      "sha256": "f200fd9445a7b2952d6ca3c648409a5bab927c7216069080482f69c3d761fc94"
     },
     {
       "path": "dist/solver.html",
       "size": 13776,
-      "sha256": "d64c3c7ad1fdfa156b5f6c769230548137d3b6f3d5c48302e22d0e3537497ba6"
+      "sha256": "e90d7aae2efc5908c8e1e6f844e7dab19c4b94d29721af38326f18cfd80afba9"
     },
     {
       "path": "dist/synthesis.html",
       "size": 25777,
-      "sha256": "4199854771b2d6874d2a5876665867d9e3089f0f104315cea276942834fe6da3"
+      "sha256": "e09d2c584b1765ca857928814c536cc87fb86ae12e02e63561bdf5156fb99c4c"
     },
     {
       "path": "dist/u3ve-mathesis-standalone.html",
       "size": 2081063,
-      "sha256": "621ea54b50d3316997df6a6b175e37d160b3d18e26ad206378da485052fcf5db"
+      "sha256": "0ae436201dadf48a0e75331cae4e85a17105ee4bf0af38005be9728d45a95e6f"
     },
     {
       "path": "dist/u3ve-nexus-standalone.html",
       "size": 1601301,
-      "sha256": "b49f6f21b9c8f5e3965f85a9fe26939aad163a59d8a8273df32ab585f002decd"
+      "sha256": "397779c476979f424b81decd9c0f215374bd5307e2592b4a1ecff172630dced2"
     },
     {
       "path": "dist/u3ve-solver-plus-standalone.html",
       "size": 6769161,
-      "sha256": "0b9ca85f0722615e31a476e2bfea5a6adb1eab55e89502ad9213fbd239aa3688"
+      "sha256": "156442ea9b626d36507657c0d8184d50673acd694b7236a37c496216524d0571"
     },
     {
       "path": "dist/u3ve-solver-standalone.html",
       "size": 1031714,
-      "sha256": "82cf88460f8a2347e3c2ab461610995ba2f260889c647584fec2791db2d4fc7a"
+      "sha256": "27d55662795a8f82f178d1e1ee7942285258495933cffa637e836013455e7a7c"
     },
     {
       "path": "dist/u3ve-standalone.html",
       "size": 3541679,
-      "sha256": "4abc3dcd9209b5aead77bd201ba833f1d2374b7010ab11c0be4390a3f16bc8dd"
+      "sha256": "e1c04e3b1a795085dfb427be6c28882e6143009bdc9717f0b80136909be3d606"
     },
     {
       "path": "dist/u3ve-synthesis-standalone.html",
       "size": 4265329,
-      "sha256": "469b1c9065c74ee9c504e4d5f9c3839be2818955a5c1a400784c61bf0fa03265"
+      "sha256": "81a857f68e3ba6eed7c7e74f4fc34f5df0a1b5521e8d75d9b331a600922af932"
     },
     {
       "path": "dist/universal-demo.html",
       "size": 9670,
-      "sha256": "dd86aca7dd41c6b1de1196b19d9a815b62dac6fa4a41360a79209a705a96af57"
+      "sha256": "ea9d41ce531e433f2e5ad956f1fc2b18342da76c9ee20d0054db0439f58be4cc"
     },
     {
       "path": "dist/workbench.html",
-      "size": 3845,
-      "sha256": "2c3829b77c4f2c0cf29fe680c6b71e844735649b5c73b6f0d6e1f01a20a56370"
+      "size": 3904,
+      "sha256": "97ff593028454824eab5a9769eb575a0a50b33eaeb7dd2e29fdd7844b26e21cf"
     },
     {
       "path": "fixtures/containers.json",
@@ -3376,12 +3376,12 @@
     {
       "path": "index.html",
       "size": 16658,
-      "sha256": "a1da651aba8f8925a414126115a542c7b74c91d604d8dc87e867479217b88a0c"
+      "sha256": "bb837681ea6c6c39c47a505f39029d73a3672710ab0fffd216ea422cfb337500"
     },
     {
       "path": "integration-demo.html",
       "size": 21226,
-      "sha256": "ee8fb5ffad66af7d9c0e0a12046bf3f5844361f0a65196ca8950d78fc4d1be85"
+      "sha256": "49548920a119aa153eefb634a4eaecaa12f8bdb955b38ebf9718bb5a50fde1e7"
     },
     {
       "path": "integration/energyholland3.progs.pro.json",
@@ -3481,12 +3481,12 @@
     {
       "path": "mathesis.html",
       "size": 21412,
-      "sha256": "136d70987aa0f482b0215e098ab935305148c91ee52a6f8c3d211c5063da8523"
+      "sha256": "22741a76663959df69c2e1aaddd390c362d8efa6995447c31ad8d6f33d302f9f"
     },
     {
       "path": "nexus.html",
       "size": 10400,
-      "sha256": "e66c9e7ce24578e018d023f1be88124110e079ad6f6ff9b55c61750527e8a20b"
+      "sha256": "6cc4a64440e8ea7755f6ddcbb9682b4d441118c4370805ad89c2db96347e1be9"
     },
     {
       "path": "package-lock.json",
@@ -3496,7 +3496,7 @@
     {
       "path": "package.json",
       "size": 996,
-      "sha256": "dfd440e930ddde0957b11511b911d8249779e9e548ac1165528033a55dfaf484"
+      "sha256": "18d411ed64eff5924db4d429117c93e87a4c24caaa5e00bc593dfa17d5612261"
     },
     {
       "path": "registry.json",
@@ -3751,7 +3751,7 @@
     {
       "path": "s2m_atlas/eval/generate.py",
       "size": 29466,
-      "sha256": "461c942d8d467252844f8f9769b28cb931114c8c6a0ad5bde7fa9c220f33083d"
+      "sha256": "5254d104ec85195b93e1e0f81f69625f312721577c20b7016e8659d64bd286ce"
     },
     {
       "path": "s2m_atlas/eval/holdout.py",
@@ -3916,7 +3916,7 @@
     {
       "path": "s2m_atlas/pyproject.toml",
       "size": 411,
-      "sha256": "16f466899b2ab58fe8935f90e7c53e1e5802781b6af43125b6101fee53d94229"
+      "sha256": "0a548771669a5299bf3c21727ea123194712bdb87312436967fbc08be81a695f"
     },
     {
       "path": "s2m_atlas/registry.json",
@@ -4066,7 +4066,7 @@
     {
       "path": "s2m_atlas/version.json",
       "size": 96,
-      "sha256": "fc089746b6f90efc0b8131f8b4fe7735f0a54d481edf4845d90a2e8a7ee46e33"
+      "sha256": "b67b2b2579540ec391283531b853b54db7fdab18f004921455c3345931ecdb54"
     },
     {
       "path": "scope-manifest.json",
@@ -4196,7 +4196,7 @@
     {
       "path": "solver.html",
       "size": 13776,
-      "sha256": "d64c3c7ad1fdfa156b5f6c769230548137d3b6f3d5c48302e22d0e3537497ba6"
+      "sha256": "e90d7aae2efc5908c8e1e6f844e7dab19c4b94d29721af38326f18cfd80afba9"
     },
     {
       "path": "source-docs/Ниже.docx",
@@ -4226,7 +4226,7 @@
     {
       "path": "synthesis.html",
       "size": 25777,
-      "sha256": "159744303668e217efd8d0a51a2acebdb703d6851d1a4778a7bdf6494a8febbf"
+      "sha256": "52bbff1da8d164221a80fd73bac6616aa1b43ee3fe61e9bff8f94688fcbe971f"
     },
     {
       "path": "tests/adversarial/test_v28_adversarial.py",
@@ -4890,8 +4890,8 @@
     },
     {
       "path": "tools/gates.sh",
-      "size": 12919,
-      "sha256": "f8d44759671df459138908ab583850ba657a730dda4838caa04df91e5271d96b"
+      "size": 12981,
+      "sha256": "0f8c821c1be0f88eebfacbeb9987391eeefb6b9c75aab3b7dad3529eac4d8ac6"
     },
     {
       "path": "tools/gates/anti-fixture.js",
@@ -4980,8 +4980,8 @@
     },
     {
       "path": "tools/lib/workbench.js",
-      "size": 2539,
-      "sha256": "6db3a5ae4e10809313a5f144c795ec4db7a32886b099b77deaaac44f92a031f5"
+      "size": 2571,
+      "sha256": "c95d6f724a25cabbda4c188859aca3745f9dae3cb1d4f415d7b38ed93e0dca05"
     },
     {
       "path": "tools/lint-all.js",
@@ -5071,7 +5071,7 @@
     {
       "path": "tools/package.py",
       "size": 33249,
-      "sha256": "cc2f1d8ba96f05ff74a3c105cb420c120951689ed434280e8b2f7cc4203a9f0f"
+      "sha256": "f29b7adc865bf9f7964a0f5aa3c6ae622dab8ea6f351d1791ab866309dd6b845"
     },
     {
       "path": "tools/package.sh",
@@ -5100,8 +5100,8 @@
     },
     {
       "path": "tools/pre-release-check.py",
-      "size": 3451,
-      "sha256": "65966b57148dd3285248eaaebb81d1eaaa438147d456442c1f3d47a2548e5492"
+      "size": 3743,
+      "sha256": "42f6dc55813f1d512cc0a0664769bed599807c58a0fc3a47792306b9b8f4754d"
     },
     {
       "path": "tools/problem-check.js",
@@ -5326,92 +5326,92 @@
     {
       "path": "u3ve-mathesis-standalone.html",
       "size": 2081063,
-      "sha256": "621ea54b50d3316997df6a6b175e37d160b3d18e26ad206378da485052fcf5db"
+      "sha256": "0ae436201dadf48a0e75331cae4e85a17105ee4bf0af38005be9728d45a95e6f"
     },
     {
       "path": "u3ve-nexus-standalone.html",
       "size": 1601301,
-      "sha256": "b49f6f21b9c8f5e3965f85a9fe26939aad163a59d8a8273df32ab585f002decd"
+      "sha256": "397779c476979f424b81decd9c0f215374bd5307e2592b4a1ecff172630dced2"
     },
     {
       "path": "u3ve-solver-plus-standalone.html",
       "size": 6769163,
-      "sha256": "b61aaed8ef8e071aa8306a873d29376a638c0936016d7be70ee9c4938e9edcc1"
+      "sha256": "920af2b81c128ba4b83a43a72cc328d94d183c6328f11adddeeb4998af49baf6"
     },
     {
       "path": "u3ve-solver-standalone.html",
       "size": 1031714,
-      "sha256": "82cf88460f8a2347e3c2ab461610995ba2f260889c647584fec2791db2d4fc7a"
+      "sha256": "27d55662795a8f82f178d1e1ee7942285258495933cffa637e836013455e7a7c"
     },
     {
       "path": "u3ve-standalone.html",
       "size": 3541679,
-      "sha256": "4abc3dcd9209b5aead77bd201ba833f1d2374b7010ab11c0be4390a3f16bc8dd"
+      "sha256": "e1c04e3b1a795085dfb427be6c28882e6143009bdc9717f0b80136909be3d606"
     },
     {
       "path": "u3ve-synthesis-standalone.html",
       "size": 4265353,
-      "sha256": "282a7e536c333ab426114c2b34ad70f23881fa4356f83da99318844b27c4cda7"
+      "sha256": "81861781e8064e5da451ccc45c8541e26b1a53abd12689e37a92392ea54522a5"
     },
     {
       "path": "ui-audit-v9/arctic.png",
-      "size": 509335,
-      "sha256": "bcde0d7636173ac00946f0bedca38774f5c455df1229474b6d8f44259045b636"
+      "size": 508674,
+      "sha256": "e4e7c7fc53cd7df0e8a166217e2d3c9b305418946b4cffddeb1de3071e1148b4"
     },
     {
       "path": "ui-audit-v9/atlas-paper.png",
-      "size": 436347,
-      "sha256": "557c8cd4772cd1226e2fdbbcd5774230c6586f589a6d22e1653e881f4c0f5443"
+      "size": 436270,
+      "sha256": "380cc246fda9a3b90605e915ee3539ae12017f8c730ee45d95bbd31f021adbf1"
     },
     {
       "path": "ui-audit-v9/graphite.png",
-      "size": 635431,
-      "sha256": "6fdac376fc59805d7a08120c8a087c0a1a15cc55429faefc41d24ad6cf3de326"
+      "size": 635796,
+      "sha256": "39d72f81e9b141f18e9e0ba0d0c62318a9284c0d3d5c10a98ca6a916dce3a701"
     },
     {
       "path": "ui-audit-v9/lilac.png",
-      "size": 505688,
-      "sha256": "79762f084608ecb1f78ce934defb1baffcb54270e5d3255092c9ce28d32f1ce8"
+      "size": 505265,
+      "sha256": "f16320c7795a7e4c81fe9c44d06d130369846f989f97b9e5551331e15bd16266"
     },
     {
       "path": "ui-audit-v9/midnight.png",
-      "size": 632257,
-      "sha256": "bf8c0f1897cb346b2398cf6362fff4e8118da099242a9789bf241125618f2518"
+      "size": 632039,
+      "sha256": "64a894f4aaf10023ec652949e73df91664cbd0e576a7553b7bcc7d2df9ae77e6"
     },
     {
       "path": "ui-audit-v9/neon-cyan.png",
-      "size": 633118,
-      "sha256": "62952e8dd9048fd3b67546da84282f119398d68b52c08498657b418e17ec1d9f"
+      "size": 632865,
+      "sha256": "5ad8ac87141cfec812c238083f3a31deaacad0d5161101ce2b1c6ec2ae6a3c12"
     },
     {
       "path": "ui-audit-v9/neon-emerald.png",
-      "size": 626110,
-      "sha256": "c4c7bdbd34c1cfb325dc614209c483e37fd23e1b4e4bf2c8e3950262c230be45"
+      "size": 626020,
+      "sha256": "487b799dc1bbcdc1b262584d850d6a9f7b43872fb973ec2028e0ecf07b434a66"
     },
     {
       "path": "ui-audit-v9/neon-magenta.png",
-      "size": 650498,
-      "sha256": "f91b69e15cccded5dc4f3a0170e265f79c79842689859d1afdc1dc3bcc47bfda"
+      "size": 650968,
+      "sha256": "c8e8894962b296440d045361f5bf4bd88dfda7ea6e97ef272397f0066f283973"
     },
     {
       "path": "ui-audit-v9/neon-solar.png",
-      "size": 631137,
-      "sha256": "ef565ab4f92c568cec555238ac416e4fdeb2f52602d9546b32ba49f8914b5a6e"
+      "size": 630689,
+      "sha256": "2afdd20281b3ca816e01a4d709f339767ca4158efb7250d2c22b68e15c264323"
     },
     {
       "path": "ui-audit-v9/paper.png",
-      "size": 532742,
-      "sha256": "b4a846f3a457eede79466c6241d444b5575a3cd87957d3d759f0fe0a8962b453"
+      "size": 532967,
+      "sha256": "910622c9b6734eb0513dba8fb38fb037d72e7387763fd3edbd343fddbab5878e"
     },
     {
       "path": "ui-audit-v9/sand.png",
-      "size": 533645,
-      "sha256": "03dddb5822876fd69dff182f308a2a9995cdc8f5bb5e3ad5bdcf9da679ed6c33"
+      "size": 533021,
+      "sha256": "3276ea6eb21f4c7a2f3c5f10f4a2f0e4aad8c30c7d9106e672b099bd0dcc6608"
     },
     {
       "path": "universal-demo.html",
       "size": 9670,
-      "sha256": "dd86aca7dd41c6b1de1196b19d9a815b62dac6fa4a41360a79209a705a96af57"
+      "sha256": "ea9d41ce531e433f2e5ad956f1fc2b18342da76c9ee20d0054db0439f58be4cc"
     },
     {
       "path": "universal.config.json",
@@ -5431,12 +5431,12 @@
     {
       "path": "version.json",
       "size": 96,
-      "sha256": "e0f93241e94b2bb2e8023d658eac61cfb778f021a24bc303b77ab98344082b93"
+      "sha256": "3d9db9b246eb0fde1891fd64993fda54961457cde6cfeb39e0055b6b82c9fcbd"
     },
     {
       "path": "workbench.html",
-      "size": 3845,
-      "sha256": "cb438c918628107aa6f11fba54ddc8130c4795fdf001b27b7564a2cb33521250"
+      "size": 3904,
+      "sha256": "b71050282b45d533c0c71cc2bfe02e51c05aca2830bfbbc1ca5b0f0ce7b5074a"
     },
     {
       "path": "ТЗ111.docx",
@@ -5446,6 +5446,6 @@
   ],
   "counts": {
     "files": 1088,
-    "bytes": 81982804
+    "bytes": 81994889
   }
 }

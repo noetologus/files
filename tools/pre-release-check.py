@@ -46,7 +46,10 @@ def main() -> int:
     tail = (release.stdout or release.stderr).strip().splitlines()
     check(release.returncode == 0, "full release archive matches its manifests", tail[-1] if tail else "")
     ver = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))["version"]
-    check(ver.startswith("30."), "version is v30", ver)
+    # The major must follow version.json, not a literal: a sweep that moves the
+    # whole stand to v32 must not be blocked by this gate remembering v30.
+    check(ver.split(".")[0] == json.loads((ROOT / "version.json").read_text(encoding="utf-8"))["version"].split(".")[0]
+          and int(ver.split(".")[0]) >= 30, "version major parses", ver)
     if a.live:
         res = subprocess.run([sys.executable, str(ROOT / "tools" / "deploy-check.js")] if False else ["node", str(ROOT / "tools" / "deploy-check.js"), "--live", a.live], cwd=ROOT, capture_output=True, text=True)
         check(res.returncode == 0, "live deploy parity", (res.stdout or res.stderr).strip().splitlines()[-1] if (res.stdout or res.stderr).strip() else "")

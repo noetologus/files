@@ -408,6 +408,107 @@
       return box;
     }
 
+    /* §10–§11: the LLM proposes, the repository proves. The panel drafts the task
+       (closed schema + per-module inventory), validates the pasted answer through
+       the sandbox and the monotone rule, and applies it only after a named human
+       confirmation. */
+    function llmTask() {
+      if (!U.LLMQuality || !S.project) return null;
+      if (!S.llm) S.llm = {};
+      if (!S.llm.task || S.llm.stateHash !== S.gate.stateHash) {
+        S.llm.task = U.LLMQuality.request(S.project, { findings: (S.findings && S.findings.findings) || [] });
+        S.llm.stateHash = S.gate.stateHash;
+        S.llm.result = null;
+      }
+      return S.llm.task;
+    }
+
+    function qualityTail() {
+      if (!ui.quality) return;
+      ui.quality.appendChild(renderAdequacy());
+      ui.quality.appendChild(renderLLMTask());
+    }
+
+    function renderLLMTask() {
+      var box = el("div", "wb-llm");
+      var head = el("div", "wb-finding-head");
+      head.appendChild(el("strong", null, "LLM QUALITY TASK · §10–§11"));
+      head.appendChild(el("span", "wb-badge", U.LLMQuality ? U.LLMQuality.SCHEMA : "unavailable"));
+      box.appendChild(head);
+      var task = llmTask();
+      if (!task) { box.appendChild(el("p", "wb-note", "No project, no task.")); return box; }
+      box.appendChild(el("p", "wb-meta", "task " + task.taskId + " · " + task.modules.length + " module(s) in the inventory"));
+      var draft = el("button", "wb-btn", "Draft task");
+      draft.type = "button"; draft.setAttribute("data-action", "llm-task");
+      box.appendChild(draft);
+      if (S.llm.draft) {
+        var pre = el("pre", "wb-llm-json", JSON.stringify(task, null, 1).slice(0, 4000));
+        box.appendChild(pre);
+      }
+      var area = doc.createElement("textarea");
+      area.className = "wb-llm-answer"; area.setAttribute("data-role", "llm-answer");
+      area.setAttribute("placeholder", "paste the answer sealed against " + task.taskId);
+      area.rows = 4; area.value = (S.llm && S.llm.answer) || "";
+      area.addEventListener("input", function () { S.llm.answer = area.value; });
+      box.appendChild(area);
+      var by = doc.createElement("input");
+      by.className = "wb-llm-by"; by.setAttribute("data-role", "llm-by");
+      by.setAttribute("placeholder", "your name (required to confirm)");
+      by.value = (S.llm && S.llm.by) || "";
+      by.addEventListener("input", function () { S.llm.by = by.value; });
+      box.appendChild(by);
+      var validate = el("button", "wb-btn", "Validate answer");
+      validate.type = "button"; validate.setAttribute("data-action", "llm-validate");
+      box.appendChild(validate);
+      if (S.llm.result) {
+        var r = S.llm.result;
+        var line = el("p", "wb-note", r.ok
+          ? "sandbox OK · " + r.sandbox.applied.length + " op(s) · delta " + JSON.stringify(r.delta) + " · awaiting confirmation"
+          : "refused · " + r.code + (r.reason ? " · " + r.reason : "") + (r.dropped && r.dropped.length ? " · dropped " + r.dropped.length : ""));
+        box.appendChild(line);
+        if (r.ok) {
+          var confirm = el("button", "wb-btn", "Confirm and apply");
+          confirm.type = "button"; confirm.setAttribute("data-action", "llm-confirm");
+          box.appendChild(confirm);
+        }
+      }
+      return box;
+    }
+
+    function validateLLMAnswer() {
+      var task = llmTask();
+      if (!task) return;
+      var raw = (S.llm && S.llm.answer) || "";
+      var answer = null;
+      try { answer = JSON.parse(raw); } catch (e) { answer = null; }
+      if (!answer) { status("LQ-SCHEMA · the answer is not JSON", true); return; }
+      S.llm.result = U.LLMQuality.pipeline(answer, S.project, { taskId: task.taskId });
+      var r = S.llm.result;
+      status(r.ok ? "LQ-SANDBOX · " + r.sandbox.applied.length + " op(s) proven in the sandbox" : "LQ-REFUSED · " + r.code, !r.ok);
+      render();
+    }
+
+    function confirmLLM() {
+      var r = S.llm && S.llm.result;
+      if (!r || !r.ok) { status("LQ-NO-RESULT · validate an answer first", true); return; }
+      var sealed = U.LLMQuality.confirm(r, { by: (S.llm.by || "").trim(), at: S.project.updatedAt || "", projectId: S.project.id });
+      if (!sealed.ok) { status(sealed.code + " · " + (sealed.why || "confirmation refused"), true); return; }
+      var chain = Promise.resolve(), applied = 0;
+      sealed.receipt.ops.forEach(function (op) {
+        chain = chain.then(function () {
+          return store().appendOp(S.project.id, Object.assign({}, op)).then(function (res) {
+            if (res.op) { S.project = res.project; applied++; }
+          });
+        });
+      });
+      return chain.then(function () {
+        S.gate = U.Gates.run(S.project);
+        S.llm.result = null; S.llm.answer = "";
+        status("LLM proposal applied · " + applied + " op(s) · receipt " + sealed.receipt.digest);
+        render();
+      });
+    }
+
     function renderQuality() {
       if (!ui.quality) return;
       clear(ui.quality);
@@ -422,7 +523,7 @@
       ui.quality.appendChild(toggle);
       if (!S.qualityOn) {
         ui.quality.appendChild(el("p", "wb-note", "Analyzer is off. Workbench behaves as before v31."));
-        ui.quality.appendChild(renderAdequacy());
+        qualityTail();
         return;
       }
       var result = qualityFindings();
@@ -431,7 +532,7 @@
         // A clean model still deserves its certificate; returning here used to
         // hide the adequacy block exactly when everything was in order.
         ui.quality.appendChild(el("p", "wb-note", "No findings: the model passes every deterministic rule."));
-        ui.quality.appendChild(renderAdequacy());
+        qualityTail();
         return;
       }
       ui.quality.appendChild(el("p", "wb-meta", result.summary.total + " finding(s) · " + result.summary.actionable + " actionable · " + result.summary.blocking + " blocking"));
@@ -449,7 +550,7 @@
         }
         ui.quality.appendChild(card);
       });
-      ui.quality.appendChild(renderAdequacy());
+      qualityTail();
     }
 
     /* §4.4: sandbox first, then append. A finding that would regress the model is
@@ -1293,6 +1394,9 @@
         var ri = Number(t.getAttribute("data-agg-index"));
         if (S.aggRows && isFinite(ri)) { S.aggRows.splice(ri, 1); renderAggregate(); }
       }
+      else if (action === "llm-task") { S.llm = S.llm || {}; S.llm.draft = true; status("LLM task drafted for " + llmTask().taskId); render(); return; }
+      else if (action === "llm-validate") { validateLLMAnswer(); return; }
+      else if (action === "llm-confirm") { confirmLLM(); return; }
       else if (action === "adequacy-verify") {
         var cert = adequacyCertificate();
         if (!cert || !U.Adequacy) { status("no certificate to verify", true); return; }

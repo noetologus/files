@@ -6,7 +6,7 @@ const path = require("path");
 const FILES = [
   "domain/canonical-json.js", "lib/ast.js", "lib/graph.js", "hash.js", "expr.js",
   "nexus/ontology.js", "nexus/typed.js", "nexus/units.js", "nexus/conflicts.js",
-  "nexus/assembler.js", "nexus/structure.js", "nexus/presets.js", "data/concepts.js", "semantic.js", "adequacy.js", "workbench-stand.js",
+  "nexus/assembler.js", "nexus/structure.js", "nexus/presets.js", "data/concepts.js", "semantic.js", "adequacy.js", "quality.js", "llm-quality.js", "workbench-stand.js",
   "synth/bank.js", "journal.js", "refine.js", "gates.js", "store.js",
   "aggregate.js", "xray.js", "reactive.js", "worker.js", "migrate.js", "report.js",
   "atlas/atlas-data.js", "firm-nodes.js", "workbench-m2.js"

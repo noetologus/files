@@ -1,6 +1,6 @@
 {
   "name": "S2M-ATLAS",
-  "release": "v30",
+  "release": "v32",
   "schema": "s2m.mir/1.1",
-  "version": "30.4.0"
+  "version": "32.0.0"
 }
