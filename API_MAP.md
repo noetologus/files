@@ -5,20 +5,24 @@ v30 modules: use these names or add an adapter in a new module. The loader
 ran in Node with a `window` shim; DOM-only modules may appear with load errors.
 
 - modules scanned: 132
-- load errors: 10
+- load errors: 0
+- browser-only modules skipped in Node: 9
 
 ## Load errors
 
-- `assets/app.js` — ReferenceError: document is not defined
-- `assets/application/deep-api.js` — ReferenceError: document is not defined
-- `assets/data/core.js` — TypeError: Cannot read properties of undefined (reading 'SCHEMA')
-- `assets/mathesis/ui.js` — ReferenceError: document is not defined
-- `assets/nexus/ui.js` — ReferenceError: document is not defined
-- `assets/synth/atlas-system-ui.js` — ReferenceError: document is not defined
-- `assets/synth/kernel-ui.js` — ReferenceError: document is not defined
-- `assets/synth/ui.js` — ReferenceError: document is not defined
-- `assets/synth/v22-ui.js` — ReferenceError: document is not defined
-- `assets/theme-boot.js` — ReferenceError: document is not defined
+_none_
+
+## Browser-only
+
+- `assets/app.js`
+- `assets/application/deep-api.js`
+- `assets/mathesis/ui.js`
+- `assets/nexus/ui.js`
+- `assets/synth/atlas-system-ui.js`
+- `assets/synth/kernel-ui.js`
+- `assets/synth/ui.js`
+- `assets/synth/v22-ui.js`
+- `assets/theme-boot.js`
 
 ## `U.Adequacy`
 
@@ -313,6 +317,45 @@ _no enumerable exports_
 | `decompose` | function(2) · function decompose(equations, variables) { |
 | `hopcroftKarp` | function(3) · function hopcroftKarp(eqIds, adj, varIds) { |
 | `tarjan` | function(2) · function tarjan(nodes, edges) { |
+
+## `U.DataCore`
+
+| export | signature |
+|---|---|
+| `SCHEMA` | undefined undefined |
+| `appendPoints` | function(2) · function appendPoints(ds, batch) { |
+| `datasetDomain` | function(2) · function datasetDomain(ds, opts) { |
+| `datasetFromMatrix` | function(3) · function datasetFromMatrix(header, body, opts) { |
+| `decimate` | function(2) · function decimate(points, maxPoints) { |
+| `describe` | function(1) · function describe(ds) { |
+| `detectDelimiter` | function(1) · function detectDelimiter(text) { |
+| `detectFormat` | function(2) · function detectFormat(text, opts) { |
+| `domain` | function(2) · function domain(values, opts) { |
+| `fromAny` | function(2) · function fromAny(input, opts) { |
+| `fromCSV` | function(2) · function fromCSV(text, opts) { |
+| `fromDataPackage` | function(2) · function fromDataPackage(pkg, opts) { |
+| `fromJSON` | function(2) · function fromJSON(input, opts) { |
+| `fromNDJSON` | function(2) · function fromNDJSON(text, opts) { |
+| `fromRows` | function(2) · function fromRows(rows, opts) { |
+| `fromSeries` | function(2) · function fromSeriesObject(input, opts) { |
+| `fromURL` | function(2) · function fromURL(url, opts) { |
+| `inferColumn` | function(3) · function inferColumn(name, values, opts) { |
+| `isNum` | function(2) · function isNum(v, decimalComma) { |
+| `medianStep` | function(1) · function medianStep(values) { |
+| `nice` | function(2) · function nice(domain, count) { |
+| `normalizeDataset` | function(2) · function normalizeDataset(ds, opts) { |
+| `num` | function(2) · function num(v, decimalComma) { |
+| `parseDelimited` | function(2) · function parseDelimited(text, delimiter) { |
+| `quality` | function(1) · function quality(ds) { |
+| `slug` | function(1) · function slug(s) { |
+| `timeOf` | function(1) · function timeOf(ds) { |
+| `toCSV` | function(2) · function toCSV(ds, opts) { |
+| `toDataPackage` | function(2) · function toDataPackage(ds, opts) { |
+| `toJSONLD` | function(1) · function toJSONLD(ds) { |
+| `toModel` | function(2) · function toModel(ds, opts) { |
+| `validate` | function(1) · function validate(ds) { |
+| `valuesOf` | function(1) · function valuesOf(ds) { |
+| `windowDataset` | function(2) · function windowDataset(ds, opts) { |
 
 ## `U.Deriver`
 

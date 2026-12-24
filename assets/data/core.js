@@ -5,7 +5,10 @@
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
-  var O = U.Ontology;
+  /* Resolved at use time, not at load time: a page that loads this module before
+     assets/ontology.js would otherwise capture undefined and fail on the first
+     O().SCHEMA. */
+  function O() { return U.Ontology || {}; }
 
   var TIME_HEADER = /^(t|time|timestamp|datetime|date|utc|ts|period|interval|valid_from|validfrom|valid_to|validto|start|starts|end|ends|observed_at|observedat|resulttime|result_time)$/i;
   var SERIES_HEADER = /^(series|series_id|seriesid|metric|metric_id|variable|variable_id|channel|tag|signal|name|key)$/i;
@@ -109,25 +112,25 @@
 
   function inferColumn(name, values, opts) {
     opts = opts || {};
-    var time = O.isTimeName(name);
-    var unit = O.unitFromHeader(name);
+    var time = O().isTimeName(name);
+    var unit = O().unitFromHeader(name);
     var numeric = 0, timeN = 0, nonEmpty = 0;
     values.forEach(function (v) {
       if (v == null || String(v).trim() === "") return;
       nonEmpty++;
       if (isNum(v, opts.decimalComma)) numeric++;
-      if (time && isFinite(O.parseTime(v))) timeN++;
+      if (time && isFinite(O().parseTime(v))) timeN++;
     });
     var ratio = numeric / Math.max(1, nonEmpty);
     var kind = time && timeN / Math.max(1, nonEmpty) >= 0.6 ? "time" :
       (numeric / Math.max(1, nonEmpty) >= 0.6 ? "number" : "string");
     return {
       name: name,
-      label: O.baseName(name) || name,
+      label: O().baseName(name) || name,
       type: kind,
       role: kind === "time" ? "time" : (kind === "number" ? "measure" : "dimension"),
       unit: unit,
-      quantityKind: O.quantityKind(unit),
+      quantityKind: O().quantityKind(unit),
       nullable: nonEmpty < values.length,
       samples: values.filter(function (v) { return v != null && String(v).trim() !== ""; }).slice(0, 4)
     };
@@ -156,10 +159,10 @@
     });
     var xRaw = body.map(function (r) { return r[xIndex]; });
     var numericX = xRaw.every(function (v) { return isNum(v, decimalComma); });
-    var parsedTime = xRaw.filter(function (v) { return isFinite(O.parseTime(v)); }).length;
+    var parsedTime = xRaw.filter(function (v) { return isFinite(O().parseTime(v)); }).length;
     var timeKind = (fields[xIndex] && fields[xIndex].type === "time") || opts.time === true ||
       (opts.x != null && parsedTime >= Math.max(2, Math.ceil(xRaw.length * 0.6)));
-    var timestamps = timeKind ? xRaw.map(function (v) { return O.parseTime(v); }) : null;
+    var timestamps = timeKind ? xRaw.map(function (v) { return O().parseTime(v); }) : null;
     var xVals;
     if (timeKind) xVals = timestamps;
     else xVals = numericX ? xRaw.map(function (v) { return num(v, decimalComma); }) : xRaw.map(function (_, i) { return i; });
@@ -175,8 +178,8 @@
       order.forEach(function (name) {
         var points = bySeries[name].filter(function (p) { return isFinite(p.x); });
         if (!points.length) return;
-        var unit = fields[valueIndex] && fields[valueIndex].unit || O.unitFromHeader(name);
-        series.push({ id: slug(name), label: name, unit: unit, quantityKind: O.quantityKind(unit), points: points, data: points.map(function (p) { return p.v; }) });
+        var unit = fields[valueIndex] && fields[valueIndex].unit || O().unitFromHeader(name);
+        series.push({ id: slug(name), label: name, unit: unit, quantityKind: O().quantityKind(unit), points: points, data: points.map(function (p) { return p.v; }) });
       });
     } else {
       H.forEach(function (name, i) {
@@ -194,7 +197,7 @@
       var ts = timestamps.filter(isFinite);
       if (ts.length) { start = Math.min.apply(null, ts); end = Math.max.apply(null, ts); }
     }
-    var ds = O.dataset({
+    var ds = O().dataset({
       id: opts.id || ("data-" + Date.now().toString(36)),
       title: opts.title || "Imported data",
       description: opts.description || "Data imported into U3VE.",
@@ -256,9 +259,9 @@
     var x = input.x || input.t || input.timestamps || input.labels || input.index || [];
     var raw = input.series || input.ys || input.values || [];
     var series = [];
-    var time = !!opts.time || O.isTimeName(input.xLabel || input.timeField || "") || (x.length && x.every(function (v) { return isFinite(O.parseTime(v)) && typeof v === "string"; }));
+    var time = !!opts.time || O().isTimeName(input.xLabel || input.timeField || "") || (x.length && x.every(function (v) { return isFinite(O().parseTime(v)) && typeof v === "string"; }));
     var numericX = x.length && x.every(function (v) { return isNum(v); });
-    var xs = time ? x.map(function (v) { return O.parseTime(v); }) : (numericX ? x.map(function (v) { return num(v); }) : x.map(function (_, i) { return i; }));
+    var xs = time ? x.map(function (v) { return O().parseTime(v); }) : (numericX ? x.map(function (v) { return num(v); }) : x.map(function (_, i) { return i; }));
     if (!xs.length && Array.isArray(raw)) {
       var probe = raw.length && Array.isArray(raw[0]) ? raw[0] : (raw.length && raw[0] && Array.isArray(raw[0].data) ? raw[0].data : raw);
       xs = probe.map(function (_, i) { return i; });
@@ -266,7 +269,7 @@
     function add(label, data, unit, id, color) {
       var pts = data.map(function (v, i) { return point(xs[i], num(v)); }).filter(function (p) { return isFinite(p.x); });
       if (!pts.some(function (p) { return isFinite(p.v); })) return;
-      series.push({ id: id || slug(label), label: label, unit: O.normalizeUnit(unit || ""), quantityKind: O.quantityKind(unit), points: pts, data: pts.map(function (p) { return p.v; }), color: color || null });
+      series.push({ id: id || slug(label), label: label, unit: O().normalizeUnit(unit || ""), quantityKind: O().quantityKind(unit), points: pts, data: pts.map(function (p) { return p.v; }), color: color || null });
     }
     if (Array.isArray(raw)) {
       if (raw.length && !Array.isArray(raw[0]) && !(raw[0] && Array.isArray(raw[0].data))) {
@@ -284,7 +287,7 @@
     if (!xs.length) xs = series[0].data.map(function (_, i) { return i; });
     var start = time ? Math.min.apply(null, xs.filter(isFinite)) : null;
     var end = time ? Math.max.apply(null, xs.filter(isFinite)) : null;
-    var ds = O.dataset({
+    var ds = O().dataset({
       id: opts.id || ("series-" + Date.now().toString(36)),
       title: opts.title || input.title || "Series",
       description: opts.description || input.description || "",
@@ -302,7 +305,7 @@
     opts = opts || {};
     var data = typeof input === "string" ? JSON.parse(input) : input;
     if (opts.path) String(opts.path).split(".").forEach(function (k) { data = data == null ? data : data[k]; });
-    if (data && data.schema === O.SCHEMA) return normalizeDataset(data, opts);
+    if (data && data.schema === O().SCHEMA) return normalizeDataset(data, opts);
     if (data && data.resources && Array.isArray(data.resources)) return fromDataPackage(data, opts);
     if (data && data.tableSchema && Array.isArray(data.data)) {
       var cols = data.tableSchema.columns || [];
@@ -310,7 +313,7 @@
       var ds = datasetFromMatrix(header, data.data, opts);
       cols.forEach(function (c, i) {
         if (!ds.fields[i]) return;
-        if (c.unit) ds.fields[i].unit = O.normalizeUnit(c.unit);
+        if (c.unit) ds.fields[i].unit = O().normalizeUnit(c.unit);
         if (c.datatype) ds.fields[i].type = c.datatype === "number" || c.datatype === "integer" ? "number" : c.datatype;
         if (c.titles) ds.fields[i].label = c.titles;
       });
@@ -346,7 +349,7 @@
       if (header.length && data[0] && !Array.isArray(data[0])) rows = data.map(function (r) { return header.map(function (k) { return r[k]; }); });
       var out = datasetFromMatrix(header.length ? header : Object.keys(data[0] || {}), rows, Object.assign({}, opts, { title: res.title || pkg.title, id: res.name || pkg.name }));
       (res.schema && res.schema.fields || []).forEach(function (f, i) {
-        if (out.fields[i] && f.unit) out.fields[i].unit = O.normalizeUnit(f.unit);
+        if (out.fields[i] && f.unit) out.fields[i].unit = O().normalizeUnit(f.unit);
       });
       return out;
     }
@@ -395,8 +398,8 @@
 
   function normalizeDataset(ds, opts) {
     opts = opts || {};
-    var out = O.dataset(ds);
-    out.series = (out.series || []).map(function (s) { return O.series(s); });
+    var out = O().dataset(ds);
+    out.series = (out.series || []).map(function (s) { return O().series(s); });
     out.series.forEach(function (s) {
       if (!Array.isArray(s.points) && Array.isArray(s.data)) {
         var x = out.temporal && out.temporal.kind === "time" ? (ds.x || []) : (ds.x || []);
@@ -549,10 +552,10 @@
       var sid = p.series != null ? String(p.series) : (ds.series[0] && ds.series[0].id);
       var s = (out.series || []).filter(function (x) { return x.id === sid || x.label === sid; })[0];
       if (!s) {
-        s = O.series({ id: sid, label: sid, unit: p.unit || "", points: [], data: [] });
+        s = O().series({ id: sid, label: sid, unit: p.unit || "", points: [], data: [] });
         out.series.push(s);
       }
-      var x = isFinite(p.x) ? p.x : O.parseTime(p.t);
+      var x = isFinite(p.x) ? p.x : O().parseTime(p.t);
       if (!isFinite(x)) return;
       var i = s.points.length;
       while (i > 0 && s.points[i - 1].x > x) i--;
@@ -586,7 +589,7 @@
 
   function toModel(ds, opts) {
     opts = opts || {};
-    ds = ds.schema === O.SCHEMA ? ds : normalizeDataset(ds, opts);
+    ds = ds.schema === O().SCHEMA ? ds : normalizeDataset(ds, opts);
     var temporal = ds.temporal || {};
     var time = temporal.kind === "time";
     var base = (ds.series || []).filter(function (s) { return s.points && s.points.length; });
@@ -599,7 +602,7 @@
       xs.push(found != null ? found : i);
     }
     var xLabels = null;
-    if (time) xLabels = xs.map(function (x) { return O.formatTime(x, { short: true }); });
+    if (time) xLabels = xs.map(function (x) { return O().formatTime(x, { short: true }); });
     else if (temporal.kind === "index" && temporal.labels) xLabels = temporal.labels;
     var series = base.map(function (s, si) {
       var byX = {};
@@ -610,7 +613,7 @@
       });
       return {
         id: s.id || ("series-" + si), label: s.label || s.id || ("series " + (si + 1)),
-        unit: s.unit || "", quantityKind: s.quantityKind || O.quantityKind(s.unit),
+        unit: s.unit || "", quantityKind: s.quantityKind || O().quantityKind(s.unit),
         color: s.color || null, data: data
       };
     });
@@ -631,12 +634,12 @@
         temporal: temporal,
         quality: qualityReport,
         datasetId: ds.id,
-        schema: O.SCHEMA,
+        schema: O().SCHEMA,
         units: qualityReport.units || []
       },
       params: {},
       sources: [ds.provenance && ds.provenance.provider || ds.source && ds.source.provider || "U3VE data fabric"],
-      provenance: Object.assign({}, ds.provenance || {}, { quality: qualityReport, schema: O.SCHEMA, datasetId: ds.id, points: n, totalPoints: qualityReport.values }),
+      provenance: Object.assign({}, ds.provenance || {}, { quality: qualityReport, schema: O().SCHEMA, datasetId: ds.id, points: n, totalPoints: qualityReport.values }),
       domain: datasetDomain(ds, opts),
       custom: true,
       dataset: opts.includeDataset === false ? undefined : ds
@@ -666,7 +669,7 @@
       var row = [];
       var first = series.filter(function (s) { return s.points && s.points[i]; })[0];
       var p0 = first && first.points[i];
-      row.push(csvCell(time ? O.formatTime(p0 && p0.x) : (p0 && p0.x)));
+      row.push(csvCell(time ? O().formatTime(p0 && p0.x) : (p0 && p0.x)));
       series.forEach(function (s) {
         var p = (s.points || [])[i];
         row.push(p && isFinite(p.v) ? p.v : "");
@@ -683,7 +686,7 @@
       add(errors, "not-object", "$", "Dataset must be an object");
       return { ok: false, errors: errors, warnings: warnings };
     }
-    if (ds.schema && ds.schema !== O.SCHEMA) add(warnings, "schema", "$.schema", "Unexpected schema: " + ds.schema);
+    if (ds.schema && ds.schema !== O().SCHEMA) add(warnings, "schema", "$.schema", "Unexpected schema: " + ds.schema);
     if (!Array.isArray(ds.series) || !ds.series.length) add(errors, "no-series", "$.series", "Dataset needs at least one series");
     (ds.series || []).forEach(function (s, si) {
       var path = "series[" + si + "]";
@@ -716,8 +719,8 @@
 
   function toJSONLD(ds) {
     var q = ds.quality || quality(ds);
-    var start = ds.temporal && isFinite(ds.temporal.start) ? O.formatTime(ds.temporal.start) : null;
-    var end = ds.temporal && isFinite(ds.temporal.end) ? O.formatTime(ds.temporal.end) : null;
+    var start = ds.temporal && isFinite(ds.temporal.start) ? O().formatTime(ds.temporal.start) : null;
+    var end = ds.temporal && isFinite(ds.temporal.end) ? O().formatTime(ds.temporal.end) : null;
     var provider = ds.provenance && ds.provenance.provider;
     var out = {
       "@context": "https://schema.org",
@@ -779,7 +782,7 @@
   }
 
   U.DataCore = {
-    SCHEMA: O.SCHEMA,
+    SCHEMA: O().SCHEMA,
     isNum: isNum, num: num, detectDelimiter: detectDelimiter, parseDelimited: parseDelimited,
     detectFormat: detectFormat, inferColumn: inferColumn,
     fromCSV: fromCSV, fromRows: fromRows, fromSeries: fromSeriesObject,

@@ -86,10 +86,17 @@ function main() {
   const ordered = [...ORDER, ...[...files].filter((file) => !ORDER.includes(file)).sort()];
 
   const errors = [];
+  const browserOnly = [];
+  const BROWSER_ONLY = /(document|window|navigator|HTMLElement) is not defined/;
   ordered.forEach((file) => {
     if (!fs.existsSync(path.join(ROOT, file))) return;
     const err = load(file);
-    if (err) errors.push({ file, err });
+    if (!err) return;
+    // A UI module cannot load in Node and that is not a defect. Counting it as an
+    // error hid the one real load failure (assets/data/core.js captured U.Ontology
+    // before it existed) among nine expected ones.
+    if (BROWSER_ONLY.test(err)) browserOnly.push({ file, err });
+    else errors.push({ file, err });
   });
 
   const U = globalThis.U3VE || {};
@@ -108,9 +115,12 @@ function main() {
     `v30 modules: use these names or add an adapter in a new module. The loader\n` +
     `ran in Node with a \`window\` shim; DOM-only modules may appear with load errors.\n\n` +
     `- modules scanned: ${ordered.filter((file) => fs.existsSync(path.join(ROOT, file))).length}\n` +
-    `- load errors: ${errors.length}\n\n` +
+    `- load errors: ${errors.length}\n` +
+    `- browser-only modules skipped in Node: ${browserOnly.length}\n\n` +
     `## Load errors\n\n` +
     (errors.length ? errors.map((e) => `- \`${e.file}\` — ${e.err}`).join("\n") : "_none_") +
+    `\n\n## Browser-only\n\n` +
+    (browserOnly.length ? browserOnly.map((e) => `- \`${e.file}\``).join("\n") : "_none_") +
     `\n\n${sections.join("\n")}`;
 
   const arg = process.argv.indexOf("--out");
