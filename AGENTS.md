@@ -899,3 +899,26 @@ network at runtime. Three pages share one runtime:
   real relay process + real upstream), `python3 tools/llm-relay-e2e.py`
   (`llm-relay-e2e`, 25 checks in Chromium: alias, wrong id, Test → Save → Use,
   dead relay). Version is `30.4.0`; release note `RELEASE_V30.4.md`.
+
+## v31 «CONSTRUCTOR» (in progress)
+- Workbench tabs: `assets/shell.js` builds X-RAY / Nexus Editor / Quality Analyzer /
+  Gates & History panels over one journal; switching a tab never resets project,
+  branch, commit or the selected layer.
+- `assets/nexus-edit-map.js` is the pure adapter: one editEvent → exactly one
+  journal op (add/remove component, add/remove connection, set-param, presentation)
+  with typed-port validation (DOMAIN-MISMATCH, CONNECTION-NO-BUS, UNIT-CONFLICT,
+  CONNECTION-DUPLICATE). `assets/nexus-embed.js` only emits events.
+- `op:"presentation"` is a journal op that carries canvas positions and is
+  excluded from `stateHash`; a drag therefore never changes the model hash.
+- `assets/quality.js` is the offline analyzer (RW-01…RW-06, RF-01/RF-03,
+  ST-01…ST-03); findings carry journal-shaped `suggestedOps`, and the apply flow
+  sandboxes every op through `U.Journal.append` before writing a `Q-<code>` layer.
+- Gates added to `tools/gates.sh`: `v31-constructor`, `adapter-contract`, `ssot`,
+  `tab-integrity`, `op-coverage`, `version-parity`, `coverage`, `build-manifest`.
+- `tools/checkpoint-gate.sh` refuses to call an epic finished on a dirty or
+  unpushed tree. `tools/build-manifest.py` excludes `artifacts/` (regenerated
+  evidence would invalidate the manifest on every run).
+- acorn is vendored in `tools/vendor/acorn.js` via `tools/lib/acorn.js`, so the
+  AST gates run from a release zip with no `node_modules`.
+- Backlog and acceptance gates for M2–M4 live in `PLAN.md`; `API_MAP.md` is the
+  generated export contract (120 namespaces, 10 DOM-only load errors).
