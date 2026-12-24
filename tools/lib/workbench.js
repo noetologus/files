@@ -9,7 +9,8 @@ const FILES = [
   "nexus/assembler.js", "nexus/structure.js", "nexus/presets.js", "data/concepts.js", "semantic.js", "adequacy.js", "quality.js", "llm-quality.js", "workbench-stand.js",
   "synth/bank.js", "journal.js", "refine.js", "gates.js", "store.js",
   "aggregate.js", "xray.js", "reactive.js", "worker.js", "migrate.js", "report.js",
-  "atlas/atlas-data.js", "firm-nodes.js", "workbench-m2.js"
+  "atlas/atlas-data.js", "firm-nodes.js", "workbench-m2.js",
+  "tabs.js", "domain/fnv1a.js", "domain/handoff.js", "adapters/transfer-local.js", "solver/solver-handoff.js"
 ];
 
 function load() {

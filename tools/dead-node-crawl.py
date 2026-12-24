@@ -294,7 +294,7 @@ def run() -> int:
     report["controls"] = controls
     # Depth is part of the contract now: a crawl that reaches one state per page is
     # the flat crawl that missed the panel bugs, so refuse to call it a pass.
-    shallow = [e["page"] for e in report["pages"] if e.get("states", 0) < 2 and e["page"] in ("workbench.html", "index.html", "nexus.html", "mathesis.html")]
+    shallow = [e["page"] for e in report["pages"] if e.get("states", 0) < 2 and e["page"] in ("workbench.html", "index.html", "nexus.html", "mathesis.html", "synthesis.html", "solver.html")]
     report["shallow"] = shallow
     report["ok"] = not report["dead"] and not report["console"] and not report["failedRequests"] and not shallow
     (ROOT / "artifacts").mkdir(exist_ok=True)

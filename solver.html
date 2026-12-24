@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="assets/themes.css?v=4f9819d445"/>
 <link rel="stylesheet" href="assets/scroll.css?v=b16b793f38"/>
 <link rel="stylesheet" href="assets/solver/solver.css?v=45a8a763e0"/>
+<link rel="stylesheet" href="assets/tabs.css"/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3Z' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3Ccircle cx='16' cy='19' r='3' fill='%23ffb15c'/%3E%3C/svg%3E">
 </head>
 <body class="solver-body">
@@ -52,7 +53,26 @@
 </header>
 
 <main class="solver-shell" id="solver-main">
-  <section class="card solver-panel" aria-labelledby="solver-problem-title">
+  <div class="studio-tabs" id="solver-tabs" role="tablist" aria-label="Solver stages" style="grid-column:1/-1">
+    <button type="button" class="studio-tab" role="tab" data-tab="task" aria-selected="true" aria-controls="solver-panel-task"><b>Задача</b><small>что пришло из Synthesis</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="run" aria-selected="false" aria-controls="solver-panel-problem"><b>Решение</b><small>модель → ответ</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="evidence" aria-selected="false" aria-controls="solver-panel-cert"><b>Доказательства</b><small>сертификат и возврат</small></button>
+  </div>
+
+  <section class="card solver-panel" id="solver-panel-task" data-tab-panel="task" aria-labelledby="solver-task-title" style="grid-column:1/-1">
+    <div class="solver-panel-head">
+      <div><div class="eyebrow">00 · TASK</div><h2 id="solver-task-title">What arrived</h2></div>
+      <span class="tag" id="solver-task-source">—</span>
+    </div>
+    <p class="solver-lead">Synthesis or Mathesis sends a sealed envelope: schema, kind, origin, checksum and a 24-hour TTL. The text below is the model that will be solved — nothing is executed.</p>
+    <div class="transfer-envelope" id="solver-task-envelope" aria-live="polite">Входящих конвертов нет. Откройте Solver из Synthesis или Mathesis, либо вставьте модель на вкладке «Решение».</div>
+    <div class="solver-actions">
+      <button class="btn primary" id="solver-task-accept" type="button">Принять и решить</button>
+      <button class="btn ghost" id="solver-task-import" type="button">Импорт банка</button>
+      <button class="btn ghost" id="solver-task-clear" type="button">Отклонить</button>
+    </div>
+  </section>
+  <section class="card solver-panel" id="solver-panel-problem" data-tab-panel="run" aria-labelledby="solver-problem-title">
     <div class="solver-panel-head">
       <div><div class="eyebrow">01 · PROBLEM</div><h1 id="solver-problem-title">What should be solved</h1></div>
       <span class="tag">static · deterministic</span>
@@ -106,7 +126,7 @@
   </section>
 
   <div class="solver-center">
-    <section class="card solver-panel" aria-labelledby="solver-verdict-title">
+    <section class="card solver-panel" id="solver-panel-verdict" data-tab-panel="run" aria-labelledby="solver-verdict-title">
       <div class="solver-panel-head">
         <div><div class="eyebrow">02 · VERDICT</div><h2 id="solver-verdict-title">What the run found</h2></div>
         <span class="tag">live evidence</span>
@@ -119,7 +139,7 @@
       <div id="solver-chart-note" class="solver-chart-note"></div>
     </section>
 
-    <section class="card solver-panel" aria-labelledby="solver-evidence-title">
+    <section class="card solver-panel" id="solver-panel-evidence" data-tab-panel="run evidence" aria-labelledby="solver-evidence-title">
       <div class="solver-panel-head">
         <div><div class="eyebrow">03 · EVIDENCE</div><h2 id="solver-evidence-title">Constraints, iterations, roots</h2></div>
         <span class="tag">no hidden state</span>
@@ -133,11 +153,11 @@
   </div>
 
   <aside class="solver-inspector" aria-label="Inspector">
-    <section class="card solver-panel" aria-labelledby="solver-metrics-title">
+    <section class="card solver-panel" id="solver-panel-metrics" data-tab-panel="run evidence" aria-labelledby="solver-metrics-title">
       <div class="solver-panel-head"><div><div class="eyebrow">04 · DIAGNOSTICS</div><h2 id="solver-metrics-title">Machine state</h2></div></div>
       <div id="solver-metrics"></div>
     </section>
-    <section class="card solver-panel" aria-labelledby="solver-export-title">
+    <section class="card solver-panel" id="solver-panel-export" data-tab-panel="evidence" aria-labelledby="solver-export-title">
       <div class="solver-panel-head"><div><div class="eyebrow">05 · HANDOFF</div><h2 id="solver-export-title">Take it with you</h2></div></div>
       <p class="solver-lead">Export the complete problem, solution, trace and diagnostics as one JSON envelope. Nothing leaves the browser.</p>
       <div class="solver-export">
@@ -150,7 +170,7 @@
         <b>Contract</b> · <code>u3ve.solver.solution/1.1</code>
       </div>
     </section>
-    <section class="card solver-panel" aria-labelledby="solver-cert-title">
+    <section class="card solver-panel" id="solver-panel-cert" data-tab-panel="evidence" aria-labelledby="solver-cert-title">
       <div class="solver-panel-head"><div><div class="eyebrow">06 · CERTIFICATE</div><h2 id="solver-cert-title">Independent check</h2></div><span class="tag" id="solver-cert-verdict">—</span></div>
       <p class="solver-lead">Every run carries a deterministic certificate: finite values, equation residuals, constraint satisfaction, uniqueness and a digest. Verify recomputes the evidence, it does not trust the first run.</p>
       <div id="solver-certificate"></div>
@@ -163,7 +183,7 @@
       <div id="solver-compare" class="solver-table-wrap" style="margin-top:10px"></div>
     </section>
 
-    <section class="card solver-panel" aria-labelledby="solver-about-title">
+    <section class="card solver-panel" id="solver-panel-about" data-tab-panel="evidence" aria-labelledby="solver-about-title">
       <div class="solver-panel-head"><div><div class="eyebrow">07 · METHOD</div><h2 id="solver-about-title">What runs</h2></div></div>
       <div class="solver-metrics">
         <dt>linear</dt><dd>LU / least squares</dd>
@@ -180,7 +200,7 @@
   </aside>
 </main>
 <footer class="solver-footer">
-  <b>U3VE Solver Workbench v25.0 · Solver Plus</b> · static, offline-first, no backend required. The page reads a U3VE equation bank, never executes uploaded code, and keeps every numerical claim traceable to a residual, a constraint or an iteration.
+  <b>U3VE Solver Workbench v32.1 · Solver Plus</b> · static, offline-first, no backend required. The page reads a U3VE equation bank, never executes uploaded code, and keeps every numerical claim traceable to a residual, a constraint or an iteration.
 </footer>
 
 <script src="assets/theme.js?v=5ce43b12d7"></script>
@@ -198,6 +218,7 @@
 <script src="assets/solver/solver-handoff.js?v=bab073acba"></script>
 <script src="assets/engines/engine-registry.js?v=f124a3e8d3"></script>
 <script src="assets/solver/solver-charts.js?v=627ad1076f"></script>
+<script src="assets/tabs.js"></script>
 <script src="assets/solver/solver-ui.js?v=822099befa"></script>
 </body>
 </html>

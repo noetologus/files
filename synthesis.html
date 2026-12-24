@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="assets/style.css?v=96b3454ab9"/>
 <link rel="stylesheet" href="assets/themes.css?v=4f9819d445"/>
 <link rel="stylesheet" href="assets/synth/synth.css?v=859c0ad2c2"/>
+<link rel="stylesheet" href="assets/tabs.css"/>
 <link rel="stylesheet" href="assets/vendor/katex/katex.min.css?v=f0dbfcc294"/>
 <link rel="stylesheet" href="assets/scroll.css?v=b16b793f38"/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3Z' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3C/svg%3E">
@@ -59,7 +60,13 @@
 </header>
 
 <main class="synth-shell" id="synth-main">
-  <section class="card synth-panel synth-bank" aria-labelledby="bank-title">
+  <div class="studio-tabs" id="synth-tabs" role="tablist" aria-label="Synthesis stages">
+    <button type="button" class="studio-tab" role="tab" data-tab="bank" aria-selected="true" aria-controls="synth-panel-bank"><b>Банк</b><small>фрагменты → уравнения</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="model" aria-selected="false" aria-controls="synth-panel-system"><b>Модель</b><small>система, ядро, архетипы</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="view" aria-selected="false" aria-controls="synth-panel-projection"><b>Вид</b><small>проекция и превью</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="handoff" aria-selected="false" aria-controls="ho-panel"><b>Передача</b><small>Mathesis · Solver · стенд</small></button>
+  </div>
+  <section class="card synth-panel synth-bank" id="synth-panel-bank" data-tab-panel="bank" aria-labelledby="bank-title">
     <div class="synth-panel-head">
       <div><div class="eyebrow">01 · FRAGMENT BANK</div><h1 id="bank-title" data-i18n="synth.block01.title">What is known</h1></div>
       <span class="tag" id="bank-count">—</span>
@@ -100,7 +107,7 @@
   </section>
 
   <div class="synth-center">
-  <section class="card synth-panel synth-system" aria-labelledby="system-title">
+  <section class="card synth-panel synth-system" id="synth-panel-system" data-tab-panel="model" aria-labelledby="system-title">
     <div class="synth-panel-head">
       <div><div class="eyebrow">02 · SYSTEM</div><h2 id="system-title" data-i18n="synth.block02.title">What follows</h2></div>
       <span class="tag" id="system-method">—</span>
@@ -112,7 +119,7 @@
     <div id="sy-blockmap" class="synth-blockmap" aria-live="polite"></div>
   </section>
 
-  <section class="card synth-panel synth-projection" aria-labelledby="projection-title">
+  <section class="card synth-panel synth-projection" id="synth-panel-projection" data-tab-panel="view" aria-labelledby="projection-title">
     <div class="synth-panel-head">
       <div><div class="eyebrow">03 · PROJECTION</div><h2 id="projection-title" data-i18n="synth.block03.title">What to show</h2></div>
       <span class="tag" id="synth-projection-count">—</span>
@@ -141,7 +148,7 @@
   </section>
   </div>
 
-  <section class="card synth-panel synth-preview" aria-labelledby="preview-title">
+  <section class="card synth-panel synth-preview" id="synth-panel-preview" data-tab-panel="view" aria-labelledby="preview-title">
     <div class="synth-panel-head">
       <div><div class="eyebrow">04 · PREVIEW</div><h2 id="preview-title" data-i18n="synth.block04.title">What it looks like</h2></div>
       <span class="tag" id="synth-quality">—</span>
@@ -160,7 +167,7 @@
     <div id="synth-open-note" class="synth-note">The synthesized model is handed to the main stand through a versioned localStorage envelope. No server is involved.</div>
   </section>
 
-  <section class="card synth-panel synth-kernel" aria-labelledby="kernel-title">
+  <section class="card synth-panel synth-kernel" id="synth-panel-kernel" data-tab-panel="model" aria-labelledby="kernel-title">
     <div class="synth-panel-head">
       <div><div class="eyebrow">05 · KERNEL</div><h2 id="kernel-title" data-i18n="synth.block05.title">Why it is closed</h2></div>
       <span class="tag" id="kernel-status">—</span>
@@ -176,7 +183,7 @@
 
   <!-- V22 · archetype synthesis. Static markup so the panel exists before JS runs
        and the inlined standalone artifact carries the same controls. -->
-  <section class="card synth-panel synth-v22" id="v22-panel" aria-labelledby="v22-title">
+  <section class="card synth-panel synth-v22" id="v22-panel" data-tab-panel="model" aria-labelledby="v22-title">
     <div class="synth-panel-head">
       <div><div class="eyebrow">ARCHETYPE SYNTHESIS</div><h2 id="v22-title">Choose an archetype, see its units</h2></div>
       <span class="tag" id="v22-status">loading</span>
@@ -194,7 +201,7 @@
     <div id="v22-series" class="synth-table-wrap"></div>
   </section>
 
-  <section class="card synth-panel synth-atlassystem" aria-labelledby="atlassystem-title">
+  <section class="card synth-panel synth-atlassystem" id="synth-panel-atlassystem" data-tab-panel="model" aria-labelledby="atlassystem-title">
     <div class="synth-panel-head">
       <div><div class="eyebrow">06 · ATLAS AS ONE SYSTEM</div><h2 id="atlassystem-title" data-i18n="synth.block06.title">One bank, how many systems?</h2></div>
       <span class="tag" id="asys-status">—</span>
@@ -208,7 +215,7 @@
     <div id="asys-report" class="synth-report" aria-live="polite"></div>
   </section>
 
-  <section class="card synth-panel synth-unify" aria-labelledby="unify-title">
+  <section class="card synth-panel synth-unify" id="synth-panel-unify" data-tab-panel="model" aria-labelledby="unify-title">
     <div class="synth-panel-head">
       <div><div class="eyebrow">06b · UNIFIED SYSTEMS</div><h2 id="unify-title" data-i18n="synth.block06b.title">One system from scattered records</h2></div>
       <span class="tag" id="unify-status">—</span>
@@ -226,7 +233,7 @@
        registration without a browser. Strings come from assets/gaps/panel.js (its own locale table), so the
        29-locale parity rule is untouched. Data comes from data/gaps/fr-problem-forms.json, wrapped by
        tools/build-gap-data.py — every number below is a measurement, none is authored here. -->
-  <section class="card synth-panel synth-gaps" id="gaps-panel" aria-labelledby="gaps-title">
+  <section class="card synth-panel synth-gaps" id="gaps-panel" data-tab-panel="view" aria-labelledby="gaps-title">
     <div class="synth-panel-head">
       <div><div class="eyebrow">08 · WHAT THE ATLAS MUST BE TOLD</div><h2 id="gaps-title" data-i18n="synth.block08.title">Refused rows, as questions</h2></div>
       <span class="tag" id="gaps-status">—</span>
@@ -244,7 +251,7 @@
        candidates.py → data/contracts/ → tools/build-coupling-data.py → assets/contracts/contract-data.js);
        nothing in this block is authored prose, and the strings come from panel.js's own locale table so the
        29-locale parity rule in lint.js §5 stays untouched. -->
-  <section class="card synth-panel synth-coupling" id="coupling-panel" aria-labelledby="coupling-title">
+  <section class="card synth-panel synth-coupling" id="coupling-panel" data-tab-panel="view" aria-labelledby="coupling-title">
     <div class="synth-panel-head">
       <div><div class="eyebrow">09 · COUPLING CONTRACTS</div><h2 id="coupling-title" data-i18n="synth.block09.title">Which node pairs are really one quantity?</h2></div>
       <span class="tag" id="coupling-status">—</span>
@@ -261,7 +268,7 @@
   <!-- S10 · problem compiler (ADR-016). A decision statement is not an equation; the panel shows
        the compiled forms, the rows read and every refusal by name. Static markup so the section is
        present in the page and the inlined artifact before JS runs. -->
-  <section class="card synth-panel synth-problem" id="problem-panel" aria-labelledby="problem-title">
+  <section class="card synth-panel synth-problem" id="problem-panel" data-tab-panel="model" aria-labelledby="problem-title">
     <div class="synth-panel-head">
       <div><div class="eyebrow">10 · PROBLEM COMPILER</div><h2 id="problem-title" data-i18n="synth.block10.title">Which decision problems can the atlas compile?</h2></div>
       <span class="tag" id="problem-status">—</span>
@@ -277,7 +284,7 @@
        the page (and in the inlined standalone artifact) even before JS runs, so a contract test can
        assert registration without a browser, and a11y sees labelled landmarks. Strings are filled
        by assets/synth/binding-ui.js from its own locale table. -->
-  <section class="card synth-panel synth-binding" id="binding-panel" aria-labelledby="binding-title">
+  <section class="card synth-panel synth-binding" id="binding-panel" data-tab-panel="model" aria-labelledby="binding-title">
     <div class="synth-panel-head">
       <div><div class="eyebrow" id="binding-eyebrow">07 · DATA BINDING</div><h2 id="binding-title" data-i18n="synth.block07.title">Which series feeds which symbol</h2></div>
       <span class="tag" id="binding-count">—</span>
@@ -300,10 +307,36 @@
     <div class="synth-note" id="binding-footnote">Stored per node in localStorage under <code>u3ve.bindings.&lt;nodeId&gt;</code>. Nothing is uploaded; a confirmation is written as data, never as code.</div>
   </section>
 
-  <section class="card synth-panel" id="ho-panel" aria-labelledby="ho-title">
+  <section class="card synth-panel" id="ho-panel" data-tab-panel="handoff" aria-labelledby="ho-title">
     <div class="synth-panel-head"><div><div class="eyebrow">TRANSFER</div><h2 id="ho-title">Handoff diagnostics</h2></div>
       <span class="tag" id="ho-status">journal</span></div>
     <p class="synth-lead">Every transfer is a sealed envelope with a checksum and a 24-hour TTL. Stale or corrupt envelopes are removed at startup; nothing is averaged or silently ignored.</p>
+    <div class="transfer-grid">
+      <div class="transfer-card">
+        <b>Mathesis</b>
+        <span class="tag">u3ve.handoff · kind bank</span>
+        <span class="transfer-state" id="sy-target-mathesis">не отправлено</span>
+        <button class="btn ghost" type="button" id="sy-go-mathesis">Отправить банк</button>
+      </div>
+      <div class="transfer-card">
+        <b>Solver</b>
+        <span class="tag">solver-task · текст модели</span>
+        <span class="transfer-state" id="sy-target-solver">не отправлено</span>
+        <button class="btn ghost" type="button" id="sy-go-solver">Открыть в Solver</button>
+      </div>
+      <div class="transfer-card">
+        <b>Стенд · Workbench</b>
+        <span class="tag">ModelSpec</span>
+        <span class="transfer-state" id="sy-target-stand">не отправлено</span>
+        <button class="btn ghost" type="button" id="sy-go-stand">Открыть в стенде</button>
+      </div>
+    </div>
+    <div class="synth-controls">
+      <button class="btn ghost" type="button" id="sy-go-import">Принять входящий конверт</button>
+      <button class="btn ghost" type="button" id="sy-go-export">Скачать банк JSON</button>
+      <button class="btn ghost" type="button" id="sy-go-copy">Скопировать ModelSpec</button>
+    </div>
+    <div class="transfer-envelope" id="synth-envelope" aria-live="polite">Конверт появится здесь: schema, kind, origin, checksum, expiresAt.</div>
     <div id="ho-journal"></div>
     <div class="synth-actions"><button class="btn ghost" id="ho-clear" type="button">Clear envelopes</button><button class="btn ghost" id="ho-export" type="button">Export journal</button></div>
   </section>
@@ -379,6 +412,7 @@
 <script src="assets/synth/large-import.js?v=746e287213"></script>
 <script src="assets/ui/handoff-panel.js?v=3d768d0310"></script>
 <script src="assets/solver/solver-handoff.js?v=bab073acba"></script>
+<script src="assets/tabs.js"></script>
 <script src="assets/synth/ui.js?v=9d944d241c"></script>
 <script src="assets/synth/kernel-ui.js?v=a727f3b39b"></script>
 <script src="assets/synth/atlas-system-ui.js?v=a52101930b"></script>

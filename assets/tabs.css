@@ -1,0 +1,98 @@
+/* Shared tab styles. Colours come from the theme variables, so Paper and
+   Midnight both work without a second rule set. */
+.studio-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 14px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--panel, rgba(127, 127, 127, 0.08));
+  border: 1px solid var(--line, rgba(127, 127, 127, 0.22));
+}
+
+.studio-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  padding: 8px 13px;
+  border-radius: 9px;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.studio-tab small {
+  opacity: 0.62;
+  font-size: 11px;
+}
+
+.studio-tab:hover {
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.studio-tab[aria-selected="true"] {
+  background: var(--accent, #3b82f6);
+  border-color: var(--accent, #3b82f6);
+  color: #fff;
+}
+
+.studio-tab[aria-selected="true"] small {
+  opacity: 0.86;
+}
+
+.studio-tab:focus-visible {
+  outline: 2px solid var(--accent, #3b82f6);
+  outline-offset: 2px;
+}
+
+.transfer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.transfer-card {
+  border: 1px solid var(--line, rgba(127, 127, 127, 0.22));
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.transfer-card b {
+  font-size: 13px;
+}
+
+.transfer-card .tag {
+  align-self: flex-start;
+}
+
+.transfer-state {
+  font-size: 12px;
+  opacity: 0.78;
+  min-height: 16px;
+}
+
+.transfer-envelope {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(127, 127, 127, 0.22));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 260px;
+  overflow: auto;
+}

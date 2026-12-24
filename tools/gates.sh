@@ -52,6 +52,7 @@ node_gate "v32-semantic"    ../tests/test_v32_semantic.mjs
 node_gate "v32-adequacy"    ../tests/test_v32_adequacy.mjs
 node_gate "v32-llm-quality" ../tests/test_v32_llm_quality.mjs
 node_gate "v32-refs"        ../tests/test_v32_refs.mjs
+node_gate "v32-tabs"        ../tests/test_v32_tabs.mjs
 node_gate "semantic-purity" semantic-purity.js
 node_gate "cal-coverage"    cal-coverage.js
 node_gate "dead-button"     dead-button.js
