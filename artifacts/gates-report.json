@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-24T13:02:31.286574+00:00",
+ "at": "2026-12-24T13:14:45.931592+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -144,13 +144,13 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 190 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 180 ms"
   },
   {
    "gate": "audit-static",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "STATIC AUDIT FAILED · 2 high-confidence defect(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "STATIC AUDIT PASSED · 81 warning(s) recorded for the audit"
   },
   {
    "gate": "interface",
@@ -418,9 +418,9 @@
   },
   {
    "gate": "v301-hardening",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "Node.js v24.22.3"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "V30.1 HARDENING · 11 checks passed"
   },
   {
    "gate": "llm-qwen",
@@ -490,15 +490,15 @@
   },
   {
    "gate": "deploy-check",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "DEPLOY CHECK FAILED - 1 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEPLOY CHECK PASSED · 423 local references, 17 page(s), manifest complete"
   },
   {
    "gate": "deploy tree fresh",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "DEPLOY FRESHNESS FAILED · missing 1, extra 0, stale 0"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEPLOY FRESHNESS PASSED · 287 files match a fresh build"
   },
   {
    "gate": "embed bundle freshness",
@@ -616,11 +616,11 @@
   },
   {
    "gate": "pre-release",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "PRE-RELEASE CHECK FAILED · 1 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PRE-RELEASE CHECK PASSED"
   }
  ],
- "failed": 5,
+ "failed": 0,
  "skipped": 0
 }
