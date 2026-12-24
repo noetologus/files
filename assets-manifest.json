@@ -23,7 +23,7 @@
     {
       "bytes": 1031714,
       "path": "u3ve-solver-standalone.html",
-      "sha256": "27d55662795a8f82f178d1e1ee7942285258495933cffa637e836013455e7a7c"
+      "sha256": "8322ad2d9be4f08c7178125854a5b563d17be488e841acd4e964443f8bec753d"
     }
   ],
   "loaded_by_any_page": [
@@ -1024,6 +1024,15 @@
       ],
       "path": "assets/lib/graph.js",
       "sha256": "8a1962d9e20485cda044410a2eef495af677f128a349ea4b5281c864cb01d100"
+    },
+    {
+      "artifacts": [],
+      "bytes": 18154,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/llm-quality.js",
+      "sha256": "54a3554362bf3f896e3d0c02b225ad0d01db871d31c0fc8d4020e0b7c8c094da"
     },
     {
       "artifacts": [

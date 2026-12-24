@@ -35,6 +35,7 @@ CARRIERS: list[tuple[str, str, str]] = [
     ("index.html", rf"U3VE <span>v({VERSION})</span>", "U3VE <span>v{v}</span>"),
     ("index.html", rf"U3VE v({VERSION}) · universal runtime", "U3VE v{v} · universal runtime"),
     ("synthesis.html", rf"U3VE <span>v({VERSION})</span>", "U3VE <span>v{v}</span>"),
+    ("solver.html", rf"U3VE <span>v({VERSION})</span>", "U3VE <span>v{v}</span>"),
     ("nexus.html", rf"<em>v({VERSION})</em>", "<em>v{v}</em>"),
     # MATHESIS keeps its own studio label and an integer-only version; it was discovered
     # still reading "MATHESIS <span>v15" after the v17 sweep, because nothing checked it.

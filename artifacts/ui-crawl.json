@@ -3,7 +3,7 @@
   "pages": [
     {
       "page": "workbench.html",
-      "clicked": 2,
+      "clicked": 8,
       "dead": [],
       "errors": []
     },
@@ -42,5 +42,7 @@
   "console": [],
   "failedRequests": [],
   "ok": true,
-  "transientRequests": []
+  "transientRequests": [
+    "solver.html:http://127.0.0.1:54695/assets/synth/binding-ui.js?v=8aabb6ddee"
+  ]
 }

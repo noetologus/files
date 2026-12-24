@@ -1,9 +1,9 @@
 {
   "schema": "u3ve.coverage/1.0",
   "modules": {
-    "total": 170,
-    "covered": 158,
-    "percent": 0.9294,
+    "total": 171,
+    "covered": 159,
+    "percent": 0.9298,
     "missing": [
       "assets/adapters/telemetry-console.js",
       "assets/application/deep-api.js",
@@ -27,6 +27,6 @@
     "missing": [],
     "threshold": 1
   },
-  "corpusFiles": 210,
+  "corpusFiles": 211,
   "ok": true
 }

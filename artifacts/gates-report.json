@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-24T13:14:45.931592+00:00",
+ "at": "2026-12-24T13:32:49.969766+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -25,6 +25,12 @@
    "status": "PASS",
    "rc": 0,
    "detail": "PASS test_v32_adequacy · 0 failure(s)"
+  },
+  {
+   "gate": "v32-llm-quality",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PASS test_v32_llm_quality · 0 failure(s)"
   },
   {
    "gate": "semantic-purity",
@@ -70,9 +76,9 @@
   },
   {
    "gate": "version-parity",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "VERSION PARITY PASSED · 30.4.0 (release v30)"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "VERSION PARITY FAILED"
   },
   {
    "gate": "coverage",
@@ -84,7 +90,7 @@
    "gate": "build-manifest",
    "status": "PASS",
    "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 1088 files · 30.4.0"
+   "detail": "BUILD MANIFEST CHECK PASSED · 1090 files · 32.0.0"
   },
   {
    "gate": "lint",
@@ -144,7 +150,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 180 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 196 ms"
   },
   {
    "gate": "audit-static",
@@ -162,7 +168,7 @@
    "gate": "asset-versions",
    "status": "PASS",
    "rc": 0,
-   "detail": "ASSET VERSION CHECK PASSED · 203 files carry a content-hash ?v="
+   "detail": "ASSET VERSION CHECK PASSED · 204 files carry a content-hash ?v="
   },
   {
    "gate": "security",
@@ -348,7 +354,7 @@
    "gate": "api-map",
    "status": "PASS",
    "rc": 0,
-   "detail": "API_MAP CHECK PASSED · 124 namespaces · 10 load error(s)"
+   "detail": "API_MAP CHECK PASSED · 125 namespaces · 10 load error(s)"
   },
   {
    "gate": "wb-store",
@@ -474,7 +480,7 @@
    "gate": "package manifest + coverage",
    "status": "PASS",
    "rc": 0,
-   "detail": "PACKAGE CHECK PASSED · 173 js modules with sha256, 5 artifacts fresh"
+   "detail": "PACKAGE CHECK PASSED · 174 js modules with sha256, 5 artifacts fresh"
   },
   {
    "gate": "archive completeness",
@@ -492,13 +498,13 @@
    "gate": "deploy-check",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEPLOY CHECK PASSED · 423 local references, 17 page(s), manifest complete"
+   "detail": "DEPLOY CHECK PASSED · 424 local references, 17 page(s), manifest complete"
   },
   {
    "gate": "deploy tree fresh",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEPLOY FRESHNESS PASSED · 287 files match a fresh build"
+   "detail": "DEPLOY FRESHNESS PASSED · 288 files match a fresh build"
   },
   {
    "gate": "embed bundle freshness",
@@ -616,11 +622,11 @@
   },
   {
    "gate": "pre-release",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PRE-RELEASE CHECK PASSED"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "PRE-RELEASE CHECK FAILED · 1 problem(s)"
   }
  ],
- "failed": 0,
+ "failed": 2,
  "skipped": 0
 }
