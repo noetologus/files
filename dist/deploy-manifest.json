@@ -1,8 +1,8 @@
 {
  "schema": "u3ve.deploy/1.1",
  "tree": "dist",
- "files": 285,
- "bytes": 33416997,
+ "files": 286,
+ "bytes": 33422211,
  "sha256": {
   "AUDIT_V12.md": "0181df19eb804f4a75894e0989bbacd7047f883c7757f0534b94e9ba16612c05",
   "ENTSOE.md": "f22d21881e4fdfd5fc9c802bcb47e6a784e26aa453c5335b4ea4e34b623509aa",
@@ -236,6 +236,7 @@
   "assets/vendor/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
   "assets/version.js": "924454d5c4093b309c16b64ec4f190b7aa7b88e7b50fad914be9f48cde7e52df",
   "assets/workbench-m2.js": "b4af4e1ef5404aa6ea6bdb3d30ac0c2362d3670daaafe362e13128160987d4d0",
+  "assets/workbench-stand.js": "ad7cd877230c650f40e4a6d9d4b2d0f8eda02223b8d0c26cf232d76003f99f4f",
   "assets/workbench.css": "f6fa02150fad1c4d8c4c3f11fe31d9c9b29b08af66fb4a24789e1a05922724ae",
   "assets/worker.js": "7e476710632ae25a059c5d33636ccc3e021c06ca9b26166cc8f0b1cb0ed1b4fc",
   "assets/xray.js": "e9d57729c3d14d7d55d6dc2eb27108396b8ae9bd0a923f55db0af1457ce45d46",

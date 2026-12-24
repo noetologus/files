@@ -2240,6 +2240,15 @@
     },
     {
       "artifacts": [],
+      "bytes": 5214,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/workbench-stand.js",
+      "sha256": "ad7cd877230c650f40e4a6d9d4b2d0f8eda02223b8d0c26cf232d76003f99f4f"
+    },
+    {
+      "artifacts": [],
       "bytes": 2073,
       "pages": [
         "workbench.html"

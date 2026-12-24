@@ -515,8 +515,8 @@
     },
     {
       "path": "assets-manifest.json",
-      "size": 59924,
-      "sha256": "2685ba6fc76720fbc2e1d837ab6b5e262c8abc038a3c058c28837a179884695a"
+      "size": 60158,
+      "sha256": "18d3afd920ab203b2d050260e8335348123c57416e1d0b07ce938fa473b4e414"
     },
     {
       "path": "assets/adapters/clipboard.js",
@@ -1649,6 +1649,11 @@
       "sha256": "b4af4e1ef5404aa6ea6bdb3d30ac0c2362d3670daaafe362e13128160987d4d0"
     },
     {
+      "path": "assets/workbench-stand.js",
+      "size": 5214,
+      "sha256": "ad7cd877230c650f40e4a6d9d4b2d0f8eda02223b8d0c26cf232d76003f99f4f"
+    },
+    {
       "path": "assets/workbench.css",
       "size": 12181,
       "sha256": "f6fa02150fad1c4d8c4c3f11fe31d9c9b29b08af66fb4a24789e1a05922724ae"
@@ -1880,8 +1885,8 @@
     },
     {
       "path": "deploy-manifest.json",
-      "size": 29079,
-      "sha256": "0922b90c17acadd6d3a8f5632b1bb573d568afc27b764076033fb076d552a41a"
+      "size": 29178,
+      "sha256": "17dc1f7bdcbb339e7df395194c1f84778bb8da6f442e64f992066b33da38d617"
     },
     {
       "path": "deploy/Dockerfile.api",
@@ -3245,8 +3250,8 @@
     },
     {
       "path": "dist/deploy-manifest.json",
-      "size": 29079,
-      "sha256": "0922b90c17acadd6d3a8f5632b1bb573d568afc27b764076033fb076d552a41a"
+      "size": 29178,
+      "sha256": "17dc1f7bdcbb339e7df395194c1f84778bb8da6f442e64f992066b33da38d617"
     },
     {
       "path": "dist/index.html",
@@ -5194,6 +5199,11 @@
       "sha256": "53cd49477113b4b316e06582846bf036ef702a78c166312f0330d54463631d23"
     },
     {
+      "path": "tools/studio-handoff-e2e.py",
+      "size": 7855,
+      "sha256": "ad0b064e8ed8794d46f090f27e09c581a99639d2f069a50e4efd1eb98d3040d1"
+    },
+    {
       "path": "tools/symbolic-check.js",
       "size": 14454,
       "sha256": "9cd6c01d1c47ed3a33ed30fa60661db5a1c98f4fa554ffe7892626b416378a7c"
@@ -5425,7 +5435,7 @@
     }
   ],
   "counts": {
-    "files": 1084,
-    "bytes": 81926925
+    "files": 1086,
+    "bytes": 81940426
   }
 }
