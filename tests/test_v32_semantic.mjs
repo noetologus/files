@@ -67,7 +67,7 @@ const sharedImport = U.Semantic.reconcile([
   { alias: "a", model: U.NexusPresets.get("microgrid") },
   { alias: "b", model: U.NexusPresets.get("microgrid") }
 ]);
-check("shared-exogenous-warn", sharedImport.gates.some((g) => g.code === "BOUNDARY-EXOGENOUS-SHARED" && g.severity === "WARN"), JSON.stringify(sharedImport.gates.map((g) => g.code)));
+check("shared-exogenous-info", sharedImport.gates.some((g) => g.code === "BOUNDARY-EXOGENOUS-SHARED" && g.severity === "INFO"), JSON.stringify(sharedImport.gates.map((g) => g.code)));
 check("clean-reconcile", U.Semantic.reconcile([{ alias: "a", model: U.NexusPresets.get("microgrid") }]).gates.length === 0);
 
 // --- journaled semantic decisions -----------------------------------------
@@ -86,6 +86,22 @@ check("journal-align", aligned.op !== null, JSON.stringify(aligned.diagnostics.m
 const mat = U.Journal.materialize(aligned.project, "main");
 check("semantic-replayed", Object.keys(mat.semantic.conceptMap).length >= 1 && mat.semantic.align.length === 1);
 check("semantic-does-not-touch-ir", (mat.ir.components || []).length === (U.NexusPresets.get("microgrid").components || []).length);
+
+// --- CAL runs inside aggregate.compile, before structural compilation --------
+const mkChild = (alias, assumptions) => {
+  const project = U.Journal.blank({ id: "p-" + alias, title: alias, snapshot: JSON.parse(JSON.stringify(U.NexusPresets.get("microgrid"))), at: AT });
+  return { alias: alias, project: project, branch: "main", commit: null, assumptions: assumptions };
+};
+const compiled = U.Aggregate.compile([mkChild("a"), mkChild("b")], { at: AT, title: "cal" });
+check("compile-exposes-alignment", Array.isArray(compiled.alignment) && compiled.alignment.length > 0, String(compiled.alignment && compiled.alignment.length));
+check("compile-no-semantic-block", !compiled.diagnostics.some((d) => /^SEM-|^TIME-/.test(d.code)), JSON.stringify(compiled.diagnostics.map((d) => d.code)));
+check("compile-concept-confidence", compiled.conceptConfidence === 1, String(compiled.conceptConfidence));
+const timeBlocked = U.Aggregate.compile([
+  mkChild("c", [{ kind: "dispatch", value: 1 }]),
+  mkChild("d", [{ kind: "averaged", value: 1 }])
+], { at: AT, title: "cal-time" });
+check("compile-blocks-time-mismatch", !timeBlocked.ok && timeBlocked.diagnostics.some((d) => d.code === "TIME-SEMANTICS-MISMATCH" && d.severity === "error"));
+check("compile-block-keeps-unlock", timeBlocked.diagnostics.filter((d) => d.code === "TIME-SEMANTICS-MISMATCH").every((d) => d.unlock));
 
 console.log(`\n${failed === 0 ? "PASS" : "FAIL"} test_v32_semantic · ${failed} failure(s)`);
 if (failed) process.exitCode = 1;

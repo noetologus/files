@@ -70,3 +70,38 @@ bash tools/gates.sh
 - `dead-node-crawl` не написан: браузерное покрытие сейчас даёт `workbench-e2e`
   (вкладки, Nexus, качество) и `ui-audit`.
 - `quality.js` не использует LLM: только детерминированные правила.
+
+## v32 M1 — CAL: реестр концептов, выравнивание, ledger границ (ГОТОВО, 2 коммита)
+
+| Пункт | Сделано | Доказательство |
+|---|---|---|
+| §3 R1 | `assets/data/concepts.js`/`.json`: 12 концептов, 16 портов, версия 1.0.0 | `tools/cal-coverage.js` 17/17 |
+| §3.3 | обратная совместимость: явный concept → registry → inference → SEM-UNMAPPED | `tests/test_v32_semantic.mjs` |
+| §4 R2/R3 | `Semantic.align()` → таблица mapping + confidence + transform | 20 строк, confidence 1.0 на microgrid |
+| §5 R4 | `Semantic.ledger()/reconcile()`: exogenous, ASSUMPTION-CONFLICT, TIME-SEMANTICS-MISMATCH | тесты конфликта lossless/lossy и dispatch/averaged |
+| §2.3 | journal-ops `align`/`assume`/`concept-map` → `mat.semantic`, IR не трогается | `semantic-replayed`, `semantic-does-not-touch-ir` |
+| §2.1 | CAL вызывается в `Aggregate.compile` ДО структурной компиляции; BLOCK → `ok:false` | `compile-blocks-time-mismatch` |
+| §12 ARCH-07 | `tools/semantic-purity.js` 7/7 (нет DOM/clock/network/eval/structure) | PASS |
+| §12 MOD-07 | `tools/cal-coverage.js` 17/17 (каждый код покрыт тестом, зеркало JSON=JS) | PASS |
+| §12 UI-06 (AST) | `tools/dead-button.js` 3/3 | PASS |
+
+## Открыто (и почему честно не «зелёное»)
+
+- **M2 version parity**: `version.json` = 30.4.0 / `v30`. Подъём до 32.0.0 требует
+  пересборки 6 standalone-бандлов, `dist/`, `package.py` и полного прогона гейтов
+  (~15 мин). Не делал в этой сессии, чтобы не оставить дерево в промежуточном
+  состоянии; это первый шаг следующей сессии.
+- **M3 «прокликать всё»**: `tools/dead-node-crawl.py` написан и исполняется
+  (артефакт `artifacts/ui-crawl.json`), но **не зелёный**. Он нашёл:
+  5 HTTP-404 на шрифты (`assets/vendor/katex/fonts/KaTeX_Main-Regular.woff2`,
+  `KaTeX_Size1/2`, `KaTeX_Math-Italic`, `assets/vendor/fonts/650393124ff6.woff2`)
+  и 2 «мёртвых» управляющих элемента на `nexus.html`/`mathesis.html`
+  (`OPEN U3VE IN A NEW WINDOW ↗` — переход в новое окно не детектится как
+  навигация). Шрифты на диске есть и отдаются 200 обычным `http.server`, значит
+  атрибуция 404 в краулере требует отдельного разбора (вероятно, запрос идёт до
+  регистрации листенера или из другого контекста). Гейт **не** зарегистрирован в
+  `gates.sh`, пока это не выяснено: красный гейт нельзя выдавать за зелёный.
+- **M4/M6**: LLM-контракт (`u3ve.quality-task/1.0`), per-module LLM Connections,
+  LLM-assist анализатора — не начаты.
+- §6–§9 (conservation proof, fidelity, identifiability, loops, verdict/certificate)
+  — следующий пакет; `adequacy.js` ещё нет.

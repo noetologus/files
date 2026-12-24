@@ -922,3 +922,21 @@ network at runtime. Three pages share one runtime:
   AST gates run from a release zip with no `node_modules`.
 - Backlog and acceptance gates for M2–M4 live in `PLAN.md`; `API_MAP.md` is the
   generated export contract (120 namespaces, 10 DOM-only load errors).
+
+## v32 «ONTOLOGICAL AGGREGATION» (in progress)
+- `assets/data/concepts.js` (+ `.json` mirror) is the canonical concept registry:
+  12 concepts with quantityKind, boundaryRole, timeSemantics, signConvention,
+  couplesWith and transform. `tools/cal-coverage.js` fails if the mirror drifts.
+- `assets/semantic.js` is the CAL front half, pure and deterministic:
+  `conceptOf` / `couple` / `align` / `ledger` / `reconcile` / `opsFor`. Codes:
+  SEM-UNMAPPED, SEM-CONCEPT-MISMATCH (BLOCK), SEM-SIGN-TRANSFORM (INFO),
+  ASSUMPTION-CONFLICT, TIME-SEMANTICS-MISMATCH (BLOCK), BOUNDARY-EXOGENOUS-SHARED
+  (INFO until exogenous imports are reclassified as internal).
+- `Aggregate.compile` runs CAL before structural compilation; BLOCK diagnostics
+  make `ok:false`, INFO hints travel in `semanticGates`/`alignment`, not
+  `diagnostics`.
+- Journal ops `align`, `assume`, `concept-map` replay into `mat.semantic`; the IR
+  is untouched, so meaning decisions are durable and reviewable.
+- Grok v32 audit: `tools/dead-node-crawl.py` exists but is NOT yet green (5 font
+  404s to attribute, 2 target=_blank "dead" controls). Do not register it in
+  gates.sh until both are resolved.

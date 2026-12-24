@@ -156,7 +156,9 @@
     ledgers.forEach(function (l) { l.boundary.exogenous.forEach(function (e) { (exo[e.concept] = exo[e.concept] || []).push(l.alias); }); });
     Object.keys(exo).forEach(function (concept) {
       if (exo[concept].length > 1) {
-        gates.push(diag("BOUNDARY-EXOGENOUS-SHARED", "WARN", concept,
+        // INFO, not WARN: two children importing the same external grid is normal
+        // until the aggregate reclassifies that import as internal (M2).
+        gates.push(diag("BOUNDARY-EXOGENOUS-SHARED", "INFO", concept,
           "the same exogenous concept is imported by " + exo[concept].join(", "), "make it internal to one child or split the import"));
       }
     });
