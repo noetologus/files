@@ -46,6 +46,12 @@ node_gate "lint-all"    lint-all.js
 # v31 constructor: Nexus edit → journal op, presentation sidecar, deterministic
 # quality rules and the sandboxed apply flow.
 node_gate "v31-constructor" ../tests/test_v31_constructor.mjs
+# v32 CAL: concept registry, alignment, boundary/assumption ledger, and the
+# semantic gates that must stay pure and tested.
+node_gate "v32-semantic"    ../tests/test_v32_semantic.mjs
+node_gate "semantic-purity" semantic-purity.js
+node_gate "cal-coverage"    cal-coverage.js
+node_gate "dead-button"     dead-button.js
 # v31 adapter/SSOT contracts: one editEvent → one op, the journal is the only
 # writer, every tab mounts, every op kind has a UI path and a test.
 node_gate "adapter-contract" adapter-contract.js

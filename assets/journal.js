@@ -9,7 +9,9 @@
   var U = global.U3VE = global.U3VE || {};
   // `presentation` carries canvas positions. It is a journal op so it is durable
   // and replayable, but it never touches the IR and never enters stateHash (§2.4).
-  var OPS = { add: 1, set: 1, remove: 1, refine: 1, bind: 1, calibrate: 1, iface: 1, pin: 1, layer: 1, presentation: 1 };
+  // Semantic decisions (v32): alignment and assumption ledger entries are journaled
+  // so an aggregate can be replayed with the same meaning decisions.
+  var OPS = { add: 1, set: 1, remove: 1, refine: 1, bind: 1, calibrate: 1, iface: 1, pin: 1, layer: 1, presentation: 1, align: 1, assume: 1, "concept-map": 1 };
   var KINDS = { component: 1, connection: 1, fragment: 1, dataset: 1 };
   var LAYER_STATUS = { draft: 1, active: 1, conflict: 1, archived: 1 };
 
@@ -334,6 +336,7 @@
     var ctx = { origin: {}, bindings: {}, iface: clone(project.interface || []), pins: clone(project.pins || {}), datasets: clone(project.datasets || {}) };
     var diagnostics = [];
     var presentation = {};
+    var semantic = { align: [], assumptions: [], conceptMap: {} };
 
     lineage.forEach(function (seg) {
       arr(project.journal).slice().sort(function (a, b) { return a.seq - b.seq; }).forEach(function (op) {
@@ -342,6 +345,13 @@
         if (op.op === "presentation") {
           var pp = op.payload || {};
           if (pp.id) presentation[pp.id] = { x: Number(pp.x) || 0, y: Number(pp.y) || 0 };
+          return;
+        }
+        if (op.op === "align") { semantic.align.push(clone(op.payload || {})); return; }
+        if (op.op === "assume") { semantic.assumptions.push(clone(op.payload || {})); return; }
+        if (op.op === "concept-map") {
+          var cm = op.payload || {};
+          if (cm.alias && cm.port) semantic.conceptMap[cm.alias + "." + cm.port] = { concept: cm.concept, confidence: cm.confidence, transform: cm.transform };
           return;
         }
         var layer = layers[op.layer];
@@ -354,7 +364,7 @@
     ir = stabilizeIR(ir);
     return {
       ir: ir, origin: ctx.origin, bindings: ctx.bindings, interface: ctx.iface, pins: ctx.pins, datasets: ctx.datasets,
-      presentation: presentation,
+      presentation: presentation, semantic: semantic,
       layers: layers, enabled: enabled, lineage: lineage, diagnostics: diagnostics.concat(arr(ir.diagnostics)),
       branch: branchId, commit: commit
     };
