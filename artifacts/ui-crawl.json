@@ -3,44 +3,58 @@
   "pages": [
     {
       "page": "workbench.html",
-      "clicked": 8,
+      "clicked": 57,
       "dead": [],
-      "errors": []
+      "errors": [],
+      "states": 5,
+      "controls": 678
     },
     {
       "page": "index.html",
-      "clicked": 2,
+      "clicked": 17,
       "dead": [],
-      "errors": []
+      "errors": [],
+      "states": 8,
+      "controls": 1069
     },
     {
       "page": "solver.html",
-      "clicked": 9,
+      "clicked": 10,
       "dead": [],
-      "errors": []
+      "errors": [],
+      "states": 1,
+      "controls": 74
     },
     {
       "page": "nexus.html",
-      "clicked": 9,
+      "clicked": 44,
       "dead": [],
-      "errors": []
+      "errors": [],
+      "states": 7,
+      "controls": 466
     },
     {
       "page": "mathesis.html",
-      "clicked": 11,
+      "clicked": 48,
       "dead": [],
-      "errors": []
+      "errors": [],
+      "states": 7,
+      "controls": 384
     },
     {
       "page": "synthesis.html",
-      "clicked": 3,
+      "clicked": 24,
       "dead": [],
-      "errors": []
+      "errors": [],
+      "states": 1,
+      "controls": 202
     }
   ],
   "dead": [],
   "console": [],
   "failedRequests": [],
   "ok": true,
-  "transientRequests": []
+  "transientRequests": [
+    "index.html:https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+  ]
 }
