@@ -194,18 +194,28 @@ def run() -> int:
     verified: list[str] = []
     transient: list[str] = []
     for line in report["failedRequests"]:
-        parts = line.split(":")
-        url = parts[-2] + ":" + parts[-1] if len(parts) > 3 else parts[-1]
-        try:
-            import urllib.request
-            req = urllib.request.Request(url, method="GET")
-            with urllib.request.urlopen(req, timeout=5) as resp:
-                if resp.status < 400:
-                    transient.append(line)
-                    continue
-        except Exception:
-            pass
-        verified.append(line)
+        # page:label:status:url — split on the first three colons only, because a
+        # URL carries its own colons and a query string.
+        head = line.split(":", 3)
+        url = head[3] if len(head) == 4 else line.split(":", 1)[-1]
+        import urllib.error
+        import urllib.request
+        verdict = None
+        for _ in range(3):
+            try:
+                req = urllib.request.Request(url, method="GET")
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    verdict = "transient" if resp.status < 400 else "failed"
+                break
+            except urllib.error.HTTPError as exc:
+                verdict = "failed" if exc.code >= 400 else "transient"
+                break
+            except Exception:
+                verdict = "transient"
+        if verdict == "failed":
+            verified.append(line)
+        else:
+            transient.append(line)
     report["failedRequests"] = verified
     report["transientRequests"] = transient
     report["ok"] = not report["dead"] and not report["console"] and not report["failedRequests"]

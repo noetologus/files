@@ -20,7 +20,7 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 179 ms
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 183 ms
 audit-static	PASS	0	STATIC AUDIT PASSED · 81 warning(s) recorded for the audit
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 262 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 202 files carry a content-hash ?v=
@@ -98,4 +98,5 @@ llm-panel-e2e	PASS	0	53/53 checks passed
 llm-relay-e2e	PASS	0	25/25 checks passed
 workbench-e2e	PASS	0	PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality
 studio-handoff-e2e	PASS	0	STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task
-pre-release	PASS	0	PRE-RELEASE CHECK PASSED
+dead-node-crawl	FAIL	1	DEAD NODE CRAWL FAILED
+pre-release	FAIL	1	PRE-RELEASE CHECK FAILED · 1 problem(s)

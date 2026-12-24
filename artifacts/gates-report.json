@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-24T11:57:21.670021+00:00",
+ "at": "2026-12-24T12:11:48.161777+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -138,7 +138,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 179 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 183 ms"
   },
   {
    "gate": "audit-static",
@@ -603,12 +603,18 @@
    "detail": "STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task"
   },
   {
+   "gate": "dead-node-crawl",
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "DEAD NODE CRAWL FAILED"
+  },
+  {
    "gate": "pre-release",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PRE-RELEASE CHECK PASSED"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "PRE-RELEASE CHECK FAILED · 1 problem(s)"
   }
  ],
- "failed": 0,
+ "failed": 2,
  "skipped": 0
 }
