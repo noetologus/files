@@ -123,3 +123,28 @@
 .wb-form label.wb-field { justify-content: space-between; }
 .wb-xray-svg { height: calc(100% - 26px); }
 .wb-xray-legend { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; background: rgba(7, 16, 24, .88); border-top: 1px solid var(--line, #1d3a46); }
+
+/* v31 tabs: one journal, several views. Switching a tab only hides panels. */
+.wb-center { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.wb-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid rgba(255,255,255,.08); padding-bottom: 6px; }
+.wb-tab { background: transparent; color: inherit; border: 1px solid rgba(255,255,255,.14); border-radius: 8px 8px 0 0; padding: 6px 12px; cursor: pointer; font: inherit; }
+.wb-tab[aria-selected="true"] { background: rgba(94,242,255,.12); border-color: rgba(94,242,255,.5); }
+.wb-tab:focus-visible { outline: 2px solid #5ef2ff; outline-offset: 2px; }
+.wb-toggle { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; }
+.wb-finding { border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+.wb-finding.error { border-color: rgba(255,122,162,.55); }
+.wb-finding.warn { border-color: rgba(255,204,102,.45); }
+.wb-finding-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.nx-embed-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.nx-embed-note { font-size: 12px; opacity: .75; }
+.nx-embed-note.bad { color: #ff7aa2; }
+.nx-embed-palette { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.nx-embed-board { width: 100%; height: auto; background: rgba(0,0,0,.18); border-radius: 10px; }
+.nx-node { cursor: grab; }
+.nx-node-box { fill: rgba(255,255,255,.05); stroke: rgba(255,255,255,.25); }
+.nx-node-box.sel { stroke: #5ef2ff; stroke-width: 2; }
+.nx-node-label { fill: currentColor; font-size: 12px; }
+.nx-port { fill: #0b1a24; stroke: #5ef2ff; stroke-width: 1.5; cursor: pointer; }
+.nx-port.pend { fill: #5ef2ff; }
+.nx-edge { stroke: rgba(255,255,255,.45); stroke-width: 2; cursor: pointer; }
+.nx-embed-actions { display: flex; gap: 6px; margin-top: 8px; }

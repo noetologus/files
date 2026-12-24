@@ -1,0 +1,32 @@
+{
+  "schema": "u3ve.coverage/1.0",
+  "modules": {
+    "total": 163,
+    "covered": 151,
+    "percent": 0.9264,
+    "missing": [
+      "assets/adapters/telemetry-console.js",
+      "assets/application/deep-api.js",
+      "assets/engines/engine-registry.js",
+      "assets/engines/engine-worker.js",
+      "assets/render/chart-basis.js",
+      "assets/render/holo3d.js",
+      "assets/solver/solver-charts.js",
+      "assets/solver/solver-ui.js",
+      "assets/synth/kernel-ui.js",
+      "assets/synth/problem-ui.js",
+      "assets/ui/data-panel.js",
+      "assets/ui/handoff-panel.js"
+    ],
+    "threshold": 0.9
+  },
+  "ops": {
+    "total": 10,
+    "covered": 10,
+    "percent": 1,
+    "missing": [],
+    "threshold": 1
+  },
+  "corpusFiles": 198,
+  "ok": true
+}

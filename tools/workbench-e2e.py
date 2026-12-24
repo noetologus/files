@@ -89,6 +89,31 @@ def run() -> int:
             page.wait_for_function("() => document.querySelectorAll('.wb-xray-svg .xr-node').length > " + str(xray_nodes), timeout=15000)
             assert page.locator(".wb-xray-svg .xr-node").count() > xray_nodes, "adding a component did not update X-RAY"
 
+            # v31 §2/§3: tabs share one journal, a palette edit becomes an op, and the
+            # deterministic analyzer can be switched off without touching the model.
+            project_before = page.eval_on_selector("#wb-project", "el => el.value")
+            for tab in ("nexus", "quality", "gates", "xray"):
+                page.click(f'[data-action="tab"][data-tab="{tab}"]')
+                page.wait_for_timeout(120)
+                if tab != "gates":
+                    assert page.evaluate(
+                        "(t) => !document.querySelector(`[data-tab-panel='${t}']`).hidden", tab), f"tab {tab} did not open"
+                assert page.eval_on_selector("#wb-project", "el => el.value") == project_before, f"tab {tab} reset the project"
+            page.click('[data-action="tab"][data-tab="nexus"]')
+            page.wait_for_selector(".nx-embed-palette", timeout=10000)
+            nodes_before = page.locator(".nx-node").count()
+            page.click(".nx-embed-palette button")
+            page.wait_for_function("(n) => document.querySelectorAll('.nx-node').length > n", arg=nodes_before, timeout=15000)
+            assert "saved" in (page.text_content(".wb-status") or ""), "a Nexus edit did not reach the journal"
+            page.click('[data-action="tab"][data-tab="quality"]')
+            page.wait_for_selector('[data-action="quality-toggle"]', timeout=10000)
+            page.uncheck('[data-action="quality-toggle"]')
+            page.wait_for_function(
+                "() => (document.querySelector('.wb-quality') || {}).textContent.includes('Analyzer is off')", timeout=10000)
+            page.check('[data-action="quality-toggle"]')
+            page.wait_for_timeout(200)
+            page.click('[data-action="tab"][data-tab="xray"]')
+
             page.click('[data-action="add-layer"]')
             page.fill("#wb-add-title", "E2E formulas")
             page.select_option("#wb-add-kind", "equations")
@@ -191,7 +216,7 @@ def run() -> int:
             assert not errors, "page errors: " + "; ".join(errors)
             context.close()
             browser.close()
-    print("PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface")
+    print("PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality")
     return 0
 
 

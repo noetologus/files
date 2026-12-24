@@ -25,7 +25,16 @@
     root.setAttribute("data-mounted", "1");
     var S = { store: null, project: null, gate: null, status: "ready", busy: false, selected: null,
       pins: { A: null, B: null }, diffRows: null, undo: [], view: null, viewProject: null, drag: null,
-      aggRows: null, aggObjective: { preset: "min_total_cost", custom: "" } };
+      aggRows: null, aggObjective: { preset: "min_total_cost", custom: "" },
+      tab: "xray", nexus: null, qualityOn: true, findings: null };
+    // Tabs share one journal: switching a tab never resets project, branch, commit
+    // or the selected layer (§2.1). Only the centre panel changes.
+    var TABS = [
+      { id: "xray", label: "X-RAY" },
+      { id: "nexus", label: "Nexus Editor" },
+      { id: "quality", label: "Quality Analyzer" },
+      { id: "gates", label: "Gates & History" }
+    ];
     var ui = {};
 
     function store() {
@@ -193,9 +202,31 @@
 
       var grid = el("div", "wb-grid");
       ui.layers = el("section", "wb-panel wb-layers"); ui.layers.setAttribute("aria-label", "Layers");
-      ui.canvas = el("section", "wb-panel wb-canvas"); ui.canvas.setAttribute("aria-label", "Model canvas");
       ui.inspector = el("section", "wb-panel wb-inspector"); ui.inspector.setAttribute("aria-label", "Inspector");
-      grid.appendChild(ui.layers); grid.appendChild(ui.canvas); grid.appendChild(ui.inspector);
+      ui.center = el("div", "wb-center");
+      ui.tabbar = el("div", "wb-tabs");
+      ui.tabbar.setAttribute("role", "tablist");
+      ui.tabbar.setAttribute("aria-label", "Workbench views");
+      TABS.forEach(function (tab) {
+        var b = el("button", "wb-tab", tab.label);
+        b.type = "button";
+        b.setAttribute("role", "tab");
+        b.setAttribute("data-action", "tab");
+        b.setAttribute("data-tab", tab.id);
+        b.setAttribute("aria-selected", tab.id === S.tab ? "true" : "false");
+        ui.tabbar.appendChild(b);
+      });
+      ui.center.appendChild(ui.tabbar);
+      ui.canvas = el("section", "wb-panel wb-canvas"); ui.canvas.setAttribute("aria-label", "Model canvas");
+      ui.canvas.setAttribute("data-tab-panel", "xray");
+      ui.nexus = el("section", "wb-panel wb-nexus"); ui.nexus.setAttribute("aria-label", "Nexus editor");
+      ui.nexus.setAttribute("data-tab-panel", "nexus");
+      ui.nexusBody = el("div", "wb-nexus-body");
+      ui.nexus.appendChild(ui.nexusBody);
+      ui.quality = el("section", "wb-panel wb-quality"); ui.quality.setAttribute("aria-label", "Quality analyzer");
+      ui.quality.setAttribute("data-tab-panel", "quality");
+      ui.center.appendChild(ui.canvas); ui.center.appendChild(ui.nexus); ui.center.appendChild(ui.quality);
+      grid.appendChild(ui.layers); grid.appendChild(ui.center); grid.appendChild(ui.inspector);
       wrap.appendChild(grid);
 
       ui.gates = el("section", "wb-panel wb-gates"); ui.gates.setAttribute("aria-label", "Gates");
@@ -246,6 +277,9 @@
       ui.commit.textContent = p.head.commit || "no commit";
       ui.commit.title = p.head.commit || "";
       renderLayers();
+      setTab(S.tab);
+      renderNexus();
+      renderQuality();
       renderCanvas();
       renderInspector();
       renderGates();
@@ -257,6 +291,153 @@
       renderDiff();
       renderAtlas();
       if (p.head.mode === "history") status("history mode · read-only", true);
+    }
+
+    function setTab(id) {
+      if (!TABS.some(function (t) { return t.id === id; })) id = "xray";
+      S.tab = id;
+      [ui.canvas, ui.nexus, ui.quality].forEach(function (panel) {
+        if (panel) panel.hidden = panel.getAttribute("data-tab-panel") !== id;
+      });
+      if (ui.tabbar) {
+        Array.prototype.forEach.call(ui.tabbar.children, function (b) {
+          b.setAttribute("aria-selected", b.getAttribute("data-tab") === id ? "true" : "false");
+        });
+      }
+      if (id === "gates" && ui.gates && ui.gates.scrollIntoView) {
+        try { ui.gates.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+      }
+    }
+
+    /* §3.4: Layer 0 is the locked atlas prototype. An edit there must land in a
+       new editable layer instead of being refused. */
+    function editableLayer() {
+      return new Promise(function (resolve) {
+        var current = activeLayer();
+        if (current !== "L0") return resolve(current);
+        var id = "L-T";
+        if (S.gate.materialized.layers && S.gate.materialized.layers[id]) return resolve(id);
+        store().appendOp(S.project.id, { op: "layer", action: "create", layerId: id, layer: id,
+          payload: { title: "Topology edits", kind: "topology", status: "active", fidelity: "L1" },
+          source: { module: "nexus-editor", actor: "human" } }).then(function (r) {
+          S.project = r.project; S.gate = U.Gates.run(S.project);
+          resolve(id);
+        });
+      });
+    }
+
+    function onNexusEdit(event) {
+      if (S.project.head.mode === "history") { status("history mode is read-only", true); return; }
+      editableLayer().then(function (layer) {
+        var mapped = U.NexusEditMap.toOp(event, { model: S.gate.materialized.ir, layer: layer });
+        if (!mapped.op) {
+          var d = mapped.diagnostics[0] || { code: "IMPORT-INVALID", why: "edit refused" };
+          status(d.code + " · " + d.why, true);
+          return;
+        }
+        return apply(mapped.op).then(function () { if (mapped.op.op === "presentation") status("layout saved (presentation, not model)"); });
+      });
+    }
+
+    function renderNexus() {
+      if (!ui.nexusBody || !U.NexusEditor) return;
+      var readOnly = S.project.head.mode === "history";
+      var palette = U.NexusOntology ? U.NexusOntology.palette().map(function (t) { return t.id; }) : [];
+      if (!S.nexus) {
+        S.nexus = U.NexusEditor.mount(ui.nexusBody, {
+          getModel: function () { return S.gate.materialized.ir; },
+          onEdit: onNexusEdit,
+          readOnly: readOnly,
+          palette: palette,
+          presentation: S.gate.materialized.presentation || {}
+        });
+      } else {
+        S.nexus.setReadOnly(readOnly);
+        S.nexus.setModel(S.gate.materialized.ir);
+      }
+    }
+
+    function qualityFindings() {
+      if (!S.qualityOn || !U.Quality) return null;
+      var mat = S.gate.materialized;
+      var structure = null;
+      try {
+        if (U.NexusAssembler && U.NexusStructure) structure = U.NexusStructure.analyze(U.NexusAssembler.assemble(mat.ir));
+      } catch (e) { structure = null; }
+      return U.Quality.analyze(mat.ir, { interface: mat.interface, datasets: mat.datasets, structure: structure });
+    }
+
+    function renderQuality() {
+      if (!ui.quality) return;
+      clear(ui.quality);
+      var head = el("div", "wb-panel-head");
+      head.appendChild(el("span", "wb-eyebrow", "04 · QUALITY ANALYZER"));
+      ui.quality.appendChild(head);
+      var toggle = el("label", "wb-toggle");
+      var box = doc.createElement("input");
+      box.type = "checkbox"; box.checked = !!S.qualityOn; box.setAttribute("data-action", "quality-toggle");
+      toggle.appendChild(box);
+      toggle.appendChild(el("span", null, "Deterministic analyzer"));
+      ui.quality.appendChild(toggle);
+      if (!S.qualityOn) { ui.quality.appendChild(el("p", "wb-note", "Analyzer is off. Workbench behaves as before v31.")); return; }
+      var result = qualityFindings();
+      S.findings = result;
+      if (!result || !result.findings.length) { ui.quality.appendChild(el("p", "wb-note", "No findings: the model passes every deterministic rule.")); return; }
+      ui.quality.appendChild(el("p", "wb-meta", result.summary.total + " finding(s) · " + result.summary.actionable + " actionable · " + result.summary.blocking + " blocking"));
+      result.findings.forEach(function (f, i) {
+        var card = el("div", "wb-finding " + f.severity);
+        var title = el("div", "wb-finding-head");
+        title.appendChild(el("strong", null, f.code + " · " + f.class));
+        title.appendChild(el("span", "wb-badge", f.target));
+        card.appendChild(title);
+        card.appendChild(el("p", "wb-note", f.why + " → " + f.unlock));
+        if (f.suggestedOps.length) {
+          var b = el("button", "wb-btn", "Apply " + f.suggestedOps.length + " op(s)");
+          b.type = "button"; b.setAttribute("data-action", "quality-apply"); b.setAttribute("data-finding", String(i));
+          card.appendChild(b);
+        }
+        ui.quality.appendChild(card);
+      });
+    }
+
+    /* §4.4: sandbox first, then append. A finding that would regress the model is
+       refused with a code, never applied silently. */
+    function applyFinding(index) {
+      var result = S.findings;
+      var f = result && result.findings[index];
+      if (!f) return;
+      editableLayer().then(function (layer) {
+        var draft = JSON.parse(JSON.stringify(S.project));
+        var ops = f.suggestedOps.map(function (op) { return Object.assign({ layer: layer }, op); });
+        for (var i = 0; i < ops.length; i++) {
+          var r = U.Journal.append(draft, ops[i]);
+          if (!r.op) {
+            var d = r.diagnostics[0] || {};
+            status("QUALITY-REGRESSION · " + (d.code || "refused") + " · " + (d.why || "op rejected"), true);
+            return;
+          }
+          draft = r.project;
+        }
+        var layerId = "Q-" + f.code;
+        return store().appendOp(S.project.id, { op: "layer", action: "create", layerId: layerId, layer: layerId,
+          payload: { title: "Quality: " + f.code, kind: "quality", status: "active", fidelity: "L1" },
+          source: { module: "quality", actor: "human" } }).then(function (r0) {
+          S.project = r0.project;
+          var chain = Promise.resolve();
+          ops.forEach(function (op) {
+            chain = chain.then(function () {
+              return store().appendOp(S.project.id, Object.assign({}, op, { layer: layerId })).then(function (r) {
+                if (r.op) S.project = r.project;
+              });
+            });
+          });
+          return chain.then(function () {
+            S.gate = U.Gates.run(S.project);
+            status("applied " + f.code + " · " + ops.length + " op(s) in " + layerId);
+            render();
+          });
+        });
+      });
     }
 
     function layerRow(id, layer) {
@@ -1004,6 +1185,8 @@
       var t = ev.target.closest("[data-action]");
       if (!t) return;
       var action = t.getAttribute("data-action");
+      if (action === "tab") { setTab(t.getAttribute("data-tab")); return; }
+      if (action === "quality-apply") { applyFinding(Number(t.getAttribute("data-finding"))); return; }
       if (action === "commit") {
         commitProject();
       } else if (action === "export") {
@@ -1112,6 +1295,11 @@
       }
     }
     function onChange(ev) {
+      if (ev.target && ev.target.getAttribute("data-action") === "quality-toggle") {
+        S.qualityOn = !!ev.target.checked;
+        renderQuality();
+        return;
+      }
       if (ev.target === ui.theme) {
         var theme = ev.target.value;
         doc.documentElement.setAttribute("data-theme", theme);
