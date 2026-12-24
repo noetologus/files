@@ -42,7 +42,5 @@
   "console": [],
   "failedRequests": [],
   "ok": true,
-  "transientRequests": [
-    "solver.html:http://127.0.0.1:54695/assets/synth/binding-ui.js?v=8aabb6ddee"
-  ]
+  "transientRequests": []
 }

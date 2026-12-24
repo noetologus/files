@@ -10,7 +10,7 @@ adapter-contract	PASS	0	17/17 checks passed
 ssot	PASS	0	SSOT CHECK PASSED · journal is the only writer
 tab-integrity	PASS	0	TAB INTEGRITY PASSED
 op-coverage	PASS	0	OP COVERAGE PASSED · every op kind has UI and test
-version-parity	FAIL	1	VERSION PARITY FAILED
+version-parity	PASS	0	VERSION PARITY PASSED · 32.0.0 (release v32)
 coverage	PASS	0	COVERAGE GATE PASSED · artifacts/coverage.json
 build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 1090 files · 32.0.0
 lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
@@ -22,7 +22,7 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 196 ms
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 181 ms
 audit-static	PASS	0	STATIC AUDIT PASSED · 81 warning(s) recorded for the audit
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 262 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 204 files carry a content-hash ?v=
@@ -101,4 +101,4 @@ llm-relay-e2e	PASS	0	25/25 checks passed
 workbench-e2e	PASS	0	PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality
 studio-handoff-e2e	PASS	0	STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task
 dead-node-crawl	PASS	0	DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests
-pre-release	FAIL	1	PRE-RELEASE CHECK FAILED · 1 problem(s)
+pre-release	PASS	0	PRE-RELEASE CHECK PASSED
