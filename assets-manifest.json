@@ -307,6 +307,15 @@
     },
     {
       "artifacts": [],
+      "bytes": 20857,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/adequacy.js",
+      "sha256": "bf400a49d09184184c7b5244ffc54c0aa802c40c31ab6e15620ed5fa303523db"
+    },
+    {
+      "artifacts": [],
       "bytes": 17979,
       "pages": [
         "workbench.html"

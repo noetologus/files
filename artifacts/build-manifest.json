@@ -515,8 +515,8 @@
     },
     {
       "path": "assets-manifest.json",
-      "size": 60184,
-      "sha256": "810e4dc094462753a5b29349d61a5adec94db80eb5dbc828c5479b8f44a0df7e"
+      "size": 60412,
+      "sha256": "3c2cc876c613668023f026da2f4f532d96f3e96ab18f1ee7acd1348c013607e6"
     },
     {
       "path": "assets/adapters/clipboard.js",
@@ -552,6 +552,11 @@
       "path": "assets/adapters/transfer-url.js",
       "size": 1616,
       "sha256": "8172234ef54bfe7f87a5b369adca39d49c4ccb0f6ef575d51124ce2cd55ca038"
+    },
+    {
+      "path": "assets/adequacy.js",
+      "size": 20857,
+      "sha256": "bf400a49d09184184c7b5244ffc54c0aa802c40c31ab6e15620ed5fa303523db"
     },
     {
       "path": "assets/aggregate.js",
@@ -4354,6 +4359,11 @@
       "sha256": "07f3925b6531b1fee4ce8f8067a5aa48c0892a68af8b0b3d6f61c999af7524fc"
     },
     {
+      "path": "tests/test_v32_adequacy.mjs",
+      "size": 7940,
+      "sha256": "9045a1595e41c4e9f3bf9449613dd4892b51507d3ec20af3212c54a4165a5f26"
+    },
+    {
       "path": "tests/test_v32_semantic.mjs",
       "size": 8035,
       "sha256": "1e33ae34e542090e0151d56074c804f2a85d2d0a00834388bc874bc8537fa229"
@@ -5435,7 +5445,7 @@
     }
   ],
   "counts": {
-    "files": 1086,
-    "bytes": 81953177
+    "files": 1088,
+    "bytes": 81982202
   }
 }
