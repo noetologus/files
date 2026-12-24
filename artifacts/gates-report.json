@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-24T01:11:50.153895+00:00",
+ "at": "2026-12-24T01:24:10.323188+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -54,7 +54,7 @@
    "gate": "build-manifest",
    "status": "FAIL",
    "rc": 1,
-   "detail": "BUILD MANIFEST CHECK FAILED · 20 problem(s)"
+   "detail": "BUILD MANIFEST CHECK FAILED · 2 problem(s)"
   },
   {
    "gate": "lint",
@@ -114,13 +114,13 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 183 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 189 ms"
   },
   {
    "gate": "audit-static",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "STATIC AUDIT FAILED · 4 high-confidence defect(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "STATIC AUDIT PASSED · 79 warning(s) recorded for the audit"
   },
   {
    "gate": "interface",
@@ -130,9 +130,9 @@
   },
   {
    "gate": "asset-versions",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "ASSET VERSION CHECK FAILED · 1 stale file(s), 0 unresolved ref(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "ASSET VERSION CHECK PASSED · 198 files carry a content-hash ?v="
   },
   {
    "gate": "security",
@@ -316,9 +316,9 @@
   },
   {
    "gate": "api-map",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "API_MAP STALE · /workspace/project/files/API_MAP.md differs from a fresh scan; run node tools/api-map.js"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "API_MAP CHECK PASSED · 120 namespaces · 10 load error(s)"
   },
   {
    "gate": "wb-store",
@@ -430,21 +430,21 @@
   },
   {
    "gate": "standalone fresh (solver)",
-   "status": "FAIL",
-   "rc": 3,
-   "detail": "        rebuild with: python3 tools/build-solver-standalone.py"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "[OK] u3ve-solver-standalone.html is fresh (1007.5 KiB)"
   },
   {
    "gate": "standalone fresh (solver plus)",
-   "status": "FAIL",
-   "rc": 3,
-   "detail": "        rebuild with: python3 tools/build-solver-plus-standalone.py"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "[OK] u3ve-solver-plus-standalone.html is fresh (6610.5 KiB)"
   },
   {
    "gate": "package manifest + coverage",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "PACKAGE CHECK FAILED · 10 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PACKAGE CHECK PASSED · 169 js modules with sha256, 5 artifacts fresh"
   },
   {
    "gate": "archive completeness",
@@ -462,13 +462,13 @@
    "gate": "deploy-check",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEPLOY CHECK PASSED · 416 local references, 17 page(s), manifest complete"
+   "detail": "DEPLOY CHECK PASSED · 419 local references, 17 page(s), manifest complete"
   },
   {
    "gate": "deploy tree fresh",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "DEPLOY FRESHNESS FAILED · missing 3, extra 0, stale 6"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEPLOY FRESHNESS PASSED · 282 files match a fresh build"
   },
   {
    "gate": "embed bundle freshness",
@@ -579,6 +579,6 @@
    "detail": "PRE-RELEASE CHECK FAILED · 1 problem(s)"
   }
  ],
- "failed": 9,
+ "failed": 2,
  "skipped": 0
 }
