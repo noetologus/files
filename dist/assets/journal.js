@@ -7,7 +7,9 @@
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
-  var OPS = { add: 1, set: 1, remove: 1, refine: 1, bind: 1, calibrate: 1, iface: 1, pin: 1, layer: 1 };
+  // `presentation` carries canvas positions. It is a journal op so it is durable
+  // and replayable, but it never touches the IR and never enters stateHash (§2.4).
+  var OPS = { add: 1, set: 1, remove: 1, refine: 1, bind: 1, calibrate: 1, iface: 1, pin: 1, layer: 1, presentation: 1 };
   var KINDS = { component: 1, connection: 1, fragment: 1, dataset: 1 };
   var LAYER_STATUS = { draft: 1, active: 1, conflict: 1, archived: 1 };
 
@@ -331,11 +333,17 @@
     state.fragments = arr(state.fragments); state.datasets = arr(state.datasets);
     var ctx = { origin: {}, bindings: {}, iface: clone(project.interface || []), pins: clone(project.pins || {}), datasets: clone(project.datasets || {}) };
     var diagnostics = [];
+    var presentation = {};
 
     lineage.forEach(function (seg) {
       arr(project.journal).slice().sort(function (a, b) { return a.seq - b.seq; }).forEach(function (op) {
         if (op.branch !== seg.branch || op.seq > seg.limit) return;
         if (op.op === "layer") return;
+        if (op.op === "presentation") {
+          var pp = op.payload || {};
+          if (pp.id) presentation[pp.id] = { x: Number(pp.x) || 0, y: Number(pp.y) || 0 };
+          return;
+        }
         var layer = layers[op.layer];
         if (op.layer && op.layer !== "L0" && (!enabled[op.layer] || !layer || layer.status !== "active")) return;
         diagnostics = diagnostics.concat(applyOp(state, op, ctx));
@@ -346,6 +354,7 @@
     ir = stabilizeIR(ir);
     return {
       ir: ir, origin: ctx.origin, bindings: ctx.bindings, interface: ctx.iface, pins: ctx.pins, datasets: ctx.datasets,
+      presentation: presentation,
       layers: layers, enabled: enabled, lineage: lineage, diagnostics: diagnostics.concat(arr(ir.diagnostics)),
       branch: branchId, commit: commit
     };

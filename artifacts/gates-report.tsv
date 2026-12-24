@@ -77,3 +77,20 @@ deploy tree links	PASS	0	DEPLOY CHECK PASSED
 deploy-check	PASS	0	DEPLOY CHECK PASSED · 416 local references, 17 page(s), manifest complete
 deploy tree fresh	FAIL	1	DEPLOY FRESHNESS FAILED · missing 3, extra 0, stale 6
 embed bundle freshness	PASS	0	[OK] u3ve-embed.js is fresh (127688 bytes)
+e2e	PASS	0	E2E PASSED: v11 themes, focus, basis, grid, 29 locales, persistence, Atlas, bridge and universal config
+deep-e2e	PASS	0	DEEP E2E PASSED: 10 pages, critical flows, mobile, no-JS, storage corruption, no console/page errors
+ingest-e2e	PASS	0	INGEST E2E PASSED · LaTeX/DOCX/CSV + bridge (45 -> 48 models)
+ui-audit	PASS	0	UI AUDIT PASSED · 66 controls exercised, 0 page errors, modal focus, tabs and mobile catalog
+ui-theme-audit	PASS	0	UI THEME AUDIT PASSED · 10 themes, persistence, URL selection, Atlas, type floor
+data-e2e	PASS	0	DATA E2E PASSED: upload, units, quality, real axis, Atlas and live window
+synthesis-e2e	PASS	0	SYNTHESIS E2E PASSED: studio, projection matrix, fragment parse, LaTeX channel, diagnosis, Atlas wiring, kernel + atlas-system panels and main-stand handoff
+nexus-e2e	PASS	0	NEXUS E2E PASSED: graph, DAE, units, structure, provenance, sensitivity and text extraction
+scroll-e2e	PASS	0	SCROLL/TEX E2E PASSED · studios × modes × viewports + standalone artifacts
+solver-plus-e2e	PASS	0	SOLVER PLUS E2E PASSED · embedded HiGHS LP + MIP + equality, no engine requests
+handoff-nav-e2e	PASS	0	handoff-nav-e2e: 8 checks, 0 failed
+engine-serve-check	PASS	0	engine-serve: 2 hosts, HiGHS loaded and solved on both
+theme-consistency	PASS	0	THEME CONSISTENCY PASSED · 15 pages, selector + CSS variable + persistence
+llm-panel-e2e	PASS	0	53/53 checks passed
+llm-relay-e2e	PASS	0	25/25 checks passed
+workbench-e2e	PASS	0	PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality
+pre-release	FAIL	1	PRE-RELEASE CHECK FAILED · 1 problem(s)

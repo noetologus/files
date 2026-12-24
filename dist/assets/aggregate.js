@@ -8,7 +8,7 @@
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
-  var MAX_CHILDREN = 24;
+  var MAX_CHILDREN = 8;
   var MAX_DEPTH = 2;
 
   function arr(v) { return Array.isArray(v) ? v : []; }

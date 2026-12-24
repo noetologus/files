@@ -23,7 +23,7 @@
     {
       "bytes": 1031714,
       "path": "u3ve-solver-standalone.html",
-      "sha256": "9145f77008cf3c331d09abc446aa92e58b8c00c359eb0ab816c5462dbbe3e949"
+      "sha256": "82cf88460f8a2347e3c2ab461610995ba2f260889c647584fec2791db2d4fc7a"
     }
   ],
   "loaded_by_any_page": [
@@ -108,6 +108,8 @@
     "assets/models/energy.js",
     "assets/models/nodes.js",
     "assets/models/presentation.js",
+    "assets/nexus-edit-map.js",
+    "assets/nexus-embed.js",
     "assets/nexus/analysis.js",
     "assets/nexus/assembler.js",
     "assets/nexus/charts.js",
@@ -122,6 +124,7 @@
     "assets/nexus/ui.js",
     "assets/nexus/units.js",
     "assets/presentation.js",
+    "assets/quality.js",
     "assets/reactive.js",
     "assets/refine.js",
     "assets/render/axis-basis.js",
@@ -300,12 +303,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 16544,
+      "bytes": 16543,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/aggregate.js",
-      "sha256": "dc006e694f2dcf90ec9b0622ceeaef34c2e9eb3fc831d62749c5539797d10848"
+      "sha256": "086b4d5c2cceafb2e8cf0a006b65f829849ce16cc2c3c5f6cc1897f32667f546"
     },
     {
       "artifacts": [
@@ -976,12 +979,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 34446,
+      "bytes": 34887,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/journal.js",
-      "sha256": "fc2eefe144fa04d925ade004a3fd403b35c1e5c146952c631913843daee4510d"
+      "sha256": "35f94104bef8dd73f5df84e2e6aa04f887fe7e21e3a7b35298caf8082288227f"
     },
     {
       "artifacts": [],
@@ -1314,6 +1317,24 @@
       "sha256": "3b54592cbebc40bba7b5e452e9a108ae51df90adae05617fd86fb741943286f1"
     },
     {
+      "artifacts": [],
+      "bytes": 8211,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/nexus-edit-map.js",
+      "sha256": "aacf7d6e2d06951aac5167bcc89f1077e288d034fdcdbd765aaa1b5a0def3260"
+    },
+    {
+      "artifacts": [],
+      "bytes": 8214,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/nexus-embed.js",
+      "sha256": "b4b11fcdd7cace4e65401622b49c8da43082bb51b6c39fbe8796bdc8e68f1078"
+    },
+    {
       "artifacts": [
         "u3ve-standalone.html"
       ],
@@ -1323,6 +1344,15 @@
       ],
       "path": "assets/presentation.js",
       "sha256": "f286f5fc3db3b99cf9524c166c5b0f1d452f73d56badbc78d82e9ce94d287123"
+    },
+    {
+      "artifacts": [],
+      "bytes": 8376,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/quality.js",
+      "sha256": "63ee07c1da7b445c0695aadd4cac28b3a7ff4bb083f10d994aabf79c37f1cf79"
     },
     {
       "artifacts": [],
@@ -1444,12 +1474,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 67670,
+      "bytes": 76570,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/shell.js",
-      "sha256": "bd49b8307de4e2ac64a110d9cd5b9417d32e7c4f665aca58f6fe50aa1bd58b36"
+      "sha256": "bb0375a2d357b3f83969e200fea521ebcd8710ab2906cad8e70276ad28923ea6"
     },
     {
       "artifacts": [
