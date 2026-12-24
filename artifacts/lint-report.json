@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.lint/1.0",
- "at": "2026-12-24T12:41:01.394Z",
+ "at": "2026-12-24T12:53:44.522Z",
  "checks": [
   {
    "id": "ARCH-01",
@@ -8,7 +8,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "ARCH DEPS PASSED · 173 modules, 3 internal edge(s)",
-   "durationMs": 830
+   "durationMs": 855
   },
   {
    "id": "ARCH-02",
@@ -16,7 +16,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "ARCH CYCLES PASSED · 173 modules, 0 cycle(s)",
-   "durationMs": 833
+   "durationMs": 790
   },
   {
    "id": "CODE-04",
@@ -24,7 +24,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECRET SCAN PASSED · no token-shaped secrets in shipped files",
-   "durationMs": 68
+   "durationMs": 66
   },
   {
    "id": "CODE-05",
@@ -32,7 +32,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "COMPLEXITY REPORT · 874 warning(s)",
-   "durationMs": 1287
+   "durationMs": 1231
   },
   {
    "id": "MOD-04",
@@ -40,7 +40,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "LOC BUDGET PASSED",
-   "durationMs": 31
+   "durationMs": 32
   },
   {
    "id": "SEC-HTML",
@@ -48,7 +48,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECURITY CHECK PASSED · 0 reviewable warning(s)",
-   "durationMs": 324
+   "durationMs": 319
   },
   {
    "id": "UI-03",
@@ -56,7 +56,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "UI-BINDING CHECK PASSED · 15 checks",
-   "durationMs": 263
+   "durationMs": 261
   }
  ],
  "failed": 0

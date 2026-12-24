@@ -1,8 +1,8 @@
 {
  "schema": "u3ve.deploy/1.1",
  "tree": "dist",
- "files": 286,
- "bytes": 33425551,
+ "files": 287,
+ "bytes": 33446408,
  "sha256": {
   "AUDIT_V12.md": "0181df19eb804f4a75894e0989bbacd7047f883c7757f0534b94e9ba16612c05",
   "ENTSOE.md": "f22d21881e4fdfd5fc9c802bcb47e6a784e26aa453c5335b4ea4e34b623509aa",
@@ -17,6 +17,7 @@
   "assets/adapters/transfer-file.js": "828f058d8147d650bd51ba78b3dccebad55649b2be545b5c3928ad6357c9f9f7",
   "assets/adapters/transfer-local.js": "fc21fe46bf4a46b333913b6c6f6a15cbd9ec003b8d5f64f731b59d7276db6d2f",
   "assets/adapters/transfer-url.js": "8172234ef54bfe7f87a5b369adca39d49c4ccb0f6ef575d51124ce2cd55ca038",
+  "assets/adequacy.js": "bf400a49d09184184c7b5244ffc54c0aa802c40c31ab6e15620ed5fa303523db",
   "assets/aggregate.js": "da9f7b692b6ef622c78bbc6020b492d70918af3407dbfca3ca3a334416da2dab",
   "assets/app.js": "14d094cae0187eb854257aa750871a48d49f5b9a027fe5db7ff434e0a5da1042",
   "assets/application/deep-api.js": "a2f90757038e9bd56ee617603877924642bf5345873086c3d63c76810432c6cb",

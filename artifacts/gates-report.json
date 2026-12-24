@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-24T12:35:10.356491+00:00",
+ "at": "2026-12-24T13:02:31.286574+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -19,6 +19,12 @@
    "status": "PASS",
    "rc": 0,
    "detail": "PASS test_v32_semantic · 0 failure(s)"
+  },
+  {
+   "gate": "v32-adequacy",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PASS test_v32_adequacy · 0 failure(s)"
   },
   {
    "gate": "semantic-purity",
@@ -78,7 +84,7 @@
    "gate": "build-manifest",
    "status": "PASS",
    "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 1086 files · 30.4.0"
+   "detail": "BUILD MANIFEST CHECK PASSED · 1088 files · 30.4.0"
   },
   {
    "gate": "lint",
@@ -138,13 +144,13 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 194 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 190 ms"
   },
   {
    "gate": "audit-static",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "STATIC AUDIT PASSED · 81 warning(s) recorded for the audit"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "STATIC AUDIT FAILED · 2 high-confidence defect(s)"
   },
   {
    "gate": "interface",
@@ -156,7 +162,7 @@
    "gate": "asset-versions",
    "status": "PASS",
    "rc": 0,
-   "detail": "ASSET VERSION CHECK PASSED · 202 files carry a content-hash ?v="
+   "detail": "ASSET VERSION CHECK PASSED · 203 files carry a content-hash ?v="
   },
   {
    "gate": "security",
@@ -342,7 +348,7 @@
    "gate": "api-map",
    "status": "PASS",
    "rc": 0,
-   "detail": "API_MAP CHECK PASSED · 123 namespaces · 10 load error(s)"
+   "detail": "API_MAP CHECK PASSED · 124 namespaces · 10 load error(s)"
   },
   {
    "gate": "wb-store",
@@ -412,9 +418,9 @@
   },
   {
    "gate": "v301-hardening",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "V30.1 HARDENING · 11 checks passed"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "Node.js v24.22.3"
   },
   {
    "gate": "llm-qwen",
@@ -468,7 +474,7 @@
    "gate": "package manifest + coverage",
    "status": "PASS",
    "rc": 0,
-   "detail": "PACKAGE CHECK PASSED · 172 js modules with sha256, 5 artifacts fresh"
+   "detail": "PACKAGE CHECK PASSED · 173 js modules with sha256, 5 artifacts fresh"
   },
   {
    "gate": "archive completeness",
@@ -484,15 +490,15 @@
   },
   {
    "gate": "deploy-check",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DEPLOY CHECK PASSED · 422 local references, 17 page(s), manifest complete"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "DEPLOY CHECK FAILED - 1 problem(s)"
   },
   {
    "gate": "deploy tree fresh",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DEPLOY FRESHNESS PASSED · 286 files match a fresh build"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "DEPLOY FRESHNESS FAILED · missing 1, extra 0, stale 0"
   },
   {
    "gate": "embed bundle freshness",
@@ -610,11 +616,11 @@
   },
   {
    "gate": "pre-release",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PRE-RELEASE CHECK PASSED"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "PRE-RELEASE CHECK FAILED · 1 problem(s)"
   }
  ],
- "failed": 0,
+ "failed": 5,
  "skipped": 0
 }
