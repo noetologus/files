@@ -5370,58 +5370,58 @@
     },
     {
       "path": "ui-audit-v9/arctic.png",
-      "size": 509291,
-      "sha256": "f82aed40b1ee1bea6eee972b72818e347b761239251408e9ddb2cb029136dae6"
+      "size": 507625,
+      "sha256": "5594a4957b8d9e1cc8dfa7657310420c01344c2b11e494699e4e31c93bfd98d7"
     },
     {
       "path": "ui-audit-v9/atlas-paper.png",
-      "size": 436347,
-      "sha256": "557c8cd4772cd1226e2fdbbcd5774230c6586f589a6d22e1653e881f4c0f5443"
+      "size": 436470,
+      "sha256": "24fcdc0dde27281cb92401491c5c6716f16d9803749d3338d7fd451913f982ce"
     },
     {
       "path": "ui-audit-v9/graphite.png",
-      "size": 635035,
-      "sha256": "4e013af39ca6841d9b9512302e723322a1e1aaa47f7eb8789af48d9e81ae8967"
+      "size": 634431,
+      "sha256": "fa680e49b2990402e502f0ea60924ddbbeebdf6683ba48eddb5cdfc20e7805d2"
     },
     {
       "path": "ui-audit-v9/lilac.png",
-      "size": 505361,
-      "sha256": "34816a29efa9b95bcd934895df9723b528bc6ebb0bfbbbb4bc1aba7f5a0c7a04"
+      "size": 504595,
+      "sha256": "57ec106263096b9fdd539dab34bd5e6406c881685f2f56037dfc76e71f172df3"
     },
     {
       "path": "ui-audit-v9/midnight.png",
-      "size": 632848,
-      "sha256": "b0e719d01eaeaa2d6ade76f562739f9fa16d7d2b940efd837e80b9f8dc080d74"
+      "size": 631623,
+      "sha256": "337062861c1dabd851b1e37479a469768e91eb18dc36ed11848505f2f8dad3d6"
     },
     {
       "path": "ui-audit-v9/neon-cyan.png",
-      "size": 632303,
-      "sha256": "2267d6a540f4de4b189d5e8e572ce23e667a13066385fe6df97b9c512c0dd6e9"
+      "size": 631623,
+      "sha256": "f42202d5baf08ff21df6b4e9eb1c76d6e5dbaea1b4c33a382ef831ff889d1ad5"
     },
     {
       "path": "ui-audit-v9/neon-emerald.png",
-      "size": 625723,
-      "sha256": "c21a402f6871bff75d9da9d5fa9a897adeecbcd521dbc1c22f744c0cc4661679"
+      "size": 624772,
+      "sha256": "f182846669ef8034652416583ecc7e747b6582ab8c6e529e3081c06fdac3001d"
     },
     {
       "path": "ui-audit-v9/neon-magenta.png",
-      "size": 650858,
-      "sha256": "ec4b4eb89b12a25c321aa9d8530ebe3ab20fd865f90a29e8e6959eed2e5f9cbe"
+      "size": 649862,
+      "sha256": "54e62ce2b11b626d5290b7987f619a7d20f25396ada4ababe784769e4d10998e"
     },
     {
       "path": "ui-audit-v9/neon-solar.png",
-      "size": 631541,
-      "sha256": "9d8dabc25d150afde4b19983d95e4242f2b8f56ab0be100c36034d3fee44224a"
+      "size": 629634,
+      "sha256": "26d8baf9e0cd5cbeb55be0a25dec1f019f4030d327dd9a929b7e0f53fc6568ce"
     },
     {
       "path": "ui-audit-v9/paper.png",
-      "size": 532933,
-      "sha256": "941bec6b0e22df59b799eab22351f8522c2d9961151e7b233e1274232aaf9eb7"
+      "size": 531646,
+      "sha256": "48a1dd0317946e22dd4de4c47f425c8b881914dbe1a663f300661d771cbe21a9"
     },
     {
       "path": "ui-audit-v9/sand.png",
-      "size": 533552,
-      "sha256": "65d48b4347b1e12971079ccaf219119009d041deb1a759a1afe08617b7ed511a"
+      "size": 531974,
+      "sha256": "b23d6f4d28048f9354f2c0c7e7466502e18a165c38783afc9fe519186cf6fe51"
     },
     {
       "path": "universal-demo.html",
@@ -5461,6 +5461,6 @@
   ],
   "counts": {
     "files": 1091,
-    "bytes": 82044937
+    "bytes": 82033400
   }
 }

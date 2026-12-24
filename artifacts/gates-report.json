@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-24T15:55:21.062948+00:00",
+ "at": "2026-12-24T16:34:09.912967+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -156,7 +156,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 226 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 227 ms"
   },
   {
    "gate": "audit-static",
@@ -360,7 +360,7 @@
    "gate": "api-map",
    "status": "PASS",
    "rc": 0,
-   "detail": "API_MAP CHECK PASSED · 125 namespaces · 10 load error(s)"
+   "detail": "API_MAP CHECK PASSED · 126 namespaces · 0 load error(s)"
   },
   {
    "gate": "wb-store",
@@ -456,7 +456,7 @@
    "gate": "standalone fresh (index)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-standalone.html is fresh (3458.7 KiB)"
+   "detail": "[OK] u3ve-standalone.html is fresh (3458.8 KiB)"
   },
   {
    "gate": "standalone fresh (synthesis)",
@@ -516,7 +516,7 @@
    "gate": "embed bundle freshness",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-embed.js is fresh (127688 bytes)"
+   "detail": "[OK] u3ve-embed.js is fresh (127958 bytes)"
   },
   {
    "gate": "e2e",
@@ -555,18 +555,6 @@
    "detail": "DATA E2E PASSED: upload, units, quality, real axis, Atlas and live window"
   },
   {
-   "gate": "synthesis-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "SYNTHESIS E2E PASSED: studio, projection matrix, fragment parse, LaTeX channel, diagnosis, Atlas wiring, kernel + atlas-system panels and main-stand handoff"
-  },
-  {
-   "gate": "nexus-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "NEXUS E2E PASSED: graph, DAE, units, structure, provenance, sensitivity and text extraction"
-  },
-  {
    "gate": "dead-node-crawl",
    "status": "PASS",
    "rc": 0,
@@ -577,6 +565,18 @@
    "status": "PASS",
    "rc": 0,
    "detail": "PRE-RELEASE CHECK PASSED"
+  },
+  {
+   "gate": "synthesis-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SYNTHESIS E2E PASSED: studio, projection matrix, fragment parse, LaTeX channel, diagnosis, Atlas wiring, kernel + atlas-system panels and main-stand handoff"
+  },
+  {
+   "gate": "nexus-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "NEXUS E2E PASSED: graph, DAE, units, structure, provenance, sensitivity and text extraction"
   },
   {
    "gate": "scroll-e2e",

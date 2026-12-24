@@ -3,7 +3,7 @@
   "pages": [
     {
       "page": "workbench.html",
-      "clicked": 42,
+      "clicked": 46,
       "dead": [],
       "errors": [],
       "states": 5,
@@ -19,7 +19,7 @@
     },
     {
       "page": "solver.html",
-      "clicked": 10,
+      "clicked": 9,
       "dead": [],
       "errors": [],
       "states": 1,
@@ -55,7 +55,7 @@
   "failedRequests": [],
   "ok": true,
   "transientRequests": [
-    "workbench.html:https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+    "solver.html:http://127.0.0.1:35819/assets/synth/binding-ui.js?v=8aabb6ddee"
   ],
   "states": 29,
   "controls": 2873,
