@@ -46,6 +46,27 @@ def main() -> int:
     tail = (release.stdout or release.stderr).strip().splitlines()
     check(release.returncode == 0, "full release archive matches its manifests", tail[-1] if tail else "")
     ver = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))["version"]
+    # v32.1: package.py reuses an archive it already has unless --force is passed, so a
+    # v32.1 build once shipped a Solver Plus zip whose page still said v30.4. Compare the
+    # embedded wordmarks with version.json; a stale archive cannot pass this again.
+    import re
+    import zipfile
+    major_minor = ".".join(ver.split(".")[:2])
+    for archive in sorted(ROOT.glob("u3ve-*.zip")):
+        # Only this release's archives: an older full archive left in the tree is a
+        # leftover, not a delivery, and must not fail the current build.
+        plus = f"u3ve-solver-plus-v{ver.split('.')[0]}.zip"
+        if archive.name.startswith("dist-") or (major_minor not in archive.name and archive.name != plus):
+            continue
+        try:
+            with zipfile.ZipFile(archive) as zf:
+                page = next((n for n in zf.namelist() if n.endswith("solver.html")), None)
+                if not page:
+                    continue
+                mark = re.search(r"U3VE <span>v([\d.]+)", zf.read(page).decode("utf-8", "replace"))
+                check(bool(mark) and mark.group(1) == major_minor, f"{archive.name} carries {ver}", mark.group(1) if mark else "no wordmark")
+        except Exception as exc:
+            check(False, f"{archive.name} is readable", exc.__class__.__name__)
     # The major must follow version.json, not a literal: a sweep that moves the
     # whole stand to v32 must not be blocked by this gate remembering v30.
     check(ver.split(".")[0] == json.loads((ROOT / "version.json").read_text(encoding="utf-8"))["version"].split(".")[0]

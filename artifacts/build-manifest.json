@@ -5115,8 +5115,8 @@
     },
     {
       "path": "tools/pre-release-check.py",
-      "size": 3743,
-      "sha256": "42f6dc55813f1d512cc0a0664769bed599807c58a0fc3a47792306b9b8f4754d"
+      "size": 5048,
+      "sha256": "5726c1563e47a2552ab3c27d373f9097cf3278164f3506c64567634c41af284a"
     },
     {
       "path": "tools/problem-check.js",
@@ -5461,6 +5461,6 @@
   ],
   "counts": {
     "files": 1091,
-    "bytes": 82029887
+    "bytes": 82031192
   }
 }
