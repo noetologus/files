@@ -5,7 +5,7 @@
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
-  var VERSION = "32.0";
+  var VERSION = "32.1";
   var doc = global.document;
 
   function enc(v) { return encodeURIComponent(v); }

@@ -393,11 +393,11 @@
         var present =
           ref.kind === "component" ? !!findComponent(mat.ir, ref.id) :
           ref.kind === "conn" ? !!arr(mat.ir.connections).filter(function (c) { return c && c.id === ref.id; })[0] :
-          ref.kind === "eq" ? !!arr(mat.ir.equations).filter(function (e) { return e && e.id === ref.id; })[0] :
+          ref.kind === "eq" ? !!arr(mat.ir.fragments).filter(function (f) { return f && f.id === ref.id; })[0] :
           ref.kind === "iface" ? !!arr(mat.interface).filter(function (p) { return p && p.id === ref.id; })[0] :
           true;
         if (!present) {
-          d.push({ severity: "error", code: "REF-NOT-FOUND", construct: op.target,
+          d.push({ severity: "error", code: "TARGET-NOT-FOUND", construct: op.target,
             why: "no " + ref.kind + " with that id in this branch",
             unlock: "cite an id that exists, or add it first" });
         }
@@ -407,7 +407,7 @@
       ["from", "to"].forEach(function (end) {
         var c = op.payload[end] && findComponent(mat.ir, op.payload[end].component);
         if (!c) {
-          d.push({ severity: "error", code: "REF-NOT-FOUND", construct: op.kind + "." + end,
+          d.push({ severity: "error", code: "TARGET-NOT-FOUND", construct: op.kind + "." + end,
             why: "connection names a component that does not exist",
             unlock: "add the component first, or connect an existing one" });
         }

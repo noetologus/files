@@ -383,6 +383,36 @@
       var current = op.kind === "component" ? arr(mat.ir.components).length : op.kind === "connection" ? arr(mat.ir.connections).length : op.kind === "fragment" ? arr(mat.ir.fragments).length : arr(mat.ir.datasets).length;
       if (cap && current >= cap[0]) d.push({ severity: "error", code: cap[1], construct: op.kind, why: "limit " + cap[0] + " reached", unlock: "split the model or move data to an external file" });
     }
+    /* An op that names an object must name an object that exists. Without this a
+       `remove` of a typo silently succeeds as a no-op and the journal records a
+       change that never happened. Only kinds with a known resolver are checked, so
+       an op against an opaque target keeps its old behaviour. */
+    if (op.op === "set" || op.op === "remove" || op.op === "refine" || op.op === "calibrate") {
+      var ref = parseTarget(op.target);
+      if (ref) {
+        var present =
+          ref.kind === "component" ? !!findComponent(mat.ir, ref.id) :
+          ref.kind === "conn" ? !!arr(mat.ir.connections).filter(function (c) { return c && c.id === ref.id; })[0] :
+          ref.kind === "eq" ? !!arr(mat.ir.fragments).filter(function (f) { return f && f.id === ref.id; })[0] :
+          ref.kind === "iface" ? !!arr(mat.interface).filter(function (p) { return p && p.id === ref.id; })[0] :
+          true;
+        if (!present) {
+          d.push({ severity: "error", code: "TARGET-NOT-FOUND", construct: op.target,
+            why: "no " + ref.kind + " with that id in this branch",
+            unlock: "cite an id that exists, or add it first" });
+        }
+      }
+    }
+    if (op.op === "add" && op.kind === "connection" && op.payload) {
+      ["from", "to"].forEach(function (end) {
+        var c = op.payload[end] && findComponent(mat.ir, op.payload[end].component);
+        if (!c) {
+          d.push({ severity: "error", code: "TARGET-NOT-FOUND", construct: op.kind + "." + end,
+            why: "connection names a component that does not exist",
+            unlock: "add the component first, or connect an existing one" });
+        }
+      });
+    }
     if (op.op === "layer" && op.action === "create" && !(op.layerId || (op.payload && op.payload.id))) {
       d.push({ severity: "error", code: "IMPORT-INVALID", construct: "layer", why: "layer create needs an id", unlock: "name the layer" });
     }

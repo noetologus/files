@@ -34,7 +34,9 @@ const dup = U.Journal.append(p, { op: "add", kind: "component", layer: "L1", pay
 checks.push(H.check("duplicate-refused", !dup.op && dup.diagnostics.some((d) => d.code === "SYMBOL-CONFLICT" && d.unlock)));
 
 const noTarget = U.Journal.append(p, { op: "set", target: "comp:missing.param:x", layer: "L1", payload: { value: 1 }, at: AT });
-checks.push(H.check("target-not-found", noTarget.op && U.Gates.run(noTarget.project).refusals.some((r) => r.code === "TARGET-NOT-FOUND")));
+// v32.1 moved the same error earlier: the journal now refuses an op that names an
+// object which does not exist, instead of appending it and letting the gates notice.
+checks.push(H.check("target-not-found", !noTarget.op && noTarget.diagnostics.some((d) => d.code === "TARGET-NOT-FOUND" && d.unlock)));
 
 const badRefine = U.Journal.append(p, { op: "refine", target: "eq:none", layer: "L1", fidelity: "L2", payload: { text: "x = 1" }, at: AT });
 checks.push(H.check("evidence-block", !badRefine.op && badRefine.diagnostics.some((d) => d.code === "FIT-QUALITY")));

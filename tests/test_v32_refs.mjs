@@ -1,6 +1,6 @@
 /* v32.1 §16: an operation names an object, so the object must exist. A typo in a
    target used to be appended as a silent no-op; the journal now refuses it with
-   REF-NOT-FOUND and says which id was missing. Opaque targets keep their old
+   TARGET-NOT-FOUND and says which id was missing. Opaque targets keep their old
    permissive behaviour, because not every op names a modelled object. */
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -19,10 +19,10 @@ const firstConn = U.Journal.materialize(base).ir.connections[0].id;
 const append = (op) => U.Journal.append(base, Object.assign({ layer: "0" }, op));
 const code = (r) => ((r.diagnostics || [])[0] || {}).code;
 
-check("remove-unknown-component", code(append({ op: "remove", target: "comp:phantom" })) === "REF-NOT-FOUND", code(append({ op: "remove", target: "comp:phantom" })));
-check("set-unknown-connection", code(append({ op: "set", kind: "connection", target: "conn:nope", payload: { params: {} } })) === "REF-NOT-FOUND", "conn:nope");
-check("refine-unknown-equation", code(append({ op: "refine", target: "eq:nope", payload: {} })) === "REF-NOT-FOUND", "eq:nope");
-check("unknown-component-in-connection", code(append({ op: "add", kind: "connection", payload: { id: "c-x", from: { component: "ghost", port: "p" }, to: { component: "bus", port: "bus" }, kind: "flow" } })) === "REF-NOT-FOUND", "connection.from");
+check("remove-unknown-component", code(append({ op: "remove", target: "comp:phantom" })) === "TARGET-NOT-FOUND", code(append({ op: "remove", target: "comp:phantom" })));
+check("set-unknown-connection", code(append({ op: "set", kind: "connection", target: "conn:nope", payload: { params: {} } })) === "TARGET-NOT-FOUND", "conn:nope");
+check("refine-unknown-equation", code(append({ op: "refine", target: "eq:nope", payload: {} })) === "TARGET-NOT-FOUND", "eq:nope");
+check("unknown-component-in-connection", code(append({ op: "add", kind: "connection", payload: { id: "c-x", from: { component: "ghost", port: "p" }, to: { component: "bus", port: "bus" }, kind: "flow" } })) === "TARGET-NOT-FOUND", "connection.from");
 check("real-set-accepted", !!append({ op: "set", kind: "component", target: "comp:bus", payload: { label: "Main bus" } }).op, "comp:bus exists");
 check("real-remove-accepted", !!append({ op: "remove", target: "conn:" + firstConn }).op, firstConn);
 check("real-connection-accepted", !!append({ op: "add", kind: "connection", payload: { id: "c-ok", from: { component: "wind", port: "p" }, to: { component: "bus", port: "bus" }, kind: "flow" } }).op, "wind -> bus");
@@ -36,7 +36,7 @@ const dangling = U.LLMQuality.pipeline({
   findings: [{ code: "LL-05", target: "comp:wind", claim: "remove a component that never existed", evidence: ["comp:wind"], ops: [{ op: "remove", target: "comp:phantom" }] }]
 }, base, { taskId: task.taskId });
 check("llm-pipeline-refuses-dangling", dangling.ok === false && dangling.code === "LQ-OP-REFUSED", JSON.stringify({ code: dangling.code, refused: dangling.refused }));
-check("llm-refusal-names-the-op", (dangling.refused || [])[0] && dangling.refused[0].code === "REF-NOT-FOUND", JSON.stringify((dangling.refused || [])[0]));
+check("llm-refusal-names-the-op", (dangling.refused || [])[0] && dangling.refused[0].code === "TARGET-NOT-FOUND", JSON.stringify((dangling.refused || [])[0]));
 
 console.log(failed ? `FAIL test_v32_refs · ${failed} failure(s)` : "PASS test_v32_refs · 0 failure(s)");
 process.exit(failed ? 1 : 0);

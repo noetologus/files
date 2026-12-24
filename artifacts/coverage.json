@@ -2,8 +2,8 @@
   "schema": "u3ve.coverage/1.0",
   "modules": {
     "total": 171,
-    "covered": 159,
-    "percent": 0.9298,
+    "covered": 160,
+    "percent": 0.9357,
     "missing": [
       "assets/adapters/telemetry-console.js",
       "assets/application/deep-api.js",
@@ -15,7 +15,6 @@
       "assets/solver/solver-ui.js",
       "assets/synth/kernel-ui.js",
       "assets/synth/problem-ui.js",
-      "assets/ui/data-panel.js",
       "assets/ui/handoff-panel.js"
     ],
     "threshold": 0.9
@@ -27,6 +26,6 @@
     "missing": [],
     "threshold": 1
   },
-  "corpusFiles": 211,
+  "corpusFiles": 212,
   "ok": true
 }
