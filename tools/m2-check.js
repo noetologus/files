@@ -51,7 +51,7 @@ const M = U.WorkbenchM2;
   const objectiveFragment = agg.ir.fragments.find((f) => f.id === "aggregate_objective");
   checks.push(H.check("aggregate-four-children", agg.ok && Object.keys(agg.pins).length === 4));
   checks.push(H.check("aggregate-no-placeholder", objectiveFragment && objectiveFragment.rhs !== "0"));
-  checks.push(H.check("aggregate-cap", U.Aggregate.MAX_CHILDREN >= 20));
+  checks.push(H.check("aggregate-cap", U.Aggregate.MAX_CHILDREN === 8, "cap " + U.Aggregate.MAX_CHILDREN));
 
   const under = await store.createProject({ title: "Under fixture", snapshot: U.NexusPresets.get("microgrid") });
   await store.appendOp(under.id, { op: "add", kind: "component", layer: "L2", payload: { id: "Interconnector-1", type: "Interconnector" } });
