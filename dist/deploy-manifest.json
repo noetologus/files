@@ -2,7 +2,7 @@
  "schema": "u3ve.deploy/1.1",
  "tree": "dist",
  "files": 288,
- "bytes": 33471401,
+ "bytes": 33471576,
  "sha256": {
   "AUDIT_V12.md": "0181df19eb804f4a75894e0989bbacd7047f883c7757f0534b94e9ba16612c05",
   "ENTSOE.md": "f22d21881e4fdfd5fc9c802bcb47e6a784e26aa453c5335b4ea4e34b623509aa",
@@ -86,7 +86,7 @@
   "assets/integration/u3ve-data.js": "44b2328c56c205992a8b33473d9ac42ea6cf7d50dfadfb08ca7c9690e3ef5ecc",
   "assets/integration/u3ve-embed.js": "c7c52706824c005188f7f3acd6cf960d218f76a19646a1b256326f1e330d46d1",
   "assets/integration/u3ve-universal.js": "df4959e22676497ee1763c19e7399a39411243448e50dcdb698c00cc3e14cae3",
-  "assets/journal.js": "be2736fa676e4693c75dddfd89356cff2e42f52245f503406c7a4afc6c0babca",
+  "assets/journal.js": "9ede88b295989c6a3d50c1cf7d13c3d503fc147cb5a7fb571992fd5704cb4f66",
   "assets/lib/ast.js": "b82a7eed2a0b17bee74a04d13debadaf122fc0724353ce516f1d09a5f89829fb",
   "assets/lib/graph.js": "8a1962d9e20485cda044410a2eef495af677f128a349ea4b5281c864cb01d100",
   "assets/llm-quality.js": "54a3554362bf3f896e3d0c02b225ad0d01db871d31c0fc8d4020e0b7c8c094da",
@@ -291,7 +291,7 @@
   "u3ve-standalone.html": "94868b68fd4c1b8a02a446b1cab4c40e3b176264739033e2c990a9311368ed63",
   "u3ve-synthesis-standalone.html": "a9605b57cf4d9aacee634ab24620befbbaa0e3daca80d6adf0cf7d5bee30e57c",
   "universal-demo.html": "998cb223e5e01d0a5e2f7fa2acc72bbe6fa8447aed8cd834a438a68f373c7973",
-  "workbench.html": "f90d7f97ecc046a02c34869ccb3a5ce888a0d6fac5015f10c85d3cc5f108e8d7"
+  "workbench.html": "ce91ef134d723deff57b58971dd34ce8e8cb31aac172703a065e809c3b5b0c96"
  },
  "docs": [
   "AUDIT_V12.md",

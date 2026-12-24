@@ -11,9 +11,9 @@ adapter-contract	PASS	0	17/17 checks passed
 ssot	PASS	0	SSOT CHECK PASSED · journal is the only writer
 tab-integrity	PASS	0	TAB INTEGRITY PASSED
 op-coverage	PASS	0	OP COVERAGE PASSED · every op kind has UI and test
-version-parity	PASS	0	VERSION PARITY PASSED · 32.0.0 (release v32)
+version-parity	PASS	0	VERSION PARITY PASSED · 32.1.0 (release v32)
 coverage	PASS	0	COVERAGE GATE PASSED · artifacts/coverage.json
-build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 1091 files · 32.0.0
+build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 1091 files · 32.1.0
 lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
 v21-tests	PASS	0	125 passed, 0 failed
 solver-plus	PASS	0	solver plus: certificate carries entity classes with the rule behind each class
@@ -23,7 +23,7 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 193 ms
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 230 ms
 audit-static	PASS	0	STATIC AUDIT PASSED · 81 warning(s) recorded for the audit
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 262 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 204 files carry a content-hash ?v=
@@ -59,14 +59,14 @@ problem	PASS	0	PROBLEM CHECK PASSED · 48 checks, 3 skipped (external corpus)
 unify	PASS	0	UNIFY CHECK PASSED · 12 checks, 0 failed
 api-map	PASS	0	API_MAP CHECK PASSED · 125 namespaces · 10 load error(s)
 wb-store	PASS	0	13/13 checks passed
-wb-journal	FAIL	1	17/18 checks passed
-wb-refine	FAIL	1	3/7 checks passed
-wb-gates	FAIL	1	11/12 checks passed
+wb-journal	PASS	0	18/18 checks passed
+wb-refine	PASS	0	7/7 checks passed
+wb-gates	PASS	0	12/12 checks passed
 wb-migration	PASS	0	13/13 checks passed
 wb-security	PASS	0	26/26 checks passed
 wb-determinism	PASS	0	10/10 checks passed
 wb-export	PASS	0	12/12 checks passed
-wb-s1	FAIL	1	11/12 checks passed
+wb-s1	PASS	0	12/12 checks passed
 wb-m2	PASS	0	18/18 checks passed
 wb-m3	PASS	0	23/23 checks passed
 v301-hardening	PASS	0	V30.1 HARDENING · 11 checks passed
@@ -92,6 +92,8 @@ ui-theme-audit	PASS	0	UI THEME AUDIT PASSED · 10 themes, persistence, URL selec
 data-e2e	PASS	0	DATA E2E PASSED: upload, units, quality, real axis, Atlas and live window
 synthesis-e2e	PASS	0	SYNTHESIS E2E PASSED: studio, projection matrix, fragment parse, LaTeX channel, diagnosis, Atlas wiring, kernel + atlas-system panels and main-stand handoff
 nexus-e2e	PASS	0	NEXUS E2E PASSED: graph, DAE, units, structure, provenance, sensitivity and text extraction
+dead-node-crawl	PASS	0	DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 29 states, 2873 controls discovered
+pre-release	FAIL	1	PRE-RELEASE CHECK FAILED · 1 problem(s)
 scroll-e2e	PASS	0	SCROLL/TEX E2E PASSED · studios × modes × viewports + standalone artifacts
 solver-plus-e2e	PASS	0	SOLVER PLUS E2E PASSED · embedded HiGHS LP + MIP + equality, no engine requests
 handoff-nav-e2e	PASS	0	handoff-nav-e2e: 8 checks, 0 failed

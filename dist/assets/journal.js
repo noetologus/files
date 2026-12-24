@@ -393,7 +393,10 @@
         var present =
           ref.kind === "component" ? !!findComponent(mat.ir, ref.id) :
           ref.kind === "conn" ? !!arr(mat.ir.connections).filter(function (c) { return c && c.id === ref.id; })[0] :
-          ref.kind === "eq" ? !!arr(mat.ir.fragments).filter(function (f) { return f && f.id === ref.id; })[0] :
+          ref.kind === "eq" ? (!!arr(mat.ir.fragments).filter(function (f) { return f && f.id === ref.id; })[0] ||
+            arr(project.journal).some(function (x) {
+              return x.op === "add" && x.kind === "fragment" && x.payload && x.payload.id === ref.id;
+            })) :
           ref.kind === "iface" ? !!arr(mat.interface).filter(function (p) { return p && p.id === ref.id; })[0] :
           true;
         if (!present) {

@@ -1000,12 +1000,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 37290,
+      "bytes": 37465,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/journal.js",
-      "sha256": "be2736fa676e4693c75dddfd89356cff2e42f52245f503406c7a4afc6c0babca"
+      "sha256": "9ede88b295989c6a3d50c1cf7d13c3d503fc147cb5a7fb571992fd5704cb4f66"
     },
     {
       "artifacts": [],
