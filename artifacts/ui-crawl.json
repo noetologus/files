@@ -10,12 +10,7 @@
     {
       "page": "index.html",
       "clicked": 2,
-      "dead": [
-        {
-          "label": "Midnight Neon Cyan Neon Magenta Neon Eme",
-          "tag": "SELECT"
-        }
-      ],
+      "dead": [],
       "errors": []
     },
     {
@@ -23,16 +18,8 @@
       "clicked": 10,
       "dead": [
         {
-          "label": "Midnight Neon Cyan Neon Magenta Neon Eme",
-          "tag": "SELECT"
-        },
-        {
           "label": "Actual load \u00b7 MW Actual generation per t",
           "tag": "SELECT"
-        },
-        {
-          "label": "OPEN U3VE IN A NEW WINDOW \u2197",
-          "tag": "A"
         }
       ],
       "errors": []
@@ -42,16 +29,8 @@
       "clicked": 10,
       "dead": [
         {
-          "label": "Midnight Neon Cyan Neon Magenta Neon Eme",
-          "tag": "SELECT"
-        },
-        {
           "label": "Actual load \u00b7 MW Actual generation per t",
           "tag": "SELECT"
-        },
-        {
-          "label": "OPEN U3VE IN A NEW WINDOW \u2197",
-          "tag": "A"
         }
       ],
       "errors": []
@@ -61,16 +40,8 @@
       "clicked": 12,
       "dead": [
         {
-          "label": "Midnight Neon Cyan Neon Magenta Neon Eme",
-          "tag": "SELECT"
-        },
-        {
           "label": "Actual load \u00b7 MW Actual generation per t",
           "tag": "SELECT"
-        },
-        {
-          "label": "OPEN U3VE IN A NEW WINDOW \u2197",
-          "tag": "A"
         }
       ],
       "errors": []
@@ -78,37 +49,17 @@
     {
       "page": "synthesis.html",
       "clicked": 3,
-      "dead": [
-        {
-          "label": "Midnight Neon Cyan Neon Magenta Neon Eme",
-          "tag": "SELECT"
-        }
-      ],
+      "dead": [],
       "errors": []
     }
   ],
   "dead": [
-    "index.html:Midnight Neon Cyan Neon Magenta Neon Eme",
-    "solver.html:Midnight Neon Cyan Neon Magenta Neon Eme",
     "solver.html:Actual load \u00b7 MW Actual generation per t",
-    "solver.html:OPEN U3VE IN A NEW WINDOW \u2197",
-    "nexus.html:Midnight Neon Cyan Neon Magenta Neon Eme",
     "nexus.html:Actual load \u00b7 MW Actual generation per t",
-    "nexus.html:OPEN U3VE IN A NEW WINDOW \u2197",
-    "mathesis.html:Midnight Neon Cyan Neon Magenta Neon Eme",
-    "mathesis.html:Actual load \u00b7 MW Actual generation per t",
-    "mathesis.html:OPEN U3VE IN A NEW WINDOW \u2197",
-    "synthesis.html:Midnight Neon Cyan Neon Magenta Neon Eme"
+    "mathesis.html:Actual load \u00b7 MW Actual generation per t"
   ],
   "console": [],
-  "failedRequests": [
-    "solver.html:http://127.0.0.1:55841/assets/vendor/katex/fonts/KaTeX_Main-Regular.woff2",
-    "solver.html:http://127.0.0.1:55841/assets/vendor/katex/fonts/KaTeX_Size1-Regular.woff2",
-    "solver.html:http://127.0.0.1:55841/assets/vendor/katex/fonts/KaTeX_Math-Italic.woff2",
-    "solver.html:http://127.0.0.1:55841/assets/vendor/katex/fonts/KaTeX_Size2-Regular.woff2",
-    "mathesis.html:http://127.0.0.1:55841/assets/vendor/fonts/650393124ff6.woff2",
-    "mathesis.html:http://127.0.0.1:55841/assets/vendor/fonts/784de6648fe5.woff2",
-    "mathesis.html:http://127.0.0.1:55841/assets/vendor/fonts/6a6431245d46.woff2"
-  ],
-  "ok": false
+  "failedRequests": [],
+  "ok": false,
+  "transientRequests": []
 }

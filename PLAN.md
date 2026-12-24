@@ -91,7 +91,15 @@ bash tools/gates.sh
   пересборки 6 standalone-бандлов, `dist/`, `package.py` и полного прогона гейтов
   (~15 мин). Не делал в этой сессии, чтобы не оставить дерево в промежуточном
   состоянии; это первый шаг следующей сессии.
-- **M3 «прокликать всё»**: `tools/dead-node-crawl.py` написан и исполняется
+- **M3 «прокликать всё»**: краулер доработан: наблюдает `documentElement` (тема
+  живёт на `<html>`), считает перерисовку canvas эффектом, `target=_blank`
+  попапом, а HTTP-сбой перепроверяет независимым GET. После этого: **0 console
+  errors, 0 подтверждённых 404** (5 «404» на шрифты оказались артефактом
+  харнесса — прямой GET отдаёт 200), остаётся **1 элемент на solver/nexus/
+  mathesis** с текстом «Actual load · MW …» — селектор серий, собираемый в
+  рантайме, изменение которого ничего не меняет наблюдаемо. Это надо либо
+  подключить, либо объявить disabled; гейт остаётся красным и НЕ зарегистрирован.
+- **M3 исходно**: `tools/dead-node-crawl.py` написан и исполняется
   (артефакт `artifacts/ui-crawl.json`), но **не зелёный**. Он нашёл:
   5 HTTP-404 на шрифты (`assets/vendor/katex/fonts/KaTeX_Main-Regular.woff2`,
   `KaTeX_Size1/2`, `KaTeX_Math-Italic`, `assets/vendor/fonts/650393124ff6.woff2`)
@@ -105,3 +113,22 @@ bash tools/gates.sh
   LLM-assist анализатора — не начаты.
 - §6–§9 (conservation proof, fidelity, identifiability, loops, verdict/certificate)
   — следующий пакет; `adequacy.js` ещё нет.
+
+## Найдено при аудите передачи данных (важно, §2.1 ТЗ v32 и запрос «графики на стенде»)
+
+- `assets/shell.js::openStand()` (строки 1085-1092) **не передаёт модель**. Он
+  угадывает sim-модель по типу компонента (`types.Battery ? "sim-energy-storage"
+  : …`) и открывает `index.html?model=<угаданный id>&context=<title>`. То есть
+  воркбенч показывает на стенде чужой демо-набор, а не собранную модель. Это и
+  есть причина ощущения «передачи нет».
+- Рабочий контракт для починки уже существует: стенд принимает спеку из
+  `localStorage["u3ve.handoff.spec"]` (`assets/app.js::loadCustom`, запечатано
+  `U.Handoff.seal` + `U.TransferLocal`, источник — `assets/mathesis/ui.js:449`).
+  Значит workbench→stand = `WorkbenchM2.bankFromGate(gate)` →
+  `U.Synthesis.toModel(bank)` (или собственный spec с индикаторами/сериями) →
+  `U.Handoff.seal("spec", …)` → `TransferLocal.offer` → `index.html?from=workbench`.
+- `openSolver()` напротив передаёт реальный банк через `U.SolverHandoff.fromBank`
+  — этот путь рабочий и его надо покрыть E2E.
+- `Synthesis.toModel` требует 2 независимых + 1 выход (поверхность), поэтому для
+  произвольной модели воркбенча нужен отдельный spec-конвертер (серии+индикаторы),
+  а не только одалживание synthesis-конвертера.

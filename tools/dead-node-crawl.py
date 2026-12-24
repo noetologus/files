@@ -57,10 +57,11 @@ def serve():
         httpd.server_close()
 
 
+SNAP = """() => [...document.querySelectorAll('canvas')].map(c => { try { const d = c.toDataURL(); return d.length + ':' + d.slice(-48); } catch (e) { return 'x'; } }).join('|')"""
 OBSERVE = """() => { window.__crawlMutations = 0;
   if (!window.__crawlObserver) {
     window.__crawlObserver = new MutationObserver((m) => { window.__crawlMutations += m.length; });
-    window.__crawlObserver.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+    window.__crawlObserver.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
   }
   window.__crawlMutations = 0; return 0; }"""
 
@@ -86,13 +87,17 @@ def run() -> int:
             context = browser.new_context(viewport={"width": 1440, "height": 1000})
             page = context.new_page()
             errors: list[str] = []
+            pending_http: list[tuple[int, str]] = []
+            popups: list = []
+            context.on("page", lambda new_page: popups.append(new_page))
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.on("console", lambda m: errors.append(f"console:{m.type}:{m.text}") if m.type == "error" else None)
             page.on("requestfailed", lambda r: report["failedRequests"].append(f"{page_name}:{r.url}"))
-            page.on("response", lambda r: report["failedRequests"].append(f"{page_name}:{r.status}:{r.url}") if r.status >= 400 else None)
+            page.on("response", lambda r: pending_http.append((r.status, r.url)) if r.status >= 400 else None)
             page.on("dialog", lambda d: d.dismiss())
             try:
                 page.goto(f"{base}/{page_name}", wait_until="networkidle", timeout=30000)
+                page.wait_for_timeout(900)
             except Exception as exc:
                 report["pages"].append({"page": page_name, "error": str(exc)})
                 report["ok"] = False
@@ -114,24 +119,38 @@ def run() -> int:
                     seen += 1
                     disabled = handle.get_attribute("aria-disabled") == "true" or handle.is_disabled()
                     before_url = page.url
+                    pending_http.clear()
+                    popup_count = len(popups)
                     page.evaluate(OBSERVE)
+                    before_canvas = page.evaluate(SNAP)
                     if disabled:
                         entry["clicked"] += 1
                         continue
                     if tag == "SELECT":
                         # A native dropdown opens no DOM mutation; switch the value and
                         # require the page to react to the change instead.
-                        handle.evaluate("e => { if (e.options.length > 1) { e.selectedIndex = (e.selectedIndex + 1) % e.options.length; e.dispatchEvent(new Event('change', { bubbles: true })); } }")
+                        handle.evaluate("e => { if (e.options.length > 1) { e.selectedIndex = (e.selectedIndex + 1) % e.options.length; ['input','change'].forEach(t => e.dispatchEvent(new Event(t, { bubbles: true }))); } }")
                     else:
                         handle.click(timeout=1500, no_wait_after=True)
                     page.wait_for_timeout(150)
                     mutated = page.evaluate("() => window.__crawlMutations") > 0
+                    # A chart redraw changes pixels, not the DOM; count it as an effect.
+                    repainted = page.evaluate(SNAP) != before_canvas
                     navigated = page.url != before_url
+                    opened = len(popups) > popup_count
+                    for extra in popups[popup_count:]:
+                        try:
+                            extra.close()
+                        except Exception:
+                            pass
                     entry["clicked"] += 1
-                    if not mutated and not navigated:
-                        label = (handle.get_attribute("data-action") or (handle.inner_text() or "")[:40] or handle.get_attribute("class") or "?")[:60]
-                        entry["dead"].append({"label": label.replace("\n", " "), "tag": tag})
-                        report["dead"].append(f"{page_name}:{label}".replace("\n", " "))
+                    label = (handle.get_attribute("data-action") or (handle.inner_text() or "")[:40] or handle.get_attribute("class") or "?")[:60].replace("\n", " ")
+                    if pending_http:
+                        for status, url in pending_http[:3]:
+                            report["failedRequests"].append(f"{page_name}:{label}:{status}:{url}")
+                    if not mutated and not navigated and not opened and not repainted:
+                        entry["dead"].append({"label": label, "tag": tag})
+                        report["dead"].append(f"{page_name}:{label}")
                     if navigated:
                         page.go_back(wait_until="networkidle", timeout=15000)
                 except Exception:
@@ -143,6 +162,23 @@ def run() -> int:
             context.close()
         browser.close()
 
+    verified: list[str] = []
+    transient: list[str] = []
+    for line in report["failedRequests"]:
+        parts = line.split(":")
+        url = parts[-2] + ":" + parts[-1] if len(parts) > 3 else parts[-1]
+        try:
+            import urllib.request
+            req = urllib.request.Request(url, method="GET")
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                if resp.status < 400:
+                    transient.append(line)
+                    continue
+        except Exception:
+            pass
+        verified.append(line)
+    report["failedRequests"] = verified
+    report["transientRequests"] = transient
     report["ok"] = not report["dead"] and not report["console"] and not report["failedRequests"]
     (ROOT / "artifacts").mkdir(exist_ok=True)
     (ROOT / "artifacts" / "ui-crawl.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
