@@ -156,10 +156,20 @@ def check(path: Path) -> int:
 
 
 def main(argv: list[str]) -> int:
+    global PREFIX
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out", default=str(ROOT / f"{PREFIX}-full.zip"))
-    ap.add_argument("--check", nargs="?", const=str(ROOT / f"{PREFIX}-full.zip"))
+    # A milestone archive (v31-m1) is cut from the same tree as the numbered
+    # release, so the prefix has to be overridable; version.json still carries
+    # the product version and stays untouched.
+    ap.add_argument("--label", default=PREFIX, help="archive prefix and inner folder name")
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--check", nargs="?", const="")
     args = ap.parse_args(argv)
+    PREFIX = args.label
+    if args.out is None:
+        args.out = str(ROOT / f"{PREFIX}-full.zip")
+    if args.check == "":
+        args.check = str(ROOT / f"{PREFIX}-full.zip")
     if args.check:
         return check(Path(args.check))
     return build(Path(args.out))
