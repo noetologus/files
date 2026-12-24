@@ -940,3 +940,17 @@ network at runtime. Three pages share one runtime:
 - Grok v32 audit: `tools/dead-node-crawl.py` exists but is NOT yet green (5 font
   404s to attribute, 2 target=_blank "dead" controls). Do not register it in
   gates.sh until both are resolved.
+
+## v32 M1 shipped (tag v32-m1)
+- 102 gates green, 18 browser E2E, release `v32-m1` with `u3ve-v30.4-full.zip`
+  and `u3ve-solver-plus-v30.zip`.
+- `assets/workbench-stand.js` projects a compiled bank into a stand model spec;
+  `openStand()` seals it as `model-spec` / `workbench`+`open-in-stand`; the stand
+  honours `envelope.origin.page` for the source badge. Proven by
+  `tools/studio-handoff-e2e.py`.
+- `tools/dead-node-crawl.py` is a blocking gate in `E2E_GATES`. It counts a canvas
+  repaint, a popup and a probe-cleared field as effects, observes
+  `documentElement`, and verifies every HTTP failure with an independent GET
+  (split failure lines on the first three colons only).
+- Next: `assets/adequacy.js` (§6–§9), the LLM quality-task contract (§10–§11),
+  then version parity 32.0.0.
