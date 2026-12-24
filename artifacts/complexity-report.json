@@ -1,0 +1,183 @@
+{
+  "schema": "u3ve.complexity/1.0",
+  "maxComplexity": 15,
+  "maxLines": 80,
+  "count": 884,
+  "top": [
+    {
+      "file": "assets/vendor/three.min.js",
+      "line": 7,
+      "name": "(anonymous)",
+      "complexity": 4927,
+      "lines": 1
+    },
+    {
+      "file": "assets/synth/problem.js",
+      "line": 46,
+      "name": "(anonymous)",
+      "complexity": 1682,
+      "lines": 4110
+    },
+    {
+      "file": "assets/vendor/katex/katex.min.js",
+      "line": 1,
+      "name": "(anonymous)",
+      "complexity": 1504,
+      "lines": 1
+    },
+    {
+      "file": "assets/vendor/katex/katex.min.js",
+      "line": 1,
+      "name": "(anonymous)",
+      "complexity": 1504,
+      "lines": 1
+    },
+    {
+      "file": "assets/app.js",
+      "line": 2,
+      "name": "(anonymous)",
+      "complexity": 1043,
+      "lines": 1923
+    },
+    {
+      "file": "assets/solver/solver-core.js",
+      "line": 7,
+      "name": "(anonymous)",
+      "complexity": 962,
+      "lines": 1784
+    },
+    {
+      "file": "assets/mathesis/llm-client.js",
+      "line": 21,
+      "name": "(anonymous)",
+      "complexity": 872,
+      "lines": 1647
+    },
+    {
+      "file": "assets/ingest/ingest-latex.js",
+      "line": 23,
+      "name": "(anonymous)",
+      "complexity": 604,
+      "lines": 1125
+    },
+    {
+      "file": "assets/data/core.js",
+      "line": 5,
+      "name": "(anonymous)",
+      "complexity": 572,
+      "lines": 793
+    },
+    {
+      "file": "assets/integration/u3ve-embed.js",
+      "line": 591,
+      "name": "(anonymous)",
+      "complexity": 572,
+      "lines": 793
+    },
+    {
+      "file": "assets/solver/solver-ui.js",
+      "line": 4,
+      "name": "(anonymous)",
+      "complexity": 566,
+      "lines": 830
+    },
+    {
+      "file": "assets/atlas/atlas-synth.js",
+      "line": 7,
+      "name": "(anonymous)",
+      "complexity": 561,
+      "lines": 1302
+    },
+    {
+      "file": "assets/shell.js",
+      "line": 5,
+      "name": "(anonymous)",
+      "complexity": 531,
+      "lines": 1540
+    },
+    {
+      "file": "assets/shell.js",
+      "line": 23,
+      "name": "mount",
+      "complexity": 525,
+      "lines": 1513
+    },
+    {
+      "file": "assets/synth/unify.js",
+      "line": 41,
+      "name": "(anonymous)",
+      "complexity": 504,
+      "lines": 1312
+    },
+    {
+      "file": "assets/synth/symbolic.js",
+      "line": 27,
+      "name": "(anonymous)",
+      "complexity": 493,
+      "lines": 948
+    },
+    {
+      "file": "assets/synth/ident-panel.js",
+      "line": 21,
+      "name": "(anonymous)",
+      "complexity": 492,
+      "lines": 1256
+    },
+    {
+      "file": "assets/synth/problem-lift.js",
+      "line": 37,
+      "name": "(anonymous)",
+      "complexity": 472,
+      "lines": 1011
+    },
+    {
+      "file": "assets/mathesis/mathesis.js",
+      "line": 6,
+      "name": "(anonymous)",
+      "complexity": 459,
+      "lines": 672
+    },
+    {
+      "file": "assets/synth/graph.js",
+      "line": 24,
+      "name": "(anonymous)",
+      "complexity": 446,
+      "lines": 1079
+    },
+    {
+      "file": "assets/journal.js",
+      "line": 7,
+      "name": "(anonymous)",
+      "complexity": 418,
+      "lines": 632
+    },
+    {
+      "file": "assets/synth/atlas-system.js",
+      "line": 25,
+      "name": "(anonymous)",
+      "complexity": 406,
+      "lines": 935
+    },
+    {
+      "file": "assets/vendor/three.min.js",
+      "line": 7,
+      "name": "Xa",
+      "complexity": 372,
+      "lines": 1
+    },
+    {
+      "file": "assets/synth/ui.js",
+      "line": 3,
+      "name": "(anonymous)",
+      "complexity": 367,
+      "lines": 777
+    },
+    {
+      "file": "assets/synth/binding-ui.js",
+      "line": 18,
+      "name": "(anonymous)",
+      "complexity": 331,
+      "lines": 805
+    }
+  ]
+}

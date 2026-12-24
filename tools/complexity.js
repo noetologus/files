@@ -7,8 +7,10 @@ const path = require("path");
 const acorn = require("./lib/acorn");
 const ROOT = path.resolve(__dirname, "..");
 const strict = process.argv.includes("--strict");
+const ratchet = process.argv.includes("--ratchet");
 const MAX_COMPLEX = 15, MAX_LINES = 80;
 const warnings = [];
+const entries = [];
 function walk(dir, out) {
   if (!fs.existsSync(dir)) return out;
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -38,12 +40,47 @@ walk(path.join(ROOT, "assets"), []).forEach((file) => {
       const lines = node.loc ? node.loc.end.line - node.loc.start.line + 1 : 0;
       if (c > MAX_COMPLEX || lines > MAX_LINES) {
         const name = node.id && node.id.name || "(anonymous)";
-        warnings.push(`${path.relative(ROOT, file)}:${node.loc ? node.loc.start.line : "?"} ${name} complexity ${c}, ${lines} lines`);
+        const entry = { file: path.relative(ROOT, file), line: node.loc ? node.loc.start.line : 0,
+                        name, complexity: c, lines };
+        warnings.push(`${entry.file}:${entry.line} ${name} complexity ${c}, ${lines} lines`);
+        entries.push(entry);
       }
     }
     for (const k of Object.keys(node)) { if (k === "loc" || k === "range") continue; const v = node[k]; if (Array.isArray(v)) v.forEach(visit); else visit(v); }
   })(ast);
 });
 warnings.slice(0, 40).forEach((w) => console.log("[WARN] CODE-05 " + w));
-console.log(`COMPLEXITY ${strict ? "CHECK" : "REPORT"} · ${warnings.length} warning(s)`);
+
+/* The report is the artefact: without it the count is a number in a log that
+   nobody can compare to the previous release. */
+const reportFile = path.join(ROOT, "artifacts", "complexity-report.json");
+const baselineFile = path.join(ROOT, "artifacts", "complexity-baseline.json");
+const top = entries.slice().sort((a, b) => b.complexity - a.complexity || b.lines - a.lines).slice(0, 25);
+fs.mkdirSync(path.dirname(reportFile), { recursive: true });
+fs.writeFileSync(reportFile, JSON.stringify({ schema: "u3ve.complexity/1.0", maxComplexity: MAX_COMPLEX,
+  maxLines: MAX_LINES, count: warnings.length, top }, null, 2) + "\n");
+
+if (ratchet) {
+  let baseline = null;
+  try { baseline = JSON.parse(fs.readFileSync(baselineFile, "utf8")); } catch (e) { baseline = null; }
+  if (!baseline) {
+    fs.writeFileSync(baselineFile, JSON.stringify({ schema: "u3ve.complexity-baseline/1.0",
+      count: warnings.length, functions: entries.map((e) => e.file + ":" + e.name) }, null, 2) + "\n");
+    console.log(`COMPLEXITY RATCHET · baseline written · ${warnings.length} warning(s)`);
+    process.exit(0);
+  }
+  const known = new Set(baseline.functions || []);
+  const added = entries.filter((e) => !known.has(e.file + ":" + e.name));
+  if (warnings.length > baseline.count) {
+    console.log(`[FAIL] CODE-05 ratchet: ${warnings.length} warning(s) > baseline ${baseline.count}`);
+  }
+  if (added.length) {
+    added.slice(0, 10).forEach((e) => console.log(`[FAIL] CODE-05 new: ${e.file}:${e.line} ${e.name} complexity ${e.complexity}, ${e.lines} lines`));
+  }
+  if (warnings.length > baseline.count || added.length) process.exit(1);
+  console.log(`COMPLEXITY RATCHET PASSED · ${warnings.length} warning(s), baseline ${baseline.count}`);
+  process.exit(0);
+}
+
+console.log(`COMPLEXITY ${strict ? "CHECK" : "REPORT"} · ${warnings.length} warning(s) · artifacts/complexity-report.json`);
 if (strict && warnings.length) process.exit(1);

@@ -21,9 +21,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = os.environ.get("U3VE_CRAWL_PAGES", "workbench.html,index.html,solver.html,nexus.html,mathesis.html,synthesis.html").split(",")
-LIMIT = int(os.environ.get("U3VE_CRAWL_LIMIT", "60"))
+LIMIT = int(os.environ.get("U3VE_CRAWL_LIMIT", "400"))
 EXPANDERS = "[data-tab], [role=tab], [data-panel], [data-accordion], summary, [aria-expanded]"
 SELECTOR = "button, [role=button], a[href], menuitem, input[type=checkbox], input[type=radio], select, [data-action]"
+# Coverage counts only controls a user can *act* with. A select or a checkbox is
+# an input: it has no "dead" state, so including it would dilute the number that
+# matters — every button, link, tab and menu item must produce an effect.
+ACTIONABLE = "button, [role=button], a[href], [role=tab], [role=menuitem], summary, [data-action]"
+MIN_COVERAGE = float(os.environ.get("U3VE_CRAWL_MIN_COVERAGE", "0.98"))
 SKIP_TAGS = {"OPTION", "OPTGROUP"}
 # A control that clears an empty field is a no-op by definition, not dead: give it
 # something to clear before judging it.
@@ -109,6 +114,7 @@ def run() -> int:
                 continue
             entry = {"page": page_name, "clicked": 0, "dead": [], "errors": [], "states": 0, "controls": 0}
             clicked_keys = set()
+            actionable = {}   # key -> label, every actionable control the crawl could see
 
             def crawl_state(tab_label, budget):
                 """One pass over the controls visible right now. Called once for the
@@ -132,6 +138,10 @@ def run() -> int:
                         if tag in SKIP_TAGS or not handle.is_visible():
                             continue
                         seen += 1
+                        if handle.evaluate("e => e.matches('%s')" % ACTIONABLE.replace("'", "\\'")):
+                            akey = (tab_label, handle.get_attribute("data-action") or "",
+                                    (handle.inner_text() or "")[:40], handle.evaluate("e => e.id || ''"))
+                            actionable.setdefault(akey, (handle.inner_text() or tag)[:60].strip())
                         key = (tab_label,
                                handle.get_attribute("data-action") or "",
                                (handle.inner_text() or "")[:40],
@@ -198,6 +208,10 @@ def run() -> int:
                             page.go_back(wait_until="networkidle", timeout=15000)
                     except Exception:
                         continue
+            entry["actionableTotal"] = len(actionable)
+            entry["actionableClicked"] = len(set(actionable) & clicked_keys)
+            entry["coverage"] = round(entry["actionableClicked"] / entry["actionableTotal"], 4) if entry["actionableTotal"] else 1.0
+            entry["uncovered"] = [label for key, label in actionable.items() if key not in clicked_keys][:40]
             entry["controls"] = len(page.query_selector_all(SELECTOR))
             entry["states"] = 0
             # Walk the tabs. Each one starts from a fresh reload: a crawl inside a panel
@@ -296,11 +310,21 @@ def run() -> int:
     # the flat crawl that missed the panel bugs, so refuse to call it a pass.
     shallow = [e["page"] for e in report["pages"] if e.get("states", 0) < 2 and e["page"] in ("workbench.html", "index.html", "nexus.html", "mathesis.html", "synthesis.html", "solver.html")]
     report["shallow"] = shallow
-    report["ok"] = not report["dead"] and not report["console"] and not report["failedRequests"] and not shallow
+    act_total = sum(e.get("actionableTotal", 0) for e in report["pages"])
+    act_clicked = sum(e.get("actionableClicked", 0) for e in report["pages"])
+    report["actionable"] = {"total": act_total, "clicked": act_clicked,
+                            "coverage": round(act_clicked / act_total, 4) if act_total else 1.0,
+                            "min": MIN_COVERAGE,
+                            "uncovered": [f'{e["page"]}:{label}' for e in report["pages"] for label in e.get("uncovered", [])][:60]}
+    thin = [e["page"] for e in report["pages"] if e.get("coverage", 1.0) < MIN_COVERAGE]
+    report["thin"] = thin
+    report["ok"] = (not report["dead"] and not report["console"] and not report["failedRequests"]
+                    and not shallow and not thin)
     (ROOT / "artifacts").mkdir(exist_ok=True)
     (ROOT / "artifacts" / "ui-crawl.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     for page_entry in report["pages"]:
-        print(f"{page_entry['page']}: clicked {page_entry.get('clicked', 0)}, dead {len(page_entry.get('dead', []))}, "
+        print(f"{page_entry['page']}: coverage {page_entry.get('actionableClicked', 0)}/{page_entry.get('actionableTotal', 0)} "
+              f"({round(page_entry.get('coverage', 1.0) * 100, 1)}%), clicked {page_entry.get('clicked', 0)}, dead {len(page_entry.get('dead', []))}, "
               f"errors {len(page_entry.get('errors', []))}, states {page_entry.get('states', 0)}, "
               f"controls {page_entry.get('controls', 0)}, skips {page_entry.get('skips', [])}")
     if not report["ok"]:
@@ -312,10 +336,14 @@ def run() -> int:
             print(f"[404] {line}")
         for page_name in report["shallow"]:
             print(f"[SHALLOW] {page_name}: reached fewer than two states")
+        for page_name in report.get("thin", []):
+            print(f"[UNCOVERED] {page_name}: actionable coverage below {int(MIN_COVERAGE * 100)}%")
         print("DEAD NODE CRAWL FAILED")
         return 1
     print(f"DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · "
-          f"{states} states, {controls} controls discovered")
+          f"{states} states, {controls} controls discovered, "
+          f"actionable {report['actionable']['clicked']}/{report['actionable']['total']} "
+          f"({round(report['actionable']['coverage'] * 100, 1)}%)")
     return 0
 
 

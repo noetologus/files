@@ -11,9 +11,9 @@
       "sha256": "79c965d9addf1e4250ffe6f28eecd50132ca3a6e6e924ebd85e12259c2149894"
     },
     {
-      "bytes": 4274304,
+      "bytes": 4275939,
       "path": "u3ve-synthesis-standalone.html",
-      "sha256": "ca1b5c9556f35b38080f69d041e2875f7714543e6b8ff1f8969fb6b83f0a24c2"
+      "sha256": "cfd8ea43421a857eb0b01d06feb2fb0b40bcc31ebe6b51919b8cc58cbab44ed8"
     },
     {
       "bytes": 1601301,
@@ -21,9 +21,9 @@
       "sha256": "43af66216f0d5a672f9361c0d8e2ac8d7b80a95c2847dabb181076045c14fdaf"
     },
     {
-      "bytes": 1038686,
+      "bytes": 1040479,
       "path": "u3ve-solver-standalone.html",
-      "sha256": "6d277306f8ef3032664a68483b956d54d226b62060260856241a466cb4a43c91"
+      "sha256": "d1f00938b3f19dab75471638824e4440665f938b55ad95325b0ba8068c34cfc8"
     }
   ],
   "loaded_by_any_page": [
@@ -1562,12 +1562,12 @@
       "artifacts": [
         "u3ve-solver-standalone.html"
       ],
-      "bytes": 53916,
+      "bytes": 53828,
       "pages": [
         "solver.html"
       ],
       "path": "assets/solver/solver-ui.js",
-      "sha256": "9bc4945767a54c930875f0e03367886f88182102a891a892f1f979a78a9d067b"
+      "sha256": "5fe8ed6cc0cc134d53d63621935b44ff9aa3b5ee02f99025a2e948d65720d2da"
     },
     {
       "artifacts": [],
@@ -1944,12 +1944,12 @@
       "artifacts": [
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 41392,
+      "bytes": 41203,
       "pages": [
         "synthesis.html"
       ],
       "path": "assets/synth/ui.js",
-      "sha256": "f813600c01b8e2edbea53c98cc469ddb1db192af7821fc17b681a954be101cdd"
+      "sha256": "45ee9dd1528af32d5223772920cf616fa9bbdb42fc8011584c8848c429e3f9a4"
     },
     {
       "artifacts": [
@@ -2024,13 +2024,13 @@
         "u3ve-solver-standalone.html",
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 3481,
+      "bytes": 4106,
       "pages": [
         "solver.html",
         "synthesis.html"
       ],
       "path": "assets/tabs.js",
-      "sha256": "3f64469e0f0275852ab67285e27191bd7580c11a89752fd310123ac97302e0d3"
+      "sha256": "44ea6a5be3d366d3ae38b1720cc56d2faaf57b427322e316adbbe9fbd6783270"
     },
     {
       "artifacts": [

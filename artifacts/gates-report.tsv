@@ -102,3 +102,4 @@ llm-panel-e2e	PASS	0	53/53 checks passed
 llm-relay-e2e	PASS	0	25/25 checks passed
 workbench-e2e	PASS	0	PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality
 studio-handoff-e2e	PASS	0	STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task
+dead-node-crawl	PASS	0	DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 36 states, 3478 controls discovered

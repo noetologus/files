@@ -3,7 +3,7 @@
   "pages": [
     {
       "page": "workbench.html",
-      "clicked": 46,
+      "clicked": 48,
       "dead": [],
       "errors": [],
       "states": 5,
@@ -19,11 +19,11 @@
     },
     {
       "page": "solver.html",
-      "clicked": 9,
+      "clicked": 31,
       "dead": [],
       "errors": [],
-      "states": 1,
-      "controls": 74
+      "states": 4,
+      "controls": 215
     },
     {
       "page": "nexus.html",
@@ -35,7 +35,7 @@
     },
     {
       "page": "mathesis.html",
-      "clicked": 39,
+      "clicked": 38,
       "dead": [],
       "errors": [],
       "states": 7,
@@ -43,21 +43,19 @@
     },
     {
       "page": "synthesis.html",
-      "clicked": 24,
+      "clicked": 16,
       "dead": [],
       "errors": [],
-      "states": 1,
-      "controls": 202
+      "states": 5,
+      "controls": 666
     }
   ],
   "dead": [],
   "console": [],
   "failedRequests": [],
   "ok": true,
-  "transientRequests": [
-    "solver.html:http://127.0.0.1:35819/assets/synth/binding-ui.js?v=8aabb6ddee"
-  ],
-  "states": 29,
-  "controls": 2873,
+  "transientRequests": [],
+  "states": 36,
+  "controls": 3478,
   "shallow": []
 }

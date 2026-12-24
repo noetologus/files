@@ -71,6 +71,33 @@ def main() -> int:
     # whole stand to v32 must not be blocked by this gate remembering v30.
     check(ver.split(".")[0] == json.loads((ROOT / "version.json").read_text(encoding="utf-8"))["version"].split(".")[0]
           and int(ver.split(".")[0]) >= 30, "version major parses", ver)
+    # v32.2 S1: the deploy tree must actually be buildable and green, not merely
+    # present — a shipped release once carried a dist/ without the CAL modules.
+    cal = ["semantic.js", "adequacy.js", "llm-quality.js", "quality.js", "workbench-stand.js",
+           "nexus-embed.js", "nexus-edit-map.js", "data/concepts.js", "tabs.js"]
+    absent = [n for n in cal if not (ROOT / "dist" / "assets" / n).is_file()]
+    check(not absent, "dist carries the CAL and tab modules", ", ".join(absent[:4]))
+    deploy = subprocess.run(["node", str(ROOT / "tools" / "deploy-check.js")], cwd=ROOT, capture_output=True, text=True)
+    dtail = (deploy.stdout or deploy.stderr).strip().splitlines()
+    check(deploy.returncode == 0, "deploy-check green", dtail[-1] if dtail else "")
+    # v32.2 S2: coverage is a number in the artefact, so a shallow crawl cannot pass
+    # as "ok". The gate reads what the crawler wrote, not what it claims.
+    crawl_file = ROOT / "artifacts" / "ui-crawl.json"
+    crawl = {}
+    if crawl_file.is_file():
+        try:
+            crawl = json.loads(crawl_file.read_text(encoding="utf-8"))
+        except Exception as exc:
+            check(False, "ui-crawl readable", str(exc))
+    actionable = crawl.get("actionable") or {}
+    coverage = float(actionable.get("coverage", 0))
+    check(coverage >= float(actionable.get("min", 0.98)), "crawl actionable coverage",
+          f"{round(coverage * 100, 1)}% of {actionable.get('total', 0)}")
+    check(crawl.get("ok") is True, "crawl ok", f"dead={len(crawl.get('dead', []))} thin={crawl.get('thin', [])}")
+    # v32.2 S8: nothing ships from a tree that is dirty or ahead of its remote.
+    checkpoint = subprocess.run(["bash", str(ROOT / "tools" / "checkpoint-gate.sh")], cwd=ROOT, capture_output=True, text=True)
+    ctail = (checkpoint.stdout or checkpoint.stderr).strip().splitlines()
+    check(checkpoint.returncode == 0, "checkpoint clean and pushed", ctail[-1] if ctail else "")
     if a.live:
         res = subprocess.run([sys.executable, str(ROOT / "tools" / "deploy-check.js")] if False else ["node", str(ROOT / "tools" / "deploy-check.js"), "--live", a.live], cwd=ROOT, capture_output=True, text=True)
         check(res.returncode == 0, "live deploy parity", (res.stdout or res.stderr).strip().splitlines()[-1] if (res.stdout or res.stderr).strip() else "")
