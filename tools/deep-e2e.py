@@ -147,7 +147,7 @@ def main() -> int:
                 assert not new, label + ": errors " + str(new[-3:])
 
             # critical flows
-            page.goto(base + "/synthesis.html", wait_until="networkidle")
+            page.goto(base + "/synthesis.html?tabs=all", wait_until="networkidle")
             page.wait_for_timeout(500)
             page.click("#synth-solve")
             page.wait_for_timeout(700)
@@ -183,7 +183,7 @@ def main() -> int:
             # no-JS: the static content must still be readable
             ctx = browser.new_context(java_script_enabled=False, viewport={"width": 1280, "height": 900})
             nojs = ctx.new_page()
-            nojs.goto(base + "/synthesis.html", wait_until="load")
+            nojs.goto(base + "/synthesis.html?tabs=all", wait_until="load")
             txt = nojs.locator("body").inner_text()
             assert "Synthesis" in txt or "equation" in txt.lower(), "no-JS page has no readable content"
             ctx.close()

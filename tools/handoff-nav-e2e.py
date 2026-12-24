@@ -139,7 +139,7 @@ def run() -> int:
             checks += 1
 
             # 5. Optimize reads standard LP spelling and solves it.
-            page.goto(f"{base}/solver.html", wait_until="networkidle")
+            page.goto(f"{base}/solver.html?tabs=all", wait_until="networkidle")
             page.wait_for_selector("#solver-text", timeout=15000)
             page.evaluate("() => { try { localStorage.clear(); } catch (e) {} }")
             page.click('[data-solver-mode="optimize"]')
@@ -162,7 +162,7 @@ def run() -> int:
             checks += 1
 
             # 7. RETURN TO MATHESIS: a stale bank envelope must not raise H-04.
-            page.goto(f"{base}/solver.html", wait_until="networkidle")
+            page.goto(f"{base}/solver.html?tabs=all", wait_until="networkidle")
             page.wait_for_selector("#solver-text", timeout=15000)
             page.evaluate("""() => {
               const old = Math.floor(Date.now() / 1000) - 32 * 3600;
@@ -182,7 +182,7 @@ def run() -> int:
             checks += 1
 
             # 8. A blow-up is reported, not thrown: no page error, REJECTED.
-            page.goto(f"{base}/solver.html", wait_until="networkidle")
+            page.goto(f"{base}/solver.html?tabs=all", wait_until="networkidle")
             page.wait_for_selector("#solver-text", timeout=15000)
             page.click('[data-solver-mode="simulate"]')
             page.fill("#solver-text", "dx/dt = x^2\nx(0) = 1\n@time = [0, 2]")

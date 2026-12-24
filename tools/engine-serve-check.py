@@ -74,7 +74,7 @@ def server(handler):
 
 
 def exercise(page, base: str, label: str) -> str:
-    page.goto(f"{base}/solver.html", wait_until="networkidle")
+    page.goto(f"{base}/solver.html?tabs=all", wait_until="networkidle")
     page.wait_for_selector("#solver-engine", timeout=15000)
     page.select_option("#solver-engine", "highs")
     page.click("#solver-engine-load")

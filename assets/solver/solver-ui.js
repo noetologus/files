@@ -15,7 +15,7 @@
       if (!box) return;
       var pending = state.incoming;
       if (!pending) {
-        box.textContent = "Входящих конвертов нет. Откройте Solver из Synthesis или Mathesis, либо вставьте модель на вкладке «Решение».";
+        box.textContent = "No incoming envelope. Open Solver from Synthesis or Mathesis, or paste a model on the Solve tab.";
         if (source) source.textContent = "—";
         return;
       }
@@ -28,7 +28,7 @@
         "checksum: " + (env.checksum || "—"),
         "expiresAt: " + (env.expiresAt ? new Date(env.expiresAt * 1000).toISOString() : "—"),
         "mode: " + ((pending.meta && pending.meta.mode) || "solve"),
-        "text: " + String(pending.text || "").length + " символов"
+        "text: " + String(pending.text || "").length + " characters"
       ].join("\n");
       if (source) source.textContent = (origin.page || "handoff") + " · " + ((pending.meta && pending.meta.title) || "bank");
     }

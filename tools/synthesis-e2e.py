@@ -73,7 +73,7 @@ def run() -> int:
             errors: list[str] = []
             page.on("pageerror", lambda e: errors.append(str(e)))
 
-            page.goto(f"{base}/synthesis.html", wait_until="networkidle")
+            page.goto(f"{base}/synthesis.html?tabs=all", wait_until="networkidle")
             page.wait_for_selector("#synth-status", timeout=15000)
             page.wait_for_timeout(700)
             assert "bank ready" in page.text_content("#synth-status"), "synthesis page did not initialise"
@@ -562,7 +562,7 @@ def run() -> int:
             assert sorted(roundtrip["bound"]) == ["C_i", "p_t"], roundtrip
 
             # locale: ?locale is the switch synthesis.html has (the page ships no dictionary)
-            page.goto(f"{base}/synthesis.html?locale=ru", wait_until="networkidle")
+            page.goto(f"{base}/synthesis.html?locale=ru&tabs=all", wait_until="networkidle")
             page.wait_for_selector("#binding-body", timeout=15000)
             page.wait_for_timeout(1600)
             assert "ПРИВЯЗКА" in page.inner_text("#binding-eyebrow"), \
@@ -571,7 +571,7 @@ def run() -> int:
                 "candidate evidence stayed untranslated after a locale switch"
 
             # back to a clean page for the hand-off stages below
-            page.goto(f"{base}/synthesis.html", wait_until="networkidle")
+            page.goto(f"{base}/synthesis.html?tabs=all", wait_until="networkidle")
             page.wait_for_selector("#synth-status", timeout=15000)
             page.wait_for_timeout(900)
 

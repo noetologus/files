@@ -61,10 +61,10 @@
 
 <main class="synth-shell" id="synth-main">
   <div class="studio-tabs" id="synth-tabs" role="tablist" aria-label="Synthesis stages">
-    <button type="button" class="studio-tab" role="tab" data-tab="bank" aria-selected="true" aria-controls="synth-panel-bank"><b>Банк</b><small>фрагменты → уравнения</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="model" aria-selected="false" aria-controls="synth-panel-system"><b>Модель</b><small>система, ядро, архетипы</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="view" aria-selected="false" aria-controls="synth-panel-projection"><b>Вид</b><small>проекция и превью</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="handoff" aria-selected="false" aria-controls="ho-panel"><b>Передача</b><small>Mathesis · Solver · стенд</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="bank" aria-selected="true" aria-controls="synth-panel-bank"><b>Bank</b><small>fragments → equations</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="model" aria-selected="false" aria-controls="synth-panel-system"><b>Model</b><small>system, kernel, archetypes</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="view" aria-selected="false" aria-controls="synth-panel-projection"><b>View</b><small>projection and preview</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="handoff" aria-selected="false" aria-controls="ho-panel"><b>Handoff</b><small>Mathesis · Solver · stand</small></button>
   </div>
   <section class="card synth-panel synth-bank" id="synth-panel-bank" data-tab-panel="bank" aria-labelledby="bank-title">
     <div class="synth-panel-head">
@@ -315,28 +315,28 @@
       <div class="transfer-card">
         <b>Mathesis</b>
         <span class="tag">u3ve.handoff · kind bank</span>
-        <span class="transfer-state" id="sy-target-mathesis">не отправлено</span>
-        <button class="btn ghost" type="button" id="sy-go-mathesis">Отправить банк</button>
+        <span class="transfer-state" id="sy-target-mathesis">not sent</span>
+        <button class="btn ghost" type="button" id="sy-go-mathesis">Send bank</button>
       </div>
       <div class="transfer-card">
         <b>Solver</b>
-        <span class="tag">solver-task · текст модели</span>
-        <span class="transfer-state" id="sy-target-solver">не отправлено</span>
-        <button class="btn ghost" type="button" id="sy-go-solver">Открыть в Solver</button>
+        <span class="tag">solver-task · model text</span>
+        <span class="transfer-state" id="sy-target-solver">not sent</span>
+        <button class="btn ghost" type="button" id="sy-go-solver">Open in Solver</button>
       </div>
       <div class="transfer-card">
-        <b>Стенд · Workbench</b>
+        <b>Stand · Workbench</b>
         <span class="tag">ModelSpec</span>
-        <span class="transfer-state" id="sy-target-stand">не отправлено</span>
-        <button class="btn ghost" type="button" id="sy-go-stand">Открыть в стенде</button>
+        <span class="transfer-state" id="sy-target-stand">not sent</span>
+        <button class="btn ghost" type="button" id="sy-go-stand">Open in the stand</button>
       </div>
     </div>
     <div class="synth-controls">
-      <button class="btn ghost" type="button" id="sy-go-import">Принять входящий конверт</button>
-      <button class="btn ghost" type="button" id="sy-go-export">Скачать банк JSON</button>
-      <button class="btn ghost" type="button" id="sy-go-copy">Скопировать ModelSpec</button>
+      <button class="btn ghost" type="button" id="sy-go-import">Accept incoming envelope</button>
+      <button class="btn ghost" type="button" id="sy-go-export">Download bank JSON</button>
+      <button class="btn ghost" type="button" id="sy-go-copy">Copy ModelSpec</button>
     </div>
-    <div class="transfer-envelope" id="synth-envelope" aria-live="polite">Конверт появится здесь: schema, kind, origin, checksum, expiresAt.</div>
+    <div class="transfer-envelope" id="synth-envelope" aria-live="polite">The envelope appears here: schema, kind, origin, checksum, expiresAt.</div>
     <div id="ho-journal"></div>
     <div class="synth-actions"><button class="btn ghost" id="ho-clear" type="button">Clear envelopes</button><button class="btn ghost" id="ho-export" type="button">Export journal</button></div>
   </section>

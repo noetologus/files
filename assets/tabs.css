@@ -1,6 +1,7 @@
 /* Shared tab styles. Colours come from the theme variables, so Paper and
    Midnight both work without a second rule set. */
 .studio-tabs {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;

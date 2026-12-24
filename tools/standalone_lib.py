@@ -37,7 +37,7 @@ CSS_LINK_TMPL = '<link rel="stylesheet" href="{rel}(?:\\?[^"]*)?"\\s*/>'
 # One stylesheet tuple per page. package.py and the four builders must read this table:
 # the France Atlas project learned the hard way that a duplicated schema drifts by exactly
 # one entry and then produces an artifact that passes its own --check but not the packager.
-BASE_CSS = ("assets/style.css", "assets/themes.css")
+BASE_CSS = ("assets/style.css", "assets/themes.css", "assets/tabs.css")
 PAGE_CSS = {
     "index.html": BASE_CSS,
     "mathesis.html": BASE_CSS + ("assets/mathesis/mathesis.css", "assets/scroll.css", "assets/vendor/katex/katex.min.css"),

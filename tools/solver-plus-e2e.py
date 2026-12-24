@@ -45,7 +45,7 @@ def run() -> int:
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.on("request", lambda r: engine_requests.append(r.url) if "/assets/engines/" in r.url else None)
 
-            page.goto(f"{base}/u3ve-solver-plus-standalone.html?engine=highs&mode=optimize",
+            page.goto(f"{base}/u3ve-solver-plus-standalone.html?engine=highs&mode=optimize&tabs=all",
                       wait_until="domcontentloaded")
             page.wait_for_selector("#solver-engine-state.ready", timeout=30000)
             page.wait_for_function(

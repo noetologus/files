@@ -36,6 +36,19 @@
     return tokens(panelTokens).indexOf(active) >= 0;
   }
 
+  /* `?tabs=all` (or the stored mode) shows every panel at once: print, screen
+     readers and the browser gates all need the whole page in one document. */
+  function fullPage(storage) {
+    try {
+      if (typeof URLSearchParams === "function") {
+        var query = new URLSearchParams(global.location ? global.location.search : "");
+        if (query.get("tabs") === "all") return true;
+      }
+      var store = storage || global.localStorage;
+      return !!store && store.getItem("u3ve.tabs.mode") === "all";
+    } catch (e) { return false; }
+  }
+
   function init(opts) {
     opts = opts || {};
     var bar = opts.bar;
@@ -58,8 +71,9 @@
         button.setAttribute("tabindex", on ? "0" : "-1");
         if (button.classList) button.classList.toggle("is-active", on);
       });
+      var all = fullPage(storage);
       panels.forEach(function (panel) {
-        panel.hidden = !visible(panel.getAttribute("data-tab-panel"), active);
+        panel.hidden = all ? false : !visible(panel.getAttribute("data-tab-panel"), active);
       });
       if (storage && key) {
         try { storage.setItem(key, active); } catch (e) {}
@@ -93,5 +107,5 @@
     };
   }
 
-  U.Tabs = { ids: ids, resolve: resolve, step: step, tokens: tokens, visible: visible, init: init };
+  U.Tabs = { ids: ids, resolve: resolve, step: step, tokens: tokens, visible: visible, fullPage: fullPage, init: init };
 })(typeof window !== "undefined" ? window : globalThis);

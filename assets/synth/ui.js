@@ -700,8 +700,8 @@
       var box = $("#synth-envelope");
       var targets = ["sy-target-mathesis", "sy-target-solver", "sy-target-stand"];
       if (!state.bank) {
-        targets.forEach(function (id) { transferText(id, "банк ещё не разобран"); });
-        if (box) box.textContent = "Сначала разберите банк на вкладке «Банк» — тогда конверт соберётся здесь.";
+        targets.forEach(function (id) { transferText(id, "bank not parsed yet"); });
+        if (box) box.textContent = "Parse a bank on the Bank tab first; the envelope is built here.";
         return;
       }
       var lines = [];
@@ -717,36 +717,36 @@
                      "checksum: " + env.checksum,
                      "expiresAt: " + new Date(env.expiresAt * 1000).toISOString(),
                      "envelopeId: " + env.envelopeId,
-                     "payload: " + (state.bank.equations || []).length + " уравнений, " +
-                       (state.bank.symbols || []).length + " символов");
-          transferText("sy-target-mathesis", "готов · " + String(env.checksum).slice(0, 20) + "…");
+                     "payload: " + (state.bank.equations || []).length + " equations, " +
+                       (state.bank.symbols || []).length + " characters");
+          transferText("sy-target-mathesis", "ready · " + String(env.checksum).slice(0, 20) + "…");
         } else {
-          transferText("sy-target-mathesis", sealed.code || "не готов");
+          transferText("sy-target-mathesis", sealed.code || "not ready");
         }
       }
       if (U.SolverHandoff && U.SolverHandoff.fromBank) {
         try {
           var text = U.SolverHandoff.fromBank(state.bank);
-          transferText("sy-target-solver", "готов · " + text.length + " символов модели");
-        } catch (e) { transferText("sy-target-solver", "не готов: " + e.message); }
+          transferText("sy-target-solver", "ready · " + text.length + " model characters");
+        } catch (e) { transferText("sy-target-solver", "not ready: " + e.message); }
       }
       if (U.Synthesis && U.Synthesis.toModel) {
         try {
           var model = U.Synthesis.toModel(state.bank, optionsFromUI());
-          transferText("sy-target-stand", "готов · " + ((model.equations || []).length) + " уравнений");
-        } catch (e) { transferText("sy-target-stand", "не готов: " + e.message); }
+          transferText("sy-target-stand", "ready · " + ((model.equations || []).length) + " equations");
+        } catch (e) { transferText("sy-target-stand", "not ready: " + e.message); }
       }
       if (U.Handoff && U.TransferLocal && U.BrowserClock) {
         try {
           var incoming = U.TransferLocal.create({ storage: localStorage, key: "u3ve.handoff.bank", clock: U.BrowserClock })
             .read(Math.floor(Date.now() / 1000));
           if (incoming && incoming.ok) {
-            lines.push("", "входящий: " + incoming.envelope.kind + " от " + incoming.envelope.origin.page +
+            lines.push("", "incoming: " + incoming.envelope.kind + " from " + incoming.envelope.origin.page +
               ", checksum " + incoming.envelope.checksum);
           }
         } catch (e) {}
       }
-      if (box) box.textContent = lines.length ? lines.join("\n") : "Конверт не собрался: нет банка.";
+      if (box) box.textContent = lines.length ? lines.join("\n") : "The envelope was not built: no bank.";
     }
     U.SynthUI.refreshTransfer = refreshTransfer;
     if (U.Tabs) {
