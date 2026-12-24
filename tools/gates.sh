@@ -49,6 +49,7 @@ node_gate "v31-constructor" ../tests/test_v31_constructor.mjs
 # v32 CAL: concept registry, alignment, boundary/assumption ledger, and the
 # semantic gates that must stay pure and tested.
 node_gate "v32-semantic"    ../tests/test_v32_semantic.mjs
+node_gate "v32-adequacy"    ../tests/test_v32_adequacy.mjs
 node_gate "semantic-purity" semantic-purity.js
 node_gate "cal-coverage"    cal-coverage.js
 node_gate "dead-button"     dead-button.js

@@ -367,6 +367,47 @@
       return U.Quality.analyze(mat.ir, { interface: mat.interface, datasets: mat.datasets, structure: structure });
     }
 
+    /* v32 §6–§9: the adequacy certificate is computed from the same compiled
+       system the panels use, so what the panel shows and what a reader verifies
+       cannot drift apart. `at` comes from the project, never from the clock. */
+    function adequacyCertificate() {
+      if (!S.gate || !S.gate.system || !U.Adequacy) return null;
+      if (S.adequacy && S.adequacy.stateHash === S.gate.stateHash) return S.adequacy.certificate;
+      var result = U.Adequacy.analyze(S.gate.system, { at: S.project.updatedAt || null });
+      S.adequacy = { stateHash: S.gate.stateHash, certificate: result.ok ? result.certificate : null, error: result.ok ? null : result.code };
+      return S.adequacy.certificate;
+    }
+
+    function renderAdequacy() {
+      var box = el("div", "wb-adequacy");
+      var head = el("div", "wb-finding-head");
+      head.appendChild(el("strong", null, "ADEQUACY · §6–§9"));
+      box.appendChild(head);
+      var cert = adequacyCertificate();
+      if (!cert) {
+        box.appendChild(el("p", "wb-note", (S.adequacy && S.adequacy.error) || "No compiled system, no certificate."));
+        return box;
+      }
+      var badge = el("span", "wb-badge", cert.verdict + " · score " + cert.score);
+      head.appendChild(badge);
+      box.appendChild(el("p", "wb-meta",
+        "conservation " + cert.sections.conservation.length +
+        " · fidelity " + cert.sections.fidelity.length +
+        " · identifiability " + cert.sections.identifiability.length +
+        " · loops " + cert.sections.loops.length +
+        " · digest " + cert.digest));
+      cert.checks.filter(function (c) { return c.status !== "pass"; }).slice(0, 6).forEach(function (c) {
+        var card = el("div", "wb-finding " + (c.status === "fail" ? "error" : c.status === "warn" ? "warn" : "info"));
+        card.appendChild(el("strong", null, c.id));
+        card.appendChild(el("p", "wb-note", c.detail));
+        box.appendChild(card);
+      });
+      var b = el("button", "wb-btn", "Verify certificate");
+      b.type = "button"; b.setAttribute("data-action", "adequacy-verify");
+      box.appendChild(b);
+      return box;
+    }
+
     function renderQuality() {
       if (!ui.quality) return;
       clear(ui.quality);
@@ -379,10 +420,20 @@
       toggle.appendChild(box);
       toggle.appendChild(el("span", null, "Deterministic analyzer"));
       ui.quality.appendChild(toggle);
-      if (!S.qualityOn) { ui.quality.appendChild(el("p", "wb-note", "Analyzer is off. Workbench behaves as before v31.")); return; }
+      if (!S.qualityOn) {
+        ui.quality.appendChild(el("p", "wb-note", "Analyzer is off. Workbench behaves as before v31."));
+        ui.quality.appendChild(renderAdequacy());
+        return;
+      }
       var result = qualityFindings();
       S.findings = result;
-      if (!result || !result.findings.length) { ui.quality.appendChild(el("p", "wb-note", "No findings: the model passes every deterministic rule.")); return; }
+      if (!result || !result.findings.length) {
+        // A clean model still deserves its certificate; returning here used to
+        // hide the adequacy block exactly when everything was in order.
+        ui.quality.appendChild(el("p", "wb-note", "No findings: the model passes every deterministic rule."));
+        ui.quality.appendChild(renderAdequacy());
+        return;
+      }
       ui.quality.appendChild(el("p", "wb-meta", result.summary.total + " finding(s) · " + result.summary.actionable + " actionable · " + result.summary.blocking + " blocking"));
       result.findings.forEach(function (f, i) {
         var card = el("div", "wb-finding " + f.severity);
@@ -398,6 +449,7 @@
         }
         ui.quality.appendChild(card);
       });
+      ui.quality.appendChild(renderAdequacy());
     }
 
     /* §4.4: sandbox first, then append. A finding that would regress the model is
@@ -1240,6 +1292,14 @@
       else if (action === "agg-remove") {
         var ri = Number(t.getAttribute("data-agg-index"));
         if (S.aggRows && isFinite(ri)) { S.aggRows.splice(ri, 1); renderAggregate(); }
+      }
+      else if (action === "adequacy-verify") {
+        var cert = adequacyCertificate();
+        if (!cert || !U.Adequacy) { status("no certificate to verify", true); return; }
+        var verdict = U.Adequacy.verify(cert, S.gate.system, { at: S.project.updatedAt || null });
+        status(verdict.ok ? "certificate verified · replay matches · digest " + cert.digest
+                          : "certificate rejected · " + (verdict.code || "ADEQ"), !verdict.ok);
+        return;
       }
       else if (action === "check-pins") {
         U.Aggregate.checkPins(S.project, store()).then(function (r) {

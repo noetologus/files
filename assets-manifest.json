@@ -34,6 +34,7 @@
     "assets/adapters/transfer-file.js",
     "assets/adapters/transfer-local.js",
     "assets/adapters/transfer-url.js",
+    "assets/adequacy.js",
     "assets/aggregate.js",
     "assets/app.js",
     "assets/application/deep-api.js",
@@ -1491,12 +1492,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 77807,
+      "bytes": 80790,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/shell.js",
-      "sha256": "f9d7f26f3b4241389456064c72c985413a0b87ba914e7907de3c1c48666e8a4b"
+      "sha256": "efdf0abd4b1419f99e1daa537c4ac9ec5ec875399bda06128e63387d7bd53ea9"
     },
     {
       "artifacts": [
