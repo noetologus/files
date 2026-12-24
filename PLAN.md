@@ -149,11 +149,23 @@ bash tools/gates.sh
   `2663409fb2ae2f126a098e518cbb6c4834356a627b8b20281bfd668d0455fd56`) и
   `u3ve-solver-plus-v30.zip` (35 891 959 B), загружены в релиз.
 
-## Следующее (M2), в порядке ТЗ
+## v32 M2 — ВЫПУЩЕНО (тег `v32-m2`)
 
-1. §6–§9 `assets/adequacy.js`: conservation proof, fidelity, identifiability,
-   loops, вердикт + сертификат `u3ve.adequacy/1.0`, тесты на фикстурах.
-2. §10–§11: LLM-контракт `u3ve.quality-task/1.0` (schema → sandbox → evidence →
+- `assets/adequacy.js` + `tests/test_v32_adequacy.mjs` (29 проверок, гейт
+  `v32-adequacy`), панель Quality показывает сертификат и кнопку Verify.
+- **Гейты: 103, failed 0, skipped 0.** Микросеть даёт `conditional`: баланс
+  закрывается только через неопределённые `ic_p`/`gs_f` (slack), точность —
+  `insufficient` (данных нет), 15 параметров объявлены и не используются,
+  6 не двигают ни один выход за горизонт, петля `batt_p↔batt_soc` — динамическая
+  обратная связь.
+- Полный архив `u3ve-v30.4-full.zip` собирается **`tools/build-release.py`**, а не
+  `tools/package.py` (тот делает `u3ve-model-stand-v30.zip`). Первая попытка
+  выложить релиз ушла со старым архивом без `adequacy.js` — пересобрал и
+  перезалил; теперь 1155 файлов, sha256 `d9e13dd7…`.
+
+## Следующее (M2 → M3), в порядке ТЗ
+
+1. §10–§11: LLM-контракт `u3ve.quality-task/1.0` (schema → sandbox → evidence →
    monotone → confirm), per-module Connections, concept-level merge.
 3. §14–§15: version parity 32.0.0 (пересборка 7 бандлов, `dist`, архивы под
    именем v32), write-ahead/crash-recovery, финальный тег `v32`.

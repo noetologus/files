@@ -954,3 +954,20 @@ network at runtime. Three pages share one runtime:
   (split failure lines on the first three colons only).
 - Next: `assets/adequacy.js` (§6–§9), the LLM quality-task contract (§10–§11),
   then version parity 32.0.0.
+
+## v32 M2 shipped (tag v32-m2)
+- `assets/adequacy.js` (`U.Adequacy`) proves §6–§9 on the compiled system:
+  conservation (balance residual over the horizon, slack terms reported not
+  passed), fidelity (needs observed series, otherwise `insufficient`),
+  identifiability (unused / unbounded / insensitive, 1% probe over three times),
+  loops (differential row = feedback edge from its state) and a
+  `u3ve.adequacy/1.0` certificate with an FNV-1a digest. `verify()` catches both an
+  edited digest and structural drift; a value-only change keeps the claims.
+- Workbench quality panel renders the certificate and a Verify button, and it renders
+  even when the deterministic analyzer reports no findings.
+- Gate: `node tests/test_v32_adequacy.mjs` (`v32-adequacy`). 103 gates green.
+- Archive trap: `tools/build-release.py` builds `u3ve-v30.4-full.zip`;
+  `tools/package.py` builds `u3ve-model-stand-v30.zip` and the plus archive. Release
+  a full archive only after `build-release.py`, or it ships without the newest files.
+- `file_editor` creates files 0600; `deploy-check` refuses served files that are not
+  world-readable, so `chmod 644` new assets before building `dist/`.
