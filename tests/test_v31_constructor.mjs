@@ -98,5 +98,26 @@ const finalModel = U.Journal.materialize(sandbox, "main");
 const stillBroken = U.Quality.analyze(finalModel.ir, {}).findings.filter((f) => f.code === "RW-01");
 check("apply-removes-finding", stillBroken.length === 0, JSON.stringify(stillBroken.map((f) => f.target)));
 
+// --- every journal op kind executes -----------------------------------------
+const preset = U.NexusPresets.get("microgrid");
+const kinds = [
+  { name: "add", op: { op: "add", kind: "fragment", payload: { id: "eq-kind", lhs: "a", rhs: "b" } } },
+  { name: "set", op: { op: "set", target: "comp:" + preset.components[0].id + ".param:Pmax", payload: { value: 7 } } },
+  { name: "refine", op: { op: "refine", target: "comp:" + preset.components[0].id + ".param:Pmax", fidelity: "L1", payload: { value: 8 } } },
+  { name: "calibrate", op: { op: "calibrate", target: "comp:" + preset.components[0].id + ".param:Pmax", values: {}, datasetHash: "sha256:kind" } },
+  { name: "bind", op: { op: "bind", target: "eq:eq-kind", payload: { datasetHash: "sha256:kind", inline: true } } },
+  { name: "iface", op: { op: "iface", payload: { port: { id: "if-kind", domain: "electrical", role: "flow", unit: "MW" } } } },
+  { name: "pin", op: { op: "pin", alias: "kind", projectId: "prj-kind" } },
+  { name: "presentation", op: { op: "presentation", payload: { id: preset.components[0].id, x: 5, y: 6 } } },
+  { name: "remove", op: { op: "remove", target: "eq:eq-kind" } },
+  { name: "layer", op: { op: "layer", action: "create", layerId: "L-kind", payload: { title: "Kind", status: "active" } } }
+];
+let kindsProject = U.Journal.blank({ id: "p-kinds", title: "kinds", snapshot: JSON.parse(JSON.stringify(preset)), at: AT });
+kinds.forEach((entry) => {
+  const res = U.Journal.append(kindsProject, Object.assign({ layer: "L1" }, entry.op), { at: AT });
+  check(`op-kind-${entry.name}`, res.op !== null, JSON.stringify(res.diagnostics.map((d) => d.code)));
+  if (res.op) kindsProject = res.project;
+});
+
 console.log(`\n${failed === 0 ? "PASS" : "FAIL"} test_v31_constructor · ${failed} failure(s)`);
 if (failed) process.exitCode = 1;

@@ -105,6 +105,12 @@ def run() -> int:
             page.click(".nx-embed-palette button")
             page.wait_for_function("(n) => document.querySelectorAll('.nx-node').length > n", arg=nodes_before, timeout=15000)
             assert "saved" in (page.text_content(".wb-status") or ""), "a Nexus edit did not reach the journal"
+            # Removing the just-added component must restore the model exactly, so the
+            # later verdict assertions still describe the same graph.
+            page.locator(".nx-node").last.click()
+            page.wait_for_selector(".nx-embed-actions button", timeout=5000)
+            page.click(".nx-embed-actions button")
+            page.wait_for_function("(n) => document.querySelectorAll('.nx-node').length === n", arg=nodes_before, timeout=15000)
             page.click('[data-action="tab"][data-tab="quality"]')
             page.wait_for_selector('[data-action="quality-toggle"]', timeout=10000)
             page.uncheck('[data-action="quality-toggle"]')

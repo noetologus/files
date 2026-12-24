@@ -43,6 +43,19 @@ skip_e2e() {  # skip_e2e <reason> [count]
 
 banner "node gates"
 node_gate "lint-all"    lint-all.js
+# v31 constructor: Nexus edit → journal op, presentation sidecar, deterministic
+# quality rules and the sandboxed apply flow.
+node_gate "v31-constructor" ../tests/test_v31_constructor.mjs
+# v31 adapter/SSOT contracts: one editEvent → one op, the journal is the only
+# writer, every tab mounts, every op kind has a UI path and a test.
+node_gate "adapter-contract" adapter-contract.js
+node_gate "ssot"            ssot-check.js
+node_gate "tab-integrity"   tab-integrity.js
+node_gate "op-coverage"     op-coverage.js
+# v31 DEP-04: one version everywhere, and a manifest of the release tree.
+node_gate "version-parity"  version-parity.js
+node_gate "coverage"        coverage-gate.js
+py_gate "build-manifest" tools/build-manifest.py --check
 node_gate "lint"        lint.js
 node_gate "v21-tests"   ../tests/run.js
 # solver-plus: HiGHS LP/MIP/QP, fallback provenance and the handoff envelope.
