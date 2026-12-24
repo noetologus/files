@@ -6,7 +6,7 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
-const acorn = require("acorn");
+const acorn = require("./lib/acorn");
 const ROOT = path.resolve(__dirname, "..");
 const problems = [];
 const edges = [];
