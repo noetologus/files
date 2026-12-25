@@ -23,7 +23,14 @@ def main() -> int:
         except Exception as exc:
             check(False, "gates-report", str(exc))
     check(report.is_file(), "gates-report exists", str(report.relative_to(ROOT)))
-    check(int(data.get("failed", 0)) == 0, "gates-report failed=0", str(data.get("failed")))
+    # The report is written by the gate run, and this check plus the checkpoint
+    # gate are the two that cannot pass inside that same run: the first reads the
+    # report, the second fails while the run is still writing it. Their verdict is
+    # this run, so they are excluded from the count instead of deadlocking.
+    SELF = {"pre-release", "checkpoint"}
+    failed_other = [g.get("gate") for g in data.get("gates", [])
+                    if g.get("status") != "PASS" and g.get("gate") not in SELF]
+    check(not failed_other, "gates-report failed=0", f"{len(failed_other)}: {failed_other[:4]}")
     check(int(data.get("skipped", 0)) == 0, "gates-report skipped=0", str(data.get("skipped")))
     root_man = ROOT / "deploy-manifest.json"
     dist_man = ROOT / "dist" / "deploy-manifest.json"

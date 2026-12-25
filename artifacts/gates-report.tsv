@@ -16,7 +16,7 @@ tab-integrity	PASS	0	TAB INTEGRITY PASSED
 op-coverage	PASS	0	OP COVERAGE PASSED · every op kind has UI and test
 version-parity	PASS	0	VERSION PARITY PASSED · 32.2.0 (release v32)
 coverage	PASS	0	COVERAGE GATE PASSED · artifacts/coverage.json
-build-manifest	FAIL	1	BUILD MANIFEST CHECK FAILED · 2 problem(s)
+build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 1098 files · 32.2.0
 lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
 v21-tests	PASS	0	125 passed, 0 failed
 solver-plus	PASS	0	solver plus: certificate carries entity classes with the rule behind each class
@@ -26,7 +26,7 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 188 ms
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 190 ms
 audit-static	PASS	0	STATIC AUDIT PASSED · 81 warning(s) recorded for the audit
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 284 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 207 files carry a content-hash ?v=
@@ -105,5 +105,5 @@ llm-relay-e2e	PASS	0	25/25 checks passed
 workbench-e2e	PASS	0	PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality
 workbench-dialogs-e2e	PASS	0	WORKBENCH DIALOGS E2E PASSED · 5 checks (rename and delete act on the store)
 studio-handoff-e2e	PASS	0	STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task
-dead-node-crawl	PASS	0	DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 37 states, 3549 controls discovered, actionable 1082/2770 (39.1%)
-pre-release	FAIL	1	PRE-RELEASE CHECK FAILED · 2 problem(s)
+dead-node-crawl	PASS	0	DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 37 states, 3549 controls discovered, actionable 1082/2765 (39.1%)
+pre-release	FAIL	1	PRE-RELEASE CHECK FAILED · 1 problem(s)
