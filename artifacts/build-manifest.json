@@ -2129,6 +2129,11 @@
       "sha256": "3960558643043a8ee8eb019b30ee9d22bc5d4673f52b284a65c31bc38df6100d"
     },
     {
+      "path": "perf-budget.json",
+      "size": 1430,
+      "sha256": "43feb3ef08d158f40ea3672f51182920960eded26314408f3458038b6a360be2"
+    },
+    {
       "path": "registry.json",
       "size": 53883,
       "sha256": "92ecacc98cec177a5a15df0d25f7f6c1d24ccad0931421bc7b3ec7a0652034dd"
@@ -3355,8 +3360,8 @@
     },
     {
       "path": "tools/build-manifest.py",
-      "size": 3815,
-      "sha256": "b68166f33c9de11626fb0ef9b32832b5a0d91559dddd06358e20e871f5e9b2c2"
+      "size": 4128,
+      "sha256": "190fe0eb5650ccd060fb32bab1c8dc8c068e408e9d3edee42c2c49745951d745"
     },
     {
       "path": "tools/build-mathesis-standalone.py",
@@ -3532,6 +3537,11 @@
       "path": "tools/engine-serve-check.py",
       "size": 5988,
       "sha256": "fdfd68637a1f03a1566cd028687cae131a0829842fdf4feac647d5ed1db50e13"
+    },
+    {
+      "path": "tools/error-code-completeness.js",
+      "size": 3418,
+      "sha256": "7c071ce4e0b5b445736ffafb8ec67b33e93d78aa1c7bd8ee9ea535c671b3a5e3"
     },
     {
       "path": "tools/export-check.js",
@@ -3754,6 +3764,11 @@
       "sha256": "3ebed2e15b19ae7f831e81e4f2deb6926169679cb4371a817b7bd77c18661f7b"
     },
     {
+      "path": "tools/perf-budget.js",
+      "size": 3467,
+      "sha256": "dd2eeff53349636cf9b2fcf82064040b9fd80aaeb5bd8ff88c491d3a47dc1fe5"
+    },
+    {
       "path": "tools/perf-check.js",
       "size": 2500,
       "sha256": "8c21395b5fcedc1a3aceacc5067f866615fdf181168048f06adc13447cd0c152"
@@ -3944,6 +3959,11 @@
       "sha256": "e7a42028d2412e81137b8e266d721f1651f7e63fd1e9c83cb8e112f8bc1d75bc"
     },
     {
+      "path": "tools/uncovered-module.js",
+      "size": 4756,
+      "sha256": "7f4342fb22a5739a71717140fff3a61070539b3610dd98f4aa8c00fa81f07f41"
+    },
+    {
       "path": "tools/unify-check.js",
       "size": 32629,
       "sha256": "db18e22752f82d90c95f7d39d3f8219704558d6e3f1c20dc47a8a579254e44c9"
@@ -4070,7 +4090,7 @@
     }
   ],
   "counts": {
-    "files": 813,
-    "bytes": 42446857
+    "files": 817,
+    "bytes": 42460241
   }
 }

@@ -2,13 +2,12 @@
   "schema": "u3ve.coverage/1.0",
   "modules": {
     "total": 173,
-    "covered": 162,
-    "percent": 0.9364,
+    "covered": 163,
+    "percent": 0.9422,
     "missing": [
       "assets/adapters/telemetry-console.js",
       "assets/application/deep-api.js",
       "assets/engines/engine-registry.js",
-      "assets/engines/engine-worker.js",
       "assets/render/chart-basis.js",
       "assets/render/holo3d.js",
       "assets/solver/solver-charts.js",
@@ -26,6 +25,6 @@
     "missing": [],
     "threshold": 1
   },
-  "corpusFiles": 219,
+  "corpusFiles": 222,
   "ok": true
 }

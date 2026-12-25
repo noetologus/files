@@ -22,8 +22,14 @@ OUT = ROOT / "artifacts" / "build-manifest.json"
 
 
 def tracked() -> list[str]:
-    out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout
-    return sorted(p for p in out.decode("utf-8").split("\0") if p)
+    # The manifest describes the tree, not the index: a file created a minute ago
+    # belongs in it even before `git add`, otherwise rebuilding the manifest and
+    # committing it in the wrong order produces a manifest that is born stale.
+    out = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=ROOT, capture_output=True, check=True,
+    ).stdout
+    return sorted({p for p in out.decode("utf-8").split("\0") if p})
 
 
 def digest(path: Path) -> str:
