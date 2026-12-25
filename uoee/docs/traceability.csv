@@ -140,6 +140,7 @@ ui.val.btn.run_all,button,validation.run_all,REQ-VA-002,api ,
 ui.val.btn.run_level,button,validation.run_level,REQ-VA-002,api ,
 ui.val.btn.export_report,button,validation.export_report,REQ-VA-002,dl,
 ui.val.tab.labs,tablist,validation.lab,REQ-VA-003,state,syntax;structure;logic;constraint;mapping;data;query;regression;performance;interop
+ui.val.panel.badges,table,validation.open.structural,REQ-VA-001,panel,
 ui.val.tbl.findings,table,validation.select,REQ-VA-004,state,
 ui.val.tbl.profile,table,validation.profile,REQ-VA-006,api ,
 ui.val.btn.goto_element,button,validation.goto_element,REQ-VA-005,route,

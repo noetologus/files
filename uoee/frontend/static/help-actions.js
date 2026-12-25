@@ -116,6 +116,12 @@
     "help_ru": "Открывает панель ИИ-ассистента.",
     "help_en": "Opens the AI assistant panel."
   },
+  "capabilities.refresh": {
+    "ru": "Возможности вне P0",
+    "en": "Out-of-scope capabilities",
+    "help_ru": "Показывает десять возможностей, отложенных по §1.4: секцию ТЗ, порт, причину и ADR; вызов такой возможности возвращает UOEE-E9010.",
+    "help_en": "Lists the ten capabilities deferred by §1.4 with the spec section, port, reason and ADR; calling one returns UOEE-E9010."
+  },
   "catalog.collapse_all": {
     "ru": "Свернуть",
     "en": "Collapse",
@@ -368,6 +374,12 @@
     "help_ru": "Показывает активные фильтры представления.",
     "help_en": "Shows active view filters."
   },
+  "filter.kind": {
+    "ru": "Класс рёбер",
+    "en": "Edge kind",
+    "help_ru": "Ограничивает проекцию графа выбранным классом рёбер: иерархия, наследование, логические утверждения, семантические связи, зависимости, ограничения, внешние ссылки.",
+    "help_en": "Restricts the graph projection to the chosen edge kind: hierarchy, inheritance, logical assertions, semantic relations, dependencies, constraints, external references."
+  },
   "graph.auto_layout": {
     "ru": "Раскладка",
     "en": "Auto layout",
@@ -439,6 +451,18 @@
     "en": "Pin",
     "help_ru": "Закрепляет позицию выделенных узлов.",
     "help_en": "Pins the position of selected nodes."
+  },
+  "graph.reduce": {
+    "ru": "Ассистент сокращения",
+    "en": "Reduction assistant",
+    "help_ru": "Показывает предложения по сокращению модели: устаревшие элементы, дубли, элементы без связей; каждое предложение содержит причину, риск и действие.",
+    "help_en": "Lists reduction proposals: deprecated elements, duplicates and orphans; every proposal carries a reason, a risk and an action."
+  },
+  "graph.reduce_apply": {
+    "ru": "Применить сокращение",
+    "en": "Apply reduction",
+    "help_ru": "Удаляет выбранные предложения одной операцией remove с предпросмотром и возможностью отмены.",
+    "help_en": "Removes the proposed elements with a single remove operation that keeps preview and undo."
   },
   "graph.reset_layout": {
     "ru": "Сброс",
@@ -770,6 +794,24 @@
     "help_ru": "Показывает обзор графа и позволяет перейти к области.",
     "help_en": "Shows the graph overview and navigates to an area."
   },
+  "namespace.rename": {
+    "ru": "Переименовать пространство",
+    "en": "Rename namespace",
+    "help_ru": "Переименовывает пространство имён новой ревизией: сначала предпросмотр с проверкой коллизий, затем применение; отмена возвращает исходные идентификаторы.",
+    "help_en": "Renames a namespace in a new revision: preview with collision checks first, then apply; undo restores the original identifiers."
+  },
+  "namespace.select": {
+    "ru": "Пространство имён",
+    "en": "Namespace",
+    "help_ru": "Выбирает пространство имён для переименования.",
+    "help_en": "Selects the namespace to rename."
+  },
+  "namespace.target": {
+    "ru": "Новый префикс",
+    "en": "New prefix",
+    "help_ru": "Задаёт новый префикс пространства имён.",
+    "help_en": "Sets the new namespace prefix."
+  },
   "operation.branch": {
     "ru": "Ветка",
     "en": "Branch",
@@ -865,6 +907,18 @@
     "en": "File",
     "help_ru": "Открывает исходный файл происхождения.",
     "help_en": "Opens the source file of provenance."
+  },
+  "recovery.resume": {
+    "ru": "Продолжить работу",
+    "en": "Resume work",
+    "help_ru": "Открывает голову ветви выбранного рабочего пространства, чтобы продолжить прерванную сессию.",
+    "help_en": "Opens the branch head of the selected workspace to continue an interrupted session."
+  },
+  "recovery.scan": {
+    "ru": "Проверить восстановление",
+    "en": "Scan recovery",
+    "help_ru": "Собирает состояние рабочих пространств: головы ветвей, незавершённые операции и упавшие задания.",
+    "help_en": "Collects workspace state: branch heads, unfinished operations and failed jobs."
   },
   "search.global": {
     "ru": "Поиск",
@@ -1112,12 +1166,6 @@
     "help_ru": "Открывает валидацию на логическом уровне.",
     "help_en": "Opens validation at the logical level."
   },
-  "validation.unsupported": {
-    "ru": "Неподдерживаемые элементы",
-    "en": "Unsupported elements",
-    "help_ru": "Собирает реестр §11.2: аксиомы вне поддерживаемого профиля, элементы вне канонических видов IR, потери разбора источника и пробелы адаптеров форматов — с причиной и предложенным действием.",
-    "help_en": "Builds the §11.2 registry: axioms outside the supported profile, elements outside canonical IR types, source parse losses and adapter gaps — each with a reason and a suggested action."
-  },
   "validation.open.structural": {
     "ru": "Структура",
     "en": "Structural",
@@ -1147,6 +1195,12 @@
     "en": "Finding",
     "help_ru": "Выбирает находку в таблице.",
     "help_en": "Selects a finding in the table."
+  },
+  "validation.unsupported": {
+    "ru": "Неподдерживаемые элементы",
+    "en": "Unsupported elements",
+    "help_ru": "Собирает реестр §11.2: аксиомы вне поддерживаемого профиля, элементы вне канонических видов IR, потери разбора источника и пробелы адаптеров форматов — с причиной и предложенным действием.",
+    "help_en": "Builds the §11.2 registry: axioms outside the supported profile, elements outside canonical IR types, source parse losses and adapter gaps — each with a reason and a suggested action."
   },
   "view.switch": {
     "ru": "Вид",

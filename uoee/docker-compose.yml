@@ -1,0 +1,18 @@
+services:
+  uoee:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: uoee:1.0.0
+    ports:
+      - "8000:8000"
+    environment:
+      UOEE_DATA_DIR: /data
+      UOEE_LOCALE: ru
+      PYTHONHASHSEED: "42"
+    volumes:
+      - uoee-data:/data
+    restart: unless-stopped
+
+volumes:
+  uoee-data:

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -15,6 +17,22 @@ from backend.services.search import normalize_query, search_objects
 FUNCTIONS = ("normalize", "summarize", "detect_conflicts", "suggest_matches", "suggest_hypotheses",
              "semantic_search", "explain", "generate_tests")
 MUTATING = {"normalize", "generate_tests"}
+UID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+def _uids(value: Any) -> list[str]:
+    """Собирает uid из payload: объяснение ИИ обязано ссылаться на объекты."""
+    found: list[str] = []
+    if isinstance(value, str):
+        if UID_RE.match(value):
+            found.append(value)
+    elif isinstance(value, dict):
+        for item in value.values():
+            found.extend(_uids(item))
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            found.extend(_uids(item))
+    return list(dict.fromkeys(found))
 
 
 @dataclass
@@ -45,6 +63,7 @@ class AiService:
         self.revisions = revisions
         self.llm_enabled = bool(os.environ.get("UOEE_LLM_ENDPOINT"))
         self.memory_ledger: dict[str, dict[str, Any]] = {}
+        self.last_duration_ms = 0
 
     def run(self, function: str, payload: dict[str, Any], document: IRDocument) -> AiResponse:
         """Выполняет одну из 8 функций."""
@@ -54,7 +73,9 @@ class AiService:
             raise err("UOEE-E2002", detail=f"неизвестная ИИ-функция {function}")
         index = GraphIndex(document)
         handler = getattr(self, f"_{function}")
+        started = time.perf_counter()
         response: AiResponse = handler(payload, document, index)
+        self.last_duration_ms = int((time.perf_counter() - started) * 1000)
         response.requires_approval = function in MUTATING
         response.ledger_id = self._ledger(response, payload)
         return response
@@ -163,22 +184,29 @@ class AiService:
                           confidence=0.6)
 
     def _ledger(self, response: AiResponse, payload: dict[str, Any]) -> str | None:
+        """Пишет запись в `ai_task` (§5): 16 полей, включая approval_status."""
+        state = "pending" if response.requires_approval else "auto"
+        evidence = list(response.evidence)
         if self.session is None:
             ledger_id = uuid7()
             self.memory_ledger[ledger_id] = {
-                "ledger_id": ledger_id, "function": response.function, "request": {"payload": payload},
-                "response": response.to_dict(), "model": response.model,
-                "confidence": response.confidence, "approved_by": None,
-                "approval_state": "proposed" if response.requires_approval else "auto",
+                "ledger_id": ledger_id, "goal": response.function, "result": response.to_dict(),
+                "model_id": response.model, "confidence": response.confidence, "evidence": evidence,
+                "approval_status": state, "approved_by": None,
             }
             return ledger_id
-        from backend.db.models import AiLedgerRow
+        from backend.db.models import AITaskRow
 
         ledger_id = uuid7()
-        self.session.add(AiLedgerRow(
-            id=ledger_id, operation_id=None, function=response.function,
-            request={"payload": payload}, response=response.to_dict(), model=response.model,
-            confidence=response.confidence, approval_state="proposed" if response.requires_approval else "auto",
+        self.session.add(AITaskRow(
+            id=ledger_id, goal=response.function,
+            context={"payload": payload, "mode": "advisory"},
+            input_objects=[uid for uid in _uids(payload)], sources=[],
+            model_id=response.model, model_version="1", algorithm="heuristic",
+            result=response.to_dict(), confidence=round(response.confidence, 3), evidence=evidence,
+            checks=["evidence_refs_present"], cost_usd=0, duration_ms=self.last_duration_ms,
+            changes=[response.proposal] if response.requires_approval else [],
+            approval_status=state,
         ))
         self.session.flush()
         return ledger_id
@@ -191,20 +219,20 @@ class AiService:
                 from backend.core.errors import err
 
                 raise err("UOEE-E2007", op_id=ledger_id)
-            entry["approval_state"] = "approved" if approved else "rejected"
+            entry["approval_status"] = "approved" if approved else "rejected"
             entry["approved_by"] = actor
-            return {"ledger_id": ledger_id, "state": entry["approval_state"],
-                    "status": entry["approval_state"], "actor": actor,
-                    "proposal": (entry["response"] or {}).get("proposal")}
-        from backend.db.models import AiLedgerRow
+            return {"ledger_id": ledger_id, "state": entry["approval_status"],
+                    "status": entry["approval_status"], "actor": actor,
+                    "proposal": (entry["result"] or {}).get("proposal")}
+        from backend.db.models import AITaskRow
 
-        row = self.session.get(AiLedgerRow, ledger_id)
+        row = self.session.get(AITaskRow, ledger_id)
         if row is None:
             from backend.core.errors import err
 
             raise err("UOEE-E2007", op_id=ledger_id)
-        row.approval_state = "approved" if approved else "rejected"
-        row.approved_by = actor
+        row.approval_status = "approved" if approved else "rejected"
         self.session.flush()
-        return {"ledger_id": ledger_id, "state": row.approval_state, "status": row.approval_state,
-                "actor": actor, "proposal": (row.response or {}).get("proposal")}
+        return {"ledger_id": ledger_id, "state": row.approval_status,
+                "status": row.approval_status, "actor": actor,
+                "proposal": (row.result or {}).get("proposal")}

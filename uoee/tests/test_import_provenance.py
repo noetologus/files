@@ -140,3 +140,15 @@ def test_capability_reports_are_json(importer: ImportService) -> None:
     for adapter in deps.registry().adapters():
         payload = json.dumps(adapter.capability_report().model_dump(), ensure_ascii=False)
         assert "formats" in payload
+
+
+def test_source_sha256_recorded(importer: ImportService, session) -> None:
+    """DoD 5: оригинал сохранён, sha256 совпадает с байтами файла."""
+    import hashlib
+
+    payload = TTL.encode("utf-8")
+    result = importer.import_bytes(payload, "eq.ttl")
+    source = session.execute(select(Source).where(Source.id == result.source_id)).scalars().first()
+    assert source.sha256 == hashlib.sha256(payload).hexdigest()
+    assert source.size == len(payload)
+    assert source.object_key

@@ -25,9 +25,9 @@ TOOL_RE = re.compile(r"`(tools/[a-z_]+\.py)")
 
 def collected_tests() -> set[str]:
     """Собирает полные node id тестов без запуска."""
-    result = subprocess.run([sys.executable, "-m", "pytest", "tests", "--co", "-q",
-                             "-p", "no:warnings"], cwd=ROOT, capture_output=True, text=True,
-                            check=False)
+    result = subprocess.run([sys.executable, "-m", "pytest", "tests", "--collect-only",
+                             "-o", "addopts=", "-q", "-p", "no:warnings"], cwd=ROOT,
+                            capture_output=True, text=True, check=False)
     ids: set[str] = set()
     for line in result.stdout.splitlines():
         line = line.strip()

@@ -566,6 +566,10 @@
     "act": "validation.lab",
     "kind": "tablist"
   },
+  "ui.val.panel.badges": {
+    "act": "validation.open.structural",
+    "kind": "table"
+  },
   "ui.val.tbl.findings": {
     "act": "validation.select",
     "kind": "table"
@@ -816,6 +820,74 @@
   },
   "ui.hp.btn.tour_later": {
     "act": "help.tour_later",
+    "kind": "button"
+  },
+  "ui.val.btn.unsupported": {
+    "act": "validation.unsupported",
+    "kind": "button"
+  },
+  "ui.val.panel.unsupported": {
+    "act": "validation.unsupported",
+    "kind": "panel"
+  },
+  "ui.val.tbl.unsupported": {
+    "act": "validation.unsupported",
+    "kind": "table"
+  },
+  "ui.wb.sel.edge_kinds": {
+    "act": "filter.kind",
+    "kind": "select"
+  },
+  "ui.wb.act.reduce": {
+    "act": "graph.reduce",
+    "kind": "button"
+  },
+  "ui.wb.panel.reduction": {
+    "act": "graph.reduce",
+    "kind": "panel"
+  },
+  "ui.wb.btn.reduce_apply": {
+    "act": "graph.reduce_apply",
+    "kind": "button"
+  },
+  "ui.wb.panel.dep_unresolved": {
+    "act": "view.switch",
+    "kind": "panel"
+  },
+  "ui.catalog.panel.namespaces": {
+    "act": "namespace.rename",
+    "kind": "panel"
+  },
+  "ui.catalog.sel.ns_source": {
+    "act": "namespace.select",
+    "kind": "select"
+  },
+  "ui.catalog.inp.ns_target": {
+    "act": "namespace.target",
+    "kind": "input"
+  },
+  "ui.catalog.btn.ns_rename": {
+    "act": "namespace.rename",
+    "kind": "button"
+  },
+  "ui.wb.panel.recovery": {
+    "act": "recovery.scan",
+    "kind": "panel"
+  },
+  "ui.wb.btn.recovery_scan": {
+    "act": "recovery.scan",
+    "kind": "button"
+  },
+  "ui.wb.btn.recovery_resume": {
+    "act": "recovery.resume",
+    "kind": "button"
+  },
+  "ui.set.panel.capabilities": {
+    "act": "capabilities.refresh",
+    "kind": "panel"
+  },
+  "ui.set.btn.capabilities": {
+    "act": "capabilities.refresh",
     "kind": "button"
   }
 };

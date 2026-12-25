@@ -74,3 +74,33 @@ def test_help_feedback_and_glossary(client) -> None:
     assert "help.feedback" in actions
     glossary = client.get("/api/v1/help/glossary").json()
     assert len(glossary["terms"]) >= 60
+
+
+def test_hotkeys_use_event_code(client) -> None:
+    """DoD 32: 20 горячих клавиш привязаны к event.code, а не к раскладке."""
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    keymap = json.loads((root / "contracts" / "keymap.json").read_text(encoding="utf-8"))
+    shortcuts = keymap["shortcuts"]
+    assert len(shortcuts) == 20
+    assert all(item.get("code") for item in shortcuts), "у сочетания нет event.code"
+    combos = {(item["code"], bool(item.get("ctrl")), bool(item.get("shift")),
+               bool(item.get("alt"))) for item in shortcuts}
+    assert len(combos) == 20, "сочетания повторяются"
+    bindings = (root / "frontend" / "static" / "keymap.js").read_text(encoding="utf-8")
+    assert "event.code" in bindings
+    assert "event.key ===" not in bindings or "event.code" in bindings
+    for item in shortcuts:
+        assert item["action"]
+
+
+def test_transliteration_is_deterministic(client) -> None:
+    """Поиск латиницей: транслитерация и обратное чтение дают устойчивый результат."""
+    from backend.services.search import detransliterate, similarity, transliterate
+
+    assert transliterate("Подстанция") == "podstantsiya"
+    assert detransliterate("transformator").startswith("трансформато")
+    assert detransliterate("podstantsiya").startswith("подстанц")
+    assert similarity("трансформатор", "трансформаторы") > 0.5

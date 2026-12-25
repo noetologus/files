@@ -99,3 +99,23 @@ def test_provenance_chain_is_verifiable(client) -> None:
                        params={"revision_id": imported["revision_id"]}).json()
     assert chain["valid"] is True
     assert chain["entries"] > 0
+
+
+def test_revision_persisted(client) -> None:
+    """DoD 3: ревизия и её объекты лежат в БД после ответа API, а не в памяти."""
+    from sqlalchemy import select
+    from sqlalchemy.orm import Session
+
+    from backend.db.models import IRObjectRow, Revision
+    from backend.db.session import get_engine
+
+    imported = _upload(client, "F-01_owl.ttl")
+    revision_id = imported["revision_id"]
+    with Session(bind=get_engine()) as db:
+        revision = db.get(Revision, revision_id)
+        assert revision is not None
+        assert revision.model_id == imported["model_id"]
+        objects = db.execute(select(IRObjectRow).where(IRObjectRow.revision_id == revision_id)).scalars()
+        rows = list(objects)
+        assert len(rows) == imported["counters"]["elements"]
+        assert all(row.content_hash for row in rows)

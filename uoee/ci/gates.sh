@@ -12,7 +12,7 @@ declare -A MATRIX=(
  [M0]="G0 G1 G2" [M1]="G0 G1 G2 G3" [M2]="G0 G1 G2 G3 G4"
  [M3]="G0 G1 G2 G3 G4 G5" [M4]="G0 G1 G2 G3 G4 G5 G6"
  [M5]="G0 G1 G2 G3 G4 G5 G6 G7" [M6]="G0 G1 G2 G3 G4 G5 G6 G7 G8"
- [M7]="G0 G1 G2 G3 G4 G5 G6 G7 G8 G9" [M8]="G0 G1 G2 G3 G4 G5 G6 G7 G8 G9 G10")
+ [M7]="G0 G1 G2 G3 G4 G5 G6 G7 G8 G9" [M8]="G0 G1 G2 G3 G4 G5 G6 G7 G8 G9 G10 G11")
 if [[ -n "$ONE" ]]; then LIST="$ONE"; else LIST="${MATRIX[${MS:-M0}]}"; fi
 
 skip_or_fail(){ if [[ "$STRICT" == "1" ]]; then echo "STRICT=1: $1"; return 1; fi; echo "SKIP: $1"; return 0; }
@@ -51,6 +51,9 @@ run(){ case "$1" in
      "$PY" tools/trainer_e2e.py ;;
  G9) "$PY" -m backend.tools.seed_demo --check ;;
  G10) git diff --quiet && git diff --cached --quiet && echo "рабочее дерево чистое" ;;
+ G11) "$PY" tools/dod_check.py
+     "$PY" tools/dump_openapi.py --check
+     "$PY" tools/mutation_gate.py --log "$LOGDIR/G11-mutation.json" ;;
  *) echo "нет такого гейта: $1" >&2; return 2;; esac; }
 
 declare -a RESULTS=(); FAILED=0

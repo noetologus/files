@@ -1,3116 +1,3128 @@
 {
- "$meta": {
-  "version": "1.0",
-  "id_convention": "ui.<screen>.<zone>.<kind>.<name>; data-testid == id",
-  "screen_aliases": {
-   "shell": "shell",
-   "catalog": "catalog",
-   "import": "import",
-   "wb": "workbench",
-   "pp": "passport",
-   "ex": "extraction",
-   "map": "mapping",
-   "cmp": "composition",
-   "val": "validation",
-   "diff": "diff",
-   "ai": "ai",
-   "tl": "timeline",
-   "set": "settings",
-   "hp": "help"
-  },
-  "keys": {
-   "id": "идентификатор и data-testid",
-   "kind": "тип виджета",
-   "act": "семантическое действие (код)",
-   "eff": "ожидаемый эффект",
-   "req": "требования ТЗ",
-   "values": "обязательные состояния для перебора"
-  },
-  "eff_types": {
-   "route": "переход на маршрут",
-   "api": "реальный HTTP-вызов (job:true — фоновая задача)",
-   "state": "изменение состояния UI без мутации модели",
-   "view": "изменение представления, ревизию НЕ создаёт",
-   "rev": "создаёт ревизию через preview/apply",
-   "dl": "скачивание артефакта",
-   "panel": "открытие панели с реальными данными"
-  },
-  "derive": {
-   "screen": "id.split('.')[1] через screen_aliases",
-   "testid": "= id",
-   "e2e": "e2e/screens/<screen>.spec.ts::<id без 'ui.' с '_' вместо '.'>",
-   "help": "help.<screen>.<последний сегмент id>"
-  },
-  "coverage_required": {
-   "elements": 1.0,
-   "values": 1.0
-  },
-  "locale": "ru — язык по умолчанию; каждый элемент обязан иметь help-запись на русском",
-  "counts": {
-   "elements": 192,
-   "states": 401,
-   "screens": 14
-  }
- },
- "elements": [
-  {
-   "id": "ui.shell.top.btn.import",
-   "kind": "button",
-   "act": "import.open",
-   "eff": {
-    "type": "route",
-    "to": "/import"
-   },
-   "req": [
-    "REQ-UI-010"
-   ]
-  },
-  {
-   "id": "ui.shell.top.btn.save",
-   "kind": "button",
-   "act": "snapshot.create",
-   "eff": {
-    "type": "rev",
-    "op": "snapshot"
-   },
-   "req": [
-    "REQ-OP-020"
-   ]
-  },
-  {
-   "id": "ui.shell.top.btn.undo",
-   "kind": "button",
-   "act": "operation.undo",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/operations/undo"
-   },
-   "req": [
-    "REQ-OP-021"
-   ]
-  },
-  {
-   "id": "ui.shell.top.btn.redo",
-   "kind": "button",
-   "act": "operation.redo",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/operations/redo"
-   },
-   "req": [
-    "REQ-OP-021"
-   ]
-  },
-  {
-   "id": "ui.shell.top.btn.ai",
-   "kind": "button",
-   "act": "ai.toggle",
-   "eff": {
-    "type": "panel",
-    "key": "ai"
-   },
-   "req": [
-    "REQ-AI-001"
-   ]
-  },
-  {
-   "id": "ui.shell.top.btn.settings",
-   "kind": "button",
-   "act": "settings.open",
-   "eff": {
-    "type": "route",
-    "to": "/settings"
-   },
-   "req": [
-    "REQ-UI-090"
-   ]
-  },
-  {
-   "id": "ui.shell.top.btn.palette",
-   "kind": "button",
-   "act": "palette.open",
-   "eff": {
-    "type": "panel",
-    "key": "palette"
-   },
-   "req": [
-    "REQ-UI-011"
-   ]
-  },
-  {
-   "id": "ui.shell.top.btn.help",
-   "kind": "button",
-   "act": "help.context",
-   "eff": {
-    "type": "panel",
-    "key": "help"
-   },
-   "req": [
-    "REQ-HP-002"
-   ]
-  },
-  {
-   "id": "ui.shell.top.btn.tour",
-   "kind": "button",
-   "act": "help.tour",
-   "eff": {
-    "type": "state",
-    "key": "tour"
-   },
-   "req": [
-    "REQ-HP-010"
-   ]
-  },
-  {
-   "id": "ui.shell.top.sel.workspace",
-   "kind": "select",
-   "act": "workspace.switch",
-   "eff": {
-    "type": "api",
-    "method": "PATCH",
-    "path": "/workspaces/{id}"
-   },
-   "req": [
-    "REQ-AR-001"
-   ],
-   "values": [
-    "ws_a",
-    "ws_b"
-   ]
-  },
-  {
-   "id": "ui.shell.top.sel.language",
-   "kind": "select",
-   "act": "locale.switch",
-   "eff": {
-    "type": "state",
-    "key": "locale"
-   },
-   "req": [
-    "REQ-LN-001"
-   ],
-   "values": [
-    "ru",
-    "en"
-   ]
-  },
-  {
-   "id": "ui.shell.top.inp.search",
-   "kind": "input",
-   "act": "search.global",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/entities"
-   },
-   "req": [
-    "REQ-UI-012"
-   ]
-  },
-  {
-   "id": "ui.shell.top.badge.structural",
-   "kind": "button",
-   "act": "validation.open.structural",
-   "eff": {
-    "type": "panel",
-    "key": "validation"
-   },
-   "req": [
-    "REQ-VA-001"
-   ]
-  },
-  {
-   "id": "ui.shell.top.badge.logical",
-   "kind": "button",
-   "act": "validation.open.logical",
-   "eff": {
-    "type": "panel",
-    "key": "validation"
-   },
-   "req": [
-    "REQ-VA-001"
-   ]
-  },
-  {
-   "id": "ui.shell.top.badge.constraint",
-   "kind": "button",
-   "act": "validation.open.constraint",
-   "eff": {
-    "type": "panel",
-    "key": "validation"
-   },
-   "req": [
-    "REQ-VA-001"
-   ]
-  },
-  {
-   "id": "ui.shell.top.badge.data",
-   "kind": "button",
-   "act": "validation.open.data",
-   "eff": {
-    "type": "panel",
-    "key": "validation"
-   },
-   "req": [
-    "REQ-VA-001"
-   ]
-  },
-  {
-   "id": "ui.catalog.btn.new_ws",
-   "kind": "button",
-   "act": "catalog.new_ws",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/models"
-   },
-   "req": [
-    "REQ-UI-020"
-   ]
-  },
-  {
-   "id": "ui.catalog.btn.refresh",
-   "kind": "button",
-   "act": "catalog.refresh",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/models"
-   },
-   "req": [
-    "REQ-UI-020"
-   ]
-  },
-  {
-   "id": "ui.catalog.btn.group",
-   "kind": "button",
-   "act": "catalog.group",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/models"
-   },
-   "req": [
-    "REQ-UI-020"
-   ]
-  },
-  {
-   "id": "ui.catalog.btn.sort",
-   "kind": "button",
-   "act": "catalog.sort",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/models"
-   },
-   "req": [
-    "REQ-UI-020"
-   ]
-  },
-  {
-   "id": "ui.catalog.btn.multi_select",
-   "kind": "button",
-   "act": "catalog.multi_select",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/models"
-   },
-   "req": [
-    "REQ-UI-020"
-   ]
-  },
-  {
-   "id": "ui.catalog.btn.collapse_all",
-   "kind": "button",
-   "act": "catalog.collapse_all",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/models"
-   },
-   "req": [
-    "REQ-UI-020"
-   ]
-  },
-  {
-   "id": "ui.catalog.inp.search",
-   "kind": "input",
-   "act": "catalog.search",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/models"
-   },
-   "req": [
-    "REQ-UI-021"
-   ]
-  },
-  {
-   "id": "ui.catalog.inp.filter",
-   "kind": "input",
-   "act": "catalog.filter",
-   "eff": {
-    "type": "state",
-    "key": "catalog_filter"
-   },
-   "req": [
-    "REQ-UI-021"
-   ]
-  },
-  {
-   "id": "ui.catalog.tree.sections",
-   "kind": "tree",
-   "act": "catalog.section",
-   "eff": {
-    "type": "state",
-    "key": "catalog_section"
-   },
-   "req": [
-    "REQ-UI-022"
-   ],
-   "values": [
-    "sources",
-    "imported",
-    "revisions",
-    "native",
-    "modules",
-    "integrated",
-    "user",
-    "queries",
-    "views",
-    "favorites",
-    "recent",
-    "reports",
-    "ai"
-   ]
-  },
-  {
-   "id": "ui.catalog.tree.node",
-   "kind": "treeitem",
-   "act": "catalog.open",
-   "eff": {
-    "type": "route",
-    "to": "/workbench"
-   },
-   "req": [
-    "REQ-UI-023"
-   ]
-  },
-  {
-   "id": "ui.catalog.menu.context",
-   "kind": "menu",
-   "act": "catalog.ctx",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/operations"
-   },
-   "req": [
-    "REQ-UI-024"
-   ],
-   "values": [
-    "open",
-    "compare",
-    "rename",
-    "delete",
-    "export",
-    "duplicate",
-    "validate",
-    "diff",
-    "favorite",
-    "add_to_module"
-   ]
-  },
-  {
-   "id": "ui.import.drop.zone",
-   "kind": "dropzone",
-   "act": "import.add",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/imports",
-    "job": true
-   },
-   "req": [
-    "REQ-IM-001"
-   ]
-  },
-  {
-   "id": "ui.import.btn.add_files",
-   "kind": "button",
-   "act": "import.add_files",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/imports",
-    "job": true
-   },
-   "req": [
-    "REQ-IM-002"
-   ]
-  },
-  {
-   "id": "ui.import.btn.add_folder",
-   "kind": "button",
-   "act": "import.add_folder",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/imports",
-    "job": true
-   },
-   "req": [
-    "REQ-IM-002"
-   ]
-  },
-  {
-   "id": "ui.import.btn.add_url",
-   "kind": "button",
-   "act": "import.add_url",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/imports",
-    "job": true
-   },
-   "req": [
-    "REQ-IM-002"
-   ]
-  },
-  {
-   "id": "ui.import.btn.add_git",
-   "kind": "button",
-   "act": "import.add_git",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/imports",
-    "job": true
-   },
-   "req": [
-    "REQ-IM-002"
-   ]
-  },
-  {
-   "id": "ui.import.btn.add_sparql",
-   "kind": "button",
-   "act": "import.add_sparql",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/imports",
-    "job": true
-   },
-   "req": [
-    "REQ-IM-002"
-   ]
-  },
-  {
-   "id": "ui.import.btn.next",
-   "kind": "button",
-   "act": "import.next",
-   "eff": {
-    "type": "state",
-    "key": "wizard_step"
-   },
-   "req": [
-    "REQ-IM-003"
-   ]
-  },
-  {
-   "id": "ui.import.btn.back",
-   "kind": "button",
-   "act": "import.back",
-   "eff": {
-    "type": "state",
-    "key": "wizard_step"
-   },
-   "req": [
-    "REQ-IM-003"
-   ]
-  },
-  {
-   "id": "ui.import.btn.cancel",
-   "kind": "button",
-   "act": "import.cancel",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/jobs/{id}/cancel"
-   },
-   "req": [
-    "REQ-IM-003"
-   ]
-  },
-  {
-   "id": "ui.import.btn.start",
-   "kind": "button",
-   "act": "import.start",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/imports",
-    "job": true
-   },
-   "req": [
-    "REQ-IM-003"
-   ]
-  },
-  {
-   "id": "ui.import.tab.steps",
-   "kind": "tablist",
-   "act": "import.step",
-   "eff": {
-    "type": "state",
-    "key": "wizard_step"
-   },
-   "req": [
-    "REQ-IM-004"
-   ],
-   "values": [
-    "1",
-    "2",
-    "3",
-    "4",
-    "5",
-    "6"
-   ]
-  },
-  {
-   "id": "ui.import.sel.profile",
-   "kind": "select",
-   "act": "import.profile",
-   "eff": {
-    "type": "state",
-    "key": "import_profile"
-   },
-   "req": [
-    "REQ-IM-005"
-   ],
-   "values": [
-    "owl2.dl",
-    "dtdl.v3",
-    "jsonschema.2020-12",
-    "csv.tabular",
-    "cim.iec61970",
-    "integract.v9",
-    "uoee.custom"
-   ]
-  },
-  {
-   "id": "ui.import.sel.format",
-   "kind": "select",
-   "act": "import.format",
-   "eff": {
-    "type": "state",
-    "key": "import_format"
-   },
-   "req": [
-    "REQ-IM-006"
-   ],
-   "values": [
-    "auto",
-    "rdf.xml",
-    "turtle",
-    "nt",
-    "nq",
-    "trig",
-    "jsonld",
-    "owl.ofn",
-    "json",
-    "zip"
-   ]
-  },
-  {
-   "id": "ui.import.sel.model_kind",
-   "kind": "select",
-   "act": "import.kind",
-   "eff": {
-    "type": "state",
-    "key": "model_kind"
-   },
-   "req": [
-    "REQ-IM-007"
-   ],
-   "values": [
-    "ontology",
-    "schema",
-    "vocabulary",
-    "information_model",
-    "document",
-    "corpus"
-   ]
-  },
-  {
-   "id": "ui.import.chk.options",
-   "kind": "checkgroup",
-   "act": "import.options",
-   "eff": {
-    "type": "state",
-    "key": "import_options"
-   },
-   "req": [
-    "REQ-IM-008"
-   ],
-   "values": [
-    "keep_originals",
-    "resolve_deps",
-    "extract_all",
-    "premap",
-    "loss_report"
-   ]
-  },
-  {
-   "id": "ui.import.tbl.detected",
-   "kind": "table",
-   "act": "import.inspect",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/imports/{id}/inspect"
-   },
-   "req": [
-    "REQ-IM-009"
-   ]
-  },
-  {
-   "id": "ui.import.panel.diagnostics",
-   "kind": "panel",
-   "act": "import.diagnostics",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/imports/{id}/diagnostics"
-   },
-   "req": [
-    "REQ-IM-010"
-   ]
-  },
-  {
-   "id": "ui.import.btn.show_errors",
-   "kind": "button",
-   "act": "import.show_errors",
-   "eff": {
-    "type": "panel",
-    "key": "diagnostics"
-   },
-   "req": [
-    "REQ-IM-011"
-   ]
-  },
-  {
-   "id": "ui.import.btn.show_unknown",
-   "kind": "button",
-   "act": "import.show_unknown",
-   "eff": {
-    "type": "panel",
-    "key": "diagnostics"
-   },
-   "req": [
-    "REQ-IM-011"
-   ]
-  },
-  {
-   "id": "ui.import.btn.open_map",
-   "kind": "button",
-   "act": "import.open_map",
-   "eff": {
-    "type": "panel",
-    "key": "diagnostics"
-   },
-   "req": [
-    "REQ-IM-011"
-   ]
-  },
-  {
-   "id": "ui.import.btn.compare",
-   "kind": "button",
-   "act": "import.compare",
-   "eff": {
-    "type": "panel",
-    "key": "diagnostics"
-   },
-   "req": [
-    "REQ-IM-011"
-   ]
-  },
-  {
-   "id": "ui.import.btn.go_select",
-   "kind": "button",
-   "act": "import.go_select",
-   "eff": {
-    "type": "panel",
-    "key": "diagnostics"
-   },
-   "req": [
-    "REQ-IM-011"
-   ]
-  },
-  {
-   "id": "ui.wb.tab.views",
-   "kind": "tablist",
-   "act": "view.switch",
-   "eff": {
-    "type": "view",
-    "key": "view"
-   },
-   "req": [
-    "REQ-UI-030"
-   ],
-   "values": [
-    "graph",
-    "tree",
-    "table",
-    "matrix",
-    "dual",
-    "module",
-    "dependency",
-    "provenance",
-    "validation",
-    "mapping",
-    "diff"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.single",
-   "kind": "button",
-   "act": "selection.single",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.multi",
-   "kind": "button",
-   "act": "selection.multi",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.rect",
-   "kind": "button",
-   "act": "selection.rect",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.lasso",
-   "kind": "button",
-   "act": "selection.lasso",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.expand",
-   "kind": "button",
-   "act": "selection.expand",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.collapse",
-   "kind": "button",
-   "act": "selection.collapse",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.focus",
-   "kind": "button",
-   "act": "selection.focus",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.hide_unselected",
-   "kind": "button",
-   "act": "selection.hide_unselected",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.keep",
-   "kind": "button",
-   "act": "selection.keep",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.invert",
-   "kind": "button",
-   "act": "selection.invert",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.neighbors",
-   "kind": "button",
-   "act": "selection.neighbors",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.parent",
-   "kind": "button",
-   "act": "selection.parent",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.children",
-   "kind": "button",
-   "act": "selection.children",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.deps",
-   "kind": "button",
-   "act": "selection.deps",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.tool.component",
-   "kind": "button",
-   "act": "selection.component",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-001"
-   ]
-  },
-  {
-   "id": "ui.wb.menu.select_by",
-   "kind": "menu",
-   "act": "selection.by",
-   "eff": {
-    "type": "state",
-    "key": "selection"
-   },
-   "req": [
-    "REQ-SE-002"
-   ],
-   "values": [
-    "by_type",
-    "by_namespace",
-    "by_relation",
-    "by_property",
-    "by_query",
-    "path",
-    "community"
-   ]
-  },
-  {
-   "id": "ui.wb.act.copy_subgraph",
-   "kind": "button",
-   "act": "graph.copy_subgraph",
-   "eff": {
-    "type": "state",
-    "key": "clipboard"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.act.paste_subgraph",
-   "kind": "button",
-   "act": "graph.paste_subgraph",
-   "eff": {
-    "type": "rev",
-    "op": "edit.bulk"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.act.create_rel",
-   "kind": "button",
-   "act": "graph.create_rel",
-   "eff": {
-    "type": "rev",
-    "op": "edit.relation"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.act.edit_rel",
-   "kind": "button",
-   "act": "graph.edit_rel",
-   "eff": {
-    "type": "rev",
-    "op": "edit.relation"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.act.delete_rel",
-   "kind": "button",
-   "act": "graph.delete_rel",
-   "eff": {
-    "type": "rev",
-    "op": "edit.delete"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.act.bulk_edit",
-   "kind": "button",
-   "act": "graph.bulk_edit",
-   "eff": {
-    "type": "rev",
-    "op": "edit.bulk"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.act.bulk_tag",
-   "kind": "button",
-   "act": "graph.bulk_tag",
-   "eff": {
-    "type": "rev",
-    "op": "edit.bulk"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.act.compare_nodes",
-   "kind": "button",
-   "act": "graph.compare_nodes",
-   "eff": {
-    "type": "panel",
-    "key": "compare"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.act.pin",
-   "kind": "button",
-   "act": "graph.pin",
-   "eff": {
-    "type": "state",
-    "key": "pinned"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.act.auto_layout",
-   "kind": "button",
-   "act": "graph.auto_layout",
-   "eff": {
-    "type": "view",
-    "key": "layout"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.act.reset_layout",
-   "kind": "button",
-   "act": "graph.reset_layout",
-   "eff": {
-    "type": "view",
-    "key": "layout"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.act.save_view",
-   "kind": "button",
-   "act": "graph.save_view",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/queries"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.act.extract_selection",
-   "kind": "button",
-   "act": "graph.extract_selection",
-   "eff": {
-    "type": "rev",
-    "op": "extract"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.act.delete_selection",
-   "kind": "button",
-   "act": "graph.delete_selection",
-   "eff": {
-    "type": "rev",
-    "op": "edit.delete"
-   },
-   "req": [
-    "REQ-UI-031"
-   ]
-  },
-  {
-   "id": "ui.wb.btn.zoom_in",
-   "kind": "button",
-   "act": "zoom.in",
-   "eff": {
-    "type": "view",
-    "key": "zoom"
-   },
-   "req": [
-    "REQ-UI-032"
-   ]
-  },
-  {
-   "id": "ui.wb.btn.zoom_out",
-   "kind": "button",
-   "act": "zoom.out",
-   "eff": {
-    "type": "view",
-    "key": "zoom"
-   },
-   "req": [
-    "REQ-UI-032"
-   ]
-  },
-  {
-   "id": "ui.wb.btn.zoom_fit",
-   "kind": "button",
-   "act": "zoom.fit",
-   "eff": {
-    "type": "view",
-    "key": "zoom"
-   },
-   "req": [
-    "REQ-UI-032"
-   ]
-  },
-  {
-   "id": "ui.wb.sel.zoom_level",
-   "kind": "select",
-   "act": "zoom.level",
-   "eff": {
-    "type": "view",
-    "key": "zoom"
-   },
-   "req": [
-    "REQ-UI-033"
-   ],
-   "values": [
-    "global",
-    "domain",
-    "cluster",
-    "entity",
-    "property",
-    "axiom"
-   ]
-  },
-  {
-   "id": "ui.wb.sel.lens",
-   "kind": "select",
-   "act": "lens.switch",
-   "eff": {
-    "type": "view",
-    "key": "lens"
-   },
-   "req": [
-    "REQ-UI-034"
-   ],
-   "values": [
-    "ontological",
-    "logical",
-    "data",
-    "dependency",
-    "provenance",
-    "temporal",
-    "integration",
-    "operational",
-    "mathematical"
-   ]
-  },
-  {
-   "id": "ui.wb.sel.layout",
-   "kind": "select",
-   "act": "layout.switch",
-   "eff": {
-    "type": "view",
-    "key": "layout"
-   },
-   "req": [
-    "REQ-UI-035"
-   ],
-   "values": [
-    "hierarchical",
-    "radial",
-    "force",
-    "circular",
-    "grid",
-    "layered",
-    "clustered",
-    "dependency",
-    "timeline",
-    "manual"
-   ]
-  },
-  {
-   "id": "ui.wb.canvas.minimap",
-   "kind": "canvas",
-   "act": "minimap.navigate",
-   "eff": {
-    "type": "view",
-    "key": "viewport"
-   },
-   "req": [
-    "REQ-UI-036"
-   ]
-  },
-  {
-   "id": "ui.wb.chk.effects_off",
-   "kind": "toggle",
-   "act": "effects.off",
-   "eff": {
-    "type": "state",
-    "key": "effects"
-   },
-   "req": [
-    "REQ-UI-037"
-   ]
-  },
-  {
-   "id": "ui.wb.chips.filter",
-   "kind": "chip",
-   "act": "filter.chip",
-   "eff": {
-    "type": "view",
-    "key": "filter"
-   },
-   "req": [
-    "REQ-UI-038"
-   ]
-  },
-  {
-   "id": "ui.wb.inp.search_within",
-   "kind": "input",
-   "act": "search.within",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/entities"
-   },
-   "req": [
-    "REQ-UI-039"
-   ]
-  },
-  {
-   "id": "ui.pp.tab.blocks",
-   "kind": "tablist",
-   "act": "passport.tab",
-   "eff": {
-    "type": "state",
-    "key": "passport_tab"
-   },
-   "req": [
-    "REQ-UI-040"
-   ],
-   "values": [
-    "identity",
-    "definition",
-    "properties",
-    "relations",
-    "logic",
-    "dependencies",
-    "provenance",
-    "integration",
-    "validation",
-    "history"
-   ]
-  },
-  {
-   "id": "ui.pp.btn.explain",
-   "kind": "button",
-   "act": "ai.explain",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks"
-   },
-   "req": [
-    "REQ-AI-010"
-   ]
-  },
-  {
-   "id": "ui.pp.btn.find_similar",
-   "kind": "button",
-   "act": "ai.find_similar",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks"
-   },
-   "req": [
-    "REQ-AI-010"
-   ]
-  },
-  {
-   "id": "ui.pp.btn.find_deps",
-   "kind": "button",
-   "act": "ai.find_deps",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks"
-   },
-   "req": [
-    "REQ-AI-010"
-   ]
-  },
-  {
-   "id": "ui.pp.btn.suggest_rel",
-   "kind": "button",
-   "act": "ai.suggest_rel",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks"
-   },
-   "req": [
-    "REQ-AI-010"
-   ]
-  },
-  {
-   "id": "ui.pp.btn.improve_def",
-   "kind": "button",
-   "act": "ai.improve_def",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks"
-   },
-   "req": [
-    "REQ-AI-010"
-   ]
-  },
-  {
-   "id": "ui.pp.btn.find_dup",
-   "kind": "button",
-   "act": "ai.find_dup",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks"
-   },
-   "req": [
-    "REQ-AI-010"
-   ]
-  },
-  {
-   "id": "ui.pp.btn.check_sem",
-   "kind": "button",
-   "act": "ai.check_sem",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks"
-   },
-   "req": [
-    "REQ-AI-010"
-   ]
-  },
-  {
-   "id": "ui.pp.btn.find_other",
-   "kind": "button",
-   "act": "ai.find_other",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks"
-   },
-   "req": [
-    "REQ-AI-010"
-   ]
-  },
-  {
-   "id": "ui.pp.btn.gen_tests",
-   "kind": "button",
-   "act": "ai.gen_tests",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks"
-   },
-   "req": [
-    "REQ-AI-010"
-   ]
-  },
-  {
-   "id": "ui.pp.btn.gen_doc",
-   "kind": "button",
-   "act": "ai.gen_doc",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks"
-   },
-   "req": [
-    "REQ-AI-010"
-   ]
-  },
-  {
-   "id": "ui.pp.btn.edit",
-   "kind": "button",
-   "act": "passport.edit",
-   "eff": {
-    "type": "state",
-    "key": "editing"
-   },
-   "req": [
-    "REQ-UI-041"
-   ]
-  },
-  {
-   "id": "ui.pp.btn.save",
-   "kind": "button",
-   "act": "passport.save",
-   "eff": {
-    "type": "rev",
-    "op": "edit.bulk"
-   },
-   "req": [
-    "REQ-UI-041"
-   ]
-  },
-  {
-   "id": "ui.pp.btn.cancel",
-   "kind": "button",
-   "act": "passport.cancel",
-   "eff": {
-    "type": "state",
-    "key": "editing"
-   },
-   "req": [
-    "REQ-UI-041"
-   ]
-  },
-  {
-   "id": "ui.pp.link.source_file",
-   "kind": "link",
-   "act": "provenance.source_file",
-   "eff": {
-    "type": "panel",
-    "key": "provenance"
-   },
-   "req": [
-    "REQ-DF-010"
-   ]
-  },
-  {
-   "id": "ui.pp.link.native_locator",
-   "kind": "link",
-   "act": "provenance.native_locator",
-   "eff": {
-    "type": "panel",
-    "key": "provenance"
-   },
-   "req": [
-    "REQ-DF-010"
-   ]
-  },
-  {
-   "id": "ui.pp.link.operation",
-   "kind": "link",
-   "act": "provenance.operation",
-   "eff": {
-    "type": "panel",
-    "key": "provenance"
-   },
-   "req": [
-    "REQ-DF-010"
-   ]
-  },
-  {
-   "id": "ui.ex.acc.panels",
-   "kind": "accordion",
-   "act": "extraction.panel",
-   "eff": {
-    "type": "state",
-    "key": "ex_panel"
-   },
-   "req": [
-    "REQ-EX-001"
-   ],
-   "values": [
-    "selected",
-    "required_deps",
-    "external_refs",
-    "excluded",
-    "logical_deps",
-    "imported",
-    "broken_refs",
-    "loss_risks"
-   ]
-  },
-  {
-   "id": "ui.ex.sel.closure_preset",
-   "kind": "select",
-   "act": "extraction.preset",
-   "eff": {
-    "type": "state",
-    "key": "closure"
-   },
-   "req": [
-    "REQ-EX-002"
-   ],
-   "values": [
-    "exact",
-    "parent",
-    "descendant",
-    "relation",
-    "dependency",
-    "logical",
-    "import",
-    "extended",
-    "minimal",
-    "custom"
-   ]
-  },
-  {
-   "id": "ui.ex.chk.closure_ops",
-   "kind": "checkgroup",
-   "act": "extraction.ops",
-   "eff": {
-    "type": "state",
-    "key": "closure_ops"
-   },
-   "req": [
-    "REQ-EX-003"
-   ],
-   "values": [
-    "C_exact",
-    "C_parent",
-    "C_descendant",
-    "C_relation",
-    "C_dependency",
-    "C_logical",
-    "C_import",
-    "C_custom"
-   ]
-  },
-  {
-   "id": "ui.ex.sel.guarantee",
-   "kind": "select",
-   "act": "extraction.guarantee",
-   "eff": {
-    "type": "state",
-    "key": "guarantee"
-   },
-   "req": [
-    "REQ-EX-004"
-   ],
-   "values": [
-    "G0",
-    "G1",
-    "G2",
-    "G3"
-   ]
-  },
-  {
-   "id": "ui.ex.sel.boundary_policy",
-   "kind": "select",
-   "act": "extraction.boundary",
-   "eff": {
-    "type": "state",
-    "key": "boundary"
-   },
-   "req": [
-    "REQ-EX-005"
-   ],
-   "values": [
-    "include",
-    "reference",
-    "stub",
-    "exclude",
-    "require_resolution"
-   ]
-  },
-  {
-   "id": "ui.ex.inp.depth",
-   "kind": "input",
-   "act": "extraction.depth",
-   "eff": {
-    "type": "state",
-    "key": "depth"
-   },
-   "req": [
-    "REQ-EX-006"
-   ]
-  },
-  {
-   "id": "ui.ex.btn.preview",
-   "kind": "button",
-   "act": "extraction.preview",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/extractions/preview"
-   },
-   "req": [
-    "REQ-EX-007"
-   ]
-  },
-  {
-   "id": "ui.ex.btn.apply",
-   "kind": "button",
-   "act": "extraction.apply",
-   "eff": {
-    "type": "rev",
-    "op": "extract"
-   },
-   "req": [
-    "REQ-EX-007"
-   ]
-  },
-  {
-   "id": "ui.ex.btn.cancel",
-   "kind": "button",
-   "act": "extraction.cancel",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/jobs/{id}/cancel"
-   },
-   "req": [
-    "REQ-EX-007"
-   ]
-  },
-  {
-   "id": "ui.ex.btn.export_module",
-   "kind": "button",
-   "act": "extraction.export_module",
-   "eff": {
-    "type": "dl",
-    "kind": "module"
-   },
-   "req": [
-    "REQ-EX-007"
-   ]
-  },
-  {
-   "id": "ui.ex.btn.impact_report",
-   "kind": "button",
-   "act": "extraction.impact_report",
-   "eff": {
-    "type": "panel",
-    "key": "impact"
-   },
-   "req": [
-    "REQ-EX-007"
-   ]
-  },
-  {
-   "id": "ui.ex.menu.cluster",
-   "kind": "menu",
-   "act": "cluster.op",
-   "eff": {
-    "type": "rev",
-    "op": "extract"
-   },
-   "req": [
-    "REQ-EX-008"
-   ],
-   "values": [
-    "extract",
-    "hide",
-    "duplicate_to_branch",
-    "merge",
-    "keep",
-    "package",
-    "submodel",
-    "export_fragment",
-    "analyze_deps",
-    "ai_review"
-   ]
-  },
-  {
-   "id": "ui.map.canvas.left",
-   "kind": "canvas",
-   "act": "mapping.left",
-   "eff": {
-    "type": "view",
-    "key": "dual_left"
-   },
-   "req": [
-    "REQ-MA-001"
-   ]
-  },
-  {
-   "id": "ui.map.canvas.right",
-   "kind": "canvas",
-   "act": "mapping.right",
-   "eff": {
-    "type": "view",
-    "key": "dual_right"
-   },
-   "req": [
-    "REQ-MA-001"
-   ]
-  },
-  {
-   "id": "ui.map.btn.run_cascade",
-   "kind": "button",
-   "act": "mapping.cascade",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/mappings/candidates",
-    "job": true
-   },
-   "req": [
-    "REQ-MA-002"
-   ]
-  },
-  {
-   "id": "ui.map.menu.decision",
-   "kind": "menu",
-   "act": "mapping.decide",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/mappings/{id}/decision"
-   },
-   "req": [
-    "REQ-MA-003"
-   ],
-   "values": [
-    "accept",
-    "reject",
-    "defer",
-    "split",
-    "merge",
-    "create_new",
-    "keep_a",
-    "keep_b",
-    "preserve_both"
-   ]
-  },
-  {
-   "id": "ui.map.tbl.candidates",
-   "kind": "table",
-   "act": "mapping.select",
-   "eff": {
-    "type": "state",
-    "key": "mapping_selection"
-   },
-   "req": [
-    "REQ-MA-004"
-   ]
-  },
-  {
-   "id": "ui.map.sel.filter_type",
-   "kind": "select",
-   "act": "mapping.filter_type",
-   "eff": {
-    "type": "view",
-    "key": "mapping_filter"
-   },
-   "req": [
-    "REQ-MA-005"
-   ],
-   "values": [
-    "Equivalent",
-    "SubClassOf",
-    "SuperClassOf",
-    "Related",
-    "Disjoint",
-    "ExactMapping",
-    "TransformationMapping",
-    "ManualMapping",
-    "Unresolved"
-   ]
-  },
-  {
-   "id": "ui.map.sel.filter_confidence",
-   "kind": "select",
-   "act": "mapping.filter_conf",
-   "eff": {
-    "type": "view",
-    "key": "mapping_filter"
-   },
-   "req": [
-    "REQ-MA-005"
-   ],
-   "values": [
-    "all",
-    "high",
-    "medium",
-    "low"
-   ]
-  },
-  {
-   "id": "ui.map.link.visual_connect",
-   "kind": "link",
-   "act": "mapping.connect",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/mappings"
-   },
-   "req": [
-    "REQ-MA-006"
-   ]
-  },
-  {
-   "id": "ui.map.btn.explain_candidate",
-   "kind": "button",
-   "act": "ai.explain_mapping",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks"
-   },
-   "req": [
-    "REQ-AI-011"
-   ]
-  },
-  {
-   "id": "ui.cmp.sel.mode",
-   "kind": "select",
-   "act": "composition.mode",
-   "eff": {
-    "type": "state",
-    "key": "cmp_mode"
-   },
-   "req": [
-    "REQ-CM-001"
-   ],
-   "values": [
-    "linked",
-    "integrated",
-    "normalized_merge",
-    "custom_hybrid",
-    "overlay"
-   ]
-  },
-  {
-   "id": "ui.cmp.btn.create_branch",
-   "kind": "button",
-   "act": "composition.create_branch",
-   "eff": {
-    "type": "rev",
-    "op": "branch.create"
-   },
-   "req": [
-    "REQ-CM-002"
-   ]
-  },
-  {
-   "id": "ui.cmp.btn.apply_mappings",
-   "kind": "button",
-   "act": "composition.apply_mappings",
-   "eff": {
-    "type": "rev",
-    "op": "compose"
-   },
-   "req": [
-    "REQ-CM-002"
-   ]
-  },
-  {
-   "id": "ui.cmp.btn.validate",
-   "kind": "button",
-   "act": "composition.validate",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/validations",
-    "job": true
-   },
-   "req": [
-    "REQ-CM-002"
-   ]
-  },
-  {
-   "id": "ui.cmp.btn.diff",
-   "kind": "button",
-   "act": "composition.diff",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/diff"
-   },
-   "req": [
-    "REQ-CM-002"
-   ]
-  },
-  {
-   "id": "ui.cmp.btn.publish",
-   "kind": "button",
-   "act": "composition.publish",
-   "eff": {
-    "type": "rev",
-    "op": "compose"
-   },
-   "req": [
-    "REQ-CM-002"
-   ]
-  },
-  {
-   "id": "ui.cmp.btn.discard",
-   "kind": "button",
-   "act": "composition.discard",
-   "eff": {
-    "type": "rev",
-    "op": "rollback"
-   },
-   "req": [
-    "REQ-CM-002"
-   ]
-  },
-  {
-   "id": "ui.cmp.tab.sandbox",
-   "kind": "tablist",
-   "act": "composition.artifact",
-   "eff": {
-    "type": "state",
-    "key": "cmp_tab"
-   },
-   "req": [
-    "REQ-CM-003"
-   ],
-   "values": [
-    "snapshot",
-    "mapping_set",
-    "transformations",
-    "result",
-    "loss",
-    "conflicts",
-    "reasoner",
-    "shacl",
-    "regression"
-   ]
-  },
-  {
-   "id": "ui.cmp.btn.score_detail",
-   "kind": "button",
-   "act": "composition.score",
-   "eff": {
-    "type": "panel",
-    "key": "score"
-   },
-   "req": [
-    "REQ-CM-004"
-   ]
-  },
-  {
-   "id": "ui.val.btn.run_all",
-   "kind": "button",
-   "act": "validation.run_all",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/validations",
-    "job": true
-   },
-   "req": [
-    "REQ-VA-002"
-   ]
-  },
-  {
-   "id": "ui.val.btn.run_level",
-   "kind": "button",
-   "act": "validation.run_level",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/validations",
-    "job": true
-   },
-   "req": [
-    "REQ-VA-002"
-   ]
-  },
-  {
-   "id": "ui.val.btn.export_report",
-   "kind": "button",
-   "act": "validation.export_report",
-   "eff": {
-    "type": "dl",
-    "kind": "validation"
-   },
-   "req": [
-    "REQ-VA-002"
-   ]
-  },
-  {
-   "id": "ui.val.tab.labs",
-   "kind": "tablist",
-   "act": "validation.lab",
-   "eff": {
-    "type": "state",
-    "key": "val_lab"
-   },
-   "req": [
-    "REQ-VA-003"
-   ],
-   "values": [
-    "syntax",
-    "structure",
-    "logic",
-    "constraint",
-    "mapping",
-    "data",
-    "query",
-    "regression",
-    "performance",
-    "interop"
-   ]
-  },
-  {
-   "id": "ui.val.tbl.findings",
-   "kind": "table",
-   "act": "validation.select",
-   "eff": {
-    "type": "state",
-    "key": "val_selection"
-   },
-   "req": [
-    "REQ-VA-004"
-   ]
-  },
-  {
-   "id": "ui.val.tbl.profile",
-   "kind": "table",
-   "act": "validation.profile",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/revisions/{revision_id}/profile"
-   },
-   "req": [
-    "REQ-VA-006"
-   ]
-  },
-  {
-   "id": "ui.val.btn.goto_element",
-   "kind": "button",
-   "act": "validation.goto_element",
-   "eff": {
-    "type": "route",
-    "to": "/workbench"
-   },
-   "req": [
-    "REQ-VA-005"
-   ]
-  },
-  {
-   "id": "ui.val.btn.explain_error",
-   "kind": "button",
-   "act": "validation.explain_error",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/help/errors"
-   },
-   "req": [
-    "REQ-VA-005"
-   ]
-  },
-  {
-   "id": "ui.val.btn.gen_tests",
-   "kind": "button",
-   "act": "validation.gen_tests",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/queries"
-   },
-   "req": [
-    "REQ-VA-005"
-   ]
-  },
-  {
-   "id": "ui.val.btn.counterexample",
-   "kind": "button",
-   "act": "validation.counterexample",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/validations/counterexample"
-   },
-   "req": [
-    "REQ-VA-005"
-   ]
-  },
-  {
-   "id": "ui.val.btn.mutation",
-   "kind": "button",
-   "act": "validation.mutation",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/validations/mutation",
-    "job": true
-   },
-   "req": [
-    "REQ-VA-005"
-   ]
-  },
-  {
-   "id": "ui.val.link.profile",
-   "kind": "link",
-   "act": "validation.profile",
-   "eff": {
-    "type": "panel",
-    "key": "capability"
-   },
-   "req": [
-    "REQ-VA-006"
-   ]
-  },
-  {
-   "id": "ui.diff.sel.left",
-   "kind": "select",
-   "act": "diff.left",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/diff"
-   },
-   "req": [
-    "REQ-DF-001"
-   ],
-   "values": [
-    "rev_a",
-    "rev_b"
-   ]
-  },
-  {
-   "id": "ui.diff.sel.right",
-   "kind": "select",
-   "act": "diff.right",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/diff"
-   },
-   "req": [
-    "REQ-DF-001"
-   ],
-   "values": [
-    "rev_a",
-    "rev_b"
-   ]
-  },
-  {
-   "id": "ui.diff.tab.views",
-   "kind": "tablist",
-   "act": "diff.view",
-   "eff": {
-    "type": "view",
-    "key": "diff_view"
-   },
-   "req": [
-    "REQ-DF-002"
-   ],
-   "values": [
-    "graph",
-    "table",
-    "report"
-   ]
-  },
-  {
-   "id": "ui.diff.sel.change_type",
-   "kind": "select",
-   "act": "diff.filter",
-   "eff": {
-    "type": "view",
-    "key": "diff_filter"
-   },
-   "req": [
-    "REQ-DF-003"
-   ],
-   "values": [
-    "added",
-    "removed",
-    "renamed",
-    "type_changed",
-    "property_changed",
-    "relation_changed",
-    "axiom_changed",
-    "constraint_changed",
-    "import_changed",
-    "namespace_changed",
-    "dependency_changed",
-    "consequence_delta"
-   ]
-  },
-  {
-   "id": "ui.diff.btn.restore",
-   "kind": "button",
-   "act": "diff.restore",
-   "eff": {
-    "type": "rev",
-    "op": "rollback"
-   },
-   "req": [
-    "REQ-DF-004"
-   ]
-  },
-  {
-   "id": "ui.diff.btn.compare_branches",
-   "kind": "button",
-   "act": "diff.compare_branches",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/diff"
-   },
-   "req": [
-    "REQ-DF-004"
-   ]
-  },
-  {
-   "id": "ui.diff.btn.export",
-   "kind": "button",
-   "act": "diff.export",
-   "eff": {
-    "type": "dl",
-    "kind": "diff"
-   },
-   "req": [
-    "REQ-DF-004"
-   ]
-  },
-  {
-   "id": "ui.ai.list.proposals",
-   "kind": "list",
-   "act": "ai.select",
-   "eff": {
-    "type": "state",
-    "key": "ai_selection"
-   },
-   "req": [
-    "REQ-AI-002"
-   ]
-  },
-  {
-   "id": "ui.ai.btn.approve",
-   "kind": "button",
-   "act": "ai.approve",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks/{id}/approve"
-   },
-   "req": [
-    "REQ-AI-003"
-   ]
-  },
-  {
-   "id": "ui.ai.btn.reject",
-   "kind": "button",
-   "act": "ai.reject",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks/{id}/reject"
-   },
-   "req": [
-    "REQ-AI-003"
-   ]
-  },
-  {
-   "id": "ui.ai.btn.explain",
-   "kind": "button",
-   "act": "ai.explain",
-   "eff": {
-    "type": "panel",
-    "key": "ai_explain"
-   },
-   "req": [
-    "REQ-AI-003"
-   ]
-  },
-  {
-   "id": "ui.ai.btn.rerun",
-   "kind": "button",
-   "act": "ai.rerun",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks"
-   },
-   "req": [
-    "REQ-AI-003"
-   ]
-  },
-  {
-   "id": "ui.ai.row.ledger",
-   "kind": "table",
-   "act": "ai.ledger",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/ai/tasks"
-   },
-   "req": [
-    "REQ-AI-004"
-   ]
-  },
-  {
-   "id": "ui.ai.sel.mode",
-   "kind": "select",
-   "act": "ai.mode",
-   "eff": {
-    "type": "state",
-    "key": "ai_mode"
-   },
-   "req": [
-    "REQ-AI-005"
-   ],
-   "values": [
-    "passive",
-    "advisory",
-    "autonomous"
-   ]
-  },
-  {
-   "id": "ui.ai.link.engine",
-   "kind": "link",
-   "act": "ai.engine",
-   "eff": {
-    "type": "panel",
-    "key": "capability"
-   },
-   "req": [
-    "REQ-AI-006"
-   ]
-  },
-  {
-   "id": "ui.tl.row.operation",
-   "kind": "table",
-   "act": "operation.open",
-   "eff": {
-    "type": "panel",
-    "key": "operation"
-   },
-   "req": [
-    "REQ-OP-001"
-   ]
-  },
-  {
-   "id": "ui.tl.btn.undo",
-   "kind": "button",
-   "act": "operation.undo",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/operations/undo"
-   },
-   "req": [
-    "REQ-OP-002"
-   ]
-  },
-  {
-   "id": "ui.tl.btn.redo",
-   "kind": "button",
-   "act": "operation.redo",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/operations/redo"
-   },
-   "req": [
-    "REQ-OP-002"
-   ]
-  },
-  {
-   "id": "ui.tl.btn.rollback",
-   "kind": "button",
-   "act": "operation.rollback",
-   "eff": {
-    "type": "rev",
-    "op": "rollback"
-   },
-   "req": [
-    "REQ-OP-002"
-   ]
-  },
-  {
-   "id": "ui.tl.btn.snapshot",
-   "kind": "button",
-   "act": "operation.snapshot",
-   "eff": {
-    "type": "rev",
-    "op": "snapshot"
-   },
-   "req": [
-    "REQ-OP-002"
-   ]
-  },
-  {
-   "id": "ui.tl.btn.branch",
-   "kind": "button",
-   "act": "operation.branch",
-   "eff": {
-    "type": "rev",
-    "op": "branch.create"
-   },
-   "req": [
-    "REQ-OP-002"
-   ]
-  },
-  {
-   "id": "ui.tl.btn.restore",
-   "kind": "button",
-   "act": "operation.restore",
-   "eff": {
-    "type": "rev",
-    "op": "rollback"
-   },
-   "req": [
-    "REQ-OP-002"
-   ]
-  },
-  {
-   "id": "ui.tl.btn.job_cancel",
-   "kind": "button",
-   "act": "job.cancel",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/jobs/{id}/cancel"
-   },
-   "req": [
-    "REQ-AP-001"
-   ]
-  },
-  {
-   "id": "ui.set.sel.theme",
-   "kind": "select",
-   "act": "settings.theme",
-   "eff": {
-    "type": "state",
-    "key": "theme"
-   },
-   "req": [
-    "REQ-UI-091"
-   ],
-   "values": [
-    "dark",
-    "dawn",
-    "paper",
-    "contrast"
-   ]
-  },
-  {
-   "id": "ui.set.sel.mode",
-   "kind": "select",
-   "act": "settings.mode",
-   "eff": {
-    "type": "state",
-    "key": "ui_mode"
-   },
-   "req": [
-    "REQ-UI-092"
-   ],
-   "values": [
-    "compact",
-    "spatial"
-   ]
-  },
-  {
-   "id": "ui.set.sel.language",
-   "kind": "select",
-   "act": "settings.language",
-   "eff": {
-    "type": "state",
-    "key": "locale"
-   },
-   "req": [
-    "REQ-LN-002"
-   ],
-   "values": [
-    "ru",
-    "en"
-   ]
-  },
-  {
-   "id": "ui.set.inp.llm_key",
-   "kind": "input",
-   "act": "settings.llm",
-   "eff": {
-    "type": "state",
-    "key": "llm_key"
-   },
-   "req": [
-    "REQ-AI-007"
-   ]
-  },
-  {
-   "id": "ui.set.inp.allowlist",
-   "kind": "input",
-   "act": "settings.allowlist",
-   "eff": {
-    "type": "state",
-    "key": "allowlist"
-   },
-   "req": [
-    "REQ-NF-001"
-   ]
-  },
-  {
-   "id": "ui.set.chk.effects",
-   "kind": "toggle",
-   "act": "settings.effects",
-   "eff": {
-    "type": "state",
-    "key": "effects"
-   },
-   "req": [
-    "REQ-UI-093"
-   ]
-  },
-  {
-   "id": "ui.set.chk.telemetry",
-   "kind": "toggle",
-   "act": "settings.telemetry",
-   "eff": {
-    "type": "state",
-    "key": "telemetry"
-   },
-   "req": [
-    "REQ-UI-093"
-   ]
-  },
-  {
-   "id": "ui.set.chk.hints",
-   "kind": "toggle",
-   "act": "settings.hints",
-   "eff": {
-    "type": "state",
-    "key": "hints"
-   },
-   "req": [
-    "REQ-HP-008"
-   ]
-  },
-  {
-   "id": "ui.set.btn.save",
-   "kind": "button",
-   "act": "settings.save",
-   "eff": {
-    "type": "state",
-    "key": "settings"
-   },
-   "req": [
-    "REQ-UI-094"
-   ]
-  },
-  {
-   "id": "ui.set.btn.reset",
-   "kind": "button",
-   "act": "settings.reset",
-   "eff": {
-    "type": "state",
-    "key": "settings"
-   },
-   "req": [
-    "REQ-UI-094"
-   ]
-  },
-  {
-   "id": "ui.hp.inp.search",
-   "kind": "input",
-   "act": "help.search",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/help/search"
-   },
-   "req": [
-    "REQ-HP-001"
-   ]
-  },
-  {
-   "id": "ui.hp.tree.sections",
-   "kind": "tree",
-   "act": "help.section",
-   "eff": {
-    "type": "route",
-    "to": "/help"
-   },
-   "req": [
-    "REQ-HP-003"
-   ],
-   "values": [
-    "quickstart",
-    "scenarios",
-    "operations",
-    "glossary",
-    "formats",
-    "validation",
-    "shortcuts",
-    "faq",
-    "limits"
-   ]
-  },
-  {
-   "id": "ui.hp.btn.open_article",
-   "kind": "button",
-   "act": "help.article",
-   "eff": {
-    "type": "route",
-    "to": "/help/{id}"
-   },
-   "req": [
-    "REQ-HP-004"
-   ]
-  },
-  {
-   "id": "ui.hp.btn.start_tour",
-   "kind": "button",
-   "act": "help.tour",
-   "eff": {
-    "type": "state",
-    "key": "tour"
-   },
-   "req": [
-    "REQ-HP-010"
-   ]
-  },
-  {
-   "id": "ui.hp.btn.copy_example",
-   "kind": "button",
-   "act": "help.copy",
-   "eff": {
-    "type": "state",
-    "key": "clipboard"
-   },
-   "req": [
-    "REQ-HP-005"
-   ]
-  },
-  {
-   "id": "ui.hp.sel.example",
-   "kind": "select",
-   "act": "help.example_select",
-   "eff": {
-    "type": "state",
-    "key": "helpExampleId"
-   },
-   "req": [
-    "REQ-HP-006"
-   ]
-  },
-  {
-   "id": "ui.hp.btn.run_example",
-   "kind": "button",
-   "act": "help.run_example",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/help/examples/{id}/run"
-   },
-   "req": [
-    "REQ-HP-006"
-   ]
-  },
-  {
-   "id": "ui.hp.tab.quick",
-   "kind": "tablist",
-   "act": "help.quick",
-   "eff": {
-    "type": "state",
-    "key": "help_tab"
-   },
-   "req": [
-    "REQ-HP-007"
-   ],
-   "values": [
-    "glossary",
-    "faq",
-    "shortcuts"
-   ]
-  },
-  {
-   "id": "ui.hp.chk.hints_toggle",
-   "kind": "toggle",
-   "act": "help.hints",
-   "eff": {
-    "type": "state",
-    "key": "hints"
-   },
-   "req": [
-    "REQ-HP-008"
-   ]
-  },
-  {
-   "id": "ui.hp.link.external_doc",
-   "kind": "link",
-   "act": "help.external",
-   "eff": {
-    "type": "panel",
-    "key": "help"
-   },
-   "req": [
-    "REQ-HP-009"
-   ]
-  },
-  {
-   "id": "ui.hp.btn.report_issue",
-   "kind": "button",
-   "act": "help.feedback",
-   "eff": {
-    "type": "api",
-    "method": "POST",
-    "path": "/help/feedback"
-   },
-   "req": [
-    "REQ-HP-011"
-   ]
-  },
-  {
-   "id": "ui.shell.top.btn.preview",
-   "kind": "button",
-   "act": "preview.run",
-   "eff": {
-    "type": "panel",
-    "key": "preview"
-   },
-   "req": [
-    "REQ-HP-011"
-   ]
-  },
-  {
-   "id": "ui.val.btn.explain_close",
-   "kind": "button",
-   "act": "validation.explain_close",
-   "eff": {
-    "type": "state",
-    "key": "errorArticle"
-   },
-   "req": [
-    "REQ-HP-012"
-   ]
-  },
-  {
-   "id": "ui.hp.btn.tour_next",
-   "kind": "button",
-   "act": "help.tour_next",
-   "eff": {
-    "type": "state",
-    "key": "tour"
-   },
-   "req": [
-    "REQ-HP-010"
-   ]
-  },
-  {
-   "id": "ui.hp.btn.tour_prev",
-   "kind": "button",
-   "act": "help.tour_prev",
-   "eff": {
-    "type": "state",
-    "key": "tour"
-   },
-   "req": [
-    "REQ-HP-010"
-   ]
-  },
-  {
-   "id": "ui.hp.btn.tour_skip",
-   "kind": "button",
-   "act": "help.tour_skip",
-   "eff": {
-    "type": "state",
-    "key": "tour"
-   },
-   "req": [
-    "REQ-HP-010"
-   ]
-  },
-  {
-   "id": "ui.hp.panel.ir_types",
-   "kind": "panel",
-   "act": "help.section",
-   "eff": {
-    "type": "route",
-    "to": "/help"
-   },
-   "req": [
-    "REQ-HP-013"
-   ],
-   "values": []
-  },
-  {
-   "id": "ui.hp.btn.tour_demo",
-   "kind": "button",
-   "act": "help.tour_demo",
-   "eff": {
-    "type": "rev",
-    "what": "demo-sandbox"
-   },
-   "req": [
-    "REQ-HP-009"
-   ],
-   "values": []
-  },
-  {
-   "id": "ui.ex.sel.seed_predicate",
-   "kind": "select",
-   "act": "extraction.seed",
-   "eff": {
-    "type": "state"
-   },
-   "req": [
-    "REQ-EX-001"
-   ],
-   "values": []
-  },
-  {
-   "id": "ui.ex.inp.seed_params",
-   "kind": "input",
-   "act": "extraction.seed",
-   "eff": {
-    "type": "state"
-   },
-   "req": [
-    "REQ-EX-001"
-   ],
-   "values": []
-  },
-  {
-   "id": "ui.hp.btn.tour_start",
-   "kind": "button",
-   "act": "help.tour",
-   "eff": {
-    "type": "panel"
-   },
-   "req": [
-    "REQ-HP-009"
-   ],
-   "values": []
-  },
-  {
-   "id": "ui.hp.btn.tour_later",
-   "kind": "button",
-   "act": "help.tour_later",
-   "eff": {
-    "type": "state"
-   },
-   "req": [
-    "REQ-HP-009"
-   ],
-   "values": []
-  },
-  {
-   "id": "ui.val.btn.unsupported",
-   "kind": "button",
-   "act": "validation.unsupported",
-   "eff": {
-    "type": "api",
-    "method": "GET",
-    "path": "/revisions/{revision_id}/unsupported"
-   },
-   "req": [
-    "REQ-IM-009"
-   ]
-  },
-  {
-   "id": "ui.val.panel.unsupported",
-   "kind": "panel",
-   "act": "validation.unsupported",
-   "eff": {
-    "type": "panel",
-    "key": "unsupported"
-   },
-   "req": [
-    "REQ-IM-009"
-   ]
-  },
-  {
-   "id": "ui.val.tbl.unsupported",
-   "kind": "table",
-   "act": "validation.unsupported",
-   "eff": {
-    "type": "state",
-    "key": "unsupported"
-   },
-   "req": [
-    "REQ-IM-009"
-   ]
-  },
-  {
-   "id": "ui.wb.sel.edge_kinds",
-   "kind": "select",
-   "act": "filter.kind",
-   "eff": {
-    "type": "view",
-    "key": "edge_kinds"
-   },
-   "req": [
-    "REQ-UI-034"
-   ],
-   "values": [
-    "hierarchy",
-    "inheritance",
-    "logical_assertion",
-    "semantic_relation",
-    "dependency",
-    "constraint",
-    "external_ref"
-   ]
-  },
-  {
-   "id": "ui.wb.act.reduce",
-   "kind": "button",
-   "act": "graph.reduce",
-   "eff": {
-    "type": "view",
-    "key": "reduction"
-   },
-   "req": [
-    "REQ-UI-035"
-   ]
-  },
-  {
-   "id": "ui.wb.panel.reduction",
-   "kind": "panel",
-   "act": "graph.reduce",
-   "eff": {
-    "type": "view",
-    "key": "reduction"
-   },
-   "req": [
-    "REQ-UI-035"
-   ]
-  },
-  {
-   "id": "ui.wb.btn.reduce_apply",
-   "kind": "button",
-   "act": "graph.reduce_apply",
-   "eff": {
-    "type": "rev",
-    "key": "reduction"
-   },
-   "req": [
-    "REQ-UI-035"
-   ]
-  },
-  {
-   "id": "ui.wb.panel.dep_unresolved",
-   "kind": "panel",
-   "act": "view.switch",
-   "eff": {
-    "type": "view",
-    "key": "dependency"
-   },
-   "req": [
-    "REQ-UI-036"
-   ]
-  },
-  {
-   "id": "ui.catalog.panel.namespaces",
-   "kind": "panel",
-   "act": "namespace.rename",
-   "eff": {
-    "type": "view",
-    "key": "namespaces"
-   },
-   "req": [
-    "REQ-UI-037"
-   ]
-  },
-  {
-   "id": "ui.catalog.sel.ns_source",
-   "kind": "select",
-   "act": "namespace.select",
-   "eff": {
-    "type": "view",
-    "key": "namespace_source"
-   },
-   "req": [
-    "REQ-UI-037"
-   ]
-  },
-  {
-   "id": "ui.catalog.inp.ns_target",
-   "kind": "input",
-   "act": "namespace.target",
-   "eff": {
-    "type": "view",
-    "key": "namespace_target"
-   },
-   "req": [
-    "REQ-UI-037"
-   ]
-  },
-  {
-   "id": "ui.catalog.btn.ns_rename",
-   "kind": "button",
-   "act": "namespace.rename",
-   "eff": {
-    "type": "rev",
-    "key": "namespaces"
-   },
-   "req": [
-    "REQ-UI-037"
-   ]
-  },
-  {
-   "id": "ui.wb.panel.recovery",
-   "kind": "panel",
-   "act": "recovery.scan",
-   "eff": {
-    "type": "view",
-    "key": "recovery"
-   },
-   "req": [
-    "REQ-UI-038"
-   ]
-  },
-  {
-   "id": "ui.wb.btn.recovery_scan",
-   "kind": "button",
-   "act": "recovery.scan",
-   "eff": {
-    "type": "view",
-    "key": "recovery"
-   },
-   "req": [
-    "REQ-UI-038"
-   ]
-  },
-  {
-   "id": "ui.wb.btn.recovery_resume",
-   "kind": "button",
-   "act": "recovery.resume",
-   "eff": {
-    "type": "rev",
-    "key": "recovery"
-   },
-   "req": [
-    "REQ-UI-038"
-   ]
-  },
-  {
-   "id": "ui.set.panel.capabilities",
-   "kind": "panel",
-   "act": "capabilities.refresh",
-   "eff": {
-    "type": "view",
-    "key": "capabilities"
-   },
-   "req": [
-    "REQ-UI-039"
-   ]
-  },
-  {
-   "id": "ui.set.btn.capabilities",
-   "kind": "button",
-   "act": "capabilities.refresh",
-   "eff": {
-    "type": "view",
-    "key": "capabilities"
-   },
-   "req": [
-    "REQ-UI-039"
-   ]
-  }
- ]
+  "$meta": {
+    "version": "1.0",
+    "id_convention": "ui.<screen>.<zone>.<kind>.<name>; data-testid == id",
+    "screen_aliases": {
+      "shell": "shell",
+      "catalog": "catalog",
+      "import": "import",
+      "wb": "workbench",
+      "pp": "passport",
+      "ex": "extraction",
+      "map": "mapping",
+      "cmp": "composition",
+      "val": "validation",
+      "diff": "diff",
+      "ai": "ai",
+      "tl": "timeline",
+      "set": "settings",
+      "hp": "help"
+    },
+    "keys": {
+      "id": "идентификатор и data-testid",
+      "kind": "тип виджета",
+      "act": "семантическое действие (код)",
+      "eff": "ожидаемый эффект",
+      "req": "требования ТЗ",
+      "values": "обязательные состояния для перебора"
+    },
+    "eff_types": {
+      "route": "переход на маршрут",
+      "api": "реальный HTTP-вызов (job:true — фоновая задача)",
+      "state": "изменение состояния UI без мутации модели",
+      "view": "изменение представления, ревизию НЕ создаёт",
+      "rev": "создаёт ревизию через preview/apply",
+      "dl": "скачивание артефакта",
+      "panel": "открытие панели с реальными данными"
+    },
+    "derive": {
+      "screen": "id.split('.')[1] через screen_aliases",
+      "testid": "= id",
+      "e2e": "e2e/screens/<screen>.spec.ts::<id без 'ui.' с '_' вместо '.'>",
+      "help": "help.<screen>.<последний сегмент id>"
+    },
+    "coverage_required": {
+      "elements": 1.0,
+      "values": 1.0
+    },
+    "locale": "ru — язык по умолчанию; каждый элемент обязан иметь help-запись на русском",
+    "counts": {
+      "elements": 192,
+      "states": 401,
+      "screens": 14
+    }
+  },
+  "elements": [
+    {
+      "id": "ui.shell.top.btn.import",
+      "kind": "button",
+      "act": "import.open",
+      "eff": {
+        "type": "route",
+        "to": "/import"
+      },
+      "req": [
+        "REQ-UI-010"
+      ]
+    },
+    {
+      "id": "ui.shell.top.btn.save",
+      "kind": "button",
+      "act": "snapshot.create",
+      "eff": {
+        "type": "rev",
+        "op": "snapshot"
+      },
+      "req": [
+        "REQ-OP-020"
+      ]
+    },
+    {
+      "id": "ui.shell.top.btn.undo",
+      "kind": "button",
+      "act": "operation.undo",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/operations/undo"
+      },
+      "req": [
+        "REQ-OP-021"
+      ]
+    },
+    {
+      "id": "ui.shell.top.btn.redo",
+      "kind": "button",
+      "act": "operation.redo",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/operations/redo"
+      },
+      "req": [
+        "REQ-OP-021"
+      ]
+    },
+    {
+      "id": "ui.shell.top.btn.ai",
+      "kind": "button",
+      "act": "ai.toggle",
+      "eff": {
+        "type": "panel",
+        "key": "ai"
+      },
+      "req": [
+        "REQ-AI-001"
+      ]
+    },
+    {
+      "id": "ui.shell.top.btn.settings",
+      "kind": "button",
+      "act": "settings.open",
+      "eff": {
+        "type": "route",
+        "to": "/settings"
+      },
+      "req": [
+        "REQ-UI-090"
+      ]
+    },
+    {
+      "id": "ui.shell.top.btn.palette",
+      "kind": "button",
+      "act": "palette.open",
+      "eff": {
+        "type": "panel",
+        "key": "palette"
+      },
+      "req": [
+        "REQ-UI-011"
+      ]
+    },
+    {
+      "id": "ui.shell.top.btn.help",
+      "kind": "button",
+      "act": "help.context",
+      "eff": {
+        "type": "panel",
+        "key": "help"
+      },
+      "req": [
+        "REQ-HP-002"
+      ]
+    },
+    {
+      "id": "ui.shell.top.btn.tour",
+      "kind": "button",
+      "act": "help.tour",
+      "eff": {
+        "type": "state",
+        "key": "tour"
+      },
+      "req": [
+        "REQ-HP-010"
+      ]
+    },
+    {
+      "id": "ui.shell.top.sel.workspace",
+      "kind": "select",
+      "act": "workspace.switch",
+      "eff": {
+        "type": "api",
+        "method": "PATCH",
+        "path": "/workspaces/{id}"
+      },
+      "req": [
+        "REQ-AR-001"
+      ],
+      "values": [
+        "ws_a",
+        "ws_b"
+      ]
+    },
+    {
+      "id": "ui.shell.top.sel.language",
+      "kind": "select",
+      "act": "locale.switch",
+      "eff": {
+        "type": "state",
+        "key": "locale"
+      },
+      "req": [
+        "REQ-LN-001"
+      ],
+      "values": [
+        "ru",
+        "en"
+      ]
+    },
+    {
+      "id": "ui.shell.top.inp.search",
+      "kind": "input",
+      "act": "search.global",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/entities"
+      },
+      "req": [
+        "REQ-UI-012"
+      ]
+    },
+    {
+      "id": "ui.shell.top.badge.structural",
+      "kind": "button",
+      "act": "validation.open.structural",
+      "eff": {
+        "type": "panel",
+        "key": "validation"
+      },
+      "req": [
+        "REQ-VA-001"
+      ]
+    },
+    {
+      "id": "ui.shell.top.badge.logical",
+      "kind": "button",
+      "act": "validation.open.logical",
+      "eff": {
+        "type": "panel",
+        "key": "validation"
+      },
+      "req": [
+        "REQ-VA-001"
+      ]
+    },
+    {
+      "id": "ui.shell.top.badge.constraint",
+      "kind": "button",
+      "act": "validation.open.constraint",
+      "eff": {
+        "type": "panel",
+        "key": "validation"
+      },
+      "req": [
+        "REQ-VA-001"
+      ]
+    },
+    {
+      "id": "ui.shell.top.badge.data",
+      "kind": "button",
+      "act": "validation.open.data",
+      "eff": {
+        "type": "panel",
+        "key": "validation"
+      },
+      "req": [
+        "REQ-VA-001"
+      ]
+    },
+    {
+      "id": "ui.catalog.btn.new_ws",
+      "kind": "button",
+      "act": "catalog.new_ws",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/models"
+      },
+      "req": [
+        "REQ-UI-020"
+      ]
+    },
+    {
+      "id": "ui.catalog.btn.refresh",
+      "kind": "button",
+      "act": "catalog.refresh",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/models"
+      },
+      "req": [
+        "REQ-UI-020"
+      ]
+    },
+    {
+      "id": "ui.catalog.btn.group",
+      "kind": "button",
+      "act": "catalog.group",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/models"
+      },
+      "req": [
+        "REQ-UI-020"
+      ]
+    },
+    {
+      "id": "ui.catalog.btn.sort",
+      "kind": "button",
+      "act": "catalog.sort",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/models"
+      },
+      "req": [
+        "REQ-UI-020"
+      ]
+    },
+    {
+      "id": "ui.catalog.btn.multi_select",
+      "kind": "button",
+      "act": "catalog.multi_select",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/models"
+      },
+      "req": [
+        "REQ-UI-020"
+      ]
+    },
+    {
+      "id": "ui.catalog.btn.collapse_all",
+      "kind": "button",
+      "act": "catalog.collapse_all",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/models"
+      },
+      "req": [
+        "REQ-UI-020"
+      ]
+    },
+    {
+      "id": "ui.catalog.inp.search",
+      "kind": "input",
+      "act": "catalog.search",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/models"
+      },
+      "req": [
+        "REQ-UI-021"
+      ]
+    },
+    {
+      "id": "ui.catalog.inp.filter",
+      "kind": "input",
+      "act": "catalog.filter",
+      "eff": {
+        "type": "state",
+        "key": "catalog_filter"
+      },
+      "req": [
+        "REQ-UI-021"
+      ]
+    },
+    {
+      "id": "ui.catalog.tree.sections",
+      "kind": "tree",
+      "act": "catalog.section",
+      "eff": {
+        "type": "state",
+        "key": "catalog_section"
+      },
+      "req": [
+        "REQ-UI-022"
+      ],
+      "values": [
+        "sources",
+        "imported",
+        "revisions",
+        "native",
+        "modules",
+        "integrated",
+        "user",
+        "queries",
+        "views",
+        "favorites",
+        "recent",
+        "reports",
+        "ai"
+      ]
+    },
+    {
+      "id": "ui.catalog.tree.node",
+      "kind": "treeitem",
+      "act": "catalog.open",
+      "eff": {
+        "type": "route",
+        "to": "/workbench"
+      },
+      "req": [
+        "REQ-UI-023"
+      ]
+    },
+    {
+      "id": "ui.catalog.menu.context",
+      "kind": "menu",
+      "act": "catalog.ctx",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/operations"
+      },
+      "req": [
+        "REQ-UI-024"
+      ],
+      "values": [
+        "open",
+        "compare",
+        "rename",
+        "delete",
+        "export",
+        "duplicate",
+        "validate",
+        "diff",
+        "favorite",
+        "add_to_module"
+      ]
+    },
+    {
+      "id": "ui.import.drop.zone",
+      "kind": "dropzone",
+      "act": "import.add",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/imports",
+        "job": true
+      },
+      "req": [
+        "REQ-IM-001"
+      ]
+    },
+    {
+      "id": "ui.import.btn.add_files",
+      "kind": "button",
+      "act": "import.add_files",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/imports",
+        "job": true
+      },
+      "req": [
+        "REQ-IM-002"
+      ]
+    },
+    {
+      "id": "ui.import.btn.add_folder",
+      "kind": "button",
+      "act": "import.add_folder",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/imports",
+        "job": true
+      },
+      "req": [
+        "REQ-IM-002"
+      ]
+    },
+    {
+      "id": "ui.import.btn.add_url",
+      "kind": "button",
+      "act": "import.add_url",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/imports",
+        "job": true
+      },
+      "req": [
+        "REQ-IM-002"
+      ]
+    },
+    {
+      "id": "ui.import.btn.add_git",
+      "kind": "button",
+      "act": "import.add_git",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/imports",
+        "job": true
+      },
+      "req": [
+        "REQ-IM-002"
+      ]
+    },
+    {
+      "id": "ui.import.btn.add_sparql",
+      "kind": "button",
+      "act": "import.add_sparql",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/imports",
+        "job": true
+      },
+      "req": [
+        "REQ-IM-002"
+      ]
+    },
+    {
+      "id": "ui.import.btn.next",
+      "kind": "button",
+      "act": "import.next",
+      "eff": {
+        "type": "state",
+        "key": "wizard_step"
+      },
+      "req": [
+        "REQ-IM-003"
+      ]
+    },
+    {
+      "id": "ui.import.btn.back",
+      "kind": "button",
+      "act": "import.back",
+      "eff": {
+        "type": "state",
+        "key": "wizard_step"
+      },
+      "req": [
+        "REQ-IM-003"
+      ]
+    },
+    {
+      "id": "ui.import.btn.cancel",
+      "kind": "button",
+      "act": "import.cancel",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/jobs/{id}/cancel"
+      },
+      "req": [
+        "REQ-IM-003"
+      ]
+    },
+    {
+      "id": "ui.import.btn.start",
+      "kind": "button",
+      "act": "import.start",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/imports",
+        "job": true
+      },
+      "req": [
+        "REQ-IM-003"
+      ]
+    },
+    {
+      "id": "ui.import.tab.steps",
+      "kind": "tablist",
+      "act": "import.step",
+      "eff": {
+        "type": "state",
+        "key": "wizard_step"
+      },
+      "req": [
+        "REQ-IM-004"
+      ],
+      "values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ]
+    },
+    {
+      "id": "ui.import.sel.profile",
+      "kind": "select",
+      "act": "import.profile",
+      "eff": {
+        "type": "state",
+        "key": "import_profile"
+      },
+      "req": [
+        "REQ-IM-005"
+      ],
+      "values": [
+        "owl2.dl",
+        "dtdl.v3",
+        "jsonschema.2020-12",
+        "csv.tabular",
+        "cim.iec61970",
+        "integract.v9",
+        "uoee.custom"
+      ]
+    },
+    {
+      "id": "ui.import.sel.format",
+      "kind": "select",
+      "act": "import.format",
+      "eff": {
+        "type": "state",
+        "key": "import_format"
+      },
+      "req": [
+        "REQ-IM-006"
+      ],
+      "values": [
+        "auto",
+        "rdf.xml",
+        "turtle",
+        "nt",
+        "nq",
+        "trig",
+        "jsonld",
+        "owl.ofn",
+        "json",
+        "zip"
+      ]
+    },
+    {
+      "id": "ui.import.sel.model_kind",
+      "kind": "select",
+      "act": "import.kind",
+      "eff": {
+        "type": "state",
+        "key": "model_kind"
+      },
+      "req": [
+        "REQ-IM-007"
+      ],
+      "values": [
+        "ontology",
+        "schema",
+        "vocabulary",
+        "information_model",
+        "document",
+        "corpus"
+      ]
+    },
+    {
+      "id": "ui.import.chk.options",
+      "kind": "checkgroup",
+      "act": "import.options",
+      "eff": {
+        "type": "state",
+        "key": "import_options"
+      },
+      "req": [
+        "REQ-IM-008"
+      ],
+      "values": [
+        "keep_originals",
+        "resolve_deps",
+        "extract_all",
+        "premap",
+        "loss_report"
+      ]
+    },
+    {
+      "id": "ui.import.tbl.detected",
+      "kind": "table",
+      "act": "import.inspect",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/imports/{id}/inspect"
+      },
+      "req": [
+        "REQ-IM-009"
+      ]
+    },
+    {
+      "id": "ui.import.panel.diagnostics",
+      "kind": "panel",
+      "act": "import.diagnostics",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/imports/{id}/diagnostics"
+      },
+      "req": [
+        "REQ-IM-010"
+      ]
+    },
+    {
+      "id": "ui.import.btn.show_errors",
+      "kind": "button",
+      "act": "import.show_errors",
+      "eff": {
+        "type": "panel",
+        "key": "diagnostics"
+      },
+      "req": [
+        "REQ-IM-011"
+      ]
+    },
+    {
+      "id": "ui.import.btn.show_unknown",
+      "kind": "button",
+      "act": "import.show_unknown",
+      "eff": {
+        "type": "panel",
+        "key": "diagnostics"
+      },
+      "req": [
+        "REQ-IM-011"
+      ]
+    },
+    {
+      "id": "ui.import.btn.open_map",
+      "kind": "button",
+      "act": "import.open_map",
+      "eff": {
+        "type": "panel",
+        "key": "diagnostics"
+      },
+      "req": [
+        "REQ-IM-011"
+      ]
+    },
+    {
+      "id": "ui.import.btn.compare",
+      "kind": "button",
+      "act": "import.compare",
+      "eff": {
+        "type": "panel",
+        "key": "diagnostics"
+      },
+      "req": [
+        "REQ-IM-011"
+      ]
+    },
+    {
+      "id": "ui.import.btn.go_select",
+      "kind": "button",
+      "act": "import.go_select",
+      "eff": {
+        "type": "panel",
+        "key": "diagnostics"
+      },
+      "req": [
+        "REQ-IM-011"
+      ]
+    },
+    {
+      "id": "ui.wb.tab.views",
+      "kind": "tablist",
+      "act": "view.switch",
+      "eff": {
+        "type": "view",
+        "key": "view"
+      },
+      "req": [
+        "REQ-UI-030"
+      ],
+      "values": [
+        "graph",
+        "tree",
+        "table",
+        "matrix",
+        "dual",
+        "module",
+        "dependency",
+        "provenance",
+        "validation",
+        "mapping",
+        "diff"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.single",
+      "kind": "button",
+      "act": "selection.single",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.multi",
+      "kind": "button",
+      "act": "selection.multi",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.rect",
+      "kind": "button",
+      "act": "selection.rect",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.lasso",
+      "kind": "button",
+      "act": "selection.lasso",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.expand",
+      "kind": "button",
+      "act": "selection.expand",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.collapse",
+      "kind": "button",
+      "act": "selection.collapse",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.focus",
+      "kind": "button",
+      "act": "selection.focus",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.hide_unselected",
+      "kind": "button",
+      "act": "selection.hide_unselected",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.keep",
+      "kind": "button",
+      "act": "selection.keep",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.invert",
+      "kind": "button",
+      "act": "selection.invert",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.neighbors",
+      "kind": "button",
+      "act": "selection.neighbors",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.parent",
+      "kind": "button",
+      "act": "selection.parent",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.children",
+      "kind": "button",
+      "act": "selection.children",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.deps",
+      "kind": "button",
+      "act": "selection.deps",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.tool.component",
+      "kind": "button",
+      "act": "selection.component",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-001"
+      ]
+    },
+    {
+      "id": "ui.wb.menu.select_by",
+      "kind": "menu",
+      "act": "selection.by",
+      "eff": {
+        "type": "state",
+        "key": "selection"
+      },
+      "req": [
+        "REQ-SE-002"
+      ],
+      "values": [
+        "by_type",
+        "by_namespace",
+        "by_relation",
+        "by_property",
+        "by_query",
+        "path",
+        "community"
+      ]
+    },
+    {
+      "id": "ui.wb.act.copy_subgraph",
+      "kind": "button",
+      "act": "graph.copy_subgraph",
+      "eff": {
+        "type": "state",
+        "key": "clipboard"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.act.paste_subgraph",
+      "kind": "button",
+      "act": "graph.paste_subgraph",
+      "eff": {
+        "type": "rev",
+        "op": "edit.bulk"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.act.create_rel",
+      "kind": "button",
+      "act": "graph.create_rel",
+      "eff": {
+        "type": "rev",
+        "op": "edit.relation"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.act.edit_rel",
+      "kind": "button",
+      "act": "graph.edit_rel",
+      "eff": {
+        "type": "rev",
+        "op": "edit.relation"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.act.delete_rel",
+      "kind": "button",
+      "act": "graph.delete_rel",
+      "eff": {
+        "type": "rev",
+        "op": "edit.delete"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.act.bulk_edit",
+      "kind": "button",
+      "act": "graph.bulk_edit",
+      "eff": {
+        "type": "rev",
+        "op": "edit.bulk"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.act.bulk_tag",
+      "kind": "button",
+      "act": "graph.bulk_tag",
+      "eff": {
+        "type": "rev",
+        "op": "edit.bulk"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.act.compare_nodes",
+      "kind": "button",
+      "act": "graph.compare_nodes",
+      "eff": {
+        "type": "panel",
+        "key": "compare"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.act.pin",
+      "kind": "button",
+      "act": "graph.pin",
+      "eff": {
+        "type": "state",
+        "key": "pinned"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.act.auto_layout",
+      "kind": "button",
+      "act": "graph.auto_layout",
+      "eff": {
+        "type": "view",
+        "key": "layout"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.act.reset_layout",
+      "kind": "button",
+      "act": "graph.reset_layout",
+      "eff": {
+        "type": "view",
+        "key": "layout"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.act.save_view",
+      "kind": "button",
+      "act": "graph.save_view",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/queries"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.act.extract_selection",
+      "kind": "button",
+      "act": "graph.extract_selection",
+      "eff": {
+        "type": "rev",
+        "op": "extract"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.act.delete_selection",
+      "kind": "button",
+      "act": "graph.delete_selection",
+      "eff": {
+        "type": "rev",
+        "op": "edit.delete"
+      },
+      "req": [
+        "REQ-UI-031"
+      ]
+    },
+    {
+      "id": "ui.wb.btn.zoom_in",
+      "kind": "button",
+      "act": "zoom.in",
+      "eff": {
+        "type": "view",
+        "key": "zoom"
+      },
+      "req": [
+        "REQ-UI-032"
+      ]
+    },
+    {
+      "id": "ui.wb.btn.zoom_out",
+      "kind": "button",
+      "act": "zoom.out",
+      "eff": {
+        "type": "view",
+        "key": "zoom"
+      },
+      "req": [
+        "REQ-UI-032"
+      ]
+    },
+    {
+      "id": "ui.wb.btn.zoom_fit",
+      "kind": "button",
+      "act": "zoom.fit",
+      "eff": {
+        "type": "view",
+        "key": "zoom"
+      },
+      "req": [
+        "REQ-UI-032"
+      ]
+    },
+    {
+      "id": "ui.wb.sel.zoom_level",
+      "kind": "select",
+      "act": "zoom.level",
+      "eff": {
+        "type": "view",
+        "key": "zoom"
+      },
+      "req": [
+        "REQ-UI-033"
+      ],
+      "values": [
+        "global",
+        "domain",
+        "cluster",
+        "entity",
+        "property",
+        "axiom"
+      ]
+    },
+    {
+      "id": "ui.wb.sel.lens",
+      "kind": "select",
+      "act": "lens.switch",
+      "eff": {
+        "type": "view",
+        "key": "lens"
+      },
+      "req": [
+        "REQ-UI-034"
+      ],
+      "values": [
+        "ontological",
+        "logical",
+        "data",
+        "dependency",
+        "provenance",
+        "temporal",
+        "integration",
+        "operational",
+        "mathematical"
+      ]
+    },
+    {
+      "id": "ui.wb.sel.layout",
+      "kind": "select",
+      "act": "layout.switch",
+      "eff": {
+        "type": "view",
+        "key": "layout"
+      },
+      "req": [
+        "REQ-UI-035"
+      ],
+      "values": [
+        "hierarchical",
+        "radial",
+        "force",
+        "circular",
+        "grid",
+        "layered",
+        "clustered",
+        "dependency",
+        "timeline",
+        "manual"
+      ]
+    },
+    {
+      "id": "ui.wb.canvas.minimap",
+      "kind": "canvas",
+      "act": "minimap.navigate",
+      "eff": {
+        "type": "view",
+        "key": "viewport"
+      },
+      "req": [
+        "REQ-UI-036"
+      ]
+    },
+    {
+      "id": "ui.wb.chk.effects_off",
+      "kind": "toggle",
+      "act": "effects.off",
+      "eff": {
+        "type": "state",
+        "key": "effects"
+      },
+      "req": [
+        "REQ-UI-037"
+      ]
+    },
+    {
+      "id": "ui.wb.chips.filter",
+      "kind": "chip",
+      "act": "filter.chip",
+      "eff": {
+        "type": "view",
+        "key": "filter"
+      },
+      "req": [
+        "REQ-UI-038"
+      ]
+    },
+    {
+      "id": "ui.wb.inp.search_within",
+      "kind": "input",
+      "act": "search.within",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/entities"
+      },
+      "req": [
+        "REQ-UI-039"
+      ]
+    },
+    {
+      "id": "ui.pp.tab.blocks",
+      "kind": "tablist",
+      "act": "passport.tab",
+      "eff": {
+        "type": "state",
+        "key": "passport_tab"
+      },
+      "req": [
+        "REQ-UI-040"
+      ],
+      "values": [
+        "identity",
+        "definition",
+        "properties",
+        "relations",
+        "logic",
+        "dependencies",
+        "provenance",
+        "integration",
+        "validation",
+        "history"
+      ]
+    },
+    {
+      "id": "ui.pp.btn.explain",
+      "kind": "button",
+      "act": "ai.explain",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks"
+      },
+      "req": [
+        "REQ-AI-010"
+      ]
+    },
+    {
+      "id": "ui.pp.btn.find_similar",
+      "kind": "button",
+      "act": "ai.find_similar",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks"
+      },
+      "req": [
+        "REQ-AI-010"
+      ]
+    },
+    {
+      "id": "ui.pp.btn.find_deps",
+      "kind": "button",
+      "act": "ai.find_deps",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks"
+      },
+      "req": [
+        "REQ-AI-010"
+      ]
+    },
+    {
+      "id": "ui.pp.btn.suggest_rel",
+      "kind": "button",
+      "act": "ai.suggest_rel",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks"
+      },
+      "req": [
+        "REQ-AI-010"
+      ]
+    },
+    {
+      "id": "ui.pp.btn.improve_def",
+      "kind": "button",
+      "act": "ai.improve_def",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks"
+      },
+      "req": [
+        "REQ-AI-010"
+      ]
+    },
+    {
+      "id": "ui.pp.btn.find_dup",
+      "kind": "button",
+      "act": "ai.find_dup",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks"
+      },
+      "req": [
+        "REQ-AI-010"
+      ]
+    },
+    {
+      "id": "ui.pp.btn.check_sem",
+      "kind": "button",
+      "act": "ai.check_sem",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks"
+      },
+      "req": [
+        "REQ-AI-010"
+      ]
+    },
+    {
+      "id": "ui.pp.btn.find_other",
+      "kind": "button",
+      "act": "ai.find_other",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks"
+      },
+      "req": [
+        "REQ-AI-010"
+      ]
+    },
+    {
+      "id": "ui.pp.btn.gen_tests",
+      "kind": "button",
+      "act": "ai.gen_tests",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks"
+      },
+      "req": [
+        "REQ-AI-010"
+      ]
+    },
+    {
+      "id": "ui.pp.btn.gen_doc",
+      "kind": "button",
+      "act": "ai.gen_doc",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks"
+      },
+      "req": [
+        "REQ-AI-010"
+      ]
+    },
+    {
+      "id": "ui.pp.btn.edit",
+      "kind": "button",
+      "act": "passport.edit",
+      "eff": {
+        "type": "state",
+        "key": "editing"
+      },
+      "req": [
+        "REQ-UI-041"
+      ]
+    },
+    {
+      "id": "ui.pp.btn.save",
+      "kind": "button",
+      "act": "passport.save",
+      "eff": {
+        "type": "rev",
+        "op": "edit.bulk"
+      },
+      "req": [
+        "REQ-UI-041"
+      ]
+    },
+    {
+      "id": "ui.pp.btn.cancel",
+      "kind": "button",
+      "act": "passport.cancel",
+      "eff": {
+        "type": "state",
+        "key": "editing"
+      },
+      "req": [
+        "REQ-UI-041"
+      ]
+    },
+    {
+      "id": "ui.pp.link.source_file",
+      "kind": "link",
+      "act": "provenance.source_file",
+      "eff": {
+        "type": "panel",
+        "key": "provenance"
+      },
+      "req": [
+        "REQ-DF-010"
+      ]
+    },
+    {
+      "id": "ui.pp.link.native_locator",
+      "kind": "link",
+      "act": "provenance.native_locator",
+      "eff": {
+        "type": "panel",
+        "key": "provenance"
+      },
+      "req": [
+        "REQ-DF-010"
+      ]
+    },
+    {
+      "id": "ui.pp.link.operation",
+      "kind": "link",
+      "act": "provenance.operation",
+      "eff": {
+        "type": "panel",
+        "key": "provenance"
+      },
+      "req": [
+        "REQ-DF-010"
+      ]
+    },
+    {
+      "id": "ui.ex.acc.panels",
+      "kind": "accordion",
+      "act": "extraction.panel",
+      "eff": {
+        "type": "state",
+        "key": "ex_panel"
+      },
+      "req": [
+        "REQ-EX-001"
+      ],
+      "values": [
+        "selected",
+        "required_deps",
+        "external_refs",
+        "excluded",
+        "logical_deps",
+        "imported",
+        "broken_refs",
+        "loss_risks"
+      ]
+    },
+    {
+      "id": "ui.ex.sel.closure_preset",
+      "kind": "select",
+      "act": "extraction.preset",
+      "eff": {
+        "type": "state",
+        "key": "closure"
+      },
+      "req": [
+        "REQ-EX-002"
+      ],
+      "values": [
+        "exact",
+        "parent",
+        "descendant",
+        "relation",
+        "dependency",
+        "logical",
+        "import",
+        "extended",
+        "minimal",
+        "custom"
+      ]
+    },
+    {
+      "id": "ui.ex.chk.closure_ops",
+      "kind": "checkgroup",
+      "act": "extraction.ops",
+      "eff": {
+        "type": "state",
+        "key": "closure_ops"
+      },
+      "req": [
+        "REQ-EX-003"
+      ],
+      "values": [
+        "C_exact",
+        "C_parent",
+        "C_descendant",
+        "C_relation",
+        "C_dependency",
+        "C_logical",
+        "C_import",
+        "C_custom"
+      ]
+    },
+    {
+      "id": "ui.ex.sel.guarantee",
+      "kind": "select",
+      "act": "extraction.guarantee",
+      "eff": {
+        "type": "state",
+        "key": "guarantee"
+      },
+      "req": [
+        "REQ-EX-004"
+      ],
+      "values": [
+        "G0",
+        "G1",
+        "G2",
+        "G3"
+      ]
+    },
+    {
+      "id": "ui.ex.sel.boundary_policy",
+      "kind": "select",
+      "act": "extraction.boundary",
+      "eff": {
+        "type": "state",
+        "key": "boundary"
+      },
+      "req": [
+        "REQ-EX-005"
+      ],
+      "values": [
+        "include",
+        "reference",
+        "stub",
+        "exclude",
+        "require_resolution"
+      ]
+    },
+    {
+      "id": "ui.ex.inp.depth",
+      "kind": "input",
+      "act": "extraction.depth",
+      "eff": {
+        "type": "state",
+        "key": "depth"
+      },
+      "req": [
+        "REQ-EX-006"
+      ]
+    },
+    {
+      "id": "ui.ex.btn.preview",
+      "kind": "button",
+      "act": "extraction.preview",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/extractions/preview"
+      },
+      "req": [
+        "REQ-EX-007"
+      ]
+    },
+    {
+      "id": "ui.ex.btn.apply",
+      "kind": "button",
+      "act": "extraction.apply",
+      "eff": {
+        "type": "rev",
+        "op": "extract"
+      },
+      "req": [
+        "REQ-EX-007"
+      ]
+    },
+    {
+      "id": "ui.ex.btn.cancel",
+      "kind": "button",
+      "act": "extraction.cancel",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/jobs/{id}/cancel"
+      },
+      "req": [
+        "REQ-EX-007"
+      ]
+    },
+    {
+      "id": "ui.ex.btn.export_module",
+      "kind": "button",
+      "act": "extraction.export_module",
+      "eff": {
+        "type": "dl",
+        "kind": "module"
+      },
+      "req": [
+        "REQ-EX-007"
+      ]
+    },
+    {
+      "id": "ui.ex.btn.impact_report",
+      "kind": "button",
+      "act": "extraction.impact_report",
+      "eff": {
+        "type": "panel",
+        "key": "impact"
+      },
+      "req": [
+        "REQ-EX-007"
+      ]
+    },
+    {
+      "id": "ui.ex.menu.cluster",
+      "kind": "menu",
+      "act": "cluster.op",
+      "eff": {
+        "type": "rev",
+        "op": "extract"
+      },
+      "req": [
+        "REQ-EX-008"
+      ],
+      "values": [
+        "extract",
+        "hide",
+        "duplicate_to_branch",
+        "merge",
+        "keep",
+        "package",
+        "submodel",
+        "export_fragment",
+        "analyze_deps",
+        "ai_review"
+      ]
+    },
+    {
+      "id": "ui.map.canvas.left",
+      "kind": "canvas",
+      "act": "mapping.left",
+      "eff": {
+        "type": "view",
+        "key": "dual_left"
+      },
+      "req": [
+        "REQ-MA-001"
+      ]
+    },
+    {
+      "id": "ui.map.canvas.right",
+      "kind": "canvas",
+      "act": "mapping.right",
+      "eff": {
+        "type": "view",
+        "key": "dual_right"
+      },
+      "req": [
+        "REQ-MA-001"
+      ]
+    },
+    {
+      "id": "ui.map.btn.run_cascade",
+      "kind": "button",
+      "act": "mapping.cascade",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/mappings/candidates",
+        "job": true
+      },
+      "req": [
+        "REQ-MA-002"
+      ]
+    },
+    {
+      "id": "ui.map.menu.decision",
+      "kind": "menu",
+      "act": "mapping.decide",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/mappings/{id}/decision"
+      },
+      "req": [
+        "REQ-MA-003"
+      ],
+      "values": [
+        "accept",
+        "reject",
+        "defer",
+        "split",
+        "merge",
+        "create_new",
+        "keep_a",
+        "keep_b",
+        "preserve_both"
+      ]
+    },
+    {
+      "id": "ui.map.tbl.candidates",
+      "kind": "table",
+      "act": "mapping.select",
+      "eff": {
+        "type": "state",
+        "key": "mapping_selection"
+      },
+      "req": [
+        "REQ-MA-004"
+      ]
+    },
+    {
+      "id": "ui.map.sel.filter_type",
+      "kind": "select",
+      "act": "mapping.filter_type",
+      "eff": {
+        "type": "view",
+        "key": "mapping_filter"
+      },
+      "req": [
+        "REQ-MA-005"
+      ],
+      "values": [
+        "Equivalent",
+        "SubClassOf",
+        "SuperClassOf",
+        "Related",
+        "Disjoint",
+        "ExactMapping",
+        "TransformationMapping",
+        "ManualMapping",
+        "Unresolved"
+      ]
+    },
+    {
+      "id": "ui.map.sel.filter_confidence",
+      "kind": "select",
+      "act": "mapping.filter_conf",
+      "eff": {
+        "type": "view",
+        "key": "mapping_filter"
+      },
+      "req": [
+        "REQ-MA-005"
+      ],
+      "values": [
+        "all",
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    {
+      "id": "ui.map.link.visual_connect",
+      "kind": "link",
+      "act": "mapping.connect",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/mappings"
+      },
+      "req": [
+        "REQ-MA-006"
+      ]
+    },
+    {
+      "id": "ui.map.btn.explain_candidate",
+      "kind": "button",
+      "act": "ai.explain_mapping",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks"
+      },
+      "req": [
+        "REQ-AI-011"
+      ]
+    },
+    {
+      "id": "ui.cmp.sel.mode",
+      "kind": "select",
+      "act": "composition.mode",
+      "eff": {
+        "type": "state",
+        "key": "cmp_mode"
+      },
+      "req": [
+        "REQ-CM-001"
+      ],
+      "values": [
+        "linked",
+        "integrated",
+        "normalized_merge",
+        "custom_hybrid",
+        "overlay"
+      ]
+    },
+    {
+      "id": "ui.cmp.btn.create_branch",
+      "kind": "button",
+      "act": "composition.create_branch",
+      "eff": {
+        "type": "rev",
+        "op": "branch.create"
+      },
+      "req": [
+        "REQ-CM-002"
+      ]
+    },
+    {
+      "id": "ui.cmp.btn.apply_mappings",
+      "kind": "button",
+      "act": "composition.apply_mappings",
+      "eff": {
+        "type": "rev",
+        "op": "compose"
+      },
+      "req": [
+        "REQ-CM-002"
+      ]
+    },
+    {
+      "id": "ui.cmp.btn.validate",
+      "kind": "button",
+      "act": "composition.validate",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/validations",
+        "job": true
+      },
+      "req": [
+        "REQ-CM-002"
+      ]
+    },
+    {
+      "id": "ui.cmp.btn.diff",
+      "kind": "button",
+      "act": "composition.diff",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/diff"
+      },
+      "req": [
+        "REQ-CM-002"
+      ]
+    },
+    {
+      "id": "ui.cmp.btn.publish",
+      "kind": "button",
+      "act": "composition.publish",
+      "eff": {
+        "type": "rev",
+        "op": "compose"
+      },
+      "req": [
+        "REQ-CM-002"
+      ]
+    },
+    {
+      "id": "ui.cmp.btn.discard",
+      "kind": "button",
+      "act": "composition.discard",
+      "eff": {
+        "type": "rev",
+        "op": "rollback"
+      },
+      "req": [
+        "REQ-CM-002"
+      ]
+    },
+    {
+      "id": "ui.cmp.tab.sandbox",
+      "kind": "tablist",
+      "act": "composition.artifact",
+      "eff": {
+        "type": "state",
+        "key": "cmp_tab"
+      },
+      "req": [
+        "REQ-CM-003"
+      ],
+      "values": [
+        "snapshot",
+        "mapping_set",
+        "transformations",
+        "result",
+        "loss",
+        "conflicts",
+        "reasoner",
+        "shacl",
+        "regression"
+      ]
+    },
+    {
+      "id": "ui.cmp.btn.score_detail",
+      "kind": "button",
+      "act": "composition.score",
+      "eff": {
+        "type": "panel",
+        "key": "score"
+      },
+      "req": [
+        "REQ-CM-004"
+      ]
+    },
+    {
+      "id": "ui.val.btn.run_all",
+      "kind": "button",
+      "act": "validation.run_all",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/validations",
+        "job": true
+      },
+      "req": [
+        "REQ-VA-002"
+      ]
+    },
+    {
+      "id": "ui.val.btn.run_level",
+      "kind": "button",
+      "act": "validation.run_level",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/validations",
+        "job": true
+      },
+      "req": [
+        "REQ-VA-002"
+      ]
+    },
+    {
+      "id": "ui.val.btn.export_report",
+      "kind": "button",
+      "act": "validation.export_report",
+      "eff": {
+        "type": "dl",
+        "kind": "validation"
+      },
+      "req": [
+        "REQ-VA-002"
+      ]
+    },
+    {
+      "id": "ui.val.tab.labs",
+      "kind": "tablist",
+      "act": "validation.lab",
+      "eff": {
+        "type": "state",
+        "key": "val_lab"
+      },
+      "req": [
+        "REQ-VA-003"
+      ],
+      "values": [
+        "syntax",
+        "structure",
+        "logic",
+        "constraint",
+        "mapping",
+        "data",
+        "query",
+        "regression",
+        "performance",
+        "interop"
+      ]
+    },
+    {
+      "id": "ui.val.panel.badges",
+      "kind": "table",
+      "act": "validation.open.structural",
+      "eff": {
+        "type": "panel",
+        "key": "validation"
+      },
+      "req": [
+        "REQ-VA-001"
+      ]
+    },
+    {
+      "id": "ui.val.tbl.findings",
+      "kind": "table",
+      "act": "validation.select",
+      "eff": {
+        "type": "state",
+        "key": "val_selection"
+      },
+      "req": [
+        "REQ-VA-004"
+      ]
+    },
+    {
+      "id": "ui.val.tbl.profile",
+      "kind": "table",
+      "act": "validation.profile",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/revisions/{revision_id}/profile"
+      },
+      "req": [
+        "REQ-VA-006"
+      ]
+    },
+    {
+      "id": "ui.val.btn.goto_element",
+      "kind": "button",
+      "act": "validation.goto_element",
+      "eff": {
+        "type": "route",
+        "to": "/workbench"
+      },
+      "req": [
+        "REQ-VA-005"
+      ]
+    },
+    {
+      "id": "ui.val.btn.explain_error",
+      "kind": "button",
+      "act": "validation.explain_error",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/help/errors"
+      },
+      "req": [
+        "REQ-VA-005"
+      ]
+    },
+    {
+      "id": "ui.val.btn.gen_tests",
+      "kind": "button",
+      "act": "validation.gen_tests",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/queries"
+      },
+      "req": [
+        "REQ-VA-005"
+      ]
+    },
+    {
+      "id": "ui.val.btn.counterexample",
+      "kind": "button",
+      "act": "validation.counterexample",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/validations/counterexample"
+      },
+      "req": [
+        "REQ-VA-005"
+      ]
+    },
+    {
+      "id": "ui.val.btn.mutation",
+      "kind": "button",
+      "act": "validation.mutation",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/validations/mutation",
+        "job": true
+      },
+      "req": [
+        "REQ-VA-005"
+      ]
+    },
+    {
+      "id": "ui.val.link.profile",
+      "kind": "link",
+      "act": "validation.profile",
+      "eff": {
+        "type": "panel",
+        "key": "capability"
+      },
+      "req": [
+        "REQ-VA-006"
+      ]
+    },
+    {
+      "id": "ui.diff.sel.left",
+      "kind": "select",
+      "act": "diff.left",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/diff"
+      },
+      "req": [
+        "REQ-DF-001"
+      ],
+      "values": [
+        "rev_a",
+        "rev_b"
+      ]
+    },
+    {
+      "id": "ui.diff.sel.right",
+      "kind": "select",
+      "act": "diff.right",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/diff"
+      },
+      "req": [
+        "REQ-DF-001"
+      ],
+      "values": [
+        "rev_a",
+        "rev_b"
+      ]
+    },
+    {
+      "id": "ui.diff.tab.views",
+      "kind": "tablist",
+      "act": "diff.view",
+      "eff": {
+        "type": "view",
+        "key": "diff_view"
+      },
+      "req": [
+        "REQ-DF-002"
+      ],
+      "values": [
+        "graph",
+        "table",
+        "report"
+      ]
+    },
+    {
+      "id": "ui.diff.sel.change_type",
+      "kind": "select",
+      "act": "diff.filter",
+      "eff": {
+        "type": "view",
+        "key": "diff_filter"
+      },
+      "req": [
+        "REQ-DF-003"
+      ],
+      "values": [
+        "added",
+        "removed",
+        "renamed",
+        "type_changed",
+        "property_changed",
+        "relation_changed",
+        "axiom_changed",
+        "constraint_changed",
+        "import_changed",
+        "namespace_changed",
+        "dependency_changed",
+        "consequence_delta"
+      ]
+    },
+    {
+      "id": "ui.diff.btn.restore",
+      "kind": "button",
+      "act": "diff.restore",
+      "eff": {
+        "type": "rev",
+        "op": "rollback"
+      },
+      "req": [
+        "REQ-DF-004"
+      ]
+    },
+    {
+      "id": "ui.diff.btn.compare_branches",
+      "kind": "button",
+      "act": "diff.compare_branches",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/diff"
+      },
+      "req": [
+        "REQ-DF-004"
+      ]
+    },
+    {
+      "id": "ui.diff.btn.export",
+      "kind": "button",
+      "act": "diff.export",
+      "eff": {
+        "type": "dl",
+        "kind": "diff"
+      },
+      "req": [
+        "REQ-DF-004"
+      ]
+    },
+    {
+      "id": "ui.ai.list.proposals",
+      "kind": "list",
+      "act": "ai.select",
+      "eff": {
+        "type": "state",
+        "key": "ai_selection"
+      },
+      "req": [
+        "REQ-AI-002"
+      ]
+    },
+    {
+      "id": "ui.ai.btn.approve",
+      "kind": "button",
+      "act": "ai.approve",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks/{id}/approve"
+      },
+      "req": [
+        "REQ-AI-003"
+      ]
+    },
+    {
+      "id": "ui.ai.btn.reject",
+      "kind": "button",
+      "act": "ai.reject",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks/{id}/reject"
+      },
+      "req": [
+        "REQ-AI-003"
+      ]
+    },
+    {
+      "id": "ui.ai.btn.explain",
+      "kind": "button",
+      "act": "ai.explain",
+      "eff": {
+        "type": "panel",
+        "key": "ai_explain"
+      },
+      "req": [
+        "REQ-AI-003"
+      ]
+    },
+    {
+      "id": "ui.ai.btn.rerun",
+      "kind": "button",
+      "act": "ai.rerun",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/ai/tasks"
+      },
+      "req": [
+        "REQ-AI-003"
+      ]
+    },
+    {
+      "id": "ui.ai.row.ledger",
+      "kind": "table",
+      "act": "ai.ledger",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/ai/tasks"
+      },
+      "req": [
+        "REQ-AI-004"
+      ]
+    },
+    {
+      "id": "ui.ai.sel.mode",
+      "kind": "select",
+      "act": "ai.mode",
+      "eff": {
+        "type": "state",
+        "key": "ai_mode"
+      },
+      "req": [
+        "REQ-AI-005"
+      ],
+      "values": [
+        "passive",
+        "advisory",
+        "autonomous"
+      ]
+    },
+    {
+      "id": "ui.ai.link.engine",
+      "kind": "link",
+      "act": "ai.engine",
+      "eff": {
+        "type": "panel",
+        "key": "capability"
+      },
+      "req": [
+        "REQ-AI-006"
+      ]
+    },
+    {
+      "id": "ui.tl.row.operation",
+      "kind": "table",
+      "act": "operation.open",
+      "eff": {
+        "type": "panel",
+        "key": "operation"
+      },
+      "req": [
+        "REQ-OP-001"
+      ]
+    },
+    {
+      "id": "ui.tl.btn.undo",
+      "kind": "button",
+      "act": "operation.undo",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/operations/undo"
+      },
+      "req": [
+        "REQ-OP-002"
+      ]
+    },
+    {
+      "id": "ui.tl.btn.redo",
+      "kind": "button",
+      "act": "operation.redo",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/operations/redo"
+      },
+      "req": [
+        "REQ-OP-002"
+      ]
+    },
+    {
+      "id": "ui.tl.btn.rollback",
+      "kind": "button",
+      "act": "operation.rollback",
+      "eff": {
+        "type": "rev",
+        "op": "rollback"
+      },
+      "req": [
+        "REQ-OP-002"
+      ]
+    },
+    {
+      "id": "ui.tl.btn.snapshot",
+      "kind": "button",
+      "act": "operation.snapshot",
+      "eff": {
+        "type": "rev",
+        "op": "snapshot"
+      },
+      "req": [
+        "REQ-OP-002"
+      ]
+    },
+    {
+      "id": "ui.tl.btn.branch",
+      "kind": "button",
+      "act": "operation.branch",
+      "eff": {
+        "type": "rev",
+        "op": "branch.create"
+      },
+      "req": [
+        "REQ-OP-002"
+      ]
+    },
+    {
+      "id": "ui.tl.btn.restore",
+      "kind": "button",
+      "act": "operation.restore",
+      "eff": {
+        "type": "rev",
+        "op": "rollback"
+      },
+      "req": [
+        "REQ-OP-002"
+      ]
+    },
+    {
+      "id": "ui.tl.btn.job_cancel",
+      "kind": "button",
+      "act": "job.cancel",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/jobs/{id}/cancel"
+      },
+      "req": [
+        "REQ-AP-001"
+      ]
+    },
+    {
+      "id": "ui.set.sel.theme",
+      "kind": "select",
+      "act": "settings.theme",
+      "eff": {
+        "type": "state",
+        "key": "theme"
+      },
+      "req": [
+        "REQ-UI-091"
+      ],
+      "values": [
+        "dark",
+        "dawn",
+        "paper",
+        "contrast"
+      ]
+    },
+    {
+      "id": "ui.set.sel.mode",
+      "kind": "select",
+      "act": "settings.mode",
+      "eff": {
+        "type": "state",
+        "key": "ui_mode"
+      },
+      "req": [
+        "REQ-UI-092"
+      ],
+      "values": [
+        "compact",
+        "spatial"
+      ]
+    },
+    {
+      "id": "ui.set.sel.language",
+      "kind": "select",
+      "act": "settings.language",
+      "eff": {
+        "type": "state",
+        "key": "locale"
+      },
+      "req": [
+        "REQ-LN-002"
+      ],
+      "values": [
+        "ru",
+        "en"
+      ]
+    },
+    {
+      "id": "ui.set.inp.llm_key",
+      "kind": "input",
+      "act": "settings.llm",
+      "eff": {
+        "type": "state",
+        "key": "llm_key"
+      },
+      "req": [
+        "REQ-AI-007"
+      ]
+    },
+    {
+      "id": "ui.set.inp.allowlist",
+      "kind": "input",
+      "act": "settings.allowlist",
+      "eff": {
+        "type": "state",
+        "key": "allowlist"
+      },
+      "req": [
+        "REQ-NF-001"
+      ]
+    },
+    {
+      "id": "ui.set.chk.effects",
+      "kind": "toggle",
+      "act": "settings.effects",
+      "eff": {
+        "type": "state",
+        "key": "effects"
+      },
+      "req": [
+        "REQ-UI-093"
+      ]
+    },
+    {
+      "id": "ui.set.chk.telemetry",
+      "kind": "toggle",
+      "act": "settings.telemetry",
+      "eff": {
+        "type": "state",
+        "key": "telemetry"
+      },
+      "req": [
+        "REQ-UI-093"
+      ]
+    },
+    {
+      "id": "ui.set.chk.hints",
+      "kind": "toggle",
+      "act": "settings.hints",
+      "eff": {
+        "type": "state",
+        "key": "hints"
+      },
+      "req": [
+        "REQ-HP-008"
+      ]
+    },
+    {
+      "id": "ui.set.btn.save",
+      "kind": "button",
+      "act": "settings.save",
+      "eff": {
+        "type": "state",
+        "key": "settings"
+      },
+      "req": [
+        "REQ-UI-094"
+      ]
+    },
+    {
+      "id": "ui.set.btn.reset",
+      "kind": "button",
+      "act": "settings.reset",
+      "eff": {
+        "type": "state",
+        "key": "settings"
+      },
+      "req": [
+        "REQ-UI-094"
+      ]
+    },
+    {
+      "id": "ui.hp.inp.search",
+      "kind": "input",
+      "act": "help.search",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/help/search"
+      },
+      "req": [
+        "REQ-HP-001"
+      ]
+    },
+    {
+      "id": "ui.hp.tree.sections",
+      "kind": "tree",
+      "act": "help.section",
+      "eff": {
+        "type": "route",
+        "to": "/help"
+      },
+      "req": [
+        "REQ-HP-003"
+      ],
+      "values": [
+        "quickstart",
+        "scenarios",
+        "operations",
+        "glossary",
+        "formats",
+        "validation",
+        "shortcuts",
+        "faq",
+        "limits"
+      ]
+    },
+    {
+      "id": "ui.hp.btn.open_article",
+      "kind": "button",
+      "act": "help.article",
+      "eff": {
+        "type": "route",
+        "to": "/help/{id}"
+      },
+      "req": [
+        "REQ-HP-004"
+      ]
+    },
+    {
+      "id": "ui.hp.btn.start_tour",
+      "kind": "button",
+      "act": "help.tour",
+      "eff": {
+        "type": "state",
+        "key": "tour"
+      },
+      "req": [
+        "REQ-HP-010"
+      ]
+    },
+    {
+      "id": "ui.hp.btn.copy_example",
+      "kind": "button",
+      "act": "help.copy",
+      "eff": {
+        "type": "state",
+        "key": "clipboard"
+      },
+      "req": [
+        "REQ-HP-005"
+      ]
+    },
+    {
+      "id": "ui.hp.sel.example",
+      "kind": "select",
+      "act": "help.example_select",
+      "eff": {
+        "type": "state",
+        "key": "helpExampleId"
+      },
+      "req": [
+        "REQ-HP-006"
+      ]
+    },
+    {
+      "id": "ui.hp.btn.run_example",
+      "kind": "button",
+      "act": "help.run_example",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/help/examples/{id}/run"
+      },
+      "req": [
+        "REQ-HP-006"
+      ]
+    },
+    {
+      "id": "ui.hp.tab.quick",
+      "kind": "tablist",
+      "act": "help.quick",
+      "eff": {
+        "type": "state",
+        "key": "help_tab"
+      },
+      "req": [
+        "REQ-HP-007"
+      ],
+      "values": [
+        "glossary",
+        "faq",
+        "shortcuts"
+      ]
+    },
+    {
+      "id": "ui.hp.chk.hints_toggle",
+      "kind": "toggle",
+      "act": "help.hints",
+      "eff": {
+        "type": "state",
+        "key": "hints"
+      },
+      "req": [
+        "REQ-HP-008"
+      ]
+    },
+    {
+      "id": "ui.hp.link.external_doc",
+      "kind": "link",
+      "act": "help.external",
+      "eff": {
+        "type": "panel",
+        "key": "help"
+      },
+      "req": [
+        "REQ-HP-009"
+      ]
+    },
+    {
+      "id": "ui.hp.btn.report_issue",
+      "kind": "button",
+      "act": "help.feedback",
+      "eff": {
+        "type": "api",
+        "method": "POST",
+        "path": "/help/feedback"
+      },
+      "req": [
+        "REQ-HP-011"
+      ]
+    },
+    {
+      "id": "ui.shell.top.btn.preview",
+      "kind": "button",
+      "act": "preview.run",
+      "eff": {
+        "type": "panel",
+        "key": "preview"
+      },
+      "req": [
+        "REQ-HP-011"
+      ]
+    },
+    {
+      "id": "ui.val.btn.explain_close",
+      "kind": "button",
+      "act": "validation.explain_close",
+      "eff": {
+        "type": "state",
+        "key": "errorArticle"
+      },
+      "req": [
+        "REQ-HP-012"
+      ]
+    },
+    {
+      "id": "ui.hp.btn.tour_next",
+      "kind": "button",
+      "act": "help.tour_next",
+      "eff": {
+        "type": "state",
+        "key": "tour"
+      },
+      "req": [
+        "REQ-HP-010"
+      ]
+    },
+    {
+      "id": "ui.hp.btn.tour_prev",
+      "kind": "button",
+      "act": "help.tour_prev",
+      "eff": {
+        "type": "state",
+        "key": "tour"
+      },
+      "req": [
+        "REQ-HP-010"
+      ]
+    },
+    {
+      "id": "ui.hp.btn.tour_skip",
+      "kind": "button",
+      "act": "help.tour_skip",
+      "eff": {
+        "type": "state",
+        "key": "tour"
+      },
+      "req": [
+        "REQ-HP-010"
+      ]
+    },
+    {
+      "id": "ui.hp.panel.ir_types",
+      "kind": "panel",
+      "act": "help.section",
+      "eff": {
+        "type": "route",
+        "to": "/help"
+      },
+      "req": [
+        "REQ-HP-013"
+      ],
+      "values": []
+    },
+    {
+      "id": "ui.hp.btn.tour_demo",
+      "kind": "button",
+      "act": "help.tour_demo",
+      "eff": {
+        "type": "rev",
+        "what": "demo-sandbox"
+      },
+      "req": [
+        "REQ-HP-009"
+      ],
+      "values": []
+    },
+    {
+      "id": "ui.ex.sel.seed_predicate",
+      "kind": "select",
+      "act": "extraction.seed",
+      "eff": {
+        "type": "state"
+      },
+      "req": [
+        "REQ-EX-001"
+      ],
+      "values": []
+    },
+    {
+      "id": "ui.ex.inp.seed_params",
+      "kind": "input",
+      "act": "extraction.seed",
+      "eff": {
+        "type": "state"
+      },
+      "req": [
+        "REQ-EX-001"
+      ],
+      "values": []
+    },
+    {
+      "id": "ui.hp.btn.tour_start",
+      "kind": "button",
+      "act": "help.tour",
+      "eff": {
+        "type": "panel"
+      },
+      "req": [
+        "REQ-HP-009"
+      ],
+      "values": []
+    },
+    {
+      "id": "ui.hp.btn.tour_later",
+      "kind": "button",
+      "act": "help.tour_later",
+      "eff": {
+        "type": "state"
+      },
+      "req": [
+        "REQ-HP-009"
+      ],
+      "values": []
+    },
+    {
+      "id": "ui.val.btn.unsupported",
+      "kind": "button",
+      "act": "validation.unsupported",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/revisions/{revision_id}/unsupported"
+      },
+      "req": [
+        "REQ-IM-009"
+      ]
+    },
+    {
+      "id": "ui.val.panel.unsupported",
+      "kind": "panel",
+      "act": "validation.unsupported",
+      "eff": {
+        "type": "panel",
+        "key": "unsupported"
+      },
+      "req": [
+        "REQ-IM-009"
+      ]
+    },
+    {
+      "id": "ui.val.tbl.unsupported",
+      "kind": "table",
+      "act": "validation.unsupported",
+      "eff": {
+        "type": "state",
+        "key": "unsupported"
+      },
+      "req": [
+        "REQ-IM-009"
+      ]
+    },
+    {
+      "id": "ui.wb.sel.edge_kinds",
+      "kind": "select",
+      "act": "filter.kind",
+      "eff": {
+        "type": "view",
+        "key": "edge_kinds"
+      },
+      "req": [
+        "REQ-UI-034"
+      ],
+      "values": [
+        "hierarchy",
+        "inheritance",
+        "logical_assertion",
+        "semantic_relation",
+        "dependency",
+        "constraint",
+        "external_ref"
+      ]
+    },
+    {
+      "id": "ui.wb.act.reduce",
+      "kind": "button",
+      "act": "graph.reduce",
+      "eff": {
+        "type": "view",
+        "key": "reduction"
+      },
+      "req": [
+        "REQ-UI-035"
+      ]
+    },
+    {
+      "id": "ui.wb.panel.reduction",
+      "kind": "panel",
+      "act": "graph.reduce",
+      "eff": {
+        "type": "view",
+        "key": "reduction"
+      },
+      "req": [
+        "REQ-UI-035"
+      ]
+    },
+    {
+      "id": "ui.wb.btn.reduce_apply",
+      "kind": "button",
+      "act": "graph.reduce_apply",
+      "eff": {
+        "type": "rev",
+        "key": "reduction"
+      },
+      "req": [
+        "REQ-UI-035"
+      ]
+    },
+    {
+      "id": "ui.wb.panel.dep_unresolved",
+      "kind": "panel",
+      "act": "view.switch",
+      "eff": {
+        "type": "view",
+        "key": "dependency"
+      },
+      "req": [
+        "REQ-UI-036"
+      ]
+    },
+    {
+      "id": "ui.catalog.panel.namespaces",
+      "kind": "panel",
+      "act": "namespace.rename",
+      "eff": {
+        "type": "view",
+        "key": "namespaces"
+      },
+      "req": [
+        "REQ-UI-037"
+      ]
+    },
+    {
+      "id": "ui.catalog.sel.ns_source",
+      "kind": "select",
+      "act": "namespace.select",
+      "eff": {
+        "type": "view",
+        "key": "namespace_source"
+      },
+      "req": [
+        "REQ-UI-037"
+      ]
+    },
+    {
+      "id": "ui.catalog.inp.ns_target",
+      "kind": "input",
+      "act": "namespace.target",
+      "eff": {
+        "type": "view",
+        "key": "namespace_target"
+      },
+      "req": [
+        "REQ-UI-037"
+      ]
+    },
+    {
+      "id": "ui.catalog.btn.ns_rename",
+      "kind": "button",
+      "act": "namespace.rename",
+      "eff": {
+        "type": "rev",
+        "key": "namespaces"
+      },
+      "req": [
+        "REQ-UI-037"
+      ]
+    },
+    {
+      "id": "ui.wb.panel.recovery",
+      "kind": "panel",
+      "act": "recovery.scan",
+      "eff": {
+        "type": "view",
+        "key": "recovery"
+      },
+      "req": [
+        "REQ-UI-038"
+      ]
+    },
+    {
+      "id": "ui.wb.btn.recovery_scan",
+      "kind": "button",
+      "act": "recovery.scan",
+      "eff": {
+        "type": "view",
+        "key": "recovery"
+      },
+      "req": [
+        "REQ-UI-038"
+      ]
+    },
+    {
+      "id": "ui.wb.btn.recovery_resume",
+      "kind": "button",
+      "act": "recovery.resume",
+      "eff": {
+        "type": "rev",
+        "key": "recovery"
+      },
+      "req": [
+        "REQ-UI-038"
+      ]
+    },
+    {
+      "id": "ui.set.panel.capabilities",
+      "kind": "panel",
+      "act": "capabilities.refresh",
+      "eff": {
+        "type": "view",
+        "key": "capabilities"
+      },
+      "req": [
+        "REQ-UI-039"
+      ]
+    },
+    {
+      "id": "ui.set.btn.capabilities",
+      "kind": "button",
+      "act": "capabilities.refresh",
+      "eff": {
+        "type": "view",
+        "key": "capabilities"
+      },
+      "req": [
+        "REQ-UI-039"
+      ]
+    }
+  ]
 }

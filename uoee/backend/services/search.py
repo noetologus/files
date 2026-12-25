@@ -38,7 +38,7 @@ def detransliterate(text: str) -> str:
     index = 0
     lowered = text.lower()
     while index < len(lowered):
-        for size in (4, 3, 2):
+        for size in (4, 3, 2, 1):
             chunk = lowered[index:index + size]
             if chunk in BACK_TRANSLIT:
                 result.append(BACK_TRANSLIT[chunk])
@@ -60,8 +60,6 @@ def trigrams(text: str) -> set[str]:
 def similarity(left: str, right: str) -> float:
     """Триграммное сходство Жаккара (0..1)."""
     a, b = trigrams(left), trigrams(right)
-    if not a or not b:
-        return 0.0
     return len(a & b) / len(a | b)
 
 

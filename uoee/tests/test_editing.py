@@ -132,3 +132,13 @@ def test_edit_operation_is_undoable(client, imported) -> None:
     before = client.get(f"/api/v1/revisions/{imported['revision_id']}/graph").json()
     after = client.get(f"/api/v1/revisions/{payload['revision_id']}/graph").json()
     assert len(after["edges"]) == len(before["edges"])
+
+
+def test_requires_loss_report_matches_spec_list() -> None:
+    """I-7: отчёт о потерях требуется ровно для операций с потерей семантики."""
+    from backend.core.operations import requires_loss_report
+
+    for kind in ("extract", "compose", "export", "edit.delete", "branch.merge", "replace", "remove"):
+        assert requires_loss_report(kind) is True, kind
+    for kind in ("import", "validate", "edit.create", "snapshot", "branch.create"):
+        assert requires_loss_report(kind) is False, kind

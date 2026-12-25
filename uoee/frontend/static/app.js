@@ -77,6 +77,32 @@
     });
   }
 
+  const BADGE_STATUS = {
+    valid: "app.ok", warning: "validation.status.warning", invalid: "validation.status.invalid",
+    not_run: "validation.status.not_run",
+  };
+
+  function paintBadges() {
+    const badges = (state.lastValidation || {}).badges || {};
+    const map = {
+      structural: "badge-structural", logical_open_world: "badge-logical",
+      constraint_closed_world: "badge-constraint", data: "badge-data",
+    };
+    Object.keys(map).forEach(function (mechanism) {
+      const node = document.getElementById(map[mechanism]);
+      if (!node) { return; }
+      const badge = badges[mechanism];
+      const status = badge ? badge.status : "not_run";
+      node.dataset.status = status;
+      node.setAttribute("data-badge-status", status);
+      const label = badge ? badge.label : mechanism;
+      const detail = badge ? (t(BADGE_STATUS[status]) || status) : t("validation.status.not_run");
+      node.setAttribute("aria-label", label + ": " + detail);
+      node.title = badge && badge.reason ? label + " — " + detail + " · " + badge.reason
+        : label + " — " + detail;
+    });
+  }
+
   async function refreshShell() {
     const models = (state.models || []).map(function (model) {
       return { value: model.id, label: model.label || model.id };
@@ -86,6 +112,7 @@
       return { value: revision.id, label: "#" + revision.rev_no + " · " + revision.branch };
     });
     fillSelect(document.getElementById("revision-select"), revisions, state.revisionId);
+    paintBadges();
     const badge = document.getElementById("health-badge");
     if (badge) {
       try {
@@ -297,6 +324,7 @@
 
   U.render = render;
   U.refreshShell = refreshShell;
+  U.paintBadges = paintBadges;
   U.boot = boot;
   document.addEventListener("DOMContentLoaded", function () { boot(); });
 })();

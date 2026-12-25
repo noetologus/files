@@ -232,3 +232,29 @@ def test_ir_document_hash_is_stable() -> None:
     left = IRDocument(revision_id="11111111-1111-1111-1111-111111111111", objects=[first, second], edges=[])
     right = IRDocument(revision_id="22222222-2222-2222-2222-222222222222", objects=[second, first], edges=[])
     assert left.content_hash == right.content_hash
+
+
+def test_native_payload_preserved(registry: AdapterRegistry, ttl_revision) -> None:
+    """DoD 7: native-конструкции остаются в payload и не теряются при разборе."""
+    document = registry.ctx.ir_loader(ttl_revision.revision_id)
+    classes = [obj for obj in document.objects if obj.canonical_type == "Class"]
+    assert classes
+    resources = {obj.native_id for obj in document.objects}
+    assert any(iri.startswith("http://example.org/eq#") or iri.endswith("Transformer")
+               for iri in resources)
+    payloads = [obj.payload for obj in document.objects]
+    assert any("disjoint_with" in payload or payload.get("iri") for payload in payloads)
+    assert all(obj.to_dict()["native_type"] for obj in document.objects)
+
+
+def test_roundtrip(registry: AdapterRegistry, ttl_revision) -> None:
+    """DoD 17: экспорт в Turtle и повторный разбор дают изоморфный граф."""
+    from rdflib.compare import isomorphic
+    from rdflib import Graph
+
+    artifact = registry.by_id("rdf").export_native(ttl_revision.revision_id, "rdf.turtle")
+    second_graph = Graph().parse(data=artifact.content, format="turtle")
+    assert len(second_graph) > 0
+    assert artifact.sha256
+    original = Graph().parse(data=TTL, format="turtle")
+    assert isomorphic(original, second_graph)

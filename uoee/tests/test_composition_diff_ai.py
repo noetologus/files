@@ -106,8 +106,8 @@ def test_diff_detects_add_remove_update(documents) -> None:
     """Test M: сравнение фиксирует добавление, удаление и изменение."""
     result = DiffService().compute(documents["a"], documents["b"])
     kinds = {change["change_type"] for change in result["changes"]}
-    assert "add_object" in kinds
-    assert kinds & {"update_payload", "rename", "change_relation_kind"}
+    assert "added" in kinds
+    assert kinds & {"property_changed", "renamed", "relation_changed", "axiom_changed"}
     assert set(result["scores"]) == set(SCORE_NAMES)
     assert all(0 <= value <= 1 for value in result["scores"].values())
 
@@ -123,8 +123,8 @@ def test_diff_is_reversible(documents) -> None:
 def test_diff_of_identical_documents_is_empty(documents) -> None:
     """Test M: сравнение документа с самим собой не даёт изменений объектов."""
     result = DiffService().compute(documents["a"], documents["a"])
-    object_changes = [c for c in result["changes"] if c["change_type"] in ("add_object", "remove_object",
-                                                                          "update_payload")]
+    object_changes = [c for c in result["changes"] if c["change_type"] in ("added", "removed",
+                                                                          "property_changed")]
     assert object_changes == []
     assert result["scores"]["completeness"] == 1.0
 
@@ -154,7 +154,7 @@ def test_diff_does_not_report_split_for_shared_labels() -> None:
     left = document(60)
     right = document(60)
     result = DiffService().compute(left, right)
-    assert [c for c in result["changes"] if c["change_type"] in ("split", "merge")] == []
+    assert result["changes"] == []
 
 
 def test_ai_eight_functions(documents) -> None:
@@ -201,3 +201,58 @@ def test_ai_pipeline_runs_steps(documents) -> None:
                                    documents["a"])
     assert len(outcome["steps"]) == 2
     assert outcome["steps"][0]["function"] == "summarize"
+
+
+def test_semantic_diff_types(documents) -> None:
+    """DoD 15: объявлены 12 типов изменений, и каждая запись имеет один из них."""
+    from backend.services.diff import CHANGE_TYPES
+
+    assert len(CHANGE_TYPES) == 12
+    result = DiffService().compute(documents["a"], documents["b"])
+    assert result["changes"]
+    assert {change["change_type"] for change in result["changes"]} <= set(CHANGE_TYPES)
+    assert all(change["evidence"] for change in result["changes"])
+
+
+def test_ai_ledger_and_approval(documents, session) -> None:
+    """DoD 25: журнал ИИ — это ai_task с 16 полями §5, approval меняет статус."""
+    from sqlalchemy import select
+
+    from backend.db.models import AITaskRow
+
+    service = AiService(session, revisions=documents["store"])
+    response = service.run("normalize", {"uids": []}, documents["a"])
+    row = session.execute(select(AITaskRow).where(AITaskRow.id == response.ledger_id)).scalars().first()
+    assert row is not None
+    fields = {"workspace_id", "goal", "context", "input_objects", "sources", "model_id",
+              "model_version", "algorithm", "result", "confidence", "evidence", "checks",
+              "cost_usd", "duration_ms", "changes", "approval_status"}
+    assert fields <= {column.name for column in AITaskRow.__table__.columns}
+    assert len(fields) == 16
+    assert row.goal == "normalize"
+    assert row.approval_status == "pending"
+    assert row.checks
+    approved = service.approve(response.ledger_id, approved=True, actor="expert")
+    assert approved["state"] == "approved"
+    session.expire_all()
+    assert session.get(AITaskRow, response.ledger_id).approval_status == "approved"
+
+
+def test_diff_matches_renamed_native_id_by_label() -> None:
+    """Смена native_id при той же подписи — это переименование, а не added+removed."""
+    from backend.ir.models import IRDocument, IRObject
+
+    def make(native_id: str) -> IRDocument:
+        obj = IRObject(internal_uid=f"u-{native_id}", content_hash="0" * 64,
+                       source_model_id="m", source_revision_id="r", native_id=native_id,
+                       native_type="owl:Class", canonical_type="Class", semantic_profile="owl",
+                       provenance_ref="p", validation_status="unknown", mapping_status="unmapped",
+                       version=1, created_at="2026-01-01T00:00:00Z",
+                       updated_at="2026-01-01T00:00:00Z", identity_key=native_id,
+                       preferred_label="Трансформатор")
+        return IRDocument(revision_id="r", objects=[obj], edges=[])
+
+    result = DiffService().compute(make("ex:A"), make("ex:A-renamed"))
+    kinds = {change["change_type"] for change in result["changes"]}
+    assert "added" not in kinds and "removed" not in kinds
+    assert result["matched"] == 1

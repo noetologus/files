@@ -9,9 +9,13 @@ from backend.ir.models import IRDocument
 from backend.services.search import similarity
 
 CHANGE_TYPES = (
-    "add_object", "remove_object", "add_edge", "remove_edge", "update_payload", "rename", "move",
-    "change_type", "merge", "split", "change_relation_kind", "change_provenance",
+    "added", "removed", "renamed", "type_changed", "property_changed", "relation_changed",
+    "axiom_changed", "constraint_changed", "import_changed", "namespace_changed",
+    "dependency_changed", "logical_consequence_delta",
 )
+AXIOM_TYPES = ("Axiom", "Rule", "Shape", "Statement")
+CONSTRAINT_TYPES = ("Constraint",)
+CLOSURE_OBJECT_LIMIT = 2000
 SCORE_NAMES = ("completeness", "precision", "recall", "structural_agreement", "semantic_agreement",
                "provenance_completeness", "conflict_rate", "evidence_sufficiency")
 
@@ -86,42 +90,53 @@ class DiffService:
         for uid, obj in source_index.objects.items():
             candidate = matcher.match(obj, matched_target)
             if candidate is None:
-                changes.append(Change("remove_object", obj.native_id, before=obj.to_dict()))
+                changes.append(Change("removed", obj.native_id, before=obj.to_dict(),
+                                      evidence=[obj.internal_uid]))
                 continue
             matched_target.add(candidate)
             pairs.append((uid, candidate, "identity"))
             changes.extend(self._compare(obj, target_index.objects[candidate], source_index, target_index))
         for uid, obj in target_index.objects.items():
             if uid not in matched_target and not any(p[1] == uid for p in pairs):
-                changes.append(Change("add_object", obj.native_id, after=obj.to_dict()))
+                changes.append(Change("added", obj.native_id, after=obj.to_dict(),
+                                      evidence=[obj.internal_uid]))
         changes.extend(self._edge_changes(source, target, source_index, target_index))
-        changes.extend(self._structural_changes(source_index, target_index, pairs))
+        changes.extend(self._dependency_changes(source_index, target_index, pairs))
+        changes.extend(self._namespace_changes(source, target))
+        changes.extend(self._consequence_delta(source, target))
         scores = self._scores(source, target, changes, pairs)
         summary: dict[str, int] = {}
         for change in changes:
             summary[change.change_type] = summary.get(change.change_type, 0) + 1
         return {"changes": [change.to_dict() for change in changes], "summary": summary,
-                "scores": scores, "matched": len(pairs)}
+                "scores": scores, "matched": len(pairs),
+                "change_types": list(CHANGE_TYPES)}
 
     def _compare(self, before: Any, after: Any, source_index: GraphIndex,
                  target_index: GraphIndex) -> list[Change]:
+        evidence = [before.internal_uid, after.internal_uid]
         changes: list[Change] = []
         if before.preferred_label != after.preferred_label:
-            changes.append(Change("rename", before.native_id, before.preferred_label, after.preferred_label))
+            changes.append(Change("renamed", before.native_id, before.preferred_label,
+                                  after.preferred_label, evidence))
         if before.canonical_type != after.canonical_type:
-            changes.append(Change("change_type", before.native_id, before.canonical_type, after.canonical_type))
+            changes.append(Change("type_changed", before.native_id, before.canonical_type,
+                                  after.canonical_type, evidence))
         if before.payload != after.payload:
             changed = sorted(set(before.payload) | set(after.payload))
             diff = {key: {"before": before.payload.get(key), "after": after.payload.get(key)}
                     for key in changed if before.payload.get(key) != after.payload.get(key)}
-            changes.append(Change("update_payload", before.native_id, None, diff))
+            changes.append(Change(_payload_change_type(before.canonical_type), before.native_id,
+                                  None, diff, evidence))
         if before.provenance_ref != after.provenance_ref:
-            changes.append(Change("change_provenance", before.native_id, before.provenance_ref,
-                                  after.provenance_ref))
+            changes.append(Change("property_changed", before.native_id,
+                                  {"provenance": before.provenance_ref},
+                                  {"provenance": after.provenance_ref}, evidence))
         before_parents = set(source_index.parents(before.internal_uid))
         after_parents = set(target_index.parents(after.internal_uid))
         if before_parents != after_parents:
-            changes.append(Change("move", before.native_id, sorted(before_parents), sorted(after_parents)))
+            changes.append(Change("relation_changed", before.native_id, sorted(before_parents),
+                                  sorted(after_parents), evidence))
         return changes
 
     def _edge_changes(self, source: IRDocument, target: IRDocument, source_index: GraphIndex,
@@ -137,33 +152,62 @@ class DiffService:
         target_edges = {key(edge, target_index): edge for edge in target.edges}
         for edge_key, edge in source_edges.items():
             if edge_key not in target_edges:
-                changes.append(Change("remove_edge", f"{edge_key[0]} -{edge_key[1]}-> {edge_key[2]}",
-                                      before=edge_key[3]))
+                changes.append(Change(_edge_change_type(edge), f"{edge_key[0]} -{edge_key[1]}-> {edge_key[2]}",
+                                      before=edge_key[3], evidence=[edge.edge_id]))
         for edge_key, edge in target_edges.items():
             if edge_key not in source_edges:
-                changes.append(Change("add_edge", f"{edge_key[0]} -{edge_key[1]}-> {edge_key[2]}",
-                                      after=edge_key[3]))
+                changes.append(Change(_edge_change_type(edge), f"{edge_key[0]} -{edge_key[1]}-> {edge_key[2]}",
+                                      after=edge_key[3], evidence=[edge.edge_id]))
             elif source_edges[edge_key].kind != edge.kind:
-                changes.append(Change("change_relation_kind", f"{edge_key[0]} -{edge_key[1]}-> {edge_key[2]}",
-                                      source_edges[edge_key].kind, edge.kind))
+                changes.append(Change("relation_changed", f"{edge_key[0]} -{edge_key[1]}-> {edge_key[2]}",
+                                      source_edges[edge_key].kind, edge.kind,
+                                      [source_edges[edge_key].edge_id, edge.edge_id]))
         return changes
 
-    def _structural_changes(self, source_index: GraphIndex, target_index: GraphIndex,
+    def _dependency_changes(self, source_index: GraphIndex, target_index: GraphIndex,
                             pairs: list[tuple[str, str, str]]) -> list[Change]:
+        """Зависимости объекта: deps_hard до и после сопоставления."""
         changes: list[Change] = []
-        targets_per_source: dict[str, set[str]] = {}
         for uid, target_uid, _tier in pairs:
-            targets_per_source.setdefault(uid, set()).add(target_uid)
-        for uid, targets in targets_per_source.items():
-            if len(targets) > 1:
-                changes.append(Change("split", source_index.objects[uid].native_id, 1, len(targets)))
-        merged: dict[str, list[str]] = {}
-        for uid, target_uid, _tier in pairs:
-            merged.setdefault(target_uid, []).append(source_index.objects[uid].native_id)
-        for target_uid, sources in merged.items():
-            if len(sources) > 1:
-                changes.append(Change("merge", target_index.objects[target_uid].native_id, sources, 1))
+            before = set(source_index.objects[uid].deps_hard)
+            after = set(target_index.objects[target_uid].deps_hard)
+            if before != after:
+                changes.append(Change("dependency_changed",
+                                      source_index.objects[uid].native_id,
+                                      sorted(before - after), sorted(after - before),
+                                      [uid, target_uid]))
         return changes
+
+    def _namespace_changes(self, source: IRDocument, target: IRDocument) -> list[Change]:
+        """Пространства имён: добавленные, удалённые и перепривязанные префиксы."""
+        before = _namespaces(source)
+        after = _namespaces(target)
+        changes: list[Change] = []
+        for iri in sorted(set(before) - set(after)):
+            changes.append(Change("namespace_changed", iri, before[iri], None, [iri]))
+        for iri in sorted(set(after) - set(before)):
+            changes.append(Change("namespace_changed", iri, None, after[iri], [iri]))
+        for iri in sorted(set(before) & set(after)):
+            if before[iri] != after[iri]:
+                changes.append(Change("namespace_changed", iri, before[iri], after[iri], [iri]))
+        return changes
+
+    def _consequence_delta(self, source: IRDocument, target: IRDocument) -> list[Change]:
+        """Логическое следствие: разница замыкания OWL 2 RL между ревизиями."""
+        if max(len(source.objects), len(target.objects)) > CLOSURE_OBJECT_LIMIT:
+            return [Change("logical_consequence_delta", "closure",
+                           "пропущено: модель больше предела замыкания", CLOSURE_OBJECT_LIMIT,
+                           ["CLOSURE_OBJECT_LIMIT"])]
+        before = _closure(source)
+        after = _closure(target)
+        if before == after:
+            return []
+        gained = sorted(after - before)
+        lost = sorted(before - after)
+        return [Change("logical_consequence_delta", "closure",
+                       {"removed": lost[:50], "count": len(lost)},
+                       {"added": gained[:50], "count": len(gained)},
+                       [f"closure:+{len(gained)}", f"closure:-{len(lost)}"])]
 
     def _identical_scores(self, document: IRDocument) -> dict[str, float]:
         """Оценки сравнения документа с самим собой: совпадение полное."""
@@ -176,9 +220,10 @@ class DiffService:
     def _scores(self, source: IRDocument, target: IRDocument, changes: list[Change],
                 pairs: list[tuple[str, str, str]]) -> dict[str, float]:
         total = max(1, len(source.objects))
-        removed = sum(1 for c in changes if c.change_type == "remove_object")
-        added = sum(1 for c in changes if c.change_type == "add_object")
-        conflicts = sum(1 for c in changes if c.change_type in ("change_type", "merge", "split"))
+        removed = sum(1 for c in changes if c.change_type == "removed")
+        added = sum(1 for c in changes if c.change_type == "added")
+        conflicts = sum(1 for c in changes if c.change_type in ("type_changed", "constraint_changed",
+                                                               "logical_consequence_delta"))
         with_provenance = sum(1 for obj in target.objects if obj.provenance_ref)
         return {
             "completeness": round(len(pairs) / total, 3),
@@ -191,3 +236,43 @@ class DiffService:
             "conflict_rate": round(conflicts / max(1, len(changes)), 3),
             "evidence_sufficiency": round(sum(1 for c in changes if c.evidence) / max(1, len(changes)), 3),
         }
+
+
+def _payload_change_type(canonical_type: str) -> str:
+    """Тип изменения payload по виду объекта: аксиома, ограничение или свойство."""
+    if canonical_type in CONSTRAINT_TYPES:
+        return "constraint_changed"
+    if canonical_type in AXIOM_TYPES:
+        return "axiom_changed"
+    return "property_changed"
+
+
+def _edge_change_type(edge: Any) -> str:
+    """Ребро импорта — отдельный тип изменения (§8: import_changed)."""
+    if edge.kind == "import" or (edge.native_predicate or "").endswith("imports"):
+        return "import_changed"
+    return "relation_changed"
+
+
+def _namespaces(document: IRDocument) -> dict[str, str]:
+    """Пространства имён ревизии: iri → префикс."""
+    found: dict[str, str] = {}
+    for obj in document.objects:
+        iri = obj.namespace_id
+        if not iri:
+            continue
+        found.setdefault(iri, obj.payload.get("prefix") or "")
+    return found
+
+
+def _closure(document: IRDocument) -> set[str]:
+    """Замыкание OWL 2 RL как множество строк; без owlrl — только явные утверждения."""
+    try:
+        from owlrl import DeductiveClosure, RDFS_Semantics
+
+        from backend.services.query import document_to_graph
+    except Exception:  # noqa: BLE001 - честный откат к явным утверждениям
+        return {f"{obj.native_id}|{obj.canonical_type}" for obj in document.objects}
+    graph = document_to_graph(document)
+    DeductiveClosure(RDFS_Semantics).expand(graph)
+    return {f"{s}|{p}|{o}" for s, p, o in graph}

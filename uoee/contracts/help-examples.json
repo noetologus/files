@@ -299,7 +299,7 @@
    ],
    "expect": [
     {
-     "path": "diff.summary.add_object",
+     "path": "diff.summary.added",
      "op": "gte",
      "value": 1
     },

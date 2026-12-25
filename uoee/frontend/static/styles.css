@@ -135,6 +135,10 @@ summary { cursor: pointer; }
 .badge-btn { background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
   border-radius: 6px; padding: .1rem .45rem; font-size: .72rem; font-weight: 600; }
 .badge-btn[aria-pressed="true"], .badge-btn:hover { border-color: var(--accent); color: var(--accent); }
+.badge-btn[data-status="valid"] { border-color: var(--accent-2); color: var(--accent-2); }
+.badge-btn[data-status="warning"] { border-color: var(--warn); color: var(--warn); }
+.badge-btn[data-status="invalid"] { border-color: var(--danger); color: var(--danger); }
+.badge-btn[data-status="not_run"] { opacity: .55; }
 .canvas { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel-2);
   padding: .4rem; min-height: 320px; overflow: auto; }
 .graph-svg { width: 100%; height: auto; display: block; }

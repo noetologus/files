@@ -119,7 +119,7 @@ class CompositionService:
         base = documents[0]
         diff = DiffService().compute(base, merged)
         validation = ValidationService(revisions=None).run_document(
-            merged, level="L3", mechanisms=["structural", "logical"])
+            merged, level="L3", mechanisms=["structural", "logical_open_world"])
         security_findings = [{"element": obj.native_id, "pattern": pattern}
                              for obj in merged.objects for pattern in DANGEROUS_PATTERNS
                              if pattern in str(obj.payload).lower()]

@@ -244,3 +244,27 @@ def test_spa_is_served(client) -> None:
     script = client.get("/static/app.js")
     assert script.status_code == 200
     assert "UOEE" in script.text or "api" in script.text
+
+
+def test_health(client) -> None:
+    """DoD 1: продукт отвечает /health без БД и без внешних сервисов."""
+    response = client.get("/api/v1/health")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "ok"
+    assert payload["spec"].startswith("ТЗ-115") or "115" in payload["spec"]
+    assert payload["version"]
+
+
+def test_openapi(client) -> None:
+    """DoD 21: FastAPI отдаёт машинночитаемую OpenAPI-схему со всеми группами."""
+    response = client.get("/openapi.json")
+    assert response.status_code == 200
+    schema = response.json()
+    assert schema["openapi"].startswith("3.")
+    paths = schema["paths"]
+    groups = {path.split("/")[3] for path in paths if path.startswith("/api/v1/")}
+    assert len(groups) >= 18, sorted(groups)
+    assert "/api/v1/imports" in paths
+    assert "/api/v1/validation/run" in paths or "/api/v1/validation/run" in {
+        path for path in paths}

@@ -287,20 +287,6 @@ class JobRow(Base):
     finished_at: Mapped[datetime | None] = mapped_column()
 
 
-class AiLedgerRow(Base):
-    __tablename__ = "ai_ledger"
-    id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    operation_id: Mapped[str | None] = mapped_column(String(36))
-    function: Mapped[str] = mapped_column(Text, nullable=False)
-    request: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
-    response: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
-    model: Mapped[str] = mapped_column(Text, nullable=False, default="uoee-heuristic-v1")
-    confidence: Mapped[float | None] = mapped_column(Float)
-    approval_state: Mapped[str] = mapped_column(Text, nullable=False, default="auto")
-    approved_by: Mapped[str | None] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(nullable=False, default=utcnow)
-
-
 class AuditLogRow(Base):
     __tablename__ = "audit_log"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

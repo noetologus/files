@@ -1135,6 +1135,7 @@
       try {
         const payload = await api.validationRun({ revision_id: state.revisionId, level: "all" });
         state.lastValidation = payload;
+        if (window.UOEE && window.UOEE.paintBadges) { window.UOEE.paintBadges(); }
         toast(t("app.ok"));
         setScreen("validation");
       } catch (error) { fail(error); }
@@ -1162,6 +1163,7 @@
       try {
         const payload = await api.validationRun({ revision_id: state.revisionId, level: level });
         state.lastValidation = payload;
+        if (window.UOEE && window.UOEE.paintBadges) { window.UOEE.paintBadges(); }
         toast(t("app.ok"));
         setScreen("validation");
       } catch (error) { fail(error); }

@@ -130,6 +130,7 @@
           act: "validation.profile" })),
       tabs,
       pending,
+      report ? badgesBlock(report) : null,
       report ? h("div", { class: "grid" },
         H.kpi("validation.status", report.status),
         H.kpi("validation.findings", (report.findings || []).length),
@@ -151,6 +152,24 @@
         H.table([t("validation.findings"), t("validation.mechanisms"), "message", t("app.more")], rows)),
       gapsBlock,
       profileBlock(profile));
+  }
+
+  function badgesBlock(report) {
+    const badges = report.badges || {};
+    const order = ["structural", "logical_open_world", "constraint_closed_world", "data"];
+    if (!order.some(function (name) { return badges[name]; })) { return null; }
+    return h("div", { class: "card", ui: "ui.val.panel.badges", help: "val" },
+      h("strong", { i18n: "validation.badges" }),
+      H.table([t("validation.mechanisms"), t("validation.status"), t("validation.findings"),
+        t("validation.covered"), t("app.more")],
+        order.filter(function (name) { return badges[name]; }).map(function (name) {
+          const badge = badges[name];
+          return [badge.label || name, badge.status, String(badge.findings || 0),
+            (badge.levels || []).join(", "),
+            [badge.engine, badge.checked, badge.reason].filter(function (part) {
+              return part;
+            }).join(" · ")];
+        })));
   }
 
   const CHANGE_TYPES = ["added", "removed", "renamed", "type_changed", "property_changed",

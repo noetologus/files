@@ -16,21 +16,57 @@ LEVELS = {
     "L5": "семантика", "L6": "логика", "L7": "запросы", "L8": "ограничения", "L9": "единицы",
     "L10": "производительность", "L11": "безопасность",
 }
-MECHANISMS = ("native", "structural", "logical", "query")
+MECHANISMS = ("structural", "logical_open_world", "constraint_closed_world", "data")
 LABS = ("syntax", "schema", "identity", "references", "hierarchy", "semantics", "queries",
         "constraints", "performance", "security")
 MECHANISM_LEVELS = {
-    "native": ["L0"],
-    "structural": ["L1", "L2", "L3", "L4", "L8"],
-    "logical": ["L5", "L6"],
-    "query": ["L7"],
+    "structural": ["L0", "L1", "L2", "L3", "L4"],
+    "logical_open_world": ["L5", "L6"],
+    "constraint_closed_world": ["L8", "L9"],
+    "data": ["L7", "L10", "L11"],
 }
+BADGE_LABELS = {
+    "structural": "Структура",
+    "logical_open_world": "Логика (открытый мир)",
+    "constraint_closed_world": "Ограничения (закрытый мир)",
+    "data": "Данные",
+}
+def _shacl_available() -> bool:
+    """pySHACL подключён (иначе механизм ограничений работает встроенным движком)."""
+    try:
+        import pyshacl  # noqa: F401
+    except Exception:  # noqa: BLE001 - отсутствие движка не ошибка, а честное ограничение
+        return False
+    return True
+
+
 DANGEROUS_PATTERNS = ("<script", "javascript:", "data:text/html", "onerror=", "onload=")
 
 
 @dataclass
+class Badge:
+    """Независимый бейдж механизма валидации (§10.1): без общей галочки."""
+
+    mechanism: str
+    label: str
+    status: str
+    levels: list[str] = field(default_factory=list)
+    engine: str = "встроенный"
+    findings: int = 0
+    errors: int = 0
+    checked: str = ""
+    reason: str = ""
+
+    def to_dict(self) -> dict[str, Any]:
+        """Сериализация бейджа."""
+        return {"mechanism": self.mechanism, "label": self.label, "status": self.status,
+                "levels": self.levels, "engine": self.engine, "findings": self.findings,
+                "errors": self.errors, "checked": self.checked, "reason": self.reason}
+
+
+@dataclass
 class ValidationReport:
-    """Результат валидации: находки по уровням, статус, покрытие."""
+    """Результат валидации: находки по уровням, статус, покрытие, бейджи."""
 
     status: str
     level: str
@@ -39,13 +75,15 @@ class ValidationReport:
     not_covered: list[str] = field(default_factory=list)
     mechanisms: list[str] = field(default_factory=list)
     timings_ms: dict[str, float] = field(default_factory=dict)
+    badges: dict[str, Badge] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         """Сериализация отчёта."""
         return {"status": self.status, "level": self.level, "findings": self.findings,
                 "covered": self.covered, "not_covered": self.not_covered,
                 "mechanisms": self.mechanisms, "timings_ms": self.timings_ms,
-                "by_level": self._by_level()}
+                "by_level": self._by_level(),
+                "badges": {name: badge.to_dict() for name, badge in self.badges.items()}}
 
     def _by_level(self) -> dict[str, int]:
         counts: dict[str, int] = {level: 0 for level in LEVELS}
@@ -94,37 +132,55 @@ class ValidationService:
         covered: list[str] = []
         not_covered: list[str] = []
         timings: dict[str, float] = {}
-        if "native" in chosen and native_ref and adapter_id and self.adapters:
-            started = time.perf_counter()
-            outcome = self.adapters.by_id(adapter_id).validate_native(native_ref)
-            timings["native"] = round((time.perf_counter() - started) * 1000, 2)
-            findings.extend(_finding(f["code"], "L0", f["message_ru"], None, f["severity"])
-                            for f in outcome.findings)
-            covered.extend(outcome.covered_constructs)
-            not_covered.extend(outcome.not_covered)
+        badges: dict[str, Badge] = {}
+        engines: dict[str, str] = {}
         if "structural" in chosen:
             started = time.perf_counter()
+            native_ok = bool(native_ref and adapter_id and self.adapters)
+            if native_ok:
+                outcome = self.adapters.by_id(adapter_id).validate_native(native_ref)
+                findings.extend(_finding(f["code"], "L0", f["message_ru"], None, f["severity"])
+                                for f in outcome.findings)
+                covered.extend(outcome.covered_constructs)
+                not_covered.extend(outcome.not_covered)
+            else:
+                not_covered.append("L0: native-модель недоступна (валидация формата не запускалась)")
             findings.extend(self._structural(document, index))
             timings["structural"] = round((time.perf_counter() - started) * 1000, 2)
-        if "logical" in chosen:
+            covered.extend(["RDF 1.1", "ссылки", "циклы"])
+        if "logical_open_world" in chosen:
             started = time.perf_counter()
-            findings.extend(self._logical(document, index))
-            timings["logical"] = round((time.perf_counter() - started) * 1000, 2)
-        if "query" in chosen:
+            logical, engine = self._logical(document, index)
+            engines["logical_open_world"] = engine
+            findings.extend(logical)
+            timings["logical_open_world"] = round((time.perf_counter() - started) * 1000, 2)
+            covered.append("OWL 2 RL")
+            if engine == "owlrl":
+                not_covered.append("OWL DL (полный): нужен сайдкар HermiT")
+        if "constraint_closed_world" in chosen:
             started = time.perf_counter()
-            if queries:
-                results = query_equivalence(document, document, queries)
-                for item in results:
-                    if not item["equal"]:
-                        findings.append(_finding("UOEE-E3010", "L7",
-                                                 f"Контрольный запрос {item['query_id']} не эквивалентен.",
-                                                 item["query_id"], "warning"))
-                covered.append("SPARQL")
+            constraint, engine, constraint_count = self._constraint_mechanism(document, index)
+            engines["constraint_closed_world"] = engine
+            findings.extend(constraint)
+            timings["constraint_closed_world"] = round((time.perf_counter() - started) * 1000, 2)
+            if constraint_count:
+                covered.append("SHACL")
             else:
-                not_covered.append("контрольные запросы не заданы")
-            timings["query"] = round((time.perf_counter() - started) * 1000, 2)
+                not_covered.append("L8: в модели нет ограничений (SHACL-формы не построены)")
+            not_covered.append("L9: словарь единиц не подключён к ревизии")
+        if "data" in chosen:
+            started = time.perf_counter()
+            findings.extend(self._data_mechanism(document, queries))
+            timings["data"] = round((time.perf_counter() - started) * 1000, 2)
+            covered.extend(["реальные данные", "бюджеты §15", "безопасность содержимого"])
+            if not queries:
+                not_covered.append("L7: контрольные запросы не заданы")
         findings.extend(self._performance(timings))
         findings.extend(self._security(document))
+        for mechanism in chosen:
+            badges[mechanism] = self._badge(mechanism, findings, timings, document, queries=queries,
+                                            native_ok=bool(native_ref and adapter_id and self.adapters),
+                                            engines=engines)
         levels_covered, levels_missing = self._coverage(chosen, bool(queries),
                                                       bool(native_ref and adapter_id and self.adapters))
         covered.extend(levels_covered)
@@ -132,7 +188,40 @@ class ValidationService:
         status = "invalid" if any(f["severity"] == "error" for f in findings) else (
             "warning" if findings else "valid")
         return ValidationReport(status=status, level=level, findings=findings, covered=sorted(set(covered)),
-                                not_covered=sorted(set(not_covered)), mechanisms=chosen, timings_ms=timings)
+                                not_covered=sorted(set(not_covered)), mechanisms=chosen, timings_ms=timings,
+                                badges=badges)
+
+    def _badge(self, mechanism: str, findings: list[dict[str, Any]], timings: dict[str, float],
+               document: IRDocument, *, queries: list[dict[str, Any]] | None,
+               native_ok: bool, engines: dict[str, str] | None = None) -> Badge:
+        """Бейдж механизма: свой статус, свои находки, свой движок — общей галочки нет."""
+        levels = MECHANISM_LEVELS[mechanism]
+        own = [f for f in findings if f.get("level") in levels]
+        errors = [f for f in own if f.get("severity") == "error"]
+        engines = {"structural": "rdflib + собственный обход" if native_ok else "собственный обход",
+                   "logical_open_world": "owlrl (OWL 2 RL)",
+                   "constraint_closed_world": "встроенные ограничения",
+                   "data": "jsonschema + контрольные запросы", **(engines or {})}
+        checked = {"structural": "схема 32 типов, идентичность, ссылки, иерархия",
+                   "logical_open_world": "непротиворечивость классов и индивидов, замыкание",
+                   "constraint_closed_world": "SHACL-формы из ограничений модели",
+                   "data": "значения, бюджеты §15, безопасное содержимое"}
+        if mechanism == "constraint_closed_world" and not any(
+                obj.canonical_type == "Constraint" for obj in document.objects):
+            return Badge(mechanism=mechanism, label=BADGE_LABELS[mechanism], status="not_run",
+                         levels=levels, engine=engines[mechanism], findings=0, errors=0,
+                         checked=checked[mechanism],
+                         reason="в модели нет ограничений: SHACL-формы не построены")
+        if mechanism == "data" and queries is None:
+            status = "warning" if own else "valid"
+            return Badge(mechanism=mechanism, label=BADGE_LABELS[mechanism], status=status,
+                         levels=["L10", "L11"], engine=engines[mechanism], findings=len(own),
+                         errors=len(errors), checked=checked[mechanism],
+                         reason="L7 не проверялся: контрольные запросы не заданы")
+        status = "invalid" if errors else ("warning" if own else "valid")
+        return Badge(mechanism=mechanism, label=BADGE_LABELS[mechanism], status=status, levels=levels,
+                     engine=engines[mechanism], findings=len(own), errors=len(errors),
+                     checked=checked[mechanism], reason="")
 
     @staticmethod
     def _coverage(chosen: list[str], has_queries: bool,
@@ -215,7 +304,8 @@ class ValidationService:
                                          obj.native_id, "warning"))
         return findings
 
-    def _logical(self, document: IRDocument, index: GraphIndex) -> list[dict[str, Any]]:
+    def _logical(self, document: IRDocument, index: GraphIndex) -> tuple[list[dict[str, Any]], str]:
+        """Открытый мир: OWL 2 RL через owlrl; без движка честно сообщает о недоступности."""
         findings: list[dict[str, Any]] = []
         disjoint: dict[str, set[str]] = {}
         for obj in document.objects:
@@ -234,19 +324,88 @@ class ValidationService:
                                              f"{klass} и {sorted(conflicts)[0]}", obj.native_id))
         try:
             from owlrl import DeductiveClosure, RDFS_Semantics
-            from rdflib import Graph
-
-            from backend.services.query import document_to_graph
-
-            graph = document_to_graph(document)
-            DeductiveClosure(RDFS_Semantics).expand(graph)
-            nothing = list(graph.triples((None, None, None)))
-            if not nothing and len(document.objects):
-                findings.append(_finding("UOEE-E3008", "L6", "Замыкание пусто при непустой модели",
-                                         None, "warning"))
         except Exception as exc:  # noqa: BLE001 - отсутствие owlrl не должно ломать валидацию
             findings.append(_finding("UOEE-E3008", "L6", f"Логический механизм недоступен: {exc}", None,
                                      "warning"))
+            return findings, "недоступен"
+        from backend.services.query import document_to_graph
+
+        graph = document_to_graph(document)
+        triples_before = len(graph)
+        DeductiveClosure(RDFS_Semantics).expand(graph)
+        if len(graph) == triples_before and triples_before:
+            findings.append(_finding("UOEE-E3008", "L6",
+                                     "Замыкание не добавило утверждений: посылки для вывода отсутствуют",
+                                     None, "warning"))
+        return findings, "owlrl"
+
+    def _constraint_mechanism(self, document: IRDocument, index: GraphIndex
+                              ) -> tuple[list[dict[str, Any]], str, int]:
+        """Закрытый мир: SHACL-формы из ограничений IR; без данных — проверка схемы."""
+        constraints = [obj for obj in document.objects if obj.canonical_type == "Constraint"]
+        if not constraints:
+            return [], "не запускался", 0
+        individuals = [obj for obj in document.objects if obj.canonical_type == "Individual"]
+        if individuals and _shacl_available():
+            return self._shacl(constraints, individuals), "pySHACL", len(constraints)
+        return self._constraints(document), "встроенные ограничения", len(constraints)
+
+    def _shacl(self, constraints: list[Any], individuals: list[Any]) -> list[dict[str, Any]]:
+        """pySHACL: формы minCount из обязательных полей ограничений."""
+        from pyshacl import validate
+        from rdflib import BNode, Graph, Literal, Namespace, RDF, URIRef
+        from rdflib.namespace import SH, XSD
+
+        ex = Namespace("urn:uoee:data:")
+        shapes = Graph()
+        shapes.bind("sh", SH)
+        shapes.bind("ex", ex)
+        data = Graph()
+        data.bind("ex", ex)
+        rule_id = URIRef("urn:uoee:validation:shacl")
+        for obj in individuals:
+            node = URIRef(obj.native_id)
+            for klass in obj.payload.get("types") or []:
+                data.add((node, RDF.type, URIRef(klass)))
+            for name, value in (obj.payload.get("properties") or {}).items():
+                data.add((node, URIRef(f"{obj.native_id}/properties/{name}"), Literal(value)))
+        for number, obj in enumerate(constraints):
+            owner = obj.native_id.rsplit("/required", 1)[0]
+            shape = URIRef(f"urn:uoee:shape:required:{number}")
+            shapes.add((shape, RDF.type, SH.NodeShape))
+            shapes.add((shape, SH.targetClass, URIRef(owner)))
+            for name in obj.payload.get("required") or []:
+                prop = BNode()
+                shapes.add((shape, SH.property, prop))
+                shapes.add((prop, SH.path, URIRef(f"{owner}/properties/{name}")))
+                shapes.add((prop, SH.minCount, Literal(1, datatype=XSD.integer)))
+        conforms, report, _text = validate(data, shacl_graph=shapes, inference="none",
+                                           abort_on_first=False, allow_warnings=True)
+        findings: list[dict[str, Any]] = []
+        if not conforms:
+            for line in report.splitlines():
+                if "Constraint Violation" not in line and "MinCount" not in line:
+                    continue
+                findings.append(_finding("UOEE-E3002", "L8", f"SHACL: {line.strip()[:240]}", rule_id,
+                                         "warning"))
+        return findings
+
+    def _data_mechanism(self, document: IRDocument, queries: list[dict[str, Any]] | None
+                        ) -> list[dict[str, Any]]:
+        """Механизм данных: эквивалентность контрольных запросов и целостность значений."""
+        findings: list[dict[str, Any]] = []
+        if queries:
+            for item in query_equivalence(document, document, queries):
+                if not item["equal"]:
+                    findings.append(_finding("UOEE-E3010", "L7",
+                                             f"Контрольный запрос {item['query_id']} не эквивалентен.",
+                                             item["query_id"], "warning"))
+        for obj in document.objects:
+            for key, value in obj.payload.items():
+                if isinstance(value, float) and value != value:
+                    findings.append(_finding("UOEE-E3011", "L7",
+                                             f"Значение NaN в поле {key} объекта {obj.native_id}",
+                                             obj.native_id, "warning"))
         return findings
 
     def _performance(self, timings: dict[str, float]) -> list[dict[str, Any]]:
