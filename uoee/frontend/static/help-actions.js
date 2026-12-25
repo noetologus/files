@@ -296,6 +296,18 @@
     "help_ru": "Отключает анимации и эффекты для производительности.",
     "help_en": "Disables animations and effects for performance."
   },
+  "export.download": {
+    "ru": "Скачать",
+    "en": "Download",
+    "help_ru": "Скачивает ревизию в выбранном формате, показывает размер и SHA-256.",
+    "help_en": "Downloads the revision in the chosen format and shows size and SHA-256."
+  },
+  "export.format": {
+    "ru": "Формат экспорта",
+    "en": "Export format",
+    "help_ru": "Выбирает формат сериализации ревизии.",
+    "help_en": "Selects the revision serialization format."
+  },
   "extraction.apply": {
     "ru": "Применить",
     "en": "Apply",
@@ -481,6 +493,12 @@
     "en": "Article",
     "help_ru": "Открывает статью справки по элементу.",
     "help_en": "Opens the help article for the element."
+  },
+  "help.close": {
+    "ru": "Закрыть справку",
+    "en": "Close help",
+    "help_ru": "Закрывает панель контекстной справки.",
+    "help_en": "Closes the contextual help panel."
   },
   "help.context": {
     "ru": "Справка",
@@ -854,11 +872,23 @@
     "help_ru": "Откатывает последнюю операцию и удаляет созданную ею ревизию.",
     "help_en": "Reverts the last operation and removes the revision it created."
   },
+  "palette.close": {
+    "ru": "Закрыть палитру",
+    "en": "Close palette",
+    "help_ru": "Закрывает командную палитру без действия.",
+    "help_en": "Closes the command palette without running an action."
+  },
   "palette.open": {
     "ru": "Палитра",
     "en": "Palette",
     "help_ru": "Открывает командную палитру с действиями и переходами.",
     "help_en": "Opens the command palette with actions and routes."
+  },
+  "palette.search": {
+    "ru": "Поиск действия",
+    "en": "Action search",
+    "help_ru": "Фильтрует список действий палитры по строке.",
+    "help_en": "Filters the palette action list by the typed query."
   },
   "passport.cancel": {
     "ru": "Отмена",
@@ -1093,6 +1123,24 @@
     "en": "Theme",
     "help_ru": "Выбирает тему интерфейса.",
     "help_en": "Chooses the interface theme."
+  },
+  "shell.model": {
+    "ru": "Модель",
+    "en": "Model",
+    "help_ru": "Переключает активную модель каталога и сбрасывает выбранную ревизию.",
+    "help_en": "Switches the active catalog model and clears the selected revision."
+  },
+  "shell.revision": {
+    "ru": "Ревизия",
+    "en": "Revision",
+    "help_ru": "Выбирает ревизию модели для всех экранов.",
+    "help_en": "Selects the model revision used by every screen."
+  },
+  "shell.skip": {
+    "ru": "К основному содержимому",
+    "en": "Skip to content",
+    "help_ru": "Переводит фокус на основную область, минуя боковую навигацию.",
+    "help_en": "Moves focus to the main region, skipping the side navigation."
   },
   "snapshot.create": {
     "ru": "Снимок",

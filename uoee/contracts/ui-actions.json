@@ -1,6 +1,6 @@
 {
  "version": "1.0",
- "count": 206,
+ "count": 214,
  "actions": {
   "ai.approve": {
    "ru": "Принять",
@@ -115,6 +115,12 @@
    "en": "AI",
    "help_ru": "Открывает панель ИИ-ассистента.",
    "help_en": "Opens the AI assistant panel."
+  },
+  "capabilities.refresh": {
+   "ru": "Возможности вне P0",
+   "en": "Out-of-scope capabilities",
+   "help_ru": "Показывает десять возможностей, отложенных по §1.4: секцию ТЗ, порт, причину и ADR; вызов такой возможности возвращает UOEE-E9010.",
+   "help_en": "Lists the ten capabilities deferred by §1.4 with the spec section, port, reason and ADR; calling one returns UOEE-E9010."
   },
   "catalog.collapse_all": {
    "ru": "Свернуть",
@@ -290,6 +296,18 @@
    "help_ru": "Отключает анимации и эффекты для производительности.",
    "help_en": "Disables animations and effects for performance."
   },
+  "export.download": {
+   "ru": "Скачать",
+   "en": "Download",
+   "help_ru": "Скачивает ревизию в выбранном формате, показывает размер и SHA-256.",
+   "help_en": "Downloads the revision in the chosen format and shows size and SHA-256."
+  },
+  "export.format": {
+   "ru": "Формат экспорта",
+   "en": "Export format",
+   "help_ru": "Выбирает формат сериализации ревизии.",
+   "help_en": "Selects the revision serialization format."
+  },
   "extraction.apply": {
    "ru": "Применить",
    "en": "Apply",
@@ -356,11 +374,23 @@
    "help_ru": "Считает модуль, потери и impact без мутации.",
    "help_en": "Computes module, losses and impact without mutation."
   },
+  "extraction.seed": {
+   "ru": "Семя выделения",
+   "en": "Seed",
+   "help_ru": "Выбирает предикат выделения и его параметры: классы, пространство имён, запрос или путь.",
+   "help_en": "Chooses the selection predicate and its parameters: types, namespace, query or path."
+  },
   "filter.chip": {
    "ru": "Фильтр",
    "en": "Filter chip",
    "help_ru": "Показывает активные фильтры представления.",
    "help_en": "Shows active view filters."
+  },
+  "filter.kind": {
+   "ru": "Класс рёбер",
+   "en": "Edge kind",
+   "help_ru": "Ограничивает проекцию графа выбранным классом рёбер: иерархия, наследование, логические утверждения, семантические связи, зависимости, ограничения, внешние ссылки.",
+   "help_en": "Restricts the graph projection to the chosen edge kind: hierarchy, inheritance, logical assertions, semantic relations, dependencies, constraints, external references."
   },
   "graph.auto_layout": {
    "ru": "Раскладка",
@@ -434,6 +464,18 @@
    "help_ru": "Закрепляет позицию выделенных узлов.",
    "help_en": "Pins the position of selected nodes."
   },
+  "graph.reduce": {
+   "ru": "Ассистент сокращения",
+   "en": "Reduction assistant",
+   "help_ru": "Показывает предложения по сокращению модели: устаревшие элементы, дубли, элементы без связей; каждое предложение содержит причину, риск и действие.",
+   "help_en": "Lists reduction proposals: deprecated elements, duplicates and orphans; every proposal carries a reason, a risk and an action."
+  },
+  "graph.reduce_apply": {
+   "ru": "Применить сокращение",
+   "en": "Apply reduction",
+   "help_ru": "Удаляет выбранные предложения одной операцией remove с предпросмотром и возможностью отмены.",
+   "help_en": "Removes the proposed elements with a single remove operation that keeps preview and undo."
+  },
   "graph.reset_layout": {
    "ru": "Сброс",
    "en": "Reset",
@@ -452,6 +494,12 @@
    "help_ru": "Открывает статью справки по элементу.",
    "help_en": "Opens the help article for the element."
   },
+  "help.close": {
+   "ru": "Закрыть справку",
+   "en": "Close help",
+   "help_ru": "Закрывает панель контекстной справки.",
+   "help_en": "Closes the contextual help panel."
+  },
   "help.context": {
    "ru": "Справка",
    "en": "Help",
@@ -463,6 +511,12 @@
    "en": "Copy",
    "help_ru": "Копирует пример из справки.",
    "help_en": "Copies the help example."
+  },
+  "help.example_select": {
+   "ru": "Выбрать пример",
+   "en": "Select example",
+   "help_ru": "Выбирает исполняемый пример справки; кнопка «Запустить» прогоняет его в изолированной песочнице.",
+   "help_en": "Selects an executable help example; Run executes it in an isolated sandbox."
   },
   "help.external": {
    "ru": "Документация",
@@ -511,6 +565,36 @@
    "en": "Tour",
    "help_ru": "Запускает обучающий тур по интерфейсу.",
    "help_en": "Starts the guided interface tour."
+  },
+  "help.tour_demo": {
+   "ru": "Демо-тур",
+   "en": "Demo tour",
+   "help_ru": "Создаёт демо-песочницу в отдельной рабочей области и запускает тур.",
+   "help_en": "Creates a demo sandbox in a separate workspace and starts the tour."
+  },
+  "help.tour_later": {
+   "ru": "Позже",
+   "en": "Later",
+   "help_ru": "Откладывает тур: предложение больше не показывается, тур остаётся доступен кнопкой «Тур».",
+   "help_en": "Postpones the tour: the offer is not shown again, the tour stays available through the Tour button."
+  },
+  "help.tour_next": {
+   "ru": "Далее",
+   "en": "Next",
+   "help_ru": "Переходит к следующему шагу тура и подсвечивает его элемент.",
+   "help_en": "Moves to the next tour step and highlights its element."
+  },
+  "help.tour_prev": {
+   "ru": "Назад",
+   "en": "Back",
+   "help_ru": "Возвращает на предыдущий шаг тура без изменения данных модели.",
+   "help_en": "Returns to the previous tour step without changing model data."
+  },
+  "help.tour_skip": {
+   "ru": "Пропустить",
+   "en": "Skip",
+   "help_ru": "Завершает тур досрочно; прогресс помечается как незавершённый.",
+   "help_en": "Ends the tour early; progress is marked as not completed."
   },
   "import.add": {
    "ru": "Добавить",
@@ -728,6 +812,24 @@
    "help_ru": "Показывает обзор графа и позволяет перейти к области.",
    "help_en": "Shows the graph overview and navigates to an area."
   },
+  "namespace.rename": {
+   "ru": "Переименовать пространство",
+   "en": "Rename namespace",
+   "help_ru": "Переименовывает пространство имён новой ревизией: сначала предпросмотр с проверкой коллизий, затем применение; отмена возвращает исходные идентификаторы.",
+   "help_en": "Renames a namespace in a new revision: preview with collision checks first, then apply; undo restores the original identifiers."
+  },
+  "namespace.select": {
+   "ru": "Пространство имён",
+   "en": "Namespace",
+   "help_ru": "Выбирает пространство имён для переименования.",
+   "help_en": "Selects the namespace to rename."
+  },
+  "namespace.target": {
+   "ru": "Новый префикс",
+   "en": "New prefix",
+   "help_ru": "Задаёт новый префикс пространства имён.",
+   "help_en": "Sets the new namespace prefix."
+  },
   "operation.branch": {
    "ru": "Ветка",
    "en": "Branch",
@@ -770,11 +872,23 @@
    "help_ru": "Откатывает последнюю операцию и удаляет созданную ею ревизию.",
    "help_en": "Reverts the last operation and removes the revision it created."
   },
+  "palette.close": {
+   "ru": "Закрыть палитру",
+   "en": "Close palette",
+   "help_ru": "Закрывает командную палитру без действия.",
+   "help_en": "Closes the command palette without running an action."
+  },
   "palette.open": {
    "ru": "Палитра",
    "en": "Palette",
    "help_ru": "Открывает командную палитру с действиями и переходами.",
    "help_en": "Opens the command palette with actions and routes."
+  },
+  "palette.search": {
+   "ru": "Поиск действия",
+   "en": "Action search",
+   "help_ru": "Фильтрует список действий палитры по строке.",
+   "help_en": "Filters the palette action list by the typed query."
   },
   "passport.cancel": {
    "ru": "Отмена",
@@ -800,6 +914,12 @@
    "help_ru": "Переключает блок паспорта: идентичность, свойства, связи и др.",
    "help_en": "Switches the passport block: identity, properties, relations and more."
   },
+  "preview.run": {
+   "ru": "Предпросмотр (Space)",
+   "en": "Preview (Space)",
+   "help_ru": "Запускает предпросмотр операции на текущем экране: что произойдёт, что будет потеряно и как отменить.",
+   "help_en": "Runs the operation preview on the current screen: what happens, what is lost and how to undo."
+  },
   "provenance.native_locator": {
    "ru": "Локатор",
    "en": "Locator",
@@ -817,6 +937,18 @@
    "en": "File",
    "help_ru": "Открывает исходный файл происхождения.",
    "help_en": "Opens the source file of provenance."
+  },
+  "recovery.resume": {
+   "ru": "Продолжить работу",
+   "en": "Resume work",
+   "help_ru": "Открывает голову ветви выбранного рабочего пространства, чтобы продолжить прерванную сессию.",
+   "help_en": "Opens the branch head of the selected workspace to continue an interrupted session."
+  },
+  "recovery.scan": {
+   "ru": "Проверить восстановление",
+   "en": "Scan recovery",
+   "help_ru": "Собирает состояние рабочих пространств: головы ветвей, незавершённые операции и упавшие задания.",
+   "help_en": "Collects workspace state: branch heads, unfinished operations and failed jobs."
   },
   "search.global": {
    "ru": "Поиск",
@@ -992,6 +1124,24 @@
    "help_ru": "Выбирает тему интерфейса.",
    "help_en": "Chooses the interface theme."
   },
+  "shell.model": {
+   "ru": "Модель",
+   "en": "Model",
+   "help_ru": "Переключает активную модель каталога и сбрасывает выбранную ревизию.",
+   "help_en": "Switches the active catalog model and clears the selected revision."
+  },
+  "shell.revision": {
+   "ru": "Ревизия",
+   "en": "Revision",
+   "help_ru": "Выбирает ревизию модели для всех экранов.",
+   "help_en": "Selects the model revision used by every screen."
+  },
+  "shell.skip": {
+   "ru": "К основному содержимому",
+   "en": "Skip to content",
+   "help_ru": "Переводит фокус на основную область, минуя боковую навигацию.",
+   "help_en": "Moves focus to the main region, skipping the side navigation."
+  },
   "snapshot.create": {
    "ru": "Снимок",
    "en": "Snapshot",
@@ -1003,6 +1153,12 @@
    "en": "Counterexample",
    "help_ru": "Ищет контрпример для ограничения.",
    "help_en": "Searches a counterexample for the constraint."
+  },
+  "validation.explain_close": {
+   "ru": "Закрыть статью",
+   "en": "Close article",
+   "help_ru": "Скрывает статью объяснителя и возвращает список находок.",
+   "help_en": "Hides the explainer article and returns to the findings list."
   },
   "validation.explain_error": {
    "ru": "Почему?",
@@ -1088,6 +1244,12 @@
    "help_ru": "Выбирает находку в таблице.",
    "help_en": "Selects a finding in the table."
   },
+  "validation.unsupported": {
+   "ru": "Неподдерживаемые элементы",
+   "en": "Unsupported elements",
+   "help_ru": "Собирает реестр §11.2: аксиомы вне поддерживаемого профиля, элементы вне канонических видов IR, потери разбора источника и пробелы адаптеров форматов — с причиной и предложенным действием.",
+   "help_en": "Builds the §11.2 registry: axioms outside the supported profile, elements outside canonical IR types, source parse losses and adapter gaps — each with a reason and a suggested action."
+  },
   "view.switch": {
    "ru": "Вид",
    "en": "View",
@@ -1123,120 +1285,6 @@
    "en": "Zoom out",
    "help_ru": "Уменьшает масштаб представления.",
    "help_en": "Zooms the view out."
-  },
-  "help.example_select": {
-   "ru": "Выбрать пример",
-   "en": "Select example",
-   "help_ru": "Выбирает исполняемый пример справки; кнопка «Запустить» прогоняет его в изолированной песочнице.",
-   "help_en": "Selects an executable help example; Run executes it in an isolated sandbox."
-  },
-  "preview.run": {
-   "ru": "Предпросмотр (Space)",
-   "en": "Preview (Space)",
-   "help_ru": "Запускает предпросмотр операции на текущем экране: что произойдёт, что будет потеряно и как отменить.",
-   "help_en": "Runs the operation preview on the current screen: what happens, what is lost and how to undo."
-  },
-  "validation.explain_close": {
-   "ru": "Закрыть статью",
-   "en": "Close article",
-   "help_ru": "Скрывает статью объяснителя и возвращает список находок.",
-   "help_en": "Hides the explainer article and returns to the findings list."
-  },
-  "help.tour_next": {
-   "ru": "Далее",
-   "en": "Next",
-   "help_ru": "Переходит к следующему шагу тура и подсвечивает его элемент.",
-   "help_en": "Moves to the next tour step and highlights its element."
-  },
-  "help.tour_prev": {
-   "ru": "Назад",
-   "en": "Back",
-   "help_ru": "Возвращает на предыдущий шаг тура без изменения данных модели.",
-   "help_en": "Returns to the previous tour step without changing model data."
-  },
-  "help.tour_skip": {
-   "ru": "Пропустить",
-   "en": "Skip",
-   "help_ru": "Завершает тур досрочно; прогресс помечается как незавершённый.",
-   "help_en": "Ends the tour early; progress is marked as not completed."
-  },
-  "help.tour_demo": {
-   "ru": "Демо-тур",
-   "en": "Demo tour",
-   "help_ru": "Создаёт демо-песочницу в отдельной рабочей области и запускает тур.",
-   "help_en": "Creates a demo sandbox in a separate workspace and starts the tour."
-  },
-  "extraction.seed": {
-   "ru": "Семя выделения",
-   "en": "Seed",
-   "help_ru": "Выбирает предикат выделения и его параметры: классы, пространство имён, запрос или путь.",
-   "help_en": "Chooses the selection predicate and its parameters: types, namespace, query or path."
-  },
-  "help.tour_later": {
-   "ru": "Позже",
-   "en": "Later",
-   "help_ru": "Откладывает тур: предложение больше не показывается, тур остаётся доступен кнопкой «Тур».",
-   "help_en": "Postpones the tour: the offer is not shown again, the tour stays available through the Tour button."
-  },
-  "validation.unsupported": {
-   "ru": "Неподдерживаемые элементы",
-   "en": "Unsupported elements",
-   "help_ru": "Собирает реестр §11.2: аксиомы вне поддерживаемого профиля, элементы вне канонических видов IR, потери разбора источника и пробелы адаптеров форматов — с причиной и предложенным действием.",
-   "help_en": "Builds the §11.2 registry: axioms outside the supported profile, elements outside canonical IR types, source parse losses and adapter gaps — each with a reason and a suggested action."
-  },
-  "filter.kind": {
-   "ru": "Класс рёбер",
-   "en": "Edge kind",
-   "help_ru": "Ограничивает проекцию графа выбранным классом рёбер: иерархия, наследование, логические утверждения, семантические связи, зависимости, ограничения, внешние ссылки.",
-   "help_en": "Restricts the graph projection to the chosen edge kind: hierarchy, inheritance, logical assertions, semantic relations, dependencies, constraints, external references."
-  },
-  "graph.reduce": {
-   "ru": "Ассистент сокращения",
-   "en": "Reduction assistant",
-   "help_ru": "Показывает предложения по сокращению модели: устаревшие элементы, дубли, элементы без связей; каждое предложение содержит причину, риск и действие.",
-   "help_en": "Lists reduction proposals: deprecated elements, duplicates and orphans; every proposal carries a reason, a risk and an action."
-  },
-  "graph.reduce_apply": {
-   "ru": "Применить сокращение",
-   "en": "Apply reduction",
-   "help_ru": "Удаляет выбранные предложения одной операцией remove с предпросмотром и возможностью отмены.",
-   "help_en": "Removes the proposed elements with a single remove operation that keeps preview and undo."
-  },
-  "namespace.select": {
-   "ru": "Пространство имён",
-   "en": "Namespace",
-   "help_ru": "Выбирает пространство имён для переименования.",
-   "help_en": "Selects the namespace to rename."
-  },
-  "namespace.target": {
-   "ru": "Новый префикс",
-   "en": "New prefix",
-   "help_ru": "Задаёт новый префикс пространства имён.",
-   "help_en": "Sets the new namespace prefix."
-  },
-  "namespace.rename": {
-   "ru": "Переименовать пространство",
-   "en": "Rename namespace",
-   "help_ru": "Переименовывает пространство имён новой ревизией: сначала предпросмотр с проверкой коллизий, затем применение; отмена возвращает исходные идентификаторы.",
-   "help_en": "Renames a namespace in a new revision: preview with collision checks first, then apply; undo restores the original identifiers."
-  },
-  "recovery.scan": {
-   "ru": "Проверить восстановление",
-   "en": "Scan recovery",
-   "help_ru": "Собирает состояние рабочих пространств: головы ветвей, незавершённые операции и упавшие задания.",
-   "help_en": "Collects workspace state: branch heads, unfinished operations and failed jobs."
-  },
-  "recovery.resume": {
-   "ru": "Продолжить работу",
-   "en": "Resume work",
-   "help_ru": "Открывает голову ветви выбранного рабочего пространства, чтобы продолжить прерванную сессию.",
-   "help_en": "Opens the branch head of the selected workspace to continue an interrupted session."
-  },
-  "capabilities.refresh": {
-   "ru": "Возможности вне P0",
-   "en": "Out-of-scope capabilities",
-   "help_ru": "Показывает десять возможностей, отложенных по §1.4: секцию ТЗ, порт, причину и ADR; вызов такой возможности возвращает UOEE-E9010.",
-   "help_en": "Lists the ten capabilities deferred by §1.4 with the spec section, port, reason and ADR; calling one returns UOEE-E9010."
   }
  }
 }

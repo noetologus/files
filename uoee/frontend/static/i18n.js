@@ -475,7 +475,9 @@
 
 
 
-/* BEGIN GENERATED UI */
+
+  
+  /* BEGIN GENERATED UI */
   Object.assign(ru, {
     "act.ai.approve": "Принять",
     "act.ai.check_sem": "Семантика",
@@ -526,6 +528,8 @@
     "act.diff.right": "Справа",
     "act.diff.view": "Вид",
     "act.effects.off": "Эффекты",
+    "act.export.download": "Скачать",
+    "act.export.format": "Формат экспорта",
     "act.extraction.apply": "Применить",
     "act.extraction.boundary": "Границы",
     "act.extraction.cancel": "Отмена",
@@ -557,6 +561,7 @@
     "act.graph.reset_layout": "Сброс",
     "act.graph.save_view": "Сохранить вид",
     "act.help.article": "Статья",
+    "act.help.close": "Закрыть справку",
     "act.help.context": "Справка",
     "act.help.copy": "Копировать",
     "act.help.example_select": "Выбрать пример",
@@ -619,7 +624,9 @@
     "act.operation.rollback": "Откат",
     "act.operation.snapshot": "Снимок",
     "act.operation.undo": "Отменить",
+    "act.palette.close": "Закрыть палитру",
     "act.palette.open": "Палитра",
+    "act.palette.search": "Поиск действия",
     "act.passport.cancel": "Отмена",
     "act.passport.edit": "Править",
     "act.passport.save": "Сохранить",
@@ -659,6 +666,9 @@
     "act.settings.save": "Сохранить",
     "act.settings.telemetry": "Телеметрия",
     "act.settings.theme": "Тема",
+    "act.shell.model": "Модель",
+    "act.shell.revision": "Ревизия",
+    "act.shell.skip": "К основному содержимому",
     "act.snapshot.create": "Снимок",
     "act.validation.counterexample": "Контрпример",
     "act.validation.explain_close": "Закрыть статью",
@@ -905,6 +915,17 @@
     "help.workbench.recovery_resume": "Открывает голову ветви выбранного рабочего пространства, чтобы продолжить прерванную сессию.",
     "help.settings.capabilities": "Показывает десять возможностей, отложенных по §1.4: секцию ТЗ, порт, причину и ADR; вызов такой возможности возвращает UOEE-E9010.",
     "help.settings.capabilities": "Показывает десять возможностей, отложенных по §1.4: секцию ТЗ, порт, причину и ADR; вызов такой возможности возвращает UOEE-E9010.",
+    "help.shell.skip": "Переводит фокус на основную область, минуя боковую навигацию.",
+    "help.shell.model": "Переключает активную модель каталога и сбрасывает выбранную ревизию.",
+    "help.shell.revision": "Выбирает ревизию модели для всех экранов.",
+    "help.shell.theme": "Выбирает тему интерфейса.",
+    "help.shell.help_close": "Закрывает панель контекстной справки.",
+    "help.shell.palette_search": "Фильтрует список действий палитры по строке.",
+    "help.shell.palette_close": "Закрывает командную палитру без действия.",
+    "help.dashboard.open_graph": "Открывает модель в рабочей области графа.",
+    "help.dashboard.validation": "Открывает валидацию на структурном уровне.",
+    "help.export.format": "Выбирает формат сериализации ревизии.",
+    "help.export.download": "Скачивает ревизию в выбранном формате, показывает размер и SHA-256.",
     "empty.dashboard.title": "Пока нет ни одной модели",
     "empty.dashboard.hint": "Начните с импорта файла онтологии — Turtle, OWL, JSON Schema или архива. Дашборд покажет статистику после первого импорта.",
     "empty.catalog.title": "Каталог пуст",
@@ -1154,7 +1175,18 @@
     "ui.title.ui.wb.btn.recovery_scan": "Проверить восстановление · workbench",
     "ui.title.ui.wb.btn.recovery_resume": "Продолжить работу · workbench",
     "ui.title.ui.set.panel.capabilities": "Возможности вне P0 · settings",
-    "ui.title.ui.set.btn.capabilities": "Возможности вне P0 · settings"
+    "ui.title.ui.set.btn.capabilities": "Возможности вне P0 · settings",
+    "ui.title.ui.shell.link.skip": "К основному содержимому · shell",
+    "ui.title.ui.shell.top.sel.model": "Модель · shell",
+    "ui.title.ui.shell.top.sel.revision": "Ревизия · shell",
+    "ui.title.ui.shell.top.btn.theme": "Тема · shell",
+    "ui.title.ui.shell.top.btn.help_close": "Закрыть справку · shell",
+    "ui.title.ui.shell.top.inp.palette_search": "Поиск действия · shell",
+    "ui.title.ui.shell.top.btn.palette_close": "Закрыть палитру · shell",
+    "ui.title.ui.dash.btn.open_graph": "Открыть · dashboard",
+    "ui.title.ui.dash.btn.validation": "Структура · dashboard",
+    "ui.title.ui.exp.sel.format": "Формат экспорта · export",
+    "ui.title.ui.exp.btn.download": "Скачать · export"
   });
   Object.assign(en, {
     "act.ai.approve": "Approve",
@@ -1206,6 +1238,8 @@
     "act.diff.right": "Right",
     "act.diff.view": "View",
     "act.effects.off": "Effects",
+    "act.export.download": "Download",
+    "act.export.format": "Export format",
     "act.extraction.apply": "Apply",
     "act.extraction.boundary": "Boundary",
     "act.extraction.cancel": "Cancel",
@@ -1237,6 +1271,7 @@
     "act.graph.reset_layout": "Reset",
     "act.graph.save_view": "Save view",
     "act.help.article": "Article",
+    "act.help.close": "Close help",
     "act.help.context": "Help",
     "act.help.copy": "Copy",
     "act.help.example_select": "Select example",
@@ -1299,7 +1334,9 @@
     "act.operation.rollback": "Rollback",
     "act.operation.snapshot": "Snapshot",
     "act.operation.undo": "Undo",
+    "act.palette.close": "Close palette",
     "act.palette.open": "Palette",
+    "act.palette.search": "Action search",
     "act.passport.cancel": "Cancel",
     "act.passport.edit": "Edit",
     "act.passport.save": "Save",
@@ -1339,6 +1376,9 @@
     "act.settings.save": "Save",
     "act.settings.telemetry": "Telemetry",
     "act.settings.theme": "Theme",
+    "act.shell.model": "Model",
+    "act.shell.revision": "Revision",
+    "act.shell.skip": "Skip to content",
     "act.snapshot.create": "Snapshot",
     "act.validation.counterexample": "Counterexample",
     "act.validation.explain_close": "Close article",
@@ -1585,6 +1625,17 @@
     "help.workbench.recovery_resume": "Opens the branch head of the selected workspace to continue an interrupted session.",
     "help.settings.capabilities": "Lists the ten capabilities deferred by §1.4 with the spec section, port, reason and ADR; calling one returns UOEE-E9010.",
     "help.settings.capabilities": "Lists the ten capabilities deferred by §1.4 with the spec section, port, reason and ADR; calling one returns UOEE-E9010.",
+    "help.shell.skip": "Moves focus to the main region, skipping the side navigation.",
+    "help.shell.model": "Switches the active catalog model and clears the selected revision.",
+    "help.shell.revision": "Selects the model revision used by every screen.",
+    "help.shell.theme": "Chooses the interface theme.",
+    "help.shell.help_close": "Closes the contextual help panel.",
+    "help.shell.palette_search": "Filters the palette action list by the typed query.",
+    "help.shell.palette_close": "Closes the command palette without running an action.",
+    "help.dashboard.open_graph": "Opens the model in the graph workbench.",
+    "help.dashboard.validation": "Opens validation at the structural level.",
+    "help.export.format": "Selects the revision serialization format.",
+    "help.export.download": "Downloads the revision in the chosen format and shows size and SHA-256.",
     "empty.dashboard.title": "No models yet",
     "empty.dashboard.hint": "Start by importing an ontology file — Turtle, OWL, JSON Schema or an archive. The dashboard fills in after the first import.",
     "empty.catalog.title": "The catalog is empty",
@@ -1834,9 +1885,21 @@
     "ui.title.ui.wb.btn.recovery_scan": "Scan recovery · workbench",
     "ui.title.ui.wb.btn.recovery_resume": "Resume work · workbench",
     "ui.title.ui.set.panel.capabilities": "Out-of-scope capabilities · settings",
-    "ui.title.ui.set.btn.capabilities": "Out-of-scope capabilities · settings"
+    "ui.title.ui.set.btn.capabilities": "Out-of-scope capabilities · settings",
+    "ui.title.ui.shell.link.skip": "Skip to content · shell",
+    "ui.title.ui.shell.top.sel.model": "Model · shell",
+    "ui.title.ui.shell.top.sel.revision": "Revision · shell",
+    "ui.title.ui.shell.top.btn.theme": "Theme · shell",
+    "ui.title.ui.shell.top.btn.help_close": "Close help · shell",
+    "ui.title.ui.shell.top.inp.palette_search": "Action search · shell",
+    "ui.title.ui.shell.top.btn.palette_close": "Close palette · shell",
+    "ui.title.ui.dash.btn.open_graph": "Open · dashboard",
+    "ui.title.ui.dash.btn.validation": "Structural · dashboard",
+    "ui.title.ui.exp.sel.format": "Export format · export",
+    "ui.title.ui.exp.btn.download": "Download · export"
   });
-  /* END GENERATED UI */  const state = { lang: localStorage.getItem("uoee.lang") || "ru" };
+  /* END GENERATED UI */
+  const state = { lang: localStorage.getItem("uoee.lang") || "ru" };
   function t(key, params) {
     const dict = state.lang === "en" ? en : ru;
     let value = dict[key] !== undefined ? dict[key] : (ru[key] !== undefined ? ru[key] : key);

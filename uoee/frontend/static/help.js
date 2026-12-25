@@ -143,6 +143,7 @@
     dashboard: "wb", graph: "wb", element: "pp", extraction: "ex", validation: "val",
     matching: "map", composition: "cmp", diff: "diff", ai: "ai", export: "set",
     ops: "tl", settings: "hp", catalog: "catalog", import: "import", shell: "hp",
+    dash: "wb", exp: "set",
   };
   const EXAMPLES = {
     wb: "SELECT ?s ?p ?o WHERE { ?s ?p ?o } LIMIT 10",

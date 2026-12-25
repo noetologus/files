@@ -42,9 +42,10 @@
         kpi("dashboard.operations", (operations.operations || []).length)),
       h("div", { class: "row" },
         h("button", { i18n: "dashboard.open_import", ui: "ui.shell.top.btn.import", act: "import.open", help: "import" }),
-        h("button", { class: "secondary", i18n: "dashboard.open_graph", act: "catalog.open",
-          data: { model: state.modelId || "" } }),
-        h("button", { class: "secondary", i18n: "nav.validation", act: "validation.open.structural" })),
+        h("button", { class: "secondary", i18n: "dashboard.open_graph", ui: "ui.dash.btn.open_graph",
+          act: "catalog.open", data: { model: state.modelId || "" } }),
+        h("button", { class: "secondary", i18n: "nav.validation", ui: "ui.dash.btn.validation",
+          act: "validation.open.structural" })),
       h("div", { class: "split" },
         card("dashboard.recent", table(
           [t("app.model"), t("catalog.profile"), t("catalog.elements"), t("catalog.open")],

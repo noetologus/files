@@ -889,6 +889,50 @@
   "ui.set.btn.capabilities": {
     "act": "capabilities.refresh",
     "kind": "button"
+  },
+  "ui.shell.link.skip": {
+    "act": "shell.skip",
+    "kind": "link"
+  },
+  "ui.shell.top.sel.model": {
+    "act": "shell.model",
+    "kind": "select"
+  },
+  "ui.shell.top.sel.revision": {
+    "act": "shell.revision",
+    "kind": "select"
+  },
+  "ui.shell.top.btn.theme": {
+    "act": "settings.theme",
+    "kind": "button"
+  },
+  "ui.shell.top.btn.help_close": {
+    "act": "help.close",
+    "kind": "button"
+  },
+  "ui.shell.top.inp.palette_search": {
+    "act": "palette.search",
+    "kind": "input"
+  },
+  "ui.shell.top.btn.palette_close": {
+    "act": "palette.close",
+    "kind": "button"
+  },
+  "ui.dash.btn.open_graph": {
+    "act": "catalog.open",
+    "kind": "button"
+  },
+  "ui.dash.btn.validation": {
+    "act": "validation.open.structural",
+    "kind": "button"
+  },
+  "ui.exp.sel.format": {
+    "act": "export.format",
+    "kind": "select"
+  },
+  "ui.exp.btn.download": {
+    "act": "export.download",
+    "kind": "button"
   }
 };
 })();

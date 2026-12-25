@@ -121,16 +121,18 @@ def main() -> int:
     path = ROOT / "frontend" / "static" / "i18n.js"
     text = path.read_text(encoding="utf-8")
     block = build_block()
-    if BEGIN in text and END in text:
-        # Склеиваем все накопленные блоки в один: повторный запуск не должен плодить копии.
-        pattern = re.compile(r"[ \t]*/\* BEGIN GENERATED UI \*/.*?/\* END GENERATED UI \*/",
-                             re.DOTALL)
-        text = pattern.sub("", text, count=0)
-        first = text.find("  const state = { lang:")
-        text = text[:first] + block.lstrip() + text[first:]
-    else:
-        marker = "  const state = { lang:"
-        text = text.replace(marker, block + "\n" + marker, 1)
+    # Удаляем все накопленные блоки (маркеры могут стоять с любым отступом),
+    # поэтому повторный запуск не плодит копии.
+    pattern = re.compile(r"[ \t]*/\* BEGIN GENERATED UI \*/.*?/\* END GENERATED UI \*/[ \t]*",
+                         re.DOTALL)
+    text = pattern.sub("", text)
+    anchor = text.find("const state = { lang:")
+    if anchor < 0:
+        raise SystemExit("i18n.js: не найден якорь const state")
+    if not text[:anchor].endswith("\n"):
+        text = text[:anchor] + "\n" + text[anchor:]
+        anchor += 1
+    text = text[:anchor] + block.rstrip() + "\n  " + text[anchor:]
     path.write_text(text, encoding="utf-8")
     write_action_help()
     write_ui_map()

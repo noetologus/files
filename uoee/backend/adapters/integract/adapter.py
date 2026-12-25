@@ -311,6 +311,13 @@ class IntegractAdapter(BaseAdapter):
                 if len(parts) >= 5:
                     links.append({"s": parts[1], "k": relation_kind, "t": parts[3],
                                   "w": payload.get("native_weight"), "d": obj.description})
+        if not (nodes or links) and doc.objects:
+            nodes = [{"i": obj.native_id, "t": obj.canonical_type, "l": obj.preferred_label}
+                     for obj in doc.objects]
+            index = {obj.internal_uid: obj for obj in doc.objects}
+            links = [{"s": index[edge.src_uid].native_id if edge.src_uid in index else edge.src_uid,
+                      "k": edge.kind, "t": index[edge.dst_uid].native_id if edge.dst_uid in index
+                      else edge.dst_uid, "d": edge.interpretation} for edge in doc.edges]
         content = json.dumps({"n": nodes, "x": links, "q": quiz, "lex": lex}, ensure_ascii=False)
         return ExportArtifact(format_id=PROFILE, filename="integract.export.json", content=content,
                               sha256=hashlib.sha256(content.encode()).hexdigest(),

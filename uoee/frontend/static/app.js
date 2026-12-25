@@ -213,19 +213,11 @@
     }
     const model = document.getElementById("model-select");
     if (model) {
-      model.addEventListener("change", function () {
-        state.modelId = model.value;
-        state.revisionId = null;
-        U.refreshRevisions().then(function () { U.render(); });
-      });
+      model.addEventListener("change", function () { U.act("shell.model", { node: model }); });
     }
     const revision = document.getElementById("revision-select");
     if (revision) {
-      revision.addEventListener("change", function () {
-        state.revisionId = revision.value;
-        U.persist();
-        U.render();
-      });
+      revision.addEventListener("change", function () { U.act("shell.revision", { node: revision }); });
     }
     const theme = document.getElementById("theme-toggle");
     if (theme) {
@@ -256,25 +248,23 @@
     export: async function () {
       if (!U.needRevision()) { return h("p", { class: "muted", i18n: "element.select" }); }
       const formats = await api.exportFormats().catch(function () { return { formats: [] }; });
-      const select = h("select", {}, (formats.formats || []).map(function (item) {
-        const id = item.id || item.format_id || item;
-        return h("option", { value: id, text: id });
-      }));
-      const output = h("div", { class: "stack" });
+      const select = h("select", { ui: "ui.exp.sel.format", act: "export.format", help: "export" },
+        (formats.formats || []).map(function (item) {
+          const id = item.id || item.format_id || item;
+          return h("option", { value: id, text: id });
+        }));
+      if (!state.exportFormat && select.value) {
+        state.exportFormat = select.value;
+        U.persist();
+      }
+      select.value = state.exportFormat || select.value;
+      const payload = state.lastExport;
       return h("div", { class: "stack" },
         U.trainer("export"),
         h("div", { class: "row" }, select,
-          h("button", { text: t("app.download"), onclick: async function () {
-            try {
-              const payload = await api.exportRevision(state.revisionId, select.value);
-              state.lastExport = payload;
-              U.downloadJson("uoee-export-" + select.value + ".json", payload);
-              output.innerHTML = "";
-              output.append(U.helpers.jsonBlock({ format: payload.format_id, sha256: payload.sha256,
-                lossless: payload.lossless, bytes: (payload.content || "").length }));
-            } catch (error) { U.fail(error); }
-          } })),
-        output);
+          h("button", { i18n: "app.download", ui: "ui.exp.btn.download", act: "export.download" })),
+        payload ? U.helpers.jsonBlock({ format: payload.format_id, sha256: payload.sha256,
+          lossless: payload.lossless, bytes: (payload.content || "").length }) : null);
     },
   };
 

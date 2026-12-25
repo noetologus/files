@@ -145,10 +145,20 @@ class TabularAdapter(BaseAdapter):
         rows = [obj for obj in doc.objects if obj.canonical_type == "Concept" and obj.native_type == "row"]
         columns = sorted({column for row in rows for column in row.payload.get("row", {})})
         buffer = io.StringIO()
-        writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
-        writer.writeheader()
-        for row in sorted(rows, key=lambda r: r.payload.get("row_number", 0)):
-            writer.writerow({column: row.payload.get("row", {}).get(column, "") for column in columns})
+        if columns or not (doc.objects or doc.edges):
+            writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
+            writer.writeheader()
+            for row in sorted(rows, key=lambda r: r.payload.get("row_number", 0)):
+                writer.writerow({column: row.payload.get("row", {}).get(column, "") for column in columns})
+        else:
+            writer = csv.writer(buffer, lineterminator="\n")
+            writer.writerow(["subject", "predicate", "object"])
+            objects = {obj.internal_uid: obj for obj in doc.objects}
+            for edge in doc.edges:
+                src = objects.get(edge.src_uid)
+                dst = objects.get(edge.dst_uid)
+                writer.writerow([src.native_id if src else edge.src_uid, edge.native_predicate,
+                                 dst.native_id if dst else edge.dst_uid])
         content = buffer.getvalue()
         return ExportArtifact(format_id="csv.tabular", filename="export.csv", content=content,
                               sha256=hashlib.sha256(content.encode()).hexdigest(), media_type="text/csv")

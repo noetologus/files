@@ -16,7 +16,9 @@
       "ai": "ai",
       "tl": "timeline",
       "set": "settings",
-      "hp": "help"
+      "hp": "help",
+      "dash": "dashboard",
+      "exp": "export"
     },
     "keys": {
       "id": "идентификатор и data-testid",
@@ -3122,6 +3124,142 @@
       },
       "req": [
         "REQ-UI-039"
+      ]
+    },
+    {
+      "id": "ui.shell.link.skip",
+      "kind": "link",
+      "act": "shell.skip",
+      "eff": {
+        "type": "state",
+        "key": "focus_main"
+      },
+      "req": [
+        "REQ-UI-010"
+      ]
+    },
+    {
+      "id": "ui.shell.top.sel.model",
+      "kind": "select",
+      "act": "shell.model",
+      "eff": {
+        "type": "state",
+        "key": "model_id"
+      },
+      "req": [
+        "REQ-UI-010",
+        "REQ-IM-001"
+      ]
+    },
+    {
+      "id": "ui.shell.top.sel.revision",
+      "kind": "select",
+      "act": "shell.revision",
+      "eff": {
+        "type": "state",
+        "key": "revision_id"
+      },
+      "req": [
+        "REQ-UI-010",
+        "REQ-UI-090"
+      ]
+    },
+    {
+      "id": "ui.shell.top.btn.theme",
+      "kind": "button",
+      "act": "settings.theme",
+      "eff": {
+        "type": "state",
+        "key": "theme"
+      },
+      "req": [
+        "REQ-UI-010"
+      ]
+    },
+    {
+      "id": "ui.shell.top.btn.help_close",
+      "kind": "button",
+      "act": "help.close",
+      "eff": {
+        "type": "state",
+        "key": "help_panel"
+      },
+      "req": [
+        "REQ-HP-001"
+      ]
+    },
+    {
+      "id": "ui.shell.top.inp.palette_search",
+      "kind": "input",
+      "act": "palette.search",
+      "eff": {
+        "type": "state",
+        "key": "palette_query"
+      },
+      "req": [
+        "REQ-UI-012"
+      ]
+    },
+    {
+      "id": "ui.shell.top.btn.palette_close",
+      "kind": "button",
+      "act": "palette.close",
+      "eff": {
+        "type": "state",
+        "key": "palette"
+      },
+      "req": [
+        "REQ-UI-012"
+      ]
+    },
+    {
+      "id": "ui.dash.btn.open_graph",
+      "kind": "button",
+      "act": "catalog.open",
+      "eff": {
+        "type": "route",
+        "path": "workbench"
+      },
+      "req": [
+        "REQ-UI-020"
+      ]
+    },
+    {
+      "id": "ui.dash.btn.validation",
+      "kind": "button",
+      "act": "validation.open.structural",
+      "eff": {
+        "type": "route",
+        "path": "validation"
+      },
+      "req": [
+        "REQ-VA-001"
+      ]
+    },
+    {
+      "id": "ui.exp.sel.format",
+      "kind": "select",
+      "act": "export.format",
+      "eff": {
+        "type": "state",
+        "key": "export_format"
+      },
+      "req": [
+        "REQ-IM-011"
+      ]
+    },
+    {
+      "id": "ui.exp.btn.download",
+      "kind": "button",
+      "act": "export.download",
+      "eff": {
+        "type": "api",
+        "method": "GET",
+        "path": "/export/{revision_id}"
+      },
+      "req": [
+        "REQ-IM-011",
+        "REQ-EX-007"
       ]
     }
   ]

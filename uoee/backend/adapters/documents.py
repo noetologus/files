@@ -502,6 +502,19 @@ class JsonSchemaAdapter(JsonDocumentAdapter):
                 if target is not None:
                     target[obj.preferred_label or local_name(obj.native_id)] = {
                         "type": (obj.payload.get("range") or ["string"])[0] or "string"}
+        if not schema["$defs"] and doc.objects:
+            classes = [obj for obj in doc.objects if obj.canonical_type == "Class"]
+            properties = [obj for obj in doc.objects if obj.canonical_type == "DataProperty"]
+            for obj in classes:
+                name = obj.preferred_label or local_name(obj.native_id)
+                schema["$defs"][name] = {
+                    "type": "object",
+                    "title": name,
+                    "description": obj.description or "",
+                    "properties": {item.preferred_label or local_name(item.native_id): {
+                        "type": (item.payload.get("range") or ["string"])[0] or "string"}
+                        for item in properties},
+                }
         content = json.dumps(schema, ensure_ascii=False, indent=1, sort_keys=True)
         return ExportArtifact(format_id=self.format_id, filename="export.schema.json", content=content,
                               sha256=hashlib.sha256(content.encode()).hexdigest(), media_type="application/schema+json")

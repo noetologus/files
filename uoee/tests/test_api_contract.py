@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import json
 
 import pytest
 
@@ -162,6 +163,24 @@ def test_export_formats_and_artifact(client, imported) -> None:
     download = client.get(f"/api/v1/export/{imported['revision_id']}",
                           params={"format": "turtle", "download": "true"})
     assert download.headers["X-Lossless"] in ("true", "false")
+
+
+def test_export_foreign_profiles_are_not_empty(client, imported) -> None:
+    """Export: чужая native-модель даёт общую проекцию, а не пустой артефакт."""
+    revision = imported["revision_id"]
+
+    def artifact(format_id: str) -> str:
+        response = client.get(f"/api/v1/export/{revision}", params={"format_id": format_id})
+        assert response.status_code == 200, response.text
+        return response.json()["content"]
+
+    csv_content = artifact("csv.tabular")
+    assert csv_content.splitlines()[0] == "subject,predicate,object"
+    assert len(csv_content.splitlines()) > 1
+    assert '"source": "ir"' in artifact("zip")
+    assert len(json.loads(artifact("jsonschema.2020-12"))["$defs"]) >= 2
+    integract = artifact("integract.v9")
+    assert '"n": [' in integract and len(integract) > 200
 
 
 def test_errors_use_spec_codes(client) -> None:

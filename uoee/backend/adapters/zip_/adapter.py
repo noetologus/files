@@ -152,7 +152,14 @@ class ZipAdapter(BaseAdapter):
         doc = self.ir_document(ir_revision)
         manifest = [{"path": obj.payload.get("path"), "sha256": obj.payload.get("sha256")}
                     for obj in doc.objects if obj.native_type == "zip:entry"]
-        content = json.dumps({"manifest": manifest}, ensure_ascii=False, indent=1)
+        if manifest or not doc.objects:
+            payload: dict[str, Any] = {"manifest": manifest}
+        else:
+            payload = {"manifest": [{"path": obj.native_id, "sha256": obj.payload.get("sha256")}
+                                    for obj in doc.objects],
+                       "source": "ir",
+                       "note": "Пакет собран из IR-ревизии: каждый объект — отдельный файл-описание."}
+        content = json.dumps(payload, ensure_ascii=False, indent=1)
         return ExportArtifact(format_id="zip", filename="manifest.json", content=content,
                               sha256=hashlib.sha256(content.encode()).hexdigest(),
                               media_type="application/json")

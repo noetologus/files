@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/static/styles.css?b=__BUILD__">
 </head>
 <body>
-<a class="skip" href="#main" data-i18n="app.skip">К основному содержимому</a>
+<a class="skip" href="#main" data-i18n="app.skip" data-ui="ui.shell.link.skip" data-help="shell">К основному содержимому</a>
 <header class="topbar">
   <div class="brand">
     <span class="logo" aria-hidden="true">◈</span>
@@ -23,11 +23,11 @@
     </label>
     <label class="field">
       <span data-i18n="app.model">Модель</span>
-      <select id="model-select" aria-label="Модель"></select>
+      <select id="model-select" aria-label="Модель" data-ui="ui.shell.top.sel.model" data-help="shell"></select>
     </label>
     <label class="field">
       <span data-i18n="app.revision">Ревизия</span>
-      <select id="revision-select" aria-label="Ревизия"></select>
+      <select id="revision-select" aria-label="Ревизия" data-ui="ui.shell.top.sel.revision" data-help="shell"></select>
     </label>
     <input id="global-search" type="search" data-ui="ui.shell.top.inp.search" data-help="shell"
            data-i18n-placeholder="app.search_placeholder"
@@ -70,7 +70,8 @@
       <option value="ru">RU</option>
       <option value="en">EN</option>
     </select>
-    <button id="theme-toggle" class="ghost" type="button" data-i18n-title="app.theme" title="Тема">◐</button>
+    <button id="theme-toggle" class="ghost" type="button" data-i18n-title="app.theme" title="Тема"
+            data-ui="ui.shell.top.btn.theme" data-help="shell">◐</button>
   </div>
 </header>
 <div class="layout">
@@ -87,7 +88,8 @@
   <aside id="help-panel" class="help-panel" hidden aria-label="Справка">
     <header>
       <h2 id="help-title" data-i18n="app.help_title">Справка</h2>
-      <button id="help-close" class="ghost" type="button" aria-label="Закрыть">×</button>
+      <button id="help-close" class="ghost" type="button" aria-label="Закрыть"
+              data-ui="ui.shell.top.btn.help_close" data-help="shell">×</button>
     </header>
     <div id="help-body"></div>
   </aside>
@@ -95,8 +97,10 @@
 <aside id="tour-card" class="tour-card" hidden aria-label="Тур по интерфейсу"></aside>
   <dialog id="palette" class="palette" aria-label="Командная палитра">
   <header>
-    <input id="palette-input" type="search" data-i18n-placeholder="act.help.search" placeholder="Поиск действия">
-    <button id="palette-close" class="ghost" type="button" aria-label="Закрыть">×</button>
+    <input id="palette-input" type="search" data-i18n-placeholder="act.help.search" placeholder="Поиск действия"
+           data-ui="ui.shell.top.inp.palette_search" data-help="shell">
+    <button id="palette-close" class="ghost" type="button" aria-label="Закрыть"
+            data-ui="ui.shell.top.btn.palette_close" data-help="shell">×</button>
   </header>
   <ul id="palette-list" class="list"></ul>
 </dialog>

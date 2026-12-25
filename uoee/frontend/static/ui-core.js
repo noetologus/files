@@ -296,7 +296,11 @@
           node.disabled = !trainerRendered(guardKey);
           window.setTimeout(syncApplyGuards, 0);
         }
-        node.addEventListener("click", function (event) { run(value, { node: node, event: event }); });
+        if (node.tagName === "SELECT") {
+          node.addEventListener("change", function (event) { run(value, { node: node, event: event }); });
+        } else {
+          node.addEventListener("click", function (event) { run(value, { node: node, event: event }); });
+        }
       }
       else if (key === "value") { node.value = value; }
       else { node.setAttribute(key, value); }
@@ -1432,6 +1436,49 @@
       setScreen("settings");
     },
     "help.external": function () { window.open("/docs", "_blank"); },
+    "palette.close": function () {
+      const dialog = document.getElementById("palette");
+      if (dialog && dialog.open) { dialog.close(); }
+    },
+    "shell.skip": function () {
+      const main = document.getElementById("main");
+      if (main) { main.focus(); }
+    },
+    "shell.model": function (ctx) {
+      const value = ctx && ctx.node ? String(ctx.node.value || "") : "";
+      if (!value) { return; }
+      state.modelId = value;
+      state.revisionId = null;
+      persist();
+      return refreshRevisions().then(function () { U.render(); });
+    },
+    "shell.revision": function (ctx) {
+      state.revisionId = (ctx && ctx.node ? String(ctx.node.value || "") : "") || null;
+      persist();
+      U.render();
+    },
+    "help.close": function () {
+      const panel = document.getElementById("help-panel");
+      if (panel) { panel.hidden = true; }
+    },
+    "palette.search": function (ctx) {
+      state.paletteQuery = ctx && ctx.node ? String(ctx.node.value || "") : "";
+      if (paletteFilter) { paletteFilter(state.paletteQuery); }
+    },
+    "export.format": function (ctx) {
+      state.exportFormat = ctx && ctx.node ? String(ctx.node.value || "") : "";
+      persist();
+    },
+    "export.download": async function () {
+      const format = state.exportFormat || "";
+      if (!format) { toast(t("app.error") + ": export.format", true); return; }
+      const payload = await api.exportRevision(state.revisionId, format);
+      state.lastExport = payload;
+      U.downloadJson("uoee-export-" + format + ".json", payload);
+      toast(t("export.bytes") + ": " + (payload.content || "").length + " · " + (payload.sha256 || "").slice(0, 12));
+      U.render();
+    }
+
   };
 
   actions["operation.snapshot"] = actions["snapshot.create"];
@@ -1485,11 +1532,6 @@
   actions["search.focus"] = focusSearch;
   actions["history.back"] = function () { window.history.back(); };
   actions["history.forward"] = function () { window.history.forward(); };
-  actions["palette.close"] = function () {
-    const dialog = document.getElementById("palette");
-    if (dialog && dialog.open) { dialog.close(); }
-  };
-
   function run(actName, ctx) {
     const guardKey = applyGuards()[actName];
     if (guardKey && !trainerRendered(guardKey)) {
@@ -1653,13 +1695,15 @@
     toast(completed ? t("tour.finished") : t("app.ok"));
   }
 
+  let paletteFilter = null;
+
   function openPalette() {
     const dialog = document.getElementById("palette");
     const input = document.getElementById("palette-input");
     const list = document.getElementById("palette-list");
     if (!dialog || !input || !list) { return; }
-    function fill() {
-      const query = input.value.toLowerCase();
+    function fill(explicit) {
+      const query = String(explicit === undefined ? input.value : explicit).toLowerCase();
       list.innerHTML = "";
       Object.keys(actions).filter(function (actName) {
         return !query || actName.indexOf(query) >= 0 || t("act." + actName).toLowerCase().indexOf(query) >= 0;
@@ -1670,8 +1714,9 @@
         })));
       });
     }
+    paletteFilter = fill;
     input.value = "";
-    input.oninput = fill;
+    input.oninput = function () { run("palette.search", { node: input }); };
     fill();
     dialog.showModal();
     input.focus();
