@@ -6,7 +6,7 @@ from typing import Any
 
 from backend.graphindex.index import GraphIndex
 from backend.ir.models import IRDocument
-from backend.services.search import normalize_query, similarity
+from backend.services.search import similarity
 
 CHANGE_TYPES = (
     "add_object", "remove_object", "add_edge", "remove_edge", "update_payload", "rename", "move",
@@ -32,18 +32,59 @@ class Change:
                 "after": self.after, "evidence": self.evidence}
 
 
+class _Matcher:
+    """Сопоставление объектов по индексам: identity → native_id → похожесть.
+
+    Индексы строятся один раз: без них сопоставление 52k объектов упирается в
+    квадратичный перебор и diff ревизии с самой собой идёт минутами.
+    """
+
+    def __init__(self, target_index: GraphIndex) -> None:
+        self.by_identity: dict[str, list[str]] = {}
+        self.by_native: dict[str, str] = {}
+        self.by_type: dict[str, list[str]] = {}
+        for uid, obj in target_index.objects.items():
+            self.by_identity.setdefault(obj.identity_key, []).append(uid)
+            self.by_native.setdefault(obj.native_id, uid)
+            self.by_type.setdefault(obj.canonical_type, []).append(uid)
+        self.objects = target_index.objects
+
+    def match(self, obj: Any, taken: set[str]) -> str | None:
+        """Возвращает uid цели или None."""
+        for uid in self.by_identity.get(obj.identity_key, ()):
+            if uid not in taken:
+                return uid
+        native = self.by_native.get(obj.native_id)
+        if native is not None and native not in taken:
+            return native
+        best: tuple[float, str] | None = None
+        label = obj.preferred_label or obj.native_id
+        for uid in self.by_type.get(obj.canonical_type, ()):
+            if uid in taken:
+                continue
+            candidate = self.objects[uid]
+            score = similarity(label, candidate.preferred_label or candidate.native_id)
+            if score >= 0.85 and (best is None or score > best[0]):
+                best = (score, uid)
+        return best[1] if best else None
+
+
 class DiffService:
     """Сравнение двух ревизий с обнаружением переименований."""
 
     def compute(self, source: IRDocument, target: IRDocument) -> dict[str, Any]:
         """Возвращает изменения, сводку и 8 оценок."""
+        if source is target:
+            return {"changes": [], "summary": {}, "scores": self._identical_scores(source),
+                    "matched": len(source.objects), "identical": True}
         source_index = GraphIndex(source)
         target_index = GraphIndex(target)
+        matcher = _Matcher(target_index)
         changes: list[Change] = []
         matched_target: set[str] = set()
         pairs: list[tuple[str, str, str]] = []
         for uid, obj in source_index.objects.items():
-            candidate = self._match(obj, source_index, target_index, matched_target)
+            candidate = matcher.match(obj, matched_target)
             if candidate is None:
                 changes.append(Change("remove_object", obj.native_id, before=obj.to_dict()))
                 continue
@@ -61,27 +102,6 @@ class DiffService:
             summary[change.change_type] = summary.get(change.change_type, 0) + 1
         return {"changes": [change.to_dict() for change in changes], "summary": summary,
                 "scores": scores, "matched": len(pairs)}
-
-    def _match(self, obj: Any, source_index: GraphIndex, target_index: GraphIndex,
-               taken: set[str]) -> str | None:
-        for uid, candidate in target_index.objects.items():
-            if uid in taken:
-                continue
-            if candidate.identity_key == obj.identity_key:
-                return uid
-        for uid, candidate in target_index.objects.items():
-            if uid in taken:
-                continue
-            if candidate.native_id == obj.native_id:
-                return uid
-        best: tuple[float, str] | None = None
-        for uid, candidate in target_index.objects.items():
-            if uid in taken or candidate.canonical_type != obj.canonical_type:
-                continue
-            score = similarity(obj.preferred_label or obj.native_id, candidate.preferred_label or candidate.native_id)
-            if score >= 0.85 and (best is None or score > best[0]):
-                best = (score, uid)
-        return best[1] if best else None
 
     def _compare(self, before: Any, after: Any, source_index: GraphIndex,
                  target_index: GraphIndex) -> list[Change]:
@@ -131,15 +151,12 @@ class DiffService:
     def _structural_changes(self, source_index: GraphIndex, target_index: GraphIndex,
                             pairs: list[tuple[str, str, str]]) -> list[Change]:
         changes: list[Change] = []
-        target_by_label: dict[str, list[str]] = {}
-        for obj in target_index.objects.values():
-            target_by_label.setdefault(normalize_query(obj.preferred_label or obj.native_id), []).append(obj.native_id)
+        targets_per_source: dict[str, set[str]] = {}
         for uid, target_uid, _tier in pairs:
-            obj = source_index.objects[uid]
-            label = normalize_query(obj.preferred_label or obj.native_id)
-            matches = target_by_label.get(label, [])
-            if len(matches) > 1:
-                changes.append(Change("split", obj.native_id, 1, len(matches)))
+            targets_per_source.setdefault(uid, set()).add(target_uid)
+        for uid, targets in targets_per_source.items():
+            if len(targets) > 1:
+                changes.append(Change("split", source_index.objects[uid].native_id, 1, len(targets)))
         merged: dict[str, list[str]] = {}
         for uid, target_uid, _tier in pairs:
             merged.setdefault(target_uid, []).append(source_index.objects[uid].native_id)
@@ -147,6 +164,14 @@ class DiffService:
             if len(sources) > 1:
                 changes.append(Change("merge", target_index.objects[target_uid].native_id, sources, 1))
         return changes
+
+    def _identical_scores(self, document: IRDocument) -> dict[str, float]:
+        """Оценки сравнения документа с самим собой: совпадение полное."""
+        with_provenance = sum(1 for obj in document.objects if obj.provenance_ref)
+        return {"completeness": 1.0, "precision": 1.0, "recall": 1.0, "structural_agreement": 1.0,
+                "semantic_agreement": 1.0,
+                "provenance_completeness": round(with_provenance / max(1, len(document.objects)), 3),
+                "conflict_rate": 0.0, "evidence_sufficiency": 0.0}
 
     def _scores(self, source: IRDocument, target: IRDocument, changes: list[Change],
                 pairs: list[tuple[str, str, str]]) -> dict[str, float]:

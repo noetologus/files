@@ -112,3 +112,39 @@ def test_trainer_endpoint_served_for_offline_pages(client) -> None:  # noqa: ANN
     response = client.get("/static/trainer-contract.js")
     assert response.status_code == 200
     assert "window.TRAINER" in response.text
+
+
+def test_tour_contract_has_eight_live_steps() -> None:
+    """§26.4: восемь шагов, у каждого живая цель подсветки и экран."""
+    tour = json.loads((CONTRACTS / "tour.json").read_text(encoding="utf-8"))
+    registry = json.loads((CONTRACTS / "ui-registry.json").read_text(encoding="utf-8"))
+    actions = json.loads((CONTRACTS / "ui-actions.json").read_text(encoding="utf-8"))["actions"]
+    elements = {element["id"] for element in registry["elements"]}
+    assert len(tour["steps"]) == 8
+    assert len({step["id"] for step in tour["steps"]}) == 8
+    for step in tour["steps"]:
+        assert step["target"] in elements, step["id"]
+        assert not step["act"] or step["act"] in actions, step["id"]
+        assert len(step["body_ru"]) >= 40, step["id"]
+
+
+def test_tour_bundle_is_fresh() -> None:
+    """tour-contract.js совпадает с contracts/tour.json."""
+    import sys
+
+    sys.path.insert(0, str(CONTRACTS.parent / "tools"))
+    from gen_tour import TARGET, render  # noqa: PLC0415
+
+    tour = json.loads((CONTRACTS / "tour.json").read_text(encoding="utf-8"))
+    assert TARGET.read_text(encoding="utf-8") == render(tour)
+
+
+def test_diff_of_revision_with_itself_is_empty_via_api(client, imported) -> None:  # noqa: ANN001
+    """Сравнение ревизии с собой по API: пустой набор изменений, а не split."""
+    revision = imported["revision_id"]
+    response = client.post("/api/v1/diff", json={"source_revision_id": revision,
+                                                 "target_revision_id": revision})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["changes"] == []
+    assert payload["summary"] == {}

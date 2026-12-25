@@ -781,6 +781,18 @@
   "ui.val.btn.explain_close": {
     "act": "validation.explain_close",
     "kind": "button"
+  },
+  "ui.hp.btn.tour_next": {
+    "act": "help.tour_next",
+    "kind": "button"
+  },
+  "ui.hp.btn.tour_prev": {
+    "act": "help.tour_prev",
+    "kind": "button"
+  },
+  "ui.hp.btn.tour_skip": {
+    "act": "help.tour_skip",
+    "kind": "button"
   }
 };
 })();

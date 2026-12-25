@@ -70,7 +70,7 @@
     "extraction.external": "Внешние зависимости", "extraction.broken": "Возможные нарушения ограничений",
     "extraction.size": "Размер результата, байт", "extraction.risks": "Риски потерь",
     "validation.title": "Валидация", "validation.level": "Уровень", "validation.mechanisms": "Механизмы",
-    "validation.status": "Статус", "validation.findings": "Находки", "validation.why": "Почему", "validation.what_to_do": "Что делать", "trainer.title": "Тренер операции", "trainer.happens": "Что произойдёт", "trainer.lost": "Что будет потеряно", "trainer.undo": "Как отменить", "validation.covered": "Покрыто",
+    "validation.status": "Статус", "validation.findings": "Находки", "validation.why": "Почему", "validation.what_to_do": "Что делать", "tour.next": "Далее", "tour.prev": "Назад", "tour.skip": "Пропустить", "tour.done": "Готово", "tour.finished": "Тур завершён: восемь шагов пройдены", "validation.running": "Валидация выполняется: на большой модели это может занять минуту.", "validation.idle": "Валидация ещё не запускалась: нажмите «Все уровни», чтобы получить находки.", "diff.identical": "Выбраны одинаковые ревизии: изменений нет.", "trainer.title": "Тренер операции", "trainer.happens": "Что произойдёт", "trainer.lost": "Что будет потеряно", "trainer.undo": "Как отменить", "validation.covered": "Покрыто",
     "validation.not_covered": "Не покрыто", "validation.timings": "Время, мс",
     "validation.by_level": "По уровням",
     "profile.title": "Профиль онтологии", "profile.metric": "Метрика", "profile.value": "Значение",
@@ -174,7 +174,7 @@
     "extraction.external": "External deps", "extraction.broken": "Potentially broken constraints",
     "extraction.size": "Result size, bytes", "extraction.risks": "Loss risks",
     "validation.title": "Validation", "validation.level": "Level", "validation.mechanisms": "Mechanisms",
-    "validation.status": "Status", "validation.findings": "Findings", "validation.why": "Why", "validation.what_to_do": "What to do", "trainer.title": "Operation trainer", "trainer.happens": "What happens", "trainer.lost": "What is lost", "trainer.undo": "How to undo", "validation.covered": "Covered",
+    "validation.status": "Status", "validation.findings": "Findings", "validation.why": "Why", "validation.what_to_do": "What to do", "tour.next": "Next", "tour.prev": "Back", "tour.skip": "Skip", "tour.done": "Done", "tour.finished": "Tour complete: eight steps done", "validation.running": "Validation is running: a large model can take a minute.", "validation.idle": "Validation has not run yet: press Run all levels to collect findings.", "diff.identical": "The same revision is selected on both sides: no changes.", "trainer.title": "Operation trainer", "trainer.happens": "What happens", "trainer.lost": "What is lost", "trainer.undo": "How to undo", "validation.covered": "Covered",
     "validation.not_covered": "Not covered", "validation.timings": "Timings, ms",
     "validation.by_level": "By level",
     "profile.title": "Ontology profile", "profile.metric": "Metric", "profile.value": "Value",
@@ -365,6 +365,7 @@
 
 
 
+
 /* BEGIN GENERATED UI */
   Object.assign(ru, {
     "act.ai.approve": "Принять",
@@ -453,6 +454,9 @@
     "act.help.search": "Поиск",
     "act.help.section": "Разделы",
     "act.help.tour": "Тур",
+    "act.help.tour_next": "Далее",
+    "act.help.tour_prev": "Назад",
+    "act.help.tour_skip": "Пропустить",
     "act.import.add": "Добавить",
     "act.import.add_files": "Файлы",
     "act.import.add_folder": "Папка",
@@ -752,6 +756,9 @@
     "help.help.report_issue": "Отправляет отзыв по статье справки в аудит.",
     "help.shell.preview": "Запускает предпросмотр операции на текущем экране: что произойдёт, что будет потеряно и как отменить.",
     "help.validation.explain_close": "Скрывает статью объяснителя и возвращает список находок.",
+    "help.help.tour_next": "Переходит к следующему шагу тура и подсвечивает его элемент.",
+    "help.help.tour_prev": "Возвращает на предыдущий шаг тура без изменения данных модели.",
+    "help.help.tour_skip": "Завершает тур досрочно; прогресс помечается как незавершённый.",
     "empty.dashboard.title": "Пока нет ни одной модели",
     "empty.dashboard.hint": "Начните с импорта файла онтологии — Turtle, OWL, JSON Schema или архива. Дашборд покажет статистику после первого импорта.",
     "empty.catalog.title": "Каталог пуст",
@@ -974,7 +981,10 @@
     "ui.title.ui.hp.link.external_doc": "Документация · help",
     "ui.title.ui.hp.btn.report_issue": "Отзыв · help",
     "ui.title.ui.shell.top.btn.preview": "Предпросмотр (Space) · shell",
-    "ui.title.ui.val.btn.explain_close": "Закрыть статью · validation"
+    "ui.title.ui.val.btn.explain_close": "Закрыть статью · validation",
+    "ui.title.ui.hp.btn.tour_next": "Далее · help",
+    "ui.title.ui.hp.btn.tour_prev": "Назад · help",
+    "ui.title.ui.hp.btn.tour_skip": "Пропустить · help"
   });
   Object.assign(en, {
     "act.ai.approve": "Approve",
@@ -1063,6 +1073,9 @@
     "act.help.search": "Search",
     "act.help.section": "Sections",
     "act.help.tour": "Tour",
+    "act.help.tour_next": "Next",
+    "act.help.tour_prev": "Back",
+    "act.help.tour_skip": "Skip",
     "act.import.add": "Add",
     "act.import.add_files": "Files",
     "act.import.add_folder": "Folder",
@@ -1362,6 +1375,9 @@
     "help.help.report_issue": "Sends article feedback to the audit log.",
     "help.shell.preview": "Runs the operation preview on the current screen: what happens, what is lost and how to undo.",
     "help.validation.explain_close": "Hides the explainer article and returns to the findings list.",
+    "help.help.tour_next": "Moves to the next tour step and highlights its element.",
+    "help.help.tour_prev": "Returns to the previous tour step without changing model data.",
+    "help.help.tour_skip": "Ends the tour early; progress is marked as not completed.",
     "empty.dashboard.title": "No models yet",
     "empty.dashboard.hint": "Start by importing an ontology file — Turtle, OWL, JSON Schema or an archive. The dashboard fills in after the first import.",
     "empty.catalog.title": "The catalog is empty",
@@ -1584,7 +1600,10 @@
     "ui.title.ui.hp.link.external_doc": "Docs · help",
     "ui.title.ui.hp.btn.report_issue": "Feedback · help",
     "ui.title.ui.shell.top.btn.preview": "Preview (Space) · shell",
-    "ui.title.ui.val.btn.explain_close": "Close article · validation"
+    "ui.title.ui.val.btn.explain_close": "Close article · validation",
+    "ui.title.ui.hp.btn.tour_next": "Next · help",
+    "ui.title.ui.hp.btn.tour_prev": "Back · help",
+    "ui.title.ui.hp.btn.tour_skip": "Skip · help"
   });
   /* END GENERATED UI */  /* BEGIN GENERATED UI */
   Object.assign(ru, {
@@ -1674,6 +1693,9 @@
     "act.help.search": "Поиск",
     "act.help.section": "Разделы",
     "act.help.tour": "Тур",
+    "act.help.tour_next": "Далее",
+    "act.help.tour_prev": "Назад",
+    "act.help.tour_skip": "Пропустить",
     "act.import.add": "Добавить",
     "act.import.add_files": "Файлы",
     "act.import.add_folder": "Папка",
@@ -1973,6 +1995,9 @@
     "help.help.report_issue": "Отправляет отзыв по статье справки в аудит.",
     "help.shell.preview": "Запускает предпросмотр операции на текущем экране: что произойдёт, что будет потеряно и как отменить.",
     "help.validation.explain_close": "Скрывает статью объяснителя и возвращает список находок.",
+    "help.help.tour_next": "Переходит к следующему шагу тура и подсвечивает его элемент.",
+    "help.help.tour_prev": "Возвращает на предыдущий шаг тура без изменения данных модели.",
+    "help.help.tour_skip": "Завершает тур досрочно; прогресс помечается как незавершённый.",
     "empty.dashboard.title": "Пока нет ни одной модели",
     "empty.dashboard.hint": "Начните с импорта файла онтологии — Turtle, OWL, JSON Schema или архива. Дашборд покажет статистику после первого импорта.",
     "empty.catalog.title": "Каталог пуст",
@@ -2195,7 +2220,10 @@
     "ui.title.ui.hp.link.external_doc": "Документация · help",
     "ui.title.ui.hp.btn.report_issue": "Отзыв · help",
     "ui.title.ui.shell.top.btn.preview": "Предпросмотр (Space) · shell",
-    "ui.title.ui.val.btn.explain_close": "Закрыть статью · validation"
+    "ui.title.ui.val.btn.explain_close": "Закрыть статью · validation",
+    "ui.title.ui.hp.btn.tour_next": "Далее · help",
+    "ui.title.ui.hp.btn.tour_prev": "Назад · help",
+    "ui.title.ui.hp.btn.tour_skip": "Пропустить · help"
   });
   Object.assign(en, {
     "act.ai.approve": "Approve",
@@ -2284,6 +2312,9 @@
     "act.help.search": "Search",
     "act.help.section": "Sections",
     "act.help.tour": "Tour",
+    "act.help.tour_next": "Next",
+    "act.help.tour_prev": "Back",
+    "act.help.tour_skip": "Skip",
     "act.import.add": "Add",
     "act.import.add_files": "Files",
     "act.import.add_folder": "Folder",
@@ -2583,6 +2614,9 @@
     "help.help.report_issue": "Sends article feedback to the audit log.",
     "help.shell.preview": "Runs the operation preview on the current screen: what happens, what is lost and how to undo.",
     "help.validation.explain_close": "Hides the explainer article and returns to the findings list.",
+    "help.help.tour_next": "Moves to the next tour step and highlights its element.",
+    "help.help.tour_prev": "Returns to the previous tour step without changing model data.",
+    "help.help.tour_skip": "Ends the tour early; progress is marked as not completed.",
     "empty.dashboard.title": "No models yet",
     "empty.dashboard.hint": "Start by importing an ontology file — Turtle, OWL, JSON Schema or an archive. The dashboard fills in after the first import.",
     "empty.catalog.title": "The catalog is empty",
@@ -2805,7 +2839,10 @@
     "ui.title.ui.hp.link.external_doc": "Docs · help",
     "ui.title.ui.hp.btn.report_issue": "Feedback · help",
     "ui.title.ui.shell.top.btn.preview": "Preview (Space) · shell",
-    "ui.title.ui.val.btn.explain_close": "Close article · validation"
+    "ui.title.ui.val.btn.explain_close": "Close article · validation",
+    "ui.title.ui.hp.btn.tour_next": "Next · help",
+    "ui.title.ui.hp.btn.tour_prev": "Back · help",
+    "ui.title.ui.hp.btn.tour_skip": "Skip · help"
   });
   /* END GENERATED UI */
   const state = { lang: localStorage.getItem("uoee.lang") || "ru" };

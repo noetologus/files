@@ -143,3 +143,12 @@ summary { cursor: pointer; }
 .help-panel header { display: flex; justify-content: space-between; align-items: center; }
 .help-panel h2 { font-size: .95rem; }
 [data-tour="active"] { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+
+.tour-card {
+  position: fixed; right: 24px; bottom: 24px; width: 340px; max-width: calc(100vw - 48px);
+  padding: 16px; border-radius: 14px; z-index: 40;
+  background: var(--panel, #14181f); border: 1px solid var(--border, #2a3240);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .45);
+}
+.tour-card p { margin: 8px 0 12px; line-height: 1.5; }
+[data-tour="active"] { outline: 2px solid var(--accent, #6aa9ff); outline-offset: 3px; }

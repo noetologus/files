@@ -129,6 +129,34 @@ def test_diff_of_identical_documents_is_empty(documents) -> None:
     assert result["scores"]["completeness"] == 1.0
 
 
+def test_diff_of_identical_documents_has_no_split_or_merge(documents) -> None:
+    """Регрессия: одинаковая подпись у разных объектов не даёт ложных split."""
+    result = DiffService().compute(documents["a"], documents["a"])
+    assert result["changes"] == []
+    assert result["summary"] == {}
+
+
+def test_diff_does_not_report_split_for_shared_labels() -> None:
+    """Регрессия 48k-модели: 2607 узлов с одной подписью не создают split."""
+    from backend.ir.models import IRDocument, IRObject  # noqa: PLC0415
+
+    def document(count: int) -> IRDocument:
+        objects = [IRObject(internal_uid=f"u-{index}", content_hash="0" * 64,
+                            source_model_id="m", source_revision_id="r",
+                            native_id=f"ex:N{index}", native_type="owl:Class",
+                            canonical_type="Class", semantic_profile="owl",
+                            provenance_ref="p", validation_status="unknown",
+                            mapping_status="unmapped", version=1, created_at="2026-01-01T00:00:00Z",
+                            updated_at="2026-01-01T00:00:00Z", identity_key=f"ex:N{index}",
+                            preferred_label="HUB") for index in range(count)]
+        return IRDocument(revision_id="r", objects=objects, edges=[])
+
+    left = document(60)
+    right = document(60)
+    result = DiffService().compute(left, right)
+    assert [c for c in result["changes"] if c["change_type"] in ("split", "merge")] == []
+
+
 def test_ai_eight_functions(documents) -> None:
     """Test M: 8 ИИ-функций отвечают предложением и уверенностью."""
     service = AiService()

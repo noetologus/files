@@ -2787,6 +2787,42 @@
    "req": [
     "REQ-HP-012"
    ]
+  },
+  {
+   "id": "ui.hp.btn.tour_next",
+   "kind": "button",
+   "act": "help.tour_next",
+   "eff": {
+    "type": "state",
+    "key": "tour"
+   },
+   "req": [
+    "REQ-HP-010"
+   ]
+  },
+  {
+   "id": "ui.hp.btn.tour_prev",
+   "kind": "button",
+   "act": "help.tour_prev",
+   "eff": {
+    "type": "state",
+    "key": "tour"
+   },
+   "req": [
+    "REQ-HP-010"
+   ]
+  },
+  {
+   "id": "ui.hp.btn.tour_skip",
+   "kind": "button",
+   "act": "help.tour_skip",
+   "eff": {
+    "type": "state",
+    "key": "tour"
+   },
+   "req": [
+    "REQ-HP-010"
+   ]
   }
  ]
 }

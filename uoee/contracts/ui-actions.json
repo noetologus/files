@@ -1141,6 +1141,24 @@
    "en": "Close article",
    "help_ru": "Скрывает статью объяснителя и возвращает список находок.",
    "help_en": "Hides the explainer article and returns to the findings list."
+  },
+  "help.tour_next": {
+   "ru": "Далее",
+   "en": "Next",
+   "help_ru": "Переходит к следующему шагу тура и подсвечивает его элемент.",
+   "help_en": "Moves to the next tour step and highlights its element."
+  },
+  "help.tour_prev": {
+   "ru": "Назад",
+   "en": "Back",
+   "help_ru": "Возвращает на предыдущий шаг тура без изменения данных модели.",
+   "help_en": "Returns to the previous tour step without changing model data."
+  },
+  "help.tour_skip": {
+   "ru": "Пропустить",
+   "en": "Skip",
+   "help_ru": "Завершает тур досрочно; прогресс помечается как незавершённый.",
+   "help_en": "Ends the tour early; progress is marked as not completed."
   }
  }
 }

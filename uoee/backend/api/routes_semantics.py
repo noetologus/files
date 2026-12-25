@@ -258,8 +258,10 @@ def diff(body: DiffModel) -> Any:
     """Семантический diff двух ревизий."""
     with deps.session() as db:
         svc = deps.services(db)
-        return DiffService().compute(svc["revisions"].require(body.source_revision_id),
-                                     svc["revisions"].require(body.target_revision_id))
+        source = svc["revisions"].require(body.source_revision_id)
+        if body.source_revision_id == body.target_revision_id:
+            return DiffService().compute(source, source)
+        return DiffService().compute(source, svc["revisions"].require(body.target_revision_id))
 
 
 @router.get("/ai/functions")

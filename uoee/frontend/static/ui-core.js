@@ -16,6 +16,8 @@
     edges: [],
     clipboard: null,
     catalog: null,
+    tour: { active: false, index: 0, done: false },
+    errorArticle: null,
     settings: {},
     lastImport: null,
     lastExtraction: null,
@@ -350,6 +352,16 @@
     "palette.open": function () { openPalette(); },
     "help.context": function () { openHelp(state.screen); },
     "help.tour": function () { startTour(); },
+    "help.tour_next": function () {
+      if (!state.tour.active) { startTour(); return; }
+      if (state.tour.index + 1 >= TOUR_STEPS.length) { endTour(true); return; }
+      tourGoto(state.tour.index + 1);
+    },
+    "help.tour_prev": function () {
+      if (!state.tour.active) { return; }
+      tourGoto(state.tour.index - 1);
+    },
+    "help.tour_skip": function () { endTour(false); },
     "workspace.switch": async function (ctx) {
       const value = ctx && ctx.node && ctx.node.value ? ctx.node.value : null;
       if (!value) { return; }
@@ -890,6 +902,7 @@
     "composition.artifact": function (ctx) { state.cmpTab = ctx && ctx.node ? ctx.node.value : "snapshot"; setScreen("composition"); },
     "validation.run_all": async function () {
       if (!needRevision()) { return; }
+      toast(t("validation.running"));
       try {
         const payload = await api.validationRun({ revision_id: state.revisionId, level: "all" });
         state.lastValidation = payload;
@@ -1246,21 +1259,69 @@
     state.helpTopic = topic || state.screen;
   }
 
-  const TOUR = ["import.open", "catalog.open", "selection.multi", "extraction.preview",
-    "validation.run_all", "diff.view", "settings.save", "help.context"];
+  const TOUR_STEPS = (window.TOUR && window.TOUR.steps) || [];
+
+  function tourCard() {
+    const box = document.getElementById("tour-card");
+    if (!box) { return null; }
+    const step = TOUR_STEPS[state.tour.index];
+    box.innerHTML = "";
+    if (!state.tour.active || !step) { box.hidden = true; return box; }
+    box.hidden = false;
+    box.setAttribute("data-tour-step", step.id);
+    box.append(h("div", { class: "row" },
+      h("strong", { text: (state.tour.index + 1) + "/" + TOUR_STEPS.length + " · " + step.title_ru }),
+      h("button", { class: "ghost", text: t("tour.skip"), act: "help.tour_skip",
+        ui: "ui.hp.btn.tour_skip", help: "hp" })));
+    box.append(h("p", { text: step.body_ru }));
+    box.append(h("div", { class: "row" },
+      h("button", { class: "secondary", text: t("tour.prev"), act: "help.tour_prev",
+        ui: "ui.hp.btn.tour_prev", help: "hp" }),
+      h("button", { text: state.tour.index + 1 >= TOUR_STEPS.length ? t("tour.done") : t("tour.next"),
+        act: "help.tour_next", ui: "ui.hp.btn.tour_next", help: "hp" })));
+    return box;
+  }
+
+  function highlightTarget(targetId, attempt) {
+    if (!targetId || attempt > 150) { return; }
+    const target = document.querySelector('[data-ui="' + targetId + '"]');
+    if (!target) {
+      window.setTimeout(function () { highlightTarget(targetId, attempt + 1); }, 100);
+      return;
+    }
+    target.setAttribute("data-tour", "active");
+    if (target.scrollIntoView) { target.scrollIntoView({ block: "center" }); }
+  }
+
+  function tourGoto(index) {
+    if (!TOUR_STEPS.length) { return; }
+    const bounded = Math.max(0, Math.min(index, TOUR_STEPS.length - 1));
+    state.tour.index = bounded;
+    const step = TOUR_STEPS[bounded];
+    document.querySelectorAll("[data-tour='active']").forEach(function (node) {
+      node.removeAttribute("data-tour");
+    });
+    if (step.screen) { setScreen(step.screen); }
+    if (step.act) { run(step.act); }
+    persist();
+    window.setTimeout(tourCard, 60);
+    highlightTarget(step.target, 0);
+  }
 
   function startTour() {
-    let index = 0;
-    function step() {
-      if (index >= TOUR.length) { toast(t("app.ok")); return; }
-      const actName = TOUR[index];
-      index += 1;
-      toast(t("act." + actName));
-      const node = document.querySelector('[data-ui][data-help]');
-      if (node) { node.setAttribute("data-tour", "active"); }
-      window.setTimeout(step, 1600);
-    }
-    step();
+    if (!TOUR_STEPS.length) { toast(t("app.empty"), true); return; }
+    state.tour = { active: true, index: 0, done: false };
+    tourGoto(0);
+  }
+
+  function endTour(completed) {
+    state.tour = { active: false, index: 0, done: !!completed };
+    document.querySelectorAll("[data-tour='active']").forEach(function (node) {
+      node.removeAttribute("data-tour");
+    });
+    persist();
+    tourCard();
+    toast(completed ? t("tour.finished") : t("app.ok"));
   }
 
   function openPalette() {
@@ -1288,12 +1349,18 @@
   }
 
 
+  const TRAINER_BLOCK_UI = {
+    happens: "ui.trainer.block.happens",
+    lost: "ui.trainer.block.lost",
+    undo: "ui.trainer.block.undo",
+  };
+
   function trainer(key) {
     const contract = window.TRAINER || { operations: [] };
     const entry = (contract.operations || []).filter(function (item) { return item.key === key; })[0];
     if (!entry) { return null; }
     const block = function (titleKey, text, extra) {
-      return h("div", { class: "stack", ui: "ui.trainer.block." + titleKey, help: "trainer" },
+      return h("div", { class: "stack", ui: TRAINER_BLOCK_UI[titleKey], help: "trainer" },
         h("h4", { text: t("trainer." + titleKey) }),
         h("p", { text: text }),
         extra || null);
@@ -1319,5 +1386,7 @@
     ensureModel: ensureModel, selected: selected,
     element: function (id) { return (window.UI_MAP || {})[id] || null; },
     keymap: window.KEYMAP, applyTooltips: applyTooltips, trainer: trainer,
+    tour: { start: startTour, goto: tourGoto, end: endTour, card: tourCard,
+      steps: TOUR_STEPS },
   };
 })();

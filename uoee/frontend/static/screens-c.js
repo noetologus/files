@@ -61,10 +61,13 @@
     if (!U.needRevision()) { return h("p", { class: "muted", i18n: "element.select" }); }
     const lab = state.valLab || "syntax";
     state.valLevel = LAB_LEVEL[lab] || "L3";
-    const report = state.lastValidation || await api.validationRun({
-      revision_id: state.revisionId, level: "all",
-    }).catch(function () { return null; });
-    state.lastValidation = report;
+    const report = state.lastValidation || null;
+    const pending = !report
+      ? h("div", { class: "card", ui: "ui.val.panel.idle", help: "val" },
+        h("p", { text: t("validation.idle") }),
+        h("button", { text: t("act.validation.run_all"), ui: "ui.val.btn.run_idle",
+          act: "validation.run_all", help: "val" }))
+      : null;
     if (state.profileRevision !== state.revisionId) {
       state.ontologyProfile = await api.ontologyProfile(state.revisionId).catch(function () { return null; });
       state.profileRevision = state.revisionId;
@@ -108,6 +111,7 @@
         h("button", { class: "secondary", i18n: "act.validation.profile", ui: "ui.val.link.profile",
           act: "validation.profile" })),
       tabs,
+      pending,
       report ? h("div", { class: "grid" },
         H.kpi("validation.status", report.status),
         H.kpi("validation.findings", (report.findings || []).length),
@@ -160,7 +164,10 @@
           act: "diff.view", data: { value: name } });
       }));
     let report = state.lastDiff;
-    if (!report && state.diffLeft && state.diffRight) {
+    const sameRevision = state.diffLeft && state.diffLeft === state.diffRight;
+    if (!report && sameRevision) {
+      report = { changes: [], scores: {}, identical: true };
+    } else if (!report && state.diffLeft && state.diffRight) {
       report = await api.diff({ source_revision_id: state.diffLeft, target_revision_id: state.diffRight })
         .catch(function () { return null; });
       state.lastDiff = report;
@@ -186,6 +193,8 @@
         h("button", { class: "secondary", i18n: "act.diff.restore", ui: "ui.diff.btn.restore", act: "diff.restore" }),
         h("button", { class: "secondary", i18n: "act.diff.export", ui: "ui.diff.btn.export", act: "diff.export" })),
       tabs,
+      report && report.identical ? h("p", { class: "muted", ui: "ui.diff.note.identical",
+        help: "diff", i18n: "diff.identical" }) : null,
       report ? h("div", { class: "grid" },
         Object.keys(report.scores || {}).map(function (key) { return H.kpi("app.count", report.scores[key]); })) : null,
       body);

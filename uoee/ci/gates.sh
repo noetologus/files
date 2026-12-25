@@ -27,6 +27,9 @@ run(){ case "$1" in
      "$PY" tools/help_center_check.py
      "$PY" tools/errors_explainer_check.py
      "$PY" tools/preview_trainer_check.py
+     "$PY" tools/tour_check.py
+     "$PY" tools/gen_tour.py --check
+     "$PY" tools/gen_trainer.py --check
      "$PY" tools/gen_keymap.py --check
      "$PY" tools/gen_help_manifest.py --check
      "$PY" tools/anti_stub.py backend frontend/static
@@ -40,7 +43,8 @@ run(){ case "$1" in
  G6) "$PY" -m pytest tests/perf -q ;;
  G7) "$PY" -m pytest tests -q ;;
  G8) "$PY" tools/ui_contract_gate.py --coverage 1.0
-     "$PY" tools/ux_states_check.py ;;
+     "$PY" tools/ux_states_check.py
+     "$PY" tools/tour_e2e.py ;;
  G9) "$PY" -m backend.tools.seed_demo --check ;;
  G10) git diff --quiet && git diff --cached --quiet && echo "рабочее дерево чистое" ;;
  *) echo "нет такого гейта: $1" >&2; return 2;; esac; }
