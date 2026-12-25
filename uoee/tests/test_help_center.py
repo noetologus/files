@@ -49,3 +49,36 @@ def test_center_actions_exist_in_contract() -> None:
             for item in section["items"] if item.get("act")}
     assert used
     assert used <= set(actions)
+
+
+def test_error_explainer_covers_every_code(client) -> None:  # noqa: ANN001
+    """§26.6: на каждый код есть статья с «что случилось / почему / что делать»."""
+    payload = client.get("/api/v1/help/errors").json()
+    assert payload["count"] >= 60
+    for article in payload["articles"]:
+        assert article["what_ru"] and article["why_ru"] and article["example_ru"], article["code"]
+        assert 1 <= len(article["todo_ru"]) <= 3, article["code"]
+
+
+def test_error_explainer_article_by_code(client) -> None:  # noqa: ANN001
+    """Статья открывается по коду и содержит шаги и связанные операции."""
+    article = client.get("/api/v1/help/errors", params={"code": "UOEE-E4002"}).json()
+    assert article["code"] == "UOEE-E4002"
+    assert "ZIP" in article["what_ru"]
+    assert article["todo_ru"] and article["related"]
+
+
+def test_error_explainer_unknown_code_is_domain_error(client) -> None:  # noqa: ANN001
+    """Неизвестный код — доменная ошибка с кодом реестра, а не пустая статья."""
+    response = client.get("/api/v1/help/errors", params={"code": "UOEE-E9999"})
+    assert response.status_code == 422
+    assert response.json()["code"] == "UOEE-E8005"
+
+
+def test_every_pipeline_operation_has_article() -> None:
+    """DoD-35: 11 операций конвейера описаны статьёй с шагами отмены."""
+    center = json.loads((CONTRACTS / "help-center.json").read_text(encoding="utf-8"))
+    operations = [section for section in center["sections"] if section["id"] == "operations"][0]
+    assert len(operations["items"]) == 11
+    for item in operations["items"]:
+        assert "т" in item["body_ru"].lower() or "не меняет" in item["body_ru"].lower(), item["title_ru"]

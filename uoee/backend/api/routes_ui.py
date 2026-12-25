@@ -319,6 +319,24 @@ def glossary() -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+@router.get("/help/errors")
+def help_errors(code: str = "") -> Any:
+    """Объяснитель ошибок §26.6: статьи по кодам UOEE-Exxxx."""
+    import json
+
+    from backend.core.config import SETTINGS
+    from backend.core.errors import UoeeError
+
+    articles = json.loads(
+        (SETTINGS.contracts_dir / "error-articles.json").read_text(encoding="utf-8"))["articles"]
+    if not code:
+        return {"articles": articles, "count": len(articles)}
+    for article in articles:
+        if article["code"] == code:
+            return article
+    raise UoeeError("UOEE-E8005", details={"key": code})  # статья = локализация
+
+
 @router.get("/help/center")
 def help_center(q: str = "") -> Any:
     """Help Center §26.3: девять разделов; глоссарий и клавиши подставляются из контрактов."""

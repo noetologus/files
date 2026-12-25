@@ -1016,11 +1016,17 @@
     "help_ru": "Ищет контрпример для ограничения.",
     "help_en": "Searches a counterexample for the constraint."
   },
+  "validation.explain_close": {
+    "ru": "Закрыть статью",
+    "en": "Close article",
+    "help_ru": "Скрывает статью объяснителя и возвращает список находок.",
+    "help_en": "Hides the explainer article and returns to the findings list."
+  },
   "validation.explain_error": {
-    "ru": "Объяснить",
-    "en": "Explain",
-    "help_ru": "Просит ИИ объяснить находку.",
-    "help_en": "Asks the AI to explain the finding."
+    "ru": "Почему?",
+    "en": "Why?",
+    "help_ru": "Открывает статью по коду находки: что случилось, почему это произошло и что делать.",
+    "help_en": "Opens the article for the finding code: what happened, why and what to do."
   },
   "validation.export_report": {
     "ru": "Отчёт",

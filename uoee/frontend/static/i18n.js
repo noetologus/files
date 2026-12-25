@@ -70,7 +70,7 @@
     "extraction.external": "Внешние зависимости", "extraction.broken": "Возможные нарушения ограничений",
     "extraction.size": "Размер результата, байт", "extraction.risks": "Риски потерь",
     "validation.title": "Валидация", "validation.level": "Уровень", "validation.mechanisms": "Механизмы",
-    "validation.status": "Статус", "validation.findings": "Находки", "validation.covered": "Покрыто",
+    "validation.status": "Статус", "validation.findings": "Находки", "validation.why": "Почему", "validation.what_to_do": "Что делать", "validation.covered": "Покрыто",
     "validation.not_covered": "Не покрыто", "validation.timings": "Время, мс",
     "validation.by_level": "По уровням",
     "profile.title": "Профиль онтологии", "profile.metric": "Метрика", "profile.value": "Значение",
@@ -174,7 +174,7 @@
     "extraction.external": "External deps", "extraction.broken": "Potentially broken constraints",
     "extraction.size": "Result size, bytes", "extraction.risks": "Loss risks",
     "validation.title": "Validation", "validation.level": "Level", "validation.mechanisms": "Mechanisms",
-    "validation.status": "Status", "validation.findings": "Findings", "validation.covered": "Covered",
+    "validation.status": "Status", "validation.findings": "Findings", "validation.why": "Why", "validation.what_to_do": "What to do", "validation.covered": "Covered",
     "validation.not_covered": "Not covered", "validation.timings": "Timings, ms",
     "validation.by_level": "By level",
     "profile.title": "Ontology profile", "profile.metric": "Metric", "profile.value": "Value",
@@ -364,6 +364,7 @@
 
 
 
+
 /* BEGIN GENERATED UI */
   Object.assign(ru, {
     "act.ai.approve": "Принять",
@@ -535,7 +536,8 @@
     "act.settings.theme": "Тема",
     "act.snapshot.create": "Снимок",
     "act.validation.counterexample": "Контрпример",
-    "act.validation.explain_error": "Объяснить",
+    "act.validation.explain_close": "Закрыть статью",
+    "act.validation.explain_error": "Почему?",
     "act.validation.export_report": "Отчёт",
     "act.validation.gen_tests": "Тесты",
     "act.validation.goto_element": "К элементу",
@@ -699,7 +701,7 @@
     "help.validation.findings": "Выбирает находку в таблице.",
     "help.validation.profile": "Считает структурный и семантический профиль ревизии: классы, свойства, глубину иерархии, аксиомы, профиль OWL и покрытие подписей.",
     "help.validation.goto_element": "Открывает паспорт элемента находки.",
-    "help.validation.explain_error": "Просит ИИ объяснить находку.",
+    "help.validation.explain_error": "Открывает статью по коду находки: что случилось, почему это произошло и что делать.",
     "help.validation.gen_tests": "Генерирует тесты по находкам.",
     "help.validation.counterexample": "Ищет контрпример для ограничения.",
     "help.validation.mutation": "Показывает метрики мутационного тестирования.",
@@ -748,6 +750,8 @@
     "help.help.hints_toggle": "Включает подсказки в интерфейсе.",
     "help.help.external_doc": "Открывает внешнюю документацию по ТЗ-115.",
     "help.help.report_issue": "Отправляет отзыв по статье справки в аудит.",
+    "help.shell.preview": "Запускает предпросмотр операции на текущем экране: что произойдёт, что будет потеряно и как отменить.",
+    "help.validation.explain_close": "Скрывает статью объяснителя и возвращает список находок.",
     "empty.dashboard.title": "Пока нет ни одной модели",
     "empty.dashboard.hint": "Начните с импорта файла онтологии — Turtle, OWL, JSON Schema или архива. Дашборд покажет статистику после первого импорта.",
     "empty.catalog.title": "Каталог пуст",
@@ -920,7 +924,7 @@
     "ui.title.ui.val.tbl.findings": "Находка · validation",
     "ui.title.ui.val.tbl.profile": "Профиль онтологии · validation",
     "ui.title.ui.val.btn.goto_element": "К элементу · validation",
-    "ui.title.ui.val.btn.explain_error": "Объяснить · validation",
+    "ui.title.ui.val.btn.explain_error": "Почему? · validation",
     "ui.title.ui.val.btn.gen_tests": "Тесты · validation",
     "ui.title.ui.val.btn.counterexample": "Контрпример · validation",
     "ui.title.ui.val.btn.mutation": "Мутации · validation",
@@ -968,7 +972,9 @@
     "ui.title.ui.hp.tab.quick": "Быстро · help",
     "ui.title.ui.hp.chk.hints_toggle": "Подсказки · help",
     "ui.title.ui.hp.link.external_doc": "Документация · help",
-    "ui.title.ui.hp.btn.report_issue": "Отзыв · help"
+    "ui.title.ui.hp.btn.report_issue": "Отзыв · help",
+    "ui.title.ui.shell.top.btn.preview": "Предпросмотр (Space) · shell",
+    "ui.title.ui.val.btn.explain_close": "Закрыть статью · validation"
   });
   Object.assign(en, {
     "act.ai.approve": "Approve",
@@ -1140,7 +1146,8 @@
     "act.settings.theme": "Theme",
     "act.snapshot.create": "Snapshot",
     "act.validation.counterexample": "Counterexample",
-    "act.validation.explain_error": "Explain",
+    "act.validation.explain_close": "Close article",
+    "act.validation.explain_error": "Why?",
     "act.validation.export_report": "Report",
     "act.validation.gen_tests": "Tests",
     "act.validation.goto_element": "Go to element",
@@ -1304,7 +1311,7 @@
     "help.validation.findings": "Selects a finding in the table.",
     "help.validation.profile": "Computes the structural and semantic profile of a revision: classes, properties, hierarchy depth, axioms, OWL profile and label coverage.",
     "help.validation.goto_element": "Opens the passport of the finding element.",
-    "help.validation.explain_error": "Asks the AI to explain the finding.",
+    "help.validation.explain_error": "Opens the article for the finding code: what happened, why and what to do.",
     "help.validation.gen_tests": "Generates tests from findings.",
     "help.validation.counterexample": "Searches a counterexample for the constraint.",
     "help.validation.mutation": "Shows mutation testing metrics.",
@@ -1353,6 +1360,8 @@
     "help.help.hints_toggle": "Toggles interface hints.",
     "help.help.external_doc": "Opens the external ТЗ-115 documentation.",
     "help.help.report_issue": "Sends article feedback to the audit log.",
+    "help.shell.preview": "Runs the operation preview on the current screen: what happens, what is lost and how to undo.",
+    "help.validation.explain_close": "Hides the explainer article and returns to the findings list.",
     "empty.dashboard.title": "No models yet",
     "empty.dashboard.hint": "Start by importing an ontology file — Turtle, OWL, JSON Schema or an archive. The dashboard fills in after the first import.",
     "empty.catalog.title": "The catalog is empty",
@@ -1525,7 +1534,7 @@
     "ui.title.ui.val.tbl.findings": "Finding · validation",
     "ui.title.ui.val.tbl.profile": "Ontology profile · validation",
     "ui.title.ui.val.btn.goto_element": "Go to element · validation",
-    "ui.title.ui.val.btn.explain_error": "Explain · validation",
+    "ui.title.ui.val.btn.explain_error": "Why? · validation",
     "ui.title.ui.val.btn.gen_tests": "Tests · validation",
     "ui.title.ui.val.btn.counterexample": "Counterexample · validation",
     "ui.title.ui.val.btn.mutation": "Mutations · validation",
@@ -1573,7 +1582,9 @@
     "ui.title.ui.hp.tab.quick": "Quick · help",
     "ui.title.ui.hp.chk.hints_toggle": "Hints · help",
     "ui.title.ui.hp.link.external_doc": "Docs · help",
-    "ui.title.ui.hp.btn.report_issue": "Feedback · help"
+    "ui.title.ui.hp.btn.report_issue": "Feedback · help",
+    "ui.title.ui.shell.top.btn.preview": "Preview (Space) · shell",
+    "ui.title.ui.val.btn.explain_close": "Close article · validation"
   });
   /* END GENERATED UI */  const state = { lang: localStorage.getItem("uoee.lang") || "ru" };
   function t(key, params) {

@@ -111,6 +111,19 @@
         H.kpi("validation.status", report.status),
         H.kpi("validation.findings", (report.findings || []).length),
         H.kpi("validation.level", report.level)) : null,
+      state.errorArticle ? h("div", { class: "card", ui: "ui.val.panel.article", help: "val" },
+        h("div", { class: "row" },
+          h("strong", { text: state.errorArticle.code + " — " + state.errorArticle.what_ru }),
+          h("button", { class: "secondary", text: "×", ui: "ui.val.btn.explain_close",
+            act: "validation.explain_close" })),
+        h("p", {}, h("strong", { text: t("validation.why") + ": " }), state.errorArticle.why_ru),
+        h("p", {}, h("strong", { text: t("validation.what_to_do") + ": " })),
+        h("ol", { class: "list" }, (state.errorArticle.todo_ru || []).map(function (step) {
+          return h("li", { text: step });
+        })),
+        h("p", { class: "muted", text: state.errorArticle.example_ru }),
+        h("p", { class: "muted",
+          text: (state.errorArticle.related || []).join(", ") })) : null,
       h("div", { ui: "ui.val.tbl.findings", help: "val" },
         H.table([t("validation.findings"), t("validation.mechanisms"), "message", t("app.more")], rows)),
       profileBlock(profile));

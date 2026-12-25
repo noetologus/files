@@ -773,6 +773,14 @@
   "ui.hp.btn.report_issue": {
     "act": "help.feedback",
     "kind": "button"
+  },
+  "ui.shell.top.btn.preview": {
+    "act": "preview.run",
+    "kind": "button"
+  },
+  "ui.val.btn.explain_close": {
+    "act": "validation.explain_close",
+    "kind": "button"
   }
 };
 })();

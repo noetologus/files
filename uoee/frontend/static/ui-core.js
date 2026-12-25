@@ -920,7 +920,20 @@
     },
     "validation.explain_error": async function (ctx) {
       const code = ctx && ctx.node && ctx.node.dataset ? ctx.node.dataset.code : null;
-      await runAi("ai.explain", { finding: code });
+      if (!code) { toast(t("app.empty"), true); return; }
+      try {
+        state.errorArticle = await api.get("/help/errors?code=" + encodeURIComponent(code));
+        setScreen("validation");
+      } catch (error) { fail(error); }
+    },
+    "preview.run": function () {
+      const node = document.querySelector('[data-ui$=".preview"]');
+      if (node) { node.click(); return; }
+      toast(t("app.empty"), true);
+    },
+    "validation.explain_close": function () {
+      state.errorArticle = null;
+      setScreen("validation");
     },
     "validation.gen_tests": async function () {
       await runAi("ai.gen_tests", { findings: ((state.lastValidation || {}).findings || []).slice(0, 20) });
@@ -1185,11 +1198,6 @@
   actions["search.focus"] = focusSearch;
   actions["history.back"] = function () { window.history.back(); };
   actions["history.forward"] = function () { window.history.forward(); };
-  actions["preview.run"] = function () {
-    const node = document.querySelector('[data-ui$=".preview"]');
-    if (node) { node.click(); return; }
-    toast(t("app.empty"), true);
-  };
   actions["palette.close"] = function () {
     const dialog = document.getElementById("palette");
     if (dialog && dialog.open) { dialog.close(); }

@@ -2102,8 +2102,8 @@
    "act": "validation.explain_error",
    "eff": {
     "type": "api",
-    "method": "POST",
-    "path": "/ai/tasks"
+    "method": "GET",
+    "path": "/help/errors"
    },
    "req": [
     "REQ-VA-005"
@@ -2762,6 +2762,30 @@
    },
    "req": [
     "REQ-HP-011"
+   ]
+  },
+  {
+   "id": "ui.shell.top.btn.preview",
+   "kind": "button",
+   "act": "preview.run",
+   "eff": {
+    "type": "panel",
+    "key": "preview"
+   },
+   "req": [
+    "REQ-HP-011"
+   ]
+  },
+  {
+   "id": "ui.val.btn.explain_close",
+   "kind": "button",
+   "act": "validation.explain_close",
+   "eff": {
+    "type": "state",
+    "key": "errorArticle"
+   },
+   "req": [
+    "REQ-HP-012"
    ]
   }
  ]
