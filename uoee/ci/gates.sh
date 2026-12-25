@@ -21,6 +21,7 @@ run(){ case "$1" in
  G0) "$PY" tools/ui_registry_check.py --coverage 1.0 --values-coverage 1.0
      "$PY" tools/spec_conformance.py
      "$PY" tools/traceability.py --map docs/traceability.csv --require-all
+     "$PY" tools/registry_gate.py --check
      "$PY" tools/anti_stub.py backend frontend/static
      "$PY" tools/i18n_check.py
      "$PY" tools/help_check.py ;;
