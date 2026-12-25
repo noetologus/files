@@ -2540,6 +2540,24 @@
   "warning_ru": "",
   "warning_en": ""
  },
+ "ui.val.panel.badges": {
+  "help_id": "help.val.panel.badges",
+  "element_id": "ui.val.panel.badges",
+  "action": "validation.open.structural",
+  "title_ru": "Структура",
+  "title_en": "Structural",
+  "what_ru": "Открывает валидацию на структурном уровне.",
+  "what_en": "Opens validation at the structural level.",
+  "effect_kind": "panel",
+  "mutation": false,
+  "hotkey": "",
+  "learn_more": "val",
+  "example_id": "",
+  "how_ru": "Открывает валидацию на структурном уровне. Клик по строке выбирает объект, клик по заголовку сортирует. Данные не меняются.",
+  "how_en": "Opens validation at the structural level. Click a row to select an object, click a header to sort. Data is not changed.",
+  "warning_ru": "",
+  "warning_en": ""
+ },
  "ui.val.tbl.findings": {
   "help_id": "help.val.tbl.findings",
   "element_id": "ui.val.tbl.findings",

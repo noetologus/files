@@ -36,10 +36,14 @@ ex:Person rdfs:subClassOf ex:Agent .
 ex:Person rdfs:label "Person"@ru, "Person"@en .
 ex:CycleA a owl:Class ; rdfs:subClassOf ex:CycleB .
 ex:CycleB a owl:Class ; rdfs:subClassOf ex:CycleA .
+ex:OntoA a owl:Ontology ; owl:imports ex:OntoB .
+ex:OntoB a owl:Ontology ; owl:imports ex:OntoA .
+ex:OntoA owl:imports <http://missing.example/onto> .
 """
 
 SCREENS = ["dashboard", "catalog", "import", "graph", "element", "extraction",
-           "validation", "matching", "composition", "diff", "ai", "export", "ops", "settings"]
+           "validation", "matching", "composition", "diff", "ai", "export", "ops", "settings",
+           "help"]
 
 
 def free_port() -> int:
@@ -135,7 +139,7 @@ def run_browser(port: int, registry: dict, headful: bool) -> tuple[list[str], di
         all_found = sorted({element_id for element_id in seen})
         missing = [element["id"] for element in elements if element["id"] not in all_found]
         if missing:
-            problems.append(f"не отрисовано элементов: {len(missing)}: {', '.join(missing[:12])}")
+            problems.append(f"не отрисовано элементов: {len(missing)}: {', '.join(missing)}")
         problems.extend(theme_checks(page))
         problems.extend(language_checks(page))
         problems.extend(help_checks(page))
@@ -180,6 +184,34 @@ def exercise_flows(page, port: int, seen: set[str]) -> None:
     collect(page, seen)
     page.evaluate("(name) => window.UOEE.setScreen(name)", "matching")
     page.wait_for_timeout(1800)
+    collect(page, seen)
+    page.evaluate("(name) => window.UOEE.setScreen(name)", "workbench")
+    page.wait_for_timeout(600)
+    page.evaluate("() => window.UOEE.act('graph.reduce')")
+    page.wait_for_timeout(1800)
+    collect(page, seen)
+    page.evaluate("() => window.UOEE.act('view.switch', {node: {value: 'dependency'}})")
+    page.wait_for_timeout(2000)
+    collect(page, seen)
+    page.evaluate("(name) => window.UOEE.setScreen(name)", "validation")
+    page.wait_for_timeout(600)
+    page.evaluate("() => window.UOEE.act('validation.run_all')")
+    page.wait_for_timeout(3000)
+    collect(page, seen)
+    page.evaluate("() => { const button = document.querySelector('[data-ui=\"ui.val.btn.explain_error\"]');"
+                  " if (button) { button.click(); } }")
+    page.wait_for_timeout(1500)
+    collect(page, seen)
+    page.evaluate("() => window.UOEE.act('validation.unsupported')")
+    page.wait_for_timeout(1500)
+    collect(page, seen)
+    page.evaluate("(name) => window.UOEE.setScreen(name)", "help")
+    page.wait_for_timeout(1500)
+    collect(page, seen)
+    page.evaluate("() => window.UOEE.act('help.quick', {node: {value: 'shortcuts'}})")
+    page.wait_for_timeout(900)
+    page.evaluate("() => window.UOEE.act('help.tour')")
+    page.wait_for_timeout(1500)
     collect(page, seen)
 
 

@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "milestone": "M8",
- "last_done": "T-SEC-001",
+ "last_done": "T-QA-003",
  "next": "T-REVIEW",
  "gates_last": {
   "G0": "GREEN",
@@ -14,10 +14,11 @@
   "G7": "GREEN",
   "G8": "GREEN",
   "G9": "GREEN",
-  "G10": "GREEN"
+  "G10": "GREEN",
+  "G11": "GREEN"
  },
  "blocked": [],
  "uncommitted": false,
- "last_push": "2026-12-25T10:02:18Z",
+ "last_push": "2026-12-25T15:31:00Z",
  "remote": "origin/feat/uoee-tz115"
 }

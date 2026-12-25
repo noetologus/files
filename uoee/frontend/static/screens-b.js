@@ -4,6 +4,9 @@
   const U = window.UOEE;
   const t = U.t;
   const h = U.h;
+  const table = U.table;
+  const pill = U.pill;
+  const jsonBlock = U.jsonBlock;
   const api = window.API;
   const state = U.state;
   const H = U.helpers;
@@ -215,6 +218,7 @@
           act: "extraction.export_module" }),
         h("button", { class: "secondary", i18n: "act.extraction.impact_report", ui: "ui.ex.btn.impact_report",
           act: "extraction.impact_report" })),
+      moduleList(result),
       H.jsonBlock({ counters: result.counters || {}, loss_report: result.loss_report || {},
         impact: result.impact || {} })) : h("p", { class: "muted", i18n: "app.empty" });
     const panels = h("div", { class: "row", ui: "ui.ex.acc.panels", help: "ex" },
@@ -243,6 +247,34 @@
   const MAPPING_DECISIONS = ["accept", "reject", "defer", "split", "merge", "create_new",
     "keep_a", "keep_b", "preserve_both"];
   const CONFIDENCE = ["all", "high", "medium", "low"];
+
+  function openElement(uid) {
+    state.selectedUid = uid;
+    U.persist();
+    U.setScreen("passport");
+  }
+
+  function moduleList(result) {
+    const rows = (result && result.elements) || [];
+    if (!rows.length) { return h("p", { class: "muted", i18n: "extraction.module.none" }); }
+    return h("div", { class: "stack" },
+      h("h4", { i18n: "extraction.module.elements" }),
+      h("div", { class: "row" }, h("span", { class: "muted", i18n: "extraction.module.selected" }),
+        h("span", { class: "pill", text: String((result.module_uids || []).length) }),
+        rows.length < (result.module_uids || []).length
+          ? h("span", { class: "muted", i18n: "extraction.module.truncated" }) : null),
+      h("div", { class: "scroll" }, h("table", {},
+        h("thead", {}, h("tr", {},
+          ["extraction.module.label", "extraction.module.id", "extraction.module.type",
+            "extraction.module.seed"].map(function (key) { return h("th", { text: t(key) }); }))),
+        h("tbody", {}, rows.map(function (row) {
+          return h("tr", { "data-uid": row.uid, onclick: function () { openElement(row.uid); } },
+            h("td", { text: row.label || t("app.none") }),
+            h("td", { class: "mono", text: row.native_id }),
+            h("td", { text: row.type }),
+            h("td", { text: row.seed ? t("extraction.module.yes") : t("extraction.module.no") }));
+        })))));
+  }
 
   async function matching() {
     if (!U.needRevision()) { return h("p", { class: "muted", i18n: "element.select" }); }

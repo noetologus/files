@@ -4,6 +4,9 @@
   const U = window.UOEE;
   const t = U.t;
   const h = U.h;
+  const table = U.table;
+  const pill = U.pill;
+  const jsonBlock = U.jsonBlock;
   const api = window.API;
   const state = U.state;
   const H = U.helpers;

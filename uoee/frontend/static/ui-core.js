@@ -251,6 +251,21 @@
     });
   }
 
+  function table(columns, rows) {
+    return h("div", { class: "scroll" }, h("table", {},
+      h("thead", {}, h("tr", {}, columns.map(function (column) { return h("th", { text: column }); }))),
+      h("tbody", {}, rows.map(function (row) {
+        return h("tr", {}, row.map(function (cell) {
+          if (cell && cell.nodeType) { return h("td", {}, cell); }
+          return h("td", { text: cell === null || cell === undefined ? t("app.none") : String(cell) });
+        }));
+      }))));
+  }
+
+  function pill(text, kind) { return h("span", { class: "pill " + (kind || ""), text: String(text) }); }
+
+  function jsonBlock(value) { return h("pre", { class: "mono scroll", text: JSON.stringify(value, null, 1) }); }
+
   function h(tag, attrs) {
     const node = document.createElement(tag);
     const options = attrs || {};
@@ -346,7 +361,10 @@
 
   function selected() { return state.selection.slice(); }
 
-  function setScreen(screen) {
+  const SCREEN_ALIAS = { graph: "workbench", element: "passport", matching: "mapping", ops: "timeline" };
+
+  function setScreen(name) {
+    const screen = SCREEN_ALIAS[name] || name;
     state.screen = screen;
     window.location.hash = "#/" + screen;
     if (window.UOEE && window.UOEE.render) { window.UOEE.render(); }
@@ -1690,6 +1708,7 @@
 
   window.UOEE = {
     state: state, h: h, t: t, act: run, actions: actions, button: button,
+    table: table, pill: pill, jsonBlock: jsonBlock,
     toast: toast, fail: fail, download: download, downloadJson: downloadJson, ask: ask,
     setScreen: setScreen, refreshRevisions: refreshRevisions, applyMutation: applyMutation,
     needRevision: needRevision, persist: persist, applyTheme: applyTheme, applySettings: applySettings,

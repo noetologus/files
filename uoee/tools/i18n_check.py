@@ -22,7 +22,7 @@ KEY_USE = re.compile(r"""\b(?:t|tt)\(\s*["']([a-zA-Z0-9_.]+)["']""")
 I18N_FIELD = re.compile(r"""i18n:\s*["']([a-zA-Z0-9_.]+)["']""")
 ACT_KEY = re.compile(r"""["']act\.([a-zA-Z0-9_.]+)["']""")
 ALLOWED_CYRILLIC = {"i18n.js", "help-actions.js", "keymap.js", "help-manifest.js",
-                    "trainer-contract.js", "tour-contract.js"}
+                    "trainer-contract.js", "tour-contract.js", "ir-types.js"}
 DATA_LINE = re.compile(r"(title_ru|title_en|_ru:|_en:)\s*[\"']")
 
 

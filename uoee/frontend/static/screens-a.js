@@ -19,19 +19,9 @@
       h("span", { class: "label", text: t(labelKey) }));
   }
 
-  function table(columns, rows) {
-    return h("div", { class: "scroll" }, h("table", {},
-      h("thead", {}, h("tr", {}, columns.map(function (column) { return h("th", { text: column }); }))),
-      h("tbody", {}, rows.map(function (row) {
-        return h("tr", {}, row.map(function (cell) {
-          if (cell && cell.nodeType) { return h("td", {}, cell); }
-          return h("td", { text: cell === null || cell === undefined ? t("app.none") : String(cell) });
-        }));
-      }))));
-  }
-
-  function pill(text, kind) { return h("span", { class: "pill " + (kind || ""), text: String(text) }); }
-  function jsonBlock(value) { return h("pre", { class: "mono scroll", text: JSON.stringify(value, null, 1) }); }
+  const table = U.table;
+  const pill = U.pill;
+  const jsonBlock = U.jsonBlock;
 
   async function dashboard() {
     let catalog = { models: [], revisions: [], sources: [], artifacts: [] };

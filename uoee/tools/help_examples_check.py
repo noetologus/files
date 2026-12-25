@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
-from backend.services.examples import load_contract, run_all
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from backend.services.examples import load_contract, run_all  # noqa: E402
 MIN_EXAMPLES = 10
 
 

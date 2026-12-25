@@ -380,6 +380,7 @@ class ExtractionPreview:
     extraction_rules: dict[str, Any]
     deps: dict[str, Any]
     blocking: bool = False
+    elements: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         """Сериализация предпросмотра."""
@@ -394,6 +395,8 @@ class ExtractionPreview:
             "deps": self.deps,
             "blocking": self.blocking,
             "stub_count": len(self.stub_objects),
+            "module_uids": sorted(self.module_uids),
+            "elements": self.elements,
         }
 
 
@@ -453,7 +456,20 @@ class ExtractionService:
         return ExtractionPreview(module_uids=module, stub_objects=stub_objects, counters=counters,
                                  impact=impact, guarantee_level=guarantee, downgraded_from=downgraded,
                                  diagnostics=diagnostics, loss_report=loss_report,
-                                 extraction_rules=rules, deps=deps, blocking=blocking)
+                                 extraction_rules=rules, deps=deps, blocking=blocking,
+                                 elements=self._module_elements(index, module, seeds))
+
+    def _module_elements(self, index: GraphIndex, module: set[str], seeds: set[str],
+                         limit: int = 200) -> list[dict[str, Any]]:
+        """Элементы модуля для подсветки: uid, native_id, тип, метка и признак seed."""
+        rows: list[dict[str, Any]] = []
+        for uid in sorted(module)[:limit]:
+            obj = index.objects.get(uid)
+            if obj is None:
+                continue
+            rows.append({"uid": uid, "native_id": obj.native_id, "type": obj.canonical_type,
+                         "label": obj.preferred_label or "", "seed": uid in seeds})
+        return rows
 
     def _declare_signature(self, index: GraphIndex, module: set[str]) -> list[str]:
         """Добавляет объявления всех символов сигнатуры модуля (объявления локальны, но нужны)."""

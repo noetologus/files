@@ -18,24 +18,24 @@ if [[ -n "$ONE" ]]; then LIST="$ONE"; else LIST="${MATRIX[${MS:-M0}]}"; fi
 skip_or_fail(){ if [[ "$STRICT" == "1" ]]; then echo "STRICT=1: $1"; return 1; fi; echo "SKIP: $1"; return 0; }
 
 run(){ case "$1" in
- G0) "$PY" tools/ui_registry_check.py --coverage 1.0 --values-coverage 1.0
-     "$PY" tools/deferred_check.py
-     "$PY" tools/spec_conformance.py
-     "$PY" tools/traceability.py --map docs/traceability.csv --require-all
-     "$PY" tools/registry_gate.py --check
-     "$PY" tools/help_examples_check.py
-     "$PY" tools/help_manifest_check.py
-     "$PY" tools/help_center_check.py
-     "$PY" tools/errors_explainer_check.py
-     "$PY" tools/preview_trainer_check.py
-     "$PY" tools/tour_check.py
-     "$PY" tools/gen_tour.py --check
-     "$PY" tools/gen_trainer.py --check
-     "$PY" tools/gen_keymap.py --check
-     "$PY" tools/gen_help_manifest.py --check
-     "$PY" tools/gen_ir_types.py --check
-     "$PY" tools/anti_stub.py backend frontend/static
-     "$PY" tools/i18n_check.py
+ G0) "$PY" tools/ui_registry_check.py --coverage 1.0 --values-coverage 1.0 &&
+     "$PY" tools/deferred_check.py &&
+     "$PY" tools/spec_conformance.py &&
+     "$PY" tools/traceability.py --map docs/traceability.csv --require-all &&
+     "$PY" tools/registry_gate.py --check &&
+     "$PY" tools/help_examples_check.py &&
+     "$PY" tools/help_manifest_check.py &&
+     "$PY" tools/help_center_check.py &&
+     "$PY" tools/errors_explainer_check.py &&
+     "$PY" tools/preview_trainer_check.py &&
+     "$PY" tools/tour_check.py &&
+     "$PY" tools/gen_tour.py --check &&
+     "$PY" tools/gen_trainer.py --check &&
+     "$PY" tools/gen_keymap.py --check &&
+     "$PY" tools/gen_help_manifest.py --check &&
+     "$PY" tools/gen_ir_types.py --check &&
+     "$PY" tools/anti_stub.py backend frontend/static &&
+     "$PY" tools/i18n_check.py &&
      "$PY" tools/help_check.py ;;
  G1) "$PY" tools/lint_check.py && "$PY" tools/arch_check.py ;;
  G2) "$PY" -m pytest tests/unit tests/contract -q ;;
@@ -44,15 +44,17 @@ run(){ case "$1" in
  G5) "$PY" tools/security_check.py && "$PY" -m pytest tests/security -q ;;
  G6) "$PY" -m pytest tests/perf -q ;;
  G7) "$PY" -m pytest tests -q ;;
- G8) "$PY" tools/ui_contract_gate.py --coverage 1.0
-     "$PY" tools/ux_states_check.py
-     "$PY" tools/tour_e2e.py
-     "$PY" tools/tooltip_e2e.py
-     "$PY" tools/trainer_e2e.py ;;
+ G8) "$PY" tools/ux_states_check.py &&
+     if "$PY" -c "import playwright" >/dev/null 2>&1; then
+       "$PY" tools/ui_contract_gate.py --coverage 1.0 &&
+       "$PY" tools/tour_e2e.py &&
+       "$PY" tools/tooltip_e2e.py &&
+       "$PY" tools/trainer_e2e.py;
+     else skip_or_fail "G8: Playwright не установлен — браузерные проверки интерфейса"; fi ;;
  G9) "$PY" -m backend.tools.seed_demo --check ;;
  G10) git diff --quiet && git diff --cached --quiet && echo "рабочее дерево чистое" ;;
- G11) "$PY" tools/dod_check.py
-     "$PY" tools/dump_openapi.py --check
+ G11) "$PY" tools/dod_check.py &&
+     "$PY" tools/dump_openapi.py --check &&
      "$PY" tools/mutation_gate.py --log "$LOGDIR/G11-mutation.json" ;;
  *) echo "нет такого гейта: $1" >&2; return 2;; esac; }
 

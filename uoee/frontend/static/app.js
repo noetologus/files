@@ -33,6 +33,13 @@
     help: "help",
   };
 
+  const EMPTY_ALIAS = { workbench: "graph", passport: "element", mapping: "matching", timeline: "ops" };
+  const SCREEN_ALIAS = { graph: "workbench", element: "passport", matching: "mapping", ops: "timeline" };
+
+  function screenId(name) {
+    return SCREEN_ALIAS[name] || name;
+  }
+
   function isEmptyState(screen) {
     const need = EMPTY_NEEDS[screen];
     if (need === "revision") { return !state.revisionId; }
@@ -44,11 +51,12 @@
   }
 
   function emptyCard(screen) {
+    const key = EMPTY_ALIAS[screen] || screen;
     const target = screen === "settings" ? "settings" : (EMPTY_NEEDS[screen] === "revision"
       ? "catalog" : (screen === "timeline" || screen === "import" ? "import" : screen));
-    return h("div", { class: "card empty-state", "data-empty": screen },
-      h("h3", { i18n: "empty." + screen + ".title" }),
-      h("p", { class: "muted", i18n: "empty." + screen + ".hint" }),
+    return h("div", { class: "card empty-state", "data-empty": key },
+      h("h3", { i18n: "empty." + key + ".title" }),
+      h("p", { class: "muted", i18n: "empty." + key + ".hint" }),
       h("button", { class: "secondary", i18n: "nav." + target,
         onclick: function () { U.setScreen(target); } }));
   }
@@ -278,6 +286,7 @@
     renderNav();
     view.innerHTML = "";
     view.append(h("p", { class: "muted", i18n: "app.loading" }));
+    state.screen = screenId(state.screen);
     const screen = state.screen;
     const empty = isEmptyState(screen);
     const factory = U.screens[screen] || EXTRA[screen] || U.screens.dashboard;

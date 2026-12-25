@@ -84,6 +84,24 @@ def test_every_closure_runs(prepared) -> None:
         assert preview.counters["module_size"] >= 1, op
 
 
+def test_preview_lists_module_elements(prepared) -> None:
+    """Test H2: предпросмотр отдаёт элементы модуля для подсветки в интерфейсе."""
+    seed = prepared["classes"][0].internal_uid
+    preview = prepared["service"].preview(
+        prepared["revision_id"],
+        ExtractionRequest(seeds=[{"predicate": "single", "params": {"uid": seed}}],
+                          closure_ops=["C_exact"], guarantee="G0"))
+    payload = preview.to_dict()
+    elements = payload["elements"]
+    assert elements, "модуль не может быть пустым"
+    assert payload["module_uids"] == sorted(preview.module_uids)
+    uids = {item["uid"] for item in elements}
+    assert uids <= preview.module_uids
+    assert any(item["seed"] for item in elements), "seed обязан попасть в список"
+    for item in elements:
+        assert item["native_id"] and item["type"]
+
+
 def test_preview_guarantee_downgrade(prepared) -> None:
     """Test H: недостижимая гарантия понижается с диагностикой."""
     seed = prepared["classes"][-1].internal_uid
