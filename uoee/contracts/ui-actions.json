@@ -1,6 +1,6 @@
 {
  "version": "1.0",
- "count": 197,
+ "count": 198,
  "actions": {
   "ai.approve": {
    "ru": "Принять",
@@ -1183,6 +1183,12 @@
    "en": "Unsupported elements",
    "help_ru": "Собирает реестр §11.2: аксиомы вне поддерживаемого профиля, элементы вне канонических видов IR, потери разбора источника и пробелы адаптеров форматов — с причиной и предложенным действием.",
    "help_en": "Builds the §11.2 registry: axioms outside the supported profile, elements outside canonical IR types, source parse losses and adapter gaps — each with a reason and a suggested action."
+  },
+  "filter.kind": {
+   "ru": "Класс рёбер",
+   "en": "Edge kind",
+   "help_ru": "Ограничивает проекцию графа выбранным классом рёбер: иерархия, наследование, логические утверждения, семантические связи, зависимости, ограничения, внешние ссылки.",
+   "help_en": "Restricts the graph projection to the chosen edge kind: hierarchy, inheritance, logical assertions, semantic relations, dependencies, constraints, external references."
   }
  }
 }

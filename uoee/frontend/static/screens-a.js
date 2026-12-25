@@ -289,7 +289,33 @@
   const LAYOUTS = ["hierarchical", "radial", "force", "circular", "grid", "layered",
     "clustered", "dependency", "timeline", "manual"];
 
-  function svgGraph(projection) {
+  // Порт GraphRenderer: визуализация отделена от графового ядра (§9.7, S1-0121).
+  const RENDERERS = {};
+
+  function registerRenderer(id, renderer) { RENDERERS[id] = renderer; }
+
+  function activeRenderer() { return RENDERERS[state.renderer] || RENDERERS.svg; }
+
+  function nodeLabelLimit() { return state.zoom === "entity" || state.zoom === "property" ? 240 : 0; }
+
+  function positionsFor(nodes) {
+    const width = 960;
+    const height = 560;
+    const positions = {};
+    nodes.forEach(function (node, index) {
+      const saved = state.coords[node.id];
+      if (saved) { positions[node.id] = { x: saved.x, y: saved.y }; return; }
+      const angle = (index / Math.max(1, nodes.length)) * Math.PI * 2;
+      const radius = state.layout === "radial" ? 220 : 160 + (index % 7) * 26;
+      positions[node.id] = {
+        x: width / 2 + Math.cos(angle) * radius * state.zoomFactor,
+        y: height / 2 + Math.sin(angle) * radius * state.zoomFactor,
+      };
+    });
+    return positions;
+  }
+
+  registerRenderer("svg", function (projection) {
     const nodes = (projection.nodes || []).filter(function (node) {
       return state.hidden.indexOf(node.id) < 0;
     });
@@ -300,15 +326,7 @@
     svg.setAttribute("class", "graph-svg");
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", t("graph.title"));
-    const positions = {};
-    nodes.forEach(function (node, index) {
-      const angle = (index / Math.max(1, nodes.length)) * Math.PI * 2;
-      const radius = state.layout === "radial" ? 220 : 160 + (index % 7) * 26;
-      positions[node.id] = {
-        x: width / 2 + Math.cos(angle) * radius * state.zoomFactor,
-        y: height / 2 + Math.sin(angle) * radius * state.zoomFactor,
-      };
-    });
+    const positions = positionsFor(nodes);
     (projection.edges || []).forEach(function (edge) {
       const from = positions[edge.source];
       const to = positions[edge.target];
@@ -317,29 +335,54 @@
       line.setAttribute("x1", from.x); line.setAttribute("y1", from.y);
       line.setAttribute("x2", to.x); line.setAttribute("y2", to.y);
       line.setAttribute("stroke", "var(--line)");
+      line.setAttribute("stroke-opacity", edge.emphasis === false ? "0.25" : "0.9");
+      line.setAttribute("stroke-width", String(Math.min(4, 1 + (edge.count || 1) - 1)));
+      const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      title.textContent = (edge.predicate || edge.kind) + (edge.count > 1 ? " ×" + edge.count : "");
+      line.append(title);
       svg.append(line);
     });
-    nodes.forEach(function (node) {
+    const labelsShown = nodeLabelLimit();
+    nodes.forEach(function (node, index) {
       const position = positions[node.id];
       const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
       const picked = state.selection.indexOf(node.id) >= 0;
+      const group = !!node.group;
+      const base = group ? 10 + Math.min(14, Math.log2(1 + (node.count || 1)) * 3) : 8;
       circle.setAttribute("cx", position.x); circle.setAttribute("cy", position.y);
-      circle.setAttribute("r", picked ? 12 : 8);
-      circle.setAttribute("fill", picked ? "var(--accent)" : "var(--muted)");
+      circle.setAttribute("r", picked ? base + 4 : base);
+      circle.setAttribute("fill", picked ? "var(--accent)" : (group ? "var(--accent-soft, var(--muted))" : "var(--muted)"));
+      circle.setAttribute("fill-opacity", node.emphasis === false ? "0.35" : "1");
       circle.setAttribute("data-uid", node.id);
       circle.setAttribute("data-ui", "ui.wb.canvas.minimap");
       circle.addEventListener("click", function () { U.act("selection.multi", { node: circle }); });
       circle.addEventListener("dblclick", function () {
+        if (group) { state.zoom = "entity"; U.setScreen("workbench"); return; }
         state.selectedUid = node.id;
         U.persist();
         U.setScreen("passport");
       });
       const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
-      title.textContent = (node.label || node.id) + " · " + node.type;
+      title.textContent = (node.label || node.id) + " · " + node.type +
+        (group ? " · " + t("graph.nodes") + ": " + node.count : "");
       circle.append(title);
       svg.append(circle);
+      if (labelsShown && index < labelsShown && !group) {
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", position.x + 12);
+        label.setAttribute("y", position.y + 4);
+        label.setAttribute("font-size", "11");
+        label.setAttribute("fill", "var(--fg)");
+        label.setAttribute("fill-opacity", node.emphasis === false ? "0.4" : "0.9");
+        label.textContent = node.label || node.id;
+        svg.append(label);
+      }
     });
     return svg;
+  });
+
+  function svgGraph(projection) {
+    return activeRenderer()(projection);
   }
 
   function graphTable(projection) {
@@ -453,11 +496,14 @@
 
   async function graph() {
     if (!U.needRevision()) { return h("p", { class: "muted", i18n: "element.select" }); }
-    const kindFilter = h("select", { ui: "ui.wb.sel.lens", act: "lens.switch", help: "wb" },
+    const kindFilter = h("select", { ui: "ui.wb.sel.edge_kinds", act: "filter.kind", help: "wb" },
       h("option", { value: "", text: t("graph.filter_kinds") }),
       ["hierarchy", "inheritance", "logical_assertion", "semantic_relation", "dependency",
         "constraint", "external_ref"].map(function (name) { return h("option", { value: name, text: name }); }));
-    kindFilter.value = state.lens === "ontological" ? "" : kindFilter.value;
+    kindFilter.value = state.edgeKind || "";
+    const lensSelect = h("select", { ui: "ui.wb.sel.lens", act: "lens.switch", help: "wb" },
+      LENSES.map(function (name) { return h("option", { value: name, text: t("lens." + name) }); }));
+    lensSelect.value = state.lens;
     const typeFilter = h("select", { ui: "ui.wb.chips.filter", act: "filter.chip" },
       h("option", { value: "", text: t("graph.filter_types") }),
       ["Class", "Individual", "Concept", "ObjectProperty", "DataProperty", "Axiom", "Statement",
@@ -479,7 +525,7 @@
     let projection = { nodes: [], edges: [] };
     try {
       projection = await api.graph(state.revisionId, 800,
-        kindFilter.value || null, typeFilter.value || null);
+        kindFilter.value || null, typeFilter.value || null, state.zoom, state.lens);
     } catch (error) { U.fail(error); }
     state.graphNodes = projection.nodes || [];
     state.graphEdges = projection.edges || [];
@@ -509,7 +555,7 @@
           });
         })),
       h("div", { class: "row" },
-        kindFilter, typeFilter, zoomLevel, layoutSelect, searchWithin, selectBy,
+        kindFilter, typeFilter, lensSelect, zoomLevel, layoutSelect, searchWithin, selectBy,
         h("button", { class: "secondary", text: "+", ui: "ui.wb.btn.zoom_in", act: "zoom.in" }),
         h("button", { class: "secondary", text: "−", ui: "ui.wb.btn.zoom_out", act: "zoom.out" }),
         h("button", { class: "secondary", i18n: "act.zoom.fit", ui: "ui.wb.btn.zoom_fit", act: "zoom.fit" })),
@@ -531,4 +577,7 @@
   U.screens.import = importScreen;
   U.screens.workbench = graph;
   U.helpers = { card: card, kpi: kpi, table: table, pill: pill, jsonBlock: jsonBlock };
+  U.GraphRenderers = RENDERERS;
+  U.registerRenderer = registerRenderer;
+  U.activeRenderer = activeRenderer;
 })();

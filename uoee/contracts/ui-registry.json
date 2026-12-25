@@ -2934,6 +2934,27 @@
    "req": [
     "REQ-IM-009"
    ]
+  },
+  {
+   "id": "ui.wb.sel.edge_kinds",
+   "kind": "select",
+   "act": "filter.kind",
+   "eff": {
+    "type": "view",
+    "key": "edge_kinds"
+   },
+   "req": [
+    "REQ-UI-034"
+   ],
+   "values": [
+    "hierarchy",
+    "inheritance",
+    "logical_assertion",
+    "semantic_relation",
+    "dependency",
+    "constraint",
+    "external_ref"
+   ]
   }
  ]
 }

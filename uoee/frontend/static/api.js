@@ -42,13 +42,17 @@
     models: function () { return request("/models?include_demo=1"); },
     model: function (id) { return request("/models/" + id); },
     revision: function (id) { return request("/revisions/" + id); },
-    graph: function (id, limit, kinds, types) {
+    graph: function (id, limit, kinds, types, zoom, lens, budget) {
       const params = new URLSearchParams();
       params.set("limit", String(limit || 600));
       if (kinds) { params.set("kinds", kinds); }
       if (types) { params.set("types", types); }
+      if (zoom) { params.set("zoom", zoom); }
+      if (lens) { params.set("lens", lens); }
+      if (budget) { params.set("budget", String(budget)); }
       return request("/revisions/" + id + "/graph?" + params.toString());
     },
+    graphCatalog: function () { return request("/graph/catalog"); },
     elements: function (id, type, q) {
       const params = new URLSearchParams();
       if (type) { params.set("type", type); }

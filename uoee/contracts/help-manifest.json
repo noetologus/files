@@ -3727,6 +3727,24 @@
    "how_en": "Builds the §11.2 registry: axioms outside the supported profile, elements outside canonical IR types, source parse losses and adapter gaps — each with a reason and a suggested action. Click a row to select an object, click a header to sort. Data is not changed.",
    "warning_ru": "",
    "warning_en": ""
+  },
+  {
+   "help_id": "help.wb.sel.edge_kinds",
+   "element_id": "ui.wb.sel.edge_kinds",
+   "action": "filter.kind",
+   "title_ru": "Класс рёбер",
+   "title_en": "Edge kind",
+   "what_ru": "Ограничивает проекцию графа выбранным классом рёбер: иерархия, наследование, логические утверждения, семантические связи, зависимости, ограничения, внешние ссылки.",
+   "what_en": "Restricts the graph projection to the chosen edge kind: hierarchy, inheritance, logical assertions, semantic relations, dependencies, constraints, external references.",
+   "effect_kind": "view",
+   "mutation": false,
+   "hotkey": "",
+   "learn_more": "wb",
+   "example_id": "",
+   "how_ru": "Ограничивает проекцию графа выбранным классом рёбер: иерархия, наследование, логические утверждения, семантические связи, зависимости, ограничения, внешние ссылки. Выберите значение в списке. Изменение применяется сразу и сохраняется в рабочем пространстве.",
+   "how_en": "Restricts the graph projection to the chosen edge kind: hierarchy, inheritance, logical assertions, semantic relations, dependencies, constraints, external references. Pick a value from the list. The change applies immediately and is stored in the workspace.",
+   "warning_ru": "",
+   "warning_en": ""
   }
  ]
 }

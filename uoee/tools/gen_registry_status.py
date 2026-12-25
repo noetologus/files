@@ -34,6 +34,8 @@ E = {
     "gaps": {"module": "backend/services/gaps.py",
              "test": "tests/integration/test_unsupported_registry.py::"
                      "test_unsupported_registry_lists_axioms_and_adapters"},
+    "zoom": {"module": "backend/graphindex/zoom.py",
+             "test": "tests/test_semantic_zoom.py::test_six_zoom_levels_exist"},
     "graph": {"module": "backend/graphindex/index.py",
               "test": "tests/integration/test_flow.py::test_graph_and_search_agree"},
     "search": {"module": "backend/services/search.py",
@@ -220,7 +222,30 @@ REQ_BY_CAPABILITY = {
     "arch": ["REQ-NF-001"], "spec": ["REQ-NF-001"], "integr": ["REQ-IM-010"],
     "semantic": ["REQ-EX-004"], "determinism": ["REQ-EX-005"], "extract_hier": ["REQ-EX-006"],
     "diff_rev": ["REQ-DF-002"], "search_ru": ["REQ-UI-012"], "sandbox": ["REQ-CM-002"],
-    "gaps": ["REQ-IM-009", "REQ-VA-004"],
+    "gaps": ["REQ-IM-009", "REQ-VA-004"], "zoom": ["REQ-UI-033", "REQ-UI-034"],
+}
+
+
+ZOOM_TESTS = {
+    "S1-0118": "tests/test_semantic_zoom.py::test_six_zoom_levels_exist",
+    "S1-0119": "tests/test_semantic_zoom.py::test_global_and_domain_aggregate_nodes",
+    "S1-0120": "tests/test_semantic_zoom.py::test_scale_techniques_catalog_covers_spec",
+    "S1-0121": "tests/test_semantic_zoom.py::test_renderer_port_is_replaceable",
+    "S1-0122": "tests/test_semantic_zoom.py::test_nine_lenses_exist",
+    "S1-0123": "tests/test_semantic_zoom.py::test_entity_level_does_not_copy_model",
+}
+ZOOM_REASONS = {
+    "S1-0118": "Шесть уровней детализации: global, domain, cluster, entity, property, axiom.",
+    "S1-0119": "При отдалении узлы свёрнуты в группы со счётчиком, при приближении раскрываются; "
+               "подписи ограничены уровнем детализации.",
+    "S1-0120": "Восемь приёмов масштабирования: прогрессивная отрисовка, отсечение окна, агрегация, "
+               "объединение рёбер, дорисовка, виртуализация узлов, мини-карта, координаты.",
+    "S1-0121": "Порт GraphRenderer: U.registerRenderer и U.GraphRenderers заменяют рендерер "
+               "без изменения логики.",
+    "S1-0122": "Девять линз по S1-0122: онтологическая, логическая, данных, зависимостей, "
+               "происхождения, временная, интеграции, операционная, математическая.",
+    "S1-0123": "Линза помечает главные элементы (emphasis) и не копирует модель: идентификаторы "
+               "узлов сохраняются.",
 }
 
 # Точечные записи §11.2, закрытые продуктом (реестр — P0 S2-0152, контроль потерь — S2-0145).
@@ -237,6 +262,12 @@ OVERRIDES = [
                  "test_unsupported_registry_lists_axioms_and_adapters",
      "reason_ru": "Потери разбора фиксируются диагностикой UOEE-E1007 и попадают в реестр "
                   "неподдерживаемых элементов вместе с loss_report адаптера."},
+]
+OVERRIDES += [
+    {"id": record_id, "status": "implemented", "milestone": "M7", "capability": "zoom",
+     "req": ["REQ-UI-033", "REQ-UI-034"], "evidence": test,
+     "reason_ru": ZOOM_REASONS[record_id]}
+    for record_id, test in sorted(ZOOM_TESTS.items())
 ]
 
 

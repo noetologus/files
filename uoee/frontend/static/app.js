@@ -276,6 +276,7 @@
   }
 
   async function boot() {
+    if (U.restoreGraphPreferences) { U.restoreGraphPreferences(); }
     const tourState = U.restoreTour ? U.restoreTour() : "none";
     window.I18N.apply();
     wireShell();

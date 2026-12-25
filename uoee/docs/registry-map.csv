@@ -116,12 +116,12 @@ S1-0114,S1,9.4,M12,P0,implemented,M7,REQ-UI-020;REQ-UI-030;REQ-UI-031,graph;ui,t
 S1-0115,S1,9.4,M12,P0,implemented,M7,REQ-UI-020;REQ-UI-030;REQ-UI-031,graph;ui,tests/integration/test_flow.py::test_graph_and_search_agree;tools/ui_contract_gate.py,
 S1-0116,S1,6.4,M07,P0,implemented,M4,REQ-EX-001;REQ-EX-002;REQ-UI-020,ui;extraction,tools/ui_contract_gate.py;tests/test_extraction.py::test_every_seed_predicate_returns_selection,
 S1-0117,S1,9.4,M12,P0,implemented,M7,REQ-UI-020;REQ-UI-030;REQ-UI-031,graph;ui,tests/integration/test_flow.py::test_graph_and_search_agree;tools/ui_contract_gate.py,
-S1-0118,S1,9.7,M12,P0,deferred,post-P0,,,,"Пространственная визуализация с параллаксом: вне P0, граф реализован в плоском режиме с уровнями зума"
-S1-0119,S1,9.7,M12,P0,deferred,post-P0,,,,"Пространственная визуализация с параллаксом: вне P0, граф реализован в плоском режиме с уровнями зума"
-S1-0120,S1,9.7,M12,P0,deferred,post-P0,,,,"Пространственная визуализация с параллаксом: вне P0, граф реализован в плоском режиме с уровнями зума"
-S1-0121,S1,9.7,M17,P0,deferred,post-P0,,,,"Пространственная визуализация с параллаксом: вне P0, граф реализован в плоском режиме с уровнями зума"
-S1-0122,S1,9.7,M12,P0,deferred,post-P0,,,,"Пространственная визуализация с параллаксом: вне P0, граф реализован в плоском режиме с уровнями зума"
-S1-0123,S1,9.7,M12,P0,deferred,post-P0,,,,"Пространственная визуализация с параллаксом: вне P0, граф реализован в плоском режиме с уровнями зума"
+S1-0118,S1,9.7,M12,P0,implemented,M7,REQ-UI-033;REQ-UI-034,zoom,tests/test_semantic_zoom.py::test_six_zoom_levels_exist,"Шесть уровней детализации: global, domain, cluster, entity, property, axiom."
+S1-0119,S1,9.7,M12,P0,implemented,M7,REQ-UI-033;REQ-UI-034,zoom,tests/test_semantic_zoom.py::test_global_and_domain_aggregate_nodes,"При отдалении узлы свёрнуты в группы со счётчиком, при приближении раскрываются; подписи ограничены уровнем детализации."
+S1-0120,S1,9.7,M12,P0,implemented,M7,REQ-UI-033;REQ-UI-034,zoom,tests/test_semantic_zoom.py::test_scale_techniques_catalog_covers_spec,"Восемь приёмов масштабирования: прогрессивная отрисовка, отсечение окна, агрегация, объединение рёбер, дорисовка, виртуализация узлов, мини-карта, координаты."
+S1-0121,S1,9.7,M17,P0,implemented,M7,REQ-UI-033;REQ-UI-034,zoom,tests/test_semantic_zoom.py::test_renderer_port_is_replaceable,Порт GraphRenderer: U.registerRenderer и U.GraphRenderers заменяют рендерер без изменения логики.
+S1-0122,S1,9.7,M12,P0,implemented,M7,REQ-UI-033;REQ-UI-034,zoom,tests/test_semantic_zoom.py::test_nine_lenses_exist,"Девять линз по S1-0122: онтологическая, логическая, данных, зависимостей, происхождения, временная, интеграции, операционная, математическая."
+S1-0123,S1,9.7,M12,P0,implemented,M7,REQ-UI-033;REQ-UI-034,zoom,tests/test_semantic_zoom.py::test_entity_level_does_not_copy_model,Линза помечает главные элементы (emphasis) и не копирует модель: идентификаторы узлов сохраняются.
 S1-0124,S1,9.5,M12,P0,implemented,M3,REQ-UI-020;REQ-UI-040,passport;ui,tests/contract/test_passport.py::test_passport_has_seven_blocks;tools/ui_contract_gate.py,
 S1-0125,S1,9.5,M12,P0,implemented,M3,REQ-UI-020;REQ-UI-040,passport;ui,tests/contract/test_passport.py::test_passport_has_seven_blocks;tools/ui_contract_gate.py,
 S1-0126,S1,9.5,M12,P0,implemented,M3,REQ-UI-020;REQ-UI-040,passport;ui,tests/contract/test_passport.py::test_passport_has_seven_blocks;tools/ui_contract_gate.py,

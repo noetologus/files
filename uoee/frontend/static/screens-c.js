@@ -108,8 +108,9 @@
           Object.keys(gaps.by_kind || {}).map(function (key) { return key + "=" + gaps.by_kind[key]; }).join(", ") })
         : h("p", { class: "muted", i18n: "validation.unsupported.idle" }),
       gaps && gapsRows.length
-        ? H.table([t("validation.unsupported.kind"), t("validation.unsupported.construct"),
-          t("validation.unsupported.reason"), t("validation.unsupported.action")], gapsRows)
+        ? h("div", { ui: "ui.val.tbl.unsupported", act: "validation.unsupported" },
+          H.table([t("validation.unsupported.kind"), t("validation.unsupported.construct"),
+            t("validation.unsupported.reason"), t("validation.unsupported.action")], gapsRows))
         : null);
     return h("div", { class: "stack" },
       U.trainer("validation"),

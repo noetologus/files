@@ -2103,6 +2103,78 @@
    ],
    "evidence": "tests/integration/test_unsupported_registry.py::test_unsupported_registry_lists_axioms_and_adapters",
    "reason_ru": "Потери разбора фиксируются диагностикой UOEE-E1007 и попадают в реестр неподдерживаемых элементов вместе с loss_report адаптера."
+  },
+  {
+   "id": "S1-0118",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "zoom",
+   "req": [
+    "REQ-UI-033",
+    "REQ-UI-034"
+   ],
+   "evidence": "tests/test_semantic_zoom.py::test_six_zoom_levels_exist",
+   "reason_ru": "Шесть уровней детализации: global, domain, cluster, entity, property, axiom."
+  },
+  {
+   "id": "S1-0119",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "zoom",
+   "req": [
+    "REQ-UI-033",
+    "REQ-UI-034"
+   ],
+   "evidence": "tests/test_semantic_zoom.py::test_global_and_domain_aggregate_nodes",
+   "reason_ru": "При отдалении узлы свёрнуты в группы со счётчиком, при приближении раскрываются; подписи ограничены уровнем детализации."
+  },
+  {
+   "id": "S1-0120",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "zoom",
+   "req": [
+    "REQ-UI-033",
+    "REQ-UI-034"
+   ],
+   "evidence": "tests/test_semantic_zoom.py::test_scale_techniques_catalog_covers_spec",
+   "reason_ru": "Восемь приёмов масштабирования: прогрессивная отрисовка, отсечение окна, агрегация, объединение рёбер, дорисовка, виртуализация узлов, мини-карта, координаты."
+  },
+  {
+   "id": "S1-0121",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "zoom",
+   "req": [
+    "REQ-UI-033",
+    "REQ-UI-034"
+   ],
+   "evidence": "tests/test_semantic_zoom.py::test_renderer_port_is_replaceable",
+   "reason_ru": "Порт GraphRenderer: U.registerRenderer и U.GraphRenderers заменяют рендерер без изменения логики."
+  },
+  {
+   "id": "S1-0122",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "zoom",
+   "req": [
+    "REQ-UI-033",
+    "REQ-UI-034"
+   ],
+   "evidence": "tests/test_semantic_zoom.py::test_nine_lenses_exist",
+   "reason_ru": "Девять линз по S1-0122: онтологическая, логическая, данных, зависимостей, происхождения, временная, интеграции, операционная, математическая."
+  },
+  {
+   "id": "S1-0123",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "zoom",
+   "req": [
+    "REQ-UI-033",
+    "REQ-UI-034"
+   ],
+   "evidence": "tests/test_semantic_zoom.py::test_entity_level_does_not_copy_model",
+   "reason_ru": "Линза помечает главные элементы (emphasis) и не копирует модель: идентификаторы узлов сохраняются."
   }
  ]
 }

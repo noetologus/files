@@ -10,6 +10,7 @@ from sqlalchemy import or_, select
 from backend.api import deps
 from backend.core.errors import err
 from backend.db.models import MappingRow, Model, OperationRow, Revision, Source
+from backend.graphindex import zoom as zoom_view
 from backend.graphindex.index import GraphIndex
 from backend.services.gaps import unsupported_registry
 from backend.services.import_ import ImportOptions
@@ -111,8 +112,15 @@ def get_revision(revision_id: str) -> Any:
 
 @router.get("/revisions/{revision_id}/graph")
 def get_graph(revision_id: str, limit: int = Query(default=1500, le=5000),
-              kinds: str | None = None, types: str | None = None) -> Any:
-    """Проекция графа для UI (viewport-ограничение)."""
+              kinds: str | None = None, types: str | None = None,
+              zoom: str | None = Query(default=None, description="уровень детализации §9.7"),
+              lens: str | None = Query(default=None, description="семантическая линза §9.7"),
+              budget: int | None = Query(default=None, ge=0, le=5000)) -> Any:
+    """Проекция графа для UI: viewport, семантический зум и линза."""
+    if zoom is not None and zoom not in zoom_view.ZOOM_LEVELS:
+        raise err("UOEE-E2002", detail=f"неизвестный уровень детализации: {zoom}")
+    if lens is not None and lens not in zoom_view.LENSES:
+        raise err("UOEE-E2002", detail=f"неизвестная линза: {lens}")
     with deps.session() as db:
         document = deps.services(db)["revisions"].require(revision_id)
         index = GraphIndex(document)
@@ -121,8 +129,21 @@ def get_graph(revision_id: str, limit: int = Query(default=1500, le=5000),
             kinds=kinds.split(",") if kinds else None,
             types=types.split(",") if types else None,
         )
+        if zoom is not None or lens is not None:
+            rendered = zoom_view.view(projection["nodes"], projection["edges"],
+                                      level=zoom or "entity", lens=lens or "ontological",
+                                      budget=budget)
+            projection.update({"nodes": rendered["nodes"], "edges": rendered["edges"],
+                               "view": {key: value for key, value in rendered.items()
+                                        if key not in ("nodes", "edges")}})
         projection["stats"] = index.stats()
         return projection
+
+
+@router.get("/graph/catalog")
+def graph_catalog() -> Any:
+    """Уровни детализации, линзы и приёмы масштабирования §9.7."""
+    return zoom_view.catalog()
 
 
 @router.get("/revisions/{revision_id}/elements")

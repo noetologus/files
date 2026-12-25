@@ -206,3 +206,4 @@ ui.hp.btn.tour_later,button,help.tour_later,REQ-HP-009,state,
 ui.val.btn.unsupported,button,validation.unsupported,REQ-IM-009,api ,
 ui.val.panel.unsupported,panel,validation.unsupported,REQ-IM-009,panel,
 ui.val.tbl.unsupported,table,validation.unsupported,REQ-IM-009,state,
+ui.wb.sel.edge_kinds,select,filter.kind,REQ-UI-034,view,hierarchy;inheritance;logical_assertion;semantic_relation;dependency;constraint;external_ref

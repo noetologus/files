@@ -35,6 +35,9 @@
     layout: "layered",
     zoom: "entity",
     zoomFactor: 1,
+    renderer: "svg",
+    coords: {},
+    edgeKind: "",
     catalogSection: "models",
     catalogGroup: false,
     catalogSort: false,
@@ -59,6 +62,14 @@
     localStorage.setItem("uoee.revision", state.revisionId || "");
     localStorage.setItem("uoee.uid", state.selectedUid || "");
     localStorage.setItem("uoee.tour", JSON.stringify(state.tour || {}));
+    localStorage.setItem("uoee.coords", JSON.stringify(state.coords || {}));
+    localStorage.setItem("uoee.renderer", state.renderer || "svg");
+  }
+
+  function restoreGraphPreferences() {
+    try { state.coords = JSON.parse(localStorage.getItem("uoee.coords") || "{}") || {}; }
+    catch (error) { state.coords = {}; }
+    state.renderer = localStorage.getItem("uoee.renderer") || "svg";
   }
 
   function restoreTour() {
@@ -865,6 +876,10 @@
     "zoom.out": function () { state.zoomFactor = Math.max(0.4, state.zoomFactor - 0.2); setScreen("workbench"); },
     "zoom.fit": function () { state.zoomFactor = 1; setScreen("workbench"); },
     "zoom.level": function (ctx) { state.zoom = ctx && ctx.node ? ctx.node.value : "entity"; setScreen("workbench"); },
+    "filter.kind": function (ctx) {
+      state.edgeKind = ctx && ctx.node ? ctx.node.value : "";
+      setScreen("workbench");
+    },
     "lens.switch": function (ctx) { state.lens = ctx && ctx.node ? ctx.node.value : "ontological"; setScreen("workbench"); },
     "layout.switch": function (ctx) { state.layout = ctx && ctx.node ? ctx.node.value : "layered"; setScreen("workbench"); },
     "minimap.navigate": function (ctx) {
@@ -1595,6 +1610,7 @@
     keymap: window.KEYMAP, applyTooltips: applyTooltips, installTooltips: installTooltips,
     hideTooltip: hideTooltip, trainer: trainer, syncApplyGuards: syncApplyGuards,
     restoreTour: restoreTour,
+    restoreGraphPreferences: restoreGraphPreferences,
     tour: { start: startTour, demo: startTourDemo, goto: tourGoto, end: endTour, card: tourCard,
       steps: TOUR_STEPS },
   };
