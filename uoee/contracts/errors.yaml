@@ -1,0 +1,536 @@
+version: '1.0'
+format: uoee.errors/1
+default_locale: ru
+codes:
+- code: UOEE-E1001
+  http: 415
+  slug: unsupported_format
+  message_ru: 'Формат файла не поддерживается: {format_id}.'
+  details:
+    format_id: string
+  help: help.formats.unsupported
+  related: import
+- code: UOEE-E1002
+  http: 422
+  slug: syntax_error
+  message_ru: 'Синтаксическая ошибка в строке {line}: {detail}.'
+  details:
+    line: int
+    detail: string
+  help: help.formats.syntax
+  related: import
+- code: UOEE-E1003
+  http: 422
+  slug: encoding_error
+  message_ru: Не удалось определить кодировку файла {filename}.
+  details:
+    filename: string
+  help: help.formats.encoding
+  related: import
+- code: UOEE-E1004
+  http: 400
+  slug: empty_source
+  message_ru: 'Источник пуст: {filename}.'
+  details:
+    filename: string
+  help: help.formats.empty
+  related: import
+- code: UOEE-E1005
+  http: 413
+  slug: file_too_large
+  message_ru: Размер файла {size} байт превышает лимит {limit} байт.
+  details:
+    size: int
+    limit: int
+  help: help.limits.size
+  related: import
+- code: UOEE-E1006
+  http: 422
+  slug: unknown_construct
+  message_ru: Неизвестная конструкция {construct} сохранена без потерь с предупреждением.
+  details:
+    construct: string
+  help: help.formats.unknown
+  related: import
+- code: UOEE-E1007
+  http: 409
+  slug: format_ambiguous
+  message_ru: 'Формат определён неоднозначно: кандидаты {candidates}.'
+  details:
+    candidates: array
+  help: help.formats.detect
+  related: import
+- code: UOEE-E1008
+  http: 422
+  slug: profile_mismatch
+  message_ru: Профиль {profile} не соответствует содержимому {format_id}.
+  details:
+    profile: string
+    format_id: string
+  help: help.formats.profile
+  related: import
+- code: UOEE-E2001
+  http: 409
+  slug: invalid_state
+  message_ru: Недопустимый переход операции {op_id} из состояния {state} в {target}.
+  details:
+    op_id: uuid
+    state: string
+    target: string
+  help: help.operations.state
+  related: operations
+- code: UOEE-E2002
+  http: 422
+  slug: params_invalid
+  message_ru: 'Параметры операции не прошли схему: {detail}.'
+  details:
+    detail: string
+  help: help.operations.params
+  related: operations
+- code: UOEE-E2003
+  http: 409
+  slug: preview_mismatch
+  message_ru: 'Предпросмотр устарел: ожидался {expected}, получен {actual}. Повторите
+    предпросмотр.'
+  details:
+    expected: string
+    actual: string
+  help: help.operations.preview
+  related: operations
+- code: UOEE-E2004
+  http: 409
+  slug: not_reversible
+  message_ru: Операция {kind} необратима.
+  details:
+    kind: string
+  help: help.operations.undo
+  related: operations
+- code: UOEE-E2005
+  http: 409
+  slug: cancelled
+  message_ru: Операция отменена пользователем.
+  details: {}
+  help: help.operations.cancel
+  related: operations
+- code: UOEE-E2006
+  http: 409
+  slug: conflict
+  message_ru: 'Конфликт состояния: {detail}.'
+  details:
+    detail: string
+  help: help.operations.conflict
+  related: operations
+- code: UOEE-E2007
+  http: 404
+  slug: operation_not_found
+  message_ru: Операция {op_id} не найдена.
+  details:
+    op_id: uuid
+  help: help.operations.state
+  related: operations
+- code: UOEE-E2008
+  http: 409
+  slug: apply_without_preview
+  message_ru: Применение без предпросмотра запрещено (двухфазность).
+  details: {}
+  help: help.operations.preview
+  related: operations
+- code: UOEE-E2009
+  http: 409
+  slug: loss_report_required
+  message_ru: Операция с потенциальной потерей семантики требует отчёта о потерях
+    в предпросмотре.
+  details: {}
+  help: help.operations.loss
+  related: operations
+- code: UOEE-E2010
+  http: 422
+  slug: seed_empty
+  message_ru: 'Пустое выделение: предикат {seed} не вернул элементов.'
+  details:
+    seed: string
+  help: help.operations.seed
+  related: extraction
+- code: UOEE-E3001
+  http: 422
+  slug: dangling_reference
+  message_ru: 'Ссылка на необъявленный символ: {iri}.'
+  details:
+    iri: string
+  help: help.validation.dangling
+  related: validation
+- code: UOEE-E3002
+  http: 422
+  slug: namespace_collision
+  message_ru: 'Коллизия пространства имён: {namespace}.'
+  details:
+    namespace: string
+  help: help.validation.namespace
+  related: validation
+- code: UOEE-E3003
+  http: 422
+  slug: unsatisfiable
+  message_ru: 'Невыполнимое ограничение: {detail}.'
+  details:
+    detail: string
+  help: help.validation.unsat
+  related: validation
+- code: UOEE-E3004
+  http: 422
+  slug: cardinality_conflict
+  message_ru: 'Конфликт кардинальности: минимум {min} больше максимума {max}.'
+  details:
+    min: int
+    max: int
+  help: help.validation.cardinality
+  related: validation
+- code: UOEE-E3005
+  http: 422
+  slug: cyclic_import
+  message_ru: 'Циклический импорт: {cycle}.'
+  details:
+    cycle: array
+  help: help.validation.imports
+  related: validation
+- code: UOEE-E3006
+  http: 422
+  slug: unresolved_dependency
+  message_ru: 'Неразрешённая зависимость: {target_iri}.'
+  details:
+    target_iri: string
+  help: help.validation.imports
+  related: validation
+- code: UOEE-E3007
+  http: 409
+  slug: guarantee_downgraded
+  message_ru: 'Уровень сохранности понижен с {from_level} до {to_level}: {reason}.'
+  details:
+    from_level: string
+    to_level: string
+    reason: string
+  help: help.extraction.guarantee
+  related: extraction
+- code: UOEE-E3008
+  http: 422
+  slug: unsupported_axiom
+  message_ru: 'Аксиома вне поддерживаемого профиля: {axiom}.'
+  details:
+    axiom: string
+  help: help.limitations.profile
+  related: validation
+- code: UOEE-E3009
+  http: 422
+  slug: mapping_conflict
+  message_ru: 'Конфликт соответствия {conflict_type}: {detail}.'
+  details:
+    conflict_type: string
+    detail: string
+  help: help.mapping.conflicts
+  related: mapping
+- code: UOEE-E3010
+  http: 422
+  slug: query_not_equivalent
+  message_ru: 'Контрольный запрос {query_id} дал разные ответы: {diff}.'
+  details:
+    query_id: string
+    diff: string
+  help: help.validation.query
+  related: validation
+- code: UOEE-E3011
+  http: 422
+  slug: bot_locality_downgrade
+  message_ru: Локальность не доказана для {count} аксиом; уровень понижен до G1.
+  details:
+    count: int
+  help: help.extraction.guarantee
+  related: extraction
+- code: UOEE-E4001
+  http: 413
+  slug: too_large
+  message_ru: 'Превышен лимит: {what} = {value}.'
+  details:
+    what: string
+    value: string
+  help: help.limits.size
+  related: security
+- code: UOEE-E4002
+  http: 422
+  slug: zip_bomb
+  message_ru: 'Обнаружен ZIP-бомба-паттерн: коэффициент {ratio}.'
+  details:
+    ratio: number
+  help: help.limits.zip
+  related: security
+- code: UOEE-E4003
+  http: 422
+  slug: path_traversal
+  message_ru: 'Запрещённый путь в архиве: {path}.'
+  details:
+    path: string
+  help: help.limits.zip
+  related: security
+- code: UOEE-E4004
+  http: 422
+  slug: xxe_blocked
+  message_ru: 'Внешние сущности XML запрещены: {entity}.'
+  details:
+    entity: string
+  help: help.limits.xml
+  related: security
+- code: UOEE-E4005
+  http: 422
+  slug: ssrf_blocked
+  message_ru: 'Запрос к приватному или служебному адресу запрещён: {url}.'
+  details:
+    url: string
+  help: help.limits.network
+  related: security
+- code: UOEE-E4006
+  http: 422
+  slug: remote_context_blocked
+  message_ru: 'Удалённый контекст JSON-LD запрещён политикой: {url}.'
+  details:
+    url: string
+  help: help.limits.network
+  related: security
+- code: UOEE-E4007
+  http: 504
+  slug: timeout
+  message_ru: Превышен таймаут {seconds} с при выполнении {step}.
+  details:
+    seconds: int
+    step: string
+  help: help.limits.timeout
+  related: security
+- code: UOEE-E4008
+  http: 507
+  slug: memory_cap
+  message_ru: Превышен лимит памяти {limit_mb} МБ при выполнении {step}.
+  details:
+    limit_mb: int
+    step: string
+  help: help.limits.memory
+  related: security
+- code: UOEE-E4009
+  http: 409
+  slug: integrity_mismatch
+  message_ru: 'Хеш sha256 не совпал: ожидался {expected}, получен {actual}.'
+  details:
+    expected: string
+    actual: string
+  help: help.limits.integrity
+  related: security
+- code: UOEE-E4010
+  http: 422
+  slug: network_disabled
+  message_ru: 'Сеть в воркере запрещена: {detail}.'
+  details:
+    detail: string
+  help: help.limits.network
+  related: security
+- code: UOEE-E5001
+  http: 500
+  slug: storage_error
+  message_ru: 'Ошибка объектного хранилища: {detail}.'
+  details:
+    detail: string
+  help: help.limits.storage
+  related: platform
+- code: UOEE-E5002
+  http: 500
+  slug: db_error
+  message_ru: 'Ошибка базы данных: {detail}.'
+  details:
+    detail: string
+  help: help.limits.db
+  related: platform
+- code: UOEE-E5003
+  http: 503
+  slug: sidecar_unavailable
+  message_ru: Сайдкар {sidecar} недоступен; профиль вывода не подменяется.
+  details:
+    sidecar: string
+  help: help.limitations.sidecar
+  related: platform
+- code: UOEE-E5004
+  http: 404
+  slug: job_not_found
+  message_ru: Фоновая задача {job_id} не найдена.
+  details:
+    job_id: uuid
+  help: help.operations.job
+  related: platform
+- code: UOEE-E5005
+  http: 409
+  slug: job_not_cancellable
+  message_ru: Задача {job_id} уже завершена и не может быть отменена.
+  details:
+    job_id: uuid
+  help: help.operations.job
+  related: platform
+- code: UOEE-E5006
+  http: 422
+  slug: invalid_cursor
+  message_ru: 'Неверный курсор пагинации: {cursor}.'
+  details:
+    cursor: string
+  help: help.api.pagination
+  related: platform
+- code: UOEE-E5007
+  http: 409
+  slug: idempotency_conflict
+  message_ru: Ключ идемпотентности {key} использован с другими параметрами.
+  details:
+    key: string
+  help: help.api.idempotency
+  related: platform
+- code: UOEE-E6001
+  http: 402
+  slug: budget_exceeded
+  message_ru: 'Бюджет ИИ исчерпан: потрачено {spent} из {budget} USD.'
+  details:
+    spent: number
+    budget: number
+  help: help.ai.budget
+  related: ai
+- code: UOEE-E6002
+  http: 422
+  slug: no_evidence
+  message_ru: 'Предложение ИИ отклонено: объяснение не ссылается на элементы.'
+  details: {}
+  help: help.ai.evidence
+  related: ai
+- code: UOEE-E6003
+  http: 409
+  slug: approval_required
+  message_ru: Требуется подтверждение человека для операции {change}.
+  details:
+    change: string
+  help: help.ai.approval
+  related: ai
+- code: UOEE-E6004
+  http: 503
+  slug: provider_unavailable
+  message_ru: 'Провайдер модели недоступен: {detail}. Работает детерминированный режим.'
+  details:
+    detail: string
+  help: help.ai.fallback
+  related: ai
+- code: UOEE-E6005
+  http: 409
+  slug: mode_forbidden
+  message_ru: Режим {mode} запрещён для необратимой операции {change}.
+  details:
+    mode: string
+    change: string
+  help: help.ai.mode
+  related: ai
+- code: UOEE-E7001
+  http: 422
+  slug: unknown_type
+  message_ru: Неизвестный канонический тип {type}; расширение только через реестр
+    типов.
+  details:
+    type: string
+  help: help.ir.types
+  related: ir
+- code: UOEE-E7002
+  http: 422
+  slug: identity_conflict
+  message_ru: Конфликт identity_key {key} внутри ревизии.
+  details:
+    key: string
+  help: help.ir.identity
+  related: ir
+- code: UOEE-E7003
+  http: 422
+  slug: edge_invalid
+  message_ru: 'Недопустимое ребро: {detail}.'
+  details:
+    detail: string
+  help: help.ir.edges
+  related: ir
+- code: UOEE-E7004
+  http: 422
+  slug: payload_invalid
+  message_ru: 'Payload не соответствует типу {type}: {detail}.'
+  details:
+    type: string
+    detail: string
+  help: help.ir.payload
+  related: ir
+- code: UOEE-E7005
+  http: 409
+  slug: revision_conflict
+  message_ru: 'Конфликт ревизии: ожидалась {expected}, текущая {actual}.'
+  details:
+    expected: uuid
+    actual: uuid
+  help: help.ir.revision
+  related: ir
+- code: UOEE-E8001
+  http: 422
+  slug: query_invalid
+  message_ru: 'Запрос не разобран: {detail}.'
+  details:
+    detail: string
+  help: help.validation.query
+  related: query
+- code: UOEE-E8002
+  http: 504
+  slug: query_timeout
+  message_ru: Запрос превысил лимит {seconds} с.
+  details:
+    seconds: int
+  help: help.validation.query
+  related: query
+- code: UOEE-E8003
+  http: 422
+  slug: help_example_failed
+  message_ru: 'Исполняемый пример справки {example_id} не совпал с ожиданием: {detail}.'
+  details:
+    example_id: string
+    detail: string
+  help: help.examples
+  related: help
+- code: UOEE-E8004
+  http: 422
+  slug: glossary_violation
+  message_ru: Термин {term} отсутствует в глоссарии или заменён запрещённым синонимом.
+  details:
+    term: string
+  help: help.glossary
+  related: help
+- code: UOEE-E8005
+  http: 422
+  slug: i18n_missing
+  message_ru: Отсутствует ключ локализации {key}.
+  details:
+    key: string
+  help: help.i18n
+  related: help
+- code: UOEE-E8006
+  http: 409
+  slug: delivery_incomplete
+  message_ru: 'Пакет передачи неполон: отсутствуют {missing}.'
+  details:
+    missing: array
+  help: help.delivery
+  related: delivery
+- code: UOEE-E9001
+  http: 409
+  slug: unauthorized
+  message_ru: Действие {action} требует прав администратора.
+  details:
+    action: string
+  help: help.security.auth
+  related: security
+- code: UOEE-E9002
+  http: 422
+  slug: validation_failed
+  message_ru: 'Проверка {level} не пройдена: {count} находок.'
+  details:
+    level: string
+    count: int
+  help: help.validation.levels
+  related: validation

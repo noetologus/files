@@ -1,0 +1,91 @@
+"""Сессия БД и инициализация схемы."""
+from __future__ import annotations
+
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Iterator
+
+from sqlalchemy import create_engine, event
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from backend.core.config import SETTINGS
+from backend.db.models import Base
+
+_engine: Engine | None = None
+_session_factory: sessionmaker[Session] | None = None
+
+
+def make_engine(url: str | None = None) -> Engine:
+    """Создаёт движок под указанный URL (SQLite или PostgreSQL)."""
+    url = url or SETTINGS.database_url
+    kwargs: dict[str, Any] = {"future": True}
+    if url.startswith("sqlite"):
+        kwargs["connect_args"] = {"check_same_thread": False}
+        if ":memory:" in url:
+            kwargs["poolclass"] = StaticPool
+    engine = create_engine(url, **kwargs)
+    if url.startswith("sqlite"):
+
+        @event.listens_for(engine, "connect")
+        def _fk_on(dbapi_conn: Any, _rec: Any) -> None:  # pragma: no cover - драйвер
+            cur = dbapi_conn.cursor()
+            cur.execute("PRAGMA foreign_keys=ON")
+            cur.close()
+
+    return engine
+
+
+def init_db(url: str | None = None, engine: Engine | None = None) -> Engine:
+    """Создаёт все таблицы (идемпотентно) и возвращает движок."""
+    global _engine, _session_factory
+    engine = engine or make_engine(url)
+    if engine.dialect.name == "sqlite":
+        Path(SETTINGS.data_dir).mkdir(parents=True, exist_ok=True)
+    Base.metadata.create_all(engine)
+    _engine = engine
+    _session_factory = sessionmaker(bind=engine, expire_on_commit=False, future=True)
+    return engine
+
+
+def get_engine() -> Engine:
+    """Возвращает текущий движок, инициализируя его при необходимости."""
+    if _engine is None:
+        init_db()
+    assert _engine is not None
+    return _engine
+
+
+def get_session_factory() -> sessionmaker[Session]:
+    """Фабрика сессий."""
+    if _session_factory is None:
+        init_db()
+    assert _session_factory is not None
+    return _session_factory
+
+
+@contextmanager
+def session_scope() -> Iterator[Session]:
+    """Контекст сессии с коммитом/откатом."""
+    factory = get_session_factory()
+    session = factory()
+    try:
+        yield session
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
+
+
+def reset_db(url: str | None = None) -> Engine:
+    """Полный сброс схемы (только для тестов)."""
+    global _engine, _session_factory
+    engine = make_engine(url)
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    _engine = engine
+    _session_factory = sessionmaker(bind=engine, expire_on_commit=False, future=True)
+    return engine

@@ -1,0 +1,372 @@
+{
+ "version": "1.0",
+ "locale": "ru",
+ "terms": [
+  {
+   "en": "Element",
+   "ru": "элемент",
+   "forbidden": []
+  },
+  {
+   "en": "Class",
+   "ru": "класс",
+   "forbidden": []
+  },
+  {
+   "en": "Individual",
+   "ru": "экземпляр",
+   "forbidden": []
+  },
+  {
+   "en": "Concept",
+   "ru": "концепт",
+   "forbidden": []
+  },
+  {
+   "en": "Property",
+   "ru": "свойство",
+   "forbidden": []
+  },
+  {
+   "en": "Relation",
+   "ru": "отношение",
+   "forbidden": []
+  },
+  {
+   "en": "Axiom",
+   "ru": "аксиома",
+   "forbidden": []
+  },
+  {
+   "en": "Constraint",
+   "ru": "ограничение",
+   "forbidden": []
+  },
+  {
+   "en": "Shape",
+   "ru": "форма валидации",
+   "forbidden": []
+  },
+  {
+   "en": "Mapping",
+   "ru": "соответствие",
+   "forbidden": []
+  },
+  {
+   "en": "Closure",
+   "ru": "замыкание",
+   "forbidden": []
+  },
+  {
+   "en": "Boundary Node",
+   "ru": "граничный узел",
+   "forbidden": []
+  },
+  {
+   "en": "Extraction",
+   "ru": "извлечение",
+   "forbidden": []
+  },
+  {
+   "en": "Composition",
+   "ru": "композиция",
+   "forbidden": []
+  },
+  {
+   "en": "Revision",
+   "ru": "ревизия",
+   "forbidden": []
+  },
+  {
+   "en": "Snapshot",
+   "ru": "снимок",
+   "forbidden": []
+  },
+  {
+   "en": "Provenance",
+   "ru": "происхождение",
+   "forbidden": []
+  },
+  {
+   "en": "Loss Report",
+   "ru": "отчёт о потерях",
+   "forbidden": []
+  },
+  {
+   "en": "Lens",
+   "ru": "линза",
+   "forbidden": []
+  },
+  {
+   "en": "Passport",
+   "ru": "паспорт",
+   "forbidden": []
+  },
+  {
+   "en": "Workspace",
+   "ru": "рабочее пространство",
+   "forbidden": []
+  },
+  {
+   "en": "Guarantee level",
+   "ru": "уровень сохранности",
+   "forbidden": []
+  },
+  {
+   "en": "Namespace",
+   "ru": "пространство имён",
+   "forbidden": []
+  },
+  {
+   "en": "Model",
+   "ru": "модель",
+   "forbidden": []
+  },
+  {
+   "en": "Module",
+   "ru": "модуль",
+   "forbidden": []
+  },
+  {
+   "en": "Import",
+   "ru": "импорт",
+   "forbidden": []
+  },
+  {
+   "en": "Export",
+   "ru": "экспорт",
+   "forbidden": []
+  },
+  {
+   "en": "Validation",
+   "ru": "валидация",
+   "forbidden": []
+  },
+  {
+   "en": "Diagnostic",
+   "ru": "диагностика",
+   "forbidden": []
+  },
+  {
+   "en": "ChangeSet",
+   "ru": "набор изменений",
+   "forbidden": []
+  },
+  {
+   "en": "Operation",
+   "ru": "операция",
+   "forbidden": []
+  },
+  {
+   "en": "Preview",
+   "ru": "предпросмотр",
+   "forbidden": []
+  },
+  {
+   "en": "Apply",
+   "ru": "применение",
+   "forbidden": []
+  },
+  {
+   "en": "Rollback",
+   "ru": "откат",
+   "forbidden": []
+  },
+  {
+   "en": "Undo",
+   "ru": "отмена",
+   "forbidden": []
+  },
+  {
+   "en": "Redo",
+   "ru": "повтор",
+   "forbidden": []
+  },
+  {
+   "en": "Branch",
+   "ru": "ветка",
+   "forbidden": []
+  },
+  {
+   "en": "Merge",
+   "ru": "слияние",
+   "forbidden": []
+  },
+  {
+   "en": "Conflict",
+   "ru": "конфликт",
+   "forbidden": []
+  },
+  {
+   "en": "Candidate",
+   "ru": "кандидат",
+   "forbidden": []
+  },
+  {
+   "en": "Evidence",
+   "ru": "доказательство",
+   "forbidden": []
+  },
+  {
+   "en": "Counter-evidence",
+   "ru": "контрдоказательство",
+   "forbidden": []
+  },
+  {
+   "en": "Confidence",
+   "ru": "уверенность",
+   "forbidden": []
+  },
+  {
+   "en": "Ontology",
+   "ru": "онтология",
+   "forbidden": []
+  },
+  {
+   "en": "Schema",
+   "ru": "схема",
+   "forbidden": []
+  },
+  {
+   "en": "Vocabulary",
+   "ru": "словарь",
+   "forbidden": []
+  },
+  {
+   "en": "Information model",
+   "ru": "информационная модель",
+   "forbidden": []
+  },
+  {
+   "en": "Corpus",
+   "ru": "корпус",
+   "forbidden": []
+  },
+  {
+   "en": "Triple",
+   "ru": "триплет",
+   "forbidden": []
+  },
+  {
+   "en": "Statement",
+   "ru": "утверждение",
+   "forbidden": []
+  },
+  {
+   "en": "Graph",
+   "ru": "граф",
+   "forbidden": []
+  },
+  {
+   "en": "Tree",
+   "ru": "дерево",
+   "forbidden": []
+  },
+  {
+   "en": "Table",
+   "ru": "таблица",
+   "forbidden": []
+  },
+  {
+   "en": "Matrix",
+   "ru": "матрица",
+   "forbidden": []
+  },
+  {
+   "en": "Dependency",
+   "ru": "зависимость",
+   "forbidden": []
+  },
+  {
+   "en": "Signature",
+   "ru": "сигнатура",
+   "forbidden": []
+  },
+  {
+   "en": "Identity",
+   "ru": "идентичность",
+   "forbidden": []
+  },
+  {
+   "en": "Locality",
+   "ru": "локальность",
+   "forbidden": []
+  },
+  {
+   "en": "Query equivalence",
+   "ru": "эквивалентность запросов",
+   "forbidden": []
+  },
+  {
+   "en": "Reasoner",
+   "ru": "решатель",
+   "forbidden": []
+  },
+  {
+   "en": "Profile",
+   "ru": "профиль",
+   "forbidden": []
+  },
+  {
+   "en": "Capability",
+   "ru": "возможности",
+   "forbidden": []
+  },
+  {
+   "en": "Deliverable",
+   "ru": "результат передачи",
+   "forbidden": []
+  },
+  {
+   "en": "Handover",
+   "ru": "передача",
+   "forbidden": []
+  },
+  {
+   "en": "Audit log",
+   "ru": "журнал аудита",
+   "forbidden": []
+  },
+  {
+   "en": "Ledger",
+   "ru": "реестр операций ИИ",
+   "forbidden": []
+  },
+  {
+   "en": "Job",
+   "ru": "фоновая задача",
+   "forbidden": []
+  },
+  {
+   "en": "Control query",
+   "ru": "контрольный запрос",
+   "forbidden": []
+  }
+ ],
+ "forbidden_synonyms": [
+  {
+   "term": "сущность",
+   "use": "элемент"
+  },
+  {
+   "term": "объект",
+   "use": "элемент"
+  },
+  {
+   "term": "ентity",
+   "use": "элемент"
+  },
+  {
+   "term": "проперти",
+   "use": "свойство"
+  },
+  {
+   "term": "мэппинг",
+   "use": "соответствие"
+  },
+  {
+   "term": "кложер",
+   "use": "замыкание"
+  }
+ ]
+}
