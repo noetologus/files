@@ -54,6 +54,8 @@ node_gate "v32-llm-quality" ../tests/test_v32_llm_quality.mjs
 node_gate "v32-refs"        ../tests/test_v32_refs.mjs
 node_gate "v32-tabs"        ../tests/test_v32_tabs.mjs
 node_gate "complexity-ratchet" complexity.js --ratchet
+node_gate "complexity-owned"  complexity-ratchet.js
+node_gate "dist-parity"       dist-parity.js
 node_gate "v32-llm-bindings" ../tests/test_v32_llm_bindings.mjs
 node_gate "semantic-purity" semantic-purity.js
 node_gate "cal-coverage"    cal-coverage.js

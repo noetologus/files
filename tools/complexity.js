@@ -9,6 +9,10 @@ const ROOT = path.resolve(__dirname, "..");
 const strict = process.argv.includes("--strict");
 const ratchet = process.argv.includes("--ratchet");
 const MAX_COMPLEX = 15, MAX_LINES = 80;
+/* Third-party code is not ours to refactor: a minified bundle scores thousands
+   and would drown every owned offender in the report. */
+const VENDOR = [/[\\/]assets[\\/]vendor[\\/]/, /[\\/]assets[\\/]engines[\\/]highs[\\/]/, /\.min\.js$/];
+const isVendor = (file) => VENDOR.some((re) => re.test(file));
 const warnings = [];
 const entries = [];
 function walk(dir, out) {
@@ -29,7 +33,9 @@ function complexity(fn) {
   })(fn.body);
   return n;
 }
+let vendorSkipped = 0;
 walk(path.join(ROOT, "assets"), []).forEach((file) => {
+  if (isVendor(file)) { vendorSkipped += 1; return; }
   let ast;
   try { ast = acorn.parse(fs.readFileSync(file, "utf8"), { ecmaVersion: 2022, sourceType: "module", allowHashBang: true, locations: true }); }
   catch (e) { return; }
@@ -57,14 +63,16 @@ const reportFile = path.join(ROOT, "artifacts", "complexity-report.json");
 const baselineFile = path.join(ROOT, "artifacts", "complexity-baseline.json");
 const top = entries.slice().sort((a, b) => b.complexity - a.complexity || b.lines - a.lines).slice(0, 25);
 fs.mkdirSync(path.dirname(reportFile), { recursive: true });
-fs.writeFileSync(reportFile, JSON.stringify({ schema: "u3ve.complexity/1.0", maxComplexity: MAX_COMPLEX,
-  maxLines: MAX_LINES, count: warnings.length, top }, null, 2) + "\n");
+fs.writeFileSync(reportFile, JSON.stringify({ schema: "u3ve.complexity/1.1", maxComplexity: MAX_COMPLEX,
+  maxLines: MAX_LINES, count: warnings.length, vendorSkipped, top }, null, 2) + "\n");
 
 if (ratchet) {
   let baseline = null;
   try { baseline = JSON.parse(fs.readFileSync(baselineFile, "utf8")); } catch (e) { baseline = null; }
   if (!baseline) {
-    fs.writeFileSync(baselineFile, JSON.stringify({ schema: "u3ve.complexity-baseline/1.0",
+    let commit = "";
+    try { commit = require("child_process").execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim(); } catch (e) { commit = ""; }
+    fs.writeFileSync(baselineFile, JSON.stringify({ schema: "u3ve.complexity-baseline/1.1", commit,
       count: warnings.length, functions: entries.map((e) => e.file + ":" + e.name) }, null, 2) + "\n");
     console.log(`COMPLEXITY RATCHET · baseline written · ${warnings.length} warning(s)`);
     process.exit(0);

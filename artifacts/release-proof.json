@@ -1,0 +1,86 @@
+{
+  "schema": "u3ve.release-proof/1.0",
+  "at": "2026-12-25T01:53:19.763Z",
+  "commit": "354139b81569e57bc4f4f87e2062a15e1727752e",
+  "distHash": "574552b6726bb3236bf5cc8e648981f9de9303e6f12bef3bb36771aa4b4b3733",
+  "allGreen": false,
+  "checks": [
+    {
+      "name": "gates-suite",
+      "status": "PASS",
+      "detail": "reused artifacts/gates-report.json",
+      "code": null
+    },
+    {
+      "name": "gates-report-fresh",
+      "status": "FAIL",
+      "detail": "report 2026-12-25T01:14:28.853508+00:00 vs last commit 2026-12-25T01:22:47.000Z",
+      "code": "RELEASE-RED-GATE"
+    },
+    {
+      "name": "gates-report",
+      "status": "PASS",
+      "detail": "109 gates, 0 failed, 0 skipped",
+      "code": null
+    },
+    {
+      "name": "crawl-actionable-target",
+      "status": "FAIL",
+      "detail": "39.1% of 2765 actionable (target 98%)",
+      "code": "CRAWL-BELOW-TARGET"
+    },
+    {
+      "name": "crawl-buttons-target",
+      "status": "FAIL",
+      "detail": "0.0% of 0 buttons, 0 unexercised (target 100%)",
+      "code": "CRAWL-UNCOVERED-BUTTON"
+    },
+    {
+      "name": "crawl-live-nodes",
+      "status": "PASS",
+      "detail": "dead 0, console 0, failed requests 0",
+      "code": null
+    },
+    {
+      "name": "crawl-not-shallow",
+      "status": "PASS",
+      "detail": "shallow: none",
+      "code": null
+    },
+    {
+      "name": "dist-parity",
+      "status": "PASS",
+      "detail": "DIST PARITY PASSED · 12 named modules, 345 referenced assets, fresh build identical · dist manifest 574552b6726b",
+      "code": null
+    },
+    {
+      "name": "complexity-ratchet",
+      "status": "PASS",
+      "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 0, new debt 0)",
+      "code": null
+    },
+    {
+      "name": "completeness",
+      "status": "FAIL",
+      "detail": "COMPLETENESS GATE FAILED · 23/40 closed (57.5%), 17 open",
+      "code": "COMPLETENESS-UNTRACED"
+    },
+    {
+      "name": "checkpoint",
+      "status": "FAIL",
+      "detail": "CHECKPOINT FAILED",
+      "code": "RELEASE-RED-GATE"
+    }
+  ],
+  "failed": [
+    "gates-report-fresh",
+    "crawl-actionable-target",
+    "crawl-buttons-target",
+    "completeness",
+    "checkpoint"
+  ],
+  "crawl": {
+    "actionable": 0.3913
+  },
+  "token": "5b0ad58f5101e141006210ab645a519d9243131198ffab8b561621382f2b3b7e"
+}

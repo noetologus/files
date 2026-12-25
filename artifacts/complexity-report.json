@@ -1,36 +1,16 @@
 {
-  "schema": "u3ve.complexity/1.0",
+  "schema": "u3ve.complexity/1.1",
   "maxComplexity": 15,
   "maxLines": 80,
-  "count": 887,
+  "count": 765,
+  "vendorSkipped": 3,
   "top": [
-    {
-      "file": "assets/vendor/three.min.js",
-      "line": 7,
-      "name": "(anonymous)",
-      "complexity": 4927,
-      "lines": 1
-    },
     {
       "file": "assets/synth/problem.js",
       "line": 46,
       "name": "(anonymous)",
       "complexity": 1682,
       "lines": 4110
-    },
-    {
-      "file": "assets/vendor/katex/katex.min.js",
-      "line": 1,
-      "name": "(anonymous)",
-      "complexity": 1504,
-      "lines": 1
-    },
-    {
-      "file": "assets/vendor/katex/katex.min.js",
-      "line": 1,
-      "name": "(anonymous)",
-      "complexity": 1504,
-      "lines": 1
     },
     {
       "file": "assets/app.js",
@@ -159,13 +139,6 @@
       "lines": 935
     },
     {
-      "file": "assets/vendor/three.min.js",
-      "line": 7,
-      "name": "Xa",
-      "complexity": 372,
-      "lines": 1
-    },
-    {
       "file": "assets/synth/ui.js",
       "line": 3,
       "name": "(anonymous)",
@@ -178,6 +151,34 @@
       "name": "(anonymous)",
       "complexity": 331,
       "lines": 805
+    },
+    {
+      "file": "assets/ingest/ingest-infer.js",
+      "line": 5,
+      "name": "(anonymous)",
+      "complexity": 309,
+      "lines": 484
+    },
+    {
+      "file": "assets/mathesis/llm-ui.js",
+      "line": 8,
+      "name": "(anonymous)",
+      "complexity": 291,
+      "lines": 529
+    },
+    {
+      "file": "assets/engine/runtime2.js",
+      "line": 2,
+      "name": "(anonymous)",
+      "complexity": 288,
+      "lines": 547
+    },
+    {
+      "file": "assets/synth/ident.js",
+      "line": 21,
+      "name": "(anonymous)",
+      "complexity": 287,
+      "lines": 597
     }
   ]
 }

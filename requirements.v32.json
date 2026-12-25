@@ -1,0 +1,344 @@
+{
+  "schema": "u3ve.requirements/1.0",
+  "spec": "TZ v32.3 ZERO-DEFECT RELEASE v1.0",
+  "note": "Every entry names the test that proves it and the artefact that records it. completeness-gate.js fails on any entry that is not done, so this file is the release checklist and cannot be edited into agreement: the test column must resolve to a real file and the status must match the last run.",
+  "requirements": [
+    {
+      "id": "R-0.3",
+      "section": "0.3",
+      "text": "checkpoint after every sub-epic: commit + push + tag, nothing left only in the sandbox",
+      "test": "tools/checkpoint-gate.sh",
+      "artifact": "artifacts/release-proof.json",
+      "status": "done"
+    },
+    {
+      "id": "R-0.4",
+      "section": "0.4",
+      "text": "resume from the last tag after a sandbox loss",
+      "test": "tools/checkpoint-gate.sh",
+      "artifact": "AGENTS.md",
+      "status": "done"
+    },
+    {
+      "id": "R-0.5",
+      "section": "0.5",
+      "text": "readiness is machine-checkable: release-gate GREEN, crawl targets met, complexity ratchet, completeness 100%",
+      "test": "tools/release-gate.js",
+      "artifact": "artifacts/release-proof.json",
+      "status": "pending",
+      "why": "the gate is implemented and refuses, but crawl and completeness are not green yet"
+    },
+    {
+      "id": "R-0.6",
+      "section": "0.6",
+      "text": "no release and no readiness claim while a gate is red",
+      "test": "tools/build-release.py",
+      "artifact": "artifacts/release-proof.json",
+      "status": "done"
+    },
+    {
+      "id": "R-1.1",
+      "section": "1.1",
+      "text": "dist is a generated artefact, not a committed memory of one",
+      "test": "tools/dist-parity.js",
+      "artifact": "dist/deploy-manifest.json",
+      "status": "done"
+    },
+    {
+      "id": "R-1.2",
+      "section": "1.2",
+      "text": "manifest-dist-root parity on every referenced asset",
+      "test": "tools/dist-parity.js",
+      "artifact": "artifacts/release-proof.json",
+      "status": "done"
+    },
+    {
+      "id": "R-1.2b",
+      "section": "1.2",
+      "text": "live parity: every asset answers 200 with the recorded hash",
+      "test": "tools/deploy-check.js --live",
+      "artifact": "artifacts/release-proof.json",
+      "status": "pending",
+      "why": "needs a deployed URL; the check exists but is not part of every run"
+    },
+    {
+      "id": "R-1.3",
+      "section": "1.3",
+      "text": "release-gate aggregates every gate and writes a token-bound proof",
+      "test": "tools/release-gate.js",
+      "artifact": "artifacts/release-proof.json",
+      "status": "done"
+    },
+    {
+      "id": "R-1.3b",
+      "section": "1.3",
+      "text": "build-release refuses to build without a green proof for this commit and this dist",
+      "test": "tools/build-release.py",
+      "artifact": "artifacts/release-proof.json",
+      "status": "done"
+    },
+    {
+      "id": "R-1.4",
+      "section": "1.4",
+      "text": "pre-release-check treats the deploy tree as blocking",
+      "test": "tools/pre-release-check.py",
+      "artifact": "artifacts/gates-report.json",
+      "status": "done"
+    },
+    {
+      "id": "R-2.1",
+      "section": "2.1",
+      "text": "crawl enumerates every actionable control in every reachable state",
+      "test": "tools/dead-node-crawl.py",
+      "artifact": "artifacts/ui-crawl.json",
+      "status": "pending",
+      "why": "the crawler visits one state per page; the state graph is not built yet"
+    },
+    {
+      "id": "R-2.2",
+      "section": "2.2",
+      "text": "every click is judged by an observable effect or a documented disabled reason",
+      "test": "tools/dead-node-crawl.py",
+      "artifact": "artifacts/ui-crawl.json",
+      "status": "done"
+    },
+    {
+      "id": "R-2.3",
+      "section": "2.3",
+      "text": "absolute crawl targets: 98% actionable, 100% buttons, 0 dead, 0 console errors, 0 failed requests",
+      "test": "tools/release-gate.js",
+      "artifact": "artifacts/ui-crawl.json",
+      "status": "pending",
+      "why": "measured 39.1% actionable; the target is enforced and currently red"
+    },
+    {
+      "id": "R-2.4",
+      "section": "2.4",
+      "text": "the crawl artefact carries an explicit uncovered list",
+      "test": "tools/dead-node-crawl.py",
+      "artifact": "artifacts/ui-crawl.json",
+      "status": "done"
+    },
+    {
+      "id": "R-3.1",
+      "section": "3.1",
+      "text": "complexity excludes vendor and persists its report",
+      "test": "tools/complexity.js",
+      "artifact": "artifacts/complexity-report.json",
+      "status": "done"
+    },
+    {
+      "id": "R-3.2",
+      "section": "3.2",
+      "text": "hard caps 15/80 on code touched since the baseline",
+      "test": "tools/complexity-ratchet.js",
+      "artifact": "artifacts/complexity-baseline.json",
+      "status": "done"
+    },
+    {
+      "id": "R-3.3",
+      "section": "3.3",
+      "text": "owned complexity may not grow beyond the baseline",
+      "test": "tools/complexity-ratchet.js",
+      "artifact": "artifacts/complexity-baseline.json",
+      "status": "done"
+    },
+    {
+      "id": "R-3.4",
+      "section": "3.4",
+      "text": "top owned offenders refactored",
+      "test": "tools/complexity-ratchet.js",
+      "artifact": "artifacts/complexity-report.json",
+      "status": "pending",
+      "why": "assets/synth/problem.js is still 1682/4110; the ratchet holds it but does not shrink it"
+    },
+    {
+      "id": "R-4.1",
+      "section": "4.1",
+      "text": "requirements matrix: requirement to test to artefact to status",
+      "test": "tools/completeness-gate.js",
+      "artifact": "requirements.v32.json",
+      "status": "done"
+    },
+    {
+      "id": "R-4.2",
+      "section": "4.2",
+      "text": "completeness-gate fails on any untraced or unfinished requirement",
+      "test": "tools/completeness-gate.js",
+      "artifact": "artifacts/release-proof.json",
+      "status": "done"
+    },
+    {
+      "id": "R-4.3",
+      "section": "4.3",
+      "text": "100% of requirements closed before a release",
+      "test": "tools/completeness-gate.js",
+      "artifact": "requirements.v32.json",
+      "status": "pending",
+      "why": "this file is the honest list of what is still open"
+    },
+    {
+      "id": "R-5.1",
+      "section": "5",
+      "text": "dist-parity linter (L1/L5)",
+      "test": "tools/dist-parity.js",
+      "artifact": "artifacts/release-proof.json",
+      "status": "done"
+    },
+    {
+      "id": "R-5.2",
+      "section": "5",
+      "text": "crawl-coverage linter (L3)",
+      "test": "tools/release-gate.js",
+      "artifact": "artifacts/ui-crawl.json",
+      "status": "done"
+    },
+    {
+      "id": "R-5.3",
+      "section": "5",
+      "text": "complexity-ratchet linter (L2)",
+      "test": "tools/complexity-ratchet.js",
+      "artifact": "artifacts/complexity-baseline.json",
+      "status": "done"
+    },
+    {
+      "id": "R-5.4",
+      "section": "5",
+      "text": "func-length linter (L2)",
+      "test": "tools/func-length.js",
+      "artifact": "artifacts/lint-report.json",
+      "status": "pending",
+      "why": "the rule is written in TZ §5 and has no tool yet; complexity.js measures length per function but does not fail on it"
+    },
+    {
+      "id": "R-5.5",
+      "section": "5",
+      "text": "error-code-completeness linter (L2)",
+      "test": "tools/error-code-completeness.js",
+      "artifact": "artifacts/lint-report.json",
+      "status": "pending",
+      "why": "no scanner over error codes H-01..H-15 against their construction sites yet"
+    },
+    {
+      "id": "R-5.6",
+      "section": "5",
+      "text": "keyboard-nav and focus-management linters (L3)",
+      "test": "tools/keyboard-nav.js",
+      "artifact": "artifacts/lint-report.json",
+      "status": "pending",
+      "why": "no keyboard/focus linter yet; the browser suite checks theme and interfaces but not tab order"
+    },
+    {
+      "id": "R-5.7",
+      "section": "5",
+      "text": "certificate-replay linter (L4)",
+      "test": "tools/certificate-replay.js",
+      "artifact": "artifacts/lint-report.json",
+      "status": "pending",
+      "why": "SolverCore.verify() recomputes a certificate, but no gate replays it across two machines"
+    },
+    {
+      "id": "R-5.8",
+      "section": "5",
+      "text": "uncovered-module and release-integrity linters (L1/L0)",
+      "test": "tools/uncovered-module.js",
+      "artifact": "artifacts/lint-report.json",
+      "status": "pending",
+      "why": "no uncovered-module report and no release-integrity linter over the archive contents yet"
+    },
+    {
+      "id": "R-6.1",
+      "section": "6.1",
+      "text": "LLM Connections: profiles, per-module bindings, keyRef, import/export without keys",
+      "test": "tests/test_v32_llm_bindings.mjs",
+      "artifact": "assets/ui/llm-connections.js",
+      "status": "done"
+    },
+    {
+      "id": "R-6.1b",
+      "section": "6.1",
+      "text": "test-connection per module",
+      "test": "tools/llm-panel-e2e.py",
+      "artifact": "assets/shell.js",
+      "status": "done"
+    },
+    {
+      "id": "R-6.1c",
+      "section": "6.1",
+      "text": "Qwen Token Plan: needsProxy, relay liveness, CORS doctor",
+      "test": "tools/llm-relay-e2e.py",
+      "artifact": "tools/llm-relay.py",
+      "status": "done"
+    },
+    {
+      "id": "R-6.2",
+      "section": "6.2",
+      "text": "two modules on two models at once; handoff carries profileId, never a key",
+      "test": "tests/test_v32_llm_bindings.mjs",
+      "artifact": "assets/ui/llm-connections.js",
+      "status": "done"
+    },
+    {
+      "id": "R-7.2",
+      "section": "7.2",
+      "text": "write-ahead journal, debounced auto-commit, backup, crash replay",
+      "test": "tools/workbench-e2e.py",
+      "artifact": "assets/workbench/journal.js",
+      "status": "pending",
+      "why": "the workbench journal is in-memory with a debounced store write; write-ahead and backup are not implemented"
+    },
+    {
+      "id": "R-7.3",
+      "section": "7.3",
+      "text": "close the tab right after an operation, reload, the operation is there",
+      "test": "tools/workbench-dialogs-e2e.py",
+      "artifact": "assets/workbench/journal.js",
+      "status": "pending",
+      "why": "the crash-recovery test needs the write-ahead journal from R-7.2"
+    },
+    {
+      "id": "R-8.1",
+      "section": "8.1",
+      "text": "test pyramid with module coverage at 95%",
+      "test": "tools/coverage-gate.js",
+      "artifact": "artifacts/coverage.json",
+      "status": "pending",
+      "why": "no coverage-gate; module coverage is reported by the test suite but not enforced at 95%"
+    },
+    {
+      "id": "R-8.2",
+      "section": "8.2",
+      "text": "CAL hardening fixtures and certificate replay on two machines",
+      "test": "tests/test_v32_cal.py",
+      "artifact": "artifacts/certificate-replay.json",
+      "status": "pending",
+      "why": "CAL fixtures for double-count, fidelity, identifiability and loop exist as unit cases, but certificate replay across machines does not"
+    },
+    {
+      "id": "R-8.3",
+      "section": "8.3",
+      "text": "no dead ontology types, ops, tabs or menu items",
+      "test": "tools/dead-node-crawl.py",
+      "artifact": "artifacts/ui-crawl.json",
+      "status": "pending",
+      "why": "tabs are exercised, ontology-type placement coverage is not measured yet"
+    },
+    {
+      "id": "R-8.4",
+      "section": "8.4",
+      "text": "negative test: a red gate refuses the release",
+      "test": "tools/build-release.py",
+      "artifact": "artifacts/release-proof.json",
+      "status": "done"
+    },
+    {
+      "id": "R-10.1",
+      "section": "10",
+      "text": "performance budgets measured, not asserted",
+      "test": "tools/perf-budget.js",
+      "artifact": "artifacts/perf.json",
+      "status": "pending",
+      "why": "the NFR budgets in TZ §10 are not measured by any tool yet"
+    }
+  ]
+}

@@ -367,6 +367,9 @@ def run() -> int:
             entry["actionableClicked"] = len(set(actionable) & set(exercised))
             entry["coverage"] = round(entry["actionableClicked"] / entry["actionableTotal"], 4) if entry["actionableTotal"] else 1.0
             entry["uncovered"] = [label for key, label in actionable.items() if key not in exercised][:40]
+            btn_keys = [key for key in actionable if str(key[1]).startswith(("button:", "input:")) or "role=button" in str(key[1])]
+            entry["buttonsTotal"] = len(btn_keys)
+            entry["buttonsClicked"] = len([key for key in btn_keys if key in exercised])
             entry["errors"] = errors[:10]
             if errors:
                 report["console"].extend(f"{page_name}:{e}" for e in errors[:10])
@@ -411,6 +414,11 @@ def run() -> int:
     report["shallow"] = shallow
     act_total = sum(e.get("actionableTotal", 0) for e in report["pages"])
     act_clicked = sum(e.get("actionableClicked", 0) for e in report["pages"])
+    btn_total = sum(e.get("buttonsTotal", 0) for e in report["pages"])
+    btn_clicked = sum(e.get("buttonsClicked", 0) for e in report["pages"])
+    report["buttons"] = {"total": btn_total, "clicked": btn_clicked,
+                         "coverage": round(btn_clicked / btn_total, 4) if btn_total else 1.0,
+                         "min": 1.0}
     report["actionable"] = {"total": act_total, "clicked": act_clicked,
                             "coverage": round(act_clicked / act_total, 4) if act_total else 1.0,
                             "min": MIN_COVERAGE,
@@ -463,6 +471,8 @@ def run() -> int:
                   + " — measured, recorded in artifacts/ui-crawl.json, ratcheted against regression")
         print("DEAD NODE CRAWL FAILED")
         return 1
+    print(f"buttons: {report['buttons']['clicked']}/{report['buttons']['total']} "
+          f"({round(report['buttons']['coverage'] * 100, 1)}%) · target 100%")
     print(f"DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · "
           f"{states} states, {controls} controls discovered, "
           f"actionable {report['actionable']['clicked']}/{report['actionable']['total']} "

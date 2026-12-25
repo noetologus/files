@@ -83,6 +83,42 @@ def tracked() -> list[str]:
     return sorted(files)
 
 
+def require_release_proof() -> int:
+    """RELEASE-NO-PROOF · an archive without a green proof is the v32.2 defect.
+
+    v32.2 shipped with `pre-release` red because the builder never asked. The
+    proof binds the gate verdicts to this commit and this dist tree, so a tree
+    that fails a gate, or a dist that was not rebuilt, cannot produce a release.
+    `--dev` exists for local packaging experiments and refuses the release name.
+    """
+    proof_file = ROOT / "artifacts" / "release-proof.json"
+    if not proof_file.is_file():
+        print("[RELEASE-NO-PROOF] artifacts/release-proof.json is missing · run node tools/release-gate.js")
+        return 2
+    try:
+        proof = json.loads(proof_file.read_text(encoding="utf-8"))
+    except Exception as exc:
+        print(f"[RELEASE-NO-PROOF] unreadable proof: {exc}")
+        return 2
+    if proof.get("allGreen") is not True:
+        failed = ", ".join(proof.get("failed") or ["unknown"])
+        print(f"[RELEASE-RED-GATE] proof is red: {failed}")
+        return 2
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if proof.get("commit") != head:
+        print(f"[RELEASE-NO-PROOF] proof is for {str(proof.get('commit'))[:12]}, HEAD is {head[:12]} · rerun the gate")
+        return 2
+    manifest = ROOT / "dist" / "deploy-manifest.json"
+    if not manifest.is_file():
+        print("[DIST-STALE] dist/deploy-manifest.json is missing · run python3 tools/deploy-site.py --dest dist --force")
+        return 2
+    dist_hash = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    if proof.get("distHash") != dist_hash:
+        print("[DIST-STALE] dist changed after the proof was written · rerun the gate")
+        return 2
+    print(f"[PROOF] green · {proof.get('token', '')[:12]} · {head[:12]} · dist {dist_hash[:12]}")
+    return 0
+
 def build(out: Path) -> int:
     files = tracked()
     artifact_sums, file_sums = write_sums(files)
@@ -164,6 +200,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--label", default=PREFIX, help="archive prefix and inner folder name")
     ap.add_argument("--out", default=None)
     ap.add_argument("--check", nargs="?", const="")
+    ap.add_argument("--dev", action="store_true",
+                    help="package without a proof into a -dev name (never a release)")
     args = ap.parse_args(argv)
     PREFIX = args.label
     if args.out is None:
@@ -172,6 +210,12 @@ def main(argv: list[str]) -> int:
         args.check = str(ROOT / f"{PREFIX}-full.zip")
     if args.check:
         return check(Path(args.check))
+    if args.dev:
+        print("[RELEASE-NO-PROOF] --dev build: this archive is not a release")
+        return build(Path(args.out).with_name(Path(args.out).stem + "-dev.zip"))
+    verdict = require_release_proof()
+    if verdict:
+        return verdict
     return build(Path(args.out))
 
 
