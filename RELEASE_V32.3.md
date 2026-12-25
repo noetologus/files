@@ -42,10 +42,12 @@ The token is a SHA-256 over every verdict, the commit and the dist manifest.
 written for another commit, or older than the current `dist/`. Negative test:
 
 ```
-$ python3 tools/build-release.py --out /tmp/x.zip
-[RELEASE-NO-PROOF] artifacts/release-proof.json is missing · run node tools/release-gate.js
+$ python3 tools/build-release.py --out /tmp/blocked-v323.zip
+[RELEASE-RED-GATE] proof is red: crawl-actionable-target, crawl-buttons-target, completeness
 $ echo $?
 2
+$ ls /tmp/blocked-v323.zip
+ls: cannot access '/tmp/blocked-v323.zip': No such file or directory
 ```
 
 `--dev` exists for local packaging and always writes a `-dev.zip` name, so no
@@ -69,14 +71,16 @@ carrying the reason it is open.
 ## The release gate today
 
 ```
-[FAIL] gates-report-fresh      · the report predates the last commit
+[PASS] gates-report        · 111 gates, 0 failed, 0 skipped
+[PASS] gates-report-fresh  · the report is newer than every tracked source file
 [FAIL] crawl-actionable-target · 39.1% of 2765 actionable (target 98%)
-[FAIL] crawl-buttons-target    · buttons are counted, not yet all exercised
-[PASS] crawl-live-nodes        · dead 0, console 0, failed requests 0
-[PASS] dist-parity             · 12 named modules, 345 referenced assets, fresh build identical
-[PASS] complexity-ratchet      · owned 765 ≤ baseline 765, new debt 0
-[FAIL] completeness            · 23/40 closed (57.5%)
-RELEASE GATE RED · no archive may be built from this tree
+[FAIL] crawl-buttons-target    · 40.7% of 2143 buttons, 1270 never exercised (target 100%)
+[PASS] crawl-live-nodes    · dead 0, console 0, failed requests 0
+[PASS] dist-parity         · 12 named modules, 345 referenced assets, fresh build identical
+[PASS] complexity-ratchet  · owned 765 ≤ baseline 765, new debt 0
+[FAIL] completeness        · 23/40 closed (57.5%), 17 open with reasons
+[PASS] checkpoint          · clean tree, pushed
+RELEASE GATE RED · 8/11 · no archive may be built from this tree
 ```
 
 That is the point: v32.3 has no release until the crawl clicks the controls and

@@ -1,7 +1,7 @@
 {
   "schema": "u3ve.release-proof/1.0",
-  "at": "2026-12-25T02:55:30.312Z",
-  "commit": "ad48566e250802afada51bdb76d41865b01080d4",
+  "at": "2026-12-25T03:41:15.940Z",
+  "commit": "6c8f35aa39adec5205b7300cd0f44ceb676a956e",
   "distHash": "574552b6726bb3236bf5cc8e648981f9de9303e6f12bef3bb36771aa4b4b3733",
   "allGreen": false,
   "checks": [
@@ -13,9 +13,9 @@
     },
     {
       "name": "gates-report-fresh",
-      "status": "FAIL",
-      "detail": "report 2026-12-25T02:54:58.500180+00:00 vs newest source 2026-12-25T02:55:17.566Z",
-      "code": "RELEASE-RED-GATE"
+      "status": "PASS",
+      "detail": "report 2026-12-25T03:36:00.264117+00:00 vs newest source 2026-12-25T02:55:35.130Z",
+      "code": null
     },
     {
       "name": "gates-report",
@@ -67,21 +67,19 @@
     },
     {
       "name": "checkpoint",
-      "status": "FAIL",
-      "detail": "CHECKPOINT FAILED",
-      "code": "RELEASE-RED-GATE"
+      "status": "PASS",
+      "detail": "CHECKPOINT PASSED · 6c8f35a on fix/v29.7-llm-connector",
+      "code": null
     }
   ],
   "failed": [
-    "gates-report-fresh",
     "crawl-actionable-target",
     "crawl-buttons-target",
-    "completeness",
-    "checkpoint"
+    "completeness"
   ],
   "crawl": {
     "actionable": 0.3913,
     "buttons": 0.4074
   },
-  "token": "905946009a418c40b8d40ece7862bfe44c7d49f7b0eb91c7741f52d8ac8d47d0"
+  "token": "2d50eee821814c150cc0338ad357e3d67a6afd1c92c02e5f4923ad8eb64c3d64"
 }

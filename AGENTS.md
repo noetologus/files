@@ -1026,3 +1026,29 @@ network at runtime. Three pages share one runtime:
   count: neither can pass inside the run that writes that report.
 - Release: tag `v32.2`, assets `u3ve-v32.2-full.zip` and
   `u3ve-solver-plus-v32.zip`, checksums in `SHA256SUMS-v32.2-release.txt`.
+
+## v32.3 zero-defect release rules (M1)
+- `dist/` is **generated, never tracked**. `.gitignore` owns it; the 280 files
+  that stayed in the index were exactly the drift that shipped a `dist/` without
+  the CAL modules. `tools/dist-parity.js` fails on a missing named module, a
+  dangling referenced asset, or a fresh build that differs.
+- `node tools/release-gate.js` is the only path to an archive. It aggregates the
+  suite report, crawl targets, dist parity, the complexity ratchet, completeness
+  and the tree state, then writes `artifacts/release-proof.json`
+  (`{schema, at, commit, distHash, allGreen, checks[], failed[], crawl, token}`,
+  token = SHA-256 over every verdict + commit + dist manifest).
+- `tools/build-release.py` refuses without a green proof for *this* commit and
+  *this* dist (`RELEASE-NO-PROOF` / `RELEASE-RED-GATE`, rc=2, no file written).
+  `--dev` names its output `-dev.zip` so an experiment cannot pass for a release.
+- Freshness is measured against the newest **tracked source mtime**, not commit
+  time: the run writes its own artefacts and the commit storing them lands after
+  the report. `artifacts/`, `ui-audit-v9/`, `dist/` are evidence, not inputs —
+  they are excluded from `build-manifest.py` and from the checkpoint dirt check,
+  because otherwise every run invalidates the tree it just validated.
+- `tools/complexity.js` excludes `assets/vendor/**`, `assets/engines/highs/**`
+  and `*.min.js`; owned baseline is 765 in `artifacts/complexity-baseline.json`.
+  `tools/complexity-ratchet.js` fails on growth or on 15/80 in a touched file.
+- `requirements.v32.json` + `tools/completeness-gate.js`: a `done` entry must name
+  a test that exists; a `pending` one must say why. Current: 23/40 closed.
+- One owner per rule: the suite report is judged by `release-gate`, never by
+  `pre-release-check` (reading the previous run's report deadlocked the suite).
