@@ -26,6 +26,8 @@ DEFAULT_MAP = ROOT / "docs" / "registry-map.csv"
 STATUSES = ("implemented", "deferred")
 MILESTONES = ("M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "post-P0")
 TEST_DEF = re.compile(r"^def (test_[A-Za-z0-9_]+)\(", re.MULTILINE)
+# Записи P0, которые не являются функцией продукта (выводы и указания ТЗ).
+P0_NOT_A_FEATURE = {"S2-0187"}
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -74,6 +76,16 @@ def check_evidence(evidence: dict[str, Any]) -> list[str]:
     return problems
 
 
+def override_evidence(reference: str) -> dict[str, str]:
+    """Строка доказательства оверрайда -> запись evidence для check_evidence."""
+    reference = str(reference).strip()
+    if "::" in reference:
+        return {"module": reference.split("::", 1)[0], "test": reference}
+    if reference.startswith("tools/"):
+        return {"module": reference, "gate": reference}
+    return {"module": reference} if reference else {}
+
+
 def classify(records: list[dict[str, Any]], contract: dict[str, Any]) -> tuple[list[dict[str, str]], list[str]]:
     """Сопоставляет записи реестра с правилами и собирает проблемы."""
     problems: list[str] = []
@@ -98,6 +110,21 @@ def classify(records: list[dict[str, Any]], contract: dict[str, Any]) -> tuple[l
         for req in rule.get("req", []):
             if req not in reqs:
                 problems.append(f"{rule['src']} §{rule['section']}: неизвестное требование {req}")
+    for item in overrides.values():
+        if item["status"] not in STATUSES:
+            problems.append(f"{item['id']}: недопустимый статус {item['status']}")
+        if item["status"] == "deferred":
+            if not item.get("reason_ru"):
+                problems.append(f"{item['id']}: deferred без причины")
+            if item.get("milestone") not in MILESTONES:
+                problems.append(f"{item['id']}: deferred без вехи")
+        else:
+            problems.extend(f"{item['id']}: {problem}"
+                            for problem in check_evidence(override_evidence(item.get("evidence", ""))))
+        for req in item.get("req", []):
+            if req not in reqs:
+                problems.append(f"{item['id']}: неизвестное требование {req}")
+
     for record in records:
         key = (record["src"], record["s"])
         override = overrides.get(record["id"])
@@ -120,6 +147,9 @@ def classify(records: list[dict[str, Any]], contract: dict[str, Any]) -> tuple[l
                      "evidence": ";".join(item.get("test") or item.get("gate") or ""
                                           for item in rule.get("evidence", [])),
                      "reason_ru": rule.get("reason_ru", "")})
+    for row in rows:
+        if row["priority"] == "P0" and row["status"] == "deferred" and row["id"] not in P0_NOT_A_FEATURE:
+            problems.append(f"{row['id']}: запись P0 отложена — P0 входит в MVP §22")
     return rows, problems
 
 

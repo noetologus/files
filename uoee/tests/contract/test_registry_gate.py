@@ -82,3 +82,24 @@ def test_bogus_evidence_is_reported(tmp_path: Path) -> None:
     result = run_gate("--contract", str(broken), "--emit", str(tmp_path / "map.csv"))
     assert result.returncode == 1
     assert "нет теста" in result.stdout
+
+
+def test_no_p0_record_is_deferred(tmp_path: Path) -> None:
+    """Запись P0 входит в MVP: отложить её можно только явным исключением."""
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    priority = {record["id"]: record.get("p", "") for record in registry["records"]}
+    deferred_p0 = [row.split(",")[0] for row in
+                   (ROOT / "docs" / "registry-map.csv").read_text(encoding="utf-8").splitlines()[1:]
+                   if row.split(",")[5] == "deferred" and priority.get(row.split(",")[0]) == "P0"]
+    assert deferred_p0 == ["S2-0187"], deferred_p0
+
+
+def test_deferred_p0_breaks_the_gate(tmp_path: Path) -> None:
+    """Отложенная запись P0 без исключения — красный гейт."""
+    contract = json.loads(CONTRACT.read_text(encoding="utf-8"))
+    contract["overrides"] = [item for item in contract["overrides"] if item["id"] != "S2-0129"]
+    broken = tmp_path / "registry-status.json"
+    broken.write_text(json.dumps(contract, ensure_ascii=False), encoding="utf-8")
+    result = run_gate("--contract", str(broken), "--emit", str(tmp_path / "map.csv"))
+    assert result.returncode == 1
+    assert "S2-0129: запись P0 отложена" in result.stdout

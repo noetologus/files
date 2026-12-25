@@ -4,7 +4,7 @@
 Дата сборки: 2026-12-25. Дерево: ветка `feat/uoee-tz115`.
 Машинная проверка таблицы: `python3 tools/dod_check.py` (гейт G0).
 
-Сводка: 234 автотеста, 86 маршрутов API, 222 элемента реестра интерфейса,
+Сводка: 236 автотестов, 86 маршрутов API, 222 элемента реестра интерфейса,
 697/697 записей реестра требований размечены, 69 кодов ошибок с объяснителем.
 
 | № | Требование | Статус | Evidence |
@@ -27,7 +27,7 @@
 | 16 | Provenance statement-level | ✅ | `backend/core/provenance.py`, `backend/services/provenance.py`, `tests/test_import_provenance.py` |
 | 17 | Export + round-trip | ✅ | `backend/services/export_.py` (`_verify_rdf`), `tests/test_ir_and_adapters.py::test_roundtrip` |
 | 18 | Undo / Redo / Rollback | ✅ | `backend/core/operations.py` (`invert_change`), `POST /operations/{id}/undo`, `tests/test_editing.py` |
-| 19 | Критические операции покрыты тестами | ✅ | 234 теста в `tests/`, гейты G2–G3 |
+| 19 | Критические операции покрыты тестами | ✅ | 236 тестов в `tests/`, гейты G2–G3 |
 | 20 | Испытания A–J и T-MVP-01…17 | ✅ | `tests/semantic/`, `tests/migration/`, `tests/security/`, `tests/golden/`, `tests/perf/` |
 | 21 | OpenAPI-документация | ✅ | `docs/openapi.json` (`tools/dump_openapi.py --check`), `backend/api/schemas/`, `tests/test_api_contract.py::test_openapi` |
 | 22 | Архитектурная документация | ✅ | `docs/SPEC.md`, `docs/adr/ADR-0001…0008`, `docs/registry-map.csv` |
@@ -35,7 +35,7 @@
 | 24 | Демо-набор реальных моделей | ✅ | `tests/fixtures/` (F-01…F-18), `docs/limitations.md`, `tools/gen_fixtures.py`, `tests/fixtures/fixtures-manifest.yaml` |
 | 25 | AI-волна 1 (8 функций) + ledger + approval | ✅ | `backend/services/ai.py` (8 функций), `ai_task` 16 полей (§5), `tests/test_composition_diff_ai.py::test_ai_ledger_and_approval` |
 | 26 | UI interaction coverage = 100 % | ✅ | `tools/ui_registry_check.py --coverage 1.0 --values-coverage 1.0` → 222/222, 248/248 состояний |
-| 27 | Traceability 697/697 | ✅ | `python3 tools/traceability.py --map docs/traceability.csv --require-all`, `tools/registry_gate.py --check` |
+| 27 | Traceability 697/697 | ✅ | 581 `implemented` + 116 `deferred` (P1/P2 и выводы ТЗ; P0 откладывать запрещено), `python3 tools/traceability.py --map docs/traceability.csv --require-all`, `tools/registry_gate.py --check`, `tests/contract/test_registry_gate.py::test_no_p0_record_is_deferred` |
 | 28 | Все 13 гейтов зелёные | ✅ | `ci/run-*.json` (последний прогон M8), `ci/logs/<ts>/G0…G9` |
 | 29 | Mutation-пороги достигнуты | ✅ | `tools/mutation_gate.py` (G11), отчёт в `ci/logs/*/G11.log` |
 | 30 | Версии запушены, теги, bundle-checkpoint | ✅ | ветка `feat/uoee-tz115` в `origin`, тег `uoee-v1.0.0`, bundle в `.agent/checkpoints/` (`make bundle`) |
@@ -52,7 +52,7 @@
 cd uoee
 python3 tools/dod_check.py          # эта таблица: 36 пунктов с evidence
 bash ci/gates.sh --ms M8            # все гейты G0…G9 (+G10 на чистом дереве)
-python3 -m pytest tests -q          # 234 теста
+python3 -m pytest tests -q          # 236 тестов
 ```
 
 ## Честные оговорки

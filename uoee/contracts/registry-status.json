@@ -2082,29 +2082,6 @@
  ],
  "overrides": [
   {
-   "id": "S2-0152",
-   "status": "implemented",
-   "milestone": "M8",
-   "capability": "gaps",
-   "req": [
-    "REQ-IM-009",
-    "REQ-VA-004"
-   ],
-   "evidence": "tests/integration/test_unsupported_registry.py::test_unsupported_registry_lists_axioms_and_adapters",
-   "reason_ru": "GET /revisions/{id}/unsupported: аксиомы вне профиля, неканонические виды, пробелы адаптеров и потери разбора с причиной и действием."
-  },
-  {
-   "id": "S2-0145",
-   "status": "implemented",
-   "milestone": "M8",
-   "capability": "gaps",
-   "req": [
-    "REQ-IM-009"
-   ],
-   "evidence": "tests/integration/test_unsupported_registry.py::test_unsupported_registry_lists_axioms_and_adapters",
-   "reason_ru": "Потери разбора фиксируются диагностикой UOEE-E1007 и попадают в реестр неподдерживаемых элементов вместе с loss_report адаптера."
-  },
-  {
    "id": "S1-0118",
    "status": "implemented",
    "milestone": "M7",
@@ -2175,6 +2152,372 @@
    ],
    "evidence": "tests/test_semantic_zoom.py::test_entity_level_does_not_copy_model",
    "reason_ru": "Линза помечает главные элементы (emphasis) и не копирует модель: идентификаторы узлов сохраняются."
+  },
+  {
+   "id": "S2-0129",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "reduction",
+   "req": [
+    "REQ-UI-032",
+    "REQ-OP-002"
+   ],
+   "evidence": "tests/test_namespaces_deps_reduction_recovery.py::test_reduction_assistant_proposes_with_reason_and_risk",
+   "reason_ru": "Помощник сокращения: предложения с причиной, риском и отметкой deprecated/orphan. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0142",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "dependencies",
+   "req": [
+    "REQ-UI-032",
+    "REQ-VA-003"
+   ],
+   "evidence": "tests/test_namespaces_deps_reduction_recovery.py::test_dependency_graph_reports_unresolved_and_external",
+   "reason_ru": "Граф зависимостей: внешние и неразрешённые ссылки, обнаружение циклов. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0143",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "namespaces",
+   "req": [
+    "REQ-UI-031",
+    "REQ-OP-001"
+   ],
+   "evidence": "tests/test_namespaces_deps_reduction_recovery.py::test_namespace_inventory_lists_prefixes_and_collisions",
+   "reason_ru": "Менеджер пространств имён: инвентарь префиксов, коллизии, переименование с предпросмотром и undo. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0145",
+   "status": "implemented",
+   "milestone": "M8",
+   "capability": "gaps",
+   "req": [
+    "REQ-IM-009"
+   ],
+   "evidence": "tests/integration/test_unsupported_registry.py::test_unsupported_registry_lists_axioms_and_adapters",
+   "reason_ru": "Потери разбора фиксируются диагностикой UOEE-E1007 и попадают в реестр неподдерживаемых элементов вместе с loss_report адаптера."
+  },
+  {
+   "id": "S2-0146",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "snapshots",
+   "req": [
+    "REQ-OP-020",
+    "REQ-OP-021"
+   ],
+   "evidence": "tests/test_editing.py::test_branch_snapshot_restore",
+   "reason_ru": "Снимок онтологии: ветка-снимок и восстановление ревизии. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0147",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "diff",
+   "req": [
+    "REQ-DF-001",
+    "REQ-DF-002"
+   ],
+   "evidence": "tests/test_composition_diff_ai.py::test_diff_detects_add_remove_update",
+   "reason_ru": "Сравнение вариантов/веток: отчёт diff по двум ревизиям и markdown-отчёт. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0148",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "editing",
+   "req": [
+    "REQ-OP-001",
+    "REQ-OP-002"
+   ],
+   "evidence": "tests/test_editing.py::test_bulk_tag_and_untag",
+   "reason_ru": "Массовое редактирование: пакетные операции по набору элементов одной ревизией. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0152",
+   "status": "implemented",
+   "milestone": "M8",
+   "capability": "gaps",
+   "req": [
+    "REQ-IM-009",
+    "REQ-VA-004"
+   ],
+   "evidence": "tests/integration/test_unsupported_registry.py::test_unsupported_registry_lists_axioms_and_adapters",
+   "reason_ru": "GET /revisions/{id}/unsupported: аксиомы вне профиля, неканонические виды, пробелы адаптеров и потери разбора с причиной и действием."
+  },
+  {
+   "id": "S2-0153",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "query",
+   "req": [
+    "REQ-UI-030",
+    "REQ-UI-012"
+   ],
+   "evidence": "tests/test_ui_support.py::test_reports_and_query",
+   "reason_ru": "Конструктор поисковых запросов: SPARQL через /api/v1/query/run с типизированным ответом. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0160",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "recovery",
+   "req": [
+    "REQ-OP-021",
+    "REQ-SE-001"
+   ],
+   "evidence": "tests/test_namespaces_deps_reduction_recovery.py::test_workspace_recovery_survey_and_plan",
+   "reason_ru": "Восстановление проекта: обследование состояния и план восстановления. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0167",
+   "status": "implemented",
+   "milestone": "M2",
+   "capability": "import",
+   "req": [
+    "REQ-IM-001",
+    "REQ-IM-006"
+   ],
+   "evidence": "tests/test_ir_and_adapters.py::test_registry_has_ten_adapters",
+   "reason_ru": "Универсальный импорт: 10 классов адаптеров с зондами возможностей. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0168",
+   "status": "implemented",
+   "milestone": "M3",
+   "capability": "import",
+   "req": [
+    "REQ-IM-006",
+    "REQ-IM-007"
+   ],
+   "evidence": "tests/test_ir_and_adapters.py::test_rdf_all_syntaxes",
+   "reason_ru": "Хаб парсеров: turtle/nt/n3/trig/xml/json-ld плюс OWL functional, DTDL, JSON Schema, CSV/XLSX. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0169",
+   "status": "implemented",
+   "milestone": "M1",
+   "capability": "ir",
+   "req": [
+    "REQ-IM-005"
+   ],
+   "evidence": "tests/test_ir_and_adapters.py::test_ir_has_32_types",
+   "reason_ru": "Канонический IR-32 с контрактом contracts/ir.schema.json. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0170",
+   "status": "implemented",
+   "milestone": "M2",
+   "capability": "ir",
+   "req": [
+    "REQ-IM-005",
+    "REQ-IM-010"
+   ],
+   "evidence": "tests/test_ir_and_adapters.py::test_native_payload_preserved",
+   "reason_ru": "Сохранение native-особенностей: native_payload_ref и payload в IR. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0171",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "ui",
+   "req": [
+    "REQ-UI-020",
+    "REQ-UI-030"
+   ],
+   "evidence": "tests/integration/test_flow.py::test_graph_and_search_agree",
+   "reason_ru": "Graph Workbench: серверный граф с зумом, линзами и рёбрами. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0172",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "zoom",
+   "req": [
+    "REQ-UI-033",
+    "REQ-UI-034"
+   ],
+   "evidence": "tests/test_semantic_zoom.py::test_global_and_domain_aggregate_nodes",
+   "reason_ru": "Дерево/агрегация: уровни global, domain и кластеры в Graph/Tree/Table. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0173",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "passport",
+   "req": [
+    "REQ-UI-040"
+   ],
+   "evidence": "tests/contract/test_passport.py::test_passport_has_seven_blocks",
+   "reason_ru": "Паспорт узла: 7 блоков, 32 типа IR, доменные секции. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0174",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "ui",
+   "req": [
+    "REQ-UI-021",
+    "REQ-EX-001"
+   ],
+   "evidence": "tools/ui_contract_gate.py",
+   "reason_ru": "Мультивыбор: каталог и граф накапливают набор uid, он же становится seed извлечения. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0175",
+   "status": "implemented",
+   "milestone": "M4",
+   "capability": "extraction",
+   "req": [
+    "REQ-EX-001",
+    "REQ-EX-006"
+   ],
+   "evidence": "tests/test_extraction.py::test_every_seed_predicate_returns_selection",
+   "reason_ru": "Извлечение кластера: все предикаты seed возвращают непустой выбор. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0176",
+   "status": "implemented",
+   "milestone": "M4",
+   "capability": "extraction",
+   "req": [
+    "REQ-EX-002",
+    "REQ-EX-003"
+   ],
+   "evidence": "tests/test_extraction.py::test_every_closure_runs",
+   "reason_ru": "Семантическое замыкание: стратегии closure и граница модуля. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0177",
+   "status": "implemented",
+   "milestone": "M5",
+   "capability": "composition",
+   "req": [
+    "REQ-CM-001",
+    "REQ-CM-002"
+   ],
+   "evidence": "tests/test_composition_diff_ai.py::test_each_composition_mode",
+   "reason_ru": "Наложение слоёв: union/priority/intersection с конфликтами. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0178",
+   "status": "implemented",
+   "milestone": "M5",
+   "capability": "composition",
+   "req": [
+    "REQ-CM-003",
+    "REQ-CM-004"
+   ],
+   "evidence": "tests/test_composition_diff_ai.py::test_sandbox_returns_ten_artifacts",
+   "reason_ru": "Таблица соответствий: mapping_table в песочнице композиции. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0179",
+   "status": "implemented",
+   "milestone": "M6",
+   "capability": "diff",
+   "req": [
+    "REQ-DF-001",
+    "REQ-DF-003"
+   ],
+   "evidence": "tests/test_composition_diff_ai.py::test_semantic_diff_types",
+   "reason_ru": "Семантический diff: 12 типов изменений и обратимость. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0180",
+   "status": "implemented",
+   "milestone": "M6",
+   "capability": "validation",
+   "req": [
+    "REQ-VA-001",
+    "REQ-VA-002"
+   ],
+   "evidence": "tests/test_validation_matching.py::test_validation_runs_each_mechanism",
+   "reason_ru": "Базовая валидация: shacl/owl-rl/structural/datatype по 10 уровням. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0181",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "namespaces",
+   "req": [
+    "REQ-UI-031",
+    "REQ-OP-001"
+   ],
+   "evidence": "tests/test_namespaces_deps_reduction_recovery.py::test_namespace_rename_rejects_collision",
+   "reason_ru": "Менеджер пространств имён (повтор в таблице): запрет коллизии при переименовании. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0182",
+   "status": "implemented",
+   "milestone": "M2",
+   "capability": "provenance",
+   "req": [
+    "REQ-NF-001",
+    "REQ-IM-003"
+   ],
+   "evidence": "tests/test_import_provenance.py::test_import_writes_source_and_provenance",
+   "reason_ru": "Прослеживаемость: источник, шаги импорта и отпечаток каждого утверждения. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0183",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "operations",
+   "req": [
+    "REQ-OP-020",
+    "REQ-OP-021"
+   ],
+   "evidence": "tests/test_api_contract.py::test_operation_undo",
+   "reason_ru": "Отмена/повтор: обратные операции и повторное применение по ревизиям. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0184",
+   "status": "implemented",
+   "milestone": "M3",
+   "capability": "import",
+   "req": [
+    "REQ-IM-008",
+    "REQ-IM-009"
+   ],
+   "evidence": "tests/test_import_provenance.py::test_import_steps_and_counters",
+   "reason_ru": "Диагностика импорта: шаги, счётчики и потери разбора с кодами UOEE-E10xx. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0185",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "snapshots",
+   "req": [
+    "REQ-OP-020",
+    "REQ-UI-091"
+   ],
+   "evidence": "tests/test_editing.py::test_create_relation_makes_new_revision",
+   "reason_ru": "Снимки проекта: каждая правка фиксируется ревизией, история сохраняется. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0186",
+   "status": "implemented",
+   "milestone": "M7",
+   "capability": "export",
+   "req": [
+    "REQ-IM-011",
+    "REQ-EX-007"
+   ],
+   "evidence": "tests/test_api_contract.py::test_export_formats_and_artifact",
+   "reason_ru": "Мастер экспорта: форматы, артефакт и LossReport о потерях. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+  },
+  {
+   "id": "S2-0187",
+   "status": "deferred",
+   "milestone": "M0",
+   "capability": "",
+   "req": [],
+   "evidence": "",
+   "reason_ru": "Вывод ТЗ о характере MVP (редактор, импортёр, экстрактор, интегратор), а не функция продукта; проверяется архитектурными гейтами G1/G6, отдельной реализации не требует."
   }
  ]
 }
