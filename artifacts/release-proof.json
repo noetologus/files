@@ -1,7 +1,7 @@
 {
   "schema": "u3ve.release-proof/1.0",
-  "at": "2026-12-25T05:20:21.090Z",
-  "commit": "f678d2038012691de80ef557dcdf9f0f1bd89741",
+  "at": "2026-12-25T05:20:40.186Z",
+  "commit": "c2b2f4103716d08a7d19b81b529ddd39b1eb971f",
   "distHash": "574552b6726bb3236bf5cc8e648981f9de9303e6f12bef3bb36771aa4b4b3733",
   "allGreen": false,
   "checks": [
@@ -14,7 +14,7 @@
     {
       "name": "gates-report-fresh",
       "status": "FAIL",
-      "detail": "report 2026-12-25T05:10:33.926925+00:00 vs newest source 2026-12-25T05:20:04.480Z",
+      "detail": "report 2026-12-25T05:10:33.926925+00:00 vs newest source 2026-12-25T05:20:26.683Z",
       "code": "RELEASE-RED-GATE"
     },
     {
@@ -68,7 +68,7 @@
     {
       "name": "checkpoint",
       "status": "PASS",
-      "detail": "CHECKPOINT PASSED · f678d20 on fix/v29.7-llm-connector",
+      "detail": "CHECKPOINT PASSED · c2b2f41 on fix/v29.7-llm-connector",
       "code": null
     }
   ],
@@ -82,5 +82,5 @@
     "actionable": 0.3913,
     "buttons": 0.4074
   },
-  "token": "87cb8274ccfa83679a7ea6737657ca59b9ce7ab999b83b015d04df633aca198b"
+  "token": "39dfb3656dd807c7d59f55b68eb1bb9711dcac25adbe945fb4246632b9d8e762"
 }
