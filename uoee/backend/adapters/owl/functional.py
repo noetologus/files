@@ -90,6 +90,17 @@ class SExpr:
         return "(" + " ".join(parts) + ")"
 
 
+LITERAL_RE = re.compile(r'^"((?:[^"\\]|\\.)*)"(?:@([A-Za-z0-9-]+)|\^\^<([^>]+)>)?$')
+
+
+def split_literal(token: str) -> tuple[str, str | None, str | None]:
+    """Разбирает литерал OWL Functional на значение, язык и тип данных."""
+    match = LITERAL_RE.match(str(token).strip())
+    if match is None:
+        return str(token).strip().strip('"'), None, None
+    return match.group(1), match.group(2), match.group(3)
+
+
 def tokenize(text: str) -> list[str]:
     """Токенизация: скобки, IRI, литералы, имена; комментарии пропускаются."""
     tokens: list[str] = []
@@ -422,12 +433,12 @@ class OwlFunctionalAdapter(BaseAdapter):
             elif head == "AnnotationAssertion" and len(item) >= 4:
                 prop = self._iri(item[1], prefixes)
                 target = self._iri(item[2], prefixes)
-                value = str(item[3]).strip('"')
+                value, lang, datatype = split_literal(str(item[3]))
                 yield RawObject(
                     canonical_type="AnnotationAssertion",
                     native_id=f"ann:{target}|{prop}|{value}",
                     native_type="owl:AnnotationAssertion",
-                    payload=payload_annotation_assertion(prop, target, value),
+                    payload=payload_annotation_assertion(prop, target, value, lang=lang),
                     signature=[target, prop], deps_hard=[target],
                     namespace_iri=namespace_of(target),
                     native_locator=f"AnnotationAssertion({prop} {target})",
@@ -490,6 +501,8 @@ class OwlFunctionalAdapter(BaseAdapter):
                 target = payload["target"]
                 value = payload["value"]
                 literal = f'"{value}"' if isinstance(value, str) else str(value)
+                if payload.get("lang"):
+                    literal += f"@{payload['lang']}"
                 body.append(f"  AnnotationAssertion(<{payload['property_iri']}> <{target}> {literal})")
             elif obj.preferred_label and obj.canonical_type in ("Class", "ObjectProperty", "DataProperty"):
                 body.append(f'  AnnotationAssertion(rdfs:label <{obj.native_id}> "{obj.preferred_label}"@ru)')

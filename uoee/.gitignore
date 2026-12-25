@@ -13,3 +13,9 @@ dist/
 ci/logs/
 tests/fixtures/generated/*.ttl
 .agent/checkpoints/*.bundle
+
+# runtime data (L0/L1 archive, sqlite, logs)
+var/
+*.db
+*.db-wal
+*.db-shm

@@ -1,0 +1,88 @@
+"""Общие фикстуры pytest: изолированная БД, клиент API, образцы форматов."""
+from __future__ import annotations
+
+import os
+import tempfile
+from pathlib import Path
+
+import pytest
+
+TMP_ROOT = Path(tempfile.mkdtemp(prefix="uoee-tests-"))
+os.environ["UOEE_DATA_DIR"] = str(TMP_ROOT)
+
+from backend.db.session import init_db, session_scope  # noqa: E402
+from backend.services.import_ import ImportOptions, ImportService  # noqa: E402
+
+TTL = """@prefix ex: <http://example.org/eq#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+<http://example.org/eq> a owl:Ontology ; rdfs:label "Оборудование"@ru .
+ex:Equipment a owl:Class ; rdfs:label "Оборудование"@ru .
+ex:Transformer a owl:Class ; rdfs:subClassOf ex:Equipment ; rdfs:label "Трансформатор"@ru .
+ex:Substation a owl:Class ; rdfs:subClassOf ex:Equipment ; rdfs:label "Подстанция"@ru .
+ex:Transformer owl:disjointWith ex:Substation .
+ex:partOf a owl:ObjectProperty ; rdfs:domain ex:Equipment ; rdfs:range ex:Substation .
+ex:hasRating a owl:DatatypeProperty ; rdfs:domain ex:Transformer ; rdfs:range xsd:decimal .
+ex:T1 a ex:Transformer ; ex:hasRating 25.5 ; rdfs:label "Т-1"@ru .
+"""
+
+OFN = """Prefix(:=<http://example.org/eq#>)
+Prefix(rdfs:=<http://www.w3.org/2000/01/rdf-schema#>)
+Ontology(<http://example.org/eq>
+ Declaration(Class(:Equipment))
+ Declaration(Class(:Transformer))
+ Declaration(Class(:Substation))
+ Declaration(ObjectProperty(:partOf))
+ SubClassOf(:Transformer :Equipment)
+ SubClassOf(:Substation :Equipment)
+ DisjointClasses(:Transformer :Substation)
+ ObjectPropertyDomain(:partOf :Equipment)
+ ObjectPropertyRange(:partOf :Substation)
+ ClassAssertion(:Transformer :T1)
+ AnnotationAssertion(rdfs:label :Transformer "Трансформатор"@ru)
+)
+"""
+
+
+@pytest.fixture(scope="session", autouse=True)
+def database() -> None:
+    """Инициализирует БД один раз на сессию."""
+    init_db()
+
+
+@pytest.fixture()
+def session():
+    """Сессия БД с откатом после теста."""
+    with session_scope() as db:
+        yield db
+
+
+@pytest.fixture()
+def importer(session):
+    """Сервис импорта."""
+    return ImportService(session)
+
+
+@pytest.fixture()
+def ttl_revision(importer):
+    """Ревизия простой OWL-онтологии."""
+    result = importer.import_bytes(TTL.encode("utf-8"), "eq.ttl", options=ImportOptions())
+    return result
+
+
+@pytest.fixture()
+def ofn_revision(importer):
+    """Ревизия OWL Functional."""
+    return importer.import_bytes(OFN.encode("utf-8"), "eq.ofn", options=ImportOptions())
+
+
+@pytest.fixture()
+def client():
+    """HTTP-клиент приложения."""
+    from fastapi.testclient import TestClient
+
+    from backend.api.app import create_app
+
+    with TestClient(create_app(init_database=False)) as test_client:
+        yield test_client

@@ -112,7 +112,7 @@ def export_document(doc: Any, target_format: str) -> ExportArtifact:
         )
         graph.parse(data=text, format="nt")
     else:
-        for s, p, o in self._typed_triples(doc):
+        for s, p, o in typed_triples(doc):
             graph.add((s, p, o))
     rdf_format = RDFLIB_FORMATS.get(target_format, "turtle")
     if target_format in QUAD_FORMATS:

@@ -166,15 +166,19 @@ class ImportService:
                       candidate: Any, existing: Source | None, workspace_id: str | None,
                       options: ImportOptions, counters: dict[str, Any],
                       state: dict[str, Any]) -> ApplyOutcome:
+        orphan_model: str | None = None
         if existing is not None:
-            return self._reuse_existing(existing, src, counters, state)
+            reused = self._reuse_existing(existing, src, counters, state)
+            if reused is not None:
+                return reused
+            orphan_model = self._orphan_model_id(existing)
         parse = adapter.parse_native(src, ParseOptions(profile=options.profile))
         counters["parsed_elements"] = parse.elements_count
         counters["unknown_constructs"] = len(parse.unknown_constructs)
         self.progress(counters)
-        model_id = uuid7()
+        model_id = orphan_model or uuid7()
         revision_id = uuid7()
-        source_id = uuid7()
+        source_id = existing.id if existing is not None else uuid7()
         def prov_for(locator: str | None) -> str:
             return uuid7()
 
@@ -188,18 +192,21 @@ class ImportService:
                 builder.add_edge(item)
         result = builder.build(revision_id)
         document = result.document
-        self.session.add(Source(id=source_id, workspace_id=workspace_id, filename=src.filename, mime=src.mime,
-                                size=src.size, sha256=src.sha256, uri=src.uri, license=None,
-                                source_version=None, import_profile=options.profile or candidate.detect.format_id,
-                                adapter_id=adapter.id, adapter_version=adapter.version,
-                                object_key=self.ctx.archive.key_for(src.sha256)))
-        self.session.flush()
-        self.session.add(Model(id=model_id, workspace_id=workspace_id, source_id=source_id,
-                               profile=_profile_for(adapter, candidate),
-                               model_kind=candidate.detect.model_kind,
-                               namespace_iri=_namespace_of(document),
-                               label=src.filename, elements_count=len(document.objects),
-                               relations_count=len(document.edges)))
+        if existing is None:
+            self.session.add(Source(id=source_id, workspace_id=workspace_id, filename=src.filename, mime=src.mime,
+                                    size=src.size, sha256=src.sha256, uri=src.uri, license=None,
+                                    source_version=None,
+                                    import_profile=options.profile or candidate.detect.format_id,
+                                    adapter_id=adapter.id, adapter_version=adapter.version,
+                                    object_key=self.ctx.archive.key_for(src.sha256)))
+            self.session.flush()
+        if orphan_model is None:
+            self.session.add(Model(id=model_id, workspace_id=workspace_id, source_id=source_id,
+                                   profile=_profile_for(adapter, candidate),
+                                   model_kind=candidate.detect.model_kind,
+                                   namespace_iri=_namespace_of(document),
+                                   label=src.filename, elements_count=len(document.objects),
+                                   relations_count=len(document.edges)))
         self.session.flush()
         self.provenance.record_batch([{
             "id": obj.provenance_ref, "revision_id": revision_id, "subject_uid": obj.internal_uid,
@@ -220,8 +227,16 @@ class ImportService:
                                     "elements": len(document.objects), "edges": len(document.edges)},
                             revision_id=revision_id, changes=changes)
 
+    def _orphan_model_id(self, existing: Source) -> str | None:
+        """Модель источника без актуальной ревизии: переиспользуем её идентификатор."""
+        model = self.session.execute(
+            select(Model).where(Model.source_id == existing.id).order_by(Model.created_at)
+        ).scalars().first()
+        return model.id if model is not None else None
+
     def _reuse_existing(self, existing: Source, src: SourceRef, counters: dict[str, Any],
-                        state: dict[str, Any]) -> ApplyOutcome:
+                        state: dict[str, Any]) -> ApplyOutcome | None:
+        """Переиспользует ревизию источника; None — если ревизия удалена и нужен новый разбор."""
         model = self.session.execute(
             select(Model).where(Model.source_id == existing.id).order_by(Model.created_at)
         ).scalars().first()
@@ -229,7 +244,8 @@ class ImportService:
             select(Revision).where(Revision.model_id == model.id).order_by(Revision.rev_no.desc())
         ).scalars().first() if model else None
         if model is None or revision is None:
-            raise err("UOEE-E5002", detail="источник есть, модели нет")
+            counters["reused"] = False
+            return None
         counters["reused"] = True
         state.update({"model_id": model.id, "revision_id": revision.id, "source_id": existing.id,
                       "reused": True})
