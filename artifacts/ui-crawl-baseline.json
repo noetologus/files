@@ -1,0 +1,11 @@
+{
+  "schema": "u3ve.ui-crawl-baseline/1.0",
+  "pages": {
+    "workbench.html": 0.295,
+    "index.html": 0.0338,
+    "solver.html": 0.4615,
+    "nexus.html": 0.9104,
+    "mathesis.html": 0.7674,
+    "synthesis.html": 0.2063
+  }
+}

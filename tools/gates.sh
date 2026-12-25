@@ -30,7 +30,7 @@ E2E_RUN=0
 E2E_SKIP=0
 E2E_FAIL=0
 
-E2E_GATES=(e2e deep-e2e ingest-e2e ui-audit ui-theme-audit data-e2e synthesis-e2e nexus-e2e scroll-e2e solver-plus-e2e handoff-nav-e2e engine-serve-check theme-consistency llm-panel-e2e llm-relay-e2e workbench-e2e studio-handoff-e2e dead-node-crawl)
+E2E_GATES=(e2e deep-e2e ingest-e2e ui-audit ui-theme-audit data-e2e synthesis-e2e nexus-e2e scroll-e2e solver-plus-e2e handoff-nav-e2e engine-serve-check theme-consistency llm-panel-e2e llm-relay-e2e workbench-e2e workbench-dialogs-e2e studio-handoff-e2e dead-node-crawl)
 
 skip_e2e() {  # skip_e2e <reason> [count]
   local count="${2:-${#E2E_GATES[@]}}"
