@@ -2507,8 +2507,8 @@
     "REQ-IM-011",
     "REQ-EX-007"
    ],
-   "evidence": "tests/test_api_contract.py::test_export_formats_and_artifact",
-   "reason_ru": "Мастер экспорта: форматы, артефакт и LossReport о потерях. ТЗ-115 §11.2 (S2): именованная функция MVP-редактора, реализована и покрыта тестом."
+   "evidence": "tests/contract/test_export_roundtrip.py::test_rdf_formats_parse_and_are_isomorphic",
+   "reason_ru": "Мастер экспорта: 16 форматов, артефакт и LossReport о потерях. Каждый формат открывается своим инструментом и читается обратно: RDF-синтаксисы изоморфны, CSV/XLSX — таблица элементов, ZIP — архив с манифестом, CIM — CIM/XML с mRID, INTEGRACT — самостоятельный HTML. ТЗ-115 §11.2 (S2)."
   },
   {
    "id": "S2-0187",

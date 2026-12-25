@@ -167,20 +167,25 @@ def test_export_formats_and_artifact(client, imported) -> None:
 
 def test_export_foreign_profiles_are_not_empty(client, imported) -> None:
     """Export: чужая native-модель даёт общую проекцию, а не пустой артефакт."""
+    import base64
+    import io
+    import zipfile
+
     revision = imported["revision_id"]
 
-    def artifact(format_id: str) -> str:
+    def exported(format_id: str) -> dict:
         response = client.get(f"/api/v1/export/{revision}", params={"format_id": format_id})
         assert response.status_code == 200, response.text
-        return response.json()["content"]
+        return response.json()
 
-    csv_content = artifact("csv.tabular")
-    assert csv_content.splitlines()[0] == "subject,predicate,object"
-    assert len(csv_content.splitlines()) > 1
-    assert '"source": "ir"' in artifact("zip")
-    assert len(json.loads(artifact("jsonschema.2020-12"))["$defs"]) >= 2
-    integract = artifact("integract.v9")
-    assert '"n": [' in integract and len(integract) > 200
+    csv_text = exported("csv.tabular")["content"]
+    assert csv_text.splitlines()[0] == "код,название,тип,родитель"
+    assert len(csv_text.splitlines()) > 1
+    archive = zipfile.ZipFile(io.BytesIO(base64.b64decode(exported("zip")["content_b64"])))
+    assert "manifest.json" in archive.namelist()
+    assert len(json.loads(exported("jsonschema.2020-12")["content"])["$defs"]) >= 2
+    integract = exported("integract.v9")["content"]
+    assert "const DATA" in integract and integract.lstrip().startswith("<!DOCTYPE html>")
 
 
 def test_errors_use_spec_codes(client) -> None:

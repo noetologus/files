@@ -1,6 +1,8 @@
 """Извлечение, валидация, сопоставление, композиция, diff, ИИ, экспорт."""
 from __future__ import annotations
 
+import base64
+
 from typing import Any
 
 from fastapi import APIRouter, Query
@@ -314,7 +316,10 @@ def export(revision_id: str, format_id: str = Query(default="rdf.turtle"),
     with deps.session() as db:
         result = deps.services(db)["export"].export(revision_id, format_id)
         if download:
-            return Response(content=result["content"], media_type=result["media_type"],
+            body = (base64.b64decode(result["content_b64"]) if result.get("content_b64")
+                    else result["content"])
+            return Response(content=body, media_type=result["media_type"],
                             headers={"Content-Disposition": f'attachment; filename="{result["filename"]}"',
-                                     "X-Lossless": "true" if result["loss_report"]["lossless"] else "false"})
+                                     "X-Lossless": "true" if result["loss_report"]["lossless"] else "false",
+                                     "X-Checksum-Sha256": result["sha256"]})
         return result

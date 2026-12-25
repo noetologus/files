@@ -1,6 +1,7 @@
 """INTEGRACT v9: извлечение встроенного DATA bracket-matching сканером, Test J."""
 from __future__ import annotations
 
+import html
 import hashlib
 import json
 from typing import Any, Iterator
@@ -101,21 +102,93 @@ def count_actual(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def declared_stats(data: dict[str, Any]) -> dict[str, Any] | None:
+    """Ожидаемые счётчики из декларации корпуса: `meta.stats`. Нет декларации — None."""
+    stats = (data.get("meta") or {}).get("stats") or {}
+    if not stats:
+        return None
+    declared: dict[str, Any] = {}
+    for key in ("nodes", "links", "quiz", "depth"):
+        if key in stats:
+            declared[key] = int(stats[key])
+    if isinstance(stats.get("types"), dict):
+        declared["types"] = len(stats["types"])
+    if isinstance(stats.get("link_kinds"), dict):
+        declared["link_kinds"] = {str(k): int(v) for k, v in stats["link_kinds"].items()}
+    if isinstance(stats.get("quiz_kinds"), dict):
+        declared["quiz_kinds"] = {str(k): int(v) for k, v in stats["quiz_kinds"].items()}
+    return declared
+
+
 def cross_check(actual: dict[str, Any], expected: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-    """Сверяет фактические счётчики с ожидаемыми; расхождения — список диффов."""
+    """Сверяет фактические счётчики с объявленными в файле; расхождения — список диффов."""
     expected = expected or EXPECTED
     diffs: list[dict[str, Any]] = []
     for key in ("nodes", "links", "quiz", "types", "depth"):
+        if key not in expected:
+            continue
         if int(actual.get(key, -1)) != int(expected[key]):
             diffs.append({"field": key, "expected": expected[key], "actual": actual.get(key)})
-    for key, value in expected["link_kinds"].items():
+    for key, value in (expected.get("link_kinds") or {}).items():
         if int(actual["link_kinds"].get(key, 0)) != value:
             diffs.append({"field": f"links.{key}", "expected": value, "actual": actual["link_kinds"].get(key, 0)})
-    for key, value in expected["quiz_kinds"].items():
+    for key, value in (expected.get("quiz_kinds") or {}).items():
         if int(actual["quiz_kinds"].get(key, 0)) != value:
             diffs.append({"field": f"quiz.{key}", "expected": value, "actual": actual["quiz_kinds"].get(key, 0)})
     return diffs
 
+
+
+def render_document(data: dict[str, Any]) -> str:
+    """Собирает самостоятельный INTEGRACT v9 HTML: DATA + офлайн-просмотрщик без сети."""
+    nodes = data.get("n", [])
+    links = data.get("x", [])
+    quiz = data.get("q", [])
+    title = (data.get("meta") or {}).get("title") or "UOEE export"
+    node_rows = "".join(
+        f"<tr><td>{html.escape(str(node.get('i')))}</td>"
+        f"<td>{html.escape(str(node.get('t') or ''))}</td>"
+        f"<td>{html.escape(str(node.get('l') or ''))}</td></tr>" for node in nodes)
+    link_rows = "".join(
+        f"<tr><td>{html.escape(str(link.get('s')))}</td>"
+        f"<td>{html.escape(str(link.get('k') or ''))}</td>"
+        f"<td>{html.escape(str(link.get('t')))}</td></tr>" for link in links)
+    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    revision = str((data.get("meta") or {}).get("revision") or "")
+    return f"""<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="UOEE INTEGRACT v9">
+<title>{html.escape(title)}</title>
+<style>
+body{{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;padding:24px;background:#f7f8fa;color:#1b1f24}}
+h1{{font-size:20px;margin:0 0 8px}}h2{{font-size:15px;margin:24px 0 8px}}
+.counts{{color:#4a5560;font-size:13px}}
+table{{border-collapse:collapse;width:100%;background:#fff;font-size:13px}}
+th,td{{border:1px solid #dfe3e8;padding:4px 8px;text-align:left}}
+th{{background:#eef1f5}}
+nav a{{margin-right:12px;color:#1a56db;text-decoration:none;font-size:13px}}
+</style>
+</head>
+<body>
+<h1>{html.escape(title)}</h1>
+<p class="counts">узлы: <b id="c-nodes">{len(nodes)}</b> · связи: <b id="c-links">{len(links)}</b> ·
+вопросы: <b id="c-quiz">{len(quiz)}</b> · ревизия: <code>{html.escape(revision)}</code></p>
+<nav><a href="#nodes">Узлы</a><a href="#links">Связи</a></nav>
+<h2 id="nodes">Узлы</h2>
+<table id="t-nodes"><thead><tr><th>идентификатор</th><th>тип</th><th>подпись</th></tr></thead>
+<tbody>{node_rows}</tbody></table>
+<h2 id="links">Связи</h2>
+<table id="t-links"><thead><tr><th>откуда</th><th>вид</th><th>куда</th></tr></thead>
+<tbody>{link_rows}</tbody></table>
+<script>
+const DATA = {payload};
+window.INTEGRACT = {{version: "9", data: DATA}};
+</script>
+</body>
+</html>
+"""
 
 class IntegractAdapter(BaseAdapter):
     """Корпус INTEGRACT: узлы, связи, вопросы, лексика; координаты — визуальные метаданные."""
@@ -146,7 +219,13 @@ class IntegractAdapter(BaseAdapter):
         """Осмотр: фактические счётчики и сверка с ожидаемыми."""
         data = self._data(src)
         actual = count_actual(data)
-        diffs = cross_check(actual)
+        declared = declared_stats(data)
+        diffs = cross_check(actual, declared) if declared else []
+        if not declared:
+            warnings = [Diagnostic(code="UOEE-E3002", severity="warning",
+                                   message_ru="Корпус не объявляет meta.stats: счётчики не с чем сверить.")]
+            return InspectResult(files=1, namespaces=[PROFILE], estimated_elements=actual["nodes"],
+                                 dependencies=[], warnings=warnings)
         warnings = [Diagnostic(code="UOEE-E3002", severity="warning",
                                message_ru=f"Счётчик {diff['field']} не совпал: ожидалось {diff['expected']}, "
                                           f"получено {diff['actual']}.")
@@ -165,7 +244,8 @@ class IntegractAdapter(BaseAdapter):
         """Сохраняет DATA JSON и результат сверки счётчиков."""
         data = self._data(src)
         actual = count_actual(data)
-        diffs = cross_check(actual)
+        declared = declared_stats(data)
+        diffs = cross_check(actual, declared) if declared else []
         if diffs:
             raise err("UOEE-E3002", namespace=f"INTEGRACT: {diffs[0]['field']}")
         native_ref = f"integract-{src.sha256[:16]}"
@@ -180,7 +260,8 @@ class IntegractAdapter(BaseAdapter):
         record = self.ctx.native.load(native_ref)
         data = json.loads(record.payload.decode("utf-8"))
         actual = count_actual(data)
-        diffs = cross_check(actual)
+        declared = declared_stats(data)
+        diffs = cross_check(actual, declared) if declared else []
         ids = {str(node.get("i")) for node in data.get("n", [])}
         broken = [link for link in data.get("x", []) if str(link.get("s")) not in ids or str(link.get("t")) not in ids]
         findings = [Diagnostic(code="UOEE-E3002", severity="warning",
@@ -318,10 +399,13 @@ class IntegractAdapter(BaseAdapter):
             links = [{"s": index[edge.src_uid].native_id if edge.src_uid in index else edge.src_uid,
                       "k": edge.kind, "t": index[edge.dst_uid].native_id if edge.dst_uid in index
                       else edge.dst_uid, "d": edge.interpretation} for edge in doc.edges]
-        content = json.dumps({"n": nodes, "x": links, "q": quiz, "lex": lex}, ensure_ascii=False)
-        return ExportArtifact(format_id=PROFILE, filename="integract.export.json", content=content,
+        data = {"n": nodes, "x": links, "q": quiz, "lex": lex,
+                "meta": {"title": "UOEE export", "revision": doc.revision_id,
+                         "generator": "UOEE INTEGRACT v9"}}
+        content = render_document(data)
+        return ExportArtifact(format_id=PROFILE, filename="integract.export.html", content=content,
                               sha256=hashlib.sha256(content.encode()).hexdigest(),
-                              media_type="application/json")
+                              media_type="text/html; charset=utf-8")
 
     def loss_report(self, native_ref: str, ir_revision: str) -> LossReport:
         """Отчёт о потерях корпуса: 12 видов объектов перенесены, координаты — метаданные."""

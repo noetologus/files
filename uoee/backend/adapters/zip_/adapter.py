@@ -27,13 +27,25 @@ from backend.ports.adapter import (
 )
 
 
+def readme(doc: Any, manifest: dict[str, Any]) -> str:
+    """README пакета: состав, контрольные суммы и правило офлайн-проверки."""
+    lines = ["UOEE export package", "=" * 20, "",
+             f"revision: {doc.revision_id}", f"ir_version: {doc.ir_version}",
+             f"content_hash: {doc.content_hash}", f"objects: {len(doc.objects)}",
+             f"edges: {len(doc.edges)}", "", "files:"]
+    lines += [f"  {item['path']}  {item['bytes']} B  sha256={item['sha256']}" for item in manifest["files"]]
+    lines += ["", "Проверка: sha256sum каждого файла должен совпасть с manifest.json.",
+              "Пакет не требует сети: модель, таблица и манифест лежат рядом."]
+    return "\n".join(lines) + "\n"
+
+
 class ZipAdapter(BaseAdapter):
     """Контейнер ZIP: распаковка с лимитами, манифест, без исполнения содержимого."""
 
     spec = AdapterSpec(
         id="zip", version="1.0.0", formats=["zip"], standard_versions=["ZIP (PKWARE)"],
         supported=["multi_file", "nested_dirs", "manifest"], partial=["nested_archives"],
-        unsupported=["encrypted_archives"], completeness=1.0, reverse_export="none",
+        unsupported=["encrypted_archives"], completeness=1.0, reverse_export="full",
         reasoning_profile=None,
     )
 
@@ -148,21 +160,39 @@ class ZipAdapter(BaseAdapter):
                           interpretation="файл пакета")
 
     def export_native(self, ir_revision: str, target_format: str) -> ExportArtifact:
-        """Экспорт манифеста пакета (содержимое не пересобирается)."""
+        """Экспорт настоящего ZIP-пакета: модель в трёх синтаксисах, таблица, манифест, README."""
+        import base64
+
+        from backend.adapters.rdf.export import export_document
+        from backend.adapters.tabular import element_csv, element_table
+
         doc = self.ir_document(ir_revision)
-        manifest = [{"path": obj.payload.get("path"), "sha256": obj.payload.get("sha256")}
-                    for obj in doc.objects if obj.native_type == "zip:entry"]
-        if manifest or not doc.objects:
-            payload: dict[str, Any] = {"manifest": manifest}
-        else:
-            payload = {"manifest": [{"path": obj.native_id, "sha256": obj.payload.get("sha256")}
-                                    for obj in doc.objects],
-                       "source": "ir",
-                       "note": "Пакет собран из IR-ревизии: каждый объект — отдельный файл-описание."}
-        content = json.dumps(payload, ensure_ascii=False, indent=1)
-        return ExportArtifact(format_id="zip", filename="manifest.json", content=content,
-                              sha256=hashlib.sha256(content.encode()).hexdigest(),
-                              media_type="application/json")
+        members: dict[str, bytes] = {
+            "model.ttl": export_document(doc, "rdf.turtle").content.encode("utf-8"),
+            "model.jsonld": export_document(doc, "rdf.jsonld").content.encode("utf-8"),
+            "elements.csv": element_csv(doc).encode("utf-8"),
+            "elements.json": json.dumps(element_table(doc)[1], ensure_ascii=False,
+                                        indent=1).encode("utf-8"),
+        }
+        manifest = {
+            "profile": "uoee.zip/1.0",
+            "revision_id": doc.revision_id,
+            "ir_version": doc.ir_version,
+            "content_hash": doc.content_hash,
+            "files": [{"path": name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                      for name, data in sorted(members.items())],
+        }
+        members["manifest.json"] = json.dumps(manifest, ensure_ascii=False, indent=1).encode("utf-8")
+        members["README.txt"] = readme(doc, manifest).encode("utf-8")
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for name, data in members.items():
+                archive.writestr(name, data)
+        payload = buffer.getvalue()
+        return ExportArtifact(format_id="zip", filename="export.zip",
+                              content_b64=base64.b64encode(payload).decode("ascii"),
+                              sha256=hashlib.sha256(payload).hexdigest(),
+                              media_type="application/zip")
 
     def loss_report(self, native_ref: str, ir_revision: str) -> LossReport:
         """Отчёт о потерях: бинарное содержимое не переносится в IR."""

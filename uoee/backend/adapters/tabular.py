@@ -50,6 +50,40 @@ def pick(columns: list[str], hints: tuple[str, ...]) -> str | None:
     return None
 
 
+ELEMENT_COLUMNS = ["код", "название", "тип", "родитель"]
+# Смысловые элементы модели; утверждения и аксиомы — производные, в плоскую таблицу не идут.
+ELEMENT_TYPES = frozenset({"Class", "Individual", "ObjectProperty", "DataProperty", "AnnotationProperty",
+                           "Datatype", "Concept", "Relation", "Test", "ValueSet"})
+
+
+def semantic_elements(doc: Any) -> list[Any]:
+    """Элементы модели без производных узлов: то, что имеет собственный идентификатор."""
+    return [obj for obj in doc.objects if obj.canonical_type in ELEMENT_TYPES]
+
+
+def element_table(doc: Any) -> tuple[list[str], list[dict[str, str]]]:
+    """Плоская таблица модели: строки читаются обратно табличным адаптером."""
+    parents: dict[str, str] = {}
+    for obj in semantic_elements(doc):
+        for parent in obj.payload.get("sub_class_of", []) or []:
+            parents[str(obj.payload.get("iri") or obj.native_id)] = str(parent)
+    rows = [{"код": obj.native_id, "название": obj.preferred_label or obj.native_id,
+             "тип": obj.canonical_type,
+             "родитель": parents.get(str(obj.payload.get("iri") or obj.native_id), "")}
+            for obj in semantic_elements(doc)]
+    return ELEMENT_COLUMNS, rows
+
+
+def element_csv(doc: Any) -> str:
+    """Таблица элементов в CSV: общий артефакт для CSV-экспорта и ZIP-пакета."""
+    columns, rows = element_table(doc)
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return buffer.getvalue()
+
+
 class TabularAdapter(BaseAdapter):
     """Общая логика табличных источников: строки → концепты, колонки → свойства."""
 
@@ -139,26 +173,23 @@ class TabularAdapter(BaseAdapter):
                               native_predicate=f"column:{column}", interpretation="значение ячейки",
                               properties={"value": row.get(column, "")})
 
-    def export_native(self, ir_revision: str, target_format: str) -> ExportArtifact:
-        """Экспорт обратно в CSV."""
+    def table(self, ir_revision: str) -> tuple[list[str], list[dict[str, str]]]:
+        """Таблица ревизии: исходные строки, иначе таблица элементов (код/название/тип/родитель)."""
         doc = self.ir_document(ir_revision)
         rows = [obj for obj in doc.objects if obj.canonical_type == "Concept" and obj.native_type == "row"]
         columns = sorted({column for row in rows for column in row.payload.get("row", {})})
+        if columns:
+            return columns, [{column: row.payload.get("row", {}).get(column, "") for column in columns}
+                             for row in sorted(rows, key=lambda r: r.payload.get("row_number", 0))]
+        return element_table(doc)
+
+    def export_native(self, ir_revision: str, target_format: str) -> ExportArtifact:
+        """Экспорт обратно в CSV: колонки совпадают с подсказками импортёра."""
+        columns, rows = self.table(ir_revision)
         buffer = io.StringIO()
-        if columns or not (doc.objects or doc.edges):
-            writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
-            writer.writeheader()
-            for row in sorted(rows, key=lambda r: r.payload.get("row_number", 0)):
-                writer.writerow({column: row.payload.get("row", {}).get(column, "") for column in columns})
-        else:
-            writer = csv.writer(buffer, lineterminator="\n")
-            writer.writerow(["subject", "predicate", "object"])
-            objects = {obj.internal_uid: obj for obj in doc.objects}
-            for edge in doc.edges:
-                src = objects.get(edge.src_uid)
-                dst = objects.get(edge.dst_uid)
-                writer.writerow([src.native_id if src else edge.src_uid, edge.native_predicate,
-                                 dst.native_id if dst else edge.dst_uid])
+        writer = csv.DictWriter(buffer, fieldnames=columns, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
         content = buffer.getvalue()
         return ExportArtifact(format_id="csv.tabular", filename="export.csv", content=content,
                               sha256=hashlib.sha256(content.encode()).hexdigest(), media_type="text/csv")
@@ -235,6 +266,31 @@ class XlsxAdapter(TabularAdapter):
         partial=["formulas"], unsupported=["charts", "macros"],
         completeness=0.9, reverse_export="partial", reasoning_profile=None,
     )
+
+    def export_native(self, ir_revision: str, target_format: str) -> ExportArtifact:
+        """Экспорт в настоящий XLSX: лист «Элементы» с колонками код/название/тип/родитель."""
+        import base64
+
+        from openpyxl import Workbook
+
+        columns, rows = self.table(ir_revision)
+        book = Workbook()
+        sheet = book.active
+        sheet.title = "Элементы"
+        sheet.append(columns)
+        for row in rows:
+            sheet.append([row.get(column, "") for column in columns])
+        sheet.freeze_panes = "A2"
+        for index, column in enumerate(columns, start=1):
+            sheet.column_dimensions[chr(64 + index)].width = max(14, min(48, len(column) + 12))
+        buffer = io.BytesIO()
+        book.save(buffer)
+        payload = buffer.getvalue()
+        return ExportArtifact(
+            format_id="xlsx.tabular", filename="export.xlsx",
+            content_b64=base64.b64encode(payload).decode("ascii"),
+            sha256=hashlib.sha256(payload).hexdigest(),
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
     def detect_format(self, src: SourceRef) -> DetectResult:
         """Определяет XLSX по расширению."""

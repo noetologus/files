@@ -338,8 +338,9 @@
     if (!code && window.console && window.console.error) { window.console.error("action:", error); }
   }
 
-  function download(filename, text, mime) {
-    const blob = new Blob([text], { type: mime || "application/json;charset=utf-8" });
+  function download(filename, text, mime, bytes) {
+    const part = bytes || [text];
+    const blob = new Blob(part, { type: mime || "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = h("a", { href: url, download: filename });
     document.body.append(link);
@@ -350,6 +351,22 @@
 
   function downloadJson(filename, value) {
     download(filename, JSON.stringify(value, null, 1), "application/json;charset=utf-8");
+  }
+
+  function downloadArtifact(payload) {
+    if (!payload) { return false; }
+    if (payload.content_b64) {
+      const binary = window.atob(payload.content_b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) { bytes[index] = binary.charCodeAt(index); }
+      download(payload.filename || "uoee-export.bin", null, payload.media_type, [bytes]);
+      return true;
+    }
+    if (typeof payload.content === "string") {
+      download(payload.filename || "uoee-export.txt", payload.content, payload.media_type);
+      return true;
+    }
+    return false;
   }
 
   function ask(messageKey, defaultValue) {
@@ -1495,8 +1512,9 @@
       const payload = await api.exportRevision(state.revisionId, format);
       state.lastExport = payload;
       rerender();
-      downloadJson("uoee-export-" + format + ".json", payload);
-      toast(t("export.bytes") + ": " + (payload.content || "").length + " · " + (payload.sha256 || "").slice(0, 12));
+      downloadArtifact(payload);
+      toast(t("export.bytes") + ": " + (payload.bytes || 0) + " · " + (payload.sha256 || "").slice(0, 12)
+        + (payload.roundtrip_isomorphic === true ? " · isomorphic" : ""));
     }
 
   };

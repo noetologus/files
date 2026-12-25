@@ -1,6 +1,7 @@
 """Профиль CIM (IEC 61970): RDF-адаптер с честным профилем и mRID-идентификацией."""
 from __future__ import annotations
 
+import hashlib
 from typing import Any
 
 from backend.adapters.base import AdapterSpec
@@ -9,6 +10,38 @@ from backend.core.errors import err
 from backend.ports.adapter import DetectResult, SourceRef
 
 CIM_NAMESPACES = ("http://iec.ch/TC57/", "http://cim", "http://www.entsoe.eu/")
+# Подмножество IEC 61970-301, которое продукт объявляет поддержанным.
+CIM_CLASSES = {
+    "Substation", "VoltageLevel", "Bay", "PowerTransformer", "PowerTransformerEnd",
+    "ConductingEquipment", "Breaker", "Disconnector", "ACLineSegment", "EnergyConsumer",
+    "GeneratingUnit", "SynchronousMachine", "Terminal", "ConnectivityNode", "BaseVoltage",
+    "IdentifiedObject", "Equipment", "EquipmentContainer", "Measurement", "Analog",
+}
+
+
+def cim_class(obj: Any) -> str | None:
+    """Класс CIM для объекта IR: по типу, подписи и локальному имени идентификатора."""
+    candidates = [obj.payload.get("local_name"), obj.native_type, obj.canonical_type,
+                  obj.preferred_label, local_part(obj)]
+    for candidate in candidates:
+        if not candidate:
+            continue
+        text = str(candidate).strip()
+        if text in CIM_CLASSES:
+            return text
+        for name in CIM_CLASSES:
+            if text.lower() == name.lower():
+                return name
+    return None
+
+
+def local_part(obj: Any) -> str:
+    """Последний сегмент идентификатора: `#PowerTransformer` → `PowerTransformer`."""
+    native_id = str(obj.native_id or "")
+    for separator in ("#", "/", ":"):
+        if separator in native_id:
+            native_id = native_id.rsplit(separator, 1)[-1]
+    return native_id.strip("<>")
 
 
 class CimAdapter(RdfAdapter):
@@ -48,12 +81,48 @@ class CimAdapter(RdfAdapter):
         return graph
 
     def export_native(self, ir_revision: str, target_format: str):
-        """Экспорт CIM: turtle по умолчанию, RDF/XML по запросу."""
-        from backend.adapters.rdf.export import export_document
+        """Экспорт CIM/XML: пространство CIM100, mRID и имя IdentifiedObject."""
+        from rdflib import Graph, Literal, URIRef
+        from rdflib.namespace import Namespace, RDF
 
-        fmt = "rdf.xml" if target_format in ("cim.iec61970", "rdf.xml", "owl.rdfxml") and \
-            str(target_format).endswith(".xml") else "rdf.turtle"
-        return export_document(self.ir_document(ir_revision), fmt)
+        from backend.adapters.rdf.export import document_graph
+        from backend.core.hashing import canonical_rdf_digest
+        from backend.ports.adapter import ExportArtifact
+
+        doc = self.ir_document(ir_revision)
+        graph = document_graph(doc)
+        cim = Namespace("http://iec.ch/TC57/CIM100#")
+        graph.bind("cim", cim)
+        for obj in doc.objects:
+            iri = URIRef(obj.payload.get("iri") or obj.native_id)
+            if not str(iri).startswith(("http://", "https://", "urn:")):
+                continue
+            class_name = cim_class(obj)
+            if class_name:
+                graph.add((iri, RDF.type, cim[class_name]))
+            if obj.preferred_label:
+                graph.add((iri, cim["IdentifiedObject.name"], Literal(obj.preferred_label)))
+            if obj.native_id and "/" not in obj.native_id and len(obj.native_id) >= 8:
+                graph.add((iri, cim["IdentifiedObject.mRID"], Literal(obj.native_id)))
+        content = graph.serialize(format="xml")
+        if isinstance(content, bytes):
+            content = content.decode("utf-8")
+        return ExportArtifact(format_id="cim.iec61970", filename="export.cim.xml", content=content,
+                              sha256=hashlib.sha256(content.encode("utf-8")).hexdigest(),
+                              media_type="application/xml",
+                              digest=canonical_rdf_digest(graph) if len(graph) else None)
+
+    def loss_report(self, native_ref: str, ir_revision: str):
+        """Потери CIM: элементы вне подмножества IEC 61970 переносятся как расширения."""
+        from backend.ports.adapter import LossItem, LossReport
+
+        doc = self.ir_document(ir_revision)
+        outside = [obj for obj in doc.objects if cim_class(obj) is None]
+        items = [LossItem(category="cim_profile", detail=f"{obj.native_id}: нет класса в подмножестве CIM",
+                          criticality="low") for obj in outside[:20]]
+        return LossReport(adapter_id=self.id, native_ref=native_ref, ir_revision=ir_revision,
+                          lossless=not items, items=items,
+                          summary={"objects": len(doc.objects), "outside_subset": len(outside)})
 
     def extract_metadata(self, src: SourceRef) -> dict[str, Any]:
         """Метаданные CIM: профиль и mRID-покрытие."""

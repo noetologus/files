@@ -33,6 +33,17 @@ AXIOM_PREDICATES = {
 QUAD_FORMATS = frozenset({"rdf.nquads", "rdf.trig"})
 RDFLIB_FORMATS = {"rdf.turtle": "turtle", "rdf.ntriples": "nt", "rdf.nquads": "nquads",
                   "rdf.trig": "trig", "rdf.jsonld": "json-ld", "rdf.xml": "xml", "owl.rdfxml": "xml"}
+MEDIA_TYPES = {"rdf.turtle": "text/turtle", "rdf.ntriples": "application/n-triples",
+               "rdf.nquads": "application/n-quads", "rdf.trig": "application/trig",
+               "rdf.jsonld": "application/ld+json", "rdf.xml": "application/rdf+xml",
+               "owl.rdfxml": "application/rdf+xml"}
+EXTENSIONS = {"rdf.turtle": "ttl", "rdf.ntriples": "nt", "rdf.nquads": "nq", "rdf.trig": "trig",
+              "rdf.jsonld": "jsonld", "rdf.xml": "rdf", "owl.rdfxml": "owl"}
+
+
+def media_type_for(format_id: str) -> str:
+    """MIME-тип артефакта: клиент не должен угадывать формат по расширению."""
+    return MEDIA_TYPES.get(format_id, "text/plain")
 
 
 def typed_triples(doc: Any) -> list[tuple[Any, Any, Any]]:
@@ -188,6 +199,7 @@ def export_document(doc: Any, target_format: str) -> ExportArtifact:
     if isinstance(content, bytes):
         content = content.decode("utf-8")
     sha = hashlib.sha256(content.encode("utf-8")).hexdigest()
-    return ExportArtifact(format_id=target_format, filename=f"export.{target_format.split('.')[-1]}",
-                          content=content, sha256=sha, media_type="text/plain",
+    return ExportArtifact(format_id=target_format,
+                          filename=f"export.{EXTENSIONS.get(target_format, target_format.split('.')[-1])}",
+                          content=content, sha256=sha, media_type=media_type_for(target_format),
                           digest=canonical_rdf_digest(graph) if len(graph) else None)

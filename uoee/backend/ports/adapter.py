@@ -1,6 +1,8 @@
 """Adapter SDK: 12 методов, точные сигнатуры (§4)."""
 from __future__ import annotations
 
+import base64
+
 from typing import Any, Iterator, Protocol, Sequence
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -128,15 +130,27 @@ class LossReport(BaseModel):
 
 
 class ExportArtifact(BaseModel):
-    """Артефакт экспорта."""
+    """Артефакт экспорта; бинарные форматы (ZIP, XLSX) отдаются через `content_b64`."""
 
     format_id: str
     filename: str
-    content: str
+    content: str = ""
     sha256: str
     media_type: str = "text/plain"
     roundtrip_isomorphic: bool | None = None
     digest: str | None = None
+    content_b64: str | None = None
+
+    @property
+    def binary(self) -> bool:
+        """Артефакт бинарный: содержимое передаётся в base64."""
+        return self.content_b64 is not None
+
+    def payload_bytes(self) -> bytes:
+        """Байты артефакта независимо от способа передачи."""
+        if self.content_b64 is not None:
+            return base64.b64decode(self.content_b64)
+        return self.content.encode("utf-8")
 
 
 class ValidationRunModel(BaseModel):

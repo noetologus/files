@@ -26,19 +26,22 @@ class ExportService:
             self.registry.bind_ir_loader(self.revisions.load)
         adapter = self.registry.by_id(adapter_id) if adapter_id else self._adapter_for(format_id)
         artifact = adapter.export_native(revision_id, format_id)
+        payload = artifact.payload_bytes()
         result = {
             "format_id": artifact.format_id,
             "adapter_id": adapter.id,
             "filename": artifact.filename,
             "media_type": artifact.media_type,
             "sha256": artifact.sha256,
-            "bytes": len(artifact.content.encode("utf-8")),
+            "bytes": len(payload),
             "content": artifact.content,
+            "content_b64": artifact.content_b64,
+            "binary": artifact.binary,
             "digest": artifact.digest,
             "roundtrip_isomorphic": None,
             "roundtrip_checked": False,
         }
-        if verify and self._is_rdf_parseable(format_id):
+        if verify and not artifact.binary and self._is_rdf_parseable(format_id):
             result.update(self._verify_rdf(artifact.content, format_id, adapter, revision_id))
         result["loss_report"] = self._loss_report(adapter, revision_id)
         return result
