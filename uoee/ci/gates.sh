@@ -23,6 +23,9 @@ run(){ case "$1" in
      "$PY" tools/traceability.py --map docs/traceability.csv --require-all
      "$PY" tools/registry_gate.py --check
      "$PY" tools/help_examples_check.py
+     "$PY" tools/help_manifest_check.py
+     "$PY" tools/gen_keymap.py --check
+     "$PY" tools/gen_help_manifest.py --check
      "$PY" tools/anti_stub.py backend frontend/static
      "$PY" tools/i18n_check.py
      "$PY" tools/help_check.py ;;

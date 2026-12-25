@@ -145,9 +145,12 @@ def main(argv: list[str] | None = None) -> int:
         report["shortcuts"] = keymap["count"]
         if keymap["count"] < MIN_SHORTCUTS:
             problems.append(f"горячих клавиш {keymap['count']} < {MIN_SHORTCUTS}")
-        cyr = page.evaluate("() => window.KEYMAP.normalize('л')")
-        if cyr != "k":
-            problems.append(f"кириллическая клавиша не нормализуется: л -> {cyr!r}")
+        # Привязка по event.code: у каждой комбинации есть физический код клавиши.
+        codes_ok = page.evaluate(
+            "() => window.KEYMAP.shortcuts.every((item) => !!item.code)")
+        report["code_based"] = codes_ok
+        if not codes_ok:
+            problems.append("в карте клавиш есть комбинации без event.code")
         page.evaluate("() => { window.UOEE.state.screen = 'dashboard'; window.UOEE.render(); }")
         page.wait_for_timeout(150)
         # Playwright не умеет нажимать кириллические клавиши по имени — шлём событие раскладки.
@@ -168,6 +171,27 @@ def main(argv: list[str] | None = None) -> int:
         report["screen_jump"] = screen_after
         if screen_after != "catalog":
             problems.append(f"Ctrl+2 не переключил экран: {screen_after}")
+
+        # Все 20 комбинаций в русской раскладке: событие несёт кириллический key,
+        # сработать обязан event.code. Действия подменяются записывающей заглушкой.
+        fired = page.evaluate("""() => {
+            const acted = [];
+            const original = window.UOEE.act;
+            window.UOEE.act = function (name) { acted.push(name); return Promise.resolve(null); };
+            window.KEYMAP.shortcuts.forEach((item) => {
+              document.dispatchEvent(new KeyboardEvent('keydown', {
+                code: item.code, key: 'л', ctrlKey: !!item.ctrl, shiftKey: !!item.shift,
+                altKey: !!item.alt, bubbles: true, cancelable: true,
+              }));
+            });
+            window.UOEE.act = original;
+            return acted;
+        }""")
+        expected = page.evaluate("() => window.KEYMAP.shortcuts.map((item) => item.action)")
+        missed = [action for action in expected if action not in fired]
+        report["shortcuts_fired"] = f"{len(expected) - len(missed)}/{len(expected)}"
+        if missed:
+            problems.append(f"в русской раскладке не сработали: {missed}")
         browser.close()
 
     if server is not None:
@@ -182,7 +206,8 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"пустые состояния: {report['empty_states']}")
         print(f"подсказки: {report['tooltips']}")
-        print(f"горячие клавиши: {report['shortcuts']}, кириллица: {report['cyrillic_shortcut']}")
+        print(f"горячие клавиши: {report['shortcuts']}, кириллица: {report['cyrillic_shortcut']}, "
+              f"сработало: {report.get('shortcuts_fired')}")
     if problems:
         print(f"проблем: {len(problems)}")
         for problem in problems[:20]:

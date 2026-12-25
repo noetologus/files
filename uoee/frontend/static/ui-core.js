@@ -60,11 +60,19 @@
 
 
   function tooltipText(elementId) {
+    const lang = state.lang === "en" ? "en" : "ru";
+    const record = window.HELP_MANIFEST ? window.HELP_MANIFEST[elementId] : null;
+    if (record) {
+      const parts = [record["title_" + lang] || record.title_ru,
+        record["what_" + lang] || record.what_ru];
+      if (record.hotkey) { parts.push(record.hotkey); }
+      if (record["warning_" + lang]) { parts.push("⚠ " + record["warning_" + lang]); }
+      return parts.filter(Boolean).join(" — ");
+    }
     const entry = (window.UI_MAP || {})[elementId];
     if (!entry || !entry.act) { return ""; }
     const info = window.ACT_HELP ? window.ACT_HELP[entry.act] : null;
     if (!info) { return ""; }
-    const lang = state.lang === "en" ? "en" : "ru";
     const text = info["help_" + lang] || info.help_ru || "";
     return text ? (info[lang] || entry.act) + " — " + text : "";
   }
@@ -1175,6 +1183,13 @@
     actions["screen." + name] = function () { setScreen(name); };
   });
   actions["search.focus"] = focusSearch;
+  actions["history.back"] = function () { window.history.back(); };
+  actions["history.forward"] = function () { window.history.forward(); };
+  actions["preview.run"] = function () {
+    const node = document.querySelector('[data-ui$=".preview"]');
+    if (node) { node.click(); return; }
+    toast(t("app.empty"), true);
+  };
   actions["palette.close"] = function () {
     const dialog = document.getElementById("palette");
     if (dialog && dialog.open) { dialog.close(); }

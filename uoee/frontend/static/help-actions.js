@@ -806,6 +806,12 @@
     "help_ru": "Переключает блок паспорта: идентичность, свойства, связи и др.",
     "help_en": "Switches the passport block: identity, properties, relations and more."
   },
+  "preview.run": {
+    "ru": "Предпросмотр (Space)",
+    "en": "Preview (Space)",
+    "help_ru": "Запускает предпросмотр операции на текущем экране: что произойдёт, что будет потеряно и как отменить.",
+    "help_en": "Runs the operation preview on the current screen: what happens, what is lost and how to undo."
+  },
   "provenance.native_locator": {
     "ru": "Локатор",
     "en": "Locator",

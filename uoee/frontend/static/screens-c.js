@@ -249,17 +249,9 @@
     shortcuts: "act.help.quick", faq: "act.help.quick", limits: "act.help.section",
   };
   const QUICK_TABS = ["glossary", "faq", "shortcuts"];
-  const SHORTCUTS = [
-    ["Ctrl+K", "act.palette.open"], ["Ctrl+Z", "act.operation.undo"],
-    ["Ctrl+Shift+Z", "act.operation.redo"], ["F1", "act.help.context"],
-    ["Ctrl+Enter", "act.import.start"], ["Esc", "app.close"],
-    ["Ctrl+F", "app.search"],
-    ["Ctrl+1", "nav.dashboard"], ["Ctrl+2", "nav.catalog"], ["Ctrl+3", "nav.import"],
-    ["Ctrl+4", "nav.graph"], ["Ctrl+5", "nav.element"], ["Ctrl+6", "nav.extraction"],
-    ["Ctrl+7", "nav.validation"], ["Ctrl+8", "nav.matching"], ["Ctrl+9", "nav.composition"],
-    ["Ctrl+0", "nav.settings"], ["Ctrl+Shift+E", "nav.export"],
-    ["Ctrl+Shift+D", "nav.diff"], ["Ctrl+Shift+A", "nav.ai"],
-  ];
+  const SHORTCUTS = (window.KEYMAP && window.KEYMAP.shortcuts
+    ? window.KEYMAP.shortcuts.map(function (item) { return [item.combo, item.label]; })
+    : [["Ctrl+K", "act.palette.open"], ["F1", "act.help.context"]]);
 
   async function settings() {
     const values = state.settings || {};

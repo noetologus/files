@@ -1129,6 +1129,12 @@
    "en": "Select example",
    "help_ru": "Выбирает исполняемый пример справки; кнопка «Запустить» прогоняет его в изолированной песочнице.",
    "help_en": "Selects an executable help example; Run executes it in an isolated sandbox."
+  },
+  "preview.run": {
+   "ru": "Предпросмотр (Space)",
+   "en": "Preview (Space)",
+   "help_ru": "Запускает предпросмотр операции на текущем экране: что произойдёт, что будет потеряно и как отменить.",
+   "help_en": "Runs the operation preview on the current screen: what happens, what is lost and how to undo."
   }
  }
 }

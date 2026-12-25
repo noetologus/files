@@ -77,6 +77,9 @@ traceability: ## REQ -> элемент -> действие -> маршрут + 6
 	$(PY) tools/traceability.py --map docs/traceability.csv --require-all
 	$(PY) tools/registry_gate.py --check
 	$(PY) tools/help_examples_check.py
+	$(PY) tools/help_manifest_check.py
+	$(PY) tools/gen_keymap.py --check
+	$(PY) tools/gen_help_manifest.py --check
 
 ui-registry: ## реестр == код
 	$(PY) tools/ui_registry_check.py --coverage 1.0 --values-coverage 1.0

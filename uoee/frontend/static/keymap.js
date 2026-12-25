@@ -1,30 +1,176 @@
-/* Раскладка клавиатуры и карта горячих клавиш (§26.4): данные, а не текст интерфейса. */
+/* Карта горячих клавиш: сгенерировано tools/gen_keymap.py из contracts/keymap.json. */
 (function () {
   "use strict";
-  // Физическое соответствие клавиш: русская буква -> латинская на той же клавише.
-  const CYRILLIC = {
-    "й": "q", "ц": "w", "у": "e", "к": "r", "е": "t", "н": "y", "г": "u", "ш": "i",
-    "щ": "o", "з": "p", "х": "[", "ъ": "]", "ф": "a", "ы": "s", "в": "d", "а": "f",
-    "п": "g", "р": "h", "о": "j", "л": "k", "д": "l", "ж": ";", "э": "'", "я": "z",
-    "ч": "x", "с": "c", "м": "v", "и": "b", "т": "n", "ь": "m", "б": ",", "ю": ".",
-  };
+  const SHORTCUTS = [
+  {
+    "combo": "Ctrl+K",
+    "code": "KeyK",
+    "ctrl": true,
+    "action": "palette.open",
+    "label": "act.palette.open"
+  },
+  {
+    "combo": "Ctrl+Z",
+    "code": "KeyZ",
+    "ctrl": true,
+    "action": "operation.undo",
+    "label": "act.operation.undo"
+  },
+  {
+    "combo": "Ctrl+Shift+Z",
+    "code": "KeyZ",
+    "ctrl": true,
+    "shift": true,
+    "action": "operation.redo",
+    "label": "act.operation.redo"
+  },
+  {
+    "combo": "Ctrl+S",
+    "code": "KeyS",
+    "ctrl": true,
+    "action": "snapshot.create",
+    "label": "act.snapshot.create"
+  },
+  {
+    "combo": "Ctrl+F",
+    "code": "KeyF",
+    "ctrl": true,
+    "action": "search.focus",
+    "label": "app.search"
+  },
+  {
+    "combo": "Ctrl+Enter",
+    "code": "Enter",
+    "ctrl": true,
+    "action": "import.start",
+    "label": "act.import.start"
+  },
+  {
+    "combo": "F1",
+    "code": "F1",
+    "action": "help.context",
+    "label": "act.help.context"
+  },
+  {
+    "combo": "Esc",
+    "code": "Escape",
+    "action": "palette.close",
+    "label": "app.close"
+  },
+  {
+    "combo": "Alt+←",
+    "code": "ArrowLeft",
+    "alt": true,
+    "action": "history.back",
+    "label": "app.back"
+  },
+  {
+    "combo": "Alt+→",
+    "code": "ArrowRight",
+    "alt": true,
+    "action": "history.forward",
+    "label": "app.forward"
+  },
+  {
+    "combo": "Space",
+    "code": "Space",
+    "action": "preview.run",
+    "label": "act.preview.run"
+  },
+  {
+    "combo": "Ctrl+1",
+    "code": "Digit1",
+    "ctrl": true,
+    "action": "screen.dashboard",
+    "label": "nav.dashboard"
+  },
+  {
+    "combo": "Ctrl+2",
+    "code": "Digit2",
+    "ctrl": true,
+    "action": "screen.catalog",
+    "label": "nav.catalog"
+  },
+  {
+    "combo": "Ctrl+3",
+    "code": "Digit3",
+    "ctrl": true,
+    "action": "screen.import",
+    "label": "nav.import"
+  },
+  {
+    "combo": "Ctrl+4",
+    "code": "Digit4",
+    "ctrl": true,
+    "action": "screen.graph",
+    "label": "nav.graph"
+  },
+  {
+    "combo": "Ctrl+5",
+    "code": "Digit5",
+    "ctrl": true,
+    "action": "screen.element",
+    "label": "nav.element"
+  },
+  {
+    "combo": "Ctrl+6",
+    "code": "Digit6",
+    "ctrl": true,
+    "action": "screen.extraction",
+    "label": "nav.extraction"
+  },
+  {
+    "combo": "Ctrl+7",
+    "code": "Digit7",
+    "ctrl": true,
+    "action": "screen.validation",
+    "label": "nav.validation"
+  },
+  {
+    "combo": "Ctrl+8",
+    "code": "Digit8",
+    "ctrl": true,
+    "action": "screen.matching",
+    "label": "nav.matching"
+  },
+  {
+    "combo": "Ctrl+9",
+    "code": "Digit9",
+    "ctrl": true,
+    "action": "screen.composition",
+    "label": "nav.composition"
+  }
+];
 
-  const SCREENS = ["dashboard", "catalog", "import", "graph", "element", "extraction",
-    "validation", "matching", "composition"];
+  const EDITABLE = {INPUT: 1, TEXTAREA: 1, SELECT: 1};
 
-  const ACTIONS = {
-    "ctrl+k": "palette.open", "ctrl+z": "operation.undo", "ctrl+shift+z": "operation.redo",
-    "f1": "help.context", "ctrl+enter": "import.start", "esc": "palette.close",
-    "ctrl+f": "search.focus", "ctrl+0": "screen.settings", "ctrl+shift+e": "screen.export",
-    "ctrl+shift+d": "screen.diff", "ctrl+shift+a": "screen.ai",
-  };
-  SCREENS.forEach(function (name, index) {
-    ACTIONS["ctrl+" + (index + 1)] = "screen." + name;
-  });
+  function isEditable(target) {
+    if (!target) { return false; }
+    if (target.isContentEditable) { return true; }
+    return !!EDITABLE[String(target.tagName || "").toUpperCase()];
+  }
+
+  function match(event) {
+    const code = event.code || "";
+    const ctrl = !!(event.ctrlKey || event.metaKey);
+    return SHORTCUTS.find(function (item) {
+      return item.code === code && !!item.ctrl === ctrl && !!item.shift === !!event.shiftKey
+        && !!item.alt === !!event.altKey;
+    }) || null;
+  }
+
+  function handle(event, act) {
+    const hit = match(event);
+    if (!hit) { return false; }
+    // Space не должен перехватываться в полях ввода и на кнопках.
+    if (hit.code === "Space" && isEditable(event.target)) { return false; }
+    event.preventDefault();
+    act(hit.action);
+    return true;
+  }
 
   function normalize(key) {
-    const lower = String(key || "").toLowerCase();
-    return CYRILLIC[lower] || lower;
+    return String(key || "").toLowerCase();
   }
 
   function combo(event) {
@@ -32,10 +178,15 @@
     if (event.ctrlKey || event.metaKey) { parts.push("ctrl"); }
     if (event.altKey) { parts.push("alt"); }
     if (event.shiftKey) { parts.push("shift"); }
-    parts.push(normalize(event.key));
+    parts.push(String(event.code || event.key || "").toLowerCase());
     return parts.join("+");
   }
 
-  window.KEYMAP = { actions: ACTIONS, combo: combo, normalize: normalize,
-    screens: SCREENS, cyrillic: CYRILLIC, count: Object.keys(ACTIONS).length };
+  window.KEYMAP = {
+    shortcuts: SHORTCUTS,
+    actions: SHORTCUTS.reduce(function (map, item) { map[item.combo] = item.action; return map; }, {}),
+    byAction: SHORTCUTS.reduce(function (map, item) { map[item.action] = item.combo; return map; }, {}),
+    match: match, handle: handle, combo: combo, normalize: normalize,
+    count: SHORTCUTS.length,
+  };
 })();

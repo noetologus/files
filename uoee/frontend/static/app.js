@@ -210,11 +210,7 @@
       if (close) { close.addEventListener("click", function () { palette.close(); }); }
     }
     document.addEventListener("keydown", function (event) {
-      const combo = U.keymap.combo(event);
-      const action = U.keymap.actions[combo];
-      if (!action) { return; }
-      event.preventDefault();
-      U.act(action);
+      if (window.KEYMAP) { window.KEYMAP.handle(event, U.act); }
     });
   }
 
