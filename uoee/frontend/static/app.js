@@ -259,6 +259,7 @@
       body || (empty ? null : h("p", { class: "muted", i18n: "app.empty" }))));
     window.I18N.apply();
     if (U.applyTooltips) { U.applyTooltips(document); }
+    if (U.installTooltips) { U.installTooltips(); }
   }
 
   function fromHash() {

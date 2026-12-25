@@ -152,3 +152,21 @@ summary { cursor: pointer; }
 }
 .tour-card p { margin: 8px 0 12px; line-height: 1.5; }
 [data-tour="active"] { outline: 2px solid var(--accent, #6aa9ff); outline-offset: 3px; }
+
+.uoee-tip {
+  position: fixed;
+  z-index: 80;
+  max-width: 320px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--panel, #14181d);
+  color: var(--fg, #e6e9ee);
+  border: 1px solid var(--line, #2a3038);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.uoee-tip-what { margin-top: 4px; opacity: 0.9; }
+.uoee-tip-key { margin-top: 4px; font-family: ui-monospace, monospace; opacity: 0.8; }
+.uoee-tip-warn { margin-top: 4px; color: var(--warn, #e0b341); }

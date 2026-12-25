@@ -1159,6 +1159,18 @@
    "en": "Skip",
    "help_ru": "Завершает тур досрочно; прогресс помечается как незавершённый.",
    "help_en": "Ends the tour early; progress is marked as not completed."
+  },
+  "help.tour_demo": {
+   "ru": "Демо-тур",
+   "en": "Demo tour",
+   "help_ru": "Создаёт демо-песочницу в отдельной рабочей области и запускает тур.",
+   "help_en": "Creates a demo sandbox in a separate workspace and starts the tour."
+  },
+  "extraction.seed": {
+   "ru": "Семя выделения",
+   "en": "Seed",
+   "help_ru": "Выбирает предикат выделения и его параметры: классы, пространство имён, запрос или путь.",
+   "help_en": "Chooses the selection predicate and its parameters: types, namespace, query or path."
   }
  }
 }

@@ -357,6 +357,18 @@
             jump);
         })))
       : null;
+    const irTypes = ((window.IR_TYPES || {}).types || []).filter(function (entry) {
+      return !query || (entry.type + " " + entry.title_ru + " " + entry.what_ru).toLowerCase()
+        .indexOf(query) >= 0;
+    });
+    const irBody = irTypes.length
+      ? h("div", { class: "stack", ui: "ui.hp.panel.ir_types", help: "hp" },
+        h("h4", { i18n: "help.ir_types" }),
+        h("p", { class: "muted", i18n: "help.ir_types.hint" }),
+        H.table([t("element.identity"), "RU", ""], irTypes.map(function (entry) {
+          return [entry.type, entry.title_ru, entry.what_ru];
+        })))
+      : null;
     const quickBody = state.helpTab === "shortcuts"
       ? H.table([t("app.more"), "action"], SHORTCUTS.map(function (pair) {
         return [pair[0], t(pair[1])];
@@ -399,6 +411,7 @@
               ui: "ui.hp.chk.hints_toggle", act: "help.hints", checked: state.hints ? "checked" : null }),
             " " + t("act.help.hints")),
             sectionBody,
+            irBody,
             quickBody,
             h("h4", { i18n: "example.title" }),
             h("div", { class: "row" },

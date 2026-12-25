@@ -70,8 +70,9 @@ ui: ## прокликивание реестра интерфейса (Playwrigh
 i18n: ## локализация ru/en
 	$(PY) tools/i18n_check.py
 
-help-check: ## справка и коды ошибок
+help-check: ## справка и коды ошибок (L11 §26.8)
 	$(PY) tools/help_check.py
+	$(PY) tools/gen_ir_types.py --check
 
 traceability: ## REQ -> элемент -> действие -> маршрут + 697/697 записей реестра
 	$(PY) tools/traceability.py --map docs/traceability.csv --require-all

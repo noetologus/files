@@ -356,6 +356,12 @@
     "help_ru": "Считает модуль, потери и impact без мутации.",
     "help_en": "Computes module, losses and impact without mutation."
   },
+  "extraction.seed": {
+    "ru": "Семя выделения",
+    "en": "Seed",
+    "help_ru": "Выбирает предикат выделения и его параметры: классы, пространство имён, запрос или путь.",
+    "help_en": "Chooses the selection predicate and its parameters: types, namespace, query or path."
+  },
   "filter.chip": {
     "ru": "Фильтр",
     "en": "Filter chip",
@@ -517,6 +523,12 @@
     "en": "Tour",
     "help_ru": "Запускает обучающий тур по интерфейсу.",
     "help_en": "Starts the guided interface tour."
+  },
+  "help.tour_demo": {
+    "ru": "Демо-тур",
+    "en": "Demo tour",
+    "help_ru": "Создаёт демо-песочницу в отдельной рабочей области и запускает тур.",
+    "help_en": "Creates a demo sandbox in a separate workspace and starts the tour."
   },
   "help.tour_next": {
     "ru": "Далее",

@@ -793,6 +793,22 @@
   "ui.hp.btn.tour_skip": {
     "act": "help.tour_skip",
     "kind": "button"
+  },
+  "ui.hp.panel.ir_types": {
+    "act": "help.section",
+    "kind": "panel"
+  },
+  "ui.hp.btn.tour_demo": {
+    "act": "help.tour_demo",
+    "kind": "button"
+  },
+  "ui.ex.sel.seed_predicate": {
+    "act": "extraction.seed",
+    "kind": "select"
+  },
+  "ui.ex.inp.seed_params": {
+    "act": "extraction.seed",
+    "kind": "input"
   }
 };
 })();

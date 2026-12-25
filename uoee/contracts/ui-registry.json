@@ -2823,6 +2823,56 @@
    "req": [
     "REQ-HP-010"
    ]
+  },
+  {
+   "id": "ui.hp.panel.ir_types",
+   "kind": "panel",
+   "act": "help.section",
+   "eff": {
+    "type": "route",
+    "to": "/help"
+   },
+   "req": [
+    "REQ-HP-013"
+   ],
+   "values": []
+  },
+  {
+   "id": "ui.hp.btn.tour_demo",
+   "kind": "button",
+   "act": "help.tour_demo",
+   "eff": {
+    "type": "rev",
+    "what": "demo-sandbox"
+   },
+   "req": [
+    "REQ-HP-009"
+   ],
+   "values": []
+  },
+  {
+   "id": "ui.ex.sel.seed_predicate",
+   "kind": "select",
+   "act": "extraction.seed",
+   "eff": {
+    "type": "none"
+   },
+   "req": [
+    "REQ-EX-001"
+   ],
+   "values": []
+  },
+  {
+   "id": "ui.ex.inp.seed_params",
+   "kind": "input",
+   "act": "extraction.seed",
+   "eff": {
+    "type": "none"
+   },
+   "req": [
+    "REQ-EX-001"
+   ],
+   "values": []
   }
  ]
 }

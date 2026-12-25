@@ -142,10 +142,12 @@
     const seedRows = h("div", { class: "stack" });
     const seedNames = options.seeds && options.seeds.length ? options.seeds
       : ["single", "multi", "by_type", "by_namespace"];
-    const seedSelect = h("select", {},
+    const seedSelect = h("select", { ui: "ui.ex.sel.seed_predicate", act: "extraction.seed",
+      help: "ex" },
       seedNames.map(function (name) { return h("option", { value: name, text: name }); }));
     if (seedNames.indexOf("multi") >= 0) { seedSelect.value = "multi"; }
-    const seedParams = h("input", { type: "text",
+    const seedParams = h("input", { type: "text", ui: "ui.ex.inp.seed_params", act: "extraction.seed",
+      help: "ex",
       value: JSON.stringify(seedSelect.value === "multi" ? { uids: state.selection } : { type: "Class" }) });
     seedRows.append(h("div", { class: "row" }, seedSelect, seedParams));
     const presetNames = PRESETS.filter(function (name) {

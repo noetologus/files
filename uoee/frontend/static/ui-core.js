@@ -79,6 +79,95 @@
     return text ? (info[lang] || entry.act) + " — " + text : "";
   }
 
+  const TOOLTIP_DELAY_MS = 400;
+  let tooltipTimer = null;
+  let tooltipNode = null;
+
+  function tooltipRecord(elementId) {
+    const lang = state.lang === "en" ? "en" : "ru";
+    const record = window.HELP_MANIFEST ? window.HELP_MANIFEST[elementId] : null;
+    if (record) {
+      return {
+        title: record["title_" + lang] || record.title_ru || "",
+        what: record["what_" + lang] || record.what_ru || "",
+        hotkey: record.hotkey || "",
+        warning: record["warning_" + lang] || record.warning_ru || "",
+      };
+    }
+    const entry = (window.UI_MAP || {})[elementId];
+    const info = entry && entry.act && window.ACT_HELP ? window.ACT_HELP[entry.act] : null;
+    if (!info) { return null; }
+    return { title: info[lang] || entry.act, what: info["help_" + lang] || info.help_ru || "",
+      hotkey: "", warning: "" };
+  }
+
+  function hideTooltip() {
+    if (tooltipTimer) { window.clearTimeout(tooltipTimer); tooltipTimer = null; }
+    if (tooltipNode && tooltipNode.parentNode) { tooltipNode.parentNode.removeChild(tooltipNode); }
+    tooltipNode = null;
+    const hovered = document.querySelector("[data-tip-live]");
+    if (hovered) {
+      hovered.setAttribute("title", hovered.getAttribute("data-tip-live") || "");
+      hovered.removeAttribute("data-tip-live");
+    }
+  }
+
+  function showTooltip(target) {
+    const id = target.getAttribute("data-ui");
+    const record = id ? tooltipRecord(id) : null;
+    if (!record || !(record.title || record.what)) { return; }
+    hideTooltip();
+    const box = h("div", { class: "uoee-tip", id: "uoee-tip", role: "tooltip" });
+    box.appendChild(h("strong", { text: record.title }));
+    if (record.what) { box.appendChild(h("div", { class: "uoee-tip-what", text: record.what })); }
+    if (record.hotkey) { box.appendChild(h("div", { class: "uoee-tip-key", text: record.hotkey })); }
+    if (record.warning) {
+      box.appendChild(h("div", { class: "uoee-tip-warn", text: "⚠ " + record.warning }));
+    }
+    document.body.appendChild(box);
+    const rect = target.getBoundingClientRect();
+    const width = box.offsetWidth;
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+    const below = rect.bottom + 6;
+    const top = below + box.offsetHeight > window.innerHeight ? Math.max(8, rect.top - box.offsetHeight - 6) : below;
+    box.style.left = left + "px";
+    box.style.top = top + "px";
+    tooltipNode = box;
+  }
+
+  function scheduleTooltip(target, immediate) {
+    const native = target.getAttribute("title");
+    if (native) {
+      target.setAttribute("data-tip-live", native);
+      target.setAttribute("title", "");
+    }
+    if (tooltipTimer) { window.clearTimeout(tooltipTimer); }
+    if (immediate) { showTooltip(target); return; }
+    tooltipTimer = window.setTimeout(function () { showTooltip(target); }, TOOLTIP_DELAY_MS);
+  }
+
+  function installTooltips() {
+    if (window.__uoeeTipsInstalled) { return; }
+    window.__uoeeTipsInstalled = true;
+    document.addEventListener("mouseover", function (event) {
+      const target = event.target.closest ? event.target.closest("[data-ui]") : null;
+      if (target && !target.contains(event.relatedTarget)) { scheduleTooltip(target, false); }
+    });
+    document.addEventListener("mouseout", function (event) {
+      const target = event.target.closest ? event.target.closest("[data-ui]") : null;
+      if (target && !target.contains(event.relatedTarget)) { hideTooltip(); }
+    });
+    document.addEventListener("focusin", function (event) {
+      const target = event.target.closest ? event.target.closest("[data-ui]") : null;
+      if (target) { scheduleTooltip(target, true); }
+    });
+    document.addEventListener("focusout", hideTooltip);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") { hideTooltip(); }
+    });
+    window.addEventListener("scroll", hideTooltip, true);
+  }
+
   function applyTooltips(root) {
     const scope = root || document;
     Array.prototype.forEach.call(scope.querySelectorAll("[data-ui]"), function (node) {
@@ -102,6 +191,30 @@
     if (!text) { return; }
     const label = info[lang] || act;
     node.setAttribute("title", label + " — " + text);
+  }
+
+  const GUARDED_APPLY = ["extraction.apply", "composition.publish", "mapping.decide"];
+
+  function applyGuards() {
+    const contract = window.TRAINER || { operations: [] };
+    const map = {};
+    (contract.operations || []).forEach(function (entry) {
+      if (entry.apply_act && GUARDED_APPLY.indexOf(entry.apply_act) >= 0) {
+        map[entry.apply_act] = entry.key;
+      }
+    });
+    return map;
+  }
+
+  function trainerRendered(key) {
+    return !!document.querySelector('[data-trainer="' + key + '"]');
+  }
+
+  function syncApplyGuards() {
+    const map = applyGuards();
+    document.querySelectorAll("[data-apply-guard]").forEach(function (node) {
+      node.disabled = !trainerRendered(node.getAttribute("data-apply-guard"));
+    });
   }
 
   function h(tag, attrs) {
@@ -128,6 +241,12 @@
       }
       else if (key === "help") { node.setAttribute("data-help", value); }
       else if (key === "act") {
+        const guardKey = applyGuards()[value];
+        if (guardKey && node.tagName === "BUTTON") {
+          node.setAttribute("data-apply-guard", guardKey);
+          node.disabled = !trainerRendered(guardKey);
+          window.setTimeout(syncApplyGuards, 0);
+        }
         node.addEventListener("click", function (event) { run(value, { node: node, event: event }); });
       }
       else if (key === "value") { node.value = value; }
@@ -352,6 +471,7 @@
     "palette.open": function () { openPalette(); },
     "help.context": function () { openHelp(state.screen); },
     "help.tour": function () { startTour(); },
+    "help.tour_demo": function () { return startTourDemo(); },
     "help.tour_next": function () {
       if (!state.tour.active) { startTour(); return; }
       if (state.tour.index + 1 >= TOUR_STEPS.length) { endTour(true); return; }
@@ -801,6 +921,10 @@
       if (index >= 0) { state.extractionOps.splice(index, 1); } else { state.extractionOps.push(op); }
     },
     "extraction.depth": function (ctx) { state.extractionDepth = Number(ctx && ctx.node ? ctx.node.value : 1) || 1; },
+    "extraction.seed": function (ctx) {
+      const node = ctx && ctx.node;
+      if (node) { state.extractionSeed = node.value; }
+    },
     "extraction.preview": function () { window.UOEE.extractionPreview && window.UOEE.extractionPreview(); },
     "extraction.apply": function () { window.UOEE.extractionApply && window.UOEE.extractionApply(); },
     "extraction.cancel": function () { state.lastExtraction = null; setScreen("extraction"); },
@@ -1217,6 +1341,11 @@
   };
 
   function run(actName, ctx) {
+    const guardKey = applyGuards()[actName];
+    if (guardKey && !trainerRendered(guardKey)) {
+      toast(t("trainer.not_ready"), true);
+      return Promise.resolve(null);
+    }
     const handler = actions[actName];
     if (!handler) {
       toast(t("app.error") + ": " + actName, true);
@@ -1265,15 +1394,20 @@
     const box = document.getElementById("tour-card");
     if (!box) { return null; }
     const step = TOUR_STEPS[state.tour.index];
+    const lang = state.lang === "en" ? "en" : "ru";
     box.innerHTML = "";
     if (!state.tour.active || !step) { box.hidden = true; return box; }
     box.hidden = false;
     box.setAttribute("data-tour-step", step.id);
     box.append(h("div", { class: "row" },
-      h("strong", { text: (state.tour.index + 1) + "/" + TOUR_STEPS.length + " · " + step.title_ru }),
+      h("strong", { text: (state.tour.index + 1) + "/" + TOUR_STEPS.length + " · "
+        + (step["title_" + lang] || step.title_ru) }),
       h("button", { class: "ghost", text: t("tour.skip"), act: "help.tour_skip",
         ui: "ui.hp.btn.tour_skip", help: "hp" })));
-    box.append(h("p", { text: step.body_ru }));
+    box.append(h("p", { text: step["body_" + lang] || step.body_ru }));
+    box.append(h("div", { class: "row" },
+      h("button", { class: "ghost", i18n: "act.help.tour_demo", act: "help.tour_demo",
+        ui: "ui.hp.btn.tour_demo", help: "hp" })));
     box.append(h("div", { class: "row" },
       h("button", { class: "secondary", text: t("tour.prev"), act: "help.tour_prev",
         ui: "ui.hp.btn.tour_prev", help: "hp" }),
@@ -1306,6 +1440,21 @@
     persist();
     window.setTimeout(tourCard, 60);
     highlightTarget(step.target, 0);
+  }
+
+  async function startTourDemo() {
+    const payload = await api.post("/help/demo", {});
+    state.workspaceId = payload.workspace_id || state.workspaceId;
+    state.modelId = payload.model_id;
+    state.revisionId = payload.revision_id;
+    const models = await api.models();
+    state.models = models.models || state.models;
+    await refreshRevisions(payload.revision_id);
+    persist();
+    if (window.UOEE && window.UOEE.render) { window.UOEE.render(); }
+    toast(t("tour.demo_ready") + ": " + (payload.model_name || ""));
+    startTour();
+    return payload;
   }
 
   function startTour() {
@@ -1369,6 +1518,7 @@
       ? h("button", { class: "secondary", text: t("act." + entry.undo_act), act: entry.undo_act,
         ui: "ui.trainer.btn.undo", help: "trainer" })
       : null;
+    window.setTimeout(syncApplyGuards, 0);
     return h("div", { class: "card", ui: "ui.trainer.panel", help: "trainer", "data-trainer": key },
       h("h3", { text: t("trainer.title") + ": " + entry.title_ru }),
       block("happens", entry.happens_ru),
@@ -1385,8 +1535,9 @@
     currentGraphNodes: currentGraphNodes, currentGraphEdges: currentGraphEdges,
     ensureModel: ensureModel, selected: selected,
     element: function (id) { return (window.UI_MAP || {})[id] || null; },
-    keymap: window.KEYMAP, applyTooltips: applyTooltips, trainer: trainer,
-    tour: { start: startTour, goto: tourGoto, end: endTour, card: tourCard,
+    keymap: window.KEYMAP, applyTooltips: applyTooltips, installTooltips: installTooltips,
+    hideTooltip: hideTooltip, trainer: trainer, syncApplyGuards: syncApplyGuards,
+    tour: { start: startTour, demo: startTourDemo, goto: tourGoto, end: endTour, card: tourCard,
       steps: TOUR_STEPS },
   };
 })();

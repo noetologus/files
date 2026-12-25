@@ -39,7 +39,7 @@
       return request("/imports", { method: "POST", body: form });
     },
     health: function () { return request("/health"); },
-    models: function () { return request("/models"); },
+    models: function () { return request("/models?include_demo=1"); },
     model: function (id) { return request("/models/" + id); },
     revision: function (id) { return request("/revisions/" + id); },
     graph: function (id, limit, kinds, types) {

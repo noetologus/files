@@ -12,7 +12,8 @@ from sqlalchemy import select
 from backend.api import deps
 from backend.core.errors import err
 from backend.core.identity import uuid7
-from backend.db.models import AuditLogRow, JobRow, MappingRow, ModuleArtifactRow, Workspace
+from backend.db.models import (AuditLogRow, JobRow, MappingRow, Model, ModuleArtifactRow,
+                             Revision, Workspace)
 
 router = APIRouter(prefix="/api/v1", tags=["ui"])
 
@@ -386,6 +387,64 @@ def help_example_run(example_id: str) -> Any:
 
     result = run_by_id(example_id)
     return result.to_dict()
+
+
+DEMO_WORKSPACE = "ws-demo"
+DEMO_MODEL_NAME = "Демо-тур (песочница)"
+DEMO_TURTLE = """@prefix ex: <http://example.org/demo#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+ex:Vehicle a owl:Class ; rdfs:label "Транспорт"@ru .
+ex:Car a owl:Class ; rdfs:subClassOf ex:Vehicle ; rdfs:label "Автомобиль"@ru .
+ex:Truck a owl:Class ; rdfs:subClassOf ex:Vehicle ; rdfs:label "Грузовик"@ru .
+ex:Electric a owl:Class ; rdfs:subClassOf ex:Car ; rdfs:label "Электромобиль"@ru .
+ex:hasWheel a owl:ObjectProperty ; rdfs:domain ex:Vehicle ; rdfs:range ex:Wheel .
+ex:Wheel a owl:Class ; rdfs:label "Колесо"@ru .
+ex:VIN a owl:DatatypeProperty ; rdfs:domain ex:Vehicle .
+ex:car_001 a ex:Car ; rdfs:label "Автомобиль №1"@ru .
+ex:car_002 a ex:Electric ; rdfs:label "Электромобиль №2"@ru .
+"""
+
+
+@router.post("/help/demo")
+def help_demo_sandbox() -> Any:
+    """Демо-песочница для тура §26.4: отдельная рабочая область, не трогает модели.
+
+    Повторный вызов возвращает уже созданную ревизию, чтобы тур не плодил копии.
+    """
+    from backend.services.import_ import ImportOptions
+
+    with deps.session() as db:
+        services = deps.services(db)
+        workspace = db.get(Workspace, DEMO_WORKSPACE)
+        if workspace is None:
+            workspace = Workspace(id=DEMO_WORKSPACE, name=DEMO_MODEL_NAME, settings={"demo": True})
+            db.add(workspace)
+            db.flush()
+        existing = db.execute(
+            select(Model).where(Model.workspace_id == DEMO_WORKSPACE,
+                                Model.label == DEMO_MODEL_NAME)).scalars().first()
+        if existing is not None:
+            revision = db.execute(
+                select(Revision).where(Revision.model_id == existing.id)
+                .order_by(Revision.created_at.desc())).scalars().first()
+            if revision is not None:
+                document = services["revisions"].load(revision.id)
+                return {"workspace_id": DEMO_WORKSPACE, "model_id": existing.id,
+                        "revision_id": revision.id, "created": False,
+                        "model_name": existing.label or DEMO_MODEL_NAME,
+                        "objects": len(document.objects)}
+        result = services["imports"].import_bytes(
+            DEMO_TURTLE.encode("utf-8"), "demo-tour.ttl", workspace_id=DEMO_WORKSPACE,
+            options=ImportOptions(actor="tour"))
+        model = db.get(Model, result.model_id)
+        if model is not None:
+            model.label = DEMO_MODEL_NAME
+        return {"workspace_id": DEMO_WORKSPACE, "model_id": result.model_id,
+                "revision_id": result.revision_id, "created": True, "model_name": DEMO_MODEL_NAME,
+                "objects": result.counters.get("elements", 0),
+                "counters": result.counters}
 
 
 @router.post("/query/run")

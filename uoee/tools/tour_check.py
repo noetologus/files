@@ -51,6 +51,8 @@ def main(argv: list[str] | None = None) -> int:
             problems.append(f"{step_id}: действие {step['act']} отсутствует в контракте")
         if len(step["title_ru"]) < 4 or len(step["body_ru"]) < 40:
             problems.append(f"{step_id}: заголовок или описание слишком короткие")
+        if len(step.get("title_en", "")) < 4 or len(step.get("body_en", "")) < 40:
+            problems.append(f"{step_id}: нет английского текста шага (паритет §25)")
         if not any(step["title_ru"] in line for line in i18n.splitlines()) and step["title_ru"] not in i18n:
             # Заголовки шагов приходят из контракта (данные), а не из словаря: это допустимо.
             pass

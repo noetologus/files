@@ -52,14 +52,18 @@ def list_adapters() -> Any:
 
 
 @router.get("/models")
-def list_models(workspace_id: str | None = None, limit: int = Query(default=100, le=500)) -> Any:
-    """Каталог моделей."""
+def list_models(workspace_id: str | None = None, include_demo: bool = False,
+                limit: int = Query(default=100, le=500)) -> Any:
+    """Каталог моделей: демо-песочница тура скрыта, пока её не запросят явно."""
     with deps.session() as db:
         query = select(Model).order_by(Model.created_at.desc()).limit(limit)
         if workspace_id:
             query = query.where(Model.workspace_id == workspace_id)
+        elif not include_demo:
+            query = query.where(Model.workspace_id != "ws-demo")
         rows = db.execute(query).scalars().all()
-        return {"models": [{"id": row.id, "label": row.label, "profile": row.profile,
+        return {"models": [{"id": row.id, "label": row.label, "workspace_id": row.workspace_id,
+                            "profile": row.profile,
                             "model_kind": row.model_kind, "namespace_iri": row.namespace_iri,
                             "elements": row.elements_count, "relations": row.relations_count,
                             "created_at": row.created_at.isoformat() if row.created_at else None}
