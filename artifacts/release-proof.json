@@ -1,7 +1,7 @@
 {
   "schema": "u3ve.release-proof/1.0",
-  "at": "2026-12-25T04:10:59.139Z",
-  "commit": "652bb43c6627cc587aef181c81129698477582bc",
+  "at": "2026-12-25T05:19:45.402Z",
+  "commit": "76956d48dd1295cfe6b129104e47f43cbc4fd1ec",
   "distHash": "574552b6726bb3236bf5cc8e648981f9de9303e6f12bef3bb36771aa4b4b3733",
   "allGreen": false,
   "checks": [
@@ -14,13 +14,13 @@
     {
       "name": "gates-report-fresh",
       "status": "PASS",
-      "detail": "report 2026-12-25T04:02:11.054591+00:00 vs newest source 2026-12-25T03:41:55.088Z",
+      "detail": "report 2026-12-25T05:10:33.926925+00:00 vs newest source 2026-12-25T04:50:25.124Z",
       "code": null
     },
     {
       "name": "gates-report",
       "status": "PASS",
-      "detail": "111 gates, 0 failed, 0 skipped",
+      "detail": "114 gates, 0 failed, 0 skipped",
       "code": null
     },
     {
@@ -56,19 +56,19 @@
     {
       "name": "complexity-ratchet",
       "status": "PASS",
-      "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 171, new debt 0)",
+      "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 174, new debt 0)",
       "code": null
     },
     {
       "name": "completeness",
       "status": "FAIL",
-      "detail": "COMPLETENESS GATE FAILED · 23/40 closed (57.5%), 17 open",
+      "detail": "COMPLETENESS GATE FAILED · 27/40 closed (67.5%), 13 open",
       "code": "COMPLETENESS-UNTRACED"
     },
     {
       "name": "checkpoint",
       "status": "PASS",
-      "detail": "CHECKPOINT PASSED · 652bb43 on fix/v29.7-llm-connector",
+      "detail": "CHECKPOINT PASSED · 76956d4 on fix/v29.7-llm-connector",
       "code": null
     }
   ],
@@ -81,5 +81,5 @@
     "actionable": 0.3913,
     "buttons": 0.4074
   },
-  "token": "2f836b4f353d8fa24171aa2ad1ffffd410a162cd7ecf03b736ac06d28503d9cb"
+  "token": "cb7a61d4a4ccd4038853f08459bcad0c47238acdaf9709a75061725d626afb6c"
 }

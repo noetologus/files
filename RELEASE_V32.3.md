@@ -61,30 +61,50 @@ made every threshold argument meaningless. Owned count is **765**, recorded in
 `tools/complexity-ratchet.js` fails if owned warnings exceed that baseline, or
 if a function above 15/80 sits in a file touched since the baseline.
 
+### Three linters that measure what the ТЗ asked for (E5)
+
+- `tools/error-code-completeness.js` — `registry.json` is the vocabulary. Fails
+  when shipped code raises an undocumented `H-xx`, when a documented code is
+  raised nowhere, or when the sequence has a gap. 15 codes, no gaps; the `H-99`
+  sentinel in `tests/unit/test_handoff_transport.py` is reported, not excused.
+- `tools/uncovered-module.js` — reachability from 17 root pages through
+  `<script src>`, `<link href>`, `import`, dynamic `import()`, `new Worker`,
+  `new URL(…, import.meta.url)` and quoted module paths, plus the tools and tests
+  that load a module in Node. **173/173 reachable**; five tooling-only modules
+  are named in the output instead of being silently counted as covered.
+- `tools/perf-budget.js` — per-page raw and gzip ceilings recorded from a
+  measurement (`perf-budget.json`), failing on any growth. Heaviest page:
+  `synthesis.html` 3650.3 KiB raw / 913.8 KiB gzip; `index.html` 3134.8 / 819.4.
+
+The manifest also stopped lying about its own inputs: it described the git
+index, so a file created a minute ago and not yet staged was invisible, and
+rebuilding-then-committing produced a manifest born stale. It now describes the
+tree (`--cached --others --exclude-standard`).
+
 ### Completeness is a list, not a feeling
 `requirements.v32.json` maps 40 requirements from the v32.3 ТЗ to a test, an
 artefact and a status. `tools/completeness-gate.js` fails on an untraced entry,
 a duplicate id, a status outside `done|pending`, or a `done` entry whose test
-file does not exist. Current state: **23 closed, 17 open**, each open entry
+file does not exist. Current state: **27 closed, 13 open**, each open entry
 carrying the reason it is open.
 
 ## The release gate today
 
 ```
-[PASS] gates-report        · 111 gates, 0 failed, 0 skipped
+[PASS] gates-report        · 114 gates, 0 failed, 0 skipped
 [PASS] gates-report-fresh  · the report is newer than every tracked source file
 [FAIL] crawl-actionable-target · 39.1% of 2765 actionable (target 98%)
 [FAIL] crawl-buttons-target    · 40.7% of 2143 buttons, 1270 never exercised (target 100%)
 [PASS] crawl-live-nodes    · dead 0, console 0, failed requests 0
 [PASS] dist-parity         · 12 named modules, 345 referenced assets, fresh build identical
 [PASS] complexity-ratchet  · owned 765 ≤ baseline 765, new debt 0
-[FAIL] completeness        · 23/40 closed (57.5%), 17 open with reasons
+[FAIL] completeness        · 27/40 closed (67.5%), 13 open with reasons
 [PASS] checkpoint          · clean tree, pushed
 RELEASE GATE RED · 8/11 · no archive may be built from this tree
 ```
 
 That is the point: v32.3 has no release until the crawl clicks the controls and
-the 17 open requirements close.
+the 13 open requirements close.
 
 ## What is still open, in the order it should be done
 
@@ -94,13 +114,13 @@ the 17 open requirements close.
    `workbench.html` (868) are entered, not skimmed.
 2. **Refactor the top owned offender (R-3.4).** `assets/synth/problem.js` is one
    anonymous function of 4110 lines; the ratchet holds it, nothing shrinks it.
-3. **The missing linters (R-5.4 … R-5.8).** func-length, error-code
-   completeness, keyboard nav, focus management, certificate replay,
-   uncovered-module, release-integrity.
+3. **The remaining linters (R-5.6, R-5.7).** Keyboard navigation, focus
+   management and certificate replay. Error codes, uncovered modules, function
+   length and performance budgets are now measured (E5).
 4. **Write-ahead journal (R-7.2, R-7.3).** An operation must be on disk before
    the UI acknowledges it, with crash replay by `opId`.
-5. **Coverage gate, CAL hardening, ontology-type coverage, NFR budgets**
-   (R-8.1, R-8.2, R-8.3, R-10.1).
+5. **Coverage gate, CAL hardening, ontology-type coverage** (R-8.1, R-8.2,
+   R-8.3). NFR budgets are measured as of E5.
 
 ## Gates
 
