@@ -662,6 +662,9 @@ def run() -> int:
             if errors:
                 report["console"].extend(f"{page_name}:{e}" for e in errors[:10])
             report["pages"].append(entry)
+            print(f"[page] {page_name}: {entry['actionableClicked']}/{entry['actionableTotal']} "
+                  f"actionable, {entry['clicked']} clicks, {entry['states']} states, "
+                  f"{len(entry.get('skips') or [])} skips, coverage {entry['coverage'] * 100:.1f}%", flush=True)
             context.close()
         browser.close()
 
