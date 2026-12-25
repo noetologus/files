@@ -963,6 +963,36 @@
       if (layers.length) ui.inspector.appendChild(el("p", "wb-note", "Draft: " + layers.join(", ")));
     }
 
+    function nexusParamRows(c, type) {
+      var rows = [];
+      Object.keys(type.params || {}).forEach(function (k) {
+        var prm = type.params[k], v = c.params ? c.params[k] : null;
+        if (v == null || v === "") return;
+        var unit = prm.unit && prm.unit !== "p.u." ? " " + prm.unit : "";
+        rows.push(inspectorRow(prm.label || k, String(v) + unit));
+      });
+      return rows;
+    }
+
+    function nexusPortsText(c) {
+      var ports = U.NexusOntology && U.NexusOntology.portsOf ? U.NexusOntology.portsOf(c) : [];
+      if (!ports.length) return null;
+      return ports.map(function (x) { return x.id + " · " + x.domain; }).join(", ");
+    }
+
+    function nexusConnectionBox(c, ir) {
+      var conns = (ir.connections || []).filter(function (e) {
+        return e && e.from && e.to && (e.from.component === c.id || e.to.component === c.id);
+      });
+      var box = el("div", "wb-inspector-history");
+      box.appendChild(el("strong", null, "Connections"));
+      if (!conns.length) box.appendChild(el("p", "wb-note", "No connections yet: click a port, then a target port."));
+      conns.forEach(function (e) {
+        box.appendChild(el("div", "wb-chain", e.from.component + "." + e.from.port + " → " + e.to.component + "." + e.to.port + (e.domain ? " · " + e.domain : "")));
+      });
+      return box;
+    }
+
     /* The passport of a typed component: what it is, what it carries, and where
        it came from. The Nexus canvas is the model, so a node that cannot be
        inspected is a node the reader has to guess about. */
@@ -974,28 +1004,13 @@
       ui.inspector.appendChild(el("code", "wb-address", c.id));
       ui.inspector.appendChild(inspectorRow("label", c.label || c.id));
       ui.inspector.appendChild(inspectorRow("type", c.type));
-      Object.keys(type.params || {}).forEach(function (k) {
-        var prm = type.params[k], v = c.params ? c.params[k] : null;
-        if (v == null || v === "") return;
-        var unit = prm.unit && prm.unit !== "p.u." ? " " + prm.unit : "";
-        ui.inspector.appendChild(inspectorRow(prm.label || k, String(v) + unit));
-      });
-      var ports = U.NexusOntology && U.NexusOntology.portsOf ? U.NexusOntology.portsOf(c) : [];
-      if (ports.length) {
-        ui.inspector.appendChild(inspectorRow("ports", ports.map(function (x) { return x.id + " · " + x.domain; }).join(", ")));
-      }
-      var conns = (ir.connections || []).filter(function (e) {
-        return e && e.from && e.to && (e.from.component === c.id || e.to.component === c.id);
-      });
-      var box = el("div", "wb-inspector-history");
-      box.appendChild(el("strong", null, "Connections"));
-      if (!conns.length) box.appendChild(el("p", "wb-note", "No connections yet: click a port, then a target port."));
-      conns.forEach(function (e) {
-        box.appendChild(el("div", "wb-chain", e.from.component + "." + e.from.port + " → " + e.to.component + "." + e.to.port + (e.domain ? " · " + e.domain : "")));
-      });
-      ui.inspector.appendChild(box);
-      ui.inspector.appendChild(inspectorRow("source", c.provenance && c.provenance.source));
-      ui.inspector.appendChild(inspectorRow("ref", c.provenance && c.provenance.ref));
+      nexusParamRows(c, type).forEach(function (row) { ui.inspector.appendChild(row); });
+      var portsText = nexusPortsText(c);
+      if (portsText) ui.inspector.appendChild(inspectorRow("ports", portsText));
+      ui.inspector.appendChild(nexusConnectionBox(c, ir));
+      var prov = c.provenance || {};
+      ui.inspector.appendChild(inspectorRow("source", prov.source));
+      ui.inspector.appendChild(inspectorRow("ref", prov.ref));
     }
 
     function renderGates() {

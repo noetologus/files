@@ -48,6 +48,17 @@ function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; }
 }
 
+/* The page set belongs to the product, not to the run: an artefact written before
+   the crawler recorded `pagesRequested` still has to be judged against every page
+   the crawler is meant to open. Read the default from its source, one owner. */
+function crawlerPages() {
+  try {
+    const src = fs.readFileSync(path.join(ROOT, "tools", "dead-node-crawl.py"), "utf8");
+    const m = src.match(/U3VE_CRAWL_PAGES",\s*"([^"]+)"/);
+    return m ? m[1].split(",").map((s) => s.trim()).filter(Boolean) : [];
+  } catch { return []; }
+}
+
 function sha256File(file) {
   return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 }
@@ -103,6 +114,18 @@ if (!crawl) {
   const coverage = Number(act.coverage || 0);
   const buttons = Number(btn.coverage || 0);
   const uncoveredButtons = (btn.total || 0) - (btn.clicked || 0);
+  /* The aggregate is a sum over the rows that are present. A run scoped to one
+     page can therefore read 100% while the rest were never opened, so the
+     artefact has to say it covered every requested page before the sums count. */
+  const expected = Array.isArray(crawl.pagesRequested) && crawl.pagesRequested.length
+    ? crawl.pagesRequested : crawlerPages();
+  const seen = new Set((crawl.pages || []).map((p) => p.page));
+  const missing = expected.filter((p) => !seen.has(p));
+  record("crawl-pages-complete", expected.length > 0 && missing.length === 0 && crawl.complete !== false,
+    missing.length ? `missing pages: ${missing.join(", ")}`
+      : expected.length ? `${seen.size}/${expected.length} pages crawled`
+        : "no page list to verify against",
+    "CRAWL-INCOMPLETE");
   record("crawl-actionable-target", coverage >= 0.98,
     `${(coverage * 100).toFixed(1)}% of ${act.total || 0} actionable (target 98%)`, "CRAWL-BELOW-TARGET");
   record("crawl-buttons-target", buttons >= 1.0,

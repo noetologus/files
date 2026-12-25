@@ -162,17 +162,32 @@ def check_archive(path: Path) -> list[str]:
     return problems
 
 
+def current_archives() -> list[Path]:
+    """The archives of *this* tree, not whatever zip a previous release left.
+
+    The defaults used to be the v30 names, so on a v32 checkout the gate either
+    found nothing or — worse, when a v30 zip was still lying around — declared
+    the release complete while checking an archive three versions old.
+    """
+    try:
+        version = json.loads((ROOT / "version.json").read_text(encoding="utf-8"))
+        release = str(version.get("release") or "").strip() or "v" + str(version["version"]).split(".")[0]
+    except Exception:
+        release = ""
+    if not release:
+        return []
+    return [ROOT / f"u3ve-model-stand-{release}.zip", ROOT / f"u3ve-solver-plus-{release}.zip"]
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("archives", nargs="*", type=Path)
     args = ap.parse_args(argv)
-    archives = args.archives or [
-        ROOT / "u3ve-model-stand-v30.zip",
-        ROOT / "u3ve-solver-plus-v30.zip",
-    ]
+    archives = args.archives or current_archives()
     archives = [p for p in archives if p.is_file()]
     if not archives:
-        print("[FAIL] archive-check: no archives found")
+        expected = ", ".join(p.name for p in (args.archives or current_archives())) or "u3ve-model-stand-<release>.zip"
+        print(f"[FAIL] archive-check: no archives found for this tree (expected {expected}; run python3 tools/package.py)")
         return 1
     problems: list[str] = []
     for archive in archives:

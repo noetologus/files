@@ -779,8 +779,15 @@ def run() -> int:
             "pages": {e["page"]: e.get("coverage", 1.0) for e in report["pages"]}}, indent=2) + "\n", encoding="utf-8")
     thin = [e["page"] for e in report["pages"] if e.get("coverage", 1.0) < MIN_COVERAGE]
     report["thin"] = thin
+    # A run started with U3VE_CRAWL_PAGES=synthesis.html once overwrote the whole
+    # artefact, and the aggregate then read 100% while five pages had never been
+    # opened. "Complete" means every requested page produced a row.
+    report["pagesRequested"] = list(PAGES)
+    missing = [p for p in PAGES if p not in {e.get("page") for e in report["pages"]}]
+    report["pagesMissing"] = missing
+    report["complete"] = not missing
     report["ok"] = (not report["dead"] and not report["console"] and not report["failedRequests"]
-                    and not shallow and not regressed)
+                    and not shallow and not regressed and report["complete"])
     (ROOT / "artifacts").mkdir(exist_ok=True)
     (ROOT / "artifacts" / "ui-crawl.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     for page_entry in report["pages"]:
@@ -799,6 +806,8 @@ def run() -> int:
             print(f"[SHALLOW] {page_name}: reached fewer than two states")
         for page_name in report.get("regressed", []):
             print(f"[REGRESSED] {page_name}: actionable coverage dropped below the recorded baseline")
+        for page_name in report.get("pagesMissing", []):
+            print(f"[MISSING] {page_name}: requested but absent from artifacts/ui-crawl.json — a partial run cannot pass")
         gap = [f"{e['page']} {round(e.get('coverage', 1.0) * 100, 1)}%" for e in report["pages"]
                if e.get("coverage", 1.0) < MIN_COVERAGE]
         if gap:
