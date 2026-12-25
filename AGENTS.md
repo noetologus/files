@@ -1005,3 +1005,24 @@ network at runtime. Three pages share one runtime:
 - `assets/data/core.js` resolves `U.Ontology` at use time (`O()`), so load order
   against `assets/ontology.js` no longer matters. `tools/api-map.js` reports
   browser-only modules separately; load errors should stay at 0.
+
+## v32.2 release (current)
+- Studio grid: `.studio-tabs` carries `grid-column: 1 / -1`; `?tabs=all` renders
+  every panel for print, screen readers and the browser gates.
+- Workbench has a fifth tab, "LLM Connections", driven by
+  `assets/ui/llm-connections.js` (list/resolve/export/import, per-module Test).
+- Gate hardening: `tools/checkpoint-gate.sh`, the deploy-tree check in
+  `tools/pre-release-check.py`, `tools/complexity.js --ratchet`, and a
+  navigation-aware `tools/dead-node-crawl.py`.
+- Crawl coverage is measured, never rounded: 39.1% of 2770 actionable controls
+  on this tree, ratcheted by `artifacts/ui-crawl-baseline.json`; the gap to 98%
+  is printed by the crawl and by pre-release. Remediation order and per-page
+  numbers are in `RELEASE_V32.2.md`.
+- `tools/workbench-dialogs-e2e.py` covers the two `prompt`/`confirm` controls
+  (Workbench Rename/Delete) that a dialog-dismissing crawl cannot judge.
+- The optional `/api/health` 404 is recorded under `optionalBackend`; it is not
+  a console defect on a static host.
+- pre-release excludes `pre-release` and `checkpoint` from the gates-report
+  count: neither can pass inside the run that writes that report.
+- Release: tag `v32.2`, assets `u3ve-v32.2-full.zip` and
+  `u3ve-solver-plus-v32.zip`, checksums in `SHA256SUMS-v32.2-release.txt`.
