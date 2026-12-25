@@ -2145,8 +2145,8 @@
     },
     {
       "path": "requirements.v32.json",
-      "size": 11885,
-      "sha256": "831d00175127a0c9bec29f8c6d6355bf579859fd6ee85427232a8317e21e520e"
+      "size": 11939,
+      "sha256": "7287f9c27093d7aa9d739582b8ac283926d6d2649f5f26c998e9d001632fcc38"
     },
     {
       "path": "research/SYNTH_V15_LITERATURE.md",
@@ -3560,8 +3560,8 @@
     },
     {
       "path": "tools/gates.sh",
-      "size": 13329,
-      "sha256": "9b2bb9791eb4d3ca1f2a634e5374b21793a978d20c5508e2f1c246faa00319c3"
+      "size": 13481,
+      "sha256": "02a464e90f1a33e213b238803819d755d47b59337b3fafc19ef247d69ec201cc"
     },
     {
       "path": "tools/gates/anti-fixture.js",
@@ -4071,6 +4071,6 @@
   ],
   "counts": {
     "files": 813,
-    "bytes": 42446651
+    "bytes": 42446857
   }
 }

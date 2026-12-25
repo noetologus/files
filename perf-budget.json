@@ -1,0 +1,74 @@
+{
+  "schema": "u3ve.perf-budget/1.0",
+  "note": "Ceilings recorded from a measurement, plus 5% headroom. Lower them deliberately when a page gets slimmer; never raise them to make a run pass.",
+  "pages": {
+    "atlas.html": {
+      "raw": 625741,
+      "gz": 167170
+    },
+    "data-demo.html": {
+      "raw": 155533,
+      "gz": 38049
+    },
+    "index.html": {
+      "raw": 3370503,
+      "gz": 881041
+    },
+    "integration-demo.html": {
+      "raw": 492853,
+      "gz": 131810
+    },
+    "llm-selftest.html": {
+      "raw": 0,
+      "gz": 0
+    },
+    "mathesis.html": {
+      "raw": 1308180,
+      "gz": 388724
+    },
+    "nexus.html": {
+      "raw": 649787,
+      "gz": 172108
+    },
+    "solver.html": {
+      "raw": 443696,
+      "gz": 118664
+    },
+    "synthesis.html": {
+      "raw": 3924835,
+      "gz": 982564
+    },
+    "u3ve-mathesis-standalone.html": {
+      "raw": 0,
+      "gz": 0
+    },
+    "u3ve-nexus-standalone.html": {
+      "raw": 0,
+      "gz": 0
+    },
+    "u3ve-solver-plus-standalone.html": {
+      "raw": 0,
+      "gz": 0
+    },
+    "u3ve-solver-standalone.html": {
+      "raw": 0,
+      "gz": 0
+    },
+    "u3ve-standalone.html": {
+      "raw": 0,
+      "gz": 0
+    },
+    "u3ve-synthesis-standalone.html": {
+      "raw": 0,
+      "gz": 0
+    },
+    "universal-demo.html": {
+      "raw": 611568,
+      "gz": 161175
+    },
+    "workbench.html": {
+      "raw": 561351,
+      "gz": 161422
+    }
+  }
+}

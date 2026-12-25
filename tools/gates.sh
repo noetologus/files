@@ -56,6 +56,9 @@ node_gate "v32-tabs"        ../tests/test_v32_tabs.mjs
 node_gate "complexity-ratchet" complexity.js --ratchet
 node_gate "complexity-owned"  complexity-ratchet.js
 node_gate "dist-parity"       dist-parity.js
+node_gate "error-codes"       error-code-completeness.js
+node_gate "uncovered-module"  uncovered-module.js
+node_gate "perf-budget"       perf-budget.js
 node_gate "v32-llm-bindings" ../tests/test_v32_llm_bindings.mjs
 node_gate "semantic-purity" semantic-purity.js
 node_gate "cal-coverage"    cal-coverage.js
