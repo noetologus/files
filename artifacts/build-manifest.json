@@ -1015,8 +1015,8 @@
     },
     {
       "path": "assets/nexus-embed.js",
-      "size": 8214,
-      "sha256": "b4b11fcdd7cace4e65401622b49c8da43082bb51b6c39fbe8796bdc8e68f1078"
+      "size": 10426,
+      "sha256": "52a081a9a5f0ea3160c47b2ae9a23762ffcccea5a7cb075c5b9a9c6dd35a8063"
     },
     {
       "path": "assets/nexus/analysis.js",
@@ -1155,8 +1155,8 @@
     },
     {
       "path": "assets/shell.js",
-      "size": 91323,
-      "sha256": "244e136f25f2b021509eeda21f0a55fd2ff1de14b13f013e6cd14abfa1744f3b"
+      "size": 94388,
+      "sha256": "a03a71df08cb2c92ccd565dda96722439d6eba075f7e5819fe7ed7e80fc75b0c"
     },
     {
       "path": "assets/solver/solver-charts.js",
@@ -1921,7 +1921,7 @@
     {
       "path": "deploy-manifest.json",
       "size": 29644,
-      "sha256": "9d7e8b04ce4d78e9cc899bf6daf59e447ec8159dd8e51d880fed783976f2f20e"
+      "sha256": "5cbf642663d69662b1a6bc310886dc4f7996a42e2219d5c9f9314735dbc34e85"
     },
     {
       "path": "deploy/Dockerfile.api",
@@ -3490,8 +3490,8 @@
     },
     {
       "path": "tools/dead-node-crawl.py",
-      "size": 36268,
-      "sha256": "7ff9a5000405205009b8b53ddb1a9e6488a3c12d6d051279861649a855fd2e41"
+      "size": 39744,
+      "sha256": "ed450afb72c67f0add934064cdcbf0e09e2b96e530005eaa761efb26e552bd86"
     },
     {
       "path": "tools/deep-e2e.py",
@@ -4010,8 +4010,8 @@
     },
     {
       "path": "tools/workbench-e2e.py",
-      "size": 12228,
-      "sha256": "069efe13c08695d276f4aaa0c54c6a9681a1b65803b5f865cd0a42546a4a2ac3"
+      "size": 14469,
+      "sha256": "72c90d563df107e5577cab5a0836db4fda9c5e323e3220b8f3329727b88eedd6"
     },
     {
       "path": "tools/worker-check.js",
@@ -4081,7 +4081,7 @@
     {
       "path": "workbench.html",
       "size": 3970,
-      "sha256": "fcd1db99fc8e7f20f28d5eac72d7fac3c9aa08bb2d171f88931adf956e28b381"
+      "sha256": "7188c88024539fe9054123ada6e56af2ce90517796648dde0953a5cfd04bf22e"
     },
     {
       "path": "ТЗ111.docx",
@@ -4091,6 +4091,6 @@
   ],
   "counts": {
     "files": 817,
-    "bytes": 42474008
+    "bytes": 42485002
   }
 }

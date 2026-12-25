@@ -199,12 +199,29 @@ def run() -> int:
                 except Exception:
                     pass
             page.on("dialog", on_dialog)
+            downloads = []
+            page.on("download", lambda d: downloads.append(d.suggested_filename or "download"))
             page.add_init_script("""(() => {
               window.__crawlDialogs = 0;
               ['prompt', 'confirm', 'alert'].forEach((name) => {
                 const original = window[name];
                 window[name] = function () { window.__crawlDialogs++; return original.apply(window, arguments); };
               });
+              /* Copy and export controls change nothing in the DOM: a clipboard
+                 write, a new tab or a download is their whole effect. Counting
+                 them is the difference between "dead button" and "export". */
+              window.__crawlEffects = 0;
+              try {
+                const clip = navigator.clipboard;
+                if (clip && clip.writeText) {
+                  const original = clip.writeText.bind(clip);
+                  clip.writeText = function (text) { window.__crawlEffects++; return original(text); };
+                }
+              } catch (e) {}
+              try {
+                const open = window.open;
+                window.open = function () { window.__crawlEffects++; return open.apply(window, arguments); };
+              } catch (e) {}
             })();""")
             try:
                 page.goto(f"{base}/{page_name}", wait_until="networkidle", timeout=30000)
@@ -353,6 +370,8 @@ def run() -> int:
                         popup_count = len(popups)
                         dialog_count = len(dialogs)
                         dialog_probe = page.evaluate("() => window.__crawlDialogs || 0")
+                        effect_probe = page.evaluate("() => window.__crawlEffects || 0")
+                        download_probe = len(downloads)
                         page.evaluate(OBSERVE)
                         before_canvas = page.evaluate(SNAP)
                         if row["disabled"]:
@@ -421,7 +440,9 @@ def run() -> int:
                         mutated = page.evaluate("() => window.__crawlMutations") > 0
                         repainted = page.evaluate(SNAP) != before_canvas
                         opened = (len(popups) > popup_count or len(dialogs) > dialog_count
-                                  or page.evaluate("() => window.__crawlDialogs || 0") > dialog_probe)
+                                  or page.evaluate("() => window.__crawlDialogs || 0") > dialog_probe
+                                  or page.evaluate("() => window.__crawlEffects || 0") > effect_probe
+                                  or len(downloads) > download_probe)
                         if not mutated and not repainted and not opened and tag in ("BUTTON", "A", "[role=button]"):
                             # A mouse click can be swallowed by an overlay the crawl
                             # itself opened. The handler is what matters, so dispatch
@@ -431,7 +452,9 @@ def run() -> int:
                                 page.wait_for_timeout(90)
                                 mutated = page.evaluate("() => window.__crawlMutations") > 0
                                 repainted = repainted or page.evaluate(SNAP) != before_canvas
-                                opened = len(popups) > popup_count
+                                opened = (len(popups) > popup_count
+                                          or page.evaluate("() => window.__crawlEffects || 0") > effect_probe
+                                          or len(downloads) > download_probe)
                             except Exception:
                                 pass
                         label = row["label"].replace("\n", " ")
@@ -508,7 +531,8 @@ def run() -> int:
                     handle.click(timeout=1500, no_wait_after=True)
                     page.wait_for_timeout(300)
                     entry["states"] += 1
-                    entry["controls"] += len(page.query_selector_all(SELECTOR))
+                    vis = len(page.query_selector_all(SELECTOR))
+                    entry["controls"] += vis
 
                     def reopen(value=value):
                         fresh()
@@ -517,7 +541,16 @@ def run() -> int:
                             again.click(timeout=1500, no_wait_after=True)
                             page.wait_for_timeout(300)
 
-                    crawl_state(f"tab:{value}", LIMIT, reopen, value)
+                    c0, s0 = entry.get("clicked", 0), len(entry.get("skips", []))
+                    try:
+                        crawl_state(f"tab:{value}", LIMIT, reopen, value)
+                    finally:
+                        # The matrix is the audit: how many controls this state
+                        # actually offers, and how many of them the walk reached.
+                        entry.setdefault("matrix", []).append({
+                            "state": f"tab:{value}", "visible": vis,
+                            "clicked": entry.get("clicked", 0) - c0,
+                            "skips": len(entry.get("skips", [])) - s0})
                 except Exception as exc:
                     entry.setdefault("skips", []).append(f"{value}:{exc.__class__.__name__}:{exc}")
                     continue
@@ -527,10 +560,14 @@ def run() -> int:
                 pass
             entry["states"] += 1
             entry["controls"] += len(page.query_selector_all(SELECTOR))
+            c0, s0 = entry.get("clicked", 0), len(entry.get("skips", []))
             try:
                 crawl_state("base", LIMIT, None, None)
-            except Exception:
-                pass
+            finally:
+                entry.setdefault("matrix", []).append({
+                    "state": "base", "visible": len(page.query_selector_all(SELECTOR)),
+                    "clicked": entry.get("clicked", 0) - c0,
+                    "skips": len(entry.get("skips", [])) - s0})
             def click_key(key):
                 """Click by page identity, re-reading the DOM first.
 
@@ -546,6 +583,12 @@ def run() -> int:
                         handles = page.query_selector_all(SELECTOR)
                         if idx >= len(handles):
                             return False
+                        try:
+                            # A control below the fold throws "outside of the
+                            # viewport" and used to be lost as an unreachable skip.
+                            handles[idx].scroll_into_view_if_needed(timeout=600)
+                        except Exception:
+                            pass
                         handles[idx].click(timeout=1500, no_wait_after=True, force=force)
                         return True
                     except Exception:
