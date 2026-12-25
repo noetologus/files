@@ -6,7 +6,7 @@ v32-llm-quality	PASS	0	PASS test_v32_llm_quality · 0 failure(s)
 v32-refs	PASS	0	PASS test_v32_refs · 0 failure(s)
 v32-tabs	PASS	0	PASS test_v32_tabs · 0 failure(s)
 complexity-ratchet	PASS	0	COMPLEXITY REPORT · 765 warning(s) · artifacts/complexity-report.json
-complexity-owned	FAIL	1	COMPLEXITY RATCHET FAILED · 2 function(s) above the cap in changed files
+complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 180, new debt 0)
 dist-parity	PASS	0	DIST PARITY PASSED · 12 named modules, 345 referenced assets, fresh build identical · dist manifest 41b05af66459
 error-codes	PASS	0	ERROR CODE GATE PASSED · 15 codes documented and raised · no gaps in H-01…H-15 · test sentinels outside the vocabulary: H-99
 uncovered-module	PASS	0	UNCOVERED MODULE GATE PASSED · 173/173 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/semantic.js
@@ -31,7 +31,7 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 194 ms
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 181 ms
 audit-static	PASS	0	STATIC AUDIT PASSED · 88 warning(s) recorded for the audit
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 284 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 207 files carry a content-hash ?v=
@@ -65,7 +65,7 @@ index-sets	PASS	0	INDEX SETS CHECK PASSED · 9 checks (7 ran without the raw cor
 index-sets-measure	PASS	0	INDEX SETS MEASURE OK · 6 forms, yield reported not promised
 problem	PASS	0	PROBLEM CHECK PASSED · 48 checks, 3 skipped (external corpus)
 unify	PASS	0	UNIFY CHECK PASSED · 12 checks, 0 failed
-api-map	FAIL	1	API_MAP STALE · /workspace/project/files/API_MAP.md differs from a fresh scan; run node tools/api-map.js
+api-map	PASS	0	API_MAP CHECK PASSED · 127 namespaces · 0 load error(s)
 wb-store	PASS	0	13/13 checks passed
 wb-journal	PASS	0	18/18 checks passed
 wb-refine	PASS	0	7/7 checks passed
@@ -86,7 +86,7 @@ standalone fresh (synthesis)	PASS	0	[OK] u3ve-synthesis-standalone.html is fresh
 standalone fresh (nexus)	PASS	0	[OK] u3ve-nexus-standalone.html is fresh (1563.8 KiB)
 standalone fresh (solver)	PASS	0	[OK] u3ve-solver-standalone.html is fresh (1016.1 KiB)
 standalone fresh (solver plus)	PASS	0	[OK] u3ve-solver-plus-standalone.html is fresh (6619.1 KiB)
-package manifest + coverage	FAIL	1	PACKAGE CHECK FAILED · 7 problem(s)
+package manifest + coverage	PASS	0	PACKAGE CHECK PASSED · 176 js modules with sha256, 5 artifacts fresh
 archive completeness	PASS	0	ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete
 deploy tree links	PASS	0	DEPLOY CHECK PASSED
 deploy-check	PASS	0	DEPLOY CHECK PASSED · 429 local references, 17 page(s), manifest complete
@@ -107,8 +107,8 @@ engine-serve-check	PASS	0	engine-serve: 2 hosts, HiGHS loaded and solved on both
 theme-consistency	PASS	0	THEME CONSISTENCY PASSED · 15 pages, selector + CSS variable + persistence
 llm-panel-e2e	PASS	0	53/53 checks passed
 llm-relay-e2e	PASS	0	25/25 checks passed
-workbench-e2e	FAIL	1	AssertionError: tab nexus reset the project
+workbench-e2e	PASS	0	PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality
 workbench-dialogs-e2e	PASS	0	WORKBENCH DIALOGS E2E PASSED · 5 checks (rename and delete act on the store)
 studio-handoff-e2e	PASS	0	STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task
 dead-node-crawl	PASS	0	DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 37 states, 3549 controls discovered, actionable 1082/2760 (39.2%)
-pre-release	FAIL	1	PRE-RELEASE CHECK FAILED · 1 problem(s)
+pre-release	PASS	0	PRE-RELEASE CHECK PASSED
