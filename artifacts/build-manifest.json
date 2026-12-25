@@ -60,8 +60,8 @@
     },
     {
       "path": "API_MAP.md",
-      "size": 77781,
-      "sha256": "1ef9ef67ac8702c15cfbded516882bc0701ceeafded3bbe97581b737a9883063"
+      "size": 77835,
+      "sha256": "934d75104c7c8efcab2a75908a6f45733a9ed78f82647d47d98ea786f55905b0"
     },
     {
       "path": "ARCHITECTURE.md",
@@ -1155,8 +1155,8 @@
     },
     {
       "path": "assets/shell.js",
-      "size": 94388,
-      "sha256": "a03a71df08cb2c92ccd565dda96722439d6eba075f7e5819fe7ed7e80fc75b0c"
+      "size": 94748,
+      "sha256": "52c134a40689e7738a0e1ad2dba55a686793f02f90654d90232466948e0b1ef2"
     },
     {
       "path": "assets/solver/solver-charts.js",
@@ -1921,7 +1921,7 @@
     {
       "path": "deploy-manifest.json",
       "size": 29644,
-      "sha256": "5cbf642663d69662b1a6bc310886dc4f7996a42e2219d5c9f9314735dbc34e85"
+      "sha256": "9e5d0c887498606f77b9d902d085ba011682693afb659ab2905a88481993c6d9"
     },
     {
       "path": "deploy/Dockerfile.api",
@@ -3295,8 +3295,8 @@
     },
     {
       "path": "tools/archive-check.py",
-      "size": 7811,
-      "sha256": "f108e8d5971f7c3ee742d8d5e85148976fb4d3734084e282ab648d1944fabce4"
+      "size": 8659,
+      "sha256": "48137deb75596036f0a8d72ed8e6284b5193363e37c43c0dbb89d4cd841e6355"
     },
     {
       "path": "tools/asset-versions.py",
@@ -3474,6 +3474,11 @@
       "sha256": "bcad66f2262427e6aa3cc9b6a4528f423da8b43186c1e0e4a45d87abf99ff5be"
     },
     {
+      "path": "tools/crawl-audit.py",
+      "size": 3962,
+      "sha256": "0675e33d9cb18b50c76ad3ac4ed81629db471a773f76d580e160157bf8fc83d4"
+    },
+    {
       "path": "tools/data-check.js",
       "size": 10211,
       "sha256": "17726ae534c78a96121dd21352eb277555123995eebadc34f761ee5b11be3c1e"
@@ -3490,8 +3495,8 @@
     },
     {
       "path": "tools/dead-node-crawl.py",
-      "size": 39744,
-      "sha256": "ed450afb72c67f0add934064cdcbf0e09e2b96e530005eaa761efb26e552bd86"
+      "size": 44975,
+      "sha256": "b1cb8379e1b68681f1c015c7f73dd778d7153902e2368cb2eb3ad8e5de0c5e3c"
     },
     {
       "path": "tools/deep-e2e.py",
@@ -3820,8 +3825,8 @@
     },
     {
       "path": "tools/release-gate.js",
-      "size": 7773,
-      "sha256": "6d1f0ac0c104712158e7e974cf9a42774cfcb861013bf964492fa554b572eb58"
+      "size": 9102,
+      "sha256": "276961085b3cfc767c97b3e257cbc6663d15cd87c7e0f4fcff0449a4f90a9b32"
     },
     {
       "path": "tools/s1-check.js",
@@ -4081,7 +4086,7 @@
     {
       "path": "workbench.html",
       "size": 3970,
-      "sha256": "7188c88024539fe9054123ada6e56af2ce90517796648dde0953a5cfd04bf22e"
+      "sha256": "9a5bf65a458b0370924a8f2b00cfbdcfd797c7b3cba17c859951d964fc687516"
     },
     {
       "path": "ТЗ111.docx",
@@ -4090,7 +4095,7 @@
     }
   ],
   "counts": {
-    "files": 817,
-    "bytes": 42485002
+    "files": 818,
+    "bytes": 42496786
   }
 }

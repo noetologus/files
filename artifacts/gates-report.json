@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-25T06:35:53.570654+00:00",
+ "at": "2026-12-25T13:27:56.681331+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -54,13 +54,13 @@
    "gate": "complexity-owned",
    "status": "PASS",
    "rc": 0,
-   "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 180, new debt 0)"
+   "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 183, new debt 0)"
   },
   {
    "gate": "dist-parity",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DIST PARITY PASSED · 12 named modules, 345 referenced assets, fresh build identical · dist manifest 41b05af66459"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "[FAIL] DIST-STALE · dist/ does not exist — run python3 tools/deploy-site.py --dest dist --force"
   },
   {
    "gate": "error-codes",
@@ -142,9 +142,9 @@
   },
   {
    "gate": "build-manifest",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 817 files · 32.3.0"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "BUILD MANIFEST CHECK FAILED · 5 problem(s)"
   },
   {
    "gate": "lint",
@@ -204,13 +204,13 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 181 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 184 ms"
   },
   {
    "gate": "audit-static",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "STATIC AUDIT PASSED · 88 warning(s) recorded for the audit"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "STATIC AUDIT FAILED · 1 high-confidence defect(s)"
   },
   {
    "gate": "interface",
@@ -220,9 +220,9 @@
   },
   {
    "gate": "asset-versions",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "ASSET VERSION CHECK PASSED · 207 files carry a content-hash ?v="
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "ASSET VERSION CHECK FAILED · 1 stale file(s), 0 unresolved ref(s)"
   },
   {
    "gate": "security",
@@ -406,9 +406,9 @@
   },
   {
    "gate": "api-map",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "API_MAP CHECK PASSED · 127 namespaces · 0 load error(s)"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "API_MAP STALE · /workspace/project/files/API_MAP.md differs from a fresh scan; run node tools/api-map.js"
   },
   {
    "gate": "wb-store",
@@ -478,9 +478,9 @@
   },
   {
    "gate": "v301-hardening",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "V30.1 HARDENING · 11 checks passed"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "Node.js v24.22.3"
   },
   {
    "gate": "llm-qwen",
@@ -532,33 +532,33 @@
   },
   {
    "gate": "package manifest + coverage",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PACKAGE CHECK PASSED · 176 js modules with sha256, 5 artifacts fresh"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "PACKAGE CHECK FAILED · 5 problem(s)"
   },
   {
    "gate": "archive completeness",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "[FAIL] archive-check: no archives found for this tree (expected u3ve-model-stand-v32.zip, u3ve-solver-plus-v32.zip; run python3 tools/package.py)"
   },
   {
    "gate": "deploy tree links",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DEPLOY CHECK PASSED"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "DEPLOY CHECK FAILED - 17"
   },
   {
    "gate": "deploy-check",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DEPLOY CHECK PASSED · 429 local references, 17 page(s), manifest complete"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "[FAIL] deploy tree not found: /workspace/project/files/dist"
   },
   {
    "gate": "deploy tree fresh",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEPLOY FRESHNESS PASSED · 291 files match a fresh build"
+   "detail": "SKIP dist/ is not built"
   },
   {
    "gate": "embed bundle freshness",
@@ -567,126 +567,12 @@
    "detail": "[OK] u3ve-embed.js is fresh (127958 bytes)"
   },
   {
-   "gate": "e2e",
-   "status": "PASS",
+   "gate": "browser gates",
+   "status": "SKIP",
    "rc": 0,
-   "detail": "E2E PASSED: v11 themes, focus, basis, grid, 29 locales, persistence, Atlas, bridge and universal config"
-  },
-  {
-   "gate": "deep-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DEEP E2E PASSED: 10 pages, critical flows, mobile, no-JS, storage corruption, no console/page errors"
-  },
-  {
-   "gate": "ingest-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "INGEST E2E PASSED · LaTeX/DOCX/CSV + bridge (45 -> 48 models)"
-  },
-  {
-   "gate": "ui-audit",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "UI AUDIT PASSED · 66 controls exercised, 0 page errors, modal focus, tabs and mobile catalog"
-  },
-  {
-   "gate": "ui-theme-audit",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "UI THEME AUDIT PASSED · 10 themes, persistence, URL selection, Atlas, type floor"
-  },
-  {
-   "gate": "data-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DATA E2E PASSED: upload, units, quality, real axis, Atlas and live window"
-  },
-  {
-   "gate": "synthesis-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "SYNTHESIS E2E PASSED: studio, projection matrix, fragment parse, LaTeX channel, diagnosis, Atlas wiring, kernel + atlas-system panels and main-stand handoff"
-  },
-  {
-   "gate": "nexus-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "NEXUS E2E PASSED: graph, DAE, units, structure, provenance, sensitivity and text extraction"
-  },
-  {
-   "gate": "scroll-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "SCROLL/TEX E2E PASSED · studios × modes × viewports + standalone artifacts"
-  },
-  {
-   "gate": "solver-plus-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "SOLVER PLUS E2E PASSED · embedded HiGHS LP + MIP + equality, no engine requests"
-  },
-  {
-   "gate": "handoff-nav-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "handoff-nav-e2e: 8 checks, 0 failed"
-  },
-  {
-   "gate": "engine-serve-check",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "engine-serve: 2 hosts, HiGHS loaded and solved on both"
-  },
-  {
-   "gate": "theme-consistency",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "THEME CONSISTENCY PASSED · 15 pages, selector + CSS variable + persistence"
-  },
-  {
-   "gate": "llm-panel-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "53/53 checks passed"
-  },
-  {
-   "gate": "llm-relay-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "25/25 checks passed"
-  },
-  {
-   "gate": "workbench-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality"
-  },
-  {
-   "gate": "workbench-dialogs-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "WORKBENCH DIALOGS E2E PASSED · 5 checks (rename and delete act on the store)"
-  },
-  {
-   "gate": "studio-handoff-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task"
-  },
-  {
-   "gate": "dead-node-crawl",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 37 states, 3549 controls discovered, actionable 1082/2760 (39.2%)"
-  },
-  {
-   "gate": "pre-release",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PRE-RELEASE CHECK PASSED"
+   "detail": "--fast given, 19 gates not run"
   }
  ],
- "failed": 0,
- "skipped": 0
+ "failed": 10,
+ "skipped": 1
 }

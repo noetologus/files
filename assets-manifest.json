@@ -1,9 +1,9 @@
 {
   "artifacts": [
     {
-      "bytes": 2081126,
+      "bytes": 2081629,
       "path": "u3ve-mathesis-standalone.html",
-      "sha256": "4785a74ed5b8a73d7a7452c6ae23966e4ff448faf1b9117721ac12ed33458adc"
+      "sha256": "9141c6575d4b174a607fb542cf495d5db84e3bc9ab369251e2710a7071cd4099"
     },
     {
       "bytes": 3541767,
@@ -1085,12 +1085,12 @@
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 97356,
+      "bytes": 98312,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/mathesis/llm-client.js",
-      "sha256": "ed4027c6047445a3649257c5f9ff247855e44bfed54d7f77354f9fe98d11beca"
+      "sha256": "02760438c80f0df703da956b7600e8cf107e54644d95a9efde06a355f4a98701"
     },
     {
       "artifacts": [
@@ -1360,12 +1360,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 8214,
+      "bytes": 10426,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/nexus-embed.js",
-      "sha256": "b4b11fcdd7cace4e65401622b49c8da43082bb51b6c39fbe8796bdc8e68f1078"
+      "sha256": "52a081a9a5f0ea3160c47b2ae9a23762ffcccea5a7cb075c5b9a9c6dd35a8063"
     },
     {
       "artifacts": [
@@ -1514,12 +1514,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 91323,
+      "bytes": 94748,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/shell.js",
-      "sha256": "244e136f25f2b021509eeda21f0a55fd2ff1de14b13f013e6cd14abfa1744f3b"
+      "sha256": "52c134a40689e7738a0e1ad2dba55a686793f02f90654d90232466948e0b1ef2"
     },
     {
       "artifacts": [

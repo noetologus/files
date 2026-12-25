@@ -30,8 +30,8 @@
       "file": "assets/mathesis/llm-client.js",
       "line": 21,
       "name": "(anonymous)",
-      "complexity": 872,
-      "lines": 1647
+      "complexity": 879,
+      "lines": 1663
     },
     {
       "file": "assets/ingest/ingest-latex.js",
@@ -39,6 +39,20 @@
       "name": "(anonymous)",
       "complexity": 604,
       "lines": 1125
+    },
+    {
+      "file": "assets/shell.js",
+      "line": 5,
+      "name": "(anonymous)",
+      "complexity": 597,
+      "lines": 1706
+    },
+    {
+      "file": "assets/shell.js",
+      "line": 23,
+      "name": "mount",
+      "complexity": 591,
+      "lines": 1679
     },
     {
       "file": "assets/data/core.js",
@@ -62,25 +76,11 @@
       "lines": 830
     },
     {
-      "file": "assets/shell.js",
-      "line": 5,
-      "name": "(anonymous)",
-      "complexity": 563,
-      "lines": 1647
-    },
-    {
       "file": "assets/atlas/atlas-synth.js",
       "line": 7,
       "name": "(anonymous)",
       "complexity": 561,
       "lines": 1302
-    },
-    {
-      "file": "assets/shell.js",
-      "line": 23,
-      "name": "mount",
-      "complexity": 557,
-      "lines": 1620
     },
     {
       "file": "assets/synth/unify.js",

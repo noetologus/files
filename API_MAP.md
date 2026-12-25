@@ -1036,8 +1036,9 @@ _no enumerable exports_
 |---|---|
 | `destroy` | function(0) · function destroy() { if (state.container) clear(state.container); state.container = null; state.opts = null... |
 | `mount` | function(2) · function mount(container, opts) { |
-| `setModel` | function(1) · function setModel(ir) { state.model = ir; if (state.mounted) render(); } |
+| `setModel` | function(2) · function setModel(ir, presentation) { |
 | `setReadOnly` | function(1) · function setReadOnly(flag) { if (!state.opts) return; state.opts.readOnly = !!flag; if (state.mounted) rend... |
+| `setSelected` | function(1) · function setSelected(id) { state.selected = id \|\| null; if (state.mounted) render(); } |
 
 ## `U.NexusEmbed`
 
@@ -1045,7 +1046,7 @@ _no enumerable exports_
 |---|---|
 | `destroy` | function(0) · function destroy() { if (state.container) clear(state.container); state.container = null; state.opts = null... |
 | `mount` | function(2) · function mount(container, opts) { |
-| `setModel` | function(1) · function setModel(ir) { state.model = ir; if (state.mounted) render(); } |
+| `setModel` | function(2) · function setModel(ir, presentation) { |
 | `setReadOnly` | function(1) · function setReadOnly(flag) { if (!state.opts) return; state.opts.readOnly = !!flag; if (state.mounted) rend... |
 
 ## `U.NexusExtract`
