@@ -281,6 +281,9 @@
       ui: "ui.set.chk.hints", act: "settings.hints", checked: state.hints ? "checked" : null }),
     " " + t("act.settings.hints"));
     const glossary = await api.get("/help/glossary").catch(function () { return { terms: [] }; });
+    if (!state.helpExamples) {
+      state.helpExamples = (await api.get("/help/examples").catch(function () { return { examples: [] }; })).examples || [];
+    }
     const searchInput = h("input", { type: "search", ui: "ui.hp.inp.search", act: "help.search",
       placeholder: t("act.help.search"), value: state.helpQuery || "" });
     const sections = h("ul", { class: "tree", ui: "ui.hp.tree.sections", help: "hp" },
@@ -346,7 +349,18 @@
               ui: "ui.hp.chk.hints_toggle", act: "help.hints", checked: state.hints ? "checked" : null }),
             " " + t("act.help.hints")),
             quickBody,
-            state.helpExampleResult ? H.jsonBlock(state.helpExampleResult) : null))));
+            h("h4", { i18n: "example.title" }),
+            h("div", { class: "row" },
+              h("select", { ui: "ui.hp.sel.example", act: "help.example_select", help: "hp" },
+                (state.helpExamples || []).map(function (example) {
+                  return h("option", { value: example.id, text: example.title_ru || example.id,
+                    selected: state.helpExampleId === example.id ? "selected" : null });
+                }))),
+            state.helpExampleResult ? H.table([t("element.identity"), t("app.more")],
+              (state.helpExampleResult.checks || []).map(function (check) {
+                return [check.path + " " + check.op + " " + JSON.stringify(check.expected),
+                  (check.ok ? "OK " : "FAIL ") + JSON.stringify(check.actual)];
+              })) : null))));
   }
 
   U.screens.validation = validation;

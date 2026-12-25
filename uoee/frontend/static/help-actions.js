@@ -464,6 +464,12 @@
     "help_ru": "Копирует пример из справки.",
     "help_en": "Copies the help example."
   },
+  "help.example_select": {
+    "ru": "Выбрать пример",
+    "en": "Select example",
+    "help_ru": "Выбирает исполняемый пример справки; кнопка «Запустить» прогоняет его в изолированной песочнице.",
+    "help_en": "Selects an executable help example; Run executes it in an isolated sandbox."
+  },
   "help.external": {
     "ru": "Документация",
     "en": "Docs",
@@ -489,10 +495,10 @@
     "help_en": "Switches the quick section: glossary, FAQ, shortcuts."
   },
   "help.run_example": {
-    "ru": "Запустить",
+    "ru": "Запустить пример",
     "en": "Run example",
-    "help_ru": "Выполняет пример справки на текущей ревизии.",
-    "help_en": "Runs the help example on the current revision."
+    "help_ru": "Прогоняет выбранный пример справки в песочнице и показывает вердикт по каждому ожиданию.",
+    "help_en": "Runs the selected help example in a sandbox and shows a verdict per expectation."
   },
   "help.search": {
     "ru": "Поиск",

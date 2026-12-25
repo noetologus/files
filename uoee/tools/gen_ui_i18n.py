@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import yaml
@@ -115,9 +116,12 @@ def main() -> int:
     text = path.read_text(encoding="utf-8")
     block = build_block()
     if BEGIN in text and END in text:
-        head, rest = text.split(BEGIN, 1)
-        _, tail = rest.split(END, 1)
-        text = head + block.lstrip() + tail
+        # Склеиваем все накопленные блоки в один: повторный запуск не должен плодить копии.
+        pattern = re.compile(r"[ \t]*/\* BEGIN GENERATED UI \*/.*?/\* END GENERATED UI \*/",
+                             re.DOTALL)
+        text = pattern.sub("", text, count=0)
+        first = text.find("  const state = { lang:")
+        text = text[:first] + block.lstrip() + text[first:]
     else:
         marker = "  const state = { lang:"
         text = text.replace(marker, block + "\n" + marker, 1)

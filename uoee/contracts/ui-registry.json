@@ -2686,6 +2686,18 @@
    ]
   },
   {
+   "id": "ui.hp.sel.example",
+   "kind": "select",
+   "act": "help.example_select",
+   "eff": {
+    "type": "state",
+    "key": "helpExampleId"
+   },
+   "req": [
+    "REQ-HP-006"
+   ]
+  },
+  {
    "id": "ui.hp.btn.run_example",
    "kind": "button",
    "act": "help.run_example",

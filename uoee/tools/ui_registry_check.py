@@ -55,8 +55,9 @@ def code_text() -> str:
 def i18n_keys() -> tuple[set[str], set[str]]:
     """Извлекает ключи ru/en из сгенерированного блока i18n.js."""
     text = (STATIC / "i18n.js").read_text(encoding="utf-8")
-    ru_block = text.split("Object.assign(ru, {", 1)[-1].split("});", 1)[0]
-    en_block = text.split("Object.assign(en, {", 1)[-1].split("});", 1)[0]
+    generated = text.split("/* BEGIN GENERATED UI */", 1)[-1].split("/* END GENERATED UI */", 1)[0]
+    ru_block = generated.split("Object.assign(ru, {", 1)[-1].split("});", 1)[0]
+    en_block = generated.split("Object.assign(en, {", 1)[-1].split("});", 1)[0]
     pattern = re.compile(r'"([^"]+)":')
     return set(pattern.findall(ru_block)), set(pattern.findall(en_block))
 

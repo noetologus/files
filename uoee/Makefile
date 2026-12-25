@@ -76,6 +76,7 @@ help-check: ## справка и коды ошибок
 traceability: ## REQ -> элемент -> действие -> маршрут + 697/697 записей реестра
 	$(PY) tools/traceability.py --map docs/traceability.csv --require-all
 	$(PY) tools/registry_gate.py --check
+	$(PY) tools/help_examples_check.py
 
 ui-registry: ## реестр == код
 	$(PY) tools/ui_registry_check.py --coverage 1.0 --values-coverage 1.0

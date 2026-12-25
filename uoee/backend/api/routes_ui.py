@@ -319,6 +319,28 @@ def glossary() -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+@router.get("/help/examples")
+def help_examples() -> Any:
+    """Каталог исполняемых примеров справки (§26.5)."""
+    from backend.services.examples import load_contract
+
+    contract = load_contract()
+    return {"examples": [{"id": example["id"], "topic": example.get("topic", ""),
+                          "title_ru": example.get("title_ru", ""),
+                          "title_en": example.get("title_en", ""),
+                          "steps": [step["action"] for step in example.get("steps", [])]}
+                         for example in contract["examples"]]}
+
+
+@router.post("/help/examples/{example_id}/run")
+def help_example_run(example_id: str) -> Any:
+    """Прогоняет пример справки в изолированной песочнице и возвращает вердикт."""
+    from backend.services.examples import run_by_id
+
+    result = run_by_id(example_id)
+    return result.to_dict()
+
+
 @router.post("/query/run")
 def run_query_endpoint(body: QueryModel) -> Any:
     """Контрольный SPARQL-запрос по ревизии."""

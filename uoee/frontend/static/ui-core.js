@@ -1049,14 +1049,20 @@
       navigator.clipboard.writeText(text).then(function () { toast(t("app.copied")); });
     },
     "help.run_example": async function () {
-      if (!needRevision()) { return; }
       try {
-        const payload = await api.post("/query/run", { revision_id: state.revisionId,
-          body: state.helpExample || "SELECT ?s ?p ?o WHERE { ?s ?p ?o } LIMIT 5" });
-        state.helpExampleResult = payload;
-        toast(t("app.ok"));
+        const catalog = state.helpExamples || (await api.get("/help/examples")).examples || [];
+        const exampleId = state.helpExampleId || (catalog[0] && catalog[0].id);
+        if (!exampleId) { toast(t("app.empty"), true); return; }
+        state.helpExampleResult = await api.post("/help/examples/" + encodeURIComponent(exampleId) + "/run", {});
+        state.helpExamples = catalog;
+        toast(state.helpExampleResult.passed ? t("example.passed") : t("example.failed"),
+          !state.helpExampleResult.passed);
         setScreen("settings");
       } catch (error) { fail(error); }
+    },
+    "help.example_select": function (ctx) {
+      state.helpExampleId = ctx && ctx.node ? ctx.node.value : "";
+      setScreen("settings");
     },
     "help.feedback": async function () {
       const message = ask("act.help.feedback", "");

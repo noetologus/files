@@ -186,6 +186,7 @@ ui.hp.tree.sections,tree,help.section,REQ-HP-003,route,quickstart;scenarios;oper
 ui.hp.btn.open_article,button,help.article,REQ-HP-004,route,
 ui.hp.btn.start_tour,button,help.tour,REQ-HP-010,state,
 ui.hp.btn.copy_example,button,help.copy,REQ-HP-005,state,
+ui.hp.sel.example,select,help.example_select,REQ-HP-006,state,
 ui.hp.btn.run_example,button,help.run_example,REQ-HP-006,api ,
 ui.hp.tab.quick,tablist,help.quick,REQ-HP-007,state,glossary;faq;shortcuts
 ui.hp.chk.hints_toggle,toggle,help.hints,REQ-HP-008,state,

@@ -750,6 +750,10 @@
     "act": "help.copy",
     "kind": "button"
   },
+  "ui.hp.sel.example": {
+    "act": "help.example_select",
+    "kind": "select"
+  },
   "ui.hp.btn.run_example": {
     "act": "help.run_example",
     "kind": "button"
