@@ -50,8 +50,8 @@
     },
     {
       "path": "AGENTS.md",
-      "size": 66598,
-      "sha256": "cfe3df3784f176c681abe22277f5c642f25eb2a0aa3d2742322d6a2341171711"
+      "size": 67912,
+      "sha256": "3c0fc3b0f8965a20cc88311ceff095747ecbb7e06a7c04f0f6fe4ff1daa6f169"
     },
     {
       "path": "ANALYSIS_V6.md",
@@ -1964,1406 +1964,6 @@
       "sha256": "603b86f410c17609a3f55f08c9cac85edd6c27364df7c001f1be43182b002fe9"
     },
     {
-      "path": "dist/AUDIT_V12.md",
-      "size": 14919,
-      "sha256": "0181df19eb804f4a75894e0989bbacd7047f883c7757f0534b94e9ba16612c05"
-    },
-    {
-      "path": "dist/ENTSOE.md",
-      "size": 6245,
-      "sha256": "f22d21881e4fdfd5fc9c802bcb47e6a784e26aa453c5335b4ea4e34b623509aa"
-    },
-    {
-      "path": "dist/README.md",
-      "size": 7246,
-      "sha256": "cdaf5655d536493f32f5a4cbe6646a0a329ff4097509ca4646eab8393168a8a8"
-    },
-    {
-      "path": "dist/TZ_ATLAS_3D_UPGRADE.md",
-      "size": 16797,
-      "sha256": "ac117a7cc301c681aa24b7db4e85d200f8d8ee43b93e3adeb880697b6b9b7dca"
-    },
-    {
-      "path": "dist/TZ_ATLAS_V3.md",
-      "size": 19184,
-      "sha256": "019ac12eb17e62a1b9f25de02403fcd4930f22ee4b7a9ec63b8762e97574a2b8"
-    },
-    {
-      "path": "dist/TZ_V14.md",
-      "size": 35633,
-      "sha256": "2e7ee349fb4671e25ff03e6d7328ecac7632225e5092c7ae44c49c6f99faad62"
-    },
-    {
-      "path": "dist/assets/adapters/clipboard.js",
-      "size": 1500,
-      "sha256": "3b9e98dd611cb06c61fbc59b53d677e73e8b7e00527a5bd4a3ee7f5628998ed1"
-    },
-    {
-      "path": "dist/assets/adapters/clock-browser.js",
-      "size": 347,
-      "sha256": "18c0aef79dcbd0a2237e952b8fcac0a6736484ab9c6d119de37dd4df5e4eec95"
-    },
-    {
-      "path": "dist/assets/adapters/storage-local.js",
-      "size": 1846,
-      "sha256": "10d813a31ba9000d52734f798732b6d0b7185caa91ed077045e02b45f172d347"
-    },
-    {
-      "path": "dist/assets/adapters/telemetry-console.js",
-      "size": 859,
-      "sha256": "ee882464bf94867071d34fe5bc80cf5e16857f07a728cce78c90fa21a64fae94"
-    },
-    {
-      "path": "dist/assets/adapters/transfer-file.js",
-      "size": 1447,
-      "sha256": "828f058d8147d650bd51ba78b3dccebad55649b2be545b5c3928ad6357c9f9f7"
-    },
-    {
-      "path": "dist/assets/adapters/transfer-local.js",
-      "size": 1824,
-      "sha256": "fc21fe46bf4a46b333913b6c6f6a15cbd9ec003b8d5f64f731b59d7276db6d2f"
-    },
-    {
-      "path": "dist/assets/adapters/transfer-url.js",
-      "size": 1616,
-      "sha256": "8172234ef54bfe7f87a5b369adca39d49c4ccb0f6ef575d51124ce2cd55ca038"
-    },
-    {
-      "path": "dist/assets/aggregate.js",
-      "size": 17979,
-      "sha256": "da9f7b692b6ef622c78bbc6020b492d70918af3407dbfca3ca3a334416da2dab"
-    },
-    {
-      "path": "dist/assets/app.js",
-      "size": 113790,
-      "sha256": "8dd7c59c9999ba1e8624c36762db902fedc995ce0822e5a1405aace70c2f3563"
-    },
-    {
-      "path": "dist/assets/application/deep-api.js",
-      "size": 4867,
-      "sha256": "a2f90757038e9bd56ee617603877924642bf5345873086c3d63c76810432c6cb"
-    },
-    {
-      "path": "dist/assets/application/import-bank.js",
-      "size": 2606,
-      "sha256": "a24ec142cdfb869a7ec087b400813e5d4bf87001df71222ff4827c962455bdd7"
-    },
-    {
-      "path": "dist/assets/application/import-mir.js",
-      "size": 8013,
-      "sha256": "281e1247c157af63196af2ca605d85c89b7e013c2028b708555b0f5d522aa9dd"
-    },
-    {
-      "path": "dist/assets/atlas.css",
-      "size": 22205,
-      "sha256": "31761a931646571b567369592a68de091e39336b17c845b4bf6ee5db3c66f0f8"
-    },
-    {
-      "path": "dist/assets/atlas/atlas-data.js",
-      "size": 23532,
-      "sha256": "80316f1f6147f852bf2006acb93d6fe30f38bc35ab930ae409a3532f42d03f40"
-    },
-    {
-      "path": "dist/assets/atlas/atlas-import.js",
-      "size": 2056,
-      "sha256": "27a9900a732007e68bd9603f437dd437616381f20f900d5baf256adcfac8371b"
-    },
-    {
-      "path": "dist/assets/atlas/atlas-payload-fr.js",
-      "size": 28494,
-      "sha256": "14a3ecccc739bdcccfcb9f8f06a6a5b4ecc7dc3d56d481a2a769b89a0fb7e16b"
-    },
-    {
-      "path": "dist/assets/atlas/atlas-payload.js",
-      "size": 80537,
-      "sha256": "1177cb963a9c66ba2a230ac90669688a4c9a441cebe186ff8bb903d1c9eb7cca"
-    },
-    {
-      "path": "dist/assets/atlas/atlas-synth.js",
-      "size": 66937,
-      "sha256": "5f661039bbf33a90201421826aab0b1406dcf52d50d12c07188b09c40378b16a"
-    },
-    {
-      "path": "dist/assets/atlas/atlas.js",
-      "size": 24501,
-      "sha256": "f05959e7066f78ed41a9bd9ccf9bb22c527b12f838475f0df94b3aaccf039ba8"
-    },
-    {
-      "path": "dist/assets/composer.js",
-      "size": 37814,
-      "sha256": "dbfa3fb89b310f082eccf9dab4f88b49ade7e38e5169b2d23ed86ae93afafbb0"
-    },
-    {
-      "path": "dist/assets/contracts/contract-data.js",
-      "size": 28519,
-      "sha256": "4cdd9ade9b5c774942f348edca07f079c1242737ac8110e4bdef7c8f86f14a0d"
-    },
-    {
-      "path": "dist/assets/contracts/kernel.js",
-      "size": 37921,
-      "sha256": "c5ed4354f77a4b7208a98efde1d8f94a34183cacc9f3018f92c7c70a0877926f"
-    },
-    {
-      "path": "dist/assets/contracts/panel.js",
-      "size": 22189,
-      "sha256": "73b8ba0e4e0040c53821b7d29b14dde47519d2b037c5f5d8edf0e0196b182572"
-    },
-    {
-      "path": "dist/assets/data/binding.js",
-      "size": 7396,
-      "sha256": "f4938ae30b127b9bff9a6bbd23eae4507365558e8df9d59e6fcbd7a5aae9cff8"
-    },
-    {
-      "path": "dist/assets/data/core.js",
-      "size": 39699,
-      "sha256": "d92d664f4300fd9584978e646468099bdc4161b26d8ad1ba353bc624490ee588"
-    },
-    {
-      "path": "dist/assets/data/entsoe-fixture.xml",
-      "size": 1048,
-      "sha256": "02be8eac9a7eb6eb4108bc5e963cf3387125c0d5d10ae43d81ff00423ecbd6db"
-    },
-    {
-      "path": "dist/assets/data/entsoe.js",
-      "size": 17117,
-      "sha256": "ee0a9ba4be07ef1b0976f3127dace384776850766f9e04b2e63ea7832e7a7bc6"
-    },
-    {
-      "path": "dist/assets/data/ontology.js",
-      "size": 13881,
-      "sha256": "ae8c2fe24d4b687561fc9aa44d1a1b0c05b29884c3c30fc08e91a6bd641d39c7"
-    },
-    {
-      "path": "dist/assets/data/streams.js",
-      "size": 12678,
-      "sha256": "e11b89007e4dc5d09f856caef6f2dede78dd46b112236ad5eb241aff70e66741"
-    },
-    {
-      "path": "dist/assets/domain/archetypes.js",
-      "size": 3379,
-      "sha256": "0081dbca4f84f7b1c0dc52a3b41efc80c50130913e9bf2c7c679f3ca849022b1"
-    },
-    {
-      "path": "dist/assets/domain/canonical-json.js",
-      "size": 2012,
-      "sha256": "a2f0d3743949deffbf524e0cad239505e3db008d40f27621bbda299e0b825e95"
-    },
-    {
-      "path": "dist/assets/domain/dim-algebra.js",
-      "size": 7608,
-      "sha256": "88207236ae3f1ee29eadc8f8204b9a0f37d77bf6c183d3ac26b239ef78ac1cb3"
-    },
-    {
-      "path": "dist/assets/domain/dm.js",
-      "size": 7372,
-      "sha256": "467e019aadbec1aa92af3ce9d9d69e232851898e679b9eeea1effacacc6d8ee7"
-    },
-    {
-      "path": "dist/assets/domain/fnv1a.js",
-      "size": 1805,
-      "sha256": "c68741922689f679db96d66a277358d7984579736457e152ca27619307fde983"
-    },
-    {
-      "path": "dist/assets/domain/handoff.js",
-      "size": 14602,
-      "sha256": "459e51ca6f431a308307c4740d9aa18d0b50b1733acfd9f1ba17b4f2b2c3db06"
-    },
-    {
-      "path": "dist/assets/domain/ladder.js",
-      "size": 8326,
-      "sha256": "20d9a1f268e071d77c98848f537c08699a2a40d3ae320d0923e38977fb3e86a0"
-    },
-    {
-      "path": "dist/assets/domain/planner.js",
-      "size": 2542,
-      "sha256": "3368c539e792e7a09c6e2103df46a090e242b363eb0dce8981a87d8be549fe73"
-    },
-    {
-      "path": "dist/assets/domain/qualia.js",
-      "size": 8893,
-      "sha256": "2d50c077da918bca45c6ac2f853b6b95d1c4bd9a7dd274aadafee9d30a2209ed"
-    },
-    {
-      "path": "dist/assets/engine/analysis.js",
-      "size": 21781,
-      "sha256": "e9daedf69bb2fb6e8a1ab4c3cd98bad828e5b6bc932c56a51852610bbf42aef0"
-    },
-    {
-      "path": "dist/assets/engine/planner.js",
-      "size": 13305,
-      "sha256": "c011c72be8ff4927435c41c6cdf0eb16924b601d84113a03a7dd3a29f1a5fa8d"
-    },
-    {
-      "path": "dist/assets/engine/runtime-sim.js",
-      "size": 21880,
-      "sha256": "30ab2c12454902a931d5bc06ac80f100eea7fecf4012af94d6e99c993b9b4bae"
-    },
-    {
-      "path": "dist/assets/engine/runtime.js",
-      "size": 25136,
-      "sha256": "f016c85bd2b579b04ddb7b712e77e96d2920f486eae3620841726a3147d3439e"
-    },
-    {
-      "path": "dist/assets/engine/runtime2.js",
-      "size": 39012,
-      "sha256": "2a3b942d6c3e8620aacbca2807704aad24394514e181eb6198d7f5f9d48c3899"
-    },
-    {
-      "path": "dist/assets/engine/validation.js",
-      "size": 7415,
-      "sha256": "61efe3b660952c537f505e6a7c56de28bb244aa880cb93accbc5eaf428baa91b"
-    },
-    {
-      "path": "dist/assets/engines/engine-registry.js",
-      "size": 13869,
-      "sha256": "f124a3e8d3427741b7c4cc5513f778d88b70beb80ed69bd98c5c375c2ce2329a"
-    },
-    {
-      "path": "dist/assets/engines/engine-worker.js",
-      "size": 2629,
-      "sha256": "7dd49a87ab4e88acd909baa440f71b9ff197a4dfdc8b7f5dbfdb211ca2f0680e"
-    },
-    {
-      "path": "dist/assets/engines/highs/LICENSE",
-      "size": 1090,
-      "sha256": "9f8d8dcf27789ac59c0d7c732d6682f148804a5e99d83e9f207d6c1882b98bfa"
-    },
-    {
-      "path": "dist/assets/engines/highs/VERSION",
-      "size": 36,
-      "sha256": "825484904914ef3f1b162dcee37c44a549491526fb24dee3f29aef581ec00d3e"
-    },
-    {
-      "path": "dist/assets/engines/highs/highs-adapter.mjs",
-      "size": 31774,
-      "sha256": "38ff7062a4323b3002509e74876d569a13e4918e77f08bc3d365fd6f03ebee03"
-    },
-    {
-      "path": "dist/assets/engines/highs/highs.mjs",
-      "size": 168194,
-      "sha256": "2ff9053ac85e9474a4ad9b373c5ed85b71e3c49c549b61d4551301debb6bbaf5"
-    },
-    {
-      "path": "dist/assets/engines/highs/highs.wasm",
-      "size": 4149570,
-      "sha256": "6d9b2ac11cf8e748df49ad1a55866dcc41ebf0669a907b4c7193fbeaa9cfe708"
-    },
-    {
-      "path": "dist/assets/engines/registry.json",
-      "size": 702,
-      "sha256": "665e4b84dfdd3f4cafdb82a264f4aa7446c983d15bcee02108d650ff30715903"
-    },
-    {
-      "path": "dist/assets/expr.js",
-      "size": 16371,
-      "sha256": "34b3fd80d186018a7270c9d583ea2eb362cdf9324b95e26d1e42b0b938aab452"
-    },
-    {
-      "path": "dist/assets/firm-nodes.js",
-      "size": 3502,
-      "sha256": "a8e2b96bde6aa394cc542f9b1dbf9ea414010db7a5d0a686da505d504882071d"
-    },
-    {
-      "path": "dist/assets/gaps/census.js",
-      "size": 17656,
-      "sha256": "e96c3412e63f74016eebc7c3ddbc70bc66c205a5c16b2b73d11fdffa7f67f7a8"
-    },
-    {
-      "path": "dist/assets/gaps/gap-data.js",
-      "size": 7063,
-      "sha256": "3116ba851de9227646ab6f7a2d5afc045e7420bf7824853afa99f4a1158c98b8"
-    },
-    {
-      "path": "dist/assets/gaps/panel.js",
-      "size": 11713,
-      "sha256": "2830aea1968465ade19fa8fcc86a9e6d6c20a5f6335e8278c685c7f79d50891b"
-    },
-    {
-      "path": "dist/assets/gates.js",
-      "size": 11322,
-      "sha256": "9824948c4808c4c247ae56abc81e6b2964173741c95703265af18959449b39ee"
-    },
-    {
-      "path": "dist/assets/hash.js",
-      "size": 6715,
-      "sha256": "0e16d15ab82cbecb63a584fcdd5e782820fec5e982a02dd636e5efd2e4f6f004"
-    },
-    {
-      "path": "dist/assets/i18n-data.js",
-      "size": 533843,
-      "sha256": "ce23f9a8fcd226c9a06d3afcebabdcd85016215d3530939db85aae1b97c2ea5a"
-    },
-    {
-      "path": "dist/assets/i18n.js",
-      "size": 427701,
-      "sha256": "a1d2a5615b8fc3b0cf7ba964e3dee720481d2c8410e0881b48a32da8e660f045"
-    },
-    {
-      "path": "dist/assets/ingest/ingest-docx.js",
-      "size": 6553,
-      "sha256": "b4f63efa4756ead98b2dce4c43a80ed2350442a3663f2d6242d00152fee16a8b"
-    },
-    {
-      "path": "dist/assets/ingest/ingest-infer.js",
-      "size": 25686,
-      "sha256": "94045b7a695779515adaaef6650371ad6793d8d3ed907ce58a9c45560ac5ebaf"
-    },
-    {
-      "path": "dist/assets/ingest/ingest-latex.js",
-      "size": 52335,
-      "sha256": "dbe536aa545c61e32ef4cb10df315e332df31687ce63d010a6b202e6f46d1b5d"
-    },
-    {
-      "path": "dist/assets/ingest/ingest-parse.js",
-      "size": 24236,
-      "sha256": "a295b15f7a2b8b4f3f847f7b6c5994d1ca23fc615bb0da7522d3df63b596ec51"
-    },
-    {
-      "path": "dist/assets/ingest/ingest-syntax.js",
-      "size": 15660,
-      "sha256": "60041a25bc64659ee542763ce06ab2365553751f37ab5487a0e7c858001abf18"
-    },
-    {
-      "path": "dist/assets/ingest/ingest-xml.js",
-      "size": 12562,
-      "sha256": "1608cff164a94b28463da53d1b74887b22b0246037c129b673a44c4f74bd1ecd"
-    },
-    {
-      "path": "dist/assets/ingest/ingest.js",
-      "size": 11047,
-      "sha256": "8c709ddfb8e44059fdd6bbe5962be694170400f103755b4c987a0653cb69e638"
-    },
-    {
-      "path": "dist/assets/integration/energyholland3.js",
-      "size": 6538,
-      "sha256": "e44980a1b97ce9683a2df6998b690d89494717f3ede6a16b855aa90e11f9a87f"
-    },
-    {
-      "path": "dist/assets/integration/u3ve-bridge.js",
-      "size": 14896,
-      "sha256": "facadd5d35e9188440ec6961e8e54ff0d9a1effe67b2af29b0c6fb47372b154e"
-    },
-    {
-      "path": "dist/assets/integration/u3ve-data.js",
-      "size": 15588,
-      "sha256": "44b2328c56c205992a8b33473d9ac42ea6cf7d50dfadfb08ca7c9690e3ef5ecc"
-    },
-    {
-      "path": "dist/assets/integration/u3ve-embed.js",
-      "size": 127958,
-      "sha256": "29f04398b85d015759871763cdbd10b1d531f8206a046f5f6d90a2c8da345a37"
-    },
-    {
-      "path": "dist/assets/integration/u3ve-universal.js",
-      "size": 6219,
-      "sha256": "7e9df9760801ef570a650bfacd71aefc468cdf2553c3c398624ff2ea7e468f11"
-    },
-    {
-      "path": "dist/assets/journal.js",
-      "size": 37465,
-      "sha256": "9ede88b295989c6a3d50c1cf7d13c3d503fc147cb5a7fb571992fd5704cb4f66"
-    },
-    {
-      "path": "dist/assets/lib/ast.js",
-      "size": 3534,
-      "sha256": "b82a7eed2a0b17bee74a04d13debadaf122fc0724353ce516f1d09a5f89829fb"
-    },
-    {
-      "path": "dist/assets/lib/graph.js",
-      "size": 2186,
-      "sha256": "8a1962d9e20485cda044410a2eef495af677f128a349ea4b5281c864cb01d100"
-    },
-    {
-      "path": "dist/assets/mathesis/causal.js",
-      "size": 6348,
-      "sha256": "6ea055753973b438ac5f00d5e4a20717acde4d9500bb0c6fd9a93466a73ff660"
-    },
-    {
-      "path": "dist/assets/mathesis/equations.js",
-      "size": 28954,
-      "sha256": "e161ab0ea8f9bfbfe3eefc97dda6738d874a5314d96a2c5b09c92ce6e29731a1"
-    },
-    {
-      "path": "dist/assets/mathesis/graph.js",
-      "size": 6339,
-      "sha256": "12c89bbc5fcbbb97cf36290a53531bce95cd26670ee3d4526dd235b2917175ad"
-    },
-    {
-      "path": "dist/assets/mathesis/lexicon.js",
-      "size": 41255,
-      "sha256": "40965d561a6c99fbbf257ff1bd4a8e39eb079e5f7ac2fd9ac86d92aeeb3429af"
-    },
-    {
-      "path": "dist/assets/mathesis/llm-client.js",
-      "size": 97356,
-      "sha256": "ed4027c6047445a3649257c5f9ff247855e44bfed54d7f77354f9fe98d11beca"
-    },
-    {
-      "path": "dist/assets/mathesis/llm-ui.js",
-      "size": 28600,
-      "sha256": "4237e0ff10321f69d1901ac37d213d478adff2e3f1a1b38e45ed2c5e1b499b72"
-    },
-    {
-      "path": "dist/assets/mathesis/mathesis.css",
-      "size": 9438,
-      "sha256": "c101404c090721ddccda757aaa4e4fc05423433aa09b12c25bb2117123eeefe5"
-    },
-    {
-      "path": "dist/assets/mathesis/mathesis.js",
-      "size": 45720,
-      "sha256": "acfcdcb9c944969ab21582c0830c4ea8a77f19c85419c5640ee31b85734e02b6"
-    },
-    {
-      "path": "dist/assets/mathesis/ontology.js",
-      "size": 14578,
-      "sha256": "d583fd530cdfe62cccdbf1a77253e5d55d0a7e87853233737bcecb7b7f331bdd"
-    },
-    {
-      "path": "dist/assets/mathesis/reasoning.js",
-      "size": 10479,
-      "sha256": "88ea16ca1a3b6f8bb6584de5ca762e87b06a2ab936a10bcab164aa957ac53e43"
-    },
-    {
-      "path": "dist/assets/mathesis/ui.js",
-      "size": 31310,
-      "sha256": "47aeaae8538ef7d88a7ecdda4e4377a18e9078d696b43e3c62c95e3fa4b93b67"
-    },
-    {
-      "path": "dist/assets/migrate.js",
-      "size": 7990,
-      "sha256": "2a00a3142d28d3daff010230e25eb188f0928b55b4b978e0de71ed5c3495f967"
-    },
-    {
-      "path": "dist/assets/models/catalog.js",
-      "size": 28801,
-      "sha256": "ae505a8f537f6b21ea11bd0a14ca257c397a8cabf7b8fc50701797493e5cad25"
-    },
-    {
-      "path": "dist/assets/models/energy.js",
-      "size": 15052,
-      "sha256": "45b0fc936fd2be7caf9699cdd1c4917d3be92044549e1deb379414a5c96902c7"
-    },
-    {
-      "path": "dist/assets/models/nodes.js",
-      "size": 6268,
-      "sha256": "34fce719d55c526e4a482ff4a41043c4a62f0425a030c1fd6f39ee6b44b6404c"
-    },
-    {
-      "path": "dist/assets/models/presentation.js",
-      "size": 5743,
-      "sha256": "9b70089524fdc2668bfa0c02e95d24fb6b1e9a30db617930b1e25162fbd03728"
-    },
-    {
-      "path": "dist/assets/nexus/analysis.js",
-      "size": 6983,
-      "sha256": "b3bbca36487f138900bd6b17eb13101b8768b97b5556b8c3abe22638b943c4b9"
-    },
-    {
-      "path": "dist/assets/nexus/assembler.js",
-      "size": 23515,
-      "sha256": "b6df1cc3be2007ab3edd222526eb49c309ffdce8819eb6dc773780164c27b441"
-    },
-    {
-      "path": "dist/assets/nexus/charts.js",
-      "size": 4757,
-      "sha256": "595b9cc2807fbf722247fd5d80f1a361176675647f8373416f4ad4eb7cacab33"
-    },
-    {
-      "path": "dist/assets/nexus/conflicts.js",
-      "size": 4259,
-      "sha256": "faca28e87c9cbd1421047fa820a241ed817229cf3378462cb1ecdcecf1c86292"
-    },
-    {
-      "path": "dist/assets/nexus/dae.js",
-      "size": 14994,
-      "sha256": "72c55f431328c9d91534173d65d4d77ac1afd99ba11b888b05fbbaa5050af52a"
-    },
-    {
-      "path": "dist/assets/nexus/extract.js",
-      "size": 7984,
-      "sha256": "dc2f5465f1e2a656e3720b0e0d783d7c1ad892123baca2d08c7c424ff58671ce"
-    },
-    {
-      "path": "dist/assets/nexus/nexus.css",
-      "size": 11866,
-      "sha256": "70fd5a8e34d33bab4a94b2e6bb3651c3652037ee74116bda5865822a01bea9fd"
-    },
-    {
-      "path": "dist/assets/nexus/ontology.js",
-      "size": 11546,
-      "sha256": "bc18adb675c85ff6bbb1736ca820ea48a3eca1308ab8c837ea3d99a4ca316947"
-    },
-    {
-      "path": "dist/assets/nexus/presets.js",
-      "size": 7945,
-      "sha256": "b708c3429b89b0d46f8306a635c8b2276d93228aac538bf8d2db976a187cd16a"
-    },
-    {
-      "path": "dist/assets/nexus/structure.js",
-      "size": 7345,
-      "sha256": "835bae1620be036b33429ea196f5f0ee9c7fbbe3a7a61bf341d831432979a650"
-    },
-    {
-      "path": "dist/assets/nexus/typed.js",
-      "size": 9721,
-      "sha256": "fde0d24082879ed12f34efdd57570ed251a847f0ed56e3ccbaccde0a017ba171"
-    },
-    {
-      "path": "dist/assets/nexus/ui.js",
-      "size": 36967,
-      "sha256": "734bab5eaea695773d2423a2e935bdd766294b30bc58c52ad9e5f4fa2ebc17cf"
-    },
-    {
-      "path": "dist/assets/nexus/units.js",
-      "size": 22724,
-      "sha256": "c87420e89a0f93ca2a3a2d339c233379c81dc3e567335144d0336855d08d9f79"
-    },
-    {
-      "path": "dist/assets/presentation.js",
-      "size": 5904,
-      "sha256": "f286f5fc3db3b99cf9524c166c5b0f1d452f73d56badbc78d82e9ce94d287123"
-    },
-    {
-      "path": "dist/assets/reactive.js",
-      "size": 5044,
-      "sha256": "c680adf8df0d92076a316a62b3dc1f827426fee22f3d669b4386667ebb0cf5a9"
-    },
-    {
-      "path": "dist/assets/refine.js",
-      "size": 3424,
-      "sha256": "302b287e430edfadee2f42916928263956f6cfa214b2abdac579b5a36f9734e6"
-    },
-    {
-      "path": "dist/assets/render/axis-basis.js",
-      "size": 8555,
-      "sha256": "f550755d6bf10964f7949f7c7958fb61d50cd7e51dbd7e7b46af3e3723855d91"
-    },
-    {
-      "path": "dist/assets/render/canvas2d.js",
-      "size": 17680,
-      "sha256": "8c988bdf7d1a6e68a23248576084aaeb5ecf742de5718971b4993c667da10465"
-    },
-    {
-      "path": "dist/assets/render/chart-basis.js",
-      "size": 2283,
-      "sha256": "f6357c387e489e7814577aaf3879528579138499a26fa3105aea2a6d22f7c6c6"
-    },
-    {
-      "path": "dist/assets/render/charts.js",
-      "size": 17839,
-      "sha256": "1e69de0012b23988e703d53c667bda42ea80a006dfc1ab78686be0f4879dd8b3"
-    },
-    {
-      "path": "dist/assets/render/holo3d.js",
-      "size": 18072,
-      "sha256": "08b7bf6c3788616a7f58b647086120690e183fdbb2ca0622990714e37f2bdc5e"
-    },
-    {
-      "path": "dist/assets/render/scene3d.js",
-      "size": 15675,
-      "sha256": "e67d6946d84d52ec472e43ceb17ec93c179439878182e14eddbeb88a167971aa"
-    },
-    {
-      "path": "dist/assets/report.js",
-      "size": 7145,
-      "sha256": "0c5a140a945ef22b93988b2b9cb1f3e6e1a741277c7c1d38972ef36839d852b3"
-    },
-    {
-      "path": "dist/assets/scroll-mode.js",
-      "size": 4588,
-      "sha256": "31602a738754293cb92d2403122e3ad1d81200f1b0a44524e615af3b0e12646c"
-    },
-    {
-      "path": "dist/assets/scroll.css",
-      "size": 8802,
-      "sha256": "b16b793f3829cd9943026c7de660287b3b50594028ad8ca312ca655be78b64a2"
-    },
-    {
-      "path": "dist/assets/shell.js",
-      "size": 91323,
-      "sha256": "244e136f25f2b021509eeda21f0a55fd2ff1de14b13f013e6cd14abfa1744f3b"
-    },
-    {
-      "path": "dist/assets/solver/solver-charts.js",
-      "size": 11804,
-      "sha256": "627ad1076fc4f9cd1fbd0f6fca0da1c244ce979ab33437381a5420e15dbdf7ce"
-    },
-    {
-      "path": "dist/assets/solver/solver-core.js",
-      "size": 104303,
-      "sha256": "b087dfffeff66112084cf329528a32cf2ea712a0ebd083ceae87b597b7aac12b"
-    },
-    {
-      "path": "dist/assets/solver/solver-handoff.js",
-      "size": 14648,
-      "sha256": "bab073acba9d3f4ff349d6e4c6597eaa058a5cff044d17af58f9f90ce794ff44"
-    },
-    {
-      "path": "dist/assets/solver/solver-ui.js",
-      "size": 53828,
-      "sha256": "5fe8ed6cc0cc134d53d63621935b44ff9aa3b5ee02f99025a2e948d65720d2da"
-    },
-    {
-      "path": "dist/assets/solver/solver.css",
-      "size": 10964,
-      "sha256": "45a8a763e0f04be39317fa4b396b638ffbbed982790c9f36306121646d3eb08c"
-    },
-    {
-      "path": "dist/assets/store.js",
-      "size": 16307,
-      "sha256": "0b0d6c8433f44d6988f1460f572e6099b83bfb849ffc6120cb0fc628019c1720"
-    },
-    {
-      "path": "dist/assets/style.css",
-      "size": 82358,
-      "sha256": "96b3454ab9a21d0668b54f06c352ac5a3ebdb6f76aae26c201a7b7403b258e66"
-    },
-    {
-      "path": "dist/assets/synth/atlas-system-ui.js",
-      "size": 23466,
-      "sha256": "a52101930bc0479b696a372538dc3e14323a1e6443f85a69c2673d11ed313b2f"
-    },
-    {
-      "path": "dist/assets/synth/atlas-system.js",
-      "size": 61708,
-      "sha256": "4c1db66a9758826c007d7c3a17c20b6c9672cb32fd8e97a2352b9a998c7d7773"
-    },
-    {
-      "path": "dist/assets/synth/bank.js",
-      "size": 25630,
-      "sha256": "d80834447994a9c0e37e4d08d485379acb8002352c14b9d9d7d157ac1fee8043"
-    },
-    {
-      "path": "dist/assets/synth/binding-ui.js",
-      "size": 43778,
-      "sha256": "8aabb6ddeec5ecd53dd7f291b2a56534a39620167de002b0756093c728baa1b7"
-    },
-    {
-      "path": "dist/assets/synth/bindings.js",
-      "size": 24970,
-      "sha256": "dc3a6032680162194c6fae04968a18dff9cf2b1b15fed2b48aef0bd42495bf3b"
-    },
-    {
-      "path": "dist/assets/synth/conflicts.js",
-      "size": 5298,
-      "sha256": "42bcab8022ffe8dac210f35f76c9e072766022a793eeb466664df46c06e0746c"
-    },
-    {
-      "path": "dist/assets/synth/deriver.js",
-      "size": 43704,
-      "sha256": "655a6ff172b4a621ab97fdbb3c24d126a881646e9ed0ef78dbb7b31d54c4e35b"
-    },
-    {
-      "path": "dist/assets/synth/diagnose.js",
-      "size": 20734,
-      "sha256": "2d1968063db9db31083823bbf83ea7503f5c69630e37aa69ee974c86f5a38700"
-    },
-    {
-      "path": "dist/assets/synth/discover.js",
-      "size": 9976,
-      "sha256": "3d48812d4af8ff4114816f74354c3bb090ad0bf3f12a83c230df2815b5aa0ec7"
-    },
-    {
-      "path": "dist/assets/synth/exact.js",
-      "size": 5372,
-      "sha256": "f7835eadf7d43ea0e8a1385b7bb9a3c7473cfecc28841773ad9806cf0b67a568"
-    },
-    {
-      "path": "dist/assets/synth/graph.js",
-      "size": 59051,
-      "sha256": "ec6fe2f47c56617e8cba548aa8e2cd31edf90176658c52c2c3eaaeafed3cc9a6"
-    },
-    {
-      "path": "dist/assets/synth/ident-panel.js",
-      "size": 83996,
-      "sha256": "a930d5bdbfbeab75545f0d852a0647914c47dbf25772d01b23ca34a2d4b843aa"
-    },
-    {
-      "path": "dist/assets/synth/ident.js",
-      "size": 33187,
-      "sha256": "79b68a3ff4d8902c2d08dfac2804a8608bc52f2db1f37418fa796a8716673373"
-    },
-    {
-      "path": "dist/assets/synth/kernel-ui.js",
-      "size": 6756,
-      "sha256": "a727f3b39bf73ab0d329d62a3fff078d0215f984d7c5eb841c5c2e8cd5e9aaa2"
-    },
-    {
-      "path": "dist/assets/synth/kernel.js",
-      "size": 5386,
-      "sha256": "abad53490aea0ba6f209bd28a7ed6ea4c1c1f14aadcd370e22092b3f28a3ad51"
-    },
-    {
-      "path": "dist/assets/synth/large-import.js",
-      "size": 17596,
-      "sha256": "746e287213edb7bc00c104e6af0b5b8d51910c07fae6edfeb9440b7c8ab038e8"
-    },
-    {
-      "path": "dist/assets/synth/linalg.js",
-      "size": 7302,
-      "sha256": "d73b93f89c7f52a7775225219d858056cc333599d751bb4242b2841bb9fd5152"
-    },
-    {
-      "path": "dist/assets/synth/ode.js",
-      "size": 5923,
-      "sha256": "3bfb8bf390f87ea14ffc7ed0833fb3cc3b924fbda81f210b0a970d05eec99a72"
-    },
-    {
-      "path": "dist/assets/synth/optimize.js",
-      "size": 8881,
-      "sha256": "47c458be72eeeff2a2f70f31c058d293da87254750f14fb0ea01425d57dff0da"
-    },
-    {
-      "path": "dist/assets/synth/presets.js",
-      "size": 7370,
-      "sha256": "b92fafa692563f5240a7dfcf1bd295de5ea1bfc2d1bcf731ebc0913ab38129ae"
-    },
-    {
-      "path": "dist/assets/synth/problem-lift.js",
-      "size": 64123,
-      "sha256": "2f6c35c31f4113c8335266a2c199941429169a97e70591e9d8fda768f755e2f2"
-    },
-    {
-      "path": "dist/assets/synth/problem-ui.js",
-      "size": 5779,
-      "sha256": "3229337b7fa5dc237747e97dde46b230f48ad806a000b39c125907dafedccf90"
-    },
-    {
-      "path": "dist/assets/synth/problem.js",
-      "size": 262086,
-      "sha256": "ede20bc28c445a22487cfd2009e2f1c06d9dba89fc5632c071ef5ea0f2034519"
-    },
-    {
-      "path": "dist/assets/synth/propagate.js",
-      "size": 22938,
-      "sha256": "2c7d04c4a8175c14bed1a09f7e0dc0ed7475fe8da363441b9ba9b8dc44bc3400"
-    },
-    {
-      "path": "dist/assets/synth/solver.js",
-      "size": 13503,
-      "sha256": "a57f00e4b73389c6953191b7a0aa8e2ce2ce8c1520fba4c1363971b2b31a56e2"
-    },
-    {
-      "path": "dist/assets/synth/symbolic.js",
-      "size": 46840,
-      "sha256": "8545065f292644043863cac626593ce8997680d62aff36768d92a18725d076e7"
-    },
-    {
-      "path": "dist/assets/synth/synth.css",
-      "size": 20009,
-      "sha256": "859c0ad2c2662a6dd515aca4553825b20735bd4a6ca3c51f8783a94c54247680"
-    },
-    {
-      "path": "dist/assets/synth/synth.js",
-      "size": 20971,
-      "sha256": "c08444b39a4b8e1d13e01b981f4a7117a45be955dc54101a0d0286ee6ee19dfb"
-    },
-    {
-      "path": "dist/assets/synth/ui.js",
-      "size": 41203,
-      "sha256": "45ee9dd1528af32d5223772920cf616fa9bbdb42fc8011584c8848c429e3f9a4"
-    },
-    {
-      "path": "dist/assets/synth/unify-ui.js",
-      "size": 9937,
-      "sha256": "30c0bcd1375e8c992592948e98ec2d819842bbfbc4d55796d307d5d0e93426da"
-    },
-    {
-      "path": "dist/assets/synth/unify.js",
-      "size": 84369,
-      "sha256": "042b5446b069c13d845c68115623b2a4b5f2c1d6f469f148d9216e3e86adabe5"
-    },
-    {
-      "path": "dist/assets/synth/units.js",
-      "size": 4999,
-      "sha256": "7cffea52688cd403b5d855c4296a55a737a914229b919088ef86cc1f1f455b64"
-    },
-    {
-      "path": "dist/assets/synth/v22-archetype-synth.js",
-      "size": 6065,
-      "sha256": "561185694b087464f094d1169f2aadcebf7a5e2f9544bf01671642bc752ee07b"
-    },
-    {
-      "path": "dist/assets/synth/v22-data.js",
-      "size": 1074164,
-      "sha256": "b80e32fba4aed63d7e2c36f0ca8df99950ac468b0f9c2257ee633a5df328681a"
-    },
-    {
-      "path": "dist/assets/synth/v22-ui.js",
-      "size": 10172,
-      "sha256": "06f1b791b65fed03d9b37d80019a034a8427ebd81e01642ec9bc0f10de6a4aeb"
-    },
-    {
-      "path": "dist/assets/tex.js",
-      "size": 12191,
-      "sha256": "e14d3e5b6a9477a6d47cc08ce21eb242ce2e3d9011142cc1be12a8c0fa1e116e"
-    },
-    {
-      "path": "dist/assets/theme-boot.js",
-      "size": 1132,
-      "sha256": "677a90b09cf1aa72283e850c60554ef13b5e0257f2e06f209b9e6329f1fa5dc8"
-    },
-    {
-      "path": "dist/assets/theme.js",
-      "size": 5486,
-      "sha256": "5ce43b12d756cae8d6585036d5b52c972e3f6ec62db9d499622924c619173903"
-    },
-    {
-      "path": "dist/assets/themes.css",
-      "size": 20168,
-      "sha256": "4f9819d445934dca306bccdccbb41f4103ec352abc4475f5e2888f8f524019a2"
-    },
-    {
-      "path": "dist/assets/ui/a11y.js",
-      "size": 2869,
-      "sha256": "2c467f65691e17cb4c72e9b208edb02bf1ad5706c1452cc2ad599b89340c3ed3"
-    },
-    {
-      "path": "dist/assets/ui/catalog.js",
-      "size": 7949,
-      "sha256": "99ffe93c98337b73f691408fbb0406631e0f7ec3185b17b42af0e989cdf45f9f"
-    },
-    {
-      "path": "dist/assets/ui/data-panel.js",
-      "size": 21343,
-      "sha256": "b1f9fbae0c2c2320a25c9785c2685842569f7de40624ffa701d04e1db5f52eb5"
-    },
-    {
-      "path": "dist/assets/ui/handoff-panel.js",
-      "size": 2804,
-      "sha256": "3d768d0310306b8e60a5832d6630e2e0487973ce4ec5b62a861cdb58fc488666"
-    },
-    {
-      "path": "dist/assets/ui/sim-targets.js",
-      "size": 2133,
-      "sha256": "696a9a6da7ae9e086e5bb5d30f3d0f90b9df8da0fad475baf1e90a3dfe157ee9"
-    },
-    {
-      "path": "dist/assets/understanding/c1_lexicon.js",
-      "size": 8841,
-      "sha256": "82abf7de777e87afdac8c6bb94fed12fdbf9dd40dd062f9098ed7d518e79b91a"
-    },
-    {
-      "path": "dist/assets/understanding/c2_semgraph.js",
-      "size": 7448,
-      "sha256": "a980255a796dca3fb6cb927f27d39bde1985d5947ba06eee83bca97de8cb52c0"
-    },
-    {
-      "path": "dist/assets/understanding/c4_quant.js",
-      "size": 13436,
-      "sha256": "7394af86cf4ee7f84e31dab97ae70ddd0e456905ecd7f996e50ac0d083e59e90"
-    },
-    {
-      "path": "dist/assets/understanding/c5_laws.js",
-      "size": 13230,
-      "sha256": "986fe7285ab2b8504493238b2d67257cbd6c83c524a070e5b87939cf134b257b"
-    },
-    {
-      "path": "dist/assets/understanding/pipeline.js",
-      "size": 4360,
-      "sha256": "7fa2480efbf63dfe5b39f1347498c41b206bc89c832e2f1cc7a58e4f488c3a6c"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/05103e2a779c.woff2",
-      "size": 21032,
-      "sha256": "5eb09b5ac0e28b67c2f041c8ba6d244604ca0c0980d65912ab2d47fed84ddc31"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/0d14c2b1d935.woff2",
-      "size": 14648,
-      "sha256": "7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/0d985700e838.woff2",
-      "size": 22128,
-      "sha256": "5a51946dfffa82972bc98745359c46761515641fda557c25116459a9f83da4a7"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/41fe32a095c1.woff2",
-      "size": 11604,
-      "sha256": "290e6267dd833bf5f899eba4c29ad0a9b09dbe53f6075b18af38057159e1ff20"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/4a5b7f891bb8.woff2",
-      "size": 6972,
-      "sha256": "3febe5c7f22e4b07b4552738673c3dbe8bced2dc5f48b866edf7ccd9552d109a"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/50b38ac10a61.woff2",
-      "size": 5852,
-      "sha256": "aeaa5b49508dca08599d12f8782b5d24366418d8dfc57d391589458dbe8b0d77"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/5c660bba0cb8.woff2",
-      "size": 5340,
-      "sha256": "afe2b708d2857614368aaa41aff592e2eac2395ca40efc101381741f141bc5be"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/635247dc35c1.woff2",
-      "size": 6012,
-      "sha256": "c634bd5a48b1b2891f1ceab494f4322229ca28a36ff2e49e75e88f0defb902be"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/64e25ee360dd.woff2",
-      "size": 13400,
-      "sha256": "18f641271b1393a07e1cc09e3528b1abcf4eb7294b454c8a3561d1455abb12c6"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/650393124ff6.woff2",
-      "size": 8324,
-      "sha256": "1431edf60f08a3d3c88c83a2919cfce1b53149939375adb2ac4f587efeed80af"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/6a6431245d46.woff2",
-      "size": 32608,
-      "sha256": "ff4f17d21930e36d6d93baba663e624cb767afc3feebf7adaebd82242638de05"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/784de6648fe5.woff2",
-      "size": 13356,
-      "sha256": "7ba7a2b0f611cda114878d9412ed356481ee5232c7b188ac2fad4d01dd6c4263"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/9a0d81b028d9.woff2",
-      "size": 6912,
-      "sha256": "f8c22ec1804bd6966b70f43ac7c327025645b4c09597117fca2a5a6c750106fe"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/a3a592574e5a.woff2",
-      "size": 14904,
-      "sha256": "6e618344335cc436ffd25deba4f4cb5a60ca6c3a4832e67f236ca43922f74eea"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/ad94e0845b56.woff2",
-      "size": 12384,
-      "sha256": "d0014821252a8a770bf7551641572f239a8ede83d75652d84fef0c3627751baf"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/c6ab97fead73.woff2",
-      "size": 34928,
-      "sha256": "8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/f4a3515c6e84.woff2",
-      "size": 8456,
-      "sha256": "ef2d8c602770429638da4674c489da3375542ec5c9b856d0623060025831b59c"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/f4c9a06fcf0d.woff2",
-      "size": 5348,
-      "sha256": "a0e4fc6b0fbad87effb4dcf57955b5b5112ab7c7c07c3722d47cb50b4f8f32ef"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/fe23a35d5845.woff2",
-      "size": 13240,
-      "sha256": "5a621c5598a31392555104ccdc41a46c3104f1cc22666024a8afb881ca9adaab"
-    },
-    {
-      "path": "dist/assets/vendor/fonts/fonts.css",
-      "size": 9856,
-      "sha256": "7ff0b0ab1963473eee2fa3bd01707c0af1c296d3015a902fc0095f356c5a20a8"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
-      "size": 28076,
-      "sha256": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
-      "size": 6912,
-      "sha256": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2",
-      "size": 6908,
-      "sha256": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Fraktur-Bold.woff2",
-      "size": 11348,
-      "sha256": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Fraktur-Regular.woff2",
-      "size": 11316,
-      "sha256": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Main-Bold.woff2",
-      "size": 25324,
-      "sha256": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2",
-      "size": 16780,
-      "sha256": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Main-Italic.woff2",
-      "size": 16988,
-      "sha256": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Main-Regular.woff2",
-      "size": 26272,
-      "sha256": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Math-BoldItalic.woff2",
-      "size": 16400,
-      "sha256": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Math-Italic.woff2",
-      "size": 16440,
-      "sha256": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_SansSerif-Bold.woff2",
-      "size": 12216,
-      "sha256": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_SansSerif-Italic.woff2",
-      "size": 12028,
-      "sha256": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_SansSerif-Regular.woff2",
-      "size": 10344,
-      "sha256": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Script-Regular.woff2",
-      "size": 9644,
-      "sha256": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Size1-Regular.woff2",
-      "size": 5468,
-      "sha256": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Size2-Regular.woff2",
-      "size": 5208,
-      "sha256": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Size3-Regular.woff2",
-      "size": 3624,
-      "sha256": "73d591271b1604960cb10bb90fee021670af7297017e0e98480b332d11f51995"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Size4-Regular.woff2",
-      "size": 4928,
-      "sha256": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0"
-    },
-    {
-      "path": "dist/assets/vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2",
-      "size": 13568,
-      "sha256": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b"
-    },
-    {
-      "path": "dist/assets/vendor/katex/katex.min.css",
-      "size": 21201,
-      "sha256": "f0dbfcc2940b4d788c805c1a1e117e898d2814b0f1a52bf16640543216e0964d"
-    },
-    {
-      "path": "dist/assets/vendor/katex/katex.min.js",
-      "size": 275414,
-      "sha256": "e6bfe5deebd4c7ccd272055bab63bd3ab2c73b907b6e6a22d352740a81381fd4"
-    },
-    {
-      "path": "dist/assets/vendor/three-warning-filter.js",
-      "size": 522,
-      "sha256": "af8618008eaed79742880ba19d03b56d27d4ca5452650fa9bac90663b6db4cdc"
-    },
-    {
-      "path": "dist/assets/vendor/three.min.js",
-      "size": 669884,
-      "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
-    },
-    {
-      "path": "dist/assets/version.js",
-      "size": 521,
-      "sha256": "43d96261df1cc7292dc25b181fc692b801143fca4532d8b9a2f2b62e9ad11134"
-    },
-    {
-      "path": "dist/assets/workbench-m2.js",
-      "size": 12687,
-      "sha256": "b4af4e1ef5404aa6ea6bdb3d30ac0c2362d3670daaafe362e13128160987d4d0"
-    },
-    {
-      "path": "dist/assets/workbench.css",
-      "size": 12181,
-      "sha256": "f6fa02150fad1c4d8c4c3f11fe31d9c9b29b08af66fb4a24789e1a05922724ae"
-    },
-    {
-      "path": "dist/assets/worker.js",
-      "size": 2073,
-      "sha256": "7e476710632ae25a059c5d33636ccc3e021c06ca9b26166cc8f0b1cb0ed1b4fc"
-    },
-    {
-      "path": "dist/assets/xray.js",
-      "size": 7638,
-      "sha256": "e9d57729c3d14d7d55d6dc2eb27108396b8ae9bd0a923f55db0af1457ce45d46"
-    },
-    {
-      "path": "dist/atlas.html",
-      "size": 5624,
-      "sha256": "94d0660329b3f826f4dd6ed417a41f3819c07e3cb4aa956fce7a13dafd5900e5"
-    },
-    {
-      "path": "dist/captain/CAPTAIN.md",
-      "size": 4099,
-      "sha256": "7b1e4427cb2a5360ea6b56ac831c77050616c8c0c1e33cc510102b072321a55b"
-    },
-    {
-      "path": "dist/captain/CASES.md",
-      "size": 6214,
-      "sha256": "f9b1b17d8613f4ab1714eb71d1cc0a0b432e364725b864233f96740ed7f2df91"
-    },
-    {
-      "path": "dist/captain/CHECKLISTS.md",
-      "size": 4668,
-      "sha256": "44884d52621e5d1077cb1828712ee4503c51569a18c628511754fceeaa806438"
-    },
-    {
-      "path": "dist/captain/COMPENDIUM.md",
-      "size": 27162,
-      "sha256": "fb8a1538fd0ca5a070c4b67cac201989c1dddca19390749a55cb048bdaf77ff7"
-    },
-    {
-      "path": "dist/captain/METHOD.md",
-      "size": 13210,
-      "sha256": "6d51ec80ab46606d5d5f3105a733f2d1989b67ba6f0fb2f42dba51910d371d59"
-    },
-    {
-      "path": "dist/captain/PLAYBOOK.md",
-      "size": 9105,
-      "sha256": "2d181357df00c13ca9243349d046a2f01d22c19090541e24a944986fa1d81485"
-    },
-    {
-      "path": "dist/captain/PROMPTS.md",
-      "size": 7180,
-      "sha256": "c79620cabfc749f68d159244c8332b83e83f1193115e981994c6e7928ca10900"
-    },
-    {
-      "path": "dist/captain/README.md",
-      "size": 7246,
-      "sha256": "cdaf5655d536493f32f5a4cbe6646a0a329ff4097509ca4646eab8393168a8a8"
-    },
-    {
-      "path": "dist/captain/RESEARCH.md",
-      "size": 15065,
-      "sha256": "d8a666253526826273ae9cbd3c646748176c1b6dce1e32a7b7e8e891fd1fb7e2"
-    },
-    {
-      "path": "dist/captain/SCHEMAS.md",
-      "size": 7004,
-      "sha256": "92144b521d0e7e5a364ada701ee115bd69fe4514be72a581aaaea0ffa70d0b62"
-    },
-    {
-      "path": "dist/captain/TEMPLATES/decision-brief.md",
-      "size": 1029,
-      "sha256": "571997df46fce7832977cdeb2417c739082b6c07e99e210b64b1f814b2557d1d"
-    },
-    {
-      "path": "dist/captain/TEMPLATES/experiment.md",
-      "size": 622,
-      "sha256": "d86311305f4552e966e0ee0ed7a64e29080b6015f09ba4c6a485893a9bf4cd64"
-    },
-    {
-      "path": "dist/captain/TEMPLATES/intake.md",
-      "size": 799,
-      "sha256": "5a74d9c70725b8499565dbc3075b397cada82a6e66f050e4584f198253c0d9dd"
-    },
-    {
-      "path": "dist/captain/TEMPLATES/model-card.md",
-      "size": 1072,
-      "sha256": "62e7c83603d112e28d0d930359bf177a72a0cdb4cb5fc660338704d8717d8740"
-    },
-    {
-      "path": "dist/captain/TEMPLATES/ontology.md",
-      "size": 1281,
-      "sha256": "cd6b31139c303c8841bcbc7bada9bf9e09a5d9c8e694a2a678b98ea28360db0c"
-    },
-    {
-      "path": "dist/captain/TEMPLATES/source-ledger.csv",
-      "size": 394,
-      "sha256": "e9d50881f7c76436f7296f46a2a890fb2aeceb9eccf5cc85e5015ec424fe33a6"
-    },
-    {
-      "path": "dist/data-demo.html",
-      "size": 11388,
-      "sha256": "07bcb0c290786be47efe645f6fa2260543fada2c5532ee37929463da1e19b1d9"
-    },
-    {
-      "path": "dist/data/atlas/archetype-bindings.json",
-      "size": 1655,
-      "sha256": "1a64e86b51f5cdd7d27c5a0590162e4387c4c908252fccecde7d8eb641680207"
-    },
-    {
-      "path": "dist/data/atlas/archetypes.json",
-      "size": 249449,
-      "sha256": "8efe6d568b7322ec6a75ba39e0ce33ec50c334d46c1b7ae8c3131110c77d26ab"
-    },
-    {
-      "path": "dist/data/atlas/decisions.json",
-      "size": 3228,
-      "sha256": "b7d2ed7508098e885db0832ba713785941170fd80cb01e555a494e255c944cbf"
-    },
-    {
-      "path": "dist/data/atlas/math-defects.json",
-      "size": 521,
-      "sha256": "d74d44ffd55c21e465ee66f59d6624b8c0e1a16019b133584c752dbb2551dca4"
-    },
-    {
-      "path": "dist/data/atlas/param-map.json",
-      "size": 28113,
-      "sha256": "91ba692dd4839374daae768a2b084aa706e3cc038db434d342983fb9a8c5e890"
-    },
-    {
-      "path": "dist/data/atlas/value-bank.json",
-      "size": 1788022,
-      "sha256": "80171598c7b0d038466dd59f25c32440bc8b0503a489d0d1624bc595d8aacea0"
-    },
-    {
-      "path": "dist/data/contracts/fr-coupling-candidates.json",
-      "size": 38623,
-      "sha256": "b2bec94575b0980075a08c45cfc7902311fa630f58fe746fce9dd4ca41b0ea5b"
-    },
-    {
-      "path": "dist/data/fixtures/fr-index-sets.README.md",
-      "size": 15783,
-      "sha256": "b330e6cea3b0aec53341b81608acf5a5d2f30d9be9d2069f51ffae15f489a6f7"
-    },
-    {
-      "path": "dist/data/fixtures/fr-index-sets.json",
-      "size": 6469,
-      "sha256": "b5c9334cad88395634b058b65c43c7e6520258d9090f6c6bb7b13d038372ff5e"
-    },
-    {
-      "path": "dist/data/fixtures/fr-payload-subset.json",
-      "size": 79629,
-      "sha256": "101c752ed4b9a6e8ee42f4b863b32531c96dd5fe84bfb2cc72c401c811d5e5ec"
-    },
-    {
-      "path": "dist/data/fixtures/make-fr-subset.py",
-      "size": 4490,
-      "sha256": "c76b372890e9753e32d698575439069efe2e718512cc054956896768b5ff338b"
-    },
-    {
-      "path": "dist/data/fixtures/make-nl-subset.py",
-      "size": 7793,
-      "sha256": "e24a40bf033665b240a27dab899edb7dc038b284011e3c60c69198f582e1a8ad"
-    },
-    {
-      "path": "dist/data/fixtures/nl-payload-subset.json",
-      "size": 35890,
-      "sha256": "f3f35d251868e6bbfc4234a3f6eface230fbfdc576581789fd86ddd97f376284"
-    },
-    {
-      "path": "dist/data/fixtures/nl-shape-note.md",
-      "size": 5798,
-      "sha256": "88b7c1d4c1bd75ae35c5eab575dcafb7d75bc2c327254cba5f14787897460025"
-    },
-    {
-      "path": "dist/data/fixtures/problem-index-letters.json",
-      "size": 2370,
-      "sha256": "06544e11cbb6419043b44cf67ea53d222b6662c43e5e3bc68509b93a66aa8ca7"
-    },
-    {
-      "path": "dist/data/gaps/fr-problem-forms.json",
-      "size": 7744,
-      "sha256": "ab0e6b2970d58d995ed440d67b016ca150adf8746443a52b593f8b3bc267b4ff"
-    },
-    {
-      "path": "dist/deploy-manifest.json",
-      "size": 29644,
-      "sha256": "574552b6726bb3236bf5cc8e648981f9de9303e6f12bef3bb36771aa4b4b3733"
-    },
-    {
-      "path": "dist/index.html",
-      "size": 16658,
-      "sha256": "5b4a884464ccfed24944ce4e42d192dd04a5bc5442852c64fc673685cca00e44"
-    },
-    {
-      "path": "dist/integration-demo.html",
-      "size": 21226,
-      "sha256": "fd4fadc0cf85117becd9fb968324c3be3a00023480b7947973a40a096249a6f6"
-    },
-    {
-      "path": "dist/integration/energyholland3.progs.pro.json",
-      "size": 1805,
-      "sha256": "94e387304fbcb4e5db0055d1e0228c78e2fd35b315feec90afc8163d191f5a86"
-    },
-    {
-      "path": "dist/llm-selftest.html",
-      "size": 12188,
-      "sha256": "2b0870779878abe1709db869014f6927a4b140d598588752f8fb2ee3a93037b2"
-    },
-    {
-      "path": "dist/mathesis.html",
-      "size": 21412,
-      "sha256": "9a7ace7a8ccb786f1fc7b281c411e9eb7397888f1a179f11d25559640c7f719b"
-    },
-    {
-      "path": "dist/nexus.html",
-      "size": 10400,
-      "sha256": "71ba7642767c9fbe5ce243a7c3928005e0f4d091ad0828ab0d2e979dc301f26b"
-    },
-    {
-      "path": "dist/solver.html",
-      "size": 15999,
-      "sha256": "144bde430d791a2570d1f7d0c7d627f6c7a118d3ac463068615e3a256d36256c"
-    },
-    {
-      "path": "dist/synthesis.html",
-      "size": 28606,
-      "sha256": "1e94567c25a103824f35da4c1433f2e43008c13733ddfc2fa534abf63433b3b3"
-    },
-    {
-      "path": "dist/u3ve-mathesis-standalone.html",
-      "size": 2081126,
-      "sha256": "568f94299f2f78a3afeb131bda7481bc654985df621e64831bac3efb6da37a25"
-    },
-    {
-      "path": "dist/u3ve-nexus-standalone.html",
-      "size": 1601301,
-      "sha256": "43af66216f0d5a672f9361c0d8e2ac8d7b80a95c2847dabb181076045c14fdaf"
-    },
-    {
-      "path": "dist/u3ve-solver-plus-standalone.html",
-      "size": 6777926,
-      "sha256": "71c6f8db0713883704c22b27159e55dc569d39a959602259702a5b6b0446cd5c"
-    },
-    {
-      "path": "dist/u3ve-solver-standalone.html",
-      "size": 1040479,
-      "sha256": "d1f00938b3f19dab75471638824e4440665f938b55ad95325b0ba8068c34cfc8"
-    },
-    {
-      "path": "dist/u3ve-standalone.html",
-      "size": 3541767,
-      "sha256": "79c965d9addf1e4250ffe6f28eecd50132ca3a6e6e924ebd85e12259c2149894"
-    },
-    {
-      "path": "dist/u3ve-synthesis-standalone.html",
-      "size": 4275915,
-      "sha256": "7c42c3f66bd1f8b381d0eaf230c53fc136fec2e22c9e1b64500a818e8ef08aaa"
-    },
-    {
-      "path": "dist/universal-demo.html",
-      "size": 9670,
-      "sha256": "39495a39062a59fb8af72b123e9e13d189184ba4a681984e7618c9c5358a4ec2"
-    },
-    {
-      "path": "dist/workbench.html",
-      "size": 3970,
-      "sha256": "b4fb9938a337b38f9e4fea315a506eadb8bde8287d4fa36d43bdd87fc595d991"
-    },
-    {
       "path": "fixtures/containers.json",
       "size": 1124,
       "sha256": "db8e83024e8a379553139a4e035818c688184ff8feb6ff56f7d8f432a743796a"
@@ -3537,6 +2137,11 @@
       "path": "requirements.txt",
       "size": 165,
       "sha256": "004c8e806775455b9e2f25568610127ecc29630befd546efe2745a3ada7373d3"
+    },
+    {
+      "path": "requirements.v32.json",
+      "size": 11885,
+      "sha256": "831d00175127a0c9bec29f8c6d6355bf579859fd6ee85427232a8317e21e520e"
     },
     {
       "path": "research/SYNTH_V15_LITERATURE.md",
@@ -4760,8 +3365,8 @@
     },
     {
       "path": "tools/build-release.py",
-      "size": 7907,
-      "sha256": "d8b46c764d77ae4ca4045cb011ca9877877231ccf1177c45a28727a37959bf6d"
+      "size": 10169,
+      "sha256": "e12b5625d79169dfe50b120d9974960e7e36a2d1eeb634304fdf7b1736b71a4f"
     },
     {
       "path": "tools/build-solver-plus-standalone.py",
@@ -4794,9 +3399,19 @@
       "sha256": "9c6b2568d49b122c249ae3869d9378d8fec38e54e0fafec3908dd7c1dcf73b94"
     },
     {
+      "path": "tools/completeness-gate.js",
+      "size": 3296,
+      "sha256": "88b7d85546d528e9239601a36cd0f029ebfc7b57d52b61f1b88348afcce62de0"
+    },
+    {
+      "path": "tools/complexity-ratchet.js",
+      "size": 2875,
+      "sha256": "ff86e39052c1aa78dcc04dd93a257b45a8c680f23142f3afa8d888760c1dd755"
+    },
+    {
       "path": "tools/complexity.js",
-      "size": 4503,
-      "sha256": "2da3e754f65eef61dd511d101ca431448866ca1ffdb24b8d18426f6a55d5c345"
+      "size": 5086,
+      "sha256": "18ec152e70fbec1dc6984a99d4a680eaab0996394f17c90b12a3ceaf7cd527f5"
     },
     {
       "path": "tools/corpus/__init__.py",
@@ -4865,8 +3480,8 @@
     },
     {
       "path": "tools/dead-node-crawl.py",
-      "size": 25190,
-      "sha256": "94bcb002190f97939c4ae2b88c505029187649ec30e820f0d084bc1f7f0a4a3a"
+      "size": 25970,
+      "sha256": "4b55bd38513f6443d6c11884e74742a1987a604c37bf4b9c731a668df4cf16c3"
     },
     {
       "path": "tools/deep-e2e.py",
@@ -4892,6 +3507,11 @@
       "path": "tools/determinism-check.js",
       "size": 3291,
       "sha256": "dd1a4cb9fbb1b429cc4321ef1d7bb0c43b5e9b867118372190165d2545510f20"
+    },
+    {
+      "path": "tools/dist-parity.js",
+      "size": 4023,
+      "sha256": "c8c8bf3a8131cb160ea5e67847f4c8817a3e5886cac7d38f42d37aee20e7533e"
     },
     {
       "path": "tools/e2e.py",
@@ -4935,8 +3555,8 @@
     },
     {
       "path": "tools/gates.sh",
-      "size": 13232,
-      "sha256": "0c536a27e90d987c133a1e41fb6052ff1d9d3149ebd8826fdebe2b74bcea1ad3"
+      "size": 13329,
+      "sha256": "9b2bb9791eb4d3ca1f2a634e5374b21793a978d20c5508e2f1c246faa00319c3"
     },
     {
       "path": "tools/gates/anti-fixture.js",
@@ -5179,6 +3799,11 @@
       "sha256": "866b7d85f316039feeba423ea32aeb7ce3b5aa8408c5899573c4a93ac631a81e"
     },
     {
+      "path": "tools/release-gate.js",
+      "size": 6947,
+      "sha256": "8c40891b64bc2c97ab7635a9b62028c681aa3393719b55bc72ac0ed6a5e07170"
+    },
+    {
       "path": "tools/s1-check.js",
       "size": 4353,
       "sha256": "7d287a70783a7abd2db1e2ae298fa3aa03d39704fd7700a8329fb85d2ac6290d"
@@ -5405,58 +4030,58 @@
     },
     {
       "path": "ui-audit-v9/arctic.png",
-      "size": 509276,
-      "sha256": "5a14bbd88a5c38d7ae42ebd92033e4ff644b9072f1ca53245ad5c61a87dfa419"
+      "size": 509142,
+      "sha256": "cd38878bdc86b815ee695b9e8470695c74ae41382acf2a2db65b20c4f5f4907b"
     },
     {
       "path": "ui-audit-v9/atlas-paper.png",
-      "size": 436349,
-      "sha256": "e42a4be06ed6107f785ee3433030e1888affd4f73d9381b79508eccdcc0f1841"
+      "size": 436313,
+      "sha256": "a41ede103382c612d8a4abc12f0f1d532d00978f9139d9a5d7ea3ff8615d5e9f"
     },
     {
       "path": "ui-audit-v9/graphite.png",
-      "size": 634986,
-      "sha256": "92347d29d30ce40955e78cc9c4493565b8e60a38a066f75d1d821050a392bdd7"
+      "size": 635619,
+      "sha256": "4dc5f9869fa6746cc0665b2e19edd61af5e9caa8ecb05a1b3cc2c861e85693d9"
     },
     {
       "path": "ui-audit-v9/lilac.png",
-      "size": 505473,
-      "sha256": "a16557ff7e68b407fa5b0e3fff8bf4995d729ca95a9e9c5e13b01aefc2a6beb4"
+      "size": 505765,
+      "sha256": "eef0ec13f86aa5df0ec439df881421c8cbef74a9207344633e68fd073a366c8a"
     },
     {
       "path": "ui-audit-v9/midnight.png",
-      "size": 632508,
-      "sha256": "49adb6a3b11480ce1d365ba0fda9af9d21add15cc83fc1e03186e82cda5bfbc3"
+      "size": 632448,
+      "sha256": "aaad57cd9be499751be78defae72c4a34954958d637487e62749f077909f2b35"
     },
     {
       "path": "ui-audit-v9/neon-cyan.png",
-      "size": 632122,
-      "sha256": "4d24b5ab51b15d3adaa6252af39d1bbf07d0231b0815e0505da4502d08beae87"
+      "size": 633444,
+      "sha256": "2c13d4445fefecb3f7e979ea32bac9876bbe561ebb23d3a219fe0a9161d1a779"
     },
     {
       "path": "ui-audit-v9/neon-emerald.png",
-      "size": 626294,
-      "sha256": "fa00f5215c858263d37ee18f341f472bf35d039104fec4222ad3a1c531b0c5a1"
+      "size": 626309,
+      "sha256": "668fc42d29e1a30133024d7aadd1a1403aca6568020f3ec9c498c0030eaeb2fd"
     },
     {
       "path": "ui-audit-v9/neon-magenta.png",
-      "size": 650994,
-      "sha256": "5ecdcc19735fe2a8340635db6ac4ffb514cc0c400a1829b41c0ba01465c9c57b"
+      "size": 651017,
+      "sha256": "34f1ac65be3e3bed4532cb80c3c6550e5683236ed270bb08c47a47281dbf0f06"
     },
     {
       "path": "ui-audit-v9/neon-solar.png",
-      "size": 630585,
-      "sha256": "ce2d45d7455be5e66a62c0c05446b4ff1cd482f991544b5780bec421b29d6441"
+      "size": 630992,
+      "sha256": "317e1a3347b06ad2c255d1a89bb3bed225df692fb9c96bf84132245ddc6a40da"
     },
     {
       "path": "ui-audit-v9/paper.png",
-      "size": 532781,
-      "sha256": "5d6cb48fb46e878045cb342103214948b11b2a4ac3361a7b0c79403e45393687"
+      "size": 533104,
+      "sha256": "e59e9a6f03158608ce47b69e689bb4a80b533dc559fe4d13c755426d5a18086d"
     },
     {
       "path": "ui-audit-v9/sand.png",
-      "size": 533193,
-      "sha256": "93ab492b2633d0f64dcc373ef5392f203f148beb650570859842afeb23964547"
+      "size": 533592,
+      "sha256": "f6a0f6525382b44e86469cbc345f370aa157539e9a90f007ab3f08843a5893d2"
     },
     {
       "path": "universal-demo.html",
@@ -5495,7 +4120,7 @@
     }
   ],
   "counts": {
-    "files": 1098,
-    "bytes": 82187492
+    "files": 823,
+    "bytes": 48766152
   }
 }

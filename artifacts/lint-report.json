@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.lint/1.0",
- "at": "2026-12-25T00:54:33.740Z",
+ "at": "2026-12-25T01:53:32.473Z",
  "checks": [
   {
    "id": "ARCH-01",
@@ -8,7 +8,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "ARCH DEPS PASSED · 176 modules, 3 internal edge(s)",
-   "durationMs": 835
+   "durationMs": 815
   },
   {
    "id": "ARCH-02",
@@ -31,8 +31,8 @@
    "file": "complexity.js",
    "rc": 0,
    "status": "PASS",
-   "detail": "COMPLEXITY REPORT · 887 warning(s) · artifacts/complexity-report.json",
-   "durationMs": 1200
+   "detail": "COMPLEXITY REPORT · 765 warning(s) · artifacts/complexity-report.json",
+   "durationMs": 915
   },
   {
    "id": "MOD-04",
@@ -40,7 +40,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "LOC BUDGET PASSED",
-   "durationMs": 34
+   "durationMs": 30
   },
   {
    "id": "SEC-HTML",
@@ -48,7 +48,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECURITY CHECK PASSED · 0 reviewable warning(s)",
-   "durationMs": 316
+   "durationMs": 328
   },
   {
    "id": "UI-03",
@@ -56,7 +56,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "UI-BINDING CHECK PASSED · 15 checks",
-   "durationMs": 280
+   "durationMs": 253
   }
  ],
  "failed": 0

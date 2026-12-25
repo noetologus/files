@@ -175,6 +175,7 @@ def run() -> int:
             clicked_keys = set()      # dedupe: a control is attempted once
             exercised = {}            # key -> how it was exercised (coverage, honest)
             actionable = {}           # key -> label, every actionable control the crawl could see
+            tags = {}                 # key -> tag, so "buttons" is a real subset
 
             def crawl_state(tab_label, budget):
                 """Exercise the controls this state shows.
@@ -196,6 +197,7 @@ def run() -> int:
                         key = (tab_label, row["path"])
                         if row["actionable"]:
                             actionable.setdefault(key, row["label"])
+                            tags.setdefault(key, row["tag"])
                         if key in clicked_keys:
                             continue
                         if target is None:
@@ -367,7 +369,7 @@ def run() -> int:
             entry["actionableClicked"] = len(set(actionable) & set(exercised))
             entry["coverage"] = round(entry["actionableClicked"] / entry["actionableTotal"], 4) if entry["actionableTotal"] else 1.0
             entry["uncovered"] = [label for key, label in actionable.items() if key not in exercised][:40]
-            btn_keys = [key for key in actionable if str(key[1]).startswith(("button:", "input:")) or "role=button" in str(key[1])]
+            btn_keys = [key for key in actionable if str(tags.get(key, "")).lower() in ("button", "input")]
             entry["buttonsTotal"] = len(btn_keys)
             entry["buttonsClicked"] = len([key for key in btn_keys if key in exercised])
             entry["errors"] = errors[:10]
