@@ -26,6 +26,20 @@
     var p = (state.opts.presentation || {})[id];
     return p ? { x: p.x, y: p.y } : null;
   }
+  /* The board is an 820×460 viewBox stretched to 100% width, so a client pixel
+     is not a board unit. Dragging with raw clientX made the node jump away from
+     the cursor by the scale factor, and stored that wrong number in the journal. */
+  function boardPoint(board, ev) {
+    var m = board.getScreenCTM && board.getScreenCTM();
+    if (m && m.inverse) {
+      var pt = board.createSVGPoint();
+      pt.x = ev.clientX; pt.y = ev.clientY;
+      var u = pt.matrixTransform(m.inverse());
+      return { x: u.x, y: u.y };
+    }
+    var r = board.getBoundingClientRect(), k = r.width ? 820 / r.width : 1;
+    return { x: (ev.clientX - r.left) * k, y: (ev.clientY - r.top) * k };
+  }
   function componentBox(c, i) {
     var p = pos(c.id);
     return { x: p ? p.x : 40 + (i % 4) * 190, y: p ? p.y : 40 + Math.floor(i / 4) * 130 };
@@ -65,6 +79,16 @@
     var board = svg("svg", { viewBox: "0 0 820 460", class: "nx-embed-board", role: "img", "aria-label": "Nexus model canvas" });
     board.appendChild(svg("rect", { x: 0, y: 0, width: 820, height: 460, fill: "transparent" }));
     var index = {};
+    var lines = [];
+    function syncLines(id) {
+      lines.forEach(function (rec) {
+        if (rec.from !== id && rec.to !== id) return;
+        var a = index[rec.from], b = index[rec.to];
+        if (!a || !b) return;
+        rec.line.setAttribute("x1", a.x + 75); rec.line.setAttribute("y1", a.y + 48);
+        rec.line.setAttribute("x2", b.x + 75); rec.line.setAttribute("y2", b.y + 48);
+      });
+    }
     model.components.forEach(function (c, i) {
       var box = componentBox(c, i);
       index[c.id] = box;
@@ -96,19 +120,30 @@
       if (!state.opts.readOnly) {
         var drag = { on: false, dx: 0, dy: 0 };
         g.addEventListener("pointerdown", function (ev) {
-          drag.on = true; drag.dx = ev.clientX - box.x; drag.dy = ev.clientY - box.y;
+          if (ev.button != null && ev.button !== 0) return;
+          var pt = boardPoint(board, ev);
+          drag.on = true; drag.dx = pt.x - box.x; drag.dy = pt.y - box.y;
+          g.classList.add("dragging");
           try { g.setPointerCapture(ev.pointerId); } catch (e) {}
+          ev.preventDefault();
         });
         g.addEventListener("pointermove", function (ev) {
           if (!drag.on) return;
-          var nx = Math.max(0, ev.clientX - drag.dx), ny = Math.max(0, ev.clientY - drag.dy);
+          var pt = boardPoint(board, ev);
+          var nx = Math.min(820 - 150, Math.max(0, pt.x - drag.dx));
+          var ny = Math.min(460 - 62, Math.max(0, pt.y - drag.dy));
           g.setAttribute("transform", "translate(" + nx + "," + ny + ")");
           box.x = nx; box.y = ny;
+          /* A node that moves must take its edges with it; without this the
+             lines stayed where they were drawn until the next full render. */
+          syncLines(c.id);
         });
         g.addEventListener("pointerup", function () {
           if (!drag.on) return; drag.on = false;
+          g.classList.remove("dragging");
           emit({ kind: "move", id: c.id, x: Math.round(box.x), y: Math.round(box.y) });
         });
+        g.addEventListener("pointercancel", function () { drag.on = false; g.classList.remove("dragging"); });
       }
       board.appendChild(g);
     });
@@ -118,6 +153,7 @@
       var line = svg("line", { x1: a.x + 75, y1: a.y + 48, x2: b.x + 75, y2: b.y + 48, class: "nx-edge" });
       line.appendChild(svg("title")).textContent = c.id + " · " + (c.domain || "") + " · " + (c.kind || "flow");
       line.addEventListener("click", function (ev) { ev.stopPropagation(); state.selected = "conn:" + c.id; render(); });
+      lines.push({ line: line, from: c.from.component, to: c.to.component });
       board.appendChild(line);
     });
     state.container.appendChild(board);
@@ -146,12 +182,20 @@
     state.mounted = true;
     container.classList.add("nx-embed");
     render();
-    return { setModel: setModel, setReadOnly: setReadOnly, destroy: destroy, render: render };
+    return { setModel: setModel, setSelected: setSelected, setReadOnly: setReadOnly, destroy: destroy, render: render };
   }
-  function setModel(ir) { state.model = ir; if (state.mounted) render(); }
+  /* The presentation map is rebuilt by every materialization. Keeping the one
+     captured at mount is why a dragged node snapped back to the grid: the move
+     was journalled correctly and then ignored on the next render. */
+  function setModel(ir, presentation) {
+    state.model = ir;
+    if (presentation) state.opts.presentation = presentation;
+    if (state.mounted) render();
+  }
+  function setSelected(id) { state.selected = id || null; if (state.mounted) render(); }
   function setReadOnly(flag) { if (!state.opts) return; state.opts.readOnly = !!flag; if (state.mounted) render(); }
   function destroy() { if (state.container) clear(state.container); state.container = null; state.opts = null; state.model = null; state.mounted = false; }
 
   U.NexusEmbed = { mount: mount, setModel: setModel, setReadOnly: setReadOnly, destroy: destroy };
-  U.NexusEditor = { mount: mount, setModel: setModel, setReadOnly: setReadOnly, destroy: destroy };
+  U.NexusEditor = { mount: mount, setModel: setModel, setSelected: setSelected, setReadOnly: setReadOnly, destroy: destroy };
 })(typeof window !== "undefined" ? window : globalThis);

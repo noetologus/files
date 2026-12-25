@@ -23,7 +23,7 @@
   function mount(root) {
     if (!root || root.getAttribute("data-mounted") === "1") return;
     root.setAttribute("data-mounted", "1");
-    var S = { store: null, project: null, gate: null, status: "ready", busy: false, selected: null,
+    var S = { store: null, project: null, gate: null, status: "ready", busy: false, selected: null, nexusSelected: null,
       pins: { A: null, B: null }, diffRows: null, undo: [], view: null, viewProject: null, drag: null,
       aggRows: null, aggObjective: { preset: "min_total_cost", custom: "" },
       tab: "xray", nexus: null, qualityOn: true, findings: null };
@@ -312,6 +312,8 @@
       if (id === "gates" && ui.gates && ui.gates.scrollIntoView) {
         try { ui.gates.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
       }
+      if (id === "nexus" && S.nexus) S.nexus.setSelected(S.nexusSelected);
+      renderInspector();
     }
 
     /* §3.4: Layer 0 is the locked atlas prototype. An edit there must land in a
@@ -352,13 +354,18 @@
         S.nexus = U.NexusEditor.mount(ui.nexusBody, {
           getModel: function () { return S.gate.materialized.ir; },
           onEdit: onNexusEdit,
+          /* Without this the inspector never learned what was clicked on the
+             canvas, so the passport stayed empty. */
+          onSelect: function (id) { S.nexusSelected = id; renderInspector(); },
           readOnly: readOnly,
           palette: palette,
           presentation: S.gate.materialized.presentation || {}
         });
       } else {
         S.nexus.setReadOnly(readOnly);
-        S.nexus.setModel(S.gate.materialized.ir);
+        /* Every materialization rebuilds presentation, so hand the live map over:
+           a snapshot taken at mount is what made a dragged node snap back. */
+        S.nexus.setModel(S.gate.materialized.ir, S.gate.materialized.presentation || {});
       }
     }
 
@@ -905,6 +912,8 @@
       var h = el("div", "wb-panel-head");
       h.appendChild(el("span", "wb-eyebrow", "03 · INSPECTOR"));
       ui.inspector.appendChild(h);
+      if (S.tab === "nexus" && S.nexusSelected) { renderNexusInspector(); return; }
+      if (S.tab === "nexus") { ui.inspector.appendChild(el("p", "wb-note", "Select a component on the Nexus canvas to see its passport.")); return; }
       if (!S.selected) { ui.inspector.appendChild(el("p", "wb-note", "Select a fragment in X-RAY to inspect its provenance.")); return; }
       var addr = S.selected, isEq = /^eq:/.test(addr), eq = isEq ? currentEquation(addr.slice(3)) : null;
       var hit = isEq ? null : symbolForAddress(addr);
@@ -952,6 +961,41 @@
       ui.inspector.appendChild(edit);
       var layers = Object.keys(S.gate.materialized.layers).filter(function (id) { return S.gate.materialized.layers[id].status === "draft"; });
       if (layers.length) ui.inspector.appendChild(el("p", "wb-note", "Draft: " + layers.join(", ")));
+    }
+
+    /* The passport of a typed component: what it is, what it carries, and where
+       it came from. The Nexus canvas is the model, so a node that cannot be
+       inspected is a node the reader has to guess about. */
+    function renderNexusInspector() {
+      var ir = (S.gate.materialized && S.gate.materialized.ir) || {};
+      var c = (ir.components || []).filter(function (x) { return x && x.id === S.nexusSelected; })[0];
+      if (!c) { ui.inspector.appendChild(el("p", "wb-note", "The selected component is no longer in the model.")); return; }
+      var type = (U.NexusOntology && U.NexusOntology.types && U.NexusOntology.types[c.type]) || { params: {} };
+      ui.inspector.appendChild(el("code", "wb-address", c.id));
+      ui.inspector.appendChild(inspectorRow("label", c.label || c.id));
+      ui.inspector.appendChild(inspectorRow("type", c.type));
+      Object.keys(type.params || {}).forEach(function (k) {
+        var prm = type.params[k], v = c.params ? c.params[k] : null;
+        if (v == null || v === "") return;
+        var unit = prm.unit && prm.unit !== "p.u." ? " " + prm.unit : "";
+        ui.inspector.appendChild(inspectorRow(prm.label || k, String(v) + unit));
+      });
+      var ports = U.NexusOntology && U.NexusOntology.portsOf ? U.NexusOntology.portsOf(c) : [];
+      if (ports.length) {
+        ui.inspector.appendChild(inspectorRow("ports", ports.map(function (x) { return x.id + " · " + x.domain; }).join(", ")));
+      }
+      var conns = (ir.connections || []).filter(function (e) {
+        return e && e.from && e.to && (e.from.component === c.id || e.to.component === c.id);
+      });
+      var box = el("div", "wb-inspector-history");
+      box.appendChild(el("strong", null, "Connections"));
+      if (!conns.length) box.appendChild(el("p", "wb-note", "No connections yet: click a port, then a target port."));
+      conns.forEach(function (e) {
+        box.appendChild(el("div", "wb-chain", e.from.component + "." + e.from.port + " → " + e.to.component + "." + e.to.port + (e.domain ? " · " + e.domain : "")));
+      });
+      ui.inspector.appendChild(box);
+      ui.inspector.appendChild(inspectorRow("source", c.provenance && c.provenance.source));
+      ui.inspector.appendChild(inspectorRow("ref", c.provenance && c.provenance.ref));
     }
 
     function renderGates() {

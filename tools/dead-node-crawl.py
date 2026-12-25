@@ -24,6 +24,16 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES = os.environ.get("U3VE_CRAWL_PAGES", "workbench.html,index.html,solver.html,nexus.html,mathesis.html,synthesis.html").split(",")
 LIMIT = int(os.environ.get("U3VE_CRAWL_LIMIT", "400"))
 SWEEP_LIMIT = int(os.environ.get("U3VE_CRAWL_SWEEP", "400"))
+SWEEP_PASSES = int(os.environ.get("U3VE_CRAWL_SWEEP_PASSES", "2"))
+# The sweep runs at page scope, where crawl_state's helpers do not exist.
+EXPAND_JS = """() => {
+  const els = Array.from(document.querySelectorAll(
+    '[aria-expanded="false"], summary, [data-accordion], [data-collapsed="true"]'))
+    .filter(e => (e.offsetParent || e.getClientRects().length));
+  let n = 0;
+  for (const e of els.slice(0, 16)) { try { e.click(); n++; } catch (_) {} }
+  return n;
+}"""
 MAX_PATH = int(os.environ.get("U3VE_CRAWL_PATH", "3"))
 RECOVERY_LIMIT = int(os.environ.get("U3VE_CRAWL_RECOVERY", "40"))
 EXPANDERS = "[data-tab], [role=tab], [data-panel], [data-accordion], summary, [aria-expanded]"
@@ -365,17 +375,36 @@ def run() -> int:
                             handle.evaluate("e => { if (e.options.length > 1) { e.selectedIndex = (e.selectedIndex + 1) % e.options.length; ['input','change'].forEach(t => e.dispatchEvent(new Event(t, { bubbles: true }))); } }")
                         else:
                             try:
+                                handle.scroll_into_view_if_needed(timeout=800)
+                            except Exception:
+                                pass
+                            try:
                                 handle.click(timeout=1500, no_wait_after=True)
                             except Exception:
-                                try:
-                                    # A covered or off-screen control is still reachable:
-                                    # force the click instead of counting a timeout as work.
-                                    handle.click(timeout=1500, no_wait_after=True, force=True)
-                                except Exception:
-                                    # A link that leaves the page destroys the execution
-                                    # context mid-click; that is still a live control.
-                                    if page.url == before_url:
-                                        raise
+                                # A list that re-renders between the snapshot and the
+                                # click leaves a detached handle. Re-find the control
+                                # by identity instead of recording it as unclickable.
+                                idx = page.evaluate(FIND_JS, [SELECTOR, key[0], key[1]])
+                                clicked = False
+                                if isinstance(idx, int) and idx >= 0:
+                                    try:
+                                        fresh = page.query_selector_all(SELECTOR)
+                                        if idx < len(fresh):
+                                            fresh[idx].scroll_into_view_if_needed(timeout=800)
+                                            fresh[idx].click(timeout=1500, no_wait_after=True, force=True)
+                                            clicked = True
+                                    except Exception:
+                                        clicked = False
+                                if not clicked:
+                                    try:
+                                        # A covered control is still reachable: force
+                                        # the click instead of counting a timeout as work.
+                                        handle.click(timeout=1500, no_wait_after=True, force=True)
+                                    except Exception:
+                                        # A link that leaves the page destroys the
+                                        # execution context mid-click; still a live control.
+                                        if page.url == before_url:
+                                            raise
                         page.wait_for_timeout(90)
                         recovered = 0
                         navigated = page.url != before_url
@@ -436,7 +465,7 @@ def run() -> int:
                                 entry.setdefault("suspect", []).append(item)
                                 report.setdefault("suspect", []).append(f"{page_name}:{tab_label}:{label}")
                     except Exception as exc:
-                        entry.setdefault("skips", []).append(f"{tab_label}:{row['label'][:24]}:{exc.__class__.__name__}")
+                        entry.setdefault("skips", []).append(f"{tab_label}:{row['label'][:24]}:{exc.__class__.__name__}:{str(exc)[:100]}")
                         continue
             entry["controls"] = len(page.query_selector_all(SELECTOR))
             entry["states"] = 0
@@ -543,20 +572,33 @@ def run() -> int:
                 itself stays cheap because it never replays on the happy path.
                 """
                 done = 0
-                for key in [k for k in list(actionable) if k not in clicked_keys]:
+                # Two passes: a control revealed only after another was clicked
+                # has no usable reveal path on the first pass, because that path
+                # had not been walked yet when the control was recorded.
+                for _ in range(SWEEP_PASSES):
                     if done >= SWEEP_LIMIT:
                         break
-                    tab_value, path = reveal.get(key, (None, ()))
-                    try:
-                        enter_state(tab_value, path)
-                    except Exception:
-                        continue
-                    if click_key(key):
-                        clicked_keys.add(key)
-                        exercised[key] = "swept"
-                        entry["clicked"] += 1
-                        entry["states"] += 1
-                        done += 1
+                    for key in [k for k in list(actionable) if k not in clicked_keys]:
+                        if done >= SWEEP_LIMIT:
+                            break
+                        tab_value, path = reveal.get(key, (None, ()))
+                        try:
+                            enter_state(tab_value, path)
+                        except Exception:
+                            continue
+                        ok = click_key(key)
+                        if not ok:
+                            # The state drifts under a replay; open what the page
+                            # collapsed and try the same control once more.
+                            page.evaluate(EXPAND_JS)
+                            page.wait_for_timeout(150)
+                            ok = click_key(key)
+                        if ok:
+                            clicked_keys.add(key)
+                            exercised[key] = "swept"
+                            entry["clicked"] += 1
+                            entry["states"] += 1
+                            done += 1
                 entry["swept"] = done
 
             try:

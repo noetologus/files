@@ -2,96 +2,103 @@
   "schema": "u3ve.ui-crawl/1.0",
   "pages": [
     {
-      "page": "mathesis.html",
-      "clicked": 58,
+      "page": "synthesis.html",
+      "clicked": 130,
       "dead": [],
       "errors": [],
-      "states": 7,
-      "controls": 384,
+      "states": 35,
+      "controls": 666,
       "skips": [
-        "tab:overview:Skip to Mathesis studio:Error",
-        "tab:overview:?:Error",
-        "tab:overview:btn ghost:Error",
-        "tab:overview:btn ghost:Error",
-        "tab:overview:btn ghost:Error",
-        "tab:overview:btn ghost:Error",
-        "tab:overview:btn ghost:Error",
-        "tab:overview:btn ghost:Error",
-        "tab:overview:btn ghost:Error",
-        "tab:overview:?:Error"
+        "tab:bank:Skip to synthesis studio:Error:ElementHandle.click: Element is outside of the viewport\nCall log:\n  - attempting click action\n    - ",
+        "tab:bank:?:Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
+        "tab:view:t \u00d7 basePrice \u2192 solar \u00b7 :Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
+        "tab:view:t \u00d7 cloud \u2192 demand \u00b7 sur:Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
+        "tab:view:t \u00d7 cloud \u2192 wind \u00b7 surfa:Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
+        "tab:view:t \u00d7 solarCap \u2192 solar \u00b7 s:Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
+        "tab:view:t \u00d7 windCap \u2192 demand \u00b7 s:Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
+        "tab:view:t \u00d7 windCap \u2192 wind \u00b7 sur:Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
+        "tab:view:t \u00d7 windPhase \u2192 solar \u00b7 :Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - "
       ],
-      "suspect": [
-        {
-          "label": "IMPORT CONNECTIONS",
-          "tag": "BUTTON",
-          "state": "tab:overview",
-          "html": "<button class=\"btn ghost\" id=\"mg-llm-import\" type=\"button\">Import connections</button>",
-          "id": "mg-llm-import",
-          "cls": "btn ghost"
-        }
-      ],
-      "swept": 0,
-      "actionableTotal": 52,
-      "actionableClicked": 42,
-      "coverage": 0.8077,
+      "swept": 30,
+      "actionableTotal": 140,
+      "actionableClicked": 118,
+      "coverage": 0.8429,
       "uncovered": [
-        "Skip to Mathesis studio",
-        "btn ghost",
-        "btn ghost",
-        "btn ghost",
-        "btn ghost",
-        "btn ghost",
-        "btn ghost",
-        "btn ghost",
-        "?",
+        "Skip to synthesis studio",
+        "\u2715",
+        "RE-CHECK RANK",
+        "COMPUTE COMPLETION PLAN",
+        "COPY VERDICT JSON",
+        "COPY CANONICAL FORMS",
+        "DOWNLOAD",
+        "open in formula check",
+        "open in formula check",
+        "open in formula check",
+        "open in formula check",
+        "open in formula check",
+        "open in formula check",
+        "open in formula check",
+        "t \u00d7 basePrice \u2192 solar \u00b7 surface3d",
+        "t \u00d7 cloud \u2192 demand \u00b7 surface3d",
+        "t \u00d7 cloud \u2192 wind \u00b7 surface3d",
+        "t \u00d7 solarCap \u2192 solar \u00b7 surface3d",
+        "t \u00d7 windCap \u2192 demand \u00b7 surface3d",
+        "t \u00d7 windCap \u2192 wind \u00b7 surface3d",
+        "t \u00d7 windPhase \u2192 solar \u00b7 surface3d",
         "?"
       ],
-      "buttonsTotal": 42,
-      "buttonsClicked": 35
+      "buttonsTotal": 130,
+      "buttonsClicked": 110
     }
   ],
   "dead": [],
   "console": [],
   "failedRequests": [],
   "ok": true,
-  "optionalBackend": [
-    "mathesis.html:http://127.0.0.1:34545/api/health"
-  ],
-  "suspect": [
-    "mathesis.html:tab:overview:IMPORT CONNECTIONS"
-  ],
   "transientRequests": [
-    "mathesis.html:http://127.0.0.1:34545/assets/engine/runtime-sim.js?v=30ab2c1245",
-    "mathesis.html:http://127.0.0.1:34545/assets/synth/ident-panel.js?v=a930d5bdbf",
-    "mathesis.html:https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap",
-    "mathesis.html:DEEP PARSE \u00b7 SERVER:404:http://127.0.0.1:34545/api/health",
-    "mathesis.html:http://127.0.0.1:34545/assets/synth/v22-data.js?v=b80e32fba4"
+    "synthesis.html:http://127.0.0.1:52733/assets/vendor/three.min.js?v=170c6789f4",
+    "synthesis.html:https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap",
+    "synthesis.html:http://127.0.0.1:52733/assets/understanding/pipeline.js?v=7fa2480efb",
+    "synthesis.html:http://127.0.0.1:52733/assets/ingest/ingest-xml.js?v=1608cff164",
+    "synthesis.html:http://127.0.0.1:52733/assets/composer.js?v=dbfa3fb89b"
   ],
-  "states": 7,
-  "controls": 384,
+  "states": 35,
+  "controls": 666,
   "shallow": [],
   "buttons": {
-    "total": 42,
-    "clicked": 35,
-    "coverage": 0.8333,
+    "total": 130,
+    "clicked": 110,
+    "coverage": 0.8462,
     "min": 1.0
   },
   "actionable": {
-    "total": 52,
-    "clicked": 42,
-    "coverage": 0.8077,
+    "total": 140,
+    "clicked": 118,
+    "coverage": 0.8429,
     "min": 0.98,
     "uncovered": [
-      "mathesis.html:Skip to Mathesis studio",
-      "mathesis.html:btn ghost",
-      "mathesis.html:btn ghost",
-      "mathesis.html:btn ghost",
-      "mathesis.html:btn ghost",
-      "mathesis.html:btn ghost",
-      "mathesis.html:btn ghost",
-      "mathesis.html:btn ghost",
-      "mathesis.html:?",
-      "mathesis.html:?"
+      "synthesis.html:Skip to synthesis studio",
+      "synthesis.html:\u2715",
+      "synthesis.html:RE-CHECK RANK",
+      "synthesis.html:COMPUTE COMPLETION PLAN",
+      "synthesis.html:COPY VERDICT JSON",
+      "synthesis.html:COPY CANONICAL FORMS",
+      "synthesis.html:DOWNLOAD",
+      "synthesis.html:open in formula check",
+      "synthesis.html:open in formula check",
+      "synthesis.html:open in formula check",
+      "synthesis.html:open in formula check",
+      "synthesis.html:open in formula check",
+      "synthesis.html:open in formula check",
+      "synthesis.html:open in formula check",
+      "synthesis.html:t \u00d7 basePrice \u2192 solar \u00b7 surface3d",
+      "synthesis.html:t \u00d7 cloud \u2192 demand \u00b7 surface3d",
+      "synthesis.html:t \u00d7 cloud \u2192 wind \u00b7 surface3d",
+      "synthesis.html:t \u00d7 solarCap \u2192 solar \u00b7 surface3d",
+      "synthesis.html:t \u00d7 windCap \u2192 demand \u00b7 surface3d",
+      "synthesis.html:t \u00d7 windCap \u2192 wind \u00b7 surface3d",
+      "synthesis.html:t \u00d7 windPhase \u2192 solar \u00b7 surface3d",
+      "synthesis.html:?"
     ]
   },
   "coverageTarget": 0.98,
@@ -105,6 +112,6 @@
     "synthesis.html": 0.2063
   },
   "thin": [
-    "mathesis.html"
+    "synthesis.html"
   ]
 }
