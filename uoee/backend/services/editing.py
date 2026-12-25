@@ -35,9 +35,12 @@ class GraphEditService:
             raise err("UOEE-E2002", detail=f"нет элемента {src}")
         if dst not in {obj.internal_uid for obj in document.objects}:
             raise err("UOEE-E2002", detail=f"нет элемента {dst}")
+        natives = {obj.internal_uid: obj.native_id for obj in document.objects}
         edge = IREdge(edge_id=uuid7(), kind=kind, src_uid=src, dst_uid=dst,
                       native_predicate=predicate, interpretation="",
-                      provenance_ref=uuid7(), properties=dict(properties or {}))
+                      provenance_ref=uuid7(),
+                      properties={**dict(properties or {}), "src_native": natives.get(src, ""),
+                                  "dst_native": natives.get(dst, "")})
         return self._commit(revision_id, document, changes=[self._change("edge_added", edge.edge_id,
                                                                         None, edge.to_dict())],
                             mutate=lambda doc: doc.edges.append(edge),
@@ -235,6 +238,58 @@ class GraphEditService:
             if edge.edge_id == edge_id:
                 return edge
         raise err("UOEE-E2002", detail=f"нет связи {edge_id}")
+
+    def redo(self, operation_id: str, *, revision_id: str, actor: str = "agent") -> dict[str, Any]:
+        """Повторяет отменённую операцию правки: применяет «после» к текущей ревизии."""
+        operation = self.operations.get(operation_id)
+        changes = self.operations.changes(operation_id)
+        if not changes:
+            raise err("UOEE-E2004", kind=operation.kind)
+        document = self.revisions.require(revision_id)
+        by_identity = {obj.identity_key: obj.internal_uid for obj in document.objects}
+        by_native = {obj.native_id: obj.internal_uid for obj in document.objects}
+        edges: list[IREdge] = [replace(edge) for edge in document.edges]
+        objects = [replace(obj) for obj in document.objects]
+        applied = 0
+        for row in changes:
+            after = row.after or {}
+            if row.change_type == "edge_added":
+                src = by_native.get(after.get("properties", {}).get("src_native", ""), after.get("src_uid"))
+                dst = by_native.get(after.get("properties", {}).get("dst_native", ""), after.get("dst_uid"))
+                if src not in by_identity.values() and src not in {obj.internal_uid for obj in objects}:
+                    raise err("UOEE-E2004", kind="edge_added")
+                edges.append(IREdge(edge_id=uuid7(), kind=after.get("kind", "rel"), src_uid=src, dst_uid=dst,
+                                    native_predicate=after.get("native_predicate", ""),
+                                    interpretation=after.get("interpretation", ""),
+                                    provenance_ref=uuid7(), properties=dict(after.get("properties") or {})))
+                applied += 1
+            elif row.change_type == "edge_removed":
+                src = by_native.get((row.before or {}).get("properties", {}).get("src_native", ""))
+                dst = by_native.get((row.before or {}).get("properties", {}).get("dst_native", ""))
+                predicate = (row.before or {}).get("native_predicate", "")
+                edges = [edge for edge in edges
+                         if not (edge.src_uid == src and edge.dst_uid == dst and edge.native_predicate == predicate)]
+                applied += 1
+            elif row.change_type == "element_edited":
+                uid = by_identity.get((after or {}).get("identity_key", ""))
+                if uid is None:
+                    raise err("UOEE-E2004", kind="element_edited")
+                objects = [replace(obj, preferred_label=after.get("preferred_label", obj.preferred_label),
+                                   payload=dict(after.get("payload") or obj.payload))
+                           if obj.internal_uid == uid else obj for obj in objects]
+                applied += 1
+            else:
+                raise err("UOEE-E2004", kind=row.change_type)
+        if not applied:
+            raise err("UOEE-E2004", kind=operation.kind)
+        row = self.revisions.get(revision_id)
+        info = self.revisions.create(model_id=row.model_id, objects=objects, edges=edges,
+                                     parent_revision_id=revision_id, operation_id=operation_id,
+                                     actor=actor, branch=row.branch, remap_uids=True)
+        uid_map = {old.internal_uid: new.internal_uid
+                   for old, new in zip(document.objects, objects, strict=False)}
+        return {"operation_id": operation_id, "revision_id": info.id, "changes": applied,
+                "uid_map": uid_map, "redo": True}
 
     def branches(self, model_id: str) -> list[dict[str, Any]]:
         """Ветки модели с головами."""

@@ -28,6 +28,10 @@
   window.API = {
     get: function (path) { return request(path); },
     post: function (path, body) { return json("POST", path, body || {}); },
+    put: function (path, body) { return json("PUT", path, body || {}); },
+    patch: function (path, body) { return json("PATCH", path, body || {}); },
+    del: function (path) { return json("DELETE", path); },
+    text: function (path) { return fetch(BASE + path).then(function (response) { return response.text(); }); },
     upload: function (file, profile) {
       const form = new FormData();
       form.append("file", file);

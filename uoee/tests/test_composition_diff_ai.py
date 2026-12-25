@@ -5,7 +5,7 @@ import pytest
 
 from backend.core.errors import UoeeError
 from backend.services.ai import FUNCTIONS, MUTATING, AiService
-from backend.services.composition import MODES, SANDBOX_ARTIFACTS, CompositionService
+from backend.services.composition import ALGORITHMS, MODES, SANDBOX_ARTIFACTS, CompositionService
 from backend.services.diff import CHANGE_TYPES, SCORE_NAMES, DiffService
 from backend.services.revisions import RevisionStore
 
@@ -39,6 +39,8 @@ def documents(importer, session):
 def test_modes_and_artifacts_declared() -> None:
     """Test L: 5 режимов, 10 артефактов песочницы, 12 типов изменений, 8 оценок."""
     assert len(MODES) == 5
+    assert MODES == ("linked", "integrated", "normalized_merge", "custom_hybrid", "overlay")
+    assert len(ALGORITHMS) == 5
     assert len(SANDBOX_ARTIFACTS) == 10
     assert len(CHANGE_TYPES) == 12
     assert len(SCORE_NAMES) == 8

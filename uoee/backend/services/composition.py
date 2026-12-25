@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from dataclasses import replace
 from typing import Any
 
 from backend.core.errors import err
@@ -12,7 +13,11 @@ from backend.ir.models import IRDocument, IREdge, IRObject, make_edge
 from backend.services.diff import DiffService
 from backend.services.validation import DANGEROUS_PATTERNS, ValidationService
 
-MODES = ("union", "intersection", "overlay", "priority", "sandbox")
+MODES = ("linked", "integrated", "normalized_merge", "custom_hybrid", "overlay")
+ALGORITHMS = ("union", "intersection", "overlay", "priority", "sandbox")
+MODE_ALIASES = {"linked": "overlay", "integrated": "union", "normalized_merge": "union",
+                "custom_hybrid": "priority", "overlay": "overlay", "union": "union",
+                "intersection": "intersection", "priority": "priority", "sandbox": "sandbox"}
 SANDBOX_ARTIFACTS = ("validation_report", "diff_report", "conflict_list", "mapping_table", "score_table",
                      "dependency_graph", "test_results", "performance_report", "security_report",
                      "decision_log")
@@ -24,8 +29,10 @@ class CompositionService:
     def compose(self, documents: list[IRDocument], mode: str = "union", *,
                 priority: list[int] | None = None) -> dict[str, Any]:
         """Композиция документов; возвращает объекты, рёбра, конфликты, таблицу."""
-        if mode not in MODES:
+        if mode not in MODES and mode not in ALGORITHMS:
             raise err("UOEE-E2002", detail=f"неизвестный режим композиции {mode}")
+        requested_mode = mode
+        mode = MODE_ALIASES.get(mode, mode)
         if not documents:
             raise err("UOEE-E2002", detail="нет документов для композиции")
         order = priority or list(range(len(documents)))
@@ -67,6 +74,8 @@ class CompositionService:
                         if mode == "priority":
                             continue
         objects = [obj for obj, _index in keyed.values()]
+        if requested_mode == "normalized_merge":
+            objects = [replace(obj, preferred_label=(obj.preferred_label or "").strip()) for obj in objects]
         by_identity = {obj.identity_key: obj for obj in objects}
         edges: list[IREdge] = []
         seen_edges: set[tuple[str, str, str]] = set()
@@ -93,7 +102,8 @@ class CompositionService:
                                        properties=edge.properties, weight=edge.weight))
         merged = IRDocument(revision_id=uuid7(), objects=objects, edges=edges)
         return {
-            "mode": mode, "document": merged, "objects": objects, "edges": edges,
+            "mode": requested_mode, "resolved_mode": mode,
+            "document": merged, "objects": objects, "edges": edges,
             "conflicts": conflicts, "mapping_table": mapping,
             "stats": {"objects": len(objects), "edges": len(edges), "conflicts": len(conflicts),
                       "inputs": len(documents), "content_hash": merged.content_hash},

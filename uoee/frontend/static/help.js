@@ -119,5 +119,30 @@
     const body = lang === "en" ? topic.body_en : topic.body_ru;
     return { title: title, body: body };
   }
-  window.HELP = { topics: topics, get: get, search: search, render: render };
+
+  const ALIASES = {
+    dashboard: "wb", graph: "wb", element: "pp", extraction: "ex", validation: "val",
+    matching: "map", composition: "cmp", diff: "diff", ai: "ai", export: "set",
+    ops: "tl", settings: "hp", catalog: "catalog", import: "import", shell: "hp",
+  };
+  const EXAMPLES = {
+    wb: "SELECT ?s ?p ?o WHERE { ?s ?p ?o } LIMIT 10",
+    import: "SELECT ?s WHERE { ?s a ?type } LIMIT 20",
+    val: "SELECT ?s WHERE { ?s ?p ?o } LIMIT 5",
+    map: "SELECT ?s ?o WHERE { ?s ?p ?o } LIMIT 5",
+    diff: "SELECT ?s WHERE { ?s ?p ?o } LIMIT 5",
+    ex: "SELECT ?s WHERE { ?s ?p ?o } LIMIT 5",
+  };
+  function topic(id) {
+    const key = topics[id] ? id : (ALIASES[id] || "hp");
+    const entry = topics[key] || topics["hp"];
+    if (!entry) { return null; }
+    const lang = window.I18N && window.I18N.state ? window.I18N.state.lang : "ru";
+    return {
+      title: lang === "en" ? entry.title_en : entry.title_ru,
+      body: lang === "en" ? entry.body_en : entry.body_ru,
+      example: EXAMPLES[key] || null,
+    };
+  }
+  window.HELP = { topics: topics, get: get, search: search, render: render, topic: topic };
 })();

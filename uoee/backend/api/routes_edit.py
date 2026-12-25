@@ -142,6 +142,13 @@ def restore(revision_id: str, branch: str = Query(default="main"), actor: str = 
         return service.restore(revision_id, branch=branch, actor=actor)
 
 
+@router.post("/operations/{operation_id}/redo")
+def redo_operation(operation_id: str, revision_id: str = Query(...), actor: str = "agent") -> Any:
+    """Повторяет отменённую операцию правки на текущей ревизии."""
+    with deps.session() as db:
+        return deps.services(db)["editing"].redo(operation_id, revision_id=revision_id, actor=actor)
+
+
 @router.get("/models/{model_id}/branches")
 def branches(model_id: str) -> Any:
     """Ветки модели и их головы."""
