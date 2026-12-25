@@ -111,6 +111,39 @@ def run() -> int:
             page.wait_for_selector(".nx-embed-actions button", timeout=5000)
             page.click(".nx-embed-actions button")
             page.wait_for_function("(n) => document.querySelectorAll('.nx-node').length === n", arg=nodes_before, timeout=15000)
+            # The canvas is the model here, so a node has to stay where it was
+            # dropped, take its edges with it, and answer in the passport. All
+            # three were broken: snap-back, frozen lines, empty inspector.
+            first = page.locator(".nx-node").first
+            box = first.bounding_box()
+            transform_before = first.get_attribute("transform")
+            edge_js = ("ls => ls.map(l => [l.getAttribute('x1'), l.getAttribute('y1'), "
+                       "l.getAttribute('x2'), l.getAttribute('y2')].join(','))")
+            edges_before = page.eval_on_selector_all(".nx-edge", edge_js)
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + 12)
+            page.mouse.down()
+            for step in range(1, 6):
+                page.mouse.move(box["x"] + box["width"] / 2 + step * 24, box["y"] + 12 + step * 8)
+                page.wait_for_timeout(60)
+            edges_during = page.eval_on_selector_all(".nx-edge", edge_js)
+            transform_drag = first.get_attribute("transform")
+            page.mouse.up()
+            page.wait_for_timeout(900)
+            assert transform_drag != transform_before, "dragging did not move the node"
+            assert any(a != b for a, b in zip(edges_before, edges_during)), "edges did not follow the dragged node"
+            assert "saved" in (page.text_content(".wb-status") or ""), "a node move did not reach the journal"
+            transform_saved = page.eval_on_selector(".nx-node", "g => g.getAttribute('transform')")
+            page.click('[data-action="tab"][data-tab="quality"]')
+            page.click('[data-action="tab"][data-tab="nexus"]')
+            page.wait_for_timeout(300)
+            transform_after = page.eval_on_selector(".nx-node", "g => g.getAttribute('transform')")
+            assert transform_after == transform_saved, f"node snapped back: {transform_saved} -> {transform_after}"
+            page.locator(".nx-node").first.click()
+            page.wait_for_timeout(250)
+            passport = page.text_content(".wb-inspector") or ""
+            assert "PORTS" in passport.upper(), "the Nexus passport shows no ports"
+            assert "Connections" in passport, "the Nexus passport shows no connections"
+
             page.click('[data-action="tab"][data-tab="quality"]')
             page.wait_for_selector('[data-action="quality-toggle"]', timeout=10000)
             page.uncheck('[data-action="quality-toggle"]')
