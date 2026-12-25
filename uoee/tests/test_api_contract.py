@@ -176,6 +176,19 @@ def test_errors_use_spec_codes(client) -> None:
     bad = client.post("/api/v1/validation/run", json={"revision_id": "x", "level": "L99"})
     assert bad.status_code in (400, 404, 422)
 
+    for path in ("/api/v1/revisions/does-not-exist",
+                 "/api/v1/revisions/does-not-exist/elements",
+                 "/api/v1/revisions/does-not-exist/search?q=x",
+                 "/api/v1/export/does-not-exist?format=rdf.turtle"):
+        assert client.get(path).status_code == 404, path
+
+    preview = client.post("/api/v1/extraction/preview", json={
+        "revision_id": "does-not-exist",
+        "seeds": [{"predicate": "single", "params": {"uid": "x"}}],
+    })
+    assert preview.status_code == 404
+    assert preview.json()["code"] == "UOEE-E2011"
+
 
 def test_operation_undo(client, imported) -> None:
     """Test T: импорт необратим (409), а правка отменяется новой ревизией."""

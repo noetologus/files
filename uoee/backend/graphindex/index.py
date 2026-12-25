@@ -39,14 +39,18 @@ class GraphIndex:
         return obj.preferred_label or obj.native_id
 
     def children(self, uid: str, kinds: Iterable[str] = HIERARCHY_KINDS) -> list[str]:
-        """Непосредственные потомки (по классам рёбер)."""
-        wanted = set(kinds)
-        return sorted({e.dst_uid for e in self.out_edges.get(uid, []) if e.kind in wanted})
+        """Непосредственные потомки (по классам рёбер).
 
-    def parents(self, uid: str, kinds: Iterable[str] = HIERARCHY_KINDS) -> list[str]:
-        """Непосредственные родители."""
+        Адаптеры направляют иерархическое ребро от узкого понятия к широкому
+        (`SubClassOf(:Child :Parent)`), поэтому потомок — это `src` входящего ребра.
+        """
         wanted = set(kinds)
         return sorted({e.src_uid for e in self.in_edges.get(uid, []) if e.kind in wanted})
+
+    def parents(self, uid: str, kinds: Iterable[str] = HIERARCHY_KINDS) -> list[str]:
+        """Непосредственные родители (широкие понятия)."""
+        wanted = set(kinds)
+        return sorted({e.dst_uid for e in self.out_edges.get(uid, []) if e.kind in wanted})
 
     def ancestors(self, uid: str, depth: int | None = None, kinds: Iterable[str] = HIERARCHY_KINDS) -> set[str]:
         """Транзитивные родители до указанной глубины."""
@@ -57,18 +61,14 @@ class GraphIndex:
         return self._traverse(uid, depth, kinds, direction="out")
 
     def _traverse(self, start: str, depth: int | None, kinds: Iterable[str], *, direction: str) -> set[str]:
-        wanted = set(kinds)
+        step = self.parents if direction == "in" else self.children
         seen: set[str] = set()
         queue: deque[tuple[str, int]] = deque([(start, 0)])
         while queue:
             current, level = queue.popleft()
             if depth is not None and level >= depth:
                 continue
-            edges = self.out_edges.get(current, []) if direction == "out" else self.in_edges.get(current, [])
-            for edge in edges:
-                if edge.kind not in wanted:
-                    continue
-                neighbour = edge.dst_uid if direction == "out" else edge.src_uid
+            for neighbour in step(current, kinds):
                 if neighbour not in seen:
                     seen.add(neighbour)
                     queue.append((neighbour, level + 1))

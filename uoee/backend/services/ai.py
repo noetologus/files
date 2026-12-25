@@ -104,7 +104,7 @@ class AiService:
         if not target_revision or self.revisions is None:
             return AiResponse("suggest_matches", {"candidates": []},
                               evidence=["не передан target_revision_id"], confidence=0.1)
-        target = self.revisions.load(str(target_revision))
+        target = self.revisions.require(str(target_revision))
         outcome = MatchingService().run(document, target, threshold=float(payload.get("threshold", 0.8)))
         return AiResponse("suggest_matches", outcome,
                           evidence=["каскад S1–S8"], confidence=0.75)

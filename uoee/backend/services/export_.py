@@ -81,7 +81,7 @@ class ExportService:
         rdf_format = RDFLIB_FORMATS.get(format_id, "turtle")
         exported = Graph()
         exported.parse(data=content, format=rdf_format)
-        document = self.revisions.load(revision_id)
+        document = self.revisions.require(revision_id)
         original = Graph()
         statements = [obj for obj in document.objects if obj.canonical_type == "Statement"]
         if statements:

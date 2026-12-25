@@ -407,7 +407,7 @@ class ExtractionService:
     def preview(self, revision_id: str, request: ExtractionRequest,
                 control_queries: list[dict[str, Any]] | None = None) -> ExtractionPreview:
         """Считает модуль, гарантию, границы, потери и impact (без мутации)."""
-        document = self.revisions.load(revision_id)
+        document = self.revisions.require(revision_id)
         index = GraphIndex(document)
         selector = Selector(index)
         seeds: set[str] = set()
@@ -638,7 +638,7 @@ class ExtractionService:
         from backend.db.models import ModuleArtifactRow
         from backend.ir.models import make_edge
 
-        document = self.revisions.load(source_revision_id)
+        document = self.revisions.require(source_revision_id)
         index = GraphIndex(document)
         objects = [index.objects[uid] for uid in sorted(preview.module_uids) if uid in index.objects]
         objects.extend(preview.stub_objects)
@@ -686,7 +686,7 @@ class ExtractionService:
 
     def hide(self, revision_id: str, uids: list[str]) -> dict[str, Any]:
         """Скрытие — операция представления; ревизию НЕ создаёт."""
-        document = self.revisions.load(revision_id)
+        document = self.revisions.require(revision_id)
         index = GraphIndex(document)
         hidden = [uid for uid in uids if uid in index.objects]
         return {"kind": "hide", "view_only": True, "revision_created": False, "hidden": hidden,
@@ -695,7 +695,7 @@ class ExtractionService:
     def filter_view(self, revision_id: str, *, types: list[str] | None = None,
                     kinds: list[str] | None = None) -> dict[str, Any]:
         """Фильтр — операция представления; ревизию НЕ создаёт."""
-        document = self.revisions.load(revision_id)
+        document = self.revisions.require(revision_id)
         index = GraphIndex(document)
         projection = index.projection(limit=5000, types=types, kinds=kinds)
         return {"kind": "filter", "view_only": True, "revision_created": False,
@@ -703,7 +703,7 @@ class ExtractionService:
 
     def remove(self, revision_id: str, uids: list[str]) -> dict[str, Any]:
         """Удаление — новая ревизия без указанных объектов (с отчётом о потерях)."""
-        document = self.revisions.load(revision_id)
+        document = self.revisions.require(revision_id)
         index = GraphIndex(document)
         removed = {uid for uid in uids if uid in index.objects}
         objects = [obj for obj in document.objects if obj.internal_uid not in removed]
@@ -720,7 +720,7 @@ class ExtractionService:
 
     def exclude(self, revision_id: str, uids: list[str]) -> dict[str, Any]:
         """Исключение из композиции — флаг excluded, ревизия не создаётся."""
-        document = self.revisions.load(revision_id)
+        document = self.revisions.require(revision_id)
         index = GraphIndex(document)
         excluded = [uid for uid in uids if uid in index.objects]
         return {"kind": "exclude", "revision_created": False, "excluded": excluded,
@@ -730,7 +730,7 @@ class ExtractionService:
 
     def deprecate(self, revision_id: str, uids: list[str]) -> dict[str, Any]:
         """Пометка deprecated + provenance (ревизия создаётся)."""
-        document = self.revisions.load(revision_id)
+        document = self.revisions.require(revision_id)
         index = GraphIndex(document)
         deprecated = {uid for uid in uids if uid in index.objects}
         changes = []
@@ -746,7 +746,7 @@ class ExtractionService:
 
     def replace(self, revision_id: str, old_uid: str, new_uid: str) -> dict[str, Any]:
         """Замена — новая ревизия + таблица соответствия."""
-        document = self.revisions.load(revision_id)
+        document = self.revisions.require(revision_id)
         index = GraphIndex(document)
         if old_uid not in index.objects or new_uid not in index.objects:
             raise err("UOEE-E2002", detail="замена требует двух существующих объектов")

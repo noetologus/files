@@ -207,8 +207,8 @@ def matching_run(body: MatchingModel) -> Any:
     """Каскад сопоставления S1–S8 с карточками кандидатов."""
     with deps.session() as db:
         svc = deps.services(db)
-        source = svc["revisions"].load(body.source_revision_id)
-        target = svc["revisions"].load(body.target_revision_id)
+        source = svc["revisions"].require(body.source_revision_id)
+        target = svc["revisions"].require(body.target_revision_id)
         return MatchingService().run(source, target, threshold=body.threshold,
                                      ai_suggestions=body.ai_suggestions)
 
@@ -226,7 +226,7 @@ def composition_preview(body: CompositionModel) -> Any:
     """Композиция: режимы union/intersection/overlay/priority."""
     with deps.session() as db:
         svc = deps.services(db)
-        documents = [svc["revisions"].load(revision_id) for revision_id in body.revision_ids]
+        documents = [svc["revisions"].require(revision_id) for revision_id in body.revision_ids]
         if body.sandbox or body.mode == "sandbox":
             return CompositionService().sandbox(documents, "sandbox")
         result = CompositionService().compose(documents, body.mode, priority=body.priority or None)
@@ -241,7 +241,7 @@ def composition_sandbox(body: CompositionModel) -> Any:
     """Песочница: 10 артефактов и 8 оценок без изменения продакшна."""
     with deps.session() as db:
         svc = deps.services(db)
-        documents = [svc["revisions"].load(revision_id) for revision_id in body.revision_ids]
+        documents = [svc["revisions"].require(revision_id) for revision_id in body.revision_ids]
         return CompositionService().sandbox(documents, body.mode if body.mode in MODES else "sandbox")
 
 
@@ -250,8 +250,8 @@ def diff(body: DiffModel) -> Any:
     """Семантический diff двух ревизий."""
     with deps.session() as db:
         svc = deps.services(db)
-        return DiffService().compute(svc["revisions"].load(body.source_revision_id),
-                                     svc["revisions"].load(body.target_revision_id))
+        return DiffService().compute(svc["revisions"].require(body.source_revision_id),
+                                     svc["revisions"].require(body.target_revision_id))
 
 
 @router.get("/ai/functions")
@@ -268,7 +268,7 @@ def ai_run(body: AiModel) -> Any:
     """Одна ИИ-функция (журнал + подтверждение для мутирующих)."""
     with deps.session() as db:
         svc = deps.services(db)
-        document = svc["revisions"].load(body.revision_id)
+        document = svc["revisions"].require(body.revision_id)
         return svc["ai"].run(body.function, body.payload, document).to_dict()
 
 
@@ -277,7 +277,7 @@ def ai_pipeline(body: AiPipelineModel) -> Any:
     """Конвейер ИИ-функций."""
     with deps.session() as db:
         svc = deps.services(db)
-        document = svc["revisions"].load(body.revision_id)
+        document = svc["revisions"].require(body.revision_id)
         return svc["ai"].pipeline(body.steps, document)
 
 

@@ -96,7 +96,7 @@ def get_revision(revision_id: str) -> Any:
         row = svc["revisions"].get(revision_id)
         if row is None:
             raise err("UOEE-E2007", op_id=revision_id)
-        document = svc["revisions"].load(revision_id)
+        document = svc["revisions"].require(revision_id)
         index = GraphIndex(document)
         return {"id": row.id, "model_id": row.model_id, "rev_no": row.rev_no, "branch": row.branch,
                 "content_hash": row.content_hash, "native_ref": row.native_ref,
@@ -233,7 +233,7 @@ def get_passport(uid: str, revision_id: str | None = Query(default=None)) -> Any
 def search(revision_id: str, q: str, limit: int = Query(default=30, le=200)) -> Any:
     """Поиск с русской нормализацией и транслитерацией."""
     with deps.session() as db:
-        document = deps.services(db)["revisions"].load(revision_id)
+        document = deps.services(db)["revisions"].require(revision_id)
         return {"query": q, "results": search_objects(list(document.objects), q, limit=limit)}
 
 

@@ -22,10 +22,10 @@ bootstrap: ## зависимости и схема БД
 	$(PY) -c "from backend.db.session import init_db; init_db()"
 
 run: ## production-запуск (uvicorn)
-	$(PY) -m uvicorn backend.api.main:app --host 0.0.0.0 --port 8000
+	$(PY) -m uvicorn backend.api.app:app --host 0.0.0.0 --port 8000
 
 dev: ## запуск с автоперезагрузкой
-	$(PY) -m uvicorn backend.api.main:app --reload --host 0.0.0.0 --port 8000
+	$(PY) -m uvicorn backend.api.app:app --reload --host 0.0.0.0 --port 8000
 
 migrate: ## схема БД
 	$(PY) -c "from backend.db.session import init_db; init_db()"
