@@ -10,7 +10,7 @@ import pytest
 TMP_ROOT = Path(tempfile.mkdtemp(prefix="uoee-tests-"))
 os.environ["UOEE_DATA_DIR"] = str(TMP_ROOT)
 
-from backend.db.session import init_db, session_scope  # noqa: E402
+from backend.db.session import get_engine, init_db  # noqa: E402
 from backend.services.import_ import ImportOptions, ImportService  # noqa: E402
 
 TTL = """@prefix ex: <http://example.org/eq#> .
@@ -53,9 +53,19 @@ def database() -> None:
 
 @pytest.fixture()
 def session():
-    """Сессия БД с откатом после теста."""
-    with session_scope() as db:
+    """Сессия БД в транзакции с откатом: тесты изолированы друг от друга."""
+    from sqlalchemy.orm import Session
+
+    engine = get_engine()
+    connection = engine.connect()
+    transaction = connection.begin()
+    db = Session(bind=connection, expire_on_commit=False, future=True)
+    try:
         yield db
+    finally:
+        db.close()
+        transaction.rollback()
+        connection.close()
 
 
 @pytest.fixture()
@@ -77,12 +87,40 @@ def ofn_revision(importer):
     return importer.import_bytes(OFN.encode("utf-8"), "eq.ofn", options=ImportOptions())
 
 
+class ApiClient:
+    """Синхронный клиент поверх ASGI-транспорта (без TestClient и httpx2)."""
+
+    def __init__(self, app) -> None:
+        self.app = app
+
+    def request(self, method: str, url: str, **kwargs):
+        import asyncio
+
+        import httpx
+
+        async def run():
+            transport = httpx.ASGITransport(app=self.app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://uoee.test") as client:
+                return await client.request(method, url, **kwargs)
+
+        return asyncio.run(run())
+
+    def get(self, url: str, **kwargs):
+        return self.request("GET", url, **kwargs)
+
+    def post(self, url: str, **kwargs):
+        return self.request("POST", url, **kwargs)
+
+    def put(self, url: str, **kwargs):
+        return self.request("PUT", url, **kwargs)
+
+    def delete(self, url: str, **kwargs):
+        return self.request("DELETE", url, **kwargs)
+
+
 @pytest.fixture()
 def client():
-    """HTTP-клиент приложения."""
-    from fastapi.testclient import TestClient
-
+    """HTTP-клиент приложения поверх ASGI."""
     from backend.api.app import create_app
 
-    with TestClient(create_app(init_database=False)) as test_client:
-        yield test_client
+    return ApiClient(create_app(init_database=False))

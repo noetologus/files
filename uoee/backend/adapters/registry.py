@@ -50,6 +50,11 @@ class AdapterRegistry:
         self.ctx = ctx
         self._adapters: list[BaseAdapter] = [cls(ctx) for cls in ADAPTER_CLASSES]
 
+    def bind_ir_loader(self, loader: Any) -> AdapterRegistry:
+        """Подключает загрузчик IR к контексту адаптеров (экспорт/валидация)."""
+        self.ctx.ir_loader = loader
+        return self
+
     def adapters(self) -> list[BaseAdapter]:
         """Все зарегистрированные адаптеры."""
         return list(self._adapters)

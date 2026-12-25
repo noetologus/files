@@ -293,7 +293,8 @@ class Closures:
                 for uid in list(result):
                     result |= self.index.descendants(uid, depth=depth or None)
             elif op == "C_relation":
-                result |= self.index.neighbors(set(result), kinds=relation_kinds or None, depth=depth)
+                for uid in list(result):
+                    result |= self.index.neighbors(uid, kinds=relation_kinds or None, depth=depth)
             elif op == "C_dependency":
                 result = self.index.dependency_closure(result)
             elif op == "C_logical":

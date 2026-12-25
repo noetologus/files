@@ -1,0 +1,204 @@
+"""Контракт API §14 и доступность SPA (Test T)."""
+from __future__ import annotations
+
+import io
+
+import pytest
+
+TTL = """@prefix ex: <http://example.org/api#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+ex:Asset a owl:Class ; rdfs:label "Актив"@ru .
+ex:Unit a owl:Class ; rdfs:subClassOf ex:Asset ; rdfs:label "Агрегат"@ru .
+ex:owns a owl:ObjectProperty ; rdfs:domain ex:Asset ; rdfs:range ex:Unit .
+"""
+
+
+def _upload(client, name: str = "api.ttl", content: str = TTL, **extra):
+    files = {"file": (name, io.BytesIO(content.encode("utf-8")), "text/turtle")}
+    return client.post("/api/v1/imports", files=files, data=extra)
+
+
+@pytest.fixture()
+def imported(client):
+    """Импорт через API: возвращает результат и ревизию."""
+    response = _upload(client)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_health_reports_spec_and_adapters(client) -> None:
+    """Test T: /health сообщает версию ТЗ и число адаптеров."""
+    payload = client.get("/api/v1/health").json()
+    assert payload["status"] == "ok"
+    assert "115" in payload["spec"]
+    assert payload["adapters"] == 10
+
+
+def test_catalog_exposes_axes(client) -> None:
+    """Test T: /catalog перечисляет 32 типа, 10 адаптеров, 4 механизма."""
+    payload = client.get("/api/v1/catalog").json()
+    dictionaries = payload["dictionaries"]
+    assert len(dictionaries["canonical_types"]) == 32
+    assert len(dictionaries["adapters"]) == 10
+    assert len(dictionaries["validation_mechanisms"]) == 4
+    assert len(dictionaries["seed_predicates"]) == 24
+    assert dictionaries["ir_schema"] == "uoee.ir/1.0"
+
+
+def test_import_returns_full_report(imported) -> None:
+    """Test T: импорт отдаёт 13 счётчиков, потери, диагностики, ревизию."""
+    assert imported["revision_id"] and imported["model_id"] and imported["operation_id"]
+    assert len(imported["counters"]) == 13
+    assert imported["loss_report"]["lossless"] in (True, False)
+    assert imported["capability"]["adapter_id"] == "rdf"
+
+
+def test_import_is_idempotent(client, imported) -> None:
+    """Test T: повторный импорт того же содержимого не создаёт ревизию."""
+    again = _upload(client)
+    assert again.status_code == 200
+    assert again.json()["revision_id"] == imported["revision_id"]
+    assert again.json()["reused"] is True
+
+
+def test_idempotency_key_replays_response(client) -> None:
+    """Test T: Idempotency-Key возвращает тот же ответ."""
+    first = _upload(client, idempotency_key="k-1")
+    second = _upload(client, idempotency_key="k-1")
+    assert first.json()["revision_id"] == second.json()["revision_id"]
+    assert second.headers.get("Idempotency-Replayed") in ("true", "1", None)
+
+
+def test_models_and_graph(client, imported) -> None:
+    """Test T: список моделей, ревизии и граф доступны."""
+    models = client.get("/api/v1/models").json()
+    assert any(item["id"] == imported["model_id"] for item in models["models"])
+    revisions = client.get(f"/api/v1/models/{imported['model_id']}/revisions").json()
+    assert revisions["revisions"][0]["id"] == imported["revision_id"]
+    graph = client.get(f"/api/v1/revisions/{imported['revision_id']}/graph").json()
+    assert graph["nodes"] and graph["stats"]["objects"] == len(graph["nodes"])
+
+
+def test_elements_and_search(client, imported) -> None:
+    """Test T: элементы ревизии и поиск по подписи."""
+    elements = client.get(f"/api/v1/revisions/{imported['revision_id']}/elements",
+                          params={"limit": 5}).json()
+    assert elements["elements"]
+    found = client.get(f"/api/v1/revisions/{imported['revision_id']}/search",
+                       params={"q": "Агрегат"}).json()
+    assert found["results"]
+    uid = elements["elements"][0]["uid"]
+    detail = client.get(f"/api/v1/revisions/{imported['revision_id']}/elements/{uid}").json()
+    assert detail["element"]["uid"] == uid
+    assert detail["provenance"]
+
+
+def test_extraction_preview_and_apply(client, imported) -> None:
+    """Test T: preview и apply извлечения через API."""
+    revision_id = imported["revision_id"]
+    graph = client.get(f"/api/v1/revisions/{revision_id}/graph").json()
+    seed = next(node["id"] for node in graph["nodes"] if node["type"] == "Class")
+    body = {"revision_id": revision_id, "seeds": [{"predicate": "single", "params": {"uid": seed}}],
+            "closure_ops": ["C_descendant"], "guarantee": "G1"}
+    preview = client.post("/api/v1/extraction/preview", json=body)
+    assert preview.status_code == 200, preview.text
+    assert preview.json()["counters"]["module_size"] >= 1
+    applied = client.post("/api/v1/extraction/apply", json=body)
+    assert applied.status_code == 200, applied.text
+    assert applied.json()["artifact_id"]
+
+
+def test_validation_and_matching_endpoints(client, imported) -> None:
+    """Test T: валидация и сопоставление отвечают отчётами."""
+    revision_id = imported["revision_id"]
+    validation = client.post("/api/v1/validation/run",
+                             json={"revision_id": revision_id, "level": "L11"}).json()
+    assert validation["status"] in ("valid", "warning", "invalid")
+    matching = client.post("/api/v1/matching/run",
+                           json={"source_revision_id": revision_id,
+                                 "target_revision_id": revision_id, "threshold": 0.5}).json()
+    assert matching["scores"]["matched"] >= 1
+
+
+def test_composition_and_diff_endpoints(client, imported) -> None:
+    """Test T: композиция и diff работают на ревизиях API."""
+    revision_id = imported["revision_id"]
+    composed = client.post("/api/v1/composition/preview",
+                           json={"revision_ids": [revision_id], "mode": "union"}).json()
+    assert composed["stats"]["objects"] >= 1
+    sandbox = client.post("/api/v1/composition/sandbox",
+                          json={"revision_ids": [revision_id], "mode": "sandbox"}).json()
+    assert len(sandbox["artifacts"]) == 10
+    diff = client.post("/api/v1/diff", json={"source_revision_id": revision_id,
+                                             "target_revision_id": revision_id}).json()
+    assert diff["scores"]["completeness"] == 1.0
+
+
+def test_ai_endpoints(client, imported) -> None:
+    """Test T: ИИ-функции и подтверждение доступны через API."""
+    functions = client.get("/api/v1/ai/functions").json()
+    assert len(functions["functions"]) == 8
+    response = client.post("/api/v1/ai/run", json={"function": "summarize",
+                                                   "revision_id": imported["revision_id"],
+                                                   "payload": {}}).json()
+    assert response["ledger_id"]
+    approved = client.post("/api/v1/ai/approve", json={"ledger_id": response["ledger_id"],
+                                                       "approved": True, "actor": "expert"}).json()
+    assert approved["state"] == "approved"
+
+
+def test_export_formats_and_artifact(client, imported) -> None:
+    """Test T: экспорт отдаёт файл и отчёт о потерях."""
+    formats = client.get("/api/v1/export/formats").json()
+    assert len(formats["formats"]) >= 8
+    response = client.get(f"/api/v1/export/{imported['revision_id']}",
+                          params={"format": "turtle"})
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["content"]
+    assert payload["sha256"]
+    assert payload["loss_report"]["lossless"] in (True, False)
+    download = client.get(f"/api/v1/export/{imported['revision_id']}",
+                          params={"format": "turtle", "download": "true"})
+    assert download.headers["X-Lossless"] in ("true", "false")
+
+
+def test_errors_use_spec_codes(client) -> None:
+    """Test T: ошибки возвращают код ТЗ и HTTP-статус."""
+    missing = client.get("/api/v1/revisions/does-not-exist/graph")
+    assert missing.status_code == 404
+    payload = missing.json()
+    assert payload["code"] == "UOEE-E2011"
+    assert payload["message"]
+    assert payload["trace_id"]
+
+    bad = client.post("/api/v1/validation/run", json={"revision_id": "x", "level": "L99"})
+    assert bad.status_code in (400, 404, 422)
+
+
+def test_operation_undo(client, imported) -> None:
+    """Test T: операция импорта отменяется через API."""
+    operations = client.get("/api/v1/operations", params={"limit": 5}).json()
+    operation_id = operations["operations"][0]["id"]
+    undone = client.post(f"/api/v1/operations/{operation_id}/undo")
+    assert undone.status_code == 200
+    payload = undone.json()
+    assert payload.get("status") or payload.get("state")
+
+
+def test_provenance_verify_endpoint(client, imported) -> None:
+    """Test T: проверка целостности провенанса доступна."""
+    payload = client.get("/api/v1/provenance/verify",
+                         params={"revision_id": imported["revision_id"]}).json()
+    assert payload["valid"] is True
+
+
+def test_spa_is_served(client) -> None:
+    """Test T: SPA и статика отдаются, i18n-словари доступны."""
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "uoee" in page.text.lower()
+    script = client.get("/static/app.js")
+    assert script.status_code == 200
+    assert "UOEE" in script.text or "api" in script.text

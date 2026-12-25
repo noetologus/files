@@ -196,6 +196,14 @@ class RevisionStore:
                           objects=[row_to_object(r, model_id) for r in objects],
                           edges=[row_to_edge(r) for r in edges])
 
+    def require(self, revision_id: str) -> IRDocument:
+        """Загружает ревизию или даёт UOEE-E2011 (404) для неизвестного идентификатора."""
+        from backend.core.errors import err
+
+        if self.get(revision_id) is None:
+            raise err("UOEE-E2011", revision_id=revision_id)
+        return self.load(revision_id)
+
     def get(self, revision_id: str) -> Revision | None:
         """Строка ревизии."""
         return self.session.get(Revision, revision_id)

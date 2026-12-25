@@ -108,13 +108,14 @@ def get_graph(revision_id: str, limit: int = Query(default=1500, le=5000),
               kinds: str | None = None, types: str | None = None) -> Any:
     """Проекция графа для UI (viewport-ограничение)."""
     with deps.session() as db:
-        document = deps.services(db)["revisions"].load(revision_id)
+        document = deps.services(db)["revisions"].require(revision_id)
         index = GraphIndex(document)
         projection = index.projection(
             limit=limit,
             kinds=kinds.split(",") if kinds else None,
             types=types.split(",") if types else None,
         )
+        projection["stats"] = index.stats()
         return projection
 
 
@@ -123,7 +124,7 @@ def list_elements(revision_id: str, type: str | None = None, q: str | None = Non
                   limit: int = Query(default=100, le=1000), offset: int = 0) -> Any:
     """Список элементов ревизии с фильтрами."""
     with deps.session() as db:
-        document = deps.services(db)["revisions"].load(revision_id)
+        document = deps.services(db)["revisions"].require(revision_id)
         objects = document.objects
         if type:
             objects = [obj for obj in objects if obj.canonical_type == type]
@@ -143,13 +144,13 @@ def get_element(revision_id: str, uid: str) -> Any:
     """Паспорт элемента: payload, связи, происхождение."""
     with deps.session() as db:
         svc = deps.services(db)
-        document = svc["revisions"].load(revision_id)
+        document = svc["revisions"].require(revision_id)
         index = GraphIndex(document)
         obj = index.objects.get(uid) or index.objects.get(index.resolve(uid) or "")
         if obj is None:
             raise err("UOEE-E2007", op_id=uid)
         return {
-            "element": obj.to_dict(),
+            "element": {**obj.to_dict(), "uid": obj.internal_uid},
             "neighbors": {
                 "parents": [{"uid": parent, "label": index.label(parent)} for parent in index.parents(obj.internal_uid)],
                 "children": [{"uid": child, "label": index.label(child)} for child in index.children(obj.internal_uid)],

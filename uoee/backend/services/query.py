@@ -24,8 +24,13 @@ def document_to_graph(doc: IRDocument) -> Graph:
 
 
 def run_query(graph: Graph, body: str) -> dict[str, Any]:
-    """Выполняет SPARQL ASK/SELECT и канонизирует результат."""
-    result = graph.query(body)
+    """Выполняет SPARQL ASK/SELECT; тело-шаблон оборачивается в SELECT."""
+    text = (body or "").strip()
+    if not text:
+        raise ValueError("пустой SPARQL-запрос")
+    if text.split(None, 1)[0].upper() not in ("SELECT", "ASK", "CONSTRUCT", "DESCRIBE", "PREFIX", "BASE"):
+        text = f"SELECT * WHERE {{ {text} }}"
+    result = graph.query(text)
     if result.type == "ASK":
         return {"kind": "ask", "value": bool(result.askAnswer)}
     rows = []

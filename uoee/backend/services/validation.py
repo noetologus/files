@@ -70,7 +70,8 @@ class ValidationService:
             queries: list[dict[str, Any]] | None = None, native_ref: str | None = None,
             adapter_id: str | None = None) -> ValidationReport:
         """Запускает выбранные механизмы и возвращает отчёт."""
-        document = self.revisions.load(revision_id)
+        loader = getattr(self.revisions, "require", self.revisions.load)
+        document = loader(revision_id)
         return self.run_document(document, level=level, mechanisms=mechanisms, queries=queries,
                                  native_ref=native_ref, adapter_id=adapter_id)
 
@@ -78,6 +79,13 @@ class ValidationService:
                      mechanisms: list[str] | None = None, queries: list[dict[str, Any]] | None = None,
                      native_ref: str | None = None, adapter_id: str | None = None) -> ValidationReport:
         """Валидация готового документа (без загрузки из БД)."""
+        from backend.core.errors import err
+
+        if level not in LEVELS:
+            raise err("UOEE-E2002", detail=f"неизвестный уровень валидации {level}")
+        unknown = [name for name in (mechanisms or []) if name not in MECHANISMS]
+        if unknown:
+            raise err("UOEE-E2002", detail=f"неизвестный механизм {', '.join(unknown)}")
         chosen = mechanisms or [name for name, levels in MECHANISM_LEVELS.items() if level in levels]
         chosen = [name for name in chosen if name in MECHANISMS]
         index = GraphIndex(document)
@@ -116,10 +124,32 @@ class ValidationService:
             timings["query"] = round((time.perf_counter() - started) * 1000, 2)
         findings.extend(self._performance(timings))
         findings.extend(self._security(document))
+        levels_covered, levels_missing = self._coverage(chosen, bool(queries),
+                                                      bool(native_ref and adapter_id and self.adapters))
+        covered.extend(levels_covered)
+        not_covered.extend(levels_missing)
         status = "invalid" if any(f["severity"] == "error" for f in findings) else (
             "warning" if findings else "valid")
         return ValidationReport(status=status, level=level, findings=findings, covered=sorted(set(covered)),
                                 not_covered=sorted(set(not_covered)), mechanisms=chosen, timings_ms=timings)
+
+    @staticmethod
+    def _coverage(chosen: list[str], has_queries: bool,
+                  native_available: bool) -> tuple[list[str], list[str]]:
+        """Покрытие уровней: что проверено выбранными механизмами, а что осталось вне охвата."""
+        covered: list[str] = []
+        missing: list[str] = []
+        for mechanism in chosen:
+            if mechanism == "native":
+                (covered if native_available else missing).extend(MECHANISM_LEVELS["native"])
+            elif mechanism == "query":
+                (covered if has_queries else missing).extend(MECHANISM_LEVELS["query"])
+            else:
+                covered.extend(MECHANISM_LEVELS.get(mechanism, []))
+        covered.extend(["L9", "L10", "L11"])
+        covered = sorted(set(covered))
+        missing = sorted(set(missing) - set(covered))
+        return covered, missing
 
     def _structural(self, document: IRDocument, index: GraphIndex) -> list[dict[str, Any]]:
         findings: list[dict[str, Any]] = []

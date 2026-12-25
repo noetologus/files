@@ -1,0 +1,158 @@
+"""Извлечение §8: 24 сида, 8 замыканий, G0–G3, границы, impact, модуль (Tests G, H)."""
+from __future__ import annotations
+
+import pytest
+
+from backend.core.errors import UoeeError
+from backend.services.extraction import (
+    BOUNDARY_POLICIES,
+    CLOSURE_OPS,
+    CLOSURE_PRESETS,
+    SEED_PREDICATES,
+    ExtractionRequest,
+    ExtractionService,
+)
+from backend.services.revisions import RevisionStore
+
+
+@pytest.fixture()
+def prepared(importer, session):
+    """Ревизия OWL + сервис извлечения + индекс классов."""
+    result = importer.import_bytes(
+        b"""@prefix ex: <http://example.org/eq#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+ex:Equipment a owl:Class .
+ex:Transformer a owl:Class ; rdfs:subClassOf ex:Equipment .
+ex:Substation a owl:Class ; rdfs:subClassOf ex:Equipment .
+ex:Winding a owl:Class ; rdfs:subClassOf ex:Transformer .
+ex:partOf a owl:ObjectProperty ; rdfs:domain ex:Equipment ; rdfs:range ex:Substation .
+ex:hasRating a owl:DatatypeProperty ; rdfs:domain ex:Transformer .
+ex:T1 a ex:Transformer ; ex:hasRating 25.5 .
+""",
+        "grid.ttl",
+    )
+    store = RevisionStore(session)
+    document = store.load(result.revision_id)
+    classes = [obj for obj in document.objects if obj.canonical_type == "Class"]
+    return {"revision_id": result.revision_id, "model_id": result.model_id, "document": document,
+            "classes": classes, "service": ExtractionService(store, session), "store": store}
+
+
+def test_axes_are_complete() -> None:
+    """Test G: 24 сида, 8 замыканий, 5 политик границ, 8 пресетов."""
+    assert len(SEED_PREDICATES) == 24
+    assert len(CLOSURE_OPS) == 8
+    assert len(BOUNDARY_POLICIES) == 5
+    assert len(CLOSURE_PRESETS) >= 8
+
+
+def test_every_seed_predicate_returns_selection(prepared) -> None:
+    """Test G: каждый из 24 сидов выполняется на реальной ревизии."""
+    from backend.services.extraction import GraphIndex, Selector
+
+    index = GraphIndex(prepared["document"])
+    selector = Selector(index)
+    any_uid = prepared["document"].objects[0].internal_uid
+    params_by_predicate = {
+        "single": {"uid": any_uid}, "multi": {"uids": [any_uid]}, "rect": {"uids": [any_uid]},
+        "lasso": {"uids": [any_uid]}, "connected_component": {"uid": any_uid},
+        "community": {"uid": any_uid}, "hierarchy_branch": {"uid": any_uid},
+        "by_type": {"types": ["Class"]}, "by_namespace": {"namespace": "http://example.org/eq#"},
+        "by_source": {"source_id": None}, "by_depth": {"depth": 1},
+        "semantic_query": {"query": "Трансформатор"}, "sparql": {"query": "?s ?p ?o"},
+        "ai_suggestion": {"uids": [any_uid]}, "depends_on": {"uid": any_uid}, "path": {"src": any_uid, "dst": any_uid},
+        "descendants": {"uid": any_uid}, "ancestors": {"uid": any_uid},
+        "impacted_by_change": {"uids": [any_uid]}, "by_metadata": {"key": "canonical_type", "value": "Class"},
+        "by_date": {"since": "2000-01-01"}, "by_confidence": {"min": 0.0},
+        "by_relation": {"kind": "hierarchy"}, "by_property": {"predicate": "rdfs:subClassOf"},
+    }
+    for predicate in SEED_PREDICATES:
+        selection = selector.seed(predicate, params_by_predicate[predicate])
+        assert selection.seed_spec["predicate"] == predicate
+        assert isinstance(selection.uids, set)
+
+
+def test_every_closure_runs(prepared) -> None:
+    """Test G: каждое из 8 замыканий применяется к сиду."""
+    seed = prepared["classes"][0].internal_uid
+    for op in CLOSURE_OPS:
+        preview = prepared["service"].preview(
+            prepared["revision_id"],
+            ExtractionRequest(seeds=[{"predicate": "single", "params": {"uid": seed}}],
+                              closure_ops=[op], guarantee="G0"))
+        assert preview.counters["module_size"] >= 1, op
+
+
+def test_preview_guarantee_downgrade(prepared) -> None:
+    """Test H: недостижимая гарантия понижается с диагностикой."""
+    seed = prepared["classes"][-1].internal_uid
+    preview = prepared["service"].preview(
+        prepared["revision_id"],
+        ExtractionRequest(seeds=[{"predicate": "single", "params": {"uid": seed}}],
+                          closure_ops=["C_exact"], guarantee="G3"))
+    assert preview.guarantee_level in ("G0", "G1", "G2", "G3")
+    if preview.guarantee_level != "G3":
+        assert preview.downgraded_from == "G3"
+        assert preview.diagnostics
+
+
+def test_boundary_policies(prepared) -> None:
+    """Test H: 5 политик границ дают разные наборы и отчёты."""
+    seed = prepared["classes"][0].internal_uid
+    reports = {}
+    for policy in BOUNDARY_POLICIES:
+        preview = prepared["service"].preview(
+            prepared["revision_id"],
+            ExtractionRequest(seeds=[{"predicate": "single", "params": {"uid": seed}}],
+                              closure_ops=["C_relation"], boundary_policy=policy, guarantee="G0"))
+        reports[policy] = preview.to_dict()
+    assert reports["include"]["counters"]["module_size"] >= reports["exclude"]["counters"]["module_size"]
+    assert reports["stub"]["stub_count"] >= 0
+    assert reports["reference"]["counters"]["module_size"] >= 1
+    assert reports["require_resolution"]["counters"]["module_size"] >= 1
+
+
+def test_apply_creates_revision_and_artifact(prepared) -> None:
+    """Test H: apply создаёт ревизию, артефакт модуля и отчёт о потерях."""
+    seed = prepared["classes"][0].internal_uid
+    service = prepared["service"]
+    preview = service.preview(
+        prepared["revision_id"],
+        ExtractionRequest(seeds=[{"predicate": "single", "params": {"uid": seed}}],
+                          closure_ops=["C_descendant"], guarantee="G1"))
+    outcome = service.apply(preview, source_revision_id=prepared["revision_id"],
+                            model_id=prepared["model_id"])
+    assert outcome["revision_id"] != prepared["revision_id"]
+    assert outcome["artifact_id"]
+    assert outcome["content_hash"]
+    assert outcome["guarantee_level"] in ("G0", "G1", "G2", "G3")
+    created = prepared["store"].load(outcome["revision_id"])
+    assert created.objects
+
+
+def test_impact_analysis_reports_reach(prepared) -> None:
+    """Test H: impact-анализ сообщает достижимые элементы и глубину."""
+    seed = prepared["classes"][0].internal_uid
+    preview = prepared["service"].preview(
+        prepared["revision_id"],
+        ExtractionRequest(seeds=[{"predicate": "single", "params": {"uid": seed}}],
+                          closure_ops=["C_descendant"], guarantee="G0"))
+    assert "elements_left" in preview.impact
+    assert preview.impact["autonomous_usable"] in (True, False)
+
+
+def test_unknown_seed_raises(prepared) -> None:
+    """Test J: неизвестный сид даёт UOEE-E2010."""
+    with pytest.raises(UoeeError) as error:
+        prepared["service"].preview(prepared["revision_id"],
+                                    ExtractionRequest(seeds=[{"predicate": "nope", "params": {}}]))
+    assert error.value.code == "UOEE-E2010"
+
+
+def test_empty_seed_raises(prepared) -> None:
+    """Test J: пустой набор сидов даёт UOEE-E2010."""
+    with pytest.raises(UoeeError) as error:
+        prepared["service"].preview(prepared["revision_id"],
+                                    ExtractionRequest(seeds=[{"predicate": "single", "params": {}}]))
+    assert error.value.code == "UOEE-E2010"

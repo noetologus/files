@@ -12,6 +12,13 @@ from backend.native.store import NativeStore
 from backend.ports.adapter import CapabilityReport, Diagnostic, SourceRef
 
 
+EXPORT_FORMATS: tuple[str, ...] = (
+    "rdf.turtle", "rdf.ntriples", "rdf.nquads", "rdf.trig", "rdf.jsonld", "rdf.xml",
+    "owl.rdfxml", "owl.functional", "dtdl.v3", "jsonschema.2020-12", "csv.tabular",
+    "uoee.custom", "zip", "cim.iec61970", "integract.v9",
+)
+
+
 @dataclass
 class AdapterContext:
     """Зависимости адаптера: L0, L1 и загрузчик IR (порт, без импорта сервисов)."""

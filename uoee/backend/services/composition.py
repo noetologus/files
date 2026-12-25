@@ -133,7 +133,7 @@ class CompositionService:
             "decision_log": [{"decision": "sandbox_only", "reason": "продакшн-модель не изменяется"}],
         }
         return {
-            "sandbox": True, "mode": mode, "artifacts": artifacts,
+            "sandbox": True, "mode": mode, "artifacts": artifacts, "production_untouched": True,
             "artifact_names": list(SANDBOX_ARTIFACTS),
             "scores": diff["scores"], "stats": result["stats"],
             "digest": sha256_hex(canonical_json({key: artifacts[key] for key in

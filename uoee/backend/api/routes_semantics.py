@@ -292,9 +292,9 @@ def ai_approve(body: dict[str, Any]) -> Any:
 @router.get("/export/formats")
 def export_formats() -> Any:
     """Доступные форматы экспорта."""
-    return {"formats": ["rdf.turtle", "rdf.ntriples", "rdf.nquads", "rdf.trig", "rdf.jsonld", "rdf.xml",
-                        "owl.rdfxml", "owl.functional", "dtdl.v3", "jsonschema.2020-12", "csv.tabular",
-                        "uoee.custom", "zip", "cim.iec61970", "integract.v9"]}
+    from backend.adapters.base import EXPORT_FORMATS
+
+    return {"formats": list(EXPORT_FORMATS)}
 
 
 @router.get("/export/{revision_id}")
@@ -305,5 +305,6 @@ def export(revision_id: str, format_id: str = Query(default="rdf.turtle"),
         result = deps.services(db)["export"].export(revision_id, format_id)
         if download:
             return Response(content=result["content"], media_type=result["media_type"],
-                            headers={"Content-Disposition": f'attachment; filename="{result["filename"]}"'})
+                            headers={"Content-Disposition": f'attachment; filename="{result["filename"]}"',
+                                     "X-Lossless": "true" if result["loss_report"]["lossless"] else "false"})
         return result

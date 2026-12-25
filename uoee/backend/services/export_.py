@@ -21,6 +21,9 @@ class ExportService:
     def export(self, revision_id: str, format_id: str, *, adapter_id: str | None = None,
                verify: bool = True) -> dict[str, Any]:
         """Выгружает ревизию в формат и проверяет round-trip."""
+        self.revisions.require(revision_id)
+        if self.registry.ctx.ir_loader is None:
+            self.registry.bind_ir_loader(self.revisions.load)
         adapter = self.registry.by_id(adapter_id) if adapter_id else self._adapter_for(format_id)
         artifact = adapter.export_native(revision_id, format_id)
         result = {
@@ -37,7 +40,16 @@ class ExportService:
         }
         if verify and format_id.startswith(("rdf.", "owl.")):
             result.update(self._verify_rdf(artifact.content, format_id, adapter, revision_id))
+        result["loss_report"] = self._loss_report(adapter, revision_id)
         return result
+
+    def _loss_report(self, adapter: Any, revision_id: str) -> dict[str, Any]:
+        """Отчёт о потерях экспорта: пустой, если native-модель недоступна."""
+        row = self.revisions.get(revision_id)
+        native_ref = row.native_ref if row else ""
+        if native_ref and self.registry.ctx.native.exists(native_ref):
+            return adapter.loss_report(native_ref, revision_id).model_dump()
+        return {"lossless": True, "items": [], "summary": {}, "notes": ["native-модель недоступна"]}
 
     def _adapter_for(self, format_id: str) -> Any:
         mapping = {

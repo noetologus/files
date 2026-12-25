@@ -121,10 +121,20 @@ class ProvenanceService:
         ]
 
     def verify(self, revision_id: str | None = None) -> dict[str, Any]:
-        """Проверяет целостность цепочки."""
-        chain = self.chain(revision_id)
-        ok, broken = verify_chain(chain)
-        return {"valid": ok, "broken_id": broken, "entries": len(chain)}
+        """Проверяет целостность цепочки.
+
+        Хеши связаны сквозь всю журнальную последовательность, поэтому для ревизии
+        проверяется префикс до её последней записи, а счётчик отражает только её записи.
+        """
+        full = self.chain()
+        if not revision_id:
+            ok, broken = verify_chain(full)
+            return {"valid": ok, "broken_id": broken, "entries": len(full), "scope": "global"}
+        indices = [index for index, entry in enumerate(full) if entry["revision_id"] == revision_id]
+        if not indices:
+            return {"valid": True, "broken_id": None, "entries": 0, "scope": "revision"}
+        ok, broken = verify_chain(full[: indices[-1] + 1])
+        return {"valid": ok, "broken_id": broken, "entries": len(indices), "scope": "revision"}
 
     def statements_for(self, prov_id: str) -> list[dict[str, Any]]:
         """Утверждения, привязанные к записи."""

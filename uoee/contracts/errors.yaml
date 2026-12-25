@@ -151,6 +151,22 @@ codes:
     seed: string
   help: help.operations.seed
   related: extraction
+- code: UOEE-E2011
+  http: 404
+  slug: revision_not_found
+  message_ru: 'Ревизия {revision_id} не найдена.'
+  details:
+    revision_id: string
+  help: help.operations.revision
+  related: operations
+- code: UOEE-E2012
+  http: 404
+  slug: model_not_found
+  message_ru: 'Модель {model_id} не найдена.'
+  details:
+    model_id: string
+  help: help.operations.revision
+  related: operations
 - code: UOEE-E3001
   http: 422
   slug: dangling_reference

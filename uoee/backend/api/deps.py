@@ -46,6 +46,7 @@ def session() -> Iterator[Session]:
 def services(db: Session) -> dict[str, Any]:
     """Собирает сервисы для запроса."""
     revisions = RevisionStore(db)
+    registry().bind_ir_loader(revisions.load)
     ctx = AdapterContext(archive=ObjectStore(), native=NativeStore(), ir_loader=revisions.load)
     import_service = ImportService(db, ctx=ctx, registry=registry())
     return {

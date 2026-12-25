@@ -44,6 +44,7 @@ class AiService:
         self.session = session
         self.revisions = revisions
         self.llm_enabled = bool(os.environ.get("UOEE_LLM_ENDPOINT"))
+        self.memory_ledger: dict[str, dict[str, Any]] = {}
 
     def run(self, function: str, payload: dict[str, Any], document: IRDocument) -> AiResponse:
         """Выполняет одну из 8 функций."""
@@ -163,7 +164,14 @@ class AiService:
 
     def _ledger(self, response: AiResponse, payload: dict[str, Any]) -> str | None:
         if self.session is None:
-            return None
+            ledger_id = uuid7()
+            self.memory_ledger[ledger_id] = {
+                "ledger_id": ledger_id, "function": response.function, "request": {"payload": payload},
+                "response": response.to_dict(), "model": response.model,
+                "confidence": response.confidence, "approved_by": None,
+                "approval_state": "proposed" if response.requires_approval else "auto",
+            }
+            return ledger_id
         from backend.db.models import AiLedgerRow
 
         ledger_id = uuid7()
@@ -178,7 +186,16 @@ class AiService:
     def approve(self, ledger_id: str, *, approved: bool = True, actor: str = "agent") -> dict[str, Any]:
         """Подтверждение или отклонение предложения ИИ."""
         if self.session is None:
-            return {"ledger_id": ledger_id, "state": "unavailable"}
+            entry = self.memory_ledger.get(ledger_id)
+            if entry is None:
+                from backend.core.errors import err
+
+                raise err("UOEE-E2007", op_id=ledger_id)
+            entry["approval_state"] = "approved" if approved else "rejected"
+            entry["approved_by"] = actor
+            return {"ledger_id": ledger_id, "state": entry["approval_state"],
+                    "status": entry["approval_state"], "actor": actor,
+                    "proposal": (entry["response"] or {}).get("proposal")}
         from backend.db.models import AiLedgerRow
 
         row = self.session.get(AiLedgerRow, ledger_id)
@@ -189,5 +206,5 @@ class AiService:
         row.approval_state = "approved" if approved else "rejected"
         row.approved_by = actor
         self.session.flush()
-        return {"ledger_id": ledger_id, "state": row.approval_state,
-                "proposal": (row.response or {}).get("proposal")}
+        return {"ledger_id": ledger_id, "state": row.approval_state, "status": row.approval_state,
+                "actor": actor, "proposal": (row.response or {}).get("proposal")}

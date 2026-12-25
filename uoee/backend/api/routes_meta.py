@@ -102,6 +102,46 @@ def job_events(job_id: str, limit: int = Query(default=200, le=1000)) -> Streami
     return StreamingResponse(stream(), media_type="text/event-stream")
 
 
+def catalog_dictionaries() -> dict[str, Any]:
+    """Справочники ТЗ: типы IR, адаптеры, оси извлечения, валидации, композиции, ИИ, экспорта."""
+    from backend.adapters.base import EXPORT_FORMATS
+    from backend.ir.models import CANONICAL_TYPES
+    from backend.services.ai import FUNCTIONS, MUTATING
+    from backend.services.composition import MODES, SANDBOX_ARTIFACTS
+    from backend.services.diff import CHANGE_TYPES, SCORE_NAMES
+    from backend.services.extraction import BOUNDARY_POLICIES, CLOSURE_OPS, CLOSURE_PRESETS, SEED_PREDICATES
+    from backend.services.matching import CONFLICT_KINDS, RESOLUTIONS, TIERS
+    from backend.services.validation import LABS, LEVELS, MECHANISMS
+
+    return {
+        "ir_schema": "uoee.ir/1.0",
+        "canonical_types": list(CANONICAL_TYPES),
+        "adapters": [{"id": item.id, "version": item.version, "formats": list(item.spec.formats),
+                      "standard_versions": list(item.spec.standard_versions),
+                      "completeness": item.spec.completeness,
+                      "reverse_export": item.spec.reverse_export}
+                     for item in deps.registry().adapters()],
+        "seed_predicates": list(SEED_PREDICATES),
+        "closures": list(CLOSURE_OPS),
+        "closure_presets": CLOSURE_PRESETS,
+        "boundary_policies": list(BOUNDARY_POLICIES),
+        "guarantees": ["G0", "G1", "G2", "G3"],
+        "validation_mechanisms": list(MECHANISMS),
+        "validation_levels": LEVELS,
+        "validation_labs": list(LABS),
+        "matching_tiers": TIERS,
+        "matching_conflicts": list(CONFLICT_KINDS),
+        "matching_resolutions": list(RESOLUTIONS),
+        "composition_modes": list(MODES),
+        "sandbox_artifacts": list(SANDBOX_ARTIFACTS),
+        "change_types": list(CHANGE_TYPES),
+        "score_names": list(SCORE_NAMES),
+        "ai_functions": list(FUNCTIONS),
+        "ai_mutating": sorted(MUTATING),
+        "export_formats": list(EXPORT_FORMATS),
+    }
+
+
 @router.get("/catalog")
 def catalog(workspace_id: str | None = None) -> Any:
     """Каталог: модели, источники, ревизии, артефакты модулей."""
@@ -122,6 +162,7 @@ def catalog(workspace_id: str | None = None) -> Any:
             "artifacts": [{"id": row.id, "revision_id": row.revision_id,
                            "guarantee_level": row.guarantee_level, "content_hash": row.content_hash}
                           for row in artifacts],
+            "dictionaries": catalog_dictionaries(),
         }
 
 

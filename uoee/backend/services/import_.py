@@ -138,8 +138,10 @@ class ImportService:
         document = self.revisions.load(revision_id)
         findings = validate_document(document)
         revision_row = self.revisions.get(revision_id)
-        loss = adapter.loss_report(revision_row.native_ref if revision_row else
-                                   _native_ref(candidate, sha256), revision_id)
+        native_ref = revision_row.native_ref if revision_row and revision_row.native_ref else ""
+        if not native_ref or not self.ctx.native.exists(native_ref):
+            native_ref = _native_ref(candidate, sha256)
+        loss = adapter.loss_report(native_ref, revision_id)
         capability = adapter.capability_report().model_dump()
         counters.update({"elements": len(document.objects), "edges": len(document.edges),
                          "statements": sum(1 for o in document.objects if o.canonical_type == "Statement"),
