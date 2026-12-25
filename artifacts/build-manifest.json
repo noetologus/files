@@ -284,6 +284,11 @@
       "sha256": "bf8c209fb5c8aa4e2bf5a196e5184bcc6e95310103fb1747f55a86141da6b6f7"
     },
     {
+      "path": "RELEASE_V32.3.md",
+      "size": 5092,
+      "sha256": "5bb601d1e9dcbcff0d78ab8c9c869aadcc7768eecb7b75125fbaceeca49edb58"
+    },
+    {
       "path": "REMARKS_ANALYSIS.md",
       "size": 11277,
       "sha256": "93312761a702a85537aa3e69c30d61cd6efa7c4eb4faaa2b106ebc38e6fcdfee"
@@ -3350,8 +3355,8 @@
     },
     {
       "path": "tools/build-manifest.py",
-      "size": 3671,
-      "sha256": "2056b08c1320d9c21fae0d4ce38aceee1440d8a90c967ab270696c5d27fbcc6f"
+      "size": 3815,
+      "sha256": "b68166f33c9de11626fb0ef9b32832b5a0d91559dddd06358e20e871f5e9b2c2"
     },
     {
       "path": "tools/build-mathesis-standalone.py",
@@ -3480,8 +3485,8 @@
     },
     {
       "path": "tools/dead-node-crawl.py",
-      "size": 25970,
-      "sha256": "4b55bd38513f6443d6c11884e74742a1987a604c37bf4b9c731a668df4cf16c3"
+      "size": 26089,
+      "sha256": "d209e7cf22d2b312797df3aea12703092e7f402fee43d3325ac747128a363c2a"
     },
     {
       "path": "tools/deep-e2e.py",
@@ -3765,8 +3770,8 @@
     },
     {
       "path": "tools/pre-release-check.py",
-      "size": 8412,
-      "sha256": "73916a59ffef6c512370c1340ba8dfac8ca89e1c78c710cd6cca0964edd7b6f4"
+      "size": 8172,
+      "sha256": "709e5eff89fbc78a50dc0424d798f7dea59b7735f4fb14a4f1af92ff8ce7c53a"
     },
     {
       "path": "tools/problem-check.js",
@@ -4029,61 +4034,6 @@
       "sha256": "cfd8ea43421a857eb0b01d06feb2fb0b40bcc31ebe6b51919b8cc58cbab44ed8"
     },
     {
-      "path": "ui-audit-v9/arctic.png",
-      "size": 509142,
-      "sha256": "cd38878bdc86b815ee695b9e8470695c74ae41382acf2a2db65b20c4f5f4907b"
-    },
-    {
-      "path": "ui-audit-v9/atlas-paper.png",
-      "size": 436313,
-      "sha256": "a41ede103382c612d8a4abc12f0f1d532d00978f9139d9a5d7ea3ff8615d5e9f"
-    },
-    {
-      "path": "ui-audit-v9/graphite.png",
-      "size": 635619,
-      "sha256": "4dc5f9869fa6746cc0665b2e19edd61af5e9caa8ecb05a1b3cc2c861e85693d9"
-    },
-    {
-      "path": "ui-audit-v9/lilac.png",
-      "size": 505765,
-      "sha256": "eef0ec13f86aa5df0ec439df881421c8cbef74a9207344633e68fd073a366c8a"
-    },
-    {
-      "path": "ui-audit-v9/midnight.png",
-      "size": 632448,
-      "sha256": "aaad57cd9be499751be78defae72c4a34954958d637487e62749f077909f2b35"
-    },
-    {
-      "path": "ui-audit-v9/neon-cyan.png",
-      "size": 633444,
-      "sha256": "2c13d4445fefecb3f7e979ea32bac9876bbe561ebb23d3a219fe0a9161d1a779"
-    },
-    {
-      "path": "ui-audit-v9/neon-emerald.png",
-      "size": 626309,
-      "sha256": "668fc42d29e1a30133024d7aadd1a1403aca6568020f3ec9c498c0030eaeb2fd"
-    },
-    {
-      "path": "ui-audit-v9/neon-magenta.png",
-      "size": 651017,
-      "sha256": "34f1ac65be3e3bed4532cb80c3c6550e5683236ed270bb08c47a47281dbf0f06"
-    },
-    {
-      "path": "ui-audit-v9/neon-solar.png",
-      "size": 630992,
-      "sha256": "317e1a3347b06ad2c255d1a89bb3bed225df692fb9c96bf84132245ddc6a40da"
-    },
-    {
-      "path": "ui-audit-v9/paper.png",
-      "size": 533104,
-      "sha256": "e59e9a6f03158608ce47b69e689bb4a80b533dc559fe4d13c755426d5a18086d"
-    },
-    {
-      "path": "ui-audit-v9/sand.png",
-      "size": 533592,
-      "sha256": "f6a0f6525382b44e86469cbc345f370aa157539e9a90f007ab3f08843a5893d2"
-    },
-    {
       "path": "universal-demo.html",
       "size": 9670,
       "sha256": "39495a39062a59fb8af72b123e9e13d189184ba4a681984e7618c9c5358a4ec2"
@@ -4120,7 +4070,7 @@
     }
   ],
   "counts": {
-    "files": 823,
-    "bytes": 48766152
+    "files": 813,
+    "bytes": 42443522
   }
 }

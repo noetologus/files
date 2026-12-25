@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-25T02:13:32.346778+00:00",
+ "at": "2026-12-25T02:34:29.934649+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -126,7 +126,7 @@
    "gate": "build-manifest",
    "status": "FAIL",
    "rc": 1,
-   "detail": "BUILD MANIFEST CHECK FAILED · 290 problem(s)"
+   "detail": "BUILD MANIFEST CHECK FAILED · 3 problem(s)"
   },
   {
    "gate": "lint",
@@ -186,13 +186,13 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 183 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 182 ms"
   },
   {
    "gate": "audit-static",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "STATIC AUDIT FAILED · 4 high-confidence defect(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "STATIC AUDIT PASSED · 85 warning(s) recorded for the audit"
   },
   {
    "gate": "interface",
@@ -660,15 +660,15 @@
    "gate": "dead-node-crawl",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 37 states, 3549 controls discovered, actionable 1082/2770 (39.1%)"
+   "detail": "DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 37 states, 3549 controls discovered, actionable 1082/2765 (39.1%)"
   },
   {
    "gate": "pre-release",
    "status": "FAIL",
    "rc": 1,
-   "detail": "PRE-RELEASE CHECK FAILED · 2 problem(s)"
+   "detail": "PRE-RELEASE CHECK FAILED · 1 problem(s)"
   }
  ],
- "failed": 3,
+ "failed": 2,
  "skipped": 0
 }
