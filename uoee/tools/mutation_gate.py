@@ -11,8 +11,11 @@
 from __future__ import annotations
 
 import argparse
+import fcntl
+import hashlib
 import io
 import json
+import signal
 import subprocess
 import sys
 import time
@@ -76,6 +79,48 @@ def run_tests(tests: list[str]) -> bool:
     return result.returncode == 0
 
 
+def digest(text: str) -> str:
+    """Отпечаток исходника: восстановление проверяется, а не предполагается."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def snapshot() -> dict[str, str]:
+    """Исходники целевых модулей до мутаций."""
+    return {module: (ROOT / module).read_text(encoding="utf-8") for module in TARGETS}
+
+
+def restore(originals: dict[str, str]) -> list[str]:
+    """Возвращает исходники и сообщает модули, которые не удалось восстановить."""
+    broken: list[str] = []
+    for module, source in originals.items():
+        path = ROOT / module
+        if path.read_text(encoding="utf-8") != source:
+            path.write_text(source, encoding="utf-8")
+        if digest(path.read_text(encoding="utf-8")) != digest(source):
+            broken.append(module)
+    return broken
+
+
+class lock:
+    """Эксклюзивная блокировка: два гейта не должны править один файл одновременно."""
+
+    PATH = ROOT / ".mutation-gate.lock"
+
+    def __enter__(self) -> "lock":
+        self.handle = self.PATH.open("w", encoding="utf-8")
+        try:
+            fcntl.flock(self.handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            self.handle.close()
+            raise SystemExit("мутационный гейт уже запущен: параллельный запуск запрещён") from None
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        fcntl.flock(self.handle, fcntl.LOCK_UN)
+        self.handle.close()
+
+
 def main(argv: list[str] | None = None) -> int:
     """Точка входа гейта."""
     parser = argparse.ArgumentParser(description="Мутационный гейт G11")
@@ -104,21 +149,30 @@ def main(argv: list[str] | None = None) -> int:
     report: list[dict[str, object]] = []
     killed = 0
     total = 0
-    for module, tests in TARGETS.items():
-        path = ROOT / module
-        source = path.read_text(encoding="utf-8")
-        for mutant in candidates(path, args.limit):
-            total += 1
-            path.write_text(apply(source, mutant), encoding="utf-8")
-            try:
-                survived = run_tests(tests)
-            finally:
-                path.write_text(source, encoding="utf-8")
-            killed += 0 if survived else 1
-            report.append({"module": module, "line": mutant.line, "before": mutant.before,
-                           "after": mutant.after, "status": "survived" if survived else "killed"})
-            print(f"{module}:{mutant.line} {mutant.before}->{mutant.after} "
-                  f"{'ВЫЖИЛ' if survived else 'убит'}")
+    originals = snapshot()
+    broken: list[str] = []
+    with lock():
+        try:
+            for module, tests in TARGETS.items():
+                path = ROOT / module
+                source = originals[module]
+                for mutant in candidates(path, args.limit):
+                    total += 1
+                    path.write_text(apply(source, mutant), encoding="utf-8")
+                    try:
+                        survived = run_tests(tests)
+                    finally:
+                        path.write_text(source, encoding="utf-8")
+                    killed += 0 if survived else 1
+                    report.append({"module": module, "line": mutant.line, "before": mutant.before,
+                                   "after": mutant.after, "status": "survived" if survived else "killed"})
+                    print(f"{module}:{mutant.line} {mutant.before}->{mutant.after} "
+                          f"{'ВЫЖИЛ' if survived else 'убит'}")
+        finally:
+            broken = restore(originals)
+    if broken:
+        print("не удалось восстановить исходники: " + ", ".join(broken))
+        return 1
     rate = killed / total if total else 0.0
     elapsed = round(time.perf_counter() - started, 1)
     verdict = "ok" if rate >= THRESHOLD else "fail"

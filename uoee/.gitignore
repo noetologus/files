@@ -22,3 +22,4 @@ var/
 
 # gate run artifacts
 ci/run-*.json
+.mutation-gate.lock

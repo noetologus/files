@@ -55,7 +55,9 @@ run(){ case "$1" in
  G10) git diff --quiet && git diff --cached --quiet && echo "рабочее дерево чистое" ;;
  G11) "$PY" tools/dod_check.py &&
      "$PY" tools/dump_openapi.py --check &&
-     "$PY" tools/mutation_gate.py --log "$LOGDIR/G11-mutation.json" ;;
+     "$PY" tools/mutation_gate.py --log "$LOGDIR/G11-mutation.json" &&
+     { git diff --quiet -- backend frontend tools contracts || {
+         echo "мутационный гейт оставил правки в дереве: git diff -- backend frontend tools contracts"; return 1; } ; } ;;
  *) echo "нет такого гейта: $1" >&2; return 2;; esac; }
 
 declare -a RESULTS=(); FAILED=0
