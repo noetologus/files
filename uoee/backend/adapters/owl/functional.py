@@ -136,7 +136,7 @@ def tokenize(text: str) -> list[str]:
                     cursor += 1
                 cursor += 1
                 if cursor < len(line) and line.startswith("^^", cursor):
-                    cursor = line.find(">", cursor) + 1
+                    cursor = _skip_datatype(line, cursor + 2)
                 elif cursor < len(line) and line[cursor] == "@":
                     cursor += 1
                     while cursor < len(line) and (line[cursor].isalnum() or line[cursor] == "-"):
@@ -150,6 +150,24 @@ def tokenize(text: str) -> list[str]:
             tokens.append(line[index:cursor])
             index = cursor
     return tokens
+
+
+def _skip_datatype(line: str, cursor: int) -> int:
+    """Пропускает тип после `^^`: `<iri>` или сокращённое имя `prefix:local`.
+
+    Курсор всегда двигается вперёд: иначе неполный тип данных зацикливал токенизатор.
+    """
+    if cursor < len(line) and line[cursor] == "<":
+        end = line.find(">", cursor)
+        if end < 0:
+            raise err("UOEE-E1002", line=1, detail="незакрытый тип данных <...>")
+        return end + 1
+    start = cursor
+    while cursor < len(line) and not line[cursor].isspace() and line[cursor] not in '()<"':
+        cursor += 1
+    if cursor == start:
+        raise err("UOEE-E1002", line=1, detail="после ^^ нет типа данных")
+    return cursor
 
 
 def _strip_comment(line: str) -> str:

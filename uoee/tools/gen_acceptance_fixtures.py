@@ -174,7 +174,7 @@ RDF_NT = """<http://example.org/mixed#Asset> <http://www.w3.org/1999/02/22-rdf-s
 <http://example.org/mixed#capacity> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#decimal> .
 """
 RDF_NQ = "".join(
-    line + " <http://example.org/mixed-graph> .\n" if line else ""
+    line[:-1].rstrip() + " <http://example.org/mixed-graph> .\n" if line else ""
     for line in RDF_NT.splitlines())
 RDF_TRIG = """@prefix : <http://example.org/mixed#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .

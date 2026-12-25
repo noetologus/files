@@ -13,17 +13,6 @@ XML_HEAD = re.compile(rb"<!(?:DOCTYPE|ENTITY)\b", re.IGNORECASE)
 EXTERNAL_ENTITY = re.compile(rb"<!ENTITY\s+\S+\s+(?:SYSTEM|PUBLIC)\b", re.IGNORECASE)
 REMOTE_CONTEXT = re.compile(rb'"@context"\s*:\s*"(?:https?|ftp)://', re.IGNORECASE)
 REMOTE_CONTEXT_LIST = re.compile(rb'"@context"\s*:\s*\[\s*"(?:https?|ftp)://', re.IGNORECASE)
-REMOTE_IMPORT = re.compile(rb"<[^>]*owl:imports[^>]*rdf:resource=\"(?:https?|ftp)://", re.IGNORECASE)
-
-XML_SUFFIXES = (".xml", ".rdf", ".owl", ".rdfxml", ".xhtml", ".svg")
-JSON_SUFFIXES = (".json", ".jsonld", ".dtdl")
-
-
-def _suffix(filename: str) -> str:
-    lowered = filename.lower()
-    return lowered[lowered.rfind("."):] if "." in lowered else ""
-
-
 def assert_no_xxe(data: bytes, filename: str) -> None:
     """Запрещает DOCTYPE и внешние сущности в XML-источниках."""
     if not data.lstrip().startswith(b"<"):
@@ -54,23 +43,12 @@ def _url_after(head: bytes, position: int) -> str:
     return match.group(0).decode("utf-8", "replace") if match else "remote"
 
 
-def assert_no_remote_import(data: bytes, filename: str) -> None:
-    """Разрешает owl:imports только как запись зависимости, но не как сетевой запрос."""
-    head = data[:262144]
-    match = REMOTE_IMPORT.search(head)
-    if match:
-        raise err("UOEE-E4006", url=_url_after(head, match.start()))
-
-
 def guard_source(data: bytes, filename: str) -> list[str]:
     """Применяет все проверки источника; возвращает список сработавших правил."""
     applied: list[str] = []
     if data.lstrip().startswith(b"<"):
         assert_no_xxe(data, filename)
         applied.append("xxe")
-        if _suffix(filename) in XML_SUFFIXES:
-            assert_no_remote_import(data, filename)
-            applied.append("remote_import")
     elif data.lstrip().startswith((b"{", b"[")):
         assert_no_remote_context(data, filename)
         applied.append("remote_context")

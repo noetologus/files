@@ -7,6 +7,7 @@ import json
 from typing import Any, Iterator
 
 from rdflib import BNode, Dataset, Graph, Literal, URIRef
+from rdflib.graph import DATASET_DEFAULT_GRAPH_ID
 from rdflib.namespace import OWL, RDF, RDFS, SKOS, XSD
 
 from backend.adapters.base import AdapterSpec, BaseAdapter, local_name, namespace_of
@@ -119,6 +120,31 @@ def o_kind(term: Any) -> str:
     return "iri"
 
 
+def graph_names(graph: Graph) -> dict[tuple[Any, Any, Any], tuple[str, ...]]:
+    """Имена графов для троек; пусто, если источник не квадовый."""
+    return getattr(graph, "uoee_graph_names", {})
+
+
+def flatten_dataset(dataset: Dataset) -> Graph:
+    """Объединяет именованные графы в один, запоминая имена на каждую тройку."""
+    graph = Graph()
+    names: dict[tuple[Any, Any, Any], set[str]] = {}
+    for s, p, o, context in dataset.quads((None, None, None, None)):
+        triple = (s, p, o)
+        graph.add(triple)
+        identifier = getattr(context, "identifier", None)
+        names.setdefault(triple, set()).add(
+            str(identifier) if identifier is not None else DATASET_DEFAULT_GRAPH_ID)
+    graph.uoee_graph_names = {key: tuple(sorted(value)) for key, value in names.items()}
+    return graph
+
+
+def triple_graph(graph: Graph, triple: tuple[Any, Any, Any]) -> str | None:
+    """Первый (по алфавиту) именованный граф тройки."""
+    names = graph_names(graph).get(triple)
+    return sorted(names)[0] if names else None
+
+
 class RdfAdapter(BaseAdapter):
     """Адаптер RDF-семейства: 6 синтаксисов + OWL/RDF/XML."""
 
@@ -226,19 +252,20 @@ class RdfAdapter(BaseAdapter):
         self.ctx.native.save(native_ref, adapter_id=self.id, format_id=fmt.format_id,
                              media="application/n-quads", meta={"sha256": src.sha256, "triples": len(graph)},
                              payload=payload)
-        self.ctx.native.cache_graph(native_ref, graph)
-        lossy = self._lossy_constructs(graph)
+        triple_graph_view = flatten_dataset(graph) if isinstance(graph, Dataset) else graph
+        self.ctx.native.cache_graph(native_ref, triple_graph_view)
+        lossy = self._lossy_constructs(triple_graph_view)
         for item in lossy:
             self.add_diagnostic("UOEE-E1007", "warning",
                                 f"Конструкция {item.construct_name} не перенесена в IR.",
                                 element_refs=[item.construct_name], help_id="help.formats.unknown")
-        unknown = self._unknown_constructs(graph)
+        unknown = self._unknown_constructs(triple_graph_view)
         for item in unknown:
             self.add_diagnostic("UOEE-E1006", "warning",
                                 f"Неизвестная конструкция {item.construct_name} сохранена без потерь.",
                                 help_id="help.formats.unknown")
-        return ParseResult(native_model_ref=native_ref, elements_count=len(graph),
-                           statements_count=len(graph), unknown_constructs=unknown,
+        return ParseResult(native_model_ref=native_ref, elements_count=len(triple_graph_view),
+                           statements_count=len(triple_graph_view), unknown_constructs=unknown,
                            lossy_constructs=lossy)
 
     def _lossy_constructs(self, graph: Graph) -> list[UnknownConstruct]:
@@ -267,13 +294,19 @@ class RdfAdapter(BaseAdapter):
         return unknown[:200]
 
     def _graph(self, native_ref: str) -> Graph:
+        """Возвращает граф троек; для квадовых форматов — объединение с именами графов."""
         cached = self.ctx.native.cached_graph(native_ref)
         if cached is not None:
             return cached
         record = self.ctx.native.load(native_ref)
-        fmt = "nquads" if record.format_id in QUAD_FORMATS else "nt"
-        graph: Graph = Dataset() if fmt == "nquads" else Graph()
-        graph.parse(data=record.payload.decode("utf-8"), format=fmt)
+        text = record.payload.decode("utf-8")
+        if record.format_id in QUAD_FORMATS:
+            dataset = Dataset()
+            dataset.parse(data=text, format="nquads")
+            graph = flatten_dataset(dataset)
+        else:
+            graph = Graph()
+            graph.parse(data=text, format="nt")
         self.ctx.native.cache_graph(native_ref, graph)
         return graph
 
@@ -306,7 +339,7 @@ class RdfAdapter(BaseAdapter):
         """Потоковый итератор утверждений (lossless)."""
         graph = self._graph(native_ref)
         for s, p, o in graph:
-            graph_name = None
+            graph_name = triple_graph(graph, (s, p, o))
             yield Statement(
                 s=n3(s),
                 p=n3(p),
@@ -504,7 +537,8 @@ class RdfAdapter(BaseAdapter):
             if axiom_type is None:
                 continue
             if isinstance(o, BNode):
-                inner = " ".join(sorted(t.n3() for t in graph.triples((o, None, None))))
+                inner = " ".join(sorted(" ".join(n3(part) for part in triple)
+                                        for triple in graph.triples((o, None, None))))
                 serialization = f"{axiom_type}({s.n3()} ObjectSomeValuesFrom(... {inner}))"
                 axiom_type = "Restriction"
                 terms = [n3(s), n3(o)]
@@ -580,6 +614,7 @@ class RdfAdapter(BaseAdapter):
                     s.n3(), p.n3(), o.n3(), o_kind=o_kind(o),
                     datatype=str(o.datatype) if isinstance(o, Literal) and o.datatype else None,
                     lang=str(o.language) if isinstance(o, Literal) and o.language else None,
+                    graph=triple_graph(graph, (s, p, o)),
                 ),
                 signature=[str(s), str(p)] if isinstance(p, URIRef) else [str(s)],
                 deps_hard=[str(s)],

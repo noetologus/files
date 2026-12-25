@@ -41,8 +41,8 @@ fixtures:
     sha256: c7d03f710ff54c4ecf98cfe2ba5d1b49fe7da7d1c09c0392dd9ab05d39328ffa
     size: 272
   - path: formats/equipment.xlsx
-    sha256: 20c11aabdb4dc810a0853719d785030d318e72fbc5a26b0f32916c083cb64ab3
-    size: 13104
+    sha256: 6df548570f17dbcaedb3ade8118ad8ba40a0cf264c5605d0737bd48cbbf2386e
+    size: 13105
   - path: formats/owl_full.ofn
     sha256: 19e7631c5088e37f7a5c78fe2e46ec327b0ed5178d105189cbef74c099c55a23
     size: 1604
@@ -50,7 +50,7 @@ fixtures:
     sha256: 55f63305ea7deed4f0391dd0329dc0bcd81bdc90992a21b571427481abaaa50c
     size: 3541
   - path: formats/package.zip
-    sha256: eb7d68750c59f6c1b931e4db06514891ea8e0154cfb6fdead6238418c7138e56
+    sha256: 2941c469dfda664b69095514e9bc6c1ee737fb8c58756b325d31ebbcd1d569cb
     size: 2551
   - path: formats/qudt_subset.ttl
     sha256: a7def2ee99754dd153fb23ba744952d5c9a602a3afd6172226b9dd66e587fc32
@@ -59,8 +59,8 @@ fixtures:
     sha256: d012ed38d0fbb148b531fce8c2e362e846ec1ca099b9c4f5d62072636c6facb5
     size: 1185
   - path: formats/rdf_mixed.nq
-    sha256: 9ab7ece7dce53f4919ae8463c6edea067b3cc8be3494e55b034473258c65c54a
-    size: 1971
+    sha256: 484a75558ed851ee4f07479ab477ea8fa1548ea6c42c3c2528cde7355a81628c
+    size: 1945
   - path: formats/rdf_mixed.nt
     sha256: 287936a61e32c0badb43ccde3b90cb0e2e8ab84870b2f322a19b63dcc52578ed
     size: 1516
@@ -131,10 +131,10 @@ fixtures:
     sha256: 7826ebc4a4189adc780a766540cdc62332ef6b7429b6dfcaee69756c73dd236f
     size: 169
   - path: negative/broken_13_zip_bomb.zip
-    sha256: 07738524fcc848ab09c42e5b2b1511b7fe9cfccd732698738ddb3dcc8caf466e
+    sha256: 849b0e9979d22182b5cf909291166f262a018279249421df531b144a45a25ab1
     size: 4994
   - path: negative/broken_14_zip_traversal.zip
-    sha256: c2b5269bb2e64c84b3ae01a3cf7b2a262029b40a7190dbbc02ee4f1a79d192e6
+    sha256: e4436577dc41e606638b92838a8d5a6117a0f088070939fb5bb14fd1b852e46a
     size: 651
   - path: real/F-14_control_queries.json
     sha256: 319bd5db80a3464b0d43b8895610c6cc6ba9d660c586b407455174a5f5e2f118

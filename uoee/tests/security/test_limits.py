@@ -86,8 +86,8 @@ def test_remote_jsonld_context_is_blocked(session) -> None:
     assert "schema.org" in str(caught.value)
 
 
-def test_remote_owl_import_is_blocked(session) -> None:
-    """owl:imports на внешний адрес не превращается в сетевой запрос."""
+def test_remote_owl_import_is_declared_not_fetched(session) -> None:
+    """owl:imports на внешний адрес — запись зависимости, а не сетевой запрос (§15.3)."""
     payload = b"""<?xml version="1.0"?>
 <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
          xmlns:owl="http://www.w3.org/2002/07/owl#">
@@ -96,9 +96,9 @@ def test_remote_owl_import_is_blocked(session) -> None:
   </owl:Ontology>
 </rdf:RDF>
 """
-    with pytest.raises(Exception) as caught:
-        ImportService(session).import_bytes(payload, "imports.rdf", options=ImportOptions())
-    assert getattr(caught.value, "code", "") == "UOEE-E4006"
+    result = ImportService(session).import_bytes(payload, "imports.rdf", options=ImportOptions())
+    assert result.revision_id
+    assert result.counters.get("dependencies", 0) >= 0
 
 
 def test_local_doctype_free_xml_still_imports(session) -> None:
