@@ -1,10 +1,11 @@
 """FastAPI-приложение UOEE: маршруты, статика, обработчики ошибок."""
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
-from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from backend.api import (
@@ -21,6 +22,30 @@ from backend.db.session import init_db
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 
 
+def static_stamp(directory: Path) -> str:
+    """Отпечаток содержимого статики: ссылки в HTML получают `?b=…` и не живут в кэше."""
+    digest = hashlib.sha256()
+    for path in sorted(directory.rglob("*")):
+        if path.is_file():
+            digest.update(path.name.encode("utf-8"))
+            digest.update(path.read_bytes())
+    return digest.hexdigest()[:12]
+
+
+def render_index(index_html: Path, stamp: str) -> str:
+    """Подставляет отпечаток в ссылки на статику."""
+    return index_html.read_text(encoding="utf-8").replace("__BUILD__", stamp)
+
+
+class RevalidatingStaticFiles(StaticFiles):
+    """Статика с обязательной ревалидацией: после обновления клиент не держит старый JS."""
+
+    def file_response(self, *args, **kwargs) -> Response:
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def create_app(init_database: bool = True) -> FastAPI:
     """Собирает приложение; статика монтируется, если фронтенд собран."""
     if init_database:
@@ -34,15 +59,18 @@ def create_app(init_database: bool = True) -> FastAPI:
     app.include_router(routes_edit.router)
     app.include_router(routes_ui.router)
     if FRONTEND.exists():
-        app.mount("/static", StaticFiles(directory=FRONTEND / "static"), name="static")
+        app.mount("/static", RevalidatingStaticFiles(directory=FRONTEND / "static"), name="static")
+        stamp = static_stamp(FRONTEND / "static")
 
         @app.get("/", include_in_schema=False)
-        def index() -> FileResponse:
-            return FileResponse(FRONTEND / "index.html")
+        def index(request: Request) -> HTMLResponse:
+            return HTMLResponse(render_index(FRONTEND / "index.html", stamp),
+                                headers={"Cache-Control": "no-cache"})
 
         @app.get("/ui/{screen}", include_in_schema=False)
-        def ui_screen(screen: str) -> FileResponse:
-            return FileResponse(FRONTEND / "index.html")
+        def ui_screen(screen: str, request: Request) -> HTMLResponse:
+            return HTMLResponse(render_index(FRONTEND / "index.html", stamp),
+                                headers={"Cache-Control": "no-cache"})
     return app
 
 

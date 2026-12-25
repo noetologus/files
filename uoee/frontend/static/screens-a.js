@@ -204,7 +204,10 @@
       result.append(h("h3", { i18n: "import.success" }));
       if (payload.reused) { result.append(h("p", { class: "muted", i18n: "import.reused" })); }
       result.append(h("div", { class: "grid", ui: "ui.import.tbl.detected", help: "import" },
-        Object.keys(counters).slice(0, 12).map(function (key) { return kpi("app.count", counters[key]); })));
+        Object.keys(counters).slice(0, 12).map(function (key) {
+          const label = "import.counter." + key;
+          return kpi(t(label) === label ? "app.count" : label, counters[key]);
+        })));
       const diagnostics = payload.diagnostics || [];
       result.append(h("div", { class: "stack", ui: "ui.import.panel.diagnostics", help: "import" },
         h("h4", { text: t("import.diagnostics") + " (" + diagnostics.length + ")" }),

@@ -202,7 +202,8 @@
     const summary = result ? h("div", { class: "stack" },
       h("div", { class: "grid" },
         Object.keys(result.counters || {}).slice(0, 8).map(function (key) {
-          return H.kpi("extraction.counters", result.counters[key]);
+          const label = "extraction.counter." + key;
+          return H.kpi(t(label) === label ? "extraction.counters" : label, result.counters[key]);
         })),
       h("p", {}, H.pill(result.guarantee_level || "G0", "ok"),
         result.blocking ? " " + t("extraction.blocking") : ""),
