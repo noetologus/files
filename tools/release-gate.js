@@ -73,7 +73,10 @@ if (!report) {
   try {
     const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8" }).split("\0").filter(Boolean);
     for (const rel of tracked) {
+      /* Evidence and prose are not gate inputs: a screenshot, a report or a
+         release note cannot change a verdict. Code, assets and tools can. */
       if (rel.startsWith("artifacts/") || rel.startsWith("ui-audit-v9/") || rel.startsWith("dist/")) continue;
+      if (rel.endsWith(".md")) continue;
       try { newest = Math.max(newest, fs.statSync(path.join(ROOT, rel)).mtimeMs / 1000); } catch { /* deleted since */ }
     }
   } catch { newest = 0; }

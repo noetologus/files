@@ -3805,8 +3805,8 @@
     },
     {
       "path": "tools/release-gate.js",
-      "size": 7447,
-      "sha256": "78654129dcb97f6c4feed036679ea6595d94bc8d26912acd45939d1b6ce65715"
+      "size": 7643,
+      "sha256": "6f83887e3b0c3430acf9fa3413ddcb79807751181170935498fa0b227c5284af"
     },
     {
       "path": "tools/s1-check.js",
@@ -4071,6 +4071,6 @@
   ],
   "counts": {
     "files": 813,
-    "bytes": 42446455
+    "bytes": 42446651
   }
 }
