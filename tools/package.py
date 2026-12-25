@@ -102,6 +102,7 @@ DOCS = [
     "TZ_V30.2_WORKBENCH_DEPLOY.md", "RELEASE_V30.2.md",
     "TZ_V30_M2_WORKBENCH.md", "RELEASE_V30_M2.md", "RELEASE_V30.2_LLM.md", "RELEASE_V30_M3.md",
     "RELEASE_V30.4.md",
+    "RELEASE_V32.2.md",
     # TZ_V20.md is a specification (the unificator contract), not a handoff note: it ships.
     "TZ_V20.md", "DEPLOY.md", "PORTING_REPORT.md", "PLAN.md", "REPORT.md", "DEMO.md",
     # The index-sets fixture ships through EXTRA_DIRS("data"), which copies data/ whole; its README
