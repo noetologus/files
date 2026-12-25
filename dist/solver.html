@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/themes.css?v=4f9819d445"/>
 <link rel="stylesheet" href="assets/scroll.css?v=b16b793f38"/>
 <link rel="stylesheet" href="assets/solver/solver.css?v=45a8a763e0"/>
-<link rel="stylesheet" href="assets/tabs.css?v=adf37fe1ef"/>
+<link rel="stylesheet" href="assets/tabs.css?v=812a60c07a"/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3Z' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3Ccircle cx='16' cy='19' r='3' fill='%23ffb15c'/%3E%3C/svg%3E">
 </head>
 <body class="solver-body">
@@ -54,9 +54,9 @@
 
 <main class="solver-shell" id="solver-main">
   <div class="studio-tabs" id="solver-tabs" role="tablist" aria-label="Solver stages" style="grid-column:1/-1">
-    <button type="button" class="studio-tab" role="tab" data-tab="task" aria-selected="true" aria-controls="solver-panel-task"><b>Задача</b><small>что пришло из Synthesis</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="run" aria-selected="false" aria-controls="solver-panel-problem"><b>Решение</b><small>модель → ответ</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="evidence" aria-selected="false" aria-controls="solver-panel-cert"><b>Доказательства</b><small>сертификат и возврат</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="task" aria-selected="true" aria-controls="solver-panel-task"><b>Task</b><small>what arrived from Synthesis</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="run" aria-selected="false" aria-controls="solver-panel-problem"><b>Solve</b><small>model → answer</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="evidence" aria-selected="false" aria-controls="solver-panel-cert"><b>Evidence</b><small>certificate and return</small></button>
   </div>
 
   <section class="card solver-panel" id="solver-panel-task" data-tab-panel="task" aria-labelledby="solver-task-title" style="grid-column:1/-1">
@@ -65,11 +65,11 @@
       <span class="tag" id="solver-task-source">—</span>
     </div>
     <p class="solver-lead">Synthesis or Mathesis sends a sealed envelope: schema, kind, origin, checksum and a 24-hour TTL. The text below is the model that will be solved — nothing is executed.</p>
-    <div class="transfer-envelope" id="solver-task-envelope" aria-live="polite">Входящих конвертов нет. Откройте Solver из Synthesis или Mathesis, либо вставьте модель на вкладке «Решение».</div>
+    <div class="transfer-envelope" id="solver-task-envelope" aria-live="polite">No incoming envelope. Open Solver from Synthesis or Mathesis, or paste a model on the Solve tab.</div>
     <div class="solver-actions">
-      <button class="btn primary" id="solver-task-accept" type="button">Принять и решить</button>
-      <button class="btn ghost" id="solver-task-import" type="button">Импорт банка</button>
-      <button class="btn ghost" id="solver-task-clear" type="button">Отклонить</button>
+      <button class="btn primary" id="solver-task-accept" type="button">Accept and solve</button>
+      <button class="btn ghost" id="solver-task-import" type="button">Import bank</button>
+      <button class="btn ghost" id="solver-task-clear" type="button">Reject</button>
     </div>
   </section>
   <section class="card solver-panel" id="solver-panel-problem" data-tab-panel="run" aria-labelledby="solver-problem-title">
@@ -218,7 +218,7 @@
 <script src="assets/solver/solver-handoff.js?v=bab073acba"></script>
 <script src="assets/engines/engine-registry.js?v=f124a3e8d3"></script>
 <script src="assets/solver/solver-charts.js?v=627ad1076f"></script>
-<script src="assets/tabs.js?v=3f64469e0f"></script>
-<script src="assets/solver/solver-ui.js?v=9bc4945767"></script>
+<script src="assets/tabs.js?v=44ea6a5be3"></script>
+<script src="assets/solver/solver-ui.js?v=5fe8ed6cc0"></script>
 </body>
 </html>

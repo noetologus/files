@@ -33,7 +33,8 @@
       { id: "xray", label: "X-RAY" },
       { id: "nexus", label: "Nexus Editor" },
       { id: "quality", label: "Quality Analyzer" },
-      { id: "gates", label: "Gates & History" }
+      { id: "gates", label: "Gates & History" },
+      { id: "llm", label: "LLM Connections" }
     ];
     var ui = {};
 
@@ -225,7 +226,10 @@
       ui.nexus.appendChild(ui.nexusBody);
       ui.quality = el("section", "wb-panel wb-quality"); ui.quality.setAttribute("aria-label", "Quality analyzer");
       ui.quality.setAttribute("data-tab-panel", "quality");
+      ui.llm = el("section", "wb-panel wb-llm"); ui.llm.setAttribute("aria-label", "LLM connections");
+      ui.llm.setAttribute("data-tab-panel", "llm");
       ui.center.appendChild(ui.canvas); ui.center.appendChild(ui.nexus); ui.center.appendChild(ui.quality);
+      ui.center.appendChild(ui.llm);
       grid.appendChild(ui.layers); grid.appendChild(ui.center); grid.appendChild(ui.inspector);
       wrap.appendChild(grid);
 
@@ -280,6 +284,7 @@
       setTab(S.tab);
       renderNexus();
       renderQuality();
+      renderLLM();
       renderCanvas();
       renderInspector();
       renderGates();
@@ -296,7 +301,7 @@
     function setTab(id) {
       if (!TABS.some(function (t) { return t.id === id; })) id = "xray";
       S.tab = id;
-      [ui.canvas, ui.nexus, ui.quality].forEach(function (panel) {
+      [ui.canvas, ui.nexus, ui.quality, ui.llm].forEach(function (panel) {
         if (panel) panel.hidden = panel.getAttribute("data-tab-panel") !== id;
       });
       if (ui.tabbar) {
@@ -507,6 +512,95 @@
         status("LLM proposal applied · " + applied + " op(s) · receipt " + sealed.receipt.digest);
         render();
       });
+    }
+
+    /* Each module may point at its own profile: Mathesis can run one model while
+       the Workbench runs another. A binding stores the profile id only. */
+    function llmStatus(text) {
+      var node = ui.llm && ui.llm.querySelector("[data-llm-status]");
+      if (node) node.textContent = text;
+    }
+
+    function importBindings(input) {
+      var file = input && input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var parsed;
+        try { parsed = JSON.parse(String(reader.result)); }
+        catch (e) { llmStatus("import: not JSON"); return; }
+        var result = U.LLMConnections.importDoc(parsed, global.localStorage);
+        llmStatus(result.ok ? "imported " + result.applied.join(", ") : "import refused: " + result.code);
+        renderLLM();
+      };
+      reader.readAsText(file);
+    }
+
+    function testLLM(moduleId) {
+      var resolved = U.LLMConnections.resolve(moduleId, global.localStorage);
+      if (!resolved.ok) { llmStatus(moduleId + ": " + resolved.code); return; }
+      var client = U.MathesisLLM;
+      if (!client || typeof client.testConnection !== "function") {
+        llmStatus(moduleId + ": profile saved; no test client on this page");
+        return;
+      }
+      llmStatus(moduleId + ": testing " + (resolved.profile.model || resolved.profile.provider || "") + "…");
+      Promise.resolve()
+        .then(function () { return client.testConnection(resolved.profile, {}); })
+        .then(function (res) { llmStatus(moduleId + ": " + (res && res.ok ? "ok" : ((res && res.code) || "failed"))); },
+              function (err) { llmStatus(moduleId + ": " + (err && err.message ? err.message : "failed")); });
+    }
+
+    function renderLLM() {
+      if (!ui.llm) return;
+      clear(ui.llm);
+      var head = el("div", "wb-panel-head");
+      head.appendChild(el("span", "wb-eyebrow", "05 · LLM CONNECTIONS"));
+      ui.llm.appendChild(head);
+      if (!U.LLMConnections) { ui.llm.appendChild(el("p", "wb-note", "The bindings module is not loaded.")); return; }
+      ui.llm.appendChild(el("p", "wb-note",
+        "Bind a saved profile to each studio. The key stays in its own slot and never enters a binding, an export or a handoff."));
+      var table = el("div", "wb-table");
+      var names = U.LLMConnections.profiles(global.localStorage).map(function (p) { return p.name; });
+      U.LLMConnections.describe(global.localStorage).forEach(function (row) {
+        var line = el("div", "wb-row");
+        line.appendChild(el("span", "wb-cell wb-cell-name", row.label));
+        var select = doc.createElement("select");
+        select.setAttribute("data-llm-module", row.module);
+        select.setAttribute("aria-label", row.label + " profile");
+        var none = doc.createElement("option");
+        none.value = ""; none.textContent = "active profile";
+        select.appendChild(none);
+        names.forEach(function (name) {
+          var option = doc.createElement("option");
+          option.value = name; option.textContent = name;
+          if (name === row.profileId) option.selected = true;
+          select.appendChild(option);
+        });
+        line.appendChild(select);
+        var state = row.profileId ? (row.model || row.provider || "bound") : "falls back to active";
+        line.appendChild(el("span", "wb-cell", state + (row.keyPresent ? " · key set" : " · no key")));
+        var test = el("button", "wb-mini", "Test");
+        test.type = "button";
+        test.setAttribute("data-action", "llm-test");
+        test.setAttribute("data-llm-test", row.module);
+        line.appendChild(test);
+        table.appendChild(line);
+      });
+      ui.llm.appendChild(table);
+      var actions = el("div", "wb-actions");
+      var exportBtn = el("button", "wb-mini", "Export bindings");
+      exportBtn.type = "button"; exportBtn.setAttribute("data-action", "llm-export");
+      var importInput = doc.createElement("input");
+      importInput.type = "file"; importInput.accept = "application/json,.json";
+      importInput.setAttribute("data-action", "llm-import"); importInput.hidden = true;
+      var importLabel = el("label", "wb-mini", "Import bindings");
+      importLabel.appendChild(importInput);
+      actions.appendChild(exportBtn); actions.appendChild(importLabel);
+      ui.llm.appendChild(actions);
+      var out = el("div", "wb-note");
+      out.setAttribute("data-llm-status", "1");
+      ui.llm.appendChild(out);
     }
 
     function renderQuality() {
@@ -1358,6 +1452,12 @@
       if (!t) return;
       var action = t.getAttribute("data-action");
       if (action === "tab") { setTab(t.getAttribute("data-tab")); return; }
+      if (action === "llm-test") { testLLM(t.getAttribute("data-llm-test")); return; }
+      if (action === "llm-import") { importBindings(t); return; }
+      if (action === "llm-export") {
+        download("u3ve-llm-bindings.json", JSON.stringify(U.LLMConnections.exportDoc(global.localStorage), null, 2), "application/json");
+        return;
+      }
       if (action === "quality-apply") { applyFinding(Number(t.getAttribute("data-finding"))); return; }
       if (action === "commit") {
         commitProject();
@@ -1478,6 +1578,13 @@
       }
     }
     function onChange(ev) {
+      var moduleSelect = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-llm-module");
+      if (moduleSelect) {
+        var bound = U.LLMConnections.bind(moduleSelect, ev.target.value, global.localStorage);
+        if (!bound.ok) status(bound.code, true);
+        renderLLM();
+        return;
+      }
       if (ev.target && ev.target.getAttribute("data-action") === "quality-toggle") {
         S.qualityOn = !!ev.target.checked;
         renderQuality();

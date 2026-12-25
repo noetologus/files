@@ -2,7 +2,7 @@
   "schema": "u3ve.complexity/1.0",
   "maxComplexity": 15,
   "maxLines": 80,
-  "count": 884,
+  "count": 887,
   "top": [
     {
       "file": "assets/vendor/three.min.js",
@@ -92,15 +92,15 @@
       "file": "assets/shell.js",
       "line": 5,
       "name": "(anonymous)",
-      "complexity": 531,
-      "lines": 1540
+      "complexity": 557,
+      "lines": 1631
     },
     {
       "file": "assets/shell.js",
       "line": 23,
       "name": "mount",
-      "complexity": 525,
-      "lines": 1513
+      "complexity": 551,
+      "lines": 1604
     },
     {
       "file": "assets/synth/unify.js",

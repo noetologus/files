@@ -1806,7 +1806,93 @@ border-radius: 3px; padding: 5px 6px; font: 10px var(--mono);
 .solver-engine-badge.mip { color: var(--amber); border-color: rgba(var(--amber-rgb), .4); }
 .top-actions [aria-current="page"] { color: var(--cyan); border-color: rgba(var(--accent-rgb), .45); }
 </style>
-<link rel="stylesheet" href="assets/tabs.css?v=adf37fe1ef"/>
+<style>
+.studio-tabs {
+grid-column: 1 / -1;
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+align-items: center;
+margin: 0 0 14px;
+padding: 5px;
+border-radius: 12px;
+background: var(--panel, rgba(127, 127, 127, 0.08));
+border: 1px solid var(--line, rgba(127, 127, 127, 0.22));
+}
+.studio-tab {
+appearance: none;
+border: 1px solid transparent;
+background: transparent;
+color: inherit;
+font: inherit;
+font-size: 13px;
+line-height: 1.2;
+padding: 8px 13px;
+border-radius: 9px;
+cursor: pointer;
+display: inline-flex;
+flex-direction: column;
+gap: 2px;
+text-align: left;
+}
+.studio-tab small {
+opacity: 0.62;
+font-size: 11px;
+}
+.studio-tab:hover {
+background: rgba(127, 127, 127, 0.12);
+}
+.studio-tab[aria-selected="true"] {
+background: var(--accent, #3b82f6);
+border-color: var(--accent, #3b82f6);
+color: #fff;
+}
+.studio-tab[aria-selected="true"] small {
+opacity: 0.86;
+}
+.studio-tab:focus-visible {
+outline: 2px solid var(--accent, #3b82f6);
+outline-offset: 2px;
+}
+.transfer-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+gap: 10px;
+margin: 12px 0;
+}
+.transfer-card {
+border: 1px solid var(--line, rgba(127, 127, 127, 0.22));
+border-radius: 10px;
+padding: 10px 12px;
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+.transfer-card b {
+font-size: 13px;
+}
+.transfer-card .tag {
+align-self: flex-start;
+}
+.transfer-state {
+font-size: 12px;
+opacity: 0.78;
+min-height: 16px;
+}
+.transfer-envelope {
+margin: 10px 0 0;
+padding: 10px 12px;
+border-radius: 10px;
+border: 1px solid var(--line, rgba(127, 127, 127, 0.22));
+font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+font-size: 12px;
+line-height: 1.5;
+white-space: pre-wrap;
+overflow-wrap: anywhere;
+max-height: 260px;
+overflow: auto;
+}
+</style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 27H3Z' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3Ccircle cx='16' cy='19' r='3' fill='%23ffb15c'/%3E%3C/svg%3E">
 </head>
 <body class="solver-body">
@@ -1844,9 +1930,9 @@ border-radius: 3px; padding: 5px 6px; font: 10px var(--mono);
 
 <main class="solver-shell" id="solver-main">
   <div class="studio-tabs" id="solver-tabs" role="tablist" aria-label="Solver stages" style="grid-column:1/-1">
-    <button type="button" class="studio-tab" role="tab" data-tab="task" aria-selected="true" aria-controls="solver-panel-task"><b>Задача</b><small>что пришло из Synthesis</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="run" aria-selected="false" aria-controls="solver-panel-problem"><b>Решение</b><small>модель → ответ</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="evidence" aria-selected="false" aria-controls="solver-panel-cert"><b>Доказательства</b><small>сертификат и возврат</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="task" aria-selected="true" aria-controls="solver-panel-task"><b>Task</b><small>what arrived from Synthesis</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="run" aria-selected="false" aria-controls="solver-panel-problem"><b>Solve</b><small>model → answer</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="evidence" aria-selected="false" aria-controls="solver-panel-cert"><b>Evidence</b><small>certificate and return</small></button>
   </div>
 
   <section class="card solver-panel" id="solver-panel-task" data-tab-panel="task" aria-labelledby="solver-task-title" style="grid-column:1/-1">
@@ -1855,11 +1941,11 @@ border-radius: 3px; padding: 5px 6px; font: 10px var(--mono);
       <span class="tag" id="solver-task-source">—</span>
     </div>
     <p class="solver-lead">Synthesis or Mathesis sends a sealed envelope: schema, kind, origin, checksum and a 24-hour TTL. The text below is the model that will be solved — nothing is executed.</p>
-    <div class="transfer-envelope" id="solver-task-envelope" aria-live="polite">Входящих конвертов нет. Откройте Solver из Synthesis или Mathesis, либо вставьте модель на вкладке «Решение».</div>
+    <div class="transfer-envelope" id="solver-task-envelope" aria-live="polite">No incoming envelope. Open Solver from Synthesis or Mathesis, or paste a model on the Solve tab.</div>
     <div class="solver-actions">
-      <button class="btn primary" id="solver-task-accept" type="button">Принять и решить</button>
-      <button class="btn ghost" id="solver-task-import" type="button">Импорт банка</button>
-      <button class="btn ghost" id="solver-task-clear" type="button">Отклонить</button>
+      <button class="btn primary" id="solver-task-accept" type="button">Accept and solve</button>
+      <button class="btn ghost" id="solver-task-import" type="button">Import bank</button>
+      <button class="btn ghost" id="solver-task-clear" type="button">Reject</button>
     </div>
   </section>
   <section class="card solver-panel" id="solver-panel-problem" data-tab-panel="run" aria-labelledby="solver-problem-title">
@@ -6093,6 +6179,16 @@ return String(value == null ? "" : value).split(/\s+/).filter(Boolean);
 function visible(panelTokens, active) {
 return tokens(panelTokens).indexOf(active) >= 0;
 }
+function fullPage(storage) {
+try {
+if (typeof URLSearchParams === "function") {
+var query = new URLSearchParams(global.location ? global.location.search : "");
+if (query.get("tabs") === "all") return true;
+}
+var store = storage || global.localStorage;
+return !!store && store.getItem("u3ve.tabs.mode") === "all";
+} catch (e) { return false; }
+}
 function init(opts) {
 opts = opts || {};
 var bar = opts.bar;
@@ -6114,8 +6210,9 @@ button.setAttribute("aria-selected", on ? "true" : "false");
 button.setAttribute("tabindex", on ? "0" : "-1");
 if (button.classList) button.classList.toggle("is-active", on);
 });
+var all = fullPage(storage);
 panels.forEach(function (panel) {
-panel.hidden = !visible(panel.getAttribute("data-tab-panel"), active);
+panel.hidden = all ? false : !visible(panel.getAttribute("data-tab-panel"), active);
 });
 if (storage && key) {
 try { storage.setItem(key, active); } catch (e) {}
@@ -6145,7 +6242,7 @@ active: function () { return active; },
 show: apply
 };
 }
-U.Tabs = { ids: ids, resolve: resolve, step: step, tokens: tokens, visible: visible, init: init };
+U.Tabs = { ids: ids, resolve: resolve, step: step, tokens: tokens, visible: visible, fullPage: fullPage, init: init };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script>
@@ -6160,7 +6257,7 @@ var box = $("solver-task-envelope"), source = $("solver-task-source");
 if (!box) return;
 var pending = state.incoming;
 if (!pending) {
-box.textContent = "Входящих конвертов нет. Откройте Solver из Synthesis или Mathesis, либо вставьте модель на вкладке «Решение».";
+box.textContent = "No incoming envelope. Open Solver from Synthesis or Mathesis, or paste a model on the Solve tab.";
 if (source) source.textContent = "—";
 return;
 }
@@ -6173,7 +6270,7 @@ box.textContent = [
 "checksum: " + (env.checksum || "—"),
 "expiresAt: " + (env.expiresAt ? new Date(env.expiresAt * 1000).toISOString() : "—"),
 "mode: " + ((pending.meta && pending.meta.mode) || "solve"),
-"text: " + String(pending.text || "").length + " символов"
+"text: " + String(pending.text || "").length + " characters"
 ].join("\n");
 if (source) source.textContent = (origin.page || "handoff") + " · " + ((pending.meta && pending.meta.title) || "bank");
 }

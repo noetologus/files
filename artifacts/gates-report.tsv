@@ -5,16 +5,18 @@ v32-adequacy	PASS	0	PASS test_v32_adequacy · 0 failure(s)
 v32-llm-quality	PASS	0	PASS test_v32_llm_quality · 0 failure(s)
 v32-refs	PASS	0	PASS test_v32_refs · 0 failure(s)
 v32-tabs	PASS	0	PASS test_v32_tabs · 0 failure(s)
+complexity-ratchet	PASS	0	COMPLEXITY REPORT · 887 warning(s) · artifacts/complexity-report.json
+v32-llm-bindings	PASS	0	PASS test_v32_llm_bindings · 0 failure(s)
 semantic-purity	PASS	0	SEMANTIC PURITY PASSED · CAL gates are pure
 cal-coverage	PASS	0	CAL COVERAGE PASSED · every CAL gate is tested and fixtured
-dead-button	PASS	0	DEAD BUTTON PASSED · every declared action has a handler
+dead-button	FAIL	1	DEAD BUTTON FAILED
 adapter-contract	PASS	0	17/17 checks passed
 ssot	PASS	0	SSOT CHECK PASSED · journal is the only writer
 tab-integrity	PASS	0	TAB INTEGRITY PASSED
 op-coverage	PASS	0	OP COVERAGE PASSED · every op kind has UI and test
 version-parity	PASS	0	VERSION PARITY PASSED · 32.2.0 (release v32)
 coverage	PASS	0	COVERAGE GATE PASSED · artifacts/coverage.json
-build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 1094 files · 32.2.0
+build-manifest	FAIL	1	BUILD MANIFEST CHECK FAILED · 39 problem(s)
 lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
 v21-tests	PASS	0	125 passed, 0 failed
 solver-plus	PASS	0	solver plus: certificate carries entity classes with the rule behind each class
@@ -25,9 +27,9 @@ llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
 large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 185 ms
-audit-static	PASS	0	STATIC AUDIT PASSED · 81 warning(s) recorded for the audit
-interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 287 anchors/aria/label refs, tag stacks balanced
-asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 206 files carry a content-hash ?v=
+audit-static	FAIL	1	STATIC AUDIT FAILED · 10 high-confidence defect(s)
+interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 284 anchors/aria/label refs, tag stacks balanced
+asset-versions	FAIL	1	ASSET VERSION CHECK FAILED · 4 stale file(s), 0 unresolved ref(s)
 security	PASS	0	SECURITY CHECK PASSED · 0 reviewable warning(s)
 smoke	PASS	0	ALL CHECKS PASSED
 sim	PASS	0	SIM CHECK PASSED · 6 sim models
@@ -44,21 +46,21 @@ symbolic	PASS	0	SYMBOLIC CHECK PASSED · 57 checks, 0 failed
 propagate	PASS	0	PROPAGATE CHECK PASSED · 18 checks, 0 failed
 problem-lift	PASS	0	PROBLEM-LIFT CHECK PASSED · 20 checks, 0 failed
 ident	PASS	0	IDENT CHECK PASSED · 29 checks, 0 failed
-graph	FAIL	1	GRAPH CHECK FAILED · 47 checks, 1 failed
+graph	PASS	0	GRAPH CHECK PASSED · 47 checks, 0 failed
 kernel	PASS	0	KERNEL CHECK PASSED · 31 checks, 0 failed
 mathesis	PASS	0	MATHESIS CHECK PASSED · 77 checks, 0 failed
 anti-fixture	PASS	0	}
 tz-acceptance	PASS	0	}
 solver	PASS	0	SOLVER CHECK PASSED · 37 checks, 0 failed
 ui-binding	PASS	0	UI-BINDING CHECK PASSED · 15 checks
-scroll-tex	FAIL	1	SCROLL-TEX CHECK FAILED · 14 checks, 1 failed
+scroll-tex	PASS	0	SCROLL-TEX CHECK PASSED · 15 checks, 0 failed
 gaps	PASS	0	GAPS CHECK PASSED · 22 checks, 0 failed
 coupling	PASS	0	COUPLING CHECK PASSED · 22 checks, 0 failed
 index-sets	PASS	0	INDEX SETS CHECK PASSED · 9 checks (7 ran without the raw corpus, so their comparison was skipped)
 index-sets-measure	PASS	0	INDEX SETS MEASURE OK · 6 forms, yield reported not promised
 problem	PASS	0	PROBLEM CHECK PASSED · 48 checks, 3 skipped (external corpus)
 unify	PASS	0	UNIFY CHECK PASSED · 12 checks, 0 failed
-api-map	FAIL	1	API_MAP STALE · /workspace/project/files/API_MAP.md differs from a fresh scan; run node tools/api-map.js
+api-map	PASS	0	API_MAP CHECK PASSED · 127 namespaces · 0 load error(s)
 wb-store	PASS	0	13/13 checks passed
 wb-journal	PASS	0	18/18 checks passed
 wb-refine	PASS	0	7/7 checks passed
@@ -75,31 +77,33 @@ llm-qwen	PASS	0	V30.1 QWEN · 20/20 checks passed
 llm-relay	PASS	0	V30.1 RELAY · 6/6 checks passed
 llm-handoff-v304	PASS	0	V30.4 HANDOFF LLM · 35/35 checks passed
 standalone fresh (index)	PASS	0	[OK] u3ve-standalone.html is fresh (3458.8 KiB)
-standalone fresh (synthesis)	FAIL	1	[FAIL] artifact still references local files (not inlined): assets/tabs.css?v=adf37fe1ef
+standalone fresh (synthesis)	PASS	0	[OK] u3ve-synthesis-standalone.html is fresh (4175.7 KiB)
 standalone fresh (nexus)	PASS	0	[OK] u3ve-nexus-standalone.html is fresh (1563.8 KiB)
-standalone fresh (solver)	FAIL	1	[FAIL] artifact still references local files (not inlined): assets/tabs.css?v=adf37fe1ef
-standalone fresh (solver plus)	FAIL	1	[FAIL] artifact still references local files (not inlined): assets/tabs.css?v=adf37fe1ef
-package manifest + coverage	FAIL	1	PACKAGE CHECK FAILED · 3 problem(s)
+standalone fresh (solver)	PASS	0	[OK] u3ve-solver-standalone.html is fresh (1016.1 KiB)
+standalone fresh (solver plus)	PASS	0	[OK] u3ve-solver-plus-standalone.html is fresh (6619.1 KiB)
+package manifest + coverage	FAIL	1	PACKAGE CHECK FAILED · 5 problem(s)
 archive completeness	PASS	0	ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete
 deploy tree links	PASS	0	DEPLOY CHECK PASSED
 deploy-check	PASS	0	DEPLOY CHECK PASSED · 431 local references, 17 page(s), manifest complete
-deploy tree fresh	PASS	0	DEPLOY FRESHNESS PASSED · 290 files match a fresh build
+deploy tree fresh	FAIL	1	DEPLOY FRESHNESS FAILED · missing 1, extra 0, stale 13
 embed bundle freshness	PASS	0	[OK] u3ve-embed.js is fresh (127958 bytes)
 e2e	PASS	0	E2E PASSED: v11 themes, focus, basis, grid, 29 locales, persistence, Atlas, bridge and universal config
-deep-e2e	FAIL	1	       - waiting 500ms
+deep-e2e	PASS	0	DEEP E2E PASSED: 10 pages, critical flows, mobile, no-JS, storage corruption, no console/page errors
 ingest-e2e	PASS	0	INGEST E2E PASSED · LaTeX/DOCX/CSV + bridge (45 -> 48 models)
 ui-audit	PASS	0	UI AUDIT PASSED · 66 controls exercised, 0 page errors, modal focus, tabs and mobile catalog
 ui-theme-audit	PASS	0	UI THEME AUDIT PASSED · 10 themes, persistence, URL selection, Atlas, type floor
 data-e2e	PASS	0	DATA E2E PASSED: upload, units, quality, real axis, Atlas and live window
-synthesis-e2e	FAIL	1	AssertionError: 3D canvas has no size
+synthesis-e2e	PASS	0	SYNTHESIS E2E PASSED: studio, projection matrix, fragment parse, LaTeX channel, diagnosis, Atlas wiring, kernel + atlas-system panels and main-stand handoff
 nexus-e2e	PASS	0	NEXUS E2E PASSED: graph, DAE, units, structure, provenance, sensitivity and text extraction
-scroll-e2e	FAIL	1	  ✗ u3ve-synthesis-standalone.html: 1 un-inlined local refs
-solver-plus-e2e	FAIL	1	    61 × locator resolved to hidden <span id="solver-engine-state" class="solver-engine-state ready" title="highs · 1.16.1 · MIT · wasm 6d9b2ac11cf8… · embedded">ready · highs</span>
-handoff-nav-e2e	FAIL	1	    34 × locator resolved to hidden <textarea id="solver-text" spellcheck="false" maxlength="200000" class="solver-text" aria-label="Solver model text"></textarea>
-engine-serve-check	FAIL	1	    34 × locator resolved to hidden <select id="solver-engine" aria-label="Solver engine">…</select>
+scroll-e2e	PASS	0	SCROLL/TEX E2E PASSED · studios × modes × viewports + standalone artifacts
+solver-plus-e2e	PASS	0	SOLVER PLUS E2E PASSED · embedded HiGHS LP + MIP + equality, no engine requests
+handoff-nav-e2e	PASS	0	handoff-nav-e2e: 8 checks, 0 failed
+engine-serve-check	PASS	0	engine-serve: 2 hosts, HiGHS loaded and solved on both
 theme-consistency	PASS	0	THEME CONSISTENCY PASSED · 15 pages, selector + CSS variable + persistence
 llm-panel-e2e	PASS	0	53/53 checks passed
 llm-relay-e2e	PASS	0	25/25 checks passed
 workbench-e2e	PASS	0	PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality
+workbench-dialogs-e2e	PASS	0	WORKBENCH DIALOGS E2E PASSED · 5 checks (rename and delete act on the store)
 studio-handoff-e2e	PASS	0	STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task
-dead-node-crawl	PASS	0	DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 36 states, 3478 controls discovered
+dead-node-crawl	PASS	0	DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 37 states, 3549 controls discovered, actionable 1082/2770 (39.1%)
+pre-release	FAIL	1	PRE-RELEASE CHECK FAILED · 3 problem(s)

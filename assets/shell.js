@@ -521,6 +521,21 @@
       if (node) node.textContent = text;
     }
 
+    function importBindings(input) {
+      var file = input && input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var parsed;
+        try { parsed = JSON.parse(String(reader.result)); }
+        catch (e) { llmStatus("import: not JSON"); return; }
+        var result = U.LLMConnections.importDoc(parsed, global.localStorage);
+        llmStatus(result.ok ? "imported " + result.applied.join(", ") : "import refused: " + result.code);
+        renderLLM();
+      };
+      reader.readAsText(file);
+    }
+
     function testLLM(moduleId) {
       var resolved = U.LLMConnections.resolve(moduleId, global.localStorage);
       if (!resolved.ok) { llmStatus(moduleId + ": " + resolved.code); return; }
@@ -1437,7 +1452,8 @@
       if (!t) return;
       var action = t.getAttribute("data-action");
       if (action === "tab") { setTab(t.getAttribute("data-tab")); return; }
-      if (t.getAttribute("data-llm-test")) { testLLM(t.getAttribute("data-llm-test")); return; }
+      if (action === "llm-test") { testLLM(t.getAttribute("data-llm-test")); return; }
+      if (action === "llm-import") { importBindings(t); return; }
       if (action === "llm-export") {
         download("u3ve-llm-bindings.json", JSON.stringify(U.LLMConnections.exportDoc(global.localStorage), null, 2), "application/json");
         return;

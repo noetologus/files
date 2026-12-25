@@ -191,6 +191,7 @@
     "assets/ui/catalog.js",
     "assets/ui/data-panel.js",
     "assets/ui/handoff-panel.js",
+    "assets/ui/llm-connections.js",
     "assets/ui/sim-targets.js",
     "assets/understanding/c1_lexicon.js",
     "assets/understanding/c2_semgraph.js",
@@ -1095,12 +1096,12 @@
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 28521,
+      "bytes": 28600,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/mathesis/llm-ui.js",
-      "sha256": "27d49d9321e3deaf9bea3bf049025e669955e706dd41dbad20fe59c50e14b283"
+      "sha256": "4237e0ff10321f69d1901ac37d213d478adff2e3f1a1b38e45ed2c5e1b499b72"
     },
     {
       "artifacts": [
@@ -1513,12 +1514,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 85897,
+      "bytes": 91323,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/shell.js",
-      "sha256": "20d09d1a4f982ba82dd0601c4b41acdea26ff8c4655cba4f5480b593dbded58d"
+      "sha256": "244e136f25f2b021509eeda21f0a55fd2ff1de14b13f013e6cd14abfa1744f3b"
     },
     {
       "artifacts": [
@@ -2139,6 +2140,15 @@
       ],
       "path": "assets/ui/handoff-panel.js",
       "sha256": "3d768d0310306b8e60a5832d6630e2e0487973ce4ec5b62a861cdb58fc488666"
+    },
+    {
+      "artifacts": [],
+      "bytes": 7426,
+      "pages": [
+        "workbench.html"
+      ],
+      "path": "assets/ui/llm-connections.js",
+      "sha256": "628a512a89fa691f952d784bd7ca20c1103420f62361405548fd62f1216903d5"
     },
     {
       "artifacts": [

@@ -488,7 +488,10 @@
       if (el) el.addEventListener("change", function () { persist(); });
     });
     var saved = $("#mg-llm-saved");
-    if (saved) saved.addEventListener("change", function () { var del = $("#mg-llm-delete"); if (del) del.disabled = !saved.value; });
+    if (saved) saved.addEventListener("change", function () {
+      var del = $("#mg-llm-delete"); if (del) del.disabled = !saved.value;
+      var us = $("#mg-llm-use"); if (us) us.disabled = !saved.value;
+    });
     var t = $("#mg-llm-test"); if (t) t.addEventListener("click", test);
     var v = $("#mg-llm-verify"); if (v) v.addEventListener("click", verify);
     var dg = $("#mg-llm-diagnose"); if (dg) dg.addEventListener("click", diagnose);
