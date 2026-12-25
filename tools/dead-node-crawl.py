@@ -167,7 +167,9 @@ def run() -> int:
             page_name = page_name.strip()
             if not page_name:
                 continue
-            context = browser.new_context(viewport={"width": 1440, "height": 1000})
+            # accept_downloads: an export button must be able to finish its download,
+            # otherwise the crawl turns a working export into a console error.
+            context = browser.new_context(viewport={"width": 1440, "height": 1000}, accept_downloads=True)
             page = context.new_page()
             errors: list[str] = []
             pending_http: list[tuple[int, str]] = []
