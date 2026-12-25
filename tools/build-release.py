@@ -80,6 +80,10 @@ def tracked() -> list[str]:
     # name is a leftover from an older release and must not ship.
     files = {p for p in out.decode("utf-8").split("\0") if p and not DELIVERY_RE.match(p)}
     files.update(rel for rel in EXTRA_RELEASE_FILES if (ROOT / rel).is_file())
+    # The deploy tree is generated, so git does not track it — but it is the
+    # deliverable: an archive without dist/ is a pile of source, not a stand.
+    if (ROOT / "dist").is_dir():
+        files.update(p.relative_to(ROOT).as_posix() for p in (ROOT / "dist").rglob("*") if p.is_file())
     return sorted(files)
 
 

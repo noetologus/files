@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = os.environ.get("U3VE_CRAWL_PAGES", "workbench.html,index.html,solver.html,nexus.html,mathesis.html,synthesis.html").split(",")
 LIMIT = int(os.environ.get("U3VE_CRAWL_LIMIT", "400"))
+RECOVERY_LIMIT = int(os.environ.get("U3VE_CRAWL_RECOVERY", "40"))
 EXPANDERS = "[data-tab], [role=tab], [data-panel], [data-accordion], summary, [aria-expanded]"
 SELECTOR = "button, [role=button], a[href], menuitem, input[type=checkbox], input[type=radio], select, [data-action]"
 # Coverage counts only controls a user can *act* with. A select or a checkbox is
@@ -62,8 +63,38 @@ SNAPSHOT_JS = """([selector, actionable]) => Array.from(document.querySelectorAl
     }
     return parts.join('>');
   })(e),
+  /* Identity has to survive a re-render. The element path does not: the catalog
+     re-renders and the same star becomes assets:4>button:2 in one pass and
+     assets:4>button:3 in the next, which invented 826 "uncovered" controls on
+     index.html that were the same twenty cards twice. What a user calls a
+     control is its tag, its action/id and its label; the ordinal keeps two
+     identical stars on two cards apart. */
+  ident: (function (e) {
+    const t = e.tagName.toLowerCase();
+    const a = e.getAttribute('data-action') || e.getAttribute('data-id') || e.id || '';
+    const lab = (e.getAttribute('aria-label') || e.innerText || e.value || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    return t + '|' + a + '|' + lab;
+  })(e),
   label: ((e.getAttribute('data-action') || e.innerText || e.className || '?') + '').slice(0, 60)
 }))"""
+
+
+IDENT_FN = """(e) => {
+  const t = e.tagName.toLowerCase();
+  const a = e.getAttribute('data-action') || e.getAttribute('data-id') || e.id || '';
+  const lab = (e.getAttribute('aria-label') || e.innerText || e.value || '').trim().replace(/\\s+/g, ' ').slice(0, 40);
+  return t + '|' + a + '|' + lab;
+}"""
+
+FIND_JS = """([selector, ident, ordinal]) => {
+  const identOf = %s;
+  const els = Array.from(document.querySelectorAll(selector));
+  let n = 0;
+  for (let i = 0; i < els.length; i++) {
+    if (identOf(els[i]) === ident) { if (n === ordinal) return i; n++; }
+  }
+  return -1;
+}""" % IDENT_FN
 
 
 def free_port() -> int:
@@ -173,11 +204,12 @@ def run() -> int:
                 continue
             entry = {"page": page_name, "clicked": 0, "dead": [], "errors": [], "states": 0, "controls": 0}
             clicked_keys = set()      # dedupe: a control is attempted once
+            opener = {}               # control -> the click that revealed it
             exercised = {}            # key -> how it was exercised (coverage, honest)
             actionable = {}           # key -> label, every actionable control the crawl could see
             tags = {}                 # key -> tag, so "buttons" is a real subset
 
-            def crawl_state(tab_label, budget):
+            def crawl_state(tab_label, budget, reopen=None):
                 """Exercise the controls this state shows.
 
                 A snapshot taken once and replayed by index breaks as soon as the
@@ -187,25 +219,110 @@ def run() -> int:
                 control that has not been attempted yet.
                 """
                 attempts = 0
+                recovered = 0
+                last_opener = None
+
+                def close_overlay():
+                    """An overlay the crawl opened hides every other control.
+
+                    The crawl must dismiss it and keep going: a modal that traps
+                    the walk is why index.html reported 3.4% while 950 controls
+                    were sitting behind it.
+                    """
+                    closed = page.evaluate("""() => {
+                      const open = document.querySelector(
+                        '[aria-modal="true"], dialog[open], .modal.show, .modal.open, [data-overlay]:not([hidden])');
+                      if (!open) return false;
+                      const btn = open.querySelector(
+                        '[data-close], [aria-label*="close" i], [aria-label*="закры" i], .modal-close, .close');
+                      if (btn) { btn.click(); return true; }
+                      return false;
+                    }""")
+                    if not closed:
+                        try:
+                            page.keyboard.press("Escape")
+                        except Exception:
+                            pass
+                    page.wait_for_timeout(120)
+                    return closed
+
+                def expand_all():
+                    """Re-open the accordions that hide the rest of the page.
+
+                    A collapsed section is a state, not a wall: after the first
+                    pass its header is already in clicked_keys, so the controls
+                    behind it are only reachable by expanding it again.
+                    """
+                    opened = page.evaluate("""() => {
+                      const els = Array.from(document.querySelectorAll(
+                        '[aria-expanded="false"], summary, [data-accordion], [data-collapsed="true"]'))
+                        .filter(e => (e.offsetParent || e.getClientRects().length));
+                      let n = 0;
+                      for (const e of els.slice(0, 16)) { try { e.click(); n++; } catch (_) {} }
+                      return n;
+                    }""")
+                    page.wait_for_timeout(150)
+                    return opened
+
                 while attempts < budget:
                     rows = page.evaluate(SNAPSHOT_JS, [SELECTOR, ACTIONABLE])
                     handles = page.query_selector_all(SELECTOR)
                     target = None
+                    seen_ident = {}
                     for row in rows:
                         if row["tag"] in SKIP_TAGS or not row["visible"]:
                             continue
-                        key = (tab_label, row["path"])
+                        ordinal = seen_ident.get(row["ident"], 0)
+                        seen_ident[row["ident"]] = ordinal + 1
+                        key = (tab_label, row["ident"], ordinal)
                         if row["actionable"]:
                             actionable.setdefault(key, row["label"])
                             tags.setdefault(key, row["tag"])
+                            # A control first seen after another was clicked lives
+                            # behind it: remember the door, so the walk can come
+                            # back to this panel instead of abandoning it.
+                            if last_opener and key not in opener and key != last_opener:
+                                opener.setdefault(key, last_opener)
                         if key in clicked_keys:
                             continue
                         if target is None:
                             target = (row, key)
                     if target is None:
-                        break
+                        # Nothing visible to click. Either an overlay swallowed the
+                        # page, or the state collapsed. Both are recoverable — the
+                        # list of unclicked controls, not the snapshot, decides.
+                        pending = [k for k in actionable if k[0] == tab_label and k not in clicked_keys]
+                        if os.environ.get("U3VE_CRAWL_DEBUG"):
+                            sys.stderr.write(f"[dbg] {tab_label} stuck attempts={attempts} pending={len(pending)} "
+                                             f"recovered={recovered} rows={len(rows)} "
+                                             f"visible={sum(1 for r in rows if r['visible'])}\n")
+                        if not pending or recovered > RECOVERY_LIMIT:
+                            break
+                        recovered += 1
+                        if close_overlay() or expand_all():
+                            continue
+                        # Reload alone drops the tab and the panel: replay the
+                        # click that opened the panel this control lives in.
+                        try:
+                            if reopen:
+                                reopen()
+                            else:
+                                fresh()
+                        except Exception:
+                            break
+                        door = next((opener[k] for k in pending if opener.get(k)), None)
+                        if door:
+                            idx = page.evaluate(FIND_JS, [SELECTOR, door[1], door[2]])
+                            if isinstance(idx, int) and idx >= 0:
+                                try:
+                                    page.query_selector_all(SELECTOR)[idx].click(timeout=1500, no_wait_after=True)
+                                    page.wait_for_timeout(200)
+                                except Exception:
+                                    pass
+                        continue
                     row, key = target
                     clicked_keys.add(key)
+                    last_opener = key
                     attempts += 1
                     try:
                         handle = handles[row["i"]]
@@ -249,6 +366,7 @@ def run() -> int:
                                     if page.url == before_url:
                                         raise
                         page.wait_for_timeout(90)
+                        recovered = 0
                         navigated = page.url != before_url
                         entry["clicked"] += 1
                         exercised[key] = "navigated" if navigated else "click"
@@ -351,7 +469,15 @@ def run() -> int:
                     page.wait_for_timeout(300)
                     entry["states"] += 1
                     entry["controls"] += len(page.query_selector_all(SELECTOR))
-                    crawl_state(f"tab:{value}", LIMIT)
+
+                    def reopen(value=value):
+                        fresh()
+                        again = page.query_selector(f'[data-tab="{value}"]')
+                        if again:
+                            again.click(timeout=1500, no_wait_after=True)
+                            page.wait_for_timeout(300)
+
+                    crawl_state(f"tab:{value}", LIMIT, reopen)
                 except Exception as exc:
                     entry.setdefault("skips", []).append(f"{value}:{exc.__class__.__name__}")
                     continue

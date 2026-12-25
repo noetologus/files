@@ -3375,8 +3375,8 @@
     },
     {
       "path": "tools/build-release.py",
-      "size": 10169,
-      "sha256": "e12b5625d79169dfe50b120d9974960e7e36a2d1eeb634304fdf7b1736b71a4f"
+      "size": 10463,
+      "sha256": "2c51c56099db8fcb416f7dc4d7a817521b388444747dd1a354e5648021cc4cae"
     },
     {
       "path": "tools/build-solver-plus-standalone.py",
@@ -3490,8 +3490,8 @@
     },
     {
       "path": "tools/dead-node-crawl.py",
-      "size": 26089,
-      "sha256": "d209e7cf22d2b312797df3aea12703092e7f402fee43d3325ac747128a363c2a"
+      "size": 32745,
+      "sha256": "2b5aa1c98ae2e290e2fc61e4722aeb52b4f248504afb006a0c534ad6647f88d2"
     },
     {
       "path": "tools/deep-e2e.py",
@@ -4091,6 +4091,6 @@
   ],
   "counts": {
     "files": 817,
-    "bytes": 42462076
+    "bytes": 42469026
   }
 }
