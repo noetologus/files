@@ -23,6 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = os.environ.get("U3VE_CRAWL_PAGES", "workbench.html,index.html,solver.html,nexus.html,mathesis.html,synthesis.html").split(",")
 LIMIT = int(os.environ.get("U3VE_CRAWL_LIMIT", "400"))
+SWEEP_LIMIT = int(os.environ.get("U3VE_CRAWL_SWEEP", "400"))
+MAX_PATH = int(os.environ.get("U3VE_CRAWL_PATH", "3"))
 RECOVERY_LIMIT = int(os.environ.get("U3VE_CRAWL_RECOVERY", "40"))
 EXPANDERS = "[data-tab], [role=tab], [data-panel], [data-accordion], summary, [aria-expanded]"
 SELECTOR = "button, [role=button], a[href], menuitem, input[type=checkbox], input[type=radio], select, [data-action]"
@@ -205,11 +207,12 @@ def run() -> int:
             entry = {"page": page_name, "clicked": 0, "dead": [], "errors": [], "states": 0, "controls": 0}
             clicked_keys = set()      # dedupe: a control is attempted once
             opener = {}               # control -> the click that revealed it
+            reveal = {}               # control -> (tab, clicks that make it visible)
             exercised = {}            # key -> how it was exercised (coverage, honest)
             actionable = {}           # key -> label, every actionable control the crawl could see
             tags = {}                 # key -> tag, so "buttons" is a real subset
 
-            def crawl_state(tab_label, budget, reopen=None):
+            def crawl_state(tab_label, budget, reopen=None, tab_value=None):
                 """Exercise the controls this state shows.
 
                 A snapshot taken once and replayed by index breaks as soon as the
@@ -221,6 +224,7 @@ def run() -> int:
                 attempts = 0
                 recovered = 0
                 last_opener = None
+                chain = []
 
                 def close_overlay():
                     """An overlay the crawl opened hides every other control.
@@ -274,7 +278,11 @@ def run() -> int:
                             continue
                         ordinal = seen_ident.get(row["ident"], 0)
                         seen_ident[row["ident"]] = ordinal + 1
-                        key = (tab_label, row["ident"], ordinal)
+                        # A control belongs to the page, not to the tab that happened
+                        # to be open when it appeared: the catalog panel opens from
+                        # the analysis tab too, and counting its twenty cards once
+                        # per tab invented hundreds of controls nobody could click.
+                        key = (row["ident"], ordinal)
                         if row["actionable"]:
                             actionable.setdefault(key, row["label"])
                             tags.setdefault(key, row["tag"])
@@ -283,6 +291,7 @@ def run() -> int:
                             # back to this panel instead of abandoning it.
                             if last_opener and key not in opener and key != last_opener:
                                 opener.setdefault(key, last_opener)
+                            reveal.setdefault(key, (tab_value, tuple(chain[-MAX_PATH:])))
                         if key in clicked_keys:
                             continue
                         if target is None:
@@ -291,11 +300,12 @@ def run() -> int:
                         # Nothing visible to click. Either an overlay swallowed the
                         # page, or the state collapsed. Both are recoverable — the
                         # list of unclicked controls, not the snapshot, decides.
-                        pending = [k for k in actionable if k[0] == tab_label and k not in clicked_keys]
+                        pending = [k for k in actionable if k not in clicked_keys]
                         if os.environ.get("U3VE_CRAWL_DEBUG"):
                             sys.stderr.write(f"[dbg] {tab_label} stuck attempts={attempts} pending={len(pending)} "
                                              f"recovered={recovered} rows={len(rows)} "
-                                             f"visible={sum(1 for r in rows if r['visible'])}\n")
+                                             f"visible={sum(1 for r in rows if r['visible'])} "
+                                             f"sample={[actionable[k][:18] for k in pending[:5]]}\n")
                         if not pending or recovered > RECOVERY_LIMIT:
                             break
                         recovered += 1
@@ -312,7 +322,7 @@ def run() -> int:
                             break
                         door = next((opener[k] for k in pending if opener.get(k)), None)
                         if door:
-                            idx = page.evaluate(FIND_JS, [SELECTOR, door[1], door[2]])
+                            idx = page.evaluate(FIND_JS, [SELECTOR, door[0], door[1]])
                             if isinstance(idx, int) and idx >= 0:
                                 try:
                                     page.query_selector_all(SELECTOR)[idx].click(timeout=1500, no_wait_after=True)
@@ -323,6 +333,7 @@ def run() -> int:
                     row, key = target
                     clicked_keys.add(key)
                     last_opener = key
+                    chain.append(key)
                     attempts += 1
                     try:
                         handle = handles[row["i"]]
@@ -477,9 +488,9 @@ def run() -> int:
                             again.click(timeout=1500, no_wait_after=True)
                             page.wait_for_timeout(300)
 
-                    crawl_state(f"tab:{value}", LIMIT, reopen)
+                    crawl_state(f"tab:{value}", LIMIT, reopen, value)
                 except Exception as exc:
-                    entry.setdefault("skips", []).append(f"{value}:{exc.__class__.__name__}")
+                    entry.setdefault("skips", []).append(f"{value}:{exc.__class__.__name__}:{exc}")
                     continue
             try:
                 fresh()
@@ -488,9 +499,71 @@ def run() -> int:
             entry["states"] += 1
             entry["controls"] += len(page.query_selector_all(SELECTOR))
             try:
-                crawl_state("base", LIMIT)
+                crawl_state("base", LIMIT, None, None)
             except Exception:
                 pass
+            def click_key(key):
+                """Click by page identity, re-reading the DOM first.
+
+                The index from one evaluate is stale the moment the page
+                re-renders, which is why the sweep used to die with IndexError
+                instead of clicking the control it had just found.
+                """
+                idx = page.evaluate(FIND_JS, [SELECTOR, key[0], key[1]])
+                if not isinstance(idx, int) or idx < 0:
+                    return False
+                for force in (False, True):
+                    try:
+                        handles = page.query_selector_all(SELECTOR)
+                        if idx >= len(handles):
+                            return False
+                        handles[idx].click(timeout=1500, no_wait_after=True, force=force)
+                        return True
+                    except Exception:
+                        continue
+                return False
+
+            def enter_state(tab_value, path):
+                fresh()
+                if tab_value:
+                    handle = page.query_selector(f'[data-tab="{tab_value}"]')
+                    if handle:
+                        handle.click(timeout=1500, no_wait_after=True)
+                        page.wait_for_timeout(250)
+                for step in path:
+                    click_key(step)
+                    page.wait_for_timeout(150)
+
+            def sweep_pending():
+                """Click what the walk could see but could not reach.
+
+                Every control remembers the tab and the clicks that revealed it,
+                so the sweep puts the page back into that state and clicks it.
+                This is the state graph, walked one control at a time — the walk
+                itself stays cheap because it never replays on the happy path.
+                """
+                done = 0
+                for key in [k for k in list(actionable) if k not in clicked_keys]:
+                    if done >= SWEEP_LIMIT:
+                        break
+                    tab_value, path = reveal.get(key, (None, ()))
+                    try:
+                        enter_state(tab_value, path)
+                    except Exception:
+                        continue
+                    if click_key(key):
+                        clicked_keys.add(key)
+                        exercised[key] = "swept"
+                        entry["clicked"] += 1
+                        entry["states"] += 1
+                        done += 1
+                entry["swept"] = done
+
+            try:
+                sweep_pending()
+            except Exception as exc:
+                entry.setdefault("skips", []).append(f"sweep:{exc.__class__.__name__}")
+
             entry["actionableTotal"] = len(actionable)
             entry["actionableClicked"] = len(set(actionable) & set(exercised))
             entry["coverage"] = round(entry["actionableClicked"] / entry["actionableTotal"], 4) if entry["actionableTotal"] else 1.0

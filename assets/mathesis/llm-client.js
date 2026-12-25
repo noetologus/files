@@ -477,6 +477,22 @@
       return !!(global.location && parsed.origin === global.location.origin);
     } catch (e) { return false; }
   }
+  /* A stand that claims to work offline must not send an unauthenticated
+     request to a third party: the 401 from api.anthropic.com that the crawl
+     caught proves the request left the machine, which is the one thing a
+     missing key is supposed to prevent. */
+  function keyRequired(cfg) {
+    var c = normalizeConfig(cfg), p = provider(c.provider);
+    /* keyRef is always set by normalizeConfig — it names the slot a key would
+       live in, it is not a key. Only a resolved key counts. */
+    if (!p || p.needsKey === false || c.key) return null;
+    if (isLoopback(c.baseUrl) || isSameOriginProxy(c.baseUrl)) return null;
+    return { code: "LLM-NO-KEY", status: 0, reason: "auth",
+      message: "No API key for " + p.label + "; nothing was sent.",
+      hint: "Paste a key in the panel, or pick a local preset (Ollama, LM Studio) that needs none.",
+      unlock: "Save a key, then Test again." };
+  }
+
   function proxyRequired(cfg) {
     var c = normalizeConfig(cfg), p = provider(c.provider);
     if (!p) return null;
@@ -739,7 +755,7 @@
     var fetchImpl = opts.fetch || (typeof global.fetch === "function" ? global.fetch.bind(global) : null);
     var clock = opts.clock || { now: function () { return Date.now(); } };
     if (!fetchImpl) return Promise.resolve({ ok: false, error: { code: "LLM-NO-FETCH", message: "This environment has no fetch." } });
-    var blocked = proxyRequired(c);
+    var blocked = keyRequired(c) || proxyRequired(c);
     if (blocked) return Promise.resolve({ ok: false, error: blocked, latencyMs: 0, url: c.baseUrl, jsonMode: c.jsonMode });
     var started = clock.now();
     var timeoutMs = num(opts.timeoutMs) ? opts.timeoutMs : 120000;
@@ -797,7 +813,7 @@
     var p = provider(c.provider) || provider("openai");
     var fetchImpl = opts.fetch || (typeof global.fetch === "function" ? global.fetch.bind(global) : null);
     if (!fetchImpl) return Promise.resolve({ ok: false, code: "LLM-NO-FETCH", models: [] });
-    var blocked = proxyRequired(c);
+    var blocked = keyRequired(c) || proxyRequired(c);
     if (blocked) return Promise.resolve({ ok: false, code: blocked.code, error: blocked, models: [] });
     var base = requestBase(c), headers = {}, url;
     if (c.proxy) headers["X-LLM-Target"] = trimSlash(c.baseUrl);

@@ -950,8 +950,8 @@
     },
     {
       "path": "assets/mathesis/llm-client.js",
-      "size": 97356,
-      "sha256": "ed4027c6047445a3649257c5f9ff247855e44bfed54d7f77354f9fe98d11beca"
+      "size": 98312,
+      "sha256": "02760438c80f0df703da956b7600e8cf107e54644d95a9efde06a355f4a98701"
     },
     {
       "path": "assets/mathesis/llm-ui.js",
@@ -1921,7 +1921,7 @@
     {
       "path": "deploy-manifest.json",
       "size": 29644,
-      "sha256": "41b05af66459ffd7dc5920fe3737fed5cecd96f870dcc872a1d2e1577d0eef8b"
+      "sha256": "9d7e8b04ce4d78e9cc899bf6daf59e447ec8159dd8e51d880fed783976f2f20e"
     },
     {
       "path": "deploy/Dockerfile.api",
@@ -2111,7 +2111,7 @@
     {
       "path": "mathesis.html",
       "size": 21412,
-      "sha256": "66329df035a5c05bd43630a9360349abd0edc12c89ada297fba603b731988873"
+      "sha256": "2837c98ad2e6ec762f7490887286013f77356d7da507ba0ee4e7abd55d3dee51"
     },
     {
       "path": "nexus.html",
@@ -3490,8 +3490,8 @@
     },
     {
       "path": "tools/dead-node-crawl.py",
-      "size": 32745,
-      "sha256": "2b5aa1c98ae2e290e2fc61e4722aeb52b4f248504afb006a0c534ad6647f88d2"
+      "size": 36268,
+      "sha256": "7ff9a5000405205009b8b53ddb1a9e6488a3c12d6d051279861649a855fd2e41"
     },
     {
       "path": "tools/deep-e2e.py",
@@ -4025,8 +4025,8 @@
     },
     {
       "path": "u3ve-mathesis-standalone.html",
-      "size": 2081126,
-      "sha256": "4785a74ed5b8a73d7a7452c6ae23966e4ff448faf1b9117721ac12ed33458adc"
+      "size": 2081629,
+      "sha256": "9141c6575d4b174a607fb542cf495d5db84e3bc9ab369251e2710a7071cd4099"
     },
     {
       "path": "u3ve-nexus-standalone.html",
@@ -4091,6 +4091,6 @@
   ],
   "counts": {
     "files": 817,
-    "bytes": 42469026
+    "bytes": 42474008
   }
 }
