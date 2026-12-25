@@ -60,8 +60,8 @@ def test_path_traversal_filename_is_neutralised(session) -> None:
     assert ".." not in result.source_id and "/" not in result.source_id
 
 
-def test_xxe_payload_does_not_expand_entities(session) -> None:
-    """XML с DTD и внешней сущностью не раскрывает файл и не падает 500."""
+def test_xxe_payload_is_blocked_with_code(session) -> None:
+    """XML с DTD и внешней сущностью отклоняется кодом UOEE-E4004 (§15.3)."""
     payload = b"""<?xml version="1.0"?>
 <!DOCTYPE rdf:RDF [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>
 <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
@@ -71,13 +71,46 @@ def test_xxe_payload_does_not_expand_entities(session) -> None:
   </owl:Class>
 </rdf:RDF>
 """
-    try:
-        result = ImportService(session).import_bytes(payload, "xxe.rdf", options=ImportOptions())
-    except Exception as exc:  # noqa: BLE001 - отказ допустим, утечка нет
-        assert getattr(exc, "code", "").startswith("UOEE-E")
-        return
-    document = ImportService(session).load_ir(result.revision_id)
-    assert "root:" not in str(document.to_dict())
+    with pytest.raises(Exception) as caught:
+        ImportService(session).import_bytes(payload, "xxe.rdf", options=ImportOptions())
+    assert getattr(caught.value, "code", "") == "UOEE-E4004"
+    assert "xxe" in str(caught.value)
+
+
+def test_remote_jsonld_context_is_blocked(session) -> None:
+    """Удалённый JSON-LD контекст отклоняется кодом UOEE-E4006: сеть запрещена."""
+    payload = b'{"@context": "https://schema.org/", "@id": "http://example.org/x", "@type": "Thing"}'
+    with pytest.raises(Exception) as caught:
+        ImportService(session).import_bytes(payload, "remote.jsonld", options=ImportOptions())
+    assert getattr(caught.value, "code", "") == "UOEE-E4006"
+    assert "schema.org" in str(caught.value)
+
+
+def test_remote_owl_import_is_blocked(session) -> None:
+    """owl:imports на внешний адрес не превращается в сетевой запрос."""
+    payload = b"""<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#">
+  <owl:Ontology rdf:about="http://example.org/sec">
+    <owl:imports rdf:resource="http://remote.example.org/other.owl"/>
+  </owl:Ontology>
+</rdf:RDF>
+"""
+    with pytest.raises(Exception) as caught:
+        ImportService(session).import_bytes(payload, "imports.rdf", options=ImportOptions())
+    assert getattr(caught.value, "code", "") == "UOEE-E4006"
+
+
+def test_local_doctype_free_xml_still_imports(session) -> None:
+    """Обычный RDF/XML без DTD импортируется: защита не ломает валидные файлы."""
+    payload = b"""<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#">
+  <owl:Class rdf:about="http://example.org/sec#Y"/>
+</rdf:RDF>
+"""
+    result = ImportService(session).import_bytes(payload, "clean.rdf", options=ImportOptions())
+    assert result.revision_id
 
 
 def test_unknown_format_is_rejected(client) -> None:

@@ -12,6 +12,7 @@ from backend.adapters.base import AdapterContext
 from backend.adapters.registry import AdapterRegistry
 from backend.core.errors import UoeeError, err
 from backend.core.identity import uuid7
+from backend.workers.guards import guard_source
 from backend.workers.limits import limits
 from backend.workers.runner import run_isolated
 from backend.db.models import Model, Revision, Source
@@ -105,6 +106,7 @@ class ImportService:
         """Импорт из памяти: шаги 1–13 §7."""
         started = time.monotonic()
         options = options or ImportOptions()
+        guard_source(data, filename)
         sha256, size = self.ctx.archive.put_bytes(data)
         src = SourceRef(uri=uri or f"file:///{filename}", filename=filename, mime=None, size=size,
                         sha256=sha256, declared_profile=options.profile)

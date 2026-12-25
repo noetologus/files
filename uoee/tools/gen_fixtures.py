@@ -1,6 +1,7 @@
 """Генерация фикстур F-01…F-14 (детерминированно, без сети)."""
 from __future__ import annotations
 
+import hashlib
 import json
 import zipfile
 from pathlib import Path
@@ -224,8 +225,53 @@ def main() -> None:
     ]
     manifest = {str(path.relative_to(FIX)): path.stat().st_size for path in created}
     (FIX / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    write_sha_manifest()
     print(json.dumps(manifest, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
     main()
+
+
+SHA_MANIFEST = FIX / "fixtures-manifest.yaml"
+
+
+def write_sha_manifest() -> dict[str, dict[str, object]]:
+    """Пишет §21.1-манифест: файл → sha256 и размер."""
+    rows: dict[str, dict[str, object]] = {}
+    for path in sorted(FIX.rglob("*")):
+        if not path.is_file() or path.name in {"manifest.json", "fixtures-manifest.yaml"}:
+            continue
+        data = path.read_bytes()
+        rows[path.relative_to(FIX).as_posix()] = {
+            "sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
+    lines = ["# Fixtures §21.1: sha256 и размер каждого файла (генерируется gen_fixtures.py)",
+             "version: 1", "fixtures:"]
+    for name, row in rows.items():
+        lines.append(f"  - path: {name}")
+        lines.append(f"    sha256: {row['sha256']}")
+        lines.append(f"    size: {row['size']}")
+    SHA_MANIFEST.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return rows
+
+
+def verify_sha_manifest() -> list[str]:
+    """Сверяет манифест с файлами; возвращает расхождения."""
+    if not SHA_MANIFEST.exists():
+        return ["нет tests/fixtures/fixtures-manifest.yaml"]
+    import yaml
+
+    declared = {row["path"]: row for row in
+                yaml.safe_load(SHA_MANIFEST.read_text(encoding="utf-8"))["fixtures"]}
+    problems: list[str] = []
+    actual = {path.relative_to(FIX).as_posix() for path in FIX.rglob("*")
+              if path.is_file() and path.name not in {"manifest.json", "fixtures-manifest.yaml"}}
+    for name in sorted(actual - set(declared)):
+        problems.append(f"{name}: файл не описан в манифесте")
+    for name in sorted(set(declared) - actual):
+        problems.append(f"{name}: манифест ссылается на отсутствующий файл")
+    for name in sorted(actual & set(declared)):
+        digest = hashlib.sha256((FIX / name).read_bytes()).hexdigest()
+        if digest != declared[name]["sha256"]:
+            problems.append(f"{name}: sha256 не совпадает")
+    return problems

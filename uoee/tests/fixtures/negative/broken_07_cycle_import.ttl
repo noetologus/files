@@ -1,0 +1,4 @@
+@prefix : <http://example.org/b#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+<http://example.org/b1> a owl:Ontology ; owl:imports <http://example.org/b2> .
+<http://example.org/b2> a owl:Ontology ; owl:imports <http://example.org/b1> .

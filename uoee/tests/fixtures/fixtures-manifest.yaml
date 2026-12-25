@@ -1,0 +1,147 @@
+# Fixtures §21.1: sha256 и размер каждого файла (генерируется gen_fixtures.py)
+version: 1
+fixtures:
+  - path: formats/F-01_owl.ttl
+    sha256: ffc9ac24a6e22ab2385790c39b8482761cb4761361095c21ea715dd1a8f3c570
+    size: 981
+  - path: formats/F-02_owl.ofn
+    sha256: 153fff29991195407b282bbe2dacef4323900108940ebbfce80fea8b8d90cd8d
+    size: 715
+  - path: formats/F-03_dtdl.json
+    sha256: c2a5372d4185ea24a6af9800d22385d8fc337615df0ed76ae50c25afe10a973b
+    size: 898
+  - path: formats/F-04_schema.json
+    sha256: 4d3c981c9a5cdcc7046ad4885399ad90c84906a5137f23f26f570e9cf6567c0a
+    size: 878
+  - path: formats/F-05_table.csv
+    sha256: 3012d85442c7107baae55787921a771441dc9e898ed5963e5193711dd0705fe8
+    size: 210
+  - path: formats/F-06_multi_sheet.xlsx
+    sha256: f6b55cfdde6a75f4d1d16e6cc87b6e735b69c6a7739b87be3ce4b8ed03a75fca
+    size: 12629
+  - path: formats/F-07_package.zip
+    sha256: a2f44514f776f6e3704e7ed26142ac29dab6fe836bd0e7b9837673cbc61f6554
+    size: 1790
+  - path: formats/F-08_cim.ttl
+    sha256: 82df178a51d12fb0c384f59bee045bb960618891d5f38c0af6ff98272759d6dc
+    size: 592
+  - path: formats/F-10_custom.json
+    sha256: b8bf689276eebdfd9004953acfd102ed2eba9473dfdad8810771804d59060f6a
+    size: 1465
+  - path: formats/cim_subset.ttl
+    sha256: 461db6478d76cf33a1c81c9a7510642dcb14c3436432c382e0ec7e8d546e9ce5
+    size: 859
+  - path: formats/custom_profile.json
+    sha256: e6e5e24bc87cd0a0cdeecd7d65f59326d42696dbc2cfe79c5b1e6c499c76acbc
+    size: 1451
+  - path: formats/dtdl_v3.json
+    sha256: 5ae763ff9e3b6755991a25e96291e662dc182bee10ed6976b4c4741d11e634d6
+    size: 1532
+  - path: formats/equipment.csv
+    sha256: c7d03f710ff54c4ecf98cfe2ba5d1b49fe7da7d1c09c0392dd9ab05d39328ffa
+    size: 272
+  - path: formats/equipment.xlsx
+    sha256: 20c11aabdb4dc810a0853719d785030d318e72fbc5a26b0f32916c083cb64ab3
+    size: 13104
+  - path: formats/owl_full.ofn
+    sha256: 19e7631c5088e37f7a5c78fe2e46ec327b0ed5178d105189cbef74c099c55a23
+    size: 1604
+  - path: formats/owl_full.owl
+    sha256: 55f63305ea7deed4f0391dd0329dc0bcd81bdc90992a21b571427481abaaa50c
+    size: 3541
+  - path: formats/package.zip
+    sha256: eb7d68750c59f6c1b931e4db06514891ea8e0154cfb6fdead6238418c7138e56
+    size: 2551
+  - path: formats/qudt_subset.ttl
+    sha256: a7def2ee99754dd153fb23ba744952d5c9a602a3afd6172226b9dd66e587fc32
+    size: 664
+  - path: formats/rdf_mixed.jsonld
+    sha256: d012ed38d0fbb148b531fce8c2e362e846ec1ca099b9c4f5d62072636c6facb5
+    size: 1185
+  - path: formats/rdf_mixed.nq
+    sha256: 9ab7ece7dce53f4919ae8463c6edea067b3cc8be3494e55b034473258c65c54a
+    size: 1971
+  - path: formats/rdf_mixed.nt
+    sha256: 287936a61e32c0badb43ccde3b90cb0e2e8ab84870b2f322a19b63dcc52578ed
+    size: 1516
+  - path: formats/rdf_mixed.trig
+    sha256: 73208508968d4351d22d46283bae609d9cbf95c1a75641a2fd481f5a57daf6a4
+    size: 547
+  - path: formats/rdf_mixed.ttl
+    sha256: b891d18d988057ab36de7fdf40e40e192be9ce0ab58e9a44ef382b4a42e0c30d
+    size: 521
+  - path: formats/schema_2020.json
+    sha256: 8b4ec9eb119614bf3e7482f2472acd19f1c422a5281a8fe7e5e44eeacbb2b5a8
+    size: 1429
+  - path: large/F-12_wide_graph.ttl
+    sha256: 06913bac13dbbe51f4ef9e6fa2821f38104a066f3739a5ce2aa353d95f090fbc
+    size: 40977
+  - path: large/F-13_deep_hierarchy.ttl
+    sha256: 9f9c4a9b422fbe57edfe768ab908e827cd5986a6a79a3319ebaa02d931e9e949
+    size: 1736
+  - path: large/gen_100k.ttl
+    sha256: 2395636d3ea16a3e5cc2d531601a35859cf6dace799d0b278832e0fbfd43ce6f
+    size: 5555676
+  - path: large/gen_10k.ttl
+    sha256: 2a28d20b04f203311ca7dfe7f239280877587aea1a4cdeb0cb7b3b4665738588
+    size: 525676
+  - path: large/gen_1k.ttl
+    sha256: 64acdd057dbedbacf79848c734598b86ade2ba8592d31dee3a39942a7c5d5b09
+    size: 49676
+  - path: negative/F-11_broken.ofn
+    sha256: 0d04a01b3e67da631b89385e45cb4e3fcd5d7f0b4a1b24b612b2debbbf0a9407
+    size: 64
+  - path: negative/F-11_broken.ttl
+    sha256: 8f003a9e049b0151c361e1e5544eafb166bf6835a9bc38965a1a53576efd7915
+    size: 256
+  - path: negative/broken_01_syntax.ttl
+    sha256: c2e337754067bb75c701f3053fcb3e12b86f7241fcb07d18387ec07329a3e902
+    size: 69
+  - path: negative/broken_02_syntax.owl
+    sha256: 7c4914b3c427bad72bf61cfec1c0cf4111c377160a583199992fa996f597ce45
+    size: 115
+  - path: negative/broken_03_json.json
+    sha256: 1d4caff33d878bcfd095bd3eeba153dce384634bb8a073b85b35000bdfd5c9cc
+    size: 72
+  - path: negative/broken_04_xxe.rdf
+    sha256: ed640fe281b3abfcfbe01c7b28923fc28786e651c6c4ac56781232c3941f9a59
+    size: 269
+  - path: negative/broken_05_remote_context.jsonld
+    sha256: 66ebad2e80d93b7331365dfd2cbf9315d9a6903cf2ed25a37c61f746ea6ef8cf
+    size: 54
+  - path: negative/broken_06_dangling.ttl
+    sha256: 4b8757d4e2301aa6988ec157ef99d126df666e99c286cf2a436604e05b79434f
+    size: 184
+  - path: negative/broken_07_cycle_import.ttl
+    sha256: dd8050d8f03c0543e145777b0947c14f1f96316c0d93ae488bbde7829cf48df0
+    size: 242
+  - path: negative/broken_08_cardinality.ttl
+    sha256: 6c5cc65eb41d2a3172bc0441454777ddeddb7b5f88dc99b0b90753173f899266
+    size: 314
+  - path: negative/broken_09_empty.ttl
+    sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    size: 0
+  - path: negative/broken_10_wrong_encoding.ttl
+    sha256: a99d1cd5b058fdb9d41e6ae7434de2a441438db960d883428ae97cb66e2b2119
+    size: 52
+  - path: negative/broken_11_huge_depth.ttl
+    sha256: ab48af846b540ca5cff1389814b310e4fcebb38cc2a6feb101277b6e2b9aff62
+    size: 29785
+  - path: negative/broken_12_unknown_construct.ttl
+    sha256: 7826ebc4a4189adc780a766540cdc62332ef6b7429b6dfcaee69756c73dd236f
+    size: 169
+  - path: negative/broken_13_zip_bomb.zip
+    sha256: 07738524fcc848ab09c42e5b2b1511b7fe9cfccd732698738ddb3dcc8caf466e
+    size: 4994
+  - path: negative/broken_14_zip_traversal.zip
+    sha256: c2b5269bb2e64c84b3ae01a3cf7b2a262029b40a7190dbbc02ee4f1a79d192e6
+    size: 651
+  - path: real/F-14_control_queries.json
+    sha256: 319bd5db80a3464b0d43b8895610c6cc6ba9d660c586b407455174a5f5e2f118
+    size: 917
+  - path: real/control_queries.yaml
+    sha256: 04f28781fe5c236f07130fc9fd4234496464a41f3f40299534b864e1ed20020a
+    size: 6953
+  - path: real/integract/index.2.html
+    sha256: 8956c611ee370dd50c8fadfe2343cef9d8c97590c5a29cc1aab0a78c710929bc
+    size: 18358574

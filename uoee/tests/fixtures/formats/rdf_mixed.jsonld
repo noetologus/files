@@ -1,0 +1,55 @@
+{
+ "@context": {
+  "owl": "http://www.w3.org/2002/07/owl#",
+  "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+  "xsd": "http://www.w3.org/2001/XMLSchema#",
+  "label": {
+   "@id": "rdfs:label",
+   "@language": "ru"
+  },
+  "subClassOf": {
+   "@id": "rdfs:subClassOf",
+   "@type": "@id"
+  },
+  "domain": {
+   "@id": "rdfs:domain",
+   "@type": "@id"
+  },
+  "range": {
+   "@id": "rdfs:range",
+   "@type": "@id"
+  },
+  "type": "@type",
+  "id": "@id"
+ },
+ "@graph": [
+  {
+   "id": "http://example.org/mixed#Asset",
+   "type": "owl:Class",
+   "label": "Актив"
+  },
+  {
+   "id": "http://example.org/mixed#Unit",
+   "type": "owl:Class",
+   "label": "Агрегат",
+   "subClassOf": "http://example.org/mixed#Asset"
+  },
+  {
+   "id": "http://example.org/mixed#ownedBy",
+   "type": "owl:ObjectProperty",
+   "domain": "http://example.org/mixed#Asset",
+   "range": "http://example.org/mixed#Unit"
+  },
+  {
+   "id": "http://example.org/mixed#U1",
+   "type": "http://example.org/mixed#Unit",
+   "label": "Агрегат-1",
+   "http://example.org/mixed#capacity": 12.5
+  },
+  {
+   "id": "http://example.org/mixed#capacity",
+   "type": "owl:DatatypeProperty",
+   "range": "xsd:decimal"
+  }
+ ]
+}
