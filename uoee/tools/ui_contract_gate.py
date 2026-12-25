@@ -143,6 +143,11 @@ def run_browser(port: int, registry: dict, headful: bool) -> tuple[list[str], di
         problems.extend(theme_checks(page))
         problems.extend(language_checks(page))
         problems.extend(help_checks(page))
+        problems.extend(export_checks(page))
+        handled = page.evaluate("""() => (window.UOEE.state.errors || []).map(
+            (error) => String((error && error.code) ? error.code : error))""")
+        if handled:
+            problems.append(f"обработанные ошибки действий: {', '.join(sorted(set(handled))[:5])}")
         browser.close()
     return problems, counts
 
@@ -213,6 +218,31 @@ def exercise_flows(page, port: int, seen: set[str]) -> None:
     page.evaluate("() => window.UOEE.act('help.tour')")
     page.wait_for_timeout(1500)
     collect(page, seen)
+
+
+def export_checks(page) -> list[str]:
+    """Проверяет сквозной экспорт: выбор формата, скачивание, блок контрольной суммы."""
+    problems: list[str] = []
+    page.evaluate("() => window.UOEE.setScreen('export')")
+    page.wait_for_timeout(800)
+    formats = page.evaluate("""() => Array.from(document.querySelectorAll(
+        '[data-testid="ui.exp.sel.format"] option')).map((option) => option.value)""")
+    if len(formats) < 8:
+        return [f"форматов экспорта мало: {len(formats)}"]
+    target = formats[-1]
+    page.evaluate("(format) => window.UOEE.act('export.format', {node: {value: format}})", target)
+    page.wait_for_timeout(200)
+    page.evaluate("() => window.UOEE.act('export.download')")
+    page.wait_for_timeout(2500)
+    payload = page.evaluate("window.UOEE.state.lastExport || null")
+    if not payload or payload.get("format_id") != target:
+        problems.append(f"экспорт не выполнился: {payload and payload.get('format_id')} вместо {target}")
+    elif len(payload.get("content") or "") < 20:
+        problems.append(f"артефакт экспорта {target} пуст")
+    rendered = page.evaluate("document.getElementById('view').innerText.toLowerCase()")
+    if "sha256" not in rendered:
+        problems.append("контрольная сумма экспорта не показана")
+    return problems
 
 
 def theme_checks(page) -> list[str]:

@@ -335,6 +335,7 @@
     state.errors.push(error);
     const code = error && error.code ? error.code + ": " : "";
     toast(code + (error && error.message ? error.message : String(error)), true);
+    if (!code && window.console && window.console.error) { window.console.error("action:", error); }
   }
 
   function download(filename, text, mime) {
@@ -357,6 +358,10 @@
   }
 
   function currentRevision() { return state.revisionId; }
+
+  function rerender() {
+    if (window.UOEE && window.UOEE.render) { window.UOEE.render(); }
+  }
 
   function needRevision() {
     if (!state.revisionId) { toast(t("element.select"), true); return false; }
@@ -1241,7 +1246,7 @@
       try {
         state.ontologyProfile = await api.get("/revisions/" + state.revisionId + "/profile");
         state.profileRevision = state.revisionId;
-        render();
+        rerender();
         toast(t("profile.title") + ": " + (state.ontologyProfile.expressivity || {}).profile);
       } catch (error) { toast(error.message, true); }
     },
@@ -1249,7 +1254,7 @@
       if (!needRevision()) { return; }
       try {
         state.unsupported = await api.unsupported(state.revisionId, 200);
-        render();
+        rerender();
         toast(t("validation.unsupported") + ": " + state.unsupported.count);
       } catch (error) { fail(error); }
     },
@@ -1450,12 +1455,12 @@
       state.modelId = value;
       state.revisionId = null;
       persist();
-      return refreshRevisions().then(function () { U.render(); });
+      return refreshRevisions().then(rerender);
     },
     "shell.revision": function (ctx) {
       state.revisionId = (ctx && ctx.node ? String(ctx.node.value || "") : "") || null;
       persist();
-      U.render();
+      rerender();
     },
     "help.close": function () {
       const panel = document.getElementById("help-panel");
@@ -1474,9 +1479,9 @@
       if (!format) { toast(t("app.error") + ": export.format", true); return; }
       const payload = await api.exportRevision(state.revisionId, format);
       state.lastExport = payload;
-      U.downloadJson("uoee-export-" + format + ".json", payload);
+      rerender();
+      downloadJson("uoee-export-" + format + ".json", payload);
       toast(t("export.bytes") + ": " + (payload.content || "").length + " · " + (payload.sha256 || "").slice(0, 12));
-      U.render();
     }
 
   };
