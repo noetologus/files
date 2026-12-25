@@ -2955,6 +2955,138 @@
     "constraint",
     "external_ref"
    ]
+  },
+  {
+   "id": "ui.wb.act.reduce",
+   "kind": "button",
+   "act": "graph.reduce",
+   "eff": {
+    "type": "view",
+    "key": "reduction"
+   },
+   "req": [
+    "REQ-UI-035"
+   ]
+  },
+  {
+   "id": "ui.wb.panel.reduction",
+   "kind": "panel",
+   "act": "graph.reduce",
+   "eff": {
+    "type": "view",
+    "key": "reduction"
+   },
+   "req": [
+    "REQ-UI-035"
+   ]
+  },
+  {
+   "id": "ui.wb.btn.reduce_apply",
+   "kind": "button",
+   "act": "graph.reduce_apply",
+   "eff": {
+    "type": "rev",
+    "key": "reduction"
+   },
+   "req": [
+    "REQ-UI-035"
+   ]
+  },
+  {
+   "id": "ui.wb.panel.dep_unresolved",
+   "kind": "panel",
+   "act": "view.switch",
+   "eff": {
+    "type": "view",
+    "key": "dependency"
+   },
+   "req": [
+    "REQ-UI-036"
+   ]
+  },
+  {
+   "id": "ui.catalog.panel.namespaces",
+   "kind": "panel",
+   "act": "namespace.rename",
+   "eff": {
+    "type": "view",
+    "key": "namespaces"
+   },
+   "req": [
+    "REQ-UI-037"
+   ]
+  },
+  {
+   "id": "ui.catalog.sel.ns_source",
+   "kind": "select",
+   "act": "namespace.select",
+   "eff": {
+    "type": "view",
+    "key": "namespace_source"
+   },
+   "req": [
+    "REQ-UI-037"
+   ]
+  },
+  {
+   "id": "ui.catalog.inp.ns_target",
+   "kind": "input",
+   "act": "namespace.target",
+   "eff": {
+    "type": "view",
+    "key": "namespace_target"
+   },
+   "req": [
+    "REQ-UI-037"
+   ]
+  },
+  {
+   "id": "ui.catalog.btn.ns_rename",
+   "kind": "button",
+   "act": "namespace.rename",
+   "eff": {
+    "type": "rev",
+    "key": "namespaces"
+   },
+   "req": [
+    "REQ-UI-037"
+   ]
+  },
+  {
+   "id": "ui.wb.panel.recovery",
+   "kind": "panel",
+   "act": "recovery.scan",
+   "eff": {
+    "type": "view",
+    "key": "recovery"
+   },
+   "req": [
+    "REQ-UI-038"
+   ]
+  },
+  {
+   "id": "ui.wb.btn.recovery_scan",
+   "kind": "button",
+   "act": "recovery.scan",
+   "eff": {
+    "type": "view",
+    "key": "recovery"
+   },
+   "req": [
+    "REQ-UI-038"
+   ]
+  },
+  {
+   "id": "ui.wb.btn.recovery_resume",
+   "kind": "button",
+   "act": "recovery.resume",
+   "eff": {
+    "type": "rev",
+    "key": "recovery"
+   },
+   "req": [
+    "REQ-UI-038"
+   ]
   }
  ]
 }

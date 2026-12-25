@@ -103,6 +103,7 @@ def invert_change(change: dict[str, Any]) -> dict[str, Any]:
         "element_edited": "element_edited",
         "flag": "unflag",
         "unflag": "flag",
+        "namespace_renamed": "namespace_renamed",
     }.get(kind)
     if inverse_kind is None:
         raise err("UOEE-E2004", kind=kind)

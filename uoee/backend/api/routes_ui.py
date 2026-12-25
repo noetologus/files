@@ -15,6 +15,7 @@ from backend.core.errors import err
 from backend.core.identity import uuid7
 from backend.db.models import (AuditLogRow, JobRow, MappingRow, Model, ModuleArtifactRow,
                              Revision, Workspace)
+from backend.services import recovery
 
 router = APIRouter(prefix="/api/v1", tags=["ui"])
 
@@ -444,6 +445,20 @@ def help_demo_sandbox() -> Any:
                 "revision_id": result.revision_id, "created": True, "model_name": DEMO_MODEL_NAME,
                 "objects": result.counters.get("elements", 0),
                 "counters": result.counters}
+
+
+@router.get("/recovery")
+def recovery_survey() -> Any:
+    """Восстановление проекта: головы ветвей, незавершённые операции, упавшие задания."""
+    with deps.session() as db:
+        return recovery.survey(db)
+
+
+@router.get("/recovery/{workspace_id}")
+def recovery_resume(workspace_id: str) -> Any:
+    """План восстановления конкретного рабочего пространства."""
+    with deps.session() as db:
+        return recovery.resume(db, workspace_id)
 
 
 @router.post("/query/run")

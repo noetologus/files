@@ -53,6 +53,20 @@
       return request("/revisions/" + id + "/graph?" + params.toString());
     },
     graphCatalog: function () { return request("/graph/catalog"); },
+    namespaces: function (id) { return request("/revisions/" + id + "/namespaces"); },
+    namespacePreview: function (id, source, target) {
+      return json("POST", "/revisions/" + id + "/namespaces/preview", { source: source, target: target });
+    },
+    namespaceRename: function (id, source, target, branch) {
+      return json("POST", "/revisions/" + id + "/namespaces/rename",
+        { source: source, target: target, branch: branch || "main" });
+    },
+    dependencies: function (id) { return request("/revisions/" + id + "/dependencies"); },
+    reduction: function (id, limit) {
+      return request("/revisions/" + id + "/reduction?limit=" + String(limit || 200));
+    },
+    recovery: function () { return request("/recovery"); },
+    recoveryPlan: function (workspaceId) { return request("/recovery/" + workspaceId); },
     elements: function (id, type, q) {
       const params = new URLSearchParams();
       if (type) { params.set("type", type); }

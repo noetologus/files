@@ -1,6 +1,6 @@
 {
  "version": "1.0",
- "count": 198,
+ "count": 205,
  "actions": {
   "ai.approve": {
    "ru": "Принять",
@@ -1189,6 +1189,48 @@
    "en": "Edge kind",
    "help_ru": "Ограничивает проекцию графа выбранным классом рёбер: иерархия, наследование, логические утверждения, семантические связи, зависимости, ограничения, внешние ссылки.",
    "help_en": "Restricts the graph projection to the chosen edge kind: hierarchy, inheritance, logical assertions, semantic relations, dependencies, constraints, external references."
+  },
+  "graph.reduce": {
+   "ru": "Ассистент сокращения",
+   "en": "Reduction assistant",
+   "help_ru": "Показывает предложения по сокращению модели: устаревшие элементы, дубли, элементы без связей; каждое предложение содержит причину, риск и действие.",
+   "help_en": "Lists reduction proposals: deprecated elements, duplicates and orphans; every proposal carries a reason, a risk and an action."
+  },
+  "graph.reduce_apply": {
+   "ru": "Применить сокращение",
+   "en": "Apply reduction",
+   "help_ru": "Удаляет выбранные предложения одной операцией remove с предпросмотром и возможностью отмены.",
+   "help_en": "Removes the proposed elements with a single remove operation that keeps preview and undo."
+  },
+  "namespace.select": {
+   "ru": "Пространство имён",
+   "en": "Namespace",
+   "help_ru": "Выбирает пространство имён для переименования.",
+   "help_en": "Selects the namespace to rename."
+  },
+  "namespace.target": {
+   "ru": "Новый префикс",
+   "en": "New prefix",
+   "help_ru": "Задаёт новый префикс пространства имён.",
+   "help_en": "Sets the new namespace prefix."
+  },
+  "namespace.rename": {
+   "ru": "Переименовать пространство",
+   "en": "Rename namespace",
+   "help_ru": "Переименовывает пространство имён новой ревизией: сначала предпросмотр с проверкой коллизий, затем применение; отмена возвращает исходные идентификаторы.",
+   "help_en": "Renames a namespace in a new revision: preview with collision checks first, then apply; undo restores the original identifiers."
+  },
+  "recovery.scan": {
+   "ru": "Проверить восстановление",
+   "en": "Scan recovery",
+   "help_ru": "Собирает состояние рабочих пространств: головы ветвей, незавершённые операции и упавшие задания.",
+   "help_en": "Collects workspace state: branch heads, unfinished operations and failed jobs."
+  },
+  "recovery.resume": {
+   "ru": "Продолжить работу",
+   "en": "Resume work",
+   "help_ru": "Открывает голову ветви выбранного рабочего пространства, чтобы продолжить прерванную сессию.",
+   "help_en": "Opens the branch head of the selected workspace to continue an interrupted session."
   }
  }
 }

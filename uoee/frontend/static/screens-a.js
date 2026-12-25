@@ -65,8 +65,29 @@
           }))),
         card("dashboard.health", h("div", { class: "stack" },
           h("p", { text: health ? health.status + " · " + health.spec + " · v" + health.version : t("app.none") }),
-          h("p", { class: "muted", text: (catalog.artifacts || []).length + " " + t("catalog.artifacts").toLowerCase() })))));
+          h("p", { class: "muted", text: (catalog.artifacts || []).length + " " + t("catalog.artifacts").toLowerCase() })))),
+      recoveryCard());
     return body;
+  }
+
+  function recoveryCard() {
+    const payload = state.lastRecovery;
+    return card("recovery.title", h("div", { class: "stack", ui: "ui.wb.panel.recovery", help: "dash" },
+      h("p", { class: "muted", i18n: "recovery.hint" }),
+      h("div", { class: "row" },
+        h("button", { class: "secondary", i18n: "act.recovery.scan", ui: "ui.wb.btn.recovery_scan",
+          act: "recovery.scan" }),
+        h("button", { i18n: "act.recovery.resume", ui: "ui.wb.btn.recovery_resume",
+          act: "recovery.resume" })),
+      payload
+        ? h("div", { class: "stack" },
+          h("p", { text: t("recovery.found") + ": " + payload.count }),
+          table([t("recovery.workspace"), t("recovery.head"), t("recovery.pending")],
+            payload.workspaces.map(function (item) {
+              return [item.title, item.head_revision_id || t("app.none"),
+                String(item.unfinished_operations.length)];
+            })))
+        : h("p", { class: "muted", i18n: "recovery.idle" })));
   }
 
   const SECTIONS = ["sources", "imported", "revisions", "native", "modules", "integrated", "user",
@@ -150,7 +171,8 @@
       h("div", { class: "split" },
         h("div", { class: "stack" }, h("h3", { i18n: "catalog.title" }), tree),
         h("div", { class: "stack" },
-          table([t("catalog.models"), t("catalog.profile"), t("catalog.elements"), t("app.more")], rows))),
+          table([t("catalog.models"), t("catalog.profile"), t("catalog.elements"), t("app.more")], rows),
+          await namespacePanel())),
       h("div", { class: "split" },
         card("catalog.sources", table([t("catalog.filename"), t("catalog.adapter")],
           (payload.sources || []).map(function (source) { return [source.filename, source.adapter_id]; }))),
@@ -163,6 +185,43 @@
     filterInput.value = state.catalogProfile || "";
     filterInput.oninput = function () { state.catalogProfile = filterInput.value; };
     return body;
+  }
+
+  async function namespacePanel() {
+    if (!state.revisionId) { return null; }
+    let payload = state.lastNamespaces;
+    if (!payload) {
+      payload = await api.namespaces(state.revisionId).catch(function () { return null; });
+      state.lastNamespaces = payload;
+    }
+    if (!payload) { return null; }
+    const target = h("input", { type: "text", ui: "ui.catalog.inp.ns_target", act: "namespace.target",
+      placeholder: t("ns.target") });
+    target.value = state.namespaceTarget || "";
+    target.oninput = function () { state.namespaceTarget = target.value; };
+    const select = h("select", { ui: "ui.catalog.sel.ns_source", act: "namespace.select" },
+      h("option", { value: "", text: t("ns.source") }),
+      payload.namespaces.map(function (item) {
+        return h("option", { value: item.prefix, text: item.prefix + " · " + item.objects });
+      }));
+    select.value = state.namespaceSource || "";
+    return h("div", { class: "card", ui: "ui.catalog.panel.namespaces", help: "catalog" },
+      h("div", { class: "row" },
+        h("strong", { i18n: "ns.title" }),
+        pill(t("ns.count") + ": " + payload.count),
+        payload.collision_count ? pill(t("ns.collisions") + ": " + payload.collision_count) : null),
+      table([t("ns.prefix"), t("ns.objects"), t("ns.types"), t("ns.duplicates")],
+        payload.namespaces.map(function (item) {
+          return [item.prefix, String(item.objects), Object.keys(item.types).join(", "),
+            item.duplicates.join(", ") || "—"];
+        })),
+      h("div", { class: "row" }, select, target,
+        h("button", { class: "secondary", i18n: "act.namespace.rename",
+          ui: "ui.catalog.btn.ns_rename", act: "namespace.rename" })),
+      state.lastNamespacePreview
+        ? h("p", { class: "muted", text: t("ns.preview") + ": " + state.lastNamespacePreview.affected +
+          " · " + (state.lastNamespacePreview.safe ? t("ns.safe") : t("ns.unsafe")) })
+        : null);
   }
 
   const IMPORT_OPTIONS = ["keep_originals", "resolve_deps", "extract_all", "premap", "loss_report"];
@@ -278,6 +337,7 @@
     pin: "ui.wb.act.pin", auto_layout: "ui.wb.act.auto_layout",
     reset_layout: "ui.wb.act.reset_layout", save_view: "ui.wb.act.save_view",
     extract_selection: "ui.wb.act.extract_selection",
+    reduce: "ui.wb.act.reduce",
     delete_selection: "ui.wb.act.delete_selection",
   };
   const TOOLS = Object.keys(TOOL_UI);
@@ -445,7 +505,34 @@
       }));
   }
 
-  function dependencyView(projection) {
+  async function dependencyView(projection) {
+    const payload = state.revisionId
+      ? await api.dependencies(state.revisionId).catch(function () { return null; })
+      : null;
+    state.lastDependencies = payload;
+    if (payload) {
+      return h("div", { class: "stack" },
+        h("div", { class: "row" },
+          pill(t("dep.nodes") + ": " + payload.nodes.length),
+          pill(t("dep.edges") + ": " + payload.edges.length),
+          pill(t("dep.cycles") + ": " + payload.cycle_count),
+          pill(t("dep.unresolved") + ": " + payload.unresolved_count)),
+        table([t("dep.source"), t("dep.target"), t("dep.kind"), t("dep.predicate")],
+          payload.edges.slice(0, 200).map(function (edge) {
+            return [edge.source, edge.target, edge.kind, edge.predicate];
+          })),
+        payload.cycle_count
+          ? table([t("dep.cycles")], payload.cycles.map(function (cycle) { return [cycle.join(" → ")]; }))
+          : null,
+        payload.unresolved_count
+          ? h("div", { class: "card", ui: "ui.wb.panel.dep_unresolved" },
+            h("strong", { i18n: "dep.unresolved" }),
+            table([t("dep.source"), t("dep.target"), t("dep.reason")],
+              payload.unresolved.slice(0, 100).map(function (item) {
+                return [item.from, item.to, item.reason_ru || ""];
+              })))
+          : null);
+    }
     const edges = (projection.edges || []).filter(function (edge) {
       return ["dependency", "external_ref", "constraint"].indexOf(edge.kind) >= 0;
     });
@@ -536,7 +623,7 @@
     else if (state.view === "matrix") { canvas.append(graphMatrix(projection)); }
     else if (state.view === "dual") { canvas.append(dualView(projection)); }
     else if (state.view === "module") { canvas.append(await moduleView()); }
-    else if (state.view === "dependency") { canvas.append(dependencyView(projection)); }
+    else if (state.view === "dependency") { canvas.append(await dependencyView(projection)); }
     else if (state.view === "provenance") { canvas.append(await provenanceView()); }
     else if (state.view === "validation") { canvas.append(await validationView()); }
     else if (state.view === "mapping") { canvas.append(await mappingView()); }
@@ -569,7 +656,26 @@
           return h("button", { class: "secondary", text: t("act.graph." + name),
             ui: WB_ACT_UI[name], act: "graph." + name, help: "wb" });
         })),
-      effects, info, canvas);
+      effects, info, reductionPanel(), canvas);
+  }
+
+  function reductionPanel() {
+    const payload = state.lastReduction;
+    if (!payload) { return null; }
+    return h("div", { class: "card", ui: "ui.wb.panel.reduction", help: "wb" },
+      h("div", { class: "row" },
+        h("strong", { i18n: "reduction.title" }),
+        pill(t("reduction.count") + ": " + payload.count),
+        pill(t("reduction.ratio") + ": " + Math.round(payload.reduction_ratio * 100) + "%")),
+      h("p", { class: "muted", i18n: "reduction.note" }),
+      table([t("reduction.category"), t("reduction.element"), t("reduction.reason"),
+        t("reduction.risk"), t("reduction.action")],
+        payload.items.slice(0, 60).map(function (item) {
+          return [item.category, item.label, item.reason_ru, item.risk, item.action_ru];
+        })),
+      h("div", { class: "row" },
+        h("button", { class: "secondary", i18n: "act.graph.reduce_apply",
+          ui: "ui.wb.btn.reduce_apply", act: "graph.reduce_apply" })));
   }
 
   U.screens.dashboard = dashboard;

@@ -11,6 +11,9 @@ from backend.api import deps
 from backend.core.errors import err
 from backend.db.models import MappingRow, Model, OperationRow, Revision, Source
 from backend.graphindex import zoom as zoom_view
+from backend.services import dependencies as deps_view
+from backend.services import namespaces as ns_view
+from backend.services import reduction as reduction_view
 from backend.graphindex.index import GraphIndex
 from backend.services.gaps import unsupported_registry
 from backend.services.import_ import ImportOptions
@@ -278,6 +281,50 @@ def unsupported(revision_id: str, limit: int = Query(default=200, le=1000)) -> A
         payload = unsupported_registry(index, capabilities, diagnostics=diagnostics, limit=limit)
         payload["revision_id"] = revision_id
         return payload
+
+
+@router.get("/revisions/{revision_id}/namespaces")
+def list_namespaces(revision_id: str) -> Any:
+    """Состав пространств имён ревизии с коллизиями (§11.2)."""
+    with deps.session() as db:
+        document = deps.services(db)["revisions"].require(revision_id)
+        return ns_view.inventory(document)
+
+
+@router.post("/revisions/{revision_id}/namespaces/preview")
+def preview_namespace(revision_id: str, body: dict[str, Any]) -> Any:
+    """Предпросмотр переименования пространства имён: что изменится и где коллизии."""
+    with deps.session() as db:
+        document = deps.services(db)["revisions"].require(revision_id)
+        return ns_view.preview_rename(document, source=str(body.get("source") or ""),
+                                      target=str(body.get("target") or ""))
+
+
+@router.post("/revisions/{revision_id}/namespaces/rename")
+def rename_namespace(revision_id: str, body: dict[str, Any]) -> Any:
+    """Переименование пространства имён новой ревизией (обратимо операцией)."""
+    with deps.session() as db:
+        return deps.services(db)["editing"].rename_namespace(
+            revision_id, source=str(body.get("source") or ""), target=str(body.get("target") or ""),
+            branch=str(body.get("branch") or "main"))
+
+
+@router.get("/revisions/{revision_id}/dependencies")
+def get_dependencies(revision_id: str) -> Any:
+    """Граф зависимостей ревизии: импорты, циклы и неразрешённые ссылки (§11.2)."""
+    with deps.session() as db:
+        document = deps.services(db)["revisions"].require(revision_id)
+        payload = deps_view.collect(document)
+        payload["revision_id"] = revision_id
+        return payload
+
+
+@router.get("/revisions/{revision_id}/reduction")
+def get_reduction(revision_id: str, limit: int = Query(default=200, ge=1, le=1000)) -> Any:
+    """Ассистент сокращения: предложения по удалению с причиной и риском (§11.2)."""
+    with deps.session() as db:
+        document = deps.services(db)["revisions"].require(revision_id)
+        return reduction_view.proposals(document, limit=limit)
 
 
 @router.get("/elements/{uid}/provenance")

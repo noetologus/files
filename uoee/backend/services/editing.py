@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.core.errors import err
+from backend.services import namespaces
 from backend.core.identity import uuid7
 from backend.core.operations import invert_changeset
 from backend.db.models import Revision
@@ -151,6 +152,24 @@ class GraphEditService:
         return self._commit(revision_id, document, changes=changes, mutate=mutate, kind=kind,
                             branch=branch, actor=actor)
 
+    def rename_namespace(self, revision_id: str, *, source: str, target: str,
+                         branch: str = "main", actor: str = "agent") -> dict[str, Any]:
+        """Переименование пространства имён одной операцией ревизии (§11.2)."""
+        document = self.revisions.require(revision_id)
+        preview = namespaces.preview_rename(document, source=source, target=target)
+        if preview["collisions"]:
+            raise err("UOEE-E3002", namespace=preview["collisions"][0]["native_id"])
+        updated, changed = namespaces.rename_objects(document.objects, source=source, target=target)
+
+        def mutate(doc: IRDocument) -> None:
+            doc.objects = updated
+
+        return self._commit(revision_id, document,
+                            changes=[{"change_type": "namespace_renamed", "target_uid": source,
+                                      "before": source, "after": target, "count": changed}],
+                            mutate=mutate, kind="namespace.rename", branch=branch, actor=actor,
+                            extra={"source": source, "target": target, "renamed": changed})
+
     def branch(self, revision_id: str, *, branch: str, label: str | None = None,
                actor: str = "agent") -> dict[str, Any]:
         """Создаёт ветку от ревизии (копия содержимого в новой ветке)."""
@@ -220,6 +239,7 @@ class GraphEditService:
             "uid_map": payload["uid_map"],
             "preview_hash": preview_hash,
             "lossless": True,
+            **(extra or {}),
         }
 
     @staticmethod

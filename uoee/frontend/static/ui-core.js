@@ -38,6 +38,15 @@
     renderer: "svg",
     coords: {},
     edgeKind: "",
+    namespaceSource: "",
+    namespaceTarget: "",
+    lastReduction: null,
+    lastRecovery: null,
+    lastRecoveryPlan: null,
+    lastDependencies: null,
+    lastNamespacePreview: null,
+    lastNamespaceRename: null,
+    lastNamespaces: null,
     catalogSection: "models",
     catalogGroup: false,
     catalogSort: false,
@@ -862,6 +871,76 @@
       toast(t("app.ok"));
     },
     "graph.extract_selection": function () { setScreen("extraction"); },
+    "graph.reduce": async function () {
+      if (!needRevision()) { return; }
+      try {
+        state.lastReduction = await api.reduction(state.revisionId, 200);
+        toast(t("reduction.count") + ": " + state.lastReduction.count);
+        setScreen("workbench");
+      } catch (error) { fail(error); }
+    },
+    "graph.reduce_apply": async function () {
+      if (!needRevision()) { return; }
+      const uids = (state.lastReduction && state.lastReduction.removable_uids) || [];
+      if (!uids.length) { toast(t("reduction.empty"), true); return; }
+      try {
+        const payload = await api.operationRun("remove",
+          { revision_id: state.revisionId, uids: uids.slice(0, 500) });
+        state.lastOperation = payload;
+        state.lastReduction = null;
+        toast(t("app.ok"));
+        if (window.UOEE && window.UOEE.render) { window.UOEE.render(); }
+      } catch (error) { fail(error); }
+    },
+    "namespace.rename": async function (ctx) {
+      if (!needRevision()) { return; }
+      const source = state.namespaceSource;
+      const target = state.namespaceTarget;
+      if (!source || !target) { toast(t("ns.need_target"), true); return; }
+      try {
+        const preview = await api.namespacePreview(state.revisionId, source, target);
+        state.lastNamespacePreview = preview;
+        if (preview.collisions.length) { toast(t("ns.collisions") + ": " + preview.collision_count, true); return; }
+        const applied = await api.namespaceRename(state.revisionId, source, target, "main");
+        state.lastNamespaceRename = applied;
+        toast(t("ns.renamed") + ": " + applied.renamed);
+        setScreen("catalog");
+      } catch (error) { fail(error); }
+    },
+    "namespace.target": function (ctx) {
+      state.namespaceTarget = ctx && ctx.node ? ctx.node.value : "";
+    },
+    "namespace.select": function (ctx) {
+      state.namespaceSource = ctx && ctx.node ? ctx.node.value : "";
+      setScreen("catalog");
+    },
+    "recovery.scan": async function () {
+      try {
+        state.lastRecovery = await api.recovery();
+        toast(t("recovery.found") + ": " + state.lastRecovery.count);
+        setScreen("dashboard");
+      } catch (error) { fail(error); }
+    },
+    "recovery.resume": async function (ctx) {
+      const workspaceId = (ctx && ctx.node && ctx.node.dataset && ctx.node.dataset.value)
+        || (state.lastRecovery && state.lastRecovery.workspaces.length
+          ? state.lastRecovery.workspaces[0].workspace_id : null);
+      if (!workspaceId) { toast(t("recovery.none"), true); return; }
+      try {
+        state.lastRecoveryPlan = await api.recoveryPlan(workspaceId);
+        const head = state.lastRecoveryPlan.head_revision_id;
+        if (head) {
+          state.revisionId = head;
+          state.modelId = state.lastRecoveryPlan.model_id || state.modelId;
+          persist();
+          toast(t("recovery.resumed"));
+          setScreen("workbench");
+          return;
+        }
+        toast(t("recovery.no_head"), true);
+        setScreen("dashboard");
+      } catch (error) { fail(error); }
+    },
     "graph.delete_selection": async function () {
       if (!needRevision()) { return; }
       if (!state.selection.length) { toast(t("element.select"), true); return; }
