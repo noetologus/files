@@ -136,3 +136,20 @@ def test_html_is_escaped_in_error_message(client) -> None:
     response = client.get("/api/v1/revisions/<script>alert(1)</script>")
     assert response.status_code in (400, 404, 422)
     assert "<script>" not in response.text
+
+
+def test_plain_html_doctype_is_allowed(session) -> None:
+    """HTML5 `<!DOCTYPE html>` не блокируется: это вход адаптера IntegrAct."""
+    from backend.workers.guards import guard_source
+
+    html = b'<!DOCTYPE html>\n<html><head><title>t</title></head><body><div id="app"></div></body></html>'
+    assert guard_source(html, "index.html") == ["xxe"]
+
+
+def test_internal_subset_doctype_is_blocked(session) -> None:
+    """Внутреннее подмножество DTD остаётся запрещённым (billion laughs, XXE)."""
+    from backend.workers.guards import guard_source
+
+    with pytest.raises(Exception) as caught:
+        guard_source(b'<!DOCTYPE rdf:RDF [<!ENTITY a "aaaa">]><rdf:RDF/>', "bomb.rdf")
+    assert getattr(caught.value, "code", "") == "UOEE-E4004"

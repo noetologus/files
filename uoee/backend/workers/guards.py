@@ -9,22 +9,28 @@ import re
 
 from backend.core.errors import err
 
-XML_HEAD = re.compile(rb"<!(?:DOCTYPE|ENTITY)\b", re.IGNORECASE)
-EXTERNAL_ENTITY = re.compile(rb"<!ENTITY\s+\S+\s+(?:SYSTEM|PUBLIC)\b", re.IGNORECASE)
+ENTITY_DECL = re.compile(rb"<!ENTITY\s+(\S+)", re.IGNORECASE)
+DOCTYPE_DECL = re.compile(rb"<!DOCTYPE\b[^>]{0,8192}>", re.IGNORECASE | re.DOTALL)
+EXTERNAL_ID = re.compile(rb"\b(?:SYSTEM|PUBLIC)\b", re.IGNORECASE)
 REMOTE_CONTEXT = re.compile(rb'"@context"\s*:\s*"(?:https?|ftp)://', re.IGNORECASE)
 REMOTE_CONTEXT_LIST = re.compile(rb'"@context"\s*:\s*\[\s*"(?:https?|ftp)://', re.IGNORECASE)
 def assert_no_xxe(data: bytes, filename: str) -> None:
-    """Запрещает DOCTYPE и внешние сущности в XML-источниках."""
+    """Запрещает объявления сущностей и внешние DTD, разрешая `<!DOCTYPE html>`.
+
+    HTML5-документ с обычным `<!DOCTYPE html>` — законный вход адаптера IntegrAct.
+    Опасны только внутреннее подмножество (`[...]`, «billion laughs») и внешний
+    идентификатор (`SYSTEM`/`PUBLIC`), поэтому запрещены они, а не сам DOCTYPE.
+    """
     if not data.lstrip().startswith(b"<"):
         return
     head = data[:65536]
-    if EXTERNAL_ENTITY.search(head) or XML_HEAD.search(head):
-        raise err("UOEE-E4004", entity=_entity_name(head) or "DOCTYPE")
-
-
-def _entity_name(head: bytes) -> str:
-    match = re.search(rb"<!ENTITY\s+(\S+)", head, re.IGNORECASE)
-    return match.group(1).decode("utf-8", "replace") if match else ""
+    entity = ENTITY_DECL.search(head)
+    if entity is not None:
+        raise err("UOEE-E4004", entity=entity.group(1).decode("utf-8", "replace"))
+    for declaration in DOCTYPE_DECL.finditer(head):
+        text = declaration.group(0)
+        if b"[" in text or EXTERNAL_ID.search(text):
+            raise err("UOEE-E4004", entity="DOCTYPE")
 
 
 def assert_no_remote_context(data: bytes, filename: str) -> None:

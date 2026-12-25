@@ -119,3 +119,17 @@ def test_revision_persisted(client) -> None:
         rows = list(objects)
         assert len(rows) == imported["counters"]["elements"]
         assert all(row.content_hash for row in rows)
+
+
+def test_integract_real_source_imports(client) -> None:
+    """Реальный источник интегракта (18 МБ, DOCTYPE html) импортируется без потерь."""
+    data = (ROOT / "tests" / "fixtures" / "real" / "integract" / "index.2.html").read_bytes()
+    files = {"file": ("index.2.html", io.BytesIO(data), "text/html")}
+    response = client.post("/api/v1/imports", files=files)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["adapter_id"] == "integract"
+    assert body["counters"]["elements"] > 40_000
+    assert body["counters"]["edges"] > 40_000
+    assert body["loss_report"]["lossless"] is True
+    assert body["diagnostics"] == [] or all(not item.get("blocking") for item in body["diagnostics"])

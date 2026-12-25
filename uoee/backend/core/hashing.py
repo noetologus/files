@@ -39,10 +39,18 @@ def hash_lines(lines: Iterable[str]) -> str:
 
 
 def canonical_rdf_digest(graph: Any) -> str:
-    """Канонический дайджест RDF-датасета (изоморфизм blank nodes)."""
-    from rdflib.compare import to_isomorphic
+    """Канонический дайджест RDF-датасета (изоморфизм blank nodes).
 
-    return format(to_isomorphic(graph).graph_digest(), "x")
+    Канонизация нужна только при наличии blank nodes: без них N-Triples-строки
+    уникальны, и полный изоморфный дайджест лишь тратит время на 100k+ триплетов.
+    """
+    from rdflib import BNode
+
+    if any(isinstance(term, BNode) for triple in graph for term in triple):
+        from rdflib.compare import to_isomorphic
+
+        return format(to_isomorphic(graph).graph_digest(), "x")
+    return hash_lines(f"{s.n3()} {p.n3()} {o.n3()} ." for s, p, o in graph)
 
 
 def short_hash(value: str, length: int = 12) -> str:
