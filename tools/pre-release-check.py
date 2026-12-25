@@ -104,7 +104,7 @@ def main() -> int:
         gap = [f"{e['page']} {round(e.get('coverage', 1.0) * 100, 1)}%"
                for e in crawl.get("pages", []) if e.get("coverage", 1.0) < target]
         print(f"[GAP] crawl coverage {round(coverage * 100, 1)}% < target {round(target * 100)}% · "
-              + ", ".join(gap) + " · recorded, ratcheted, remediation tracked in docs/release-v32.2.md")
+              + ", ".join(gap) + " · recorded, ratcheted, remediation tracked in RELEASE_V32.2.md")
     check(crawl.get("ok") is True, "crawl ok", f"dead={len(crawl.get('dead', []))} thin={crawl.get('thin', [])}")
     # v32.2 S8: nothing ships from a tree that is dirty or ahead of its remote.
     checkpoint = subprocess.run(["bash", str(ROOT / "tools" / "checkpoint-gate.sh")], cwd=ROOT, capture_output=True, text=True)

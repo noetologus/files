@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-25T00:22:30.954786+00:00",
+ "at": "2026-12-25T00:48:01.032023+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -70,9 +70,9 @@
   },
   {
    "gate": "dead-button",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "DEAD BUTTON FAILED"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEAD BUTTON PASSED · every declared action has a handler"
   },
   {
    "gate": "adapter-contract",
@@ -114,7 +114,7 @@
    "gate": "build-manifest",
    "status": "FAIL",
    "rc": 1,
-   "detail": "BUILD MANIFEST CHECK FAILED · 39 problem(s)"
+   "detail": "BUILD MANIFEST CHECK FAILED · 2 problem(s)"
   },
   {
    "gate": "lint",
@@ -174,13 +174,13 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 185 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 188 ms"
   },
   {
    "gate": "audit-static",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "STATIC AUDIT FAILED · 10 high-confidence defect(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "STATIC AUDIT PASSED · 81 warning(s) recorded for the audit"
   },
   {
    "gate": "interface",
@@ -190,9 +190,9 @@
   },
   {
    "gate": "asset-versions",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "ASSET VERSION CHECK FAILED · 4 stale file(s), 0 unresolved ref(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "ASSET VERSION CHECK PASSED · 207 files carry a content-hash ?v="
   },
   {
    "gate": "security",
@@ -502,9 +502,9 @@
   },
   {
    "gate": "package manifest + coverage",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "PACKAGE CHECK FAILED · 5 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PACKAGE CHECK PASSED · 176 js modules with sha256, 5 artifacts fresh"
   },
   {
    "gate": "archive completeness",
@@ -522,13 +522,13 @@
    "gate": "deploy-check",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEPLOY CHECK PASSED · 431 local references, 17 page(s), manifest complete"
+   "detail": "DEPLOY CHECK PASSED · 429 local references, 17 page(s), manifest complete"
   },
   {
    "gate": "deploy tree fresh",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "DEPLOY FRESHNESS FAILED · missing 1, extra 0, stale 13"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEPLOY FRESHNESS PASSED · 291 files match a fresh build"
   },
   {
    "gate": "embed bundle freshness",
@@ -654,9 +654,9 @@
    "gate": "pre-release",
    "status": "FAIL",
    "rc": 1,
-   "detail": "PRE-RELEASE CHECK FAILED · 3 problem(s)"
+   "detail": "PRE-RELEASE CHECK FAILED · 2 problem(s)"
   }
  ],
- "failed": 7,
+ "failed": 2,
  "skipped": 0
 }

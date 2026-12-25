@@ -82,6 +82,13 @@
       "lines": 830
     },
     {
+      "file": "assets/shell.js",
+      "line": 5,
+      "name": "(anonymous)",
+      "complexity": 563,
+      "lines": 1647
+    },
+    {
       "file": "assets/atlas/atlas-synth.js",
       "line": 7,
       "name": "(anonymous)",
@@ -90,17 +97,10 @@
     },
     {
       "file": "assets/shell.js",
-      "line": 5,
-      "name": "(anonymous)",
-      "complexity": 557,
-      "lines": 1631
-    },
-    {
-      "file": "assets/shell.js",
       "line": 23,
       "name": "mount",
-      "complexity": 551,
-      "lines": 1604
+      "complexity": 557,
+      "lines": 1620
     },
     {
       "file": "assets/synth/unify.js",
