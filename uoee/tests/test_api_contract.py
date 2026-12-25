@@ -178,13 +178,42 @@ def test_errors_use_spec_codes(client) -> None:
 
 
 def test_operation_undo(client, imported) -> None:
-    """Test T: операция импорта отменяется через API."""
-    operations = client.get("/api/v1/operations", params={"limit": 5}).json()
-    operation_id = operations["operations"][0]["id"]
-    undone = client.post(f"/api/v1/operations/{operation_id}/undo")
-    assert undone.status_code == 200
+    """Test T: импорт необратим (409), а правка отменяется новой ревизией."""
+    operations = client.get("/api/v1/operations", params={"limit": 100}).json()["operations"]
+    root_import = None
+    for item in operations:
+        revision_id = (item.get("result") or {}).get("revision_id")
+        if item["kind"] != "import" or not revision_id:
+            continue
+        revision = client.get(f"/api/v1/revisions/{revision_id}").json()
+        if revision.get("parent_revision_id") is None:
+            root_import = item
+            break
+    assert root_import is not None, "в базе нет корневого импорта"
+    import_operation = root_import
+    refused = client.post(f"/api/v1/operations/{import_operation['id']}/undo")
+    assert refused.status_code == 409
+    assert refused.json()["code"] == "UOEE-E2004"
+
+    ttl = """@prefix ex: <http://example.org/undo#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+ex:Alpha a owl:Class .
+ex:Beta a owl:Class .
+"""
+    fresh = client.post("/api/v1/imports",
+                        files={"file": ("undo.ttl", io.BytesIO(ttl.encode("utf-8")), "text/turtle")})
+    assert fresh.status_code == 200, fresh.text
+    fresh_revision = fresh.json()["revision_id"]
+    graph = client.get(f"/api/v1/revisions/{fresh_revision}/graph").json()
+    classes = [node["id"] for node in graph["nodes"] if node["type"] == "Class"]
+    assert len(classes) >= 2
+    edited = client.post(f"/api/v1/revisions/{fresh_revision}/relations",
+                         json={"src": classes[0], "dst": classes[1], "predicate": "ex:rel"}).json()
+    undone = client.post(f"/api/v1/operations/{edited['operation_id']}/undo")
+    assert undone.status_code == 200, undone.text
     payload = undone.json()
-    assert payload.get("status") or payload.get("state")
+    assert payload["revision_id"] != edited["revision_id"]
+    assert client.get(f"/api/v1/revisions/{edited['revision_id']}/graph").status_code == 200
 
 
 def test_provenance_verify_endpoint(client, imported) -> None:

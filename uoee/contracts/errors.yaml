@@ -260,6 +260,24 @@ codes:
     count: int
   help: help.extraction.guarantee
   related: extraction
+- code: UOEE-E3012
+  http: 422
+  slug: performance_budget
+  message_ru: Механизм {mechanism} работал {elapsed_ms} мс — выше бюджета 5000 мс.
+  details:
+    mechanism: string
+    elapsed_ms: int
+  help: help.validation.performance
+  related: validation
+- code: UOEE-E3013
+  http: 422
+  slug: unsafe_content
+  message_ru: Подозрительное содержимое ({pattern}) в элементе {native_id}.
+  details:
+    pattern: string
+    native_id: string
+  help: help.security.content
+  related: security
 - code: UOEE-E4001
   http: 413
   slug: too_large

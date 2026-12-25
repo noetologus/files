@@ -24,6 +24,7 @@ CODE_FILES = sorted([*(STATIC.glob("*.js")), FRONTEND / "index.html"])
 ID_PATTERN = re.compile(r'"(ui\.[a-z0-9._]+)"')
 DYNAMIC_PATTERN = re.compile(r'"ui\.[a-z0-9._]*"\s*\+')
 ACTION_PATTERN = re.compile(r'^\s{4}"([a-z][a-z0-9._]+)":\s', re.MULTILINE)
+ALIAS_PATTERN = re.compile(r'^\s*actions\["([a-z][a-z0-9._]+)"\]\s*=\s*actions\[', re.MULTILINE)
 
 
 def _dynamic_ids() -> set[str]:
@@ -74,7 +75,7 @@ def dynamic_ids() -> list[str]:
 def extract_actions() -> set[str]:
     """Обработчики, зарегистрированные в диспетчере действий."""
     text = (STATIC / "ui-core.js").read_text(encoding="utf-8")
-    return set(ACTION_PATTERN.findall(text))
+    return set(ACTION_PATTERN.findall(text)) | set(ALIAS_PATTERN.findall(text))
 
 
 def screen_alias(registry: dict, element_id: str) -> str:

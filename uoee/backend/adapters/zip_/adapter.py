@@ -10,6 +10,7 @@ from typing import Any, Iterator
 from backend.adapters.base import AdapterSpec, BaseAdapter, local_name
 from backend.core.errors import err
 from backend.ir.builder import RawEdge, RawObject
+from backend.workers.limits import limits as limits_policy
 from backend.ports.adapter import (
     DependencyDecl,
     DetectResult,
@@ -50,7 +51,7 @@ class ZipAdapter(BaseAdapter):
 
     def _entries(self, src: SourceRef) -> list[dict[str, Any]]:
         data = self.read_source(src)
-        limits = self.ctx.settings
+        limits = limits_policy()
         try:
             archive = zipfile.ZipFile(io.BytesIO(data))
         except zipfile.BadZipFile as exc:

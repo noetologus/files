@@ -1,6 +1,7 @@
 """Изолированное выполнение шагов разбора: таймаут, cap памяти, без сети."""
 from __future__ import annotations
 
+import io
 import os
 import pickle
 import resource
@@ -8,10 +9,30 @@ import select
 import signal
 import sys
 import time
+import warnings
 from typing import Any, Callable
 
 from backend.core.errors import err
 from backend.workers.limits import WorkerLimits, limits
+
+
+SAFE_MODULES = ("builtins", "collections", "datetime", "decimal", "uuid", "backend.",
+                "rdflib", "pydantic")
+
+
+class SafeUnpickler(pickle.Unpickler):
+    """Распаковщик с белым списком модулей: защищает от подмены результата воркера."""
+
+    def find_class(self, module: str, name: str) -> Any:
+        """Разрешает только известные модули."""
+        if any(module == item or module.startswith(item) for item in SAFE_MODULES):
+            return super().find_class(module, name)
+        raise pickle.UnpicklingError(f"запрещённый класс в результате воркера: {module}.{name}")
+
+
+def loads(payload: bytes) -> Any:
+    """Распаковка результата воркера через белый список."""
+    return SafeUnpickler(io.BytesIO(payload)).load()
 
 
 def _child(fn: Callable[[], Any], write_fd: int, lim: WorkerLimits) -> None:
@@ -35,7 +56,9 @@ def run_isolated(fn: Callable[[], Any], *, step: str = "parse", lim: WorkerLimit
         return fn()
     read_fd, write_fd = os.pipe()
     started = time.monotonic()
-    pid = os.fork()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        pid = os.fork()
     if pid == 0:  # pragma: no cover - дочерний процесс
         os.close(read_fd)
         try:
@@ -60,7 +83,7 @@ def run_isolated(fn: Callable[[], Any], *, step: str = "parse", lim: WorkerLimit
     if status != 0 and not chunks:
         raise err("UOEE-E4008", limit_mb=lim.memory_mb, step=step)
     try:
-        data = pickle.loads(b"".join(chunks))
+        data = loads(b"".join(chunks))
     except pickle.UnpicklingError as exc:
         raise err("UOEE-E5001", detail=f"воркер вернул некорректный результат: {exc}") from exc
     if not data.get("ok"):

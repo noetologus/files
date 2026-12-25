@@ -57,6 +57,10 @@
       return request("/revisions/" + id + "/elements?" + params.toString());
     },
     element: function (revisionId, uid) { return request("/revisions/" + revisionId + "/elements/" + uid); },
+    passport: function (uid, revisionId) {
+      const query = revisionId ? "?revision_id=" + encodeURIComponent(revisionId) : "";
+      return request("/elements/" + uid + "/passport" + query);
+    },
     search: function (revisionId, q) {
       return request("/revisions/" + revisionId + "/search?q=" + encodeURIComponent(q));
     },

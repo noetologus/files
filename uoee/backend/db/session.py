@@ -32,6 +32,10 @@ def make_engine(url: str | None = None) -> Engine:
         def _fk_on(dbapi_conn: Any, _rec: Any) -> None:  # pragma: no cover - драйвер
             cur = dbapi_conn.cursor()
             cur.execute("PRAGMA foreign_keys=ON")
+            if ":memory:" not in url:
+                # WAL + NORMAL: пакетная запись импорта не ждёт fsync на каждой транзакции.
+                cur.execute("PRAGMA journal_mode=WAL")
+                cur.execute("PRAGMA synchronous=NORMAL")
             cur.close()
 
     return engine

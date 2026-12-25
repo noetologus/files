@@ -81,12 +81,13 @@ class ValidationService:
         """Валидация готового документа (без загрузки из БД)."""
         from backend.core.errors import err
 
-        if level not in LEVELS:
+        if level != "all" and level not in LEVELS:
             raise err("UOEE-E2002", detail=f"неизвестный уровень валидации {level}")
         unknown = [name for name in (mechanisms or []) if name not in MECHANISMS]
         if unknown:
             raise err("UOEE-E2002", detail=f"неизвестный механизм {', '.join(unknown)}")
-        chosen = mechanisms or [name for name, levels in MECHANISM_LEVELS.items() if level in levels]
+        chosen = mechanisms or (list(MECHANISMS) if level == "all"
+                                else [name for name, levels in MECHANISM_LEVELS.items() if level in levels])
         chosen = [name for name in chosen if name in MECHANISMS]
         index = GraphIndex(document)
         findings: list[dict[str, Any]] = []

@@ -8,6 +8,7 @@ from typing import Any, Iterable, Iterator
 from backend.core.errors import err
 from backend.core.hashing import hash_canonical
 from backend.core.identity import content_hash as object_content_hash
+from backend.core.identity import semantic_material
 from backend.core.identity import identity_key as make_identity_key
 from backend.core.identity import revision_hash, uuid7
 
@@ -250,7 +251,7 @@ def make_object(
         annotations=dict(annotations or {}),
         native_payload_ref=native_payload_ref,
     )
-    obj.content_hash = object_content_hash(obj.to_dict())
+    obj.content_hash = object_content_hash(semantic_material(obj.__dict__))
     return obj
 
 

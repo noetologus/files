@@ -39,10 +39,21 @@
     }
     let payload = null;
     try {
-      payload = await api.element(state.revisionId, state.selectedUid);
+      payload = await api.passport(state.selectedUid, state.revisionId);
     } catch (error) { U.fail(error); return h("p", { class: "muted", i18n: "app.error" }); }
-    const item = payload.element || {};
-    const neighbours = payload.neighbors || {};
+    const identity = payload.identity || {};
+    const item = {
+      native_id: identity.native_id, canonical_type: identity.canonical_type,
+      native_type: identity.native_type, identity_key: identity.identity_key,
+      content_hash: identity.content_hash, internal_uid: payload.uid,
+      preferred_label: identity.preferred_label, payload: (payload.payload || {}).payload || {},
+      annotations: (payload.payload || {}).annotations || {},
+      role_flags: (payload.flags || {}).role_flags || [],
+      mapping_status: (payload.mapping || {}).status,
+      validation_status: (payload.validation || {}).status,
+      version: identity.version, created_at: identity.created_at, updated_at: identity.updated_at,
+    };
+    const neighbours = payload.relations || {};
     const provenance = payload.provenance || {};
     state.selectedLabel = item.preferred_label || item.native_id || "";
     state.lastProvenance = provenance;
@@ -129,9 +140,13 @@
       return { seeds: [], presets: {}, boundary_policies: [], guarantees: [] };
     });
     const seedRows = h("div", { class: "stack" });
+    const seedNames = options.seeds && options.seeds.length ? options.seeds
+      : ["single", "multi", "by_type", "by_namespace"];
     const seedSelect = h("select", {},
-      (options.seeds || []).map(function (name) { return h("option", { value: name, text: name }); }));
-    const seedParams = h("input", { type: "text", value: JSON.stringify({ uids: state.selection }) });
+      seedNames.map(function (name) { return h("option", { value: name, text: name }); }));
+    if (seedNames.indexOf("multi") >= 0) { seedSelect.value = "multi"; }
+    const seedParams = h("input", { type: "text",
+      value: JSON.stringify(seedSelect.value === "multi" ? { uids: state.selection } : { type: "Class" }) });
     seedRows.append(h("div", { class: "row" }, seedSelect, seedParams));
     const presetNames = PRESETS.filter(function (name) {
       return !options.presets || !Object.keys(options.presets).length || options.presets[name];
@@ -235,7 +250,14 @@
     const confFilter = h("select", { ui: "ui.map.sel.filter_confidence", act: "mapping.filter_conf" },
       CONFIDENCE.map(function (name) { return h("option", { value: name, text: name }); }));
     confFilter.value = state.mappingConf || "all";
-    const report = state.lastMatching || { mapping_table: [], candidates: [], scores: {} };
+    let report = state.lastMatching;
+    if (!report || !(report.candidates || []).length) {
+      report = await api.matchingRun({
+        source_revision_id: state.revisionId,
+        target_revision_id: state.matchTarget || state.revisionId, threshold: 0.4,
+      }).catch(function () { return { mapping_table: [], candidates: [], scores: {} }; });
+      state.lastMatching = report;
+    }
     const rows = (report.candidates || []).filter(function (candidate) {
       const conf = candidate.score || 0;
       const mode = state.mappingConf || "all";
@@ -288,7 +310,7 @@
     if (!U.needRevision()) { return h("p", { class: "muted", i18n: "element.select" }); }
     const mode = h("select", { ui: "ui.cmp.sel.mode", act: "composition.mode", help: "cmp" },
       CMP_MODES.map(function (name) { return h("option", { value: name, text: name }); }));
-    mode.value = state.compositionMode || "union";
+    mode.value = state.compositionMode || "linked";
     const tabs = h("div", { class: "row", ui: "ui.cmp.tab.sandbox", help: "cmp" },
       CMP_TABS.map(function (name) {
         return h("button", { class: state.cmpTab === name ? "" : "secondary", text: name,

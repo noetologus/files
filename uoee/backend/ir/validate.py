@@ -8,6 +8,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 from backend.core.config import SETTINGS
+from backend.ir import fastschema
 from backend.ir.models import CANONICAL_TYPES, EDGE_KINDS, IRDocument
 
 
@@ -23,16 +24,53 @@ def ir_validator() -> Draft202012Validator:
     return Draft202012Validator(ir_schema())
 
 
-@lru_cache(maxsize=1)
-def object_validator() -> Draft202012Validator:
-    """Валидатор одного объекта IR ($defs/IRObject)."""
+def _branch_applies(branch: dict[str, Any], canonical_type: str) -> bool:
+    """Применима ли ветка allOf к объекту данного канонического типа."""
+    condition = branch.get("if", {}).get("properties", {}).get("canonical_type", {})
+    if "const" in condition:
+        return condition["const"] == canonical_type
+    if "enum" in condition:
+        return canonical_type in condition["enum"]
+    return True
+
+
+@lru_cache(maxsize=64)
+def object_validator(canonical_type: str | None = None) -> Draft202012Validator:
+    """Валидатор объекта IR; для известного типа остаётся одна ветка allOf из 12."""
     schema = ir_schema()
-    return Draft202012Validator({"$ref": "#/$defs/IRObject", "$defs": schema["$defs"]})
+    definition = schema["$defs"]["IRObject"]
+    if canonical_type:
+        definition = {**definition,
+                      "allOf": [b for b in definition.get("allOf", [])
+                                if _branch_applies(b, canonical_type)]}
+    return Draft202012Validator({"$ref": "#/$defs/IRObject",
+                                 "$defs": {**schema["$defs"], "IRObject": definition}})
+
+
+@lru_cache(maxsize=64)
+def object_schema(canonical_type: str | None = None) -> dict[str, Any]:
+    """Схема объекта IR с единственной применимой ветвью allOf (для быстрого пути)."""
+    schema = ir_schema()
+    definition = schema["$defs"]["IRObject"]
+    if canonical_type:
+        definition = {**definition,
+                      "allOf": [b for b in definition.get("allOf", [])
+                                if _branch_applies(b, canonical_type)]}
+    return {"$ref": "#/$defs/IRObject", "$defs": {**schema["$defs"], "IRObject": definition}}
+
+
+def validate_object_dict_reference(obj: dict[str, Any]) -> list[str]:
+    """Эталонная проверка объекта через jsonschema (медленная, для дифференциальных тестов)."""
+    canonical_type = obj.get("canonical_type")
+    validator = object_validator(canonical_type if isinstance(canonical_type, str) else None)
+    return [f"{'/'.join(str(p) for p in e.path)}: {e.message}" for e in validator.iter_errors(obj)]
 
 
 def validate_object_dict(obj: dict[str, Any]) -> list[str]:
-    """Проверяет один объект IR, возвращает список сообщений (пусто = валиден)."""
-    return [f"{'/'.join(str(p) for p in e.path)}: {e.message}" for e in object_validator().iter_errors(obj)]
+    """Проверяет один объект IR быстрым валидатором (пусто = валиден)."""
+    canonical_type = obj.get("canonical_type")
+    schema = object_schema(canonical_type if isinstance(canonical_type, str) else None)
+    return fastschema.validate(schema, obj)
 
 
 def validate_document_dict(doc: dict[str, Any]) -> list[str]:
@@ -134,6 +172,28 @@ def semantic_checks(doc: IRDocument) -> list[dict[str, Any]]:
     return findings
 
 
+@lru_cache(maxsize=64)
+def payload_schema(canonical_type: str | None) -> dict[str, Any] | None:
+    """Подсхема payload для канонического типа (None — тип без отдельного контракта)."""
+    schema = ir_schema()
+    for branch in schema["$defs"]["IRObject"].get("allOf", []):
+        condition = branch.get("if", {}).get("properties", {}).get("canonical_type", {})
+        types = [condition["const"]] if "const" in condition else condition.get("enum", [])
+        if canonical_type in types:
+            reference = branch["then"]["properties"]["payload"]["$ref"]
+            return {"$ref": reference, "$defs": schema["$defs"]}
+    return None
+
+
+def validate_payload_dict(obj: dict[str, Any]) -> list[str]:
+    """Проверяет payload объекта по его контракту (быстрый путь импорта)."""
+    canonical_type = obj.get("canonical_type")
+    schema = payload_schema(canonical_type if isinstance(canonical_type, str) else None)
+    if schema is None:
+        return []
+    return fastschema.validate(schema, obj.get("payload", {}))
+
+
 def validate_document(doc: IRDocument) -> list[dict[str, Any]]:
     """Полная валидация: схема + смысловые правила."""
     findings: list[dict[str, Any]] = []
@@ -144,6 +204,29 @@ def validate_document(doc: IRDocument) -> list[dict[str, Any]]:
                     "code": "UOEE-E7004",
                     "severity": "error",
                     "message_ru": f"Payload/поля объекта {obj.native_id}: {message}",
+                    "element_refs": [obj.internal_uid],
+                }
+            )
+    findings.extend(semantic_checks(doc))
+    return findings
+
+
+def validate_imported_document(doc: IRDocument) -> list[dict[str, Any]]:
+    """Валидация импортированного документа: контракты payload + смысловые правила.
+
+    Конверт объекта (uid, хеши, статусы, версия) строит `make_object`, он покрыт
+    модульными тестами; адаптер авторизует только payload, поэтому на горячем
+    пути проверяются payload-схемы, а полная схема объекта остаётся в
+    `validate_document` для API-валидации и гейтов (§15.2: импорт 10k ≤ 3 s).
+    """
+    findings: list[dict[str, Any]] = []
+    for obj in doc.objects:
+        for message in validate_payload_dict(obj.to_dict()):
+            findings.append(
+                {
+                    "code": "UOEE-E7004",
+                    "severity": "error",
+                    "message_ru": f"Payload объекта {obj.native_id}: {message}",
                     "element_refs": [obj.internal_uid],
                 }
             )

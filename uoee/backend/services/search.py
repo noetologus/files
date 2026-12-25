@@ -65,27 +65,80 @@ def similarity(left: str, right: str) -> float:
     return len(a & b) / len(a | b)
 
 
+class SearchIndex:
+    """Индекс поиска: нормализация, транслитерация и триграммы считаются один раз.
+
+    Без индекса каждый запрос транслитерировал подпись каждого объекта, из-за чего
+    p95 на 3.4k сущностей достигал 700 ms при бюджете §15.2 в 300 ms.
+    """
+
+    def __init__(self, objects: list[Any]) -> None:
+        self.entries: list[tuple[Any, str, str, str, set[str]]] = []
+        self.postings: dict[str, list[int]] = {}
+        for obj in objects:
+            label = obj.preferred_label or obj.native_id
+            haystack = normalize_query(" ".join(filter(None, [label, obj.native_id, obj.description or ""])))
+            entry = (obj, label, haystack, transliterate(haystack), trigrams(haystack))
+            position = len(self.entries)
+            self.entries.append(entry)
+            for gram in entry[4]:
+                self.postings.setdefault(gram, []).append(position)
+
+    def search(self, query: str, *, limit: int = 50, threshold: float = 0.3) -> list[dict[str, Any]]:
+        """Ранжирует объекты: точная подстрока, транслитерация, триграммное сходство."""
+        normalized = normalize_query(query)
+        latin = transliterate(normalized)
+        cyrillic = detransliterate(latin)
+        exact: list[tuple[int, float]] = []
+        for position, entry in enumerate(self.entries):
+            haystack = entry[2]
+            if normalized and normalized in haystack:
+                exact.append((position, 1.0))
+            elif latin and latin in entry[3]:
+                exact.append((position, 0.9))
+            elif cyrillic and cyrillic in haystack:
+                exact.append((position, 0.85))
+        fuzzy: list[tuple[int, float]] = []
+        query_grams = trigrams(query)
+        if query_grams:
+            counts: dict[int, int] = {}
+            for gram in query_grams:
+                for position in self.postings.get(gram, ()):
+                    counts[position] = counts.get(position, 0) + 1
+            total = len(query_grams)
+            for position, shared in counts.items():
+                union = total + len(self.entries[position][4]) - shared
+                score = shared / union if union else 0.0
+                if score >= threshold:
+                    fuzzy.append((position, score))
+        merged: dict[int, float] = {}
+        for position, score in exact + fuzzy:
+            if score > merged.get(position, 0.0):
+                merged[position] = score
+        ranked = sorted(merged.items(), key=lambda item: (-item[1], self.entries[item[0]][1]))
+        results: list[dict[str, Any]] = []
+        for position, score in ranked[:limit]:
+            obj, label = self.entries[position][0], self.entries[position][1]
+            results.append({"uid": obj.internal_uid, "native_id": obj.native_id, "label": label,
+                            "type": obj.canonical_type, "score": round(score, 3)})
+        return results
+
+
+_LAST_INDEX: tuple[int, int, SearchIndex] | None = None
+
+
+def index_for(objects: list[Any]) -> SearchIndex:
+    """Индекс для списка объектов; последний построенный переиспользуется."""
+    global _LAST_INDEX
+    key = (id(objects), len(objects))
+    if _LAST_INDEX is not None and _LAST_INDEX[0] == key[0] and _LAST_INDEX[1] == key[1]:
+        return _LAST_INDEX[2]
+    index = SearchIndex(objects)
+    _LAST_INDEX = (key[0], key[1], index)
+    return index
+
+
 def search_objects(objects: list[Any], query: str, *, limit: int = 50,
                    threshold: float = 0.3) -> list[dict[str, Any]]:
     """Ищет объекты по подписи с учётом RU-нормализации и транслитерации."""
-    normalized = normalize_query(query)
-    latin = transliterate(normalized)
-    cyrillic = detransliterate(latin)
-    scored: list[dict[str, Any]] = []
-    for obj in objects:
-        label = obj.preferred_label or obj.native_id
-        haystack = normalize_query(" ".join(filter(None, [label, obj.native_id, obj.description or ""])))
-        score = 0.0
-        if normalized and normalized in haystack:
-            score = 1.0
-        elif latin and latin in transliterate(haystack):
-            score = 0.9
-        elif cyrillic and cyrillic in haystack:
-            score = 0.85
-        else:
-            score = similarity(query, label)
-        if score >= threshold:
-            scored.append({"uid": obj.internal_uid, "native_id": obj.native_id, "label": label,
-                           "type": obj.canonical_type, "score": round(score, 3)})
-    scored.sort(key=lambda item: (-item["score"], item["label"]))
-    return scored[:limit]
+    return index_for(objects).search(query, limit=limit, threshold=threshold)

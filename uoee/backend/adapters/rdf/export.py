@@ -98,7 +98,7 @@ def typed_triples(doc: Any) -> list[tuple[Any, Any, Any]]:
     for obj in doc.objects:
         if obj.preferred_label and obj.canonical_type in ("Class", "Individual"):
             triples.append((URIRef(obj.native_id), RDFS.label, Literal(obj.preferred_label, lang="ru")))
-    return triples
+    return list(dict.fromkeys(triples))
 
 
 

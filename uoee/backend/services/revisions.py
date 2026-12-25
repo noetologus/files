@@ -113,7 +113,8 @@ class RevisionStore:
                 edge.src_uid = mapping.get(edge.src_uid, edge.src_uid)
                 edge.dst_uid = mapping.get(edge.dst_uid, edge.dst_uid)
                 edge.edge_id = uuid7()
-        doc = IRDocument(revision_id=revision_id or uuid7(), objects=objects, edges=edges)
+        doc = IRDocument(revision_id=revision_id or uuid7(), objects=objects, edges=edges,
+                         content_hash=content_hash or "")
         last_no = self.session.execute(
             select(Revision.rev_no).where(Revision.model_id == model_id).order_by(Revision.rev_no.desc()).limit(1)
         ).scalar_one_or_none()
@@ -194,7 +195,8 @@ class RevisionStore:
         model_id = revision.model_id if revision else ""
         return IRDocument(revision_id=revision_id,
                           objects=[row_to_object(r, model_id) for r in objects],
-                          edges=[row_to_edge(r) for r in edges])
+                          edges=[row_to_edge(r) for r in edges],
+                          content_hash=revision.content_hash if revision else "")
 
     def require(self, revision_id: str) -> IRDocument:
         """Загружает ревизию или даёт UOEE-E2011 (404) для неизвестного идентификатора."""

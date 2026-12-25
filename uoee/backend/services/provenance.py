@@ -68,6 +68,8 @@ class ProvenanceService:
         prev_hash = last.entry_hash if last else GENESIS
         seq = (last.seq + 1) if last else 1
         ids: list[str] = []
+        rows: list[dict[str, Any]] = []
+        batch_ts = _iso(datetime.now(timezone.utc))
         for entry in entries:
             item = {
                 "id": entry.get("id") or uuid7(),
@@ -79,15 +81,17 @@ class ProvenanceService:
                 "operation_id": entry.get("operation_id"),
                 "agent": entry.get("agent", "uoee"),
                 "actor": entry.get("actor", "agent"),
-                "ts": _iso(_as_dt(entry["ts"])) if entry.get("ts") else _iso(datetime.now(timezone.utc)),
+                "ts": _iso(_as_dt(entry["ts"])) if entry.get("ts") else batch_ts,
             }
             digest = compute_entry_hash(prev_hash, item)
-            self.session.add(ProvRecord(**{**item, "ts": _as_dt(str(item["ts"]))}, prev_hash=prev_hash,
-                                        entry_hash=digest, seq=seq))
+            rows.append({**item, "ts": _as_dt(str(item["ts"])), "prev_hash": prev_hash,
+                         "entry_hash": digest, "seq": seq})
             ids.append(str(item["id"]))
             prev_hash = digest
             seq += 1
-        self.session.flush()
+        if rows:
+            self.session.execute(ProvRecord.__table__.insert(), rows)
+            self.session.flush()
         return ids
 
     def add_statement(self, prov_id: str, *, subject: str, predicate: str, object_: str,

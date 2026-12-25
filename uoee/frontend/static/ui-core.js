@@ -67,7 +67,6 @@
       if (key === "class") { node.className = value; }
       else if (key === "text") { node.textContent = value; }
       else if (key === "i18n") { node.textContent = t(value); }
-      else if (key === "html") { node.innerHTML = value; }
       else if (key === "onclick") { node.addEventListener("click", value); }
       else if (key === "onchange") { node.addEventListener("change", value); }
       else if (key === "oninput") { node.addEventListener("input", value); }
@@ -823,7 +822,7 @@
     "composition.validate": async function () {
       if (!needRevision()) { return; }
       try {
-        const payload = await api.validationRun({ revision_id: state.revisionId, level: "L11" });
+        const payload = await api.validationRun({ revision_id: state.revisionId, level: "all" });
         state.lastValidation = payload;
         toast(t("app.ok"));
         setScreen("validation");
@@ -839,7 +838,7 @@
     "validation.run_all": async function () {
       if (!needRevision()) { return; }
       try {
-        const payload = await api.validationRun({ revision_id: state.revisionId, level: "L12" });
+        const payload = await api.validationRun({ revision_id: state.revisionId, level: "all" });
         state.lastValidation = payload;
         toast(t("app.ok"));
         setScreen("validation");
@@ -1092,10 +1091,13 @@
     setScreen("graph");
   }
 
+  const THEMES = ["dark", "dawn", "paper", "contrast"];
+
   function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "dark");
-    state.settings.theme = theme;
-    localStorage.setItem("uoee.theme", theme);
+    const value = THEMES.indexOf(theme) >= 0 ? theme : "dark";
+    document.documentElement.setAttribute("data-theme", value);
+    state.settings.theme = value;
+    localStorage.setItem("uoee.theme", value);
   }
 
   function applyMode(mode) {
@@ -1202,5 +1204,6 @@
     runAi: runAi, screens: {}, openHelp: openHelp, openPalette: openPalette,
     currentGraphNodes: currentGraphNodes, currentGraphEdges: currentGraphEdges,
     ensureModel: ensureModel, selected: selected,
+    element: function (id) { return (window.UI_MAP || {})[id] || null; },
   };
 })();

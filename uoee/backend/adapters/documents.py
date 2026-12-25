@@ -5,7 +5,7 @@ import hashlib
 import json
 from typing import Any, Iterator
 
-from backend.adapters.base import AdapterSpec, BaseAdapter, local_name, namespace_of
+from backend.adapters.base import AdapterSpec, BaseAdapter, local_name, namespace_of, native_payload_ref_for
 from backend.core.errors import err
 from backend.ir.builder import RawEdge, RawObject
 from backend.ir.models import (
@@ -273,7 +273,7 @@ class DtdlAdapter(JsonDocumentAdapter):
                 namespace_iri=namespace_of(iri), preferred_label=str(interface.get("displayName") or local_name(iri)),
                 description=interface.get("comment"), signature=[iri],
                 deps_hard=[str(p) for p in interface.get("extends", []) or []],
-                native_payload_ref=f"native:{iri}",
+                native_payload_ref=native_payload_ref_for(iri),
                 native_locator=f"interface:{iri}",
             )
             for parent in interface.get("extends", []) or []:
@@ -300,7 +300,7 @@ class DtdlAdapter(JsonDocumentAdapter):
                 preferred_label=str(content.get("displayName") or name),
                 description=content.get("comment"), signature=[iri],
                 deps_hard=[range_type] if range_type.startswith("dtmi:") else [],
-                native_payload_ref=f"native:{iri}",
+                native_payload_ref=native_payload_ref_for(iri),
                 native_locator=f"{kind.lower()}:{iri}",
             )
             if isinstance(schema, dict) and schema.get("@type") == "Enum":
@@ -325,14 +325,15 @@ class DtdlAdapter(JsonDocumentAdapter):
         elif kind == "Command":
             yield RawObject(
                 canonical_type="Function", native_id=iri, native_type="Command",
-                payload=payload_behavioral("function", inputs=[str(content.get("request"))] if content.get("request") else [],
+                payload=payload_behavioral("function",
+                                           inputs=[str(content.get("request"))] if content.get("request") else [],
                                            outputs=[str(content.get("response"))] if content.get("response") else [],
                                            binding={"request": content.get("request"),
                                                     "response": content.get("response")}),
                 namespace_iri=namespace_of(iri),
                 preferred_label=str(content.get("displayName") or name),
                 description=content.get("comment"), signature=[iri],
-                native_payload_ref=f"native:{iri}",
+                native_payload_ref=native_payload_ref_for(iri),
                 native_locator=f"command:{iri}",
             )
         elif kind == "Component":
@@ -343,7 +344,7 @@ class DtdlAdapter(JsonDocumentAdapter):
                 namespace_iri=namespace_of(iri),
                 preferred_label=str(content.get("displayName") or name),
                 signature=[iri], deps_hard=[target] if target.startswith("dtmi:") else [],
-                native_payload_ref=f"native:{iri}",
+                native_payload_ref=native_payload_ref_for(iri),
                 native_locator=f"component:{iri}",
             )
             if target.startswith("dtmi:"):
@@ -359,7 +360,7 @@ class DtdlAdapter(JsonDocumentAdapter):
                 namespace_iri=namespace_of(iri),
                 preferred_label=str(content.get("displayName") or name),
                 signature=[iri], deps_hard=[target] if target else [],
-                native_payload_ref=f"native:{iri}",
+                native_payload_ref=native_payload_ref_for(iri),
                 native_locator=f"relationship:{iri}",
             )
             if target:
@@ -386,7 +387,8 @@ class JsonSchemaAdapter(JsonDocumentAdapter):
         schema_uri = str(data.get("$schema", ""))
         if "json-schema" in schema_uri:
             return True
-        return any(key in data for key in ("$defs", "properties", "definitions")) and "dtdl" not in str(data.get("@context", ""))
+        structural = any(key in data for key in ("$defs", "properties", "definitions"))
+        return structural and "dtdl" not in str(data.get("@context", ""))
 
     def _defs(self, data: dict[str, Any]) -> dict[str, Any]:
         return {**(data.get("$defs") or {}), **(data.get("definitions") or {})}
@@ -562,7 +564,7 @@ class CustomProfileAdapter(JsonDocumentAdapter):
                 "description": element.get("description"),
                 "signature": [iri, *(str(x) for x in element.get("depends_on", []) or [])],
                 "deps_hard": [str(x) for x in element.get("depends_on", []) or []],
-                "native_payload_ref": f"native:{iri}",
+                "native_payload_ref": native_payload_ref_for(iri),
                 "native_locator": f"element:{iri}",
             }
             if kind in self.BEHAVIORAL:

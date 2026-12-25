@@ -116,15 +116,19 @@ def test_branch_rejects_reserved_name(editing, two_classes) -> None:
 
 
 def test_edit_operation_is_undoable(client, imported) -> None:
-    """Test N: операция правки отменяется, созданная ревизия удаляется."""
+    """Test N: откат создаёт новую ревизию, история правки сохраняется."""
     graph = client.get(f"/api/v1/revisions/{imported['revision_id']}/graph").json()
     classes = [node["id"] for node in graph["nodes"] if node["type"] == "Class"]
     created = client.post(f"/api/v1/revisions/{imported['revision_id']}/relations",
                           json={"src": classes[0], "dst": classes[1], "predicate": "ex:rel"})
     assert created.status_code == 200, created.text
     new_revision = created.json()["revision_id"]
-    operations = client.get("/api/v1/operations").json()["operations"]
-    undo = client.post(f"/api/v1/operations/{operations[0]['id']}/undo")
+    undo = client.post(f"/api/v1/operations/{created.json()['operation_id']}/undo")
     assert undo.status_code == 200, undo.text
-    assert undo.json()["state"] == "ROLLED_BACK"
-    assert client.get(f"/api/v1/revisions/{new_revision}/graph").status_code == 404
+    payload = undo.json()
+    assert payload["revision_id"] != new_revision
+    assert payload["changes"] == 1
+    assert client.get(f"/api/v1/revisions/{new_revision}/graph").status_code == 200
+    before = client.get(f"/api/v1/revisions/{imported['revision_id']}/graph").json()
+    after = client.get(f"/api/v1/revisions/{payload['revision_id']}/graph").json()
+    assert len(after["edges"]) == len(before["edges"])

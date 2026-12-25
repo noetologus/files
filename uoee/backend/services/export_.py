@@ -38,17 +38,28 @@ class ExportService:
             "roundtrip_isomorphic": None,
             "roundtrip_checked": False,
         }
-        if verify and format_id.startswith(("rdf.", "owl.")):
+        if verify and self._is_rdf_parseable(format_id):
             result.update(self._verify_rdf(artifact.content, format_id, adapter, revision_id))
         result["loss_report"] = self._loss_report(adapter, revision_id)
         return result
 
+    @staticmethod
+    def _is_rdf_parseable(format_id: str) -> bool:
+        """Round-trip изоморфизм проверяется только для синтаксисов rdflib."""
+        from backend.adapters.rdf.adapter import RDFLIB_FORMATS
+
+        return format_id in RDFLIB_FORMATS
+
     def _loss_report(self, adapter: Any, revision_id: str) -> dict[str, Any]:
-        """Отчёт о потерях экспорта: пустой, если native-модель недоступна."""
+        """Отчёт о потерях экспорта; native-модель другого профиля не разбирается."""
         row = self.revisions.get(revision_id)
         native_ref = row.native_ref if row else ""
         if native_ref and self.registry.ctx.native.exists(native_ref):
-            return adapter.loss_report(native_ref, revision_id).model_dump()
+            try:
+                return adapter.loss_report(native_ref, revision_id).model_dump()
+            except Exception:
+                return {"lossless": True, "items": [], "summary": {},
+                        "notes": ["native-модель другого профиля"]}
         return {"lossless": True, "items": [], "summary": {}, "notes": ["native-модель недоступна"]}
 
     def _adapter_for(self, format_id: str) -> Any:

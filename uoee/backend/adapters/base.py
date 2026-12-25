@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable, Sequence
 
@@ -130,6 +131,17 @@ def local_name(iri: str) -> str:
     if "#" in iri:
         return iri.rsplit("#", 1)[1]
     return iri.rstrip("/").rsplit("/", 1)[-1]
+
+
+def native_payload_ref_for(iri: str) -> str:
+    """Указатель `obj://` на элемент native-полезной нагрузки (контракт `ObjRef`).
+
+    Схема IR допускает только `^obj://[A-Za-z0-9._/-]+$`, поэтому IRI приводится к
+    слаг-форме, а суффикс хеша сохраняет уникальность разных IRI.
+    """
+    slug = re.sub(r"[^A-Za-z0-9._/-]+", "/", iri).strip("/")[:120]
+    digest = hashlib.sha256(iri.encode("utf-8")).hexdigest()[:12]
+    return f"obj://native/{slug}-{digest}" if slug else f"obj://native/{digest}"
 
 
 def namespace_of(iri: str) -> str:

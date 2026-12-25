@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+
+from backend.core.thresholds import LIMITS
 from pathlib import Path
 
 ROOT = Path(os.environ.get("UOEE_ROOT", Path(__file__).resolve().parents[2])).resolve()
@@ -28,12 +30,12 @@ class Settings:
         )
     )
     locale: str = field(default_factory=lambda: os.environ.get("UOEE_LOCALE", "ru"))
-    max_file_bytes: int = field(default_factory=lambda: _env_int("UOEE_MAX_FILE_BYTES", 512 * 1024 * 1024))
-    max_zip_unpacked: int = field(default_factory=lambda: _env_int("UOEE_MAX_ZIP_UNPACKED", 2 * 1024 * 1024 * 1024))
-    max_zip_ratio: int = field(default_factory=lambda: _env_int("UOEE_MAX_ZIP_RATIO", 100))
-    max_zip_files: int = field(default_factory=lambda: _env_int("UOEE_MAX_ZIP_FILES", 20000))
-    parser_timeout_s: int = field(default_factory=lambda: _env_int("UOEE_PARSER_TIMEOUT", 300))
-    worker_mem_mb: int = field(default_factory=lambda: _env_int("UOEE_WORKER_MEM_MB", 2048))
+    max_file_bytes: int = field(default_factory=lambda: _env_int("UOEE_MAX_FILE_BYTES", LIMITS.max_file_bytes))
+    max_zip_unpacked: int = field(default_factory=lambda: _env_int("UOEE_MAX_ZIP_UNPACKED", LIMITS.max_zip_unpacked))
+    max_zip_ratio: int = field(default_factory=lambda: _env_int("UOEE_MAX_ZIP_RATIO", LIMITS.max_zip_ratio))
+    max_zip_files: int = field(default_factory=lambda: _env_int("UOEE_MAX_ZIP_FILES", LIMITS.max_zip_files))
+    parser_timeout_s: int = field(default_factory=lambda: _env_int("UOEE_PARSER_TIMEOUT", LIMITS.parser_timeout_s))
+    worker_mem_mb: int = field(default_factory=lambda: _env_int("UOEE_WORKER_MEM_MB", LIMITS.worker_mem_mb))
     context_nodes: int = field(default_factory=lambda: _env_int("UOEE_AI_CONTEXT_NODES", 200))
     ai_budget_usd: float = field(default_factory=lambda: float(os.environ.get("UOEE_AI_BUDGET_USD", "1.0")))
     allow_network: bool = field(default_factory=lambda: os.environ.get("UOEE_ALLOW_NETWORK") == "1")

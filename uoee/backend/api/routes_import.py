@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from backend.api import deps
 from backend.core.errors import err
-from backend.db.models import Model, Source
+from backend.db.models import MappingRow, Model, Revision, Source
 from backend.graphindex.index import GraphIndex
 from backend.services.import_ import ImportOptions
 from backend.services.search import search_objects
@@ -152,14 +152,80 @@ def get_element(revision_id: str, uid: str) -> Any:
         return {
             "element": {**obj.to_dict(), "uid": obj.internal_uid},
             "neighbors": {
-                "parents": [{"uid": parent, "label": index.label(parent)} for parent in index.parents(obj.internal_uid)],
+                "parents": [{"uid": parent, "label": index.label(parent)}
+                            for parent in index.parents(obj.internal_uid)],
                 "children": [{"uid": child, "label": index.label(child)} for child in index.children(obj.internal_uid)],
                 "outgoing": [{"kind": edge.kind, "predicate": edge.native_predicate,
-                              "target": index.label(edge.dst_uid)} for edge in index.out_edges.get(obj.internal_uid, [])[:50]],
+                              "target": index.label(edge.dst_uid)}
+                             for edge in index.out_edges.get(obj.internal_uid, [])[:50]],
                 "incoming": [{"kind": edge.kind, "predicate": edge.native_predicate,
-                              "source": index.label(edge.src_uid)} for edge in index.in_edges.get(obj.internal_uid, [])[:50]],
+                              "source": index.label(edge.src_uid)}
+                             for edge in index.in_edges.get(obj.internal_uid, [])[:50]],
             },
             "provenance": svc["provenance"].trace_element(obj.internal_uid),
+        }
+
+
+@router.get("/elements/{uid}/passport")
+def get_passport(uid: str, revision_id: str | None = Query(default=None)) -> Any:
+    """Паспорт §8: семь блоков — идентичность, payload, связи, происхождение,
+    валидация, сопоставление, флаги."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        document = None
+        if revision_id:
+            document = svc["revisions"].require(revision_id)
+        else:
+            rows = db.execute(select(Revision).order_by(Revision.created_at.desc()).limit(25)).scalars().all()
+            for row in rows:
+                candidate = svc["revisions"].load(row.id)
+                probe = GraphIndex(candidate)
+                if uid in probe.objects or probe.resolve(uid):
+                    document = candidate
+                    break
+        if document is None:
+            raise err("UOEE-E2007", op_id=uid)
+        index = GraphIndex(document)
+        obj = index.objects.get(uid) or index.objects.get(index.resolve(uid) or "")
+        if obj is None:
+            raise err("UOEE-E2007", op_id=uid)
+        mapping_rows = db.execute(
+            select(MappingRow).where((MappingRow.src_uid == obj.internal_uid)
+                                     | (MappingRow.dst_uid == obj.internal_uid)).limit(50)
+        ).scalars().all()
+        mappings = [{"id": row.id, "type": row.mapping_type, "confidence": float(row.confidence or 0),
+                     "status": row.status, "decision": row.human_decision, "src": row.src_uid,
+                     "dst": row.dst_uid} for row in mapping_rows]
+        return {
+            "uid": obj.internal_uid,
+            "revision_id": document.revision_id,
+            "identity": {
+                "native_id": obj.native_id, "canonical_type": obj.canonical_type,
+                "native_type": obj.native_type, "preferred_label": obj.preferred_label,
+                "identity_key": obj.identity_key, "namespace": obj.namespace_id or "",
+                "content_hash": obj.content_hash, "version": obj.version,
+                "created_at": obj.created_at, "updated_at": obj.updated_at,
+            },
+            "payload": {"payload": obj.payload, "annotations": obj.annotations},
+            "relations": {
+                "parents": [{"uid": parent, "label": index.label(parent)}
+                            for parent in index.parents(obj.internal_uid)],
+                "children": [{"uid": child, "label": index.label(child)}
+                             for child in index.children(obj.internal_uid)],
+                "outgoing": [{"kind": edge.kind, "predicate": edge.native_predicate,
+                              "target": index.label(edge.dst_uid)}
+                             for edge in index.out_edges.get(obj.internal_uid, [])[:100]],
+                "incoming": [{"kind": edge.kind, "predicate": edge.native_predicate,
+                              "source": index.label(edge.src_uid)}
+                             for edge in index.in_edges.get(obj.internal_uid, [])[:100]],
+            },
+            "provenance": svc["provenance"].trace_element(obj.internal_uid),
+            "validation": {"status": obj.validation_status},
+            "mapping": {"status": obj.mapping_status, "records": mappings},
+            "flags": {"role_flags": obj.role_flags,
+                      "deprecated": "deprecated" in obj.role_flags,
+                      "unresolved": "unresolved" in obj.role_flags
+                      or bool(obj.payload.get("unresolved", False))},
         }
 
 

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from backend.core.errors import err
 from backend.core.identity import uuid7
+from backend.core.operations import invert_changeset
 from backend.db.models import Revision
 from backend.ir.models import IRDocument, IREdge, IRObject
 from backend.services.operations import ApplyOutcome, OperationService, PreviewOutcome
@@ -238,6 +239,30 @@ class GraphEditService:
             if edge.edge_id == edge_id:
                 return edge
         raise err("UOEE-E2002", detail=f"нет связи {edge_id}")
+
+    def undo(self, operation_id: str, *, actor: str = "agent") -> dict[str, Any]:
+        """Откат операции: новая ревизия с содержимым родителя, история неизменяема."""
+        operation = self.operations.get(operation_id)
+        changes = self.operations.changes(operation_id)
+        applied_revision = (operation.result or {}).get("revision_id")
+        row = self.revisions.get(applied_revision or "")
+        if row is None:
+            raise err("UOEE-E2011", revision_id=applied_revision or "")
+        parent_id = row.parent_revision_id or (operation.params or {}).get("revision_id")
+        if not parent_id:
+            raise err("UOEE-E2004", kind=operation.kind)
+        parent = self.revisions.require(parent_id)
+        inverse = invert_changeset([
+            {"change_type": item.change_type, "target_uid": item.target_uid, "before": item.before,
+             "after": item.after, "ordinal": item.ordinal}
+            for item in changes
+        ])
+        result = self._commit(parent_id, parent, changes=inverse, mutate=lambda _doc: None,
+                              kind="operation.undo", branch=row.branch, actor=actor,
+                              extra={"undone_operation": operation_id})
+        self.operations.undo(operation_id, lambda _row, _changes: None)
+        result["undone_operation"] = operation_id
+        return result
 
     def redo(self, operation_id: str, *, revision_id: str, actor: str = "agent") -> dict[str, Any]:
         """Повторяет отменённую операцию правки: применяет «после» к текущей ревизии."""

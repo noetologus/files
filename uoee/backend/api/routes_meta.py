@@ -36,21 +36,10 @@ def get_operation(operation_id: str) -> Any:
 
 
 @router.post("/operations/{operation_id}/undo")
-def undo_operation(operation_id: str) -> Any:
-    """Откат операции: удаляет созданную ревизию и помечает состояние."""
+def undo_operation(operation_id: str, actor: str = Query(default="agent")) -> Any:
+    """Откат операции: создаёт ревизию с состоянием до правки, историю не удаляет."""
     with deps.session() as db:
-        svc = deps.services(db)["operations"]
-        row = svc.get(operation_id)
-        revision_id = (row.result or {}).get("revision_id")
-
-        def undo(_row: Any, _changes: list[dict[str, Any]]) -> None:
-            if revision_id:
-                svc.revisions.delete(revision_id) if hasattr(svc, "revisions") else None
-                from backend.services.revisions import RevisionStore
-
-                RevisionStore(db).delete(revision_id)
-
-        return svc.undo(operation_id, undo)
+        return deps.services(db)["editing"].undo(operation_id, actor=actor)
 
 
 @router.post("/operations/{operation_id}/cancel")
@@ -93,7 +82,8 @@ def job_events(job_id: str, limit: int = Query(default=200, le=1000)) -> Streami
             while sent < len(steps):
                 yield f"event: step\ndata: {json.dumps(steps[sent], ensure_ascii=False)}\n\n"
                 sent += 1
-            yield f"event: progress\ndata: {json.dumps({'state': job['state'], 'progress': job['progress']}, ensure_ascii=False)}\n\n"
+            progress = json.dumps({'state': job['state'], 'progress': job['progress']}, ensure_ascii=False)
+            yield f"event: progress\ndata: {progress}\n\n"
             if job["state"] in ("DONE", "FAILED", "CANCELLED"):
                 yield f"event: done\ndata: {json.dumps(job, ensure_ascii=False)}\n\n"
                 return

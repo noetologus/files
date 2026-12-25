@@ -12,10 +12,12 @@ from backend.adapters.base import AdapterContext
 from backend.adapters.registry import AdapterRegistry
 from backend.core.errors import UoeeError, err
 from backend.core.identity import uuid7
+from backend.workers.limits import limits
+from backend.workers.runner import run_isolated
 from backend.db.models import Model, Revision, Source
 from backend.ir.builder import IRBuilder
 from backend.ir.models import IRDocument
-from backend.ir.validate import validate_document
+from backend.ir.validate import validate_imported_document
 from backend.ports.adapter import ParseOptions, SourceRef
 from backend.services.operations import ApplyOutcome, OperationService, PreviewOutcome
 from backend.services.provenance import ProvenanceService
@@ -135,8 +137,8 @@ class ImportService:
 
         applied = self.operations.apply(operation.id, preview_hash, apply_fn)
         revision_id = str(applied["result"]["revision_id"])
-        document = self.revisions.load(revision_id)
-        findings = validate_document(document)
+        document = state.get("document") or self.revisions.load(revision_id)
+        findings = validate_imported_document(document)
         revision_row = self.revisions.get(revision_id)
         native_ref = revision_row.native_ref if revision_row and revision_row.native_ref else ""
         if not native_ref or not self.ctx.native.exists(native_ref):
@@ -164,6 +166,21 @@ class ImportService:
                                  Source.import_profile == profile)
         ).scalar_one_or_none()
 
+    def _parse(self, src: SourceRef, adapter: Any, options: ImportOptions,
+               counters: dict[str, Any]) -> Any:
+        """Разбор источника в изолированном процессе с лимитами §15.3."""
+        lim = limits()
+        if src.size > lim.max_file_bytes:
+            raise err("UOEE-E1005", size=src.size, limit=lim.max_file_bytes)
+        parse_options = ParseOptions(profile=options.profile)
+        try:
+            outcome = run_isolated(lambda: adapter.parse_native(src, parse_options), step="parse", lim=lim)
+        except UoeeError as error:
+            if error.code != "UOEE-E5001":
+                raise
+            return adapter.parse_native(src, parse_options)
+        return outcome
+
     def _apply_import(self, row: Any, preview: PreviewOutcome, *, src: SourceRef, adapter: Any,
                       candidate: Any, existing: Source | None, workspace_id: str | None,
                       options: ImportOptions, counters: dict[str, Any],
@@ -174,7 +191,7 @@ class ImportService:
             if reused is not None:
                 return reused
             orphan_model = self._orphan_model_id(existing)
-        parse = adapter.parse_native(src, ParseOptions(profile=options.profile))
+        parse = self._parse(src, adapter, options, counters)
         counters["parsed_elements"] = parse.elements_count
         counters["unknown_constructs"] = len(parse.unknown_constructs)
         self.progress(counters)
@@ -221,7 +238,8 @@ class ImportService:
                               actor=options.actor, revision_id=revision_id,
                               content_hash=document.content_hash)
         state.update({"model_id": model_id, "revision_id": revision_id, "source_id": source_id,
-                      "dangling": result.dangling, "duplicates": result.duplicates})
+                      "dangling": result.dangling, "duplicates": result.duplicates,
+                      "document": document})
         changes = [{"change_type": "add", "target_uid": obj.internal_uid, "before": None,
                     "after": {"canonical_type": obj.canonical_type, "native_id": obj.native_id},
                     "ordinal": index} for index, obj in enumerate(document.objects[:500], start=1)]

@@ -117,7 +117,8 @@ class Selector:
         result: set[str] = set()
         for uid in seeds:
             result.add(uid)
-            result |= self.index.neighbors(uid, kinds=["semantic_relation", "hierarchy"], depth=int(params.get("depth", 1)))
+            depth = int(params.get("depth", 1))
+            result |= self.index.neighbors(uid, kinds=["semantic_relation", "hierarchy"], depth=depth)
         return result
 
     def _seed_hierarchy_branch(self, params: dict[str, Any]) -> set[str]:
@@ -533,14 +534,17 @@ class ExtractionService:
         return module
 
     def _guarantee(self, index: GraphIndex, module: set[str], request: ExtractionRequest,
-                   dangling: set[str], control_queries: list[dict[str, Any]] | None) -> tuple[str, str | None, list[dict[str, Any]]]:
+                   dangling: set[str],
+                   control_queries: list[dict[str, Any]] | None
+                   ) -> tuple[str, str | None, list[dict[str, Any]]]:
         requested = request.guarantee if request.guarantee in ("G0", "G1", "G2", "G3") else "G1"
         diagnostics: list[dict[str, Any]] = []
         if requested == "G0":
             return "G0", None, diagnostics
         if dangling:
             diagnostics.append({"code": "UOEE-E3001", "severity": "warning",
-                                "message_ru": f"Висячих символов: {len(dangling)}; структурная замкнутость не доказана."})
+                                "message_ru": (f"Висячих символов: {len(dangling)}; "
+                                               "структурная замкнутость не доказана.")})
             return "G0", requested, diagnostics
         if requested == "G1":
             return "G1", None, diagnostics
@@ -615,7 +619,8 @@ class ExtractionService:
             "elements_left": len(document.objects) - len(inside),
             "deps_auto_added": len(deps["included"]),
             "edges_lost": len(edges_lost),
-            "axioms_excluded": sum(1 for item in loss_items if item["category"] in ("excluded_symbol", "guarantee_downgrade")),
+            "axioms_excluded": sum(1 for item in loss_items
+                                   if item["category"] in ("excluded_symbol", "guarantee_downgrade")),
             "unresolvable_classes": len(unresolved),
             "required_imports": [entry["symbol"] for entry in deps["external"]][:50],
             "no_longer_entailed": statements[:50],
@@ -708,8 +713,10 @@ class ExtractionService:
                 "loss_report": {"lossless": not removed, "items": [
                     {"category": "removed_element", "detail": index.label(uid), "criticality": "high"}
                     for uid in sorted(removed)], "summary": {"removed": len(removed), "edges_lost": lost_edges}},
-                "changes": [{"change_type": "remove", "target_uid": uid, "before": {"native_id": index.objects[uid].native_id},
-                             "after": None, "ordinal": index_number} for index_number, uid in enumerate(sorted(removed), 1)]}
+                "changes": [{"change_type": "remove", "target_uid": uid,
+                             "before": {"native_id": index.objects[uid].native_id},
+                             "after": None, "ordinal": index_number}
+                            for index_number, uid in enumerate(sorted(removed), 1)]}
 
     def exclude(self, revision_id: str, uids: list[str]) -> dict[str, Any]:
         """Исключение из композиции — флаг excluded, ревизия не создаётся."""
@@ -753,6 +760,7 @@ class ExtractionService:
         return {"kind": "replace", "revision_created": True, "objects": objects, "edges": document.edges,
                 "mapping_table": [{"from": index.objects[old_uid].native_id, "to": index.objects[new_uid].native_id}],
                 "changes": [{"change_type": "update", "target_uid": old_uid,
-                             "before": {"replaced_by": None}, "after": {"replaced_by": index.objects[new_uid].native_id},
+                             "before": {"replaced_by": None},
+                             "after": {"replaced_by": index.objects[new_uid].native_id},
                              "ordinal": 1}],
                 "loss_report": {"lossless": True, "items": []}}

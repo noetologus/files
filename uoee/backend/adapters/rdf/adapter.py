@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+from functools import lru_cache
 import json
 from typing import Any, Iterator
 
@@ -89,8 +90,9 @@ CHARACTERISTICS = {
 }
 
 
+@lru_cache(maxsize=262144)
 def n3(term: Any) -> str:
-    """Строковое представление терма (bnode, IRI, литерал) для payload."""
+    """N3-представление терма; кэш снимает повторную сериализацию термов."""
     return term.n3()
 
 
@@ -284,10 +286,24 @@ class RdfAdapter(BaseAdapter):
                 graph=graph_name,
             )
 
-    def _annotations(self, graph: Graph, subject: Any) -> dict[str, Any]:
-        labels = [str(o) for o in graph.objects(subject, RDFS.label)]
-        alt = [str(o) for o in graph.objects(subject, SKOS.altLabel)]
-        comments = [str(o) for o in graph.objects(subject, RDFS.comment)]
+    def _annotation_maps(self, graph: Graph) -> dict[str, dict[str, list[str]]]:
+        """Однопроходная выборка подписей/альтернатив/описаний вместо запроса на субъект."""
+        maps: dict[str, dict[str, list[str]]] = {"label": {}, "alt": {}, "comment": {}}
+        for key, predicate in (("label", RDFS.label), ("alt", SKOS.altLabel),
+                               ("comment", RDFS.comment)):
+            bucket = maps[key]
+            for subject, value in graph.subject_objects(predicate):
+                bucket.setdefault(str(subject), []).append(str(value))
+        return maps
+
+    def _annotations(self, graph: Graph, subject: Any,
+                     maps: dict[str, dict[str, list[str]]] | None = None) -> dict[str, Any]:
+        if maps is None:
+            maps = self._annotation_maps(graph)
+        key = str(subject)
+        labels = maps["label"].get(key, ())
+        alt = maps["alt"].get(key, ())
+        comments = maps["comment"].get(key, ())
         return {
             "preferred_label": labels[0] if labels else None,
             "alternative_labels": sorted(set(alt)),
@@ -324,10 +340,11 @@ class RdfAdapter(BaseAdapter):
             elif p in (RDFS.domain, RDFS.range) and isinstance(o, URIRef):
                 classes.add(o)
         equivalent, disjoint = self._class_maps(graph)
+        annotations = self._annotation_maps(graph)
         emitted: set[Any] = set()
         for subject, types in sorted(typed.items(), key=lambda item: str(item[0])):
             iri = str(subject)
-            ann = self._annotations(graph, subject)
+            ann = self._annotations(graph, subject, annotations)
             if OWL.Ontology in types:
                 yield RawObject(
                     canonical_type="Model",
@@ -347,7 +364,9 @@ class RdfAdapter(BaseAdapter):
                     kind = "data"
                 elif OWL.AnnotationProperty in types:
                     kind = "annotation"
-                canonical = {"object": "ObjectProperty", "data": "DataProperty", "annotation": "AnnotationProperty"}[kind]
+                mapping = {"object": "ObjectProperty", "data": "DataProperty",
+                           "annotation": "AnnotationProperty"}
+                canonical = mapping[kind]
                 chars = sorted(
                     name
                     for characteristic, name in CHARACTERISTICS.items()

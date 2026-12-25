@@ -103,8 +103,27 @@
       body_en: "Lists everything not carried over: excluded symbols, guarantee downgrade, binary content. No apply without a report.",
     },
   };
+  function elementTopic(id) {
+    const parts = String(id || "").split(".");
+    const screen = parts[0] === "ui" ? parts[1] : parts[0];
+    const base = topics[id] || topics[ALIASES[screen]] || topics["hp"];
+    return base || null;
+  }
   function get(id) {
-    return topics[id] || topics["hp"];
+    const base = elementTopic(id);
+    if (!base) { return null; }
+    const element = window.UOEE && window.UOEE.element ? window.UOEE.element(id) : null;
+    const act = element && element.act;
+    const detail = act && window.ACT_HELP ? window.ACT_HELP[act] : null;
+    const lang = window.I18N && window.I18N.state ? window.I18N.state.lang : "ru";
+    if (!detail) { return base; }
+    return {
+      title_ru: detail.ru + " — " + base.title_ru,
+      title_en: detail.en + " — " + base.title_en,
+      body_ru: detail.help_ru + " " + base.body_ru,
+      body_en: detail.help_en + " " + base.body_en,
+      lang: lang,
+    };
   }
   function search(query) {
     const needle = String(query || "").toLowerCase();
@@ -134,7 +153,9 @@
     ex: "SELECT ?s WHERE { ?s ?p ?o } LIMIT 5",
   };
   function topic(id) {
-    const key = topics[id] ? id : (ALIASES[id] || "hp");
+    const parts = String(id || "").split(".");
+    const screen = parts[0] === "ui" ? parts[1] : parts[0];
+    const key = topics[id] ? id : (ALIASES[screen] || "hp");
     const entry = topics[key] || topics["hp"];
     if (!entry) { return null; }
     const lang = window.I18N && window.I18N.state ? window.I18N.state.lang : "ru";

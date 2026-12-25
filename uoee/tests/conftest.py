@@ -130,6 +130,9 @@ class ApiClient:
     def post(self, url: str, **kwargs):
         return self.request("POST", url, **kwargs)
 
+    def patch(self, url: str, **kwargs):
+        return self.request("PATCH", url, **kwargs)
+
     def put(self, url: str, **kwargs):
         return self.request("PUT", url, **kwargs)
 

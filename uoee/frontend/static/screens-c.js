@@ -11,8 +11,8 @@
   const LABS = ["syntax", "structure", "logic", "constraint", "mapping", "data", "query",
     "regression", "performance", "interop"];
   const LAB_LEVEL = {
-    syntax: "L1", structure: "L3", logic: "L5", constraint: "L6", mapping: "L7",
-    data: "L8", query: "L9", regression: "L10", performance: "L11", interop: "L12",
+    syntax: "L0", structure: "L2", logic: "L6", constraint: "L8", mapping: "L2",
+    data: "L9", query: "L7", regression: "L3", performance: "L10", interop: "L11",
   };
 
   async function validation() {
@@ -20,15 +20,20 @@
     const lab = state.valLab || "syntax";
     state.valLevel = LAB_LEVEL[lab] || "L3";
     const report = state.lastValidation || await api.validationRun({
-      revision_id: state.revisionId, level: state.valLevel,
+      revision_id: state.revisionId, level: "all",
     }).catch(function () { return null; });
     state.lastValidation = report;
+    const allFindings = (report && report.findings) || [];
+    const labFindings = allFindings.filter(function (finding) {
+      return finding.level === state.valLevel;
+    });
+    const findings = labFindings.length ? labFindings : allFindings;
     const tabs = h("div", { class: "row", ui: "ui.val.tab.labs", help: "val" },
       LABS.map(function (name) {
         return h("button", { class: state.valLab === name ? "" : "secondary", text: name,
           act: "validation.lab", data: { value: name } });
       }));
-    const rows = ((report && report.findings) || []).slice(0, 80).map(function (finding) {
+    const rows = findings.slice(0, 80).map(function (finding) {
       return [
         finding.code, finding.severity || "", finding.message_ru || "",
         h("div", { class: "row" },
@@ -210,7 +215,7 @@
       ["compact", "spatial"].map(function (name) { return h("option", { value: name, text: name }); }));
     mode.value = values.ui_mode || "compact";
     const language = h("select", { ui: "ui.set.sel.language", act: "settings.language" },
-      [["ru", "Русский"], ["en", "English"]].map(function (pair) {
+      [["ru", t("app.lang.ru")], ["en", t("app.lang.en")]].map(function (pair) {
         return h("option", { value: pair[0], text: pair[1] });
       }));
     language.value = window.I18N.state.lang;
@@ -262,7 +267,7 @@
               return h("li", {}, h("button", { class: "ghost", text: t("help." + name),
                 act: "help.article", data: { topic: name } }));
             }))
-        : H.table([t("app.more"), t("help.glossary") || "definition", ""], termRows);
+        : H.table([t("app.more"), t("element.identity"), ""], termRows);
     return h("div", { class: "stack" },
       h("div", { class: "card" },
         h("h3", { i18n: "settings.title" }),
@@ -279,7 +284,7 @@
         h("div", { class: "split" }, sections,
           h("div", { class: "stack" },
             h("div", { class: "row" },
-              h("button", { class: "secondary", i18n: "act.help.start_tour", ui: "ui.hp.btn.start_tour",
+              h("button", { class: "secondary", i18n: "act.help.tour", ui: "ui.hp.btn.start_tour",
                 act: "help.tour" }),
               h("button", { class: "secondary", i18n: "act.help.copy", ui: "ui.hp.btn.copy_example",
                 act: "help.copy" }),

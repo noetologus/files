@@ -101,6 +101,11 @@
   }
 
   function wireShell() {
+    document.querySelectorAll("[data-ui]").forEach(function (node) {
+      if (!node.getAttribute("data-testid")) {
+        node.setAttribute("data-testid", node.getAttribute("data-ui"));
+      }
+    });
     const map = {
       "ui.shell.top.btn.import": "import.open",
       "ui.shell.top.btn.save": "snapshot.create",

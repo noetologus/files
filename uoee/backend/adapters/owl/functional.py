@@ -311,7 +311,8 @@ class OwlFunctionalAdapter(BaseAdapter):
             head = str(item[0])
             if head in SUPPORTED or head in ("Import", "Annotation"):
                 continue
-            unknown.append(UnknownConstruct(construct=head, native_id=f"axiom:{hashlib.sha256(str(item).encode()).hexdigest()[:12]}"))
+            digest = hashlib.sha256(str(item).encode()).hexdigest()[:12]
+            unknown.append(UnknownConstruct(construct=head, native_id=f"axiom:{digest}"))
         self.ctx.native.save(native_ref, adapter_id=self.id, format_id="owl.functional", media="text/owl-functional",
                              meta={"prefixes": prefixes, "axioms": len(items), "sha256": src.sha256},
                              payload=text.encode("utf-8"))
