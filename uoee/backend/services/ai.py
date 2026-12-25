@@ -148,16 +148,27 @@ class AiService:
                           evidence=["структурные эвристики"], confidence=0.55)
 
     def _semantic_search(self, payload: dict[str, Any], document: IRDocument, index: GraphIndex) -> AiResponse:
-        query = str(payload.get("query", ""))
-        results = search_objects(list(document.objects), query, limit=int(payload.get("limit", 30)))
-        return AiResponse("semantic_search", {"query": query, "results": results},
+        limit = int(payload.get("limit", 30))
+        query = str(payload.get("query", "")).strip()
+        if not query:
+            browse = [{"uid": obj.internal_uid, "type": obj.canonical_type,
+                       "label": obj.preferred_label or obj.native_id}
+                      for obj in list(document.objects)[:limit]]
+            return AiResponse("semantic_search", {"query": "", "mode": "browse", "results": browse,
+                                                  "count": len(browse)},
+                              evidence=["обзор без запроса: первые объекты ревизии"],
+                              confidence=0.4 if browse else 0.1)
+        results = search_objects(list(document.objects), query, limit=limit)
+        return AiResponse("semantic_search", {"query": query, "results": results, "count": len(results)},
                           evidence=["RU-нормализация + триграммы"], confidence=0.8 if results else 0.2)
 
     def _explain(self, payload: dict[str, Any], document: IRDocument, index: GraphIndex) -> AiResponse:
         uid = str(payload.get("uid") or "")
+        if not uid:
+            return self._explain_model(document, index)
         obj = index.objects.get(uid) or index.objects.get(index.resolve(uid) or "")
         if obj is None:
-            return AiResponse("explain", {"error": "объект не найден"}, evidence=[], confidence=0.0)
+            return AiResponse("explain", {"error": "объект не найден", "uid": uid}, evidence=[], confidence=0.0)
         parents = [index.label(parent) for parent in index.parents(obj.internal_uid)]
         children = [index.label(child) for child in index.children(obj.internal_uid)]
         text = (f"{obj.canonical_type} «{obj.preferred_label or obj.native_id}». "
@@ -166,6 +177,23 @@ class AiService:
         return AiResponse("explain", {"uid": obj.internal_uid, "text_ru": text,
                                       "payload": obj.payload},
                           evidence=["графовые связи", "provenance"], confidence=0.85)
+
+    def _explain_model(self, document: IRDocument, index: GraphIndex) -> AiResponse:
+        """Объяснение модели целиком: без выбранного элемента экран не должен упираться в тупик."""
+        counts: dict[str, int] = {}
+        for obj in document.objects:
+            counts[obj.canonical_type] = counts.get(obj.canonical_type, 0) + 1
+        top = sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))[:6]
+        labels = [obj.preferred_label or obj.native_id for obj in list(document.objects)[:8]]
+        text = (f"Ревизия {document.revision_id}: объектов {len(document.objects)}, "
+                f"связей {len(document.edges)}. "
+                f"Состав по типам: {', '.join(f'{name} — {count}' for name, count in top) or '—'}. "
+                f"Примеры: {', '.join(labels) or '—'}. "
+                "Выберите элемент, чтобы получить разбор с родителями, потомками и происхождением.")
+        return AiResponse("explain", {"scope": "model", "revision_id": document.revision_id,
+                                      "objects": len(document.objects), "edges": len(document.edges),
+                                      "types": dict(top), "text_ru": text},
+                          evidence=["состав IR", "счётчики типов"], confidence=0.7)
 
     def _generate_tests(self, payload: dict[str, Any], document: IRDocument, index: GraphIndex) -> AiResponse:
         tests = []

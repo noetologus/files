@@ -52,8 +52,8 @@ def load_help_topics() -> dict[str, dict]:
 
 ALIASES = {"dashboard": "wb", "graph": "wb", "element": "pp", "extraction": "ex",
            "validation": "val", "matching": "map", "composition": "cmp", "diff": "diff",
-           "ai": "ai", "export": "set", "ops": "tl", "settings": "hp", "catalog": "catalog",
-           "import": "import", "shell": "hp", "dash": "wb", "exp": "set"}
+           "ai": "ai", "export": "export", "ops": "tl", "settings": "set", "catalog": "catalog",
+           "import": "import", "shell": "hp", "dash": "wb", "exp": "export"}
 
 
 def help_key_for(element_id: str, topics: dict[str, dict], i18n: dict[str, str]) -> str | None:

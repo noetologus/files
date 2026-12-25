@@ -1020,6 +1020,21 @@
     },
     "passport.tab": function (ctx) { state.passportTab = ctx && ctx.node ? ctx.node.value : "identity"; setScreen("passport"); },
     "ai.explain": function () { runAi("ai.explain"); },
+    "ai.function": function (ctx) {
+      state.aiFunction = ctx && ctx.node ? String(ctx.node.value || "") : "";
+    },
+    "ai.run": async function () {
+      if (!needRevision()) { return; }
+      const name = state.aiFunction || "summarize";
+      const payload = { uid: state.selectedUid || "" };
+      if (name === "semantic_search") { payload.query = state.aiQuery || state.selectedUid || ""; }
+      try {
+        const response = await api.aiRun({ function: name, revision_id: state.revisionId, payload: payload });
+        state.lastAi = response;
+        toast(t("ai.proposal") + ": " + response.function);
+        rerender();
+      } catch (error) { fail(error); }
+    },
     "ai.find_similar": function () { runAi("ai.find_similar", { query: state.selectedLabel || "" }); },
     "ai.find_deps": function () { runAi("ai.find_deps"); },
     "ai.suggest_rel": function () { runAi("ai.suggest_rel"); },

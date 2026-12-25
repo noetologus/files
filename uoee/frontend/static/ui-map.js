@@ -933,6 +933,18 @@
   "ui.exp.btn.download": {
     "act": "export.download",
     "kind": "button"
+  },
+  "ui.ai.sel.function": {
+    "act": "ai.function",
+    "kind": "select"
+  },
+  "ui.ai.btn.run": {
+    "act": "ai.run",
+    "kind": "button"
+  },
+  "ui.ai.row.proposal": {
+    "act": "ai.run",
+    "kind": "card"
   }
 };
 })();

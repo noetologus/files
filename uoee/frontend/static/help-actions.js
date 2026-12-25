@@ -56,6 +56,12 @@
     "help_ru": "Ищет семантически похожие элементы.",
     "help_en": "Finds semantically similar elements."
   },
+  "ai.function": {
+    "ru": "Функция ИИ",
+    "en": "AI function",
+    "help_ru": "Выбирает одну из восьми функций §10: нормализация, сводка, конфликты, сопоставления, гипотезы, семантический поиск, объяснение, генерация тестов.",
+    "help_en": "Picks one of the eight §10 functions: normalize, summarise, conflicts, matches, hypotheses, semantic search, explain, generate tests."
+  },
   "ai.gen_doc": {
     "ru": "Документ",
     "en": "Document",
@@ -97,6 +103,12 @@
     "en": "Rerun",
     "help_ru": "Повторяет ИИ-функцию с теми же параметрами.",
     "help_en": "Reruns the AI function with the same parameters."
+  },
+  "ai.run": {
+    "ru": "Выполнить",
+    "en": "Run",
+    "help_ru": "Запускает выбранную функцию ИИ на текущей ревизии и пишет запись в журнал ИИ с уверенностью и доказательствами.",
+    "help_en": "Runs the chosen AI function on the current revision and writes an AI-ledger entry with confidence and evidence."
   },
   "ai.select": {
     "ru": "Предложение",

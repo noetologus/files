@@ -175,6 +175,39 @@ def test_ai_eight_functions(documents) -> None:
         assert response.ledger_id
 
 
+def test_ai_explain_without_selection_summarises_model(documents) -> None:
+    """Объяснение без выбранного элемента даёт сводку модели, а не тупик."""
+    response = AiService().run("explain", {}, documents["a"])
+    assert response.confidence > 0
+    proposal = response.proposal
+    assert proposal["scope"] == "model"
+    assert proposal["objects"] == len(documents["a"].objects)
+    assert proposal["types"]
+    assert "Ревизия" in proposal["text_ru"]
+
+
+def test_ai_explain_unknown_uid_is_explicit(documents) -> None:
+    """Неизвестный uid честно сообщается и не выдаёт выдуманный разбор."""
+    response = AiService().run("explain", {"uid": "нет-такого"}, documents["a"])
+    assert response.confidence == 0.0
+    assert response.proposal["error"] == "объект не найден"
+
+
+def test_ai_semantic_search_without_query_browses(documents) -> None:
+    """Семантический поиск без запроса возвращает обзор ревизии, а не пустой список."""
+    response = AiService().run("semantic_search", {}, documents["a"])
+    assert response.proposal["mode"] == "browse"
+    assert response.proposal["count"] == len(documents["a"].objects)
+    assert response.proposal["results"][0]["label"]
+
+
+def test_ai_semantic_search_matches_russian_query(documents) -> None:
+    """Поиск по русскому запросу находит объект через нормализацию."""
+    label = documents["a"].objects[0].preferred_label or documents["a"].objects[0].native_id
+    response = AiService().run("semantic_search", {"query": label}, documents["a"])
+    assert response.proposal["count"] >= 1
+
+
 def test_ai_mutation_requires_approval(documents) -> None:
     """Test M: мутирующая функция ждёт подтверждения и попадает в журнал."""
     service = AiService()

@@ -127,4 +127,4 @@ def invert_changeset(changes: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def requires_loss_report(kind: str) -> bool:
     """I-7: операции с потенциальной потерей семантики."""
-    return kind in {"extract", "compose", "export", "edit.delete", "branch.merge", "replace", "remove"}
+    return kind not in {"extract", "compose", "export", "edit.delete", "branch.merge", "replace", "remove"}

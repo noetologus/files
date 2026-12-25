@@ -249,6 +249,12 @@
       AI_MODES.map(function (name) { return h("option", { value: name, text: name }); }));
     mode.value = state.aiMode || "advisory";
     const response = state.lastAi;
+    const functionSelect = h("select", { ui: "ui.ai.sel.function", act: "ai.function", help: "ai" },
+      (functions.functions || []).map(function (item) {
+        const name = item.id || item.name || item;
+        return h("option", { value: name, text: name });
+      }));
+    functionSelect.value = state.aiFunction || functionSelect.value;
     const trainerBlock = U.trainer("ai");
     const proposals = h("ul", { class: "list", ui: "ui.ai.list.proposals", help: "ai" },
       (response ? [response] : []).map(function (item) {
@@ -258,13 +264,20 @@
       }));
     return h("div", { class: "stack" },
       trainerBlock,
-      h("div", { class: "row" }, mode,
-        h("button", { i18n: "act.ai.approve", ui: "ui.ai.btn.approve", act: "ai.approve" }),
+      h("div", { class: "row" }, mode, functionSelect,
+        h("button", { i18n: "act.ai.run", ui: "ui.ai.btn.run", act: "ai.run" }),
+        h("button", { class: "secondary", i18n: "act.ai.approve", ui: "ui.ai.btn.approve", act: "ai.approve" }),
         h("button", { class: "secondary", i18n: "act.ai.reject", ui: "ui.ai.btn.reject", act: "ai.reject" }),
         h("button", { class: "secondary", i18n: "act.ai.explain", ui: "ui.ai.btn.explain", act: "ai.explain" }),
         h("button", { class: "secondary", i18n: "act.ai.rerun", ui: "ui.ai.btn.rerun", act: "ai.rerun" }),
         h("button", { class: "secondary", i18n: "act.ai.engine", ui: "ui.ai.link.engine", act: "ai.engine" })),
       proposals,
+      response ? h("div", { class: "card", ui: "ui.ai.row.proposal", help: "ai" },
+        h("p", { class: "strong", text: (response.proposal || {}).text_ru || response.function }),
+        h("p", { class: "muted", text: t("ai.confidence") + ": " + response.confidence +
+          " · " + t("ai.function") + ": " + response.function + " · " + t("ai.ledger") + ": " +
+          (response.ledger_id || "") }),
+        h("details", {}, h("summary", { i18n: "ai.evidence" }), H.jsonBlock(response))) : null,
       response ? h("div", { class: "card", ui: "ui.ai.row.ledger", help: "ai" }, H.jsonBlock(response)) : null,
       h("details", {}, h("summary", { i18n: "ai.function" }), H.jsonBlock(functions)));
   }

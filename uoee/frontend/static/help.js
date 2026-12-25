@@ -82,6 +82,11 @@
       body_ru: "Каждая операция обратима: changeset хранит до/после. Откат и повтор не теряют происхождение.",
       body_en: "Every operation is reversible: the changeset stores before/after. Undo and redo keep provenance.",
     },
+    "export": {
+      title_ru: "Экспорт и контроль целостности", title_en: "Export and integrity check",
+      body_ru: "Выгрузка ревизии в один из 15 форматов: RDF (Turtle, N-Triples, N-Quads, TriG, JSON-LD, RDF/XML), OWL Functional, DTDL v3, JSON Schema 2020-12, CSV, XLSX, ZIP-пакет, CIM IEC 61970, INTEGRACT v9, uoee.custom. Рядом показываются размер, SHA-256 и отчёт о потерях. Если исходный профиль чужой для формата, выгружается общая проекция IR, а не пустой файл: RDF-синтаксисы дополнительно проверяются на изоморфизм round-trip.",
+      body_en: "Exports a revision into one of 15 formats: RDF (Turtle, N-Triples, N-Quads, TriG, JSON-LD, RDF/XML), OWL Functional, DTDL v3, JSON Schema 2020-12, CSV, XLSX, ZIP bundle, CIM IEC 61970, INTEGRACT v9, uoee.custom. Size, SHA-256 and the loss report sit next to it. When the source profile is foreign to the format you get a generic IR projection instead of an empty file, and RDF syntaxes are checked for round-trip isomorphism.",
+    },
     "set": {
       title_ru: "Настройки", title_en: "Settings",
       body_ru: "Лимиты парсера, профили, тема, язык, подсказки. Здесь же проверка готовности DoD.",
@@ -141,9 +146,9 @@
 
   const ALIASES = {
     dashboard: "wb", graph: "wb", element: "pp", extraction: "ex", validation: "val",
-    matching: "map", composition: "cmp", diff: "diff", ai: "ai", export: "set",
-    ops: "tl", settings: "hp", catalog: "catalog", import: "import", shell: "hp",
-    dash: "wb", exp: "set",
+    matching: "map", composition: "cmp", diff: "diff", ai: "ai", export: "export",
+    ops: "tl", settings: "set", catalog: "catalog", import: "import", shell: "hp",
+    dash: "wb", exp: "export",
   };
   const EXAMPLES = {
     wb: "SELECT ?s ?p ?o WHERE { ?s ?p ?o } LIMIT 10",

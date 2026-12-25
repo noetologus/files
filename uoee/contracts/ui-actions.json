@@ -1,6 +1,6 @@
 {
  "version": "1.0",
- "count": 214,
+ "count": 216,
  "actions": {
   "ai.approve": {
    "ru": "Принять",
@@ -1285,6 +1285,18 @@
    "en": "Zoom out",
    "help_ru": "Уменьшает масштаб представления.",
    "help_en": "Zooms the view out."
+  },
+  "ai.function": {
+   "ru": "Функция ИИ",
+   "en": "AI function",
+   "help_ru": "Выбирает одну из восьми функций §10: нормализация, сводка, конфликты, сопоставления, гипотезы, семантический поиск, объяснение, генерация тестов.",
+   "help_en": "Picks one of the eight §10 functions: normalize, summarise, conflicts, matches, hypotheses, semantic search, explain, generate tests."
+  },
+  "ai.run": {
+   "ru": "Выполнить",
+   "en": "Run",
+   "help_ru": "Запускает выбранную функцию ИИ на текущей ревизии и пишет запись в журнал ИИ с уверенностью и доказательствами.",
+   "help_en": "Runs the chosen AI function on the current revision and writes an AI-ledger entry with confidence and evidence."
   }
  }
 }

@@ -477,6 +477,8 @@
 
 
   
+
+  
   /* BEGIN GENERATED UI */
   Object.assign(ru, {
     "act.ai.approve": "Принять",
@@ -488,6 +490,7 @@
     "act.ai.find_dup": "Дубли",
     "act.ai.find_other": "Другое",
     "act.ai.find_similar": "Похожие",
+    "act.ai.function": "Функция ИИ",
     "act.ai.gen_doc": "Документ",
     "act.ai.gen_tests": "Тесты",
     "act.ai.improve_def": "Уточнить",
@@ -495,6 +498,7 @@
     "act.ai.mode": "Режим",
     "act.ai.reject": "Отклонить",
     "act.ai.rerun": "Повторить",
+    "act.ai.run": "Выполнить",
     "act.ai.select": "Предложение",
     "act.ai.suggest_rel": "Связи",
     "act.ai.toggle": "ИИ",
@@ -926,6 +930,9 @@
     "help.dashboard.validation": "Открывает валидацию на структурном уровне.",
     "help.export.format": "Выбирает формат сериализации ревизии.",
     "help.export.download": "Скачивает ревизию в выбранном формате, показывает размер и SHA-256.",
+    "help.ai.function": "Выбирает одну из восьми функций §10: нормализация, сводка, конфликты, сопоставления, гипотезы, семантический поиск, объяснение, генерация тестов.",
+    "help.ai.run": "Запускает выбранную функцию ИИ на текущей ревизии и пишет запись в журнал ИИ с уверенностью и доказательствами.",
+    "help.ai.proposal": "Запускает выбранную функцию ИИ на текущей ревизии и пишет запись в журнал ИИ с уверенностью и доказательствами.",
     "empty.dashboard.title": "Пока нет ни одной модели",
     "empty.dashboard.hint": "Начните с импорта файла онтологии — Turtle, OWL, JSON Schema или архива. Дашборд покажет статистику после первого импорта.",
     "empty.catalog.title": "Каталог пуст",
@@ -1186,7 +1193,10 @@
     "ui.title.ui.dash.btn.open_graph": "Открыть · dashboard",
     "ui.title.ui.dash.btn.validation": "Структура · dashboard",
     "ui.title.ui.exp.sel.format": "Формат экспорта · export",
-    "ui.title.ui.exp.btn.download": "Скачать · export"
+    "ui.title.ui.exp.btn.download": "Скачать · export",
+    "ui.title.ui.ai.sel.function": "Функция ИИ · ai",
+    "ui.title.ui.ai.btn.run": "Выполнить · ai",
+    "ui.title.ui.ai.row.proposal": "Выполнить · ai"
   });
   Object.assign(en, {
     "act.ai.approve": "Approve",
@@ -1198,6 +1208,7 @@
     "act.ai.find_dup": "Duplicates",
     "act.ai.find_other": "Other",
     "act.ai.find_similar": "Similar",
+    "act.ai.function": "AI function",
     "act.ai.gen_doc": "Document",
     "act.ai.gen_tests": "Tests",
     "act.ai.improve_def": "Improve",
@@ -1205,6 +1216,7 @@
     "act.ai.mode": "Mode",
     "act.ai.reject": "Reject",
     "act.ai.rerun": "Rerun",
+    "act.ai.run": "Run",
     "act.ai.select": "Proposal",
     "act.ai.suggest_rel": "Relations",
     "act.ai.toggle": "AI",
@@ -1636,6 +1648,9 @@
     "help.dashboard.validation": "Opens validation at the structural level.",
     "help.export.format": "Selects the revision serialization format.",
     "help.export.download": "Downloads the revision in the chosen format and shows size and SHA-256.",
+    "help.ai.function": "Picks one of the eight §10 functions: normalize, summarise, conflicts, matches, hypotheses, semantic search, explain, generate tests.",
+    "help.ai.run": "Runs the chosen AI function on the current revision and writes an AI-ledger entry with confidence and evidence.",
+    "help.ai.proposal": "Runs the chosen AI function on the current revision and writes an AI-ledger entry with confidence and evidence.",
     "empty.dashboard.title": "No models yet",
     "empty.dashboard.hint": "Start by importing an ontology file — Turtle, OWL, JSON Schema or an archive. The dashboard fills in after the first import.",
     "empty.catalog.title": "The catalog is empty",
@@ -1896,7 +1911,10 @@
     "ui.title.ui.dash.btn.open_graph": "Open · dashboard",
     "ui.title.ui.dash.btn.validation": "Structural · dashboard",
     "ui.title.ui.exp.sel.format": "Export format · export",
-    "ui.title.ui.exp.btn.download": "Download · export"
+    "ui.title.ui.exp.btn.download": "Download · export",
+    "ui.title.ui.ai.sel.function": "AI function · ai",
+    "ui.title.ui.ai.btn.run": "Run · ai",
+    "ui.title.ui.ai.row.proposal": "Run · ai"
   });
   /* END GENERATED UI */
   const state = { lang: localStorage.getItem("uoee.lang") || "ru" };
