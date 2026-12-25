@@ -109,6 +109,22 @@ FIND_JS = """([selector, ident, ordinal]) => {
 }""" % IDENT_FN
 
 
+CLICK_JS = """([selector, ident, ordinal]) => {
+  const identOf = %s;
+  const els = Array.from(document.querySelectorAll(selector));
+  let n = 0;
+  for (const e of els) {
+    if (identOf(e) !== ident) continue;
+    if (n++ !== ordinal) continue;
+    try { e.scrollIntoView({ block: 'center' }); } catch (_) {}
+    try { e.focus(); } catch (_) {}
+    e.click();
+    return true;
+  }
+  return false;
+}""" % IDENT_FN
+
+
 def free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -320,7 +336,10 @@ def run() -> int:
                             # back to this panel instead of abandoning it.
                             if last_opener and key not in opener and key != last_opener:
                                 opener.setdefault(key, last_opener)
-                            reveal.setdefault(key, (tab_value, tuple(chain[-MAX_PATH:])))
+                            # Keep the head of the chain, not the tail: the first clicks
+                            # are the state setup (load the bank, open the panel), while
+                            # the last ones are often recovery noise from a reload.
+                            reveal.setdefault(key, (tab_value, tuple(chain[:MAX_PATH])))
                         if key in clicked_keys:
                             continue
                         if target is None:
@@ -395,37 +414,46 @@ def run() -> int:
                         if tag == "SELECT":
                             handle.evaluate("e => { if (e.options.length > 1) { e.selectedIndex = (e.selectedIndex + 1) % e.options.length; ['input','change'].forEach(t => e.dispatchEvent(new Event(t, { bubbles: true }))); } }")
                         else:
+                            done_click = False
                             try:
                                 handle.scroll_into_view_if_needed(timeout=800)
                             except Exception:
                                 pass
                             try:
                                 handle.click(timeout=1500, no_wait_after=True)
+                                done_click = True
                             except Exception:
-                                # A list that re-renders between the snapshot and the
-                                # click leaves a detached handle. Re-find the control
-                                # by identity instead of recording it as unclickable.
+                                pass
+                            if not done_click:
+                                # A covered control is still reachable, and a list that
+                                # re-renders between the snapshot and the click leaves a
+                                # detached handle. Re-find by identity and force it.
                                 idx = page.evaluate(FIND_JS, [SELECTOR, key[0], key[1]])
-                                clicked = False
                                 if isinstance(idx, int) and idx >= 0:
                                     try:
                                         fresh = page.query_selector_all(SELECTOR)
                                         if idx < len(fresh):
                                             fresh[idx].scroll_into_view_if_needed(timeout=800)
                                             fresh[idx].click(timeout=1500, no_wait_after=True, force=True)
-                                            clicked = True
+                                            done_click = True
                                     except Exception:
-                                        clicked = False
-                                if not clicked:
-                                    try:
-                                        # A covered control is still reachable: force
-                                        # the click instead of counting a timeout as work.
-                                        handle.click(timeout=1500, no_wait_after=True, force=True)
-                                    except Exception:
-                                        # A link that leaves the page destroys the
-                                        # execution context mid-click; still a live control.
-                                        if page.url == before_url:
-                                            raise
+                                        done_click = False
+                            if not done_click:
+                                # A skip link is off-screen by design, and a list can
+                                # repaint between the lookup and the click. Fire the
+                                # click in-page: there is no handle to go stale there.
+                                done_click = bool(page.evaluate(CLICK_JS, [SELECTOR, key[0], key[1]]))
+                            if not done_click:
+                                # The panel closed under the click, so no lookup can find
+                                # the node again. The handle still points at it: a detached
+                                # element keeps its listeners, so its handler can still run.
+                                try:
+                                    handle.evaluate("e => e.click()")
+                                    done_click = True
+                                except Exception:
+                                    done_click = False
+                            if not done_click and page.url == before_url:
+                                raise RuntimeError("unreachable control")
                         page.wait_for_timeout(90)
                         recovered = 0
                         navigated = page.url != before_url
@@ -627,17 +655,33 @@ def run() -> int:
                         if done >= SWEEP_LIMIT:
                             break
                         tab_value, path = reveal.get(key, (None, ()))
+                        door = opener.get(key)
                         try:
                             enter_state(tab_value, path)
-                        except Exception:
+                        except Exception as exc:
+                            # A state that cannot be replayed is the reason a control
+                            # stays uncovered. Say so instead of dropping it silently.
+                            entry.setdefault("skips", []).append(
+                                f"sweep-enter:{str(key[0])[:24]}:{exc.__class__.__name__}")
                             continue
                         ok = click_key(key)
+                        if not ok and door:
+                            # The path was truncated to its last clicks, so the click
+                            # that opened the panel may be gone. Replay the door first:
+                            # it is the only click that makes the control exist at all.
+                            try:
+                                enter_state(tab_value, tuple(path) + (door,))
+                            except Exception:
+                                pass
+                            ok = click_key(key)
                         if not ok:
                             # The state drifts under a replay; open what the page
                             # collapsed and try the same control once more.
                             page.evaluate(EXPAND_JS)
                             page.wait_for_timeout(150)
                             ok = click_key(key)
+                        if not ok:
+                            entry.setdefault("skips", []).append(f"sweep-click:{str(key[0])[:24]}")
                         if ok:
                             clicked_keys.add(key)
                             exercised[key] = "swept"

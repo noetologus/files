@@ -3,52 +3,50 @@
   "pages": [
     {
       "page": "synthesis.html",
-      "clicked": 130,
+      "clicked": 152,
       "dead": [],
       "errors": [],
-      "states": 35,
+      "states": 48,
       "controls": 666,
-      "skips": [
-        "tab:bank:Skip to synthesis studio:Error:ElementHandle.click: Element is outside of the viewport\nCall log:\n  - attempting click action\n    - ",
-        "tab:bank:?:Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
-        "tab:view:t \u00d7 basePrice \u2192 solar \u00b7 :Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
-        "tab:view:t \u00d7 cloud \u2192 demand \u00b7 sur:Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
-        "tab:view:t \u00d7 cloud \u2192 wind \u00b7 surfa:Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
-        "tab:view:t \u00d7 solarCap \u2192 solar \u00b7 s:Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
-        "tab:view:t \u00d7 windCap \u2192 demand \u00b7 s:Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
-        "tab:view:t \u00d7 windCap \u2192 wind \u00b7 sur:Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - ",
-        "tab:view:t \u00d7 windPhase \u2192 solar \u00b7 :Error:ElementHandle.click: Element is not attached to the DOM\nCall log:\n  - attempting click action\n    - "
+      "matrix": [
+        {
+          "state": "tab:bank",
+          "visible": 111,
+          "clicked": 26,
+          "skips": 0
+        },
+        {
+          "state": "tab:model",
+          "visible": 111,
+          "clicked": 40,
+          "skips": 0
+        },
+        {
+          "state": "tab:view",
+          "visible": 111,
+          "clicked": 34,
+          "skips": 0
+        },
+        {
+          "state": "tab:handoff",
+          "visible": 111,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "base",
+          "visible": 111,
+          "clicked": 9,
+          "skips": 0
+        }
       ],
-      "swept": 30,
+      "swept": 43,
       "actionableTotal": 140,
-      "actionableClicked": 118,
-      "coverage": 0.8429,
-      "uncovered": [
-        "Skip to synthesis studio",
-        "\u2715",
-        "RE-CHECK RANK",
-        "COMPUTE COMPLETION PLAN",
-        "COPY VERDICT JSON",
-        "COPY CANONICAL FORMS",
-        "DOWNLOAD",
-        "open in formula check",
-        "open in formula check",
-        "open in formula check",
-        "open in formula check",
-        "open in formula check",
-        "open in formula check",
-        "open in formula check",
-        "t \u00d7 basePrice \u2192 solar \u00b7 surface3d",
-        "t \u00d7 cloud \u2192 demand \u00b7 surface3d",
-        "t \u00d7 cloud \u2192 wind \u00b7 surface3d",
-        "t \u00d7 solarCap \u2192 solar \u00b7 surface3d",
-        "t \u00d7 windCap \u2192 demand \u00b7 surface3d",
-        "t \u00d7 windCap \u2192 wind \u00b7 surface3d",
-        "t \u00d7 windPhase \u2192 solar \u00b7 surface3d",
-        "?"
-      ],
+      "actionableClicked": 140,
+      "coverage": 1.0,
+      "uncovered": [],
       "buttonsTotal": 130,
-      "buttonsClicked": 110
+      "buttonsClicked": 130
     }
   ],
   "dead": [],
@@ -56,50 +54,27 @@
   "failedRequests": [],
   "ok": true,
   "transientRequests": [
-    "synthesis.html:http://127.0.0.1:52733/assets/vendor/three.min.js?v=170c6789f4",
+    "synthesis.html:http://127.0.0.1:49165/assets/vendor/three.min.js?v=170c6789f4",
     "synthesis.html:https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap",
-    "synthesis.html:http://127.0.0.1:52733/assets/understanding/pipeline.js?v=7fa2480efb",
-    "synthesis.html:http://127.0.0.1:52733/assets/ingest/ingest-xml.js?v=1608cff164",
-    "synthesis.html:http://127.0.0.1:52733/assets/composer.js?v=dbfa3fb89b"
+    "synthesis.html:http://127.0.0.1:49165/assets/understanding/c2_semgraph.js?v=a980255a79",
+    "synthesis.html:http://127.0.0.1:49165/assets/ingest/ingest.js?v=8c709ddfb8",
+    "synthesis.html:http://127.0.0.1:49165/assets/ui/catalog.js?v=99ffe93c98"
   ],
-  "states": 35,
+  "states": 48,
   "controls": 666,
   "shallow": [],
   "buttons": {
     "total": 130,
-    "clicked": 110,
-    "coverage": 0.8462,
+    "clicked": 130,
+    "coverage": 1.0,
     "min": 1.0
   },
   "actionable": {
     "total": 140,
-    "clicked": 118,
-    "coverage": 0.8429,
+    "clicked": 140,
+    "coverage": 1.0,
     "min": 0.98,
-    "uncovered": [
-      "synthesis.html:Skip to synthesis studio",
-      "synthesis.html:\u2715",
-      "synthesis.html:RE-CHECK RANK",
-      "synthesis.html:COMPUTE COMPLETION PLAN",
-      "synthesis.html:COPY VERDICT JSON",
-      "synthesis.html:COPY CANONICAL FORMS",
-      "synthesis.html:DOWNLOAD",
-      "synthesis.html:open in formula check",
-      "synthesis.html:open in formula check",
-      "synthesis.html:open in formula check",
-      "synthesis.html:open in formula check",
-      "synthesis.html:open in formula check",
-      "synthesis.html:open in formula check",
-      "synthesis.html:open in formula check",
-      "synthesis.html:t \u00d7 basePrice \u2192 solar \u00b7 surface3d",
-      "synthesis.html:t \u00d7 cloud \u2192 demand \u00b7 surface3d",
-      "synthesis.html:t \u00d7 cloud \u2192 wind \u00b7 surface3d",
-      "synthesis.html:t \u00d7 solarCap \u2192 solar \u00b7 surface3d",
-      "synthesis.html:t \u00d7 windCap \u2192 demand \u00b7 surface3d",
-      "synthesis.html:t \u00d7 windCap \u2192 wind \u00b7 surface3d",
-      "synthesis.html:t \u00d7 windPhase \u2192 solar \u00b7 surface3d",
-      "synthesis.html:?"
-    ]
+    "uncovered": []
   },
   "coverageTarget": 0.98,
   "regressed": [],
@@ -111,7 +86,5 @@
     "mathesis.html": 0.7674,
     "synthesis.html": 0.2063
   },
-  "thin": [
-    "synthesis.html"
-  ]
+  "thin": []
 }
