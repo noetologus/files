@@ -4,7 +4,7 @@
 Дата сборки: 2026-12-25. Дерево: ветка `feat/uoee-tz115`.
 Машинная проверка таблицы: `python3 tools/dod_check.py` (гейт G0).
 
-Сводка: 233 автотеста, 86 маршрутов API, 222 элемента реестра интерфейса,
+Сводка: 234 автотеста, 86 маршрутов API, 222 элемента реестра интерфейса,
 697/697 записей реестра требований размечены, 69 кодов ошибок с объяснителем.
 
 | № | Требование | Статус | Evidence |
@@ -20,14 +20,14 @@
 | 9 | Graph / Tree / Table | ✅ | `ui.graph.tab.views` в `contracts/ui-registry.json`; `frontend/static/screens-b.js` |
 | 10 | Node Passport (32 типа) | ✅ | `contracts/ir-types.json` (32), `tests/contract/test_passport.py` |
 | 11 | Поиск + фильтры | ✅ | `backend/services/search.py` (нормализация ё/й, транслит, триграммы), `tests/test_ui_support.py` |
-| 12 | Extraction Engine (4 оси, G0–G3) | ✅ | `backend/services/{extraction,locality}.py`, `tests/test_extraction.py::test_every_seed_predicate_returns_selection` |
+| 12 | Extraction Engine (4 оси, G0–G3) | ✅ | `backend/services/{extraction,locality}.py`, `tests/test_extraction.py::test_every_seed_predicate_returns_selection`, `tests/test_extraction.py::test_preview_lists_module_elements` |
 | 13 | Composition (2 view + 4 материализации) | ✅ | `backend/services/composition.py`, `tests/test_composition_diff_ai.py` |
 | 14 | Валидация 10 уровней / 4 механизма | ✅ | `backend/services/validation.py`, `tests/test_validation_matching.py::test_validation_runs_each_mechanism` |
 | 15 | Semantic Diff (12 типов) | ✅ | `backend/services/diff.py`, `tests/test_composition_diff_ai.py::test_semantic_diff_types` |
 | 16 | Provenance statement-level | ✅ | `backend/core/provenance.py`, `backend/services/provenance.py`, `tests/test_import_provenance.py` |
 | 17 | Export + round-trip | ✅ | `backend/services/export_.py` (`_verify_rdf`), `tests/test_ir_and_adapters.py::test_roundtrip` |
 | 18 | Undo / Redo / Rollback | ✅ | `backend/core/operations.py` (`invert_change`), `POST /operations/{id}/undo`, `tests/test_editing.py` |
-| 19 | Критические операции покрыты тестами | ✅ | 233 теста в `tests/`, гейты G2–G3 |
+| 19 | Критические операции покрыты тестами | ✅ | 234 теста в `tests/`, гейты G2–G3 |
 | 20 | Испытания A–J и T-MVP-01…17 | ✅ | `tests/semantic/`, `tests/migration/`, `tests/security/`, `tests/golden/`, `tests/perf/` |
 | 21 | OpenAPI-документация | ✅ | `docs/openapi.json` (`tools/dump_openapi.py --check`), `backend/api/schemas/`, `tests/test_api_contract.py::test_openapi` |
 | 22 | Архитектурная документация | ✅ | `docs/SPEC.md`, `docs/adr/ADR-0001…0008`, `docs/registry-map.csv` |
@@ -38,7 +38,7 @@
 | 27 | Traceability 697/697 | ✅ | `python3 tools/traceability.py --map docs/traceability.csv --require-all`, `tools/registry_gate.py --check` |
 | 28 | Все 13 гейтов зелёные | ✅ | `ci/run-*.json` (последний прогон M8), `ci/logs/<ts>/G0…G9` |
 | 29 | Mutation-пороги достигнуты | ✅ | `tools/mutation_gate.py` (G11), отчёт в `ci/logs/*/G11.log` |
-| 30 | Версии запушены, теги, bundle-checkpoint | ✅ | `git tag m0…m8 uoee-v1.0.0`, `.agent/checkpoints/*.bundle`, `make bundle` |
+| 30 | Версии запушены, теги, bundle-checkpoint | ✅ | ветка `feat/uoee-tz115` в `origin`, тег `uoee-v1.0.0`, bundle в `.agent/checkpoints/` (`make bundle`) |
 | 31 | `ru` — локаль по умолчанию, 100 % ключей, 0 хардкода | ✅ | `UOEE_LOCALE=ru`, `tools/i18n_check.py`, `frontend/static/i18n.js` |
 | 32 | 20 горячих клавиш в русской раскладке | ✅ | `contracts/keymap.json` (20), `tools/gen_keymap.py --check`, `tests/test_ui_support.py::test_hotkeys_use_event_code` |
 | 33 | 191+/191+ элементов с тултипом, предупреждение у мутаций | ✅ | `tools/help_manifest_check.py` → 222/222, предупреждений у мутаций 68 |
@@ -52,7 +52,7 @@
 cd uoee
 python3 tools/dod_check.py          # эта таблица: 36 пунктов с evidence
 bash ci/gates.sh --ms M8            # все гейты G0…G9 (+G10 на чистом дереве)
-python3 -m pytest tests -q          # 233 теста
+python3 -m pytest tests -q          # 234 теста
 ```
 
 ## Честные оговорки

@@ -21,6 +21,11 @@ REQUIRED_ITEMS = 36
 FILE_RE = re.compile(r"`([A-Za-z0-9_./-]+\.(?:py|js|json|yaml|yml|md|csv|html))`")
 TEST_RE = re.compile(r"`(tests/[A-Za-z0-9_./-]+\.py)::([A-Za-z0-9_]+)`")
 TOOL_RE = re.compile(r"`(tools/[a-z_]+\.py)")
+CLAIM_TESTS = re.compile(r"(\d+)\s+автотест")
+CLAIM_ROUTES = re.compile(r"(\d+)\s+маршрут")
+CLAIM_ELEMENTS = re.compile(r"(\d+)\s+элемент")
+CLAIM_REGISTRY = re.compile(r"(\d+)/(\d+)\s+записей реестра")
+CLAIM_TAG = re.compile(r"`(uoee-v[0-9A-Za-z.-]+)`")
 
 
 def collected_tests() -> set[str]:
@@ -34,6 +39,33 @@ def collected_tests() -> set[str]:
         if "::" in line:
             ids.add(line)
     return ids
+
+
+def claim_checks(text: str, tests: set[str]) -> list[str]:
+    """Сверяет числа, заявленные в сводке DoD, с фактическим состоянием дерева."""
+    problems: list[str] = []
+    registry = ROOT / "contracts" / "ui-registry.json"
+    registry_entries = len(json.loads(registry.read_text(encoding="utf-8"))["elements"])
+    openapi = ROOT / "docs" / "openapi.json"
+    routes = len(json.loads(openapi.read_text(encoding="utf-8"))["paths"])
+    for claimed in CLAIM_TESTS.findall(text):
+        if int(claimed) != len(tests):
+            problems.append(f"сводка DoD: тестов заявлено {claimed}, фактически {len(tests)}")
+    for claimed in CLAIM_ROUTES.findall(text):
+        if int(claimed) != routes:
+            problems.append(f"сводка DoD: маршрутов заявлено {claimed}, фактически {routes}")
+    for claimed in CLAIM_ELEMENTS.findall(text):
+        if int(claimed) != registry_entries:
+            problems.append(f"сводка DoD: элементов заявлено {claimed}, фактически {registry_entries}")
+    for done, total in CLAIM_REGISTRY.findall(text):
+        requirements = ROOT / "docs" / "UOEE_registry.json"
+        actual = json.loads(requirements.read_text(encoding="utf-8"))
+        records = actual.get("stats", {}).get("total_records") or len(actual.get("records") or actual)
+        if int(total) != records:
+            problems.append(f"сводка DoD: записей реестра заявлено {total}, фактически {records}")
+        if int(done) != records:
+            problems.append(f"сводка DoD: размечено {done} из {records}")
+    return problems
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -78,6 +110,8 @@ def main(argv: list[str] | None = None) -> int:
             if not (ROOT / path).exists():
                 problems.append(f"DoD {number}: нет файла {path}")
 
+    problems.extend(claim_checks(text, tests))
+
     adr = sorted((ROOT / "docs" / "adr").glob("ADR-*.md"))
     ledger = ROOT / ".agent" / "ledger.jsonl"
     bundles = sorted((ROOT / ".agent" / "checkpoints").glob("*.bundle")) if (ROOT / ".agent" / "checkpoints").exists() else []
@@ -85,6 +119,13 @@ def main(argv: list[str] | None = None) -> int:
         problems.append("нет ADR в docs/adr")
     if not ledger.exists():
         problems.append("нет .agent/ledger.jsonl")
+    if "`.agent/checkpoints/" in text and not bundles:
+        problems.append("DoD ссылается на bundle, но .agent/checkpoints пуст: make bundle")
+    tags = subprocess.run(["git", "tag", "--list"], cwd=ROOT, capture_output=True,
+                          text=True, check=False).stdout.split()
+    for tag in CLAIM_TAG.findall(text):
+        if tag not in tags:
+            problems.append(f"DoD ссылается на тег {tag}, но тега нет: git tag {tag}")
 
     payload = {
         "items": len(rows),
