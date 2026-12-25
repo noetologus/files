@@ -16,6 +16,7 @@ from backend.db.models import IdempotencyRow
 from backend.db.session import session_scope
 from backend.native.store import NativeStore
 from backend.services.ai import AiService
+from backend.services.editing import GraphEditService
 from backend.services.export_ import ExportService
 from backend.services.extraction import ExtractionService
 from backend.services.import_ import ImportService
@@ -59,6 +60,7 @@ def services(db: Session) -> dict[str, Any]:
         "validation": ValidationService(revisions, registry()),
         "ai": AiService(db, revisions),
         "export": ExportService(revisions, registry()),
+        "editing": GraphEditService(db, revisions),
         "jobs": JobService(db),
         "registry": registry(),
     }

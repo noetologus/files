@@ -1,0 +1,249 @@
+"""Правка графа и паспорта (§7): операции с changeset, новые ревизии, ветки, снимки."""
+from __future__ import annotations
+
+from dataclasses import replace
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from backend.core.errors import err
+from backend.core.identity import uuid7
+from backend.db.models import Revision
+from backend.ir.models import IRDocument, IREdge, IRObject
+from backend.services.operations import ApplyOutcome, OperationService, PreviewOutcome
+from backend.services.revisions import RevisionStore
+
+EDITABLE_OBJECT_FIELDS = ("preferred_label", "definition", "status", "aliases", "comment")
+
+
+class GraphEditService:
+    """Мутации IR через двухфазные операции: preview → apply → undo."""
+
+    def __init__(self, session: Session, revisions: RevisionStore,
+                 operations: OperationService | None = None) -> None:
+        self.session = session
+        self.revisions = revisions
+        self.operations = operations or OperationService(session)
+
+    def create_relation(self, revision_id: str, *, src: str, dst: str, predicate: str,
+                        kind: str = "rel", properties: dict[str, Any] | None = None,
+                        branch: str = "main", actor: str = "agent") -> dict[str, Any]:
+        """Создаёт ребро между элементами ревизии."""
+        document = self.revisions.require(revision_id)
+        if src not in {obj.internal_uid for obj in document.objects}:
+            raise err("UOEE-E2002", detail=f"нет элемента {src}")
+        if dst not in {obj.internal_uid for obj in document.objects}:
+            raise err("UOEE-E2002", detail=f"нет элемента {dst}")
+        edge = IREdge(edge_id=uuid7(), kind=kind, src_uid=src, dst_uid=dst,
+                      native_predicate=predicate, interpretation="",
+                      provenance_ref=uuid7(), properties=dict(properties or {}))
+        return self._commit(revision_id, document, changes=[self._change("edge_added", edge.edge_id,
+                                                                        None, edge.to_dict())],
+                            mutate=lambda doc: doc.edges.append(edge),
+                            kind="graph.create_rel", branch=branch, actor=actor)
+
+    def edit_relation(self, revision_id: str, edge_id: str, *, predicate: str | None = None,
+                      kind: str | None = None, properties: dict[str, Any] | None = None,
+                      branch: str = "main", actor: str = "agent") -> dict[str, Any]:
+        """Меняет предикат, класс или свойства ребра."""
+        document = self.revisions.require(revision_id)
+        edge = self._edge(document, edge_id)
+        before = edge.to_dict()
+        updated = replace(edge, native_predicate=predicate or edge.native_predicate,
+                          kind=kind or edge.kind,
+                          properties={**edge.properties, **(properties or {})})
+
+        def mutate(doc: IRDocument) -> None:
+            doc.edges = [updated if item.edge_id == edge_id else item for item in doc.edges]
+
+        return self._commit(revision_id, document,
+                            changes=[self._change("edge_edited", edge_id, before, updated.to_dict())],
+                            mutate=mutate, kind="graph.edit_rel", branch=branch, actor=actor)
+
+    def delete_relation(self, revision_id: str, edge_id: str, *, branch: str = "main",
+                        actor: str = "agent") -> dict[str, Any]:
+        """Удаляет ребро."""
+        document = self.revisions.require(revision_id)
+        edge = self._edge(document, edge_id)
+        return self._commit(revision_id, document,
+                            changes=[self._change("edge_removed", edge_id, edge.to_dict(), None)],
+                            mutate=lambda doc: doc.__setattr__(
+                                "edges", [item for item in doc.edges if item.edge_id != edge_id]),
+                            kind="graph.delete_rel", branch=branch, actor=actor)
+
+    def patch_element(self, revision_id: str, uid: str, *, fields: dict[str, Any],
+                      branch: str = "main", actor: str = "agent") -> dict[str, Any]:
+        """Правит паспорт элемента: подпись, определение, статус, синонимы, комментарий."""
+        unknown = [key for key in fields if key not in EDITABLE_OBJECT_FIELDS]
+        if unknown:
+            raise err("UOEE-E2002", detail=f"поля не редактируются: {', '.join(unknown)}")
+        document = self.revisions.require(revision_id)
+        obj = self._object(document, uid)
+        before = obj.to_dict()
+        payload = dict(obj.payload)
+        aliases = fields.get("aliases")
+        if aliases is not None:
+            payload["aliases"] = list(aliases)
+        if "definition" in fields:
+            payload["definition"] = fields["definition"]
+        if "status" in fields:
+            payload["status"] = fields["status"]
+        if "comment" in fields:
+            payload["comment"] = fields["comment"]
+        updated = replace(obj, preferred_label=fields.get("preferred_label", obj.preferred_label),
+                          payload=payload)
+
+        def mutate(doc: IRDocument) -> None:
+            doc.objects = [updated if item.internal_uid == uid else item for item in doc.objects]
+
+        return self._commit(revision_id, document,
+                            changes=[self._change("element_edited", uid, before, updated.to_dict())],
+                            mutate=mutate, kind="passport.save", branch=branch, actor=actor)
+
+    def bulk(self, revision_id: str, *, uids: list[str], fields: dict[str, Any] | None = None,
+             tag: str | None = None, untag: bool = False, branch: str = "main",
+             actor: str = "agent") -> dict[str, Any]:
+        """Массовая правка или метка выбранных элементов."""
+        if not uids:
+            raise err("UOEE-E2002", detail="пустое выделение")
+        document = self.revisions.require(revision_id)
+        known = {obj.internal_uid for obj in document.objects}
+        missing = [uid for uid in uids if uid not in known]
+        if missing:
+            raise err("UOEE-E2002", detail=f"нет элементов: {', '.join(missing[:5])}")
+        if fields:
+            unknown = [key for key in fields if key not in EDITABLE_OBJECT_FIELDS]
+            if unknown:
+                raise err("UOEE-E2002", detail=f"поля не редактируются: {', '.join(unknown)}")
+        changes: list[dict[str, Any]] = []
+        updated: list[IRObject] = []
+        for obj in document.objects:
+            if obj.internal_uid not in set(uids):
+                updated.append(obj)
+                continue
+            payload = dict(obj.payload)
+            if tag:
+                tags = [item for item in payload.get("tags", []) if item != tag]
+                if not untag:
+                    tags.append(tag)
+                payload["tags"] = tags
+            for key, value in (fields or {}).items():
+                if key == "aliases":
+                    payload["aliases"] = list(value)
+                elif key == "preferred_label":
+                    pass
+                else:
+                    payload[key] = value
+            new_obj = replace(obj, payload=payload,
+                              preferred_label=(fields or {}).get("preferred_label", obj.preferred_label))
+            changes.append(self._change("element_edited", obj.internal_uid, obj.to_dict(), new_obj.to_dict()))
+            updated.append(new_obj)
+
+        def mutate(doc: IRDocument) -> None:
+            doc.objects = updated
+
+        kind = "graph.bulk_tag" if tag else "graph.bulk_edit"
+        return self._commit(revision_id, document, changes=changes, mutate=mutate, kind=kind,
+                            branch=branch, actor=actor)
+
+    def branch(self, revision_id: str, *, branch: str, label: str | None = None,
+               actor: str = "agent") -> dict[str, Any]:
+        """Создаёт ветку от ревизии (копия содержимого в новой ветке)."""
+        if not branch or branch in {"main", "module", "snapshot"}:
+            raise err("UOEE-E2002", detail=f"недопустимое имя ветки {branch}")
+        document = self.revisions.require(revision_id)
+        return self._commit(revision_id, document, changes=[], mutate=lambda doc: None,
+                            kind="operation.branch", branch=branch, actor=actor,
+                            extra={"branch": branch, "label": label})
+
+    def snapshot(self, revision_id: str, *, label: str | None = None,
+                 actor: str = "agent") -> dict[str, Any]:
+        """Снимок модели: неизменяемая копия ревизии в ветке snapshot."""
+        document = self.revisions.require(revision_id)
+        return self._commit(revision_id, document, changes=[], mutate=lambda doc: None,
+                            kind="snapshot.create", branch="snapshot", actor=actor,
+                            extra={"snapshot_label": label or ""})
+
+    def restore(self, revision_id: str, *, branch: str = "main",
+                actor: str = "agent") -> dict[str, Any]:
+        """Восстанавливает содержимое ревизии как новую голову ветки."""
+        document = self.revisions.require(revision_id)
+        return self._commit(revision_id, document, changes=[], mutate=lambda doc: None,
+                            kind="operation.restore", branch=branch, actor=actor)
+
+    def _commit(self, revision_id: str, document: IRDocument, *, changes: list[dict[str, Any]],
+                mutate: Any, kind: str, branch: str, actor: str,
+                extra: dict[str, Any] | None = None) -> dict[str, Any]:
+        row = self.revisions.get(revision_id)
+        if row is None:
+            raise err("UOEE-E2011", revision_id=revision_id)
+        model_id = row.model_id
+        operation = self.operations.create(kind=kind, params={"revision_id": revision_id, **(extra or {})},
+                                           input_revisions=[revision_id], actor=actor)
+        self.operations.preview(operation.id, lambda _row: PreviewOutcome(
+            result={"revision_id": revision_id, "changes": len(changes), **(extra or {})},
+            loss_report={"lossless": True, "items": [], "summary": {"stage": "preview"}},
+            changes=changes,
+        ))
+        preview_hash = operation.preview_hash
+        state: dict[str, Any] = {}
+
+        def apply_fn(_row: Any, _preview: PreviewOutcome) -> ApplyOutcome:
+            objects = [replace(obj) for obj in document.objects]
+            edges = [replace(edge) for edge in document.edges]
+            working = IRDocument(revision_id=document.revision_id, objects=objects, edges=edges)
+            mutate(working)
+            info = self.revisions.create(model_id=model_id, objects=working.objects, edges=working.edges,
+                                         parent_revision_id=revision_id, operation_id=operation.id,
+                                         actor=actor, branch=branch, remap_uids=True)
+            uid_map = {old.internal_uid: new.internal_uid
+                       for old, new in zip(document.objects, working.objects, strict=False)}
+            state["revision"] = info.to_dict()
+            state["uid_map"] = uid_map
+            return ApplyOutcome(result={"revision_id": info.id, "uid_map": uid_map,
+                                        "revision": info.to_dict()},
+                                revision_id=info.id, changes=changes)
+
+        applied = self.operations.apply(operation.id, preview_hash, apply_fn)
+        payload = applied["result"]["applied"]
+        return {
+            "operation_id": operation.id,
+            "revision_id": payload["revision_id"],
+            "parent_revision_id": revision_id,
+            "branch": branch,
+            "changes": len(changes),
+            "uid_map": payload["uid_map"],
+            "preview_hash": preview_hash,
+            "lossless": True,
+        }
+
+    @staticmethod
+    def _change(change_type: str, element: str, before: Any, after: Any) -> dict[str, Any]:
+        return {"change_type": change_type, "target_uid": element, "before": before, "after": after}
+
+    @staticmethod
+    def _object(document: IRDocument, uid: str) -> IRObject:
+        for obj in document.objects:
+            if obj.internal_uid == uid:
+                return obj
+        raise err("UOEE-E2002", detail=f"нет элемента {uid}")
+
+    @staticmethod
+    def _edge(document: IRDocument, edge_id: str) -> IREdge:
+        for edge in document.edges:
+            if edge.edge_id == edge_id:
+                return edge
+        raise err("UOEE-E2002", detail=f"нет связи {edge_id}")
+
+    def branches(self, model_id: str) -> list[dict[str, Any]]:
+        """Ветки модели с головами."""
+        rows = self.session.execute(
+            select(Revision).where(Revision.model_id == model_id).order_by(Revision.rev_no.desc())
+        ).scalars().all()
+        heads: dict[str, dict[str, Any]] = {}
+        for row in rows:
+            heads.setdefault(row.branch, {"branch": row.branch, "head_revision_id": row.id,
+                                          "rev_no": row.rev_no, "created_at": row.created_at.isoformat()
+                                          if row.created_at else ""})
+        return sorted(heads.values(), key=lambda item: item["branch"])

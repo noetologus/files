@@ -95,6 +95,12 @@ def invert_change(change: dict[str, Any]) -> dict[str, Any]:
         "update": "update",
         "edge_add": "edge_remove",
         "edge_remove": "edge_add",
+        "edge_added": "edge_removed",
+        "edge_removed": "edge_added",
+        "edge_edited": "edge_edited",
+        "element_added": "element_removed",
+        "element_removed": "element_added",
+        "element_edited": "element_edited",
         "flag": "unflag",
         "unflag": "flag",
     }.get(kind)

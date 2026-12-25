@@ -87,6 +87,25 @@ def ofn_revision(importer):
     return importer.import_bytes(OFN.encode("utf-8"), "eq.ofn", options=ImportOptions())
 
 
+@pytest.fixture()
+def imported(client):
+    """Импорт через API: результат с ревизией, моделью и операцией."""
+    import io
+
+    ttl = """@prefix ex: <http://example.org/api#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+ex:Asset a owl:Class ; rdfs:label "Актив"@ru .
+ex:Unit a owl:Class ; rdfs:subClassOf ex:Asset ; rdfs:label "Агрегат"@ru .
+ex:Second a owl:Class ; rdfs:label "Второй"@ru .
+ex:owns a owl:ObjectProperty ; rdfs:domain ex:Asset ; rdfs:range ex:Unit .
+"""
+    files = {"file": ("api.ttl", io.BytesIO(ttl.encode("utf-8")), "text/turtle")}
+    response = client.post("/api/v1/imports", files=files)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
 class ApiClient:
     """Синхронный клиент поверх ASGI-транспорта (без TestClient и httpx2)."""
 
