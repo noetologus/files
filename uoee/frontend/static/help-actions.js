@@ -530,6 +530,12 @@
     "help_ru": "Создаёт демо-песочницу в отдельной рабочей области и запускает тур.",
     "help_en": "Creates a demo sandbox in a separate workspace and starts the tour."
   },
+  "help.tour_later": {
+    "ru": "Позже",
+    "en": "Later",
+    "help_ru": "Откладывает тур: предложение больше не показывается, тур остаётся доступен кнопкой «Тур».",
+    "help_en": "Postpones the tour: the offer is not shown again, the tour stays available through the Tour button."
+  },
   "help.tour_next": {
     "ru": "Далее",
     "en": "Next",

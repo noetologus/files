@@ -1171,6 +1171,12 @@
    "en": "Seed",
    "help_ru": "Выбирает предикат выделения и его параметры: классы, пространство имён, запрос или путь.",
    "help_en": "Chooses the selection predicate and its parameters: types, namespace, query or path."
+  },
+  "help.tour_later": {
+   "ru": "Позже",
+   "en": "Later",
+   "help_ru": "Откладывает тур: предложение больше не показывается, тур остаётся доступен кнопкой «Тур».",
+   "help_en": "Postpones the tour: the offer is not shown again, the tour stays available through the Tour button."
   }
  }
 }

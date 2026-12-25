@@ -809,6 +809,14 @@
   "ui.ex.inp.seed_params": {
     "act": "extraction.seed",
     "kind": "input"
+  },
+  "ui.hp.btn.tour_start": {
+    "act": "help.tour",
+    "kind": "button"
+  },
+  "ui.hp.btn.tour_later": {
+    "act": "help.tour_later",
+    "kind": "button"
   }
 };
 })();

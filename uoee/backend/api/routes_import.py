@@ -5,7 +5,7 @@ from typing import Any
 
 from fastapi import APIRouter, File, Form, Header, Query, UploadFile
 from fastapi.responses import JSONResponse
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from backend.api import deps
 from backend.core.errors import err
@@ -60,7 +60,8 @@ def list_models(workspace_id: str | None = None, include_demo: bool = False,
         if workspace_id:
             query = query.where(Model.workspace_id == workspace_id)
         elif not include_demo:
-            query = query.where(Model.workspace_id != "ws-demo")
+            query = query.where(or_(Model.workspace_id.is_(None),
+                                    Model.workspace_id != "ws-demo"))
         rows = db.execute(query).scalars().all()
         return {"models": [{"id": row.id, "label": row.label, "workspace_id": row.workspace_id,
                             "profile": row.profile,

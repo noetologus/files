@@ -11,24 +11,26 @@
     ["dashboard", "nav.dashboard"],
     ["catalog", "nav.catalog"],
     ["import", "nav.import"],
-    ["graph", "nav.graph"],
-    ["element", "nav.element"],
+    ["workbench", "nav.graph"],
+    ["passport", "nav.element"],
     ["extraction", "nav.extraction"],
     ["validation", "nav.validation"],
-    ["matching", "nav.matching"],
+    ["mapping", "nav.matching"],
     ["composition", "nav.composition"],
     ["diff", "nav.diff"],
     ["ai", "nav.ai"],
     ["export", "nav.export"],
-    ["ops", "nav.ops"],
+    ["timeline", "nav.ops"],
     ["settings", "nav.settings"],
+    ["help", "nav.help"],
   ];
 
   const EMPTY_NEEDS = {
-    dashboard: "models", catalog: "models", import: "sources", graph: "revision",
-    element: "revision", extraction: "revision", validation: "revision",
-    matching: "revision", composition: "revision", diff: "revision",
-    ai: "revision", export: "revision", ops: "operations", settings: "settings",
+    dashboard: "models", catalog: "models", import: "sources", workbench: "revision",
+    passport: "revision", extraction: "revision", validation: "revision",
+    mapping: "revision", composition: "revision", diff: "revision",
+    ai: "revision", export: "revision", timeline: "operations", settings: "settings",
+    help: "help",
   };
 
   function isEmptyState(screen) {
@@ -43,7 +45,7 @@
 
   function emptyCard(screen) {
     const target = screen === "settings" ? "settings" : (EMPTY_NEEDS[screen] === "revision"
-      ? "catalog" : (screen === "ops" || screen === "import" ? "import" : screen));
+      ? "catalog" : (screen === "timeline" || screen === "import" ? "import" : screen));
     return h("div", { class: "card empty-state", "data-empty": screen },
       h("h3", { i18n: "empty." + screen + ".title" }),
       h("p", { class: "muted", i18n: "empty." + screen + ".hint" }),
@@ -140,6 +142,7 @@
       "ui.shell.top.btn.redo": "operation.redo",
       "ui.shell.top.btn.ai": "ai.toggle",
       "ui.shell.top.btn.settings": "settings.open",
+      "ui.shell.top.btn.preview": "preview.run",
       "ui.shell.top.btn.palette": "palette.open",
       "ui.shell.top.btn.help": "help.context",
       "ui.shell.top.btn.tour": "help.tour",
@@ -243,15 +246,19 @@
   async function render() {
     const view = document.getElementById("view");
     if (!view) { return; }
+    const seq = (state.renderSeq || 0) + 1;
+    state.renderSeq = seq;
     renderNav();
     view.innerHTML = "";
     view.append(h("p", { class: "muted", i18n: "app.loading" }));
-    const empty = isEmptyState(state.screen);
-    const factory = U.screens[state.screen] || EXTRA[state.screen] || U.screens.dashboard;
+    const screen = state.screen;
+    const empty = isEmptyState(screen);
+    const factory = U.screens[screen] || EXTRA[screen] || U.screens.dashboard;
     let body = null;
     try {
-      body = empty && EMPTY_NEEDS[state.screen] === "revision" ? null : await factory();
+      body = empty && EMPTY_NEEDS[screen] === "revision" ? null : await factory();
     } catch (error) { U.fail(error); }
+    if (state.renderSeq !== seq) { return; }
     view.innerHTML = "";
     const title = h("h2", { text: t("nav." + state.screen) || state.screen });
     view.append(h("div", { class: "stack" }, title,
@@ -269,6 +276,7 @@
   }
 
   async function boot() {
+    const tourState = U.restoreTour ? U.restoreTour() : "none";
     window.I18N.apply();
     wireShell();
     await loadWorkspaces();
@@ -278,6 +286,12 @@
     await refreshShell();
     window.addEventListener("hashchange", function () { fromHash(); render(); });
     await render();
+    if (tourState === "resume") {
+      if (U.tour && U.tour.goto) { U.tour.goto(state.tour.index); }
+      U.toast(t("tour.resumed"));
+    } else if (tourState === "offer" && U.tour && U.tour.card) {
+      U.tour.card();
+    }
   }
 
   U.render = render;

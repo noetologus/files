@@ -20,7 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "frontend" / "static"
 FRONTEND = ROOT / "frontend"
 
-CODE_FILES = sorted([*(STATIC.glob("*.js")), FRONTEND / "index.html"])
+GENERATED = {"help-manifest.js", "tour-contract.js", "ui-map.js", "ir-types.js",
+             "help-actions.js", "error-help.js"}
+CODE_FILES = sorted([path for path in STATIC.glob("*.js") if path.name not in GENERATED]
+                    + [FRONTEND / "index.html"])
 ID_PATTERN = re.compile(r'"(ui\.[a-z0-9._]+)"')
 DYNAMIC_PATTERN = re.compile(r'"ui\.[a-z0-9._]*"\s*\+')
 ACTION_PATTERN = re.compile(r'^\s{4}"([a-z][a-z0-9._]+)":\s', re.MULTILINE)

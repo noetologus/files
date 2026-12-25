@@ -47,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
             problems.append(f"{step_id}: цели {step['target']} нет в реестре")
         if step["screen"] not in screens and f'"{step["screen"]}"' not in app:
             problems.append(f"{step_id}: экран {step['screen']!r} не найден")
+        if step.get("prepare") and step["prepare"] not in ("select_first",):
+            problems.append(f"{step_id}: неизвестная подготовка шага {step['prepare']!r}")
         if step.get("act") and step["act"] not in actions:
             problems.append(f"{step_id}: действие {step['act']} отсутствует в контракте")
         if len(step["title_ru"]) < 4 or len(step["body_ru"]) < 40:

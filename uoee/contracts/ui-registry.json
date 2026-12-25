@@ -2855,7 +2855,7 @@
    "kind": "select",
    "act": "extraction.seed",
    "eff": {
-    "type": "none"
+    "type": "state"
    },
    "req": [
     "REQ-EX-001"
@@ -2867,10 +2867,34 @@
    "kind": "input",
    "act": "extraction.seed",
    "eff": {
-    "type": "none"
+    "type": "state"
    },
    "req": [
     "REQ-EX-001"
+   ],
+   "values": []
+  },
+  {
+   "id": "ui.hp.btn.tour_start",
+   "kind": "button",
+   "act": "help.tour",
+   "eff": {
+    "type": "panel"
+   },
+   "req": [
+    "REQ-HP-009"
+   ],
+   "values": []
+  },
+  {
+   "id": "ui.hp.btn.tour_later",
+   "kind": "button",
+   "act": "help.tour_later",
+   "eff": {
+    "type": "state"
+   },
+   "req": [
+    "REQ-HP-009"
    ],
    "values": []
   }

@@ -345,8 +345,8 @@
       tabs, detail);
   }
 
-  U.screens.element = element;
+  U.screens.passport = element;
   U.screens.extraction = extraction;
-  U.screens.matching = matching;
+  U.screens.mapping = matching;
   U.screens.composition = composition;
 })();

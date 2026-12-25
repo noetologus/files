@@ -158,6 +158,34 @@ def main(argv: list[str] | None = None) -> int:
             page.wait_for_timeout(300)
             if page.evaluate("() => window.UOEE.state.tour.active"):
                 problems.append("кнопка «Пропустить» не закрыла тур")
+
+            # Возобновление: состояние тура переживает перезагрузку (§26.4).
+            page.evaluate("() => { window.UOEE.tour.start(); window.UOEE.tour.goto(4); }")
+            page.wait_for_function(
+                "() => JSON.parse(localStorage.getItem('uoee.tour') || '{}').index === 4",
+                timeout=15000)
+            page.reload(wait_until="networkidle")
+            try:
+                page.wait_for_function(
+                    "() => window.UOEE && window.UOEE.state.tour && window.UOEE.state.tour.active",
+                    timeout=15000)
+            except Exception:  # noqa: BLE001 - отсутствие возобновления это дефект гейта
+                pass
+            resumed = page.evaluate("() => window.UOEE.state.tour")
+            if not resumed.get("active") or resumed.get("index") != 4:
+                problems.append(f"тур не возобновился после перезагрузки: {resumed}")
+
+            # Первый запуск: предложение тура показывается один раз.
+            page.evaluate("""() => {
+                localStorage.removeItem('uoee.tour');
+                localStorage.removeItem('uoee.tour.seen');
+            }""")
+            page.reload(wait_until="networkidle")
+            page.wait_for_selector('[data-ui="ui.hp.btn.tour_start"]', timeout=15000)
+            page.click('[data-ui="ui.hp.btn.tour_start"]')
+            page.wait_for_timeout(400)
+            if not page.evaluate("() => window.UOEE.state.tour.active"):
+                problems.append("кнопка «Начать тур» в предложении не запустила тур")
             browser.close()
     finally:
         if server:

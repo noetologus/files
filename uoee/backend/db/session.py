@@ -10,11 +10,20 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from backend.core.config import SETTINGS
-from backend.db.models import Base
+from backend.core.config import DEFAULT_WORKSPACE, SETTINGS
+from backend.db.models import Base, Workspace
 
 _engine: Engine | None = None
 _session_factory: sessionmaker[Session] | None = None
+
+
+def seed_default_workspace(engine: Engine) -> None:
+    """Гарантирует основную рабочую область: она есть с первой миграции."""
+    factory = sessionmaker(bind=engine, expire_on_commit=False, future=True)
+    with factory() as session:
+        if session.get(Workspace, DEFAULT_WORKSPACE) is None:
+            session.add(Workspace(id=DEFAULT_WORKSPACE, name="Основная", settings={}))
+            session.commit()
 
 
 def make_engine(url: str | None = None) -> Engine:
@@ -48,6 +57,7 @@ def init_db(url: str | None = None, engine: Engine | None = None) -> Engine:
     if engine.dialect.name == "sqlite":
         Path(SETTINGS.data_dir).mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(engine)
+    seed_default_workspace(engine)
     _engine = engine
     _session_factory = sessionmaker(bind=engine, expire_on_commit=False, future=True)
     return engine
@@ -90,6 +100,7 @@ def reset_db(url: str | None = None) -> Engine:
     engine = make_engine(url)
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+    seed_default_workspace(engine)
     _engine = engine
     _session_factory = sessionmaker(bind=engine, expire_on_commit=False, future=True)
     return engine

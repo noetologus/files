@@ -58,6 +58,19 @@
     localStorage.setItem("uoee.model", state.modelId || "");
     localStorage.setItem("uoee.revision", state.revisionId || "");
     localStorage.setItem("uoee.uid", state.selectedUid || "");
+    localStorage.setItem("uoee.tour", JSON.stringify(state.tour || {}));
+  }
+
+  function restoreTour() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem("uoee.tour") || "null"); } catch (error) { saved = null; }
+    const seen = localStorage.getItem("uoee.tour.seen") === "1";
+    if (saved && saved.active) {
+      state.tour = { active: true, index: Math.max(0, Number(saved.index) || 0), done: false };
+      return "resume";
+    }
+    state.tour = { active: false, index: 0, done: !!(saved && saved.done), offer: !seen };
+    return state.tour.offer ? "offer" : "none";
   }
 
 
@@ -403,15 +416,15 @@
     "ai.toggle": "ai",
     "help.context": "settings",
     "help.tour": "settings",
-    "catalog.open": "graph",
+    "catalog.open": "workbench",
     "graph.extract_selection": "extraction",
     "graph.compare_nodes": "diff",
     "validation.open.structural": "validation",
     "validation.open.logical": "validation",
     "validation.open.constraint": "validation",
     "validation.open.data": "validation",
-    "import.open_map": "matching",
-    "import.go_select": "graph",
+    "import.open_map": "mapping",
+    "import.go_select": "workbench",
     "help.external": "settings",
   };
 
@@ -422,8 +435,8 @@
     "validation.open.data": "data",
   };
 
-  const NAV_SCREENS = ["dashboard", "catalog", "import", "graph", "element", "extraction",
-    "validation", "matching", "composition", "diff", "ai", "export", "ops", "settings"];
+  const NAV_SCREENS = ["dashboard", "catalog", "import", "workbench", "passport", "extraction",
+    "validation", "mapping", "composition", "diff", "ai", "export", "timeline", "settings", "help"];
 
   function focusSearch() {
     const node = document.querySelector('[data-ui$="inp.search"]') || document.getElementById("search");
@@ -472,6 +485,12 @@
     "help.context": function () { openHelp(state.screen); },
     "help.tour": function () { startTour(); },
     "help.tour_demo": function () { return startTourDemo(); },
+    "help.tour_later": function () {
+      localStorage.setItem("uoee.tour.seen", "1");
+      state.tour.offer = false;
+      persist();
+      tourCard();
+    },
     "help.tour_next": function () {
       if (!state.tour.active) { startTour(); return; }
       if (state.tour.index + 1 >= TOUR_STEPS.length) { endTour(true); return; }
@@ -507,7 +526,7 @@
         if (!items.length) { toast(t("app.empty"), true); return; }
         state.selectedUid = items[0].uid;
         persist();
-        setScreen("element");
+        setScreen("passport");
       } catch (error) { fail(error); }
     },
     "validation.open.structural": function () { state.valLab = "structure"; setScreen("validation"); },
@@ -550,7 +569,7 @@
       const modelId = ctx && ctx.node && ctx.node.dataset ? ctx.node.dataset.model : null;
       if (!modelId) { return; }
       state.modelId = modelId;
-      refreshRevisions().then(function () { setScreen("graph"); });
+      refreshRevisions().then(function () { setScreen("workbench"); });
     },
     "catalog.ctx": async function (ctx) {
       const modelId = ctx && ctx.node && ctx.node.dataset ? ctx.node.dataset.model : null;
@@ -558,7 +577,7 @@
       const choice = ask("act.catalog.ctx", "open|compare|rename|delete|export|duplicate|validate|diff|favorite|add_to_module");
       if (!choice) { return; }
       try {
-        if (choice === "open") { state.modelId = modelId; await refreshRevisions(); setScreen("graph"); return; }
+        if (choice === "open") { state.modelId = modelId; await refreshRevisions(); setScreen("workbench"); return; }
         if (choice === "compare" || choice === "diff") { setScreen("diff"); return; }
         if (choice === "validate") { setScreen("validation"); return; }
         if (choice === "export") { setScreen("export"); return; }
@@ -635,9 +654,9 @@
         dangling: state.lastImport.dangling || [], duplicates: state.lastImport.duplicates || [],
       });
     },
-    "import.open_map": function () { setScreen("matching"); },
+    "import.open_map": function () { setScreen("mapping"); },
     "import.compare": function () { setScreen("diff"); },
-    "import.go_select": function () { setScreen("graph"); },
+    "import.go_select": function () { setScreen("workbench"); },
     "import.step": function (ctx) {
       state.importStep = Number(ctx && ctx.node ? ctx.node.value : 1) || 1;
       setScreen("import");
@@ -655,18 +674,18 @@
     "import.diagnostics": function () { setScreen("import"); },
     "view.switch": function (ctx) {
       state.view = ctx && ctx.node ? ctx.node.value : "graph";
-      setScreen("graph");
+      setScreen("workbench");
     },
     "selection.single": function (ctx) {
       const uid = ctx && ctx.node && ctx.node.dataset ? ctx.node.dataset.uid : null;
       state.selection = uid ? [uid] : [];
       if (uid) { state.selectedUid = uid; }
       persist();
-      setScreen("graph");
+      setScreen("workbench");
     },
     "selection.multi": function (ctx) {
       const uid = ctx && ctx.node && ctx.node.dataset ? ctx.node.dataset.uid : null;
-      toggleSelection(uid).then(function () { setScreen("graph"); });
+      toggleSelection(uid).then(function () { setScreen("workbench"); });
     },
     "selection.rect": function () { toast(t("act.selection.rect") + ": " + t("graph.click_hint")); },
     "selection.lasso": function () { toast(t("act.selection.lasso") + ": " + t("graph.click_hint")); },
@@ -681,23 +700,23 @@
         }
       });
       state.selection = state.selection.filter(function (uid) { return !neighbours[uid]; });
-      setScreen("graph");
+      setScreen("workbench");
     },
     "selection.focus": function () {
       state.hidden = currentGraphNodes().map(function (node) { return node.id; })
         .filter(function (uid) { return state.selection.indexOf(uid) < 0; });
-      setScreen("graph");
+      setScreen("workbench");
     },
     "selection.hide_unselected": function () {
       state.hidden = currentGraphNodes().map(function (node) { return node.id; })
         .filter(function (uid) { return state.selection.indexOf(uid) < 0; });
-      setScreen("graph");
+      setScreen("workbench");
     },
-    "selection.keep": function () { setScreen("graph"); },
+    "selection.keep": function () { setScreen("workbench"); },
     "selection.invert": function () {
       const all = currentGraphNodes().map(function (node) { return node.id; });
       state.selection = all.filter(function (uid) { return state.selection.indexOf(uid) < 0; });
-      setScreen("graph");
+      setScreen("workbench");
     },
     "selection.neighbors": function () { expandSelection(1); },
     "selection.parent": function () { expandSelection(1, ["hierarchy", "inheritance"]); },
@@ -717,7 +736,7 @@
         });
       }
       state.selection = Object.keys(seen);
-      setScreen("graph");
+      setScreen("workbench");
     },
     "selection.by": async function (ctx) {
       const mode = ctx && ctx.node ? ctx.node.value : "by_type";
@@ -736,7 +755,7 @@
           .map(function (node) { return node.id; });
       }
       toast(t("app.count") + ": " + state.selection.length);
-      setScreen("graph");
+      setScreen("workbench");
     },
     "graph.copy_subgraph": function () {
       const nodes = currentGraphNodes().filter(function (node) { return state.selection.indexOf(node.id) >= 0; });
@@ -822,9 +841,9 @@
     },
     "graph.auto_layout": function () {
       state.layout = state.layout === "layered" ? "radial" : "layered";
-      setScreen("graph");
+      setScreen("workbench");
     },
-    "graph.reset_layout": function () { state.layout = "layered"; state.pinned = {}; setScreen("graph"); },
+    "graph.reset_layout": function () { state.layout = "layered"; state.pinned = {}; setScreen("workbench"); },
     "graph.save_view": function () {
       const view = { screen: state.screen, view: state.view, lens: state.lens, layout: state.layout,
         zoom: state.zoom, selection: state.selection };
@@ -842,18 +861,18 @@
         if (window.UOEE && window.UOEE.render) { window.UOEE.render(); }
       } catch (error) { fail(error); }
     },
-    "zoom.in": function () { state.zoomFactor = Math.min(3, state.zoomFactor + 0.2); setScreen("graph"); },
-    "zoom.out": function () { state.zoomFactor = Math.max(0.4, state.zoomFactor - 0.2); setScreen("graph"); },
-    "zoom.fit": function () { state.zoomFactor = 1; setScreen("graph"); },
-    "zoom.level": function (ctx) { state.zoom = ctx && ctx.node ? ctx.node.value : "entity"; setScreen("graph"); },
-    "lens.switch": function (ctx) { state.lens = ctx && ctx.node ? ctx.node.value : "ontological"; setScreen("graph"); },
-    "layout.switch": function (ctx) { state.layout = ctx && ctx.node ? ctx.node.value : "layered"; setScreen("graph"); },
+    "zoom.in": function () { state.zoomFactor = Math.min(3, state.zoomFactor + 0.2); setScreen("workbench"); },
+    "zoom.out": function () { state.zoomFactor = Math.max(0.4, state.zoomFactor - 0.2); setScreen("workbench"); },
+    "zoom.fit": function () { state.zoomFactor = 1; setScreen("workbench"); },
+    "zoom.level": function (ctx) { state.zoom = ctx && ctx.node ? ctx.node.value : "entity"; setScreen("workbench"); },
+    "lens.switch": function (ctx) { state.lens = ctx && ctx.node ? ctx.node.value : "ontological"; setScreen("workbench"); },
+    "layout.switch": function (ctx) { state.layout = ctx && ctx.node ? ctx.node.value : "layered"; setScreen("workbench"); },
     "minimap.navigate": function (ctx) {
       const uid = ctx && ctx.node && ctx.node.dataset ? ctx.node.dataset.uid : null;
       if (!uid) { return; }
       state.selectedUid = uid;
       persist();
-      setScreen("element");
+      setScreen("passport");
     },
     "effects.off": function () {
       state.effectsOff = !state.effectsOff;
@@ -863,13 +882,13 @@
     "filter.chip": function (ctx) {
       const value = ctx && ctx.node && ctx.node.dataset ? ctx.node.dataset.value : null;
       state.filterType = value || null;
-      setScreen("graph");
+      setScreen("workbench");
     },
     "search.within": function (ctx) {
       state.withinQuery = ctx && ctx.node ? String(ctx.node.value || "") : "";
-      setScreen("graph");
+      setScreen("workbench");
     },
-    "passport.tab": function (ctx) { state.passportTab = ctx && ctx.node ? ctx.node.value : "identity"; setScreen("element"); },
+    "passport.tab": function (ctx) { state.passportTab = ctx && ctx.node ? ctx.node.value : "identity"; setScreen("passport"); },
     "ai.explain": function () { runAi("ai.explain"); },
     "ai.find_similar": function () { runAi("ai.find_similar", { query: state.selectedLabel || "" }); },
     "ai.find_deps": function () { runAi("ai.find_deps"); },
@@ -880,7 +899,7 @@
     "ai.find_other": function () { runAi("ai.find_other", { query: state.selectedLabel || "" }); },
     "ai.gen_tests": function () { runAi("ai.gen_tests"); },
     "ai.gen_doc": function () { runAi("ai.gen_doc"); },
-    "passport.edit": function () { state.passportEdit = true; setScreen("element"); },
+    "passport.edit": function () { state.passportEdit = true; setScreen("passport"); },
     "passport.save": async function () {
       if (!needRevision() || !state.selectedUid) { return; }
       const label = document.getElementById("pp-label");
@@ -896,7 +915,7 @@
         toast(t("app.ok"));
       } catch (error) { fail(error); }
     },
-    "passport.cancel": function () { state.passportEdit = false; setScreen("element"); },
+    "passport.cancel": function () { state.passportEdit = false; setScreen("passport"); },
     "provenance.source_file": function () {
       downloadJson("uoee-provenance.json", state.lastProvenance || {});
     },
@@ -904,7 +923,7 @@
       const locator = state.lastProvenance && state.lastProvenance.native_locator;
       if (locator) { window.prompt(t("act.provenance.native_locator"), locator); }
     },
-    "provenance.operation": function () { setScreen("ops"); },
+    "provenance.operation": function () { setScreen("timeline"); },
     "extraction.panel": function () { setScreen("extraction"); },
     "extraction.preset": function (ctx) {
       const preset = ctx && ctx.node ? ctx.node.value : null;
@@ -957,8 +976,8 @@
         else if (window.UOEE && window.UOEE.render) { window.UOEE.render(); }
       } catch (error) { fail(error); }
     },
-    "mapping.left": function () { state.mappingSide = "left"; setScreen("matching"); },
-    "mapping.right": function () { state.mappingSide = "right"; setScreen("matching"); },
+    "mapping.left": function () { state.mappingSide = "left"; setScreen("mapping"); },
+    "mapping.right": function () { state.mappingSide = "right"; setScreen("mapping"); },
     "mapping.cascade": async function () {
       if (!needRevision()) { return; }
       try {
@@ -966,7 +985,7 @@
           target_revision_id: state.matchTarget || state.revisionId, threshold: 0.5 });
         state.lastMatching = payload;
         toast(t("app.ok"));
-        setScreen("matching");
+        setScreen("mapping");
       } catch (error) { fail(error); }
     },
     "ai.explain_mapping": async function (ctx) {
@@ -980,16 +999,16 @@
       try {
         await api.post("/mappings/" + mappingId + "/decision", { decision: decision });
         toast(t("app.ok"));
-        setScreen("matching");
+        setScreen("mapping");
       } catch (error) { fail(error); }
     },
     "mapping.select": function (ctx) {
       const uid = ctx && ctx.node && ctx.node.dataset ? ctx.node.dataset.uid : null;
       if (uid) { state.selectedUid = uid; persist(); }
-      setScreen("matching");
+      setScreen("mapping");
     },
-    "mapping.filter_type": function (ctx) { state.mappingType = ctx && ctx.node ? ctx.node.value : null; setScreen("matching"); },
-    "mapping.filter_conf": function (ctx) { state.mappingConf = ctx && ctx.node ? ctx.node.value : "all"; setScreen("matching"); },
+    "mapping.filter_type": function (ctx) { state.mappingType = ctx && ctx.node ? ctx.node.value : null; setScreen("mapping"); },
+    "mapping.filter_conf": function (ctx) { state.mappingConf = ctx && ctx.node ? ctx.node.value : "all"; setScreen("mapping"); },
     "mapping.connect": function () {
       toast(t("act.mapping.connect") + ": " + state.selection.length);
     },
@@ -1053,7 +1072,7 @@
       if (!uid) { return; }
       state.selectedUid = uid;
       persist();
-      setScreen("element");
+      setScreen("passport");
     },
     "validation.explain_error": async function (ctx) {
       const code = ctx && ctx.node && ctx.node.dataset ? ctx.node.dataset.code : null;
@@ -1177,7 +1196,7 @@
         await api.undo(opId);
         await refreshRevisions();
         toast(t("app.ok"));
-        setScreen("ops");
+        setScreen("timeline");
       } catch (error) { fail(error); }
     },
     "operation.branch": async function () {
@@ -1205,7 +1224,7 @@
       try {
         await api.post("/jobs/" + jobId + "/cancel", {});
         toast(t("app.ok"));
-        setScreen("ops");
+        setScreen("timeline");
       } catch (error) { fail(error); }
     },
     "settings.theme": function (ctx) { applyTheme(ctx && ctx.node ? ctx.node.value : "dark"); setScreen("settings"); },
@@ -1305,7 +1324,7 @@
       frontier = next;
     }
     state.selection = Object.keys(seen);
-    setScreen("graph");
+    setScreen("workbench");
   }
 
   const THEMES = ["dark", "dawn", "paper", "contrast"];
@@ -1396,6 +1415,18 @@
     const step = TOUR_STEPS[state.tour.index];
     const lang = state.lang === "en" ? "en" : "ru";
     box.innerHTML = "";
+    if (!state.tour.active && state.tour.offer) {
+      box.hidden = false;
+      box.removeAttribute("data-tour-step");
+      box.append(h("strong", { text: t("tour.offer_title") }),
+        h("p", { text: t("tour.offer_body") }),
+        h("div", { class: "row" },
+          h("button", { text: t("tour.start"), act: "help.tour", ui: "ui.hp.btn.tour_start",
+            help: "hp" }),
+          h("button", { class: "secondary", text: t("tour.offer_later"), act: "help.tour_later",
+            ui: "ui.hp.btn.tour_later", help: "hp" })));
+      return box;
+    }
     if (!state.tour.active || !step) { box.hidden = true; return box; }
     box.hidden = false;
     box.setAttribute("data-tour-step", step.id);
@@ -1427,19 +1458,35 @@
     if (target.scrollIntoView) { target.scrollIntoView({ block: "center" }); }
   }
 
-  function tourGoto(index) {
+  async function tourGoto(index) {
     if (!TOUR_STEPS.length) { return; }
     const bounded = Math.max(0, Math.min(index, TOUR_STEPS.length - 1));
     state.tour.index = bounded;
+    state.tour.active = true;
+    persist();
     const step = TOUR_STEPS[bounded];
     document.querySelectorAll("[data-tour='active']").forEach(function (node) {
       node.removeAttribute("data-tour");
     });
+    if (step.prepare === "select_first") { await selectFirstNode(); }
     if (step.screen) { setScreen(step.screen); }
     if (step.act) { run(step.act); }
     persist();
     window.setTimeout(tourCard, 60);
     highlightTarget(step.target, 0);
+  }
+
+  async function selectFirstNode() {
+    if (state.selectedUid || !state.revisionId) { return; }
+    try {
+      const projection = await api.graph(state.revisionId, 50, null, null);
+      const node = (projection.nodes || [])[0];
+      if (node) {
+        state.selectedUid = node.id || node.uid;
+        persist();
+        if (window.UOEE && window.UOEE.refreshShell) { window.UOEE.refreshShell(); }
+      }
+    } catch (error) { /* тур не должен падать из-за пустой проекции */ }
   }
 
   async function startTourDemo() {
@@ -1459,11 +1506,13 @@
 
   function startTour() {
     if (!TOUR_STEPS.length) { toast(t("app.empty"), true); return; }
+    localStorage.setItem("uoee.tour.seen", "1");
     state.tour = { active: true, index: 0, done: false };
     tourGoto(0);
   }
 
   function endTour(completed) {
+    localStorage.setItem("uoee.tour.seen", "1");
     state.tour = { active: false, index: 0, done: !!completed };
     document.querySelectorAll("[data-tour='active']").forEach(function (node) {
       node.removeAttribute("data-tour");
@@ -1537,6 +1586,7 @@
     element: function (id) { return (window.UI_MAP || {})[id] || null; },
     keymap: window.KEYMAP, applyTooltips: applyTooltips, installTooltips: installTooltips,
     hideTooltip: hideTooltip, trainer: trainer, syncApplyGuards: syncApplyGuards,
+    restoreTour: restoreTour,
     tour: { start: startTour, demo: startTourDemo, goto: tourGoto, end: endTour, card: tourCard,
       steps: TOUR_STEPS },
   };

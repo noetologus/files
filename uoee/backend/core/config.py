@@ -9,6 +9,9 @@ from pathlib import Path
 
 ROOT = Path(os.environ.get("UOEE_ROOT", Path(__file__).resolve().parents[2])).resolve()
 
+DEFAULT_WORKSPACE = "ws-default"
+DEMO_WORKSPACE = "ws-demo"
+
 
 def _env_int(name: str, default: int) -> int:
     raw = os.environ.get(name)

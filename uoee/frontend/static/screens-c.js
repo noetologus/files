@@ -307,6 +307,19 @@
     const hints = h("label", { class: "row" }, h("input", { type: "checkbox",
       ui: "ui.set.chk.hints", act: "settings.hints", checked: state.hints ? "checked" : null }),
     " " + t("act.settings.hints"));
+    return h("div", { class: "stack" },
+      h("div", { class: "card" },
+        h("h3", { i18n: "settings.title" }),
+        h("div", { class: "row" }, theme, mode, language),
+        h("div", { class: "row" }, llm, allowlist),
+        h("div", { class: "row" }, effects, telemetry, hints),
+        h("div", { class: "row" },
+          h("button", { i18n: "act.settings.save", ui: "ui.set.btn.save", act: "settings.save", help: "set" }),
+          h("button", { class: "secondary", i18n: "act.settings.reset", ui: "ui.set.btn.reset",
+            act: "settings.reset" }))));
+  }
+
+  async function helpCenter() {
     const glossary = await api.get("/help/glossary").catch(function () { return { terms: [] }; });
     if (!state.helpCenter) {
       state.helpCenter = await api.get("/help/center").catch(function () { return { sections: [] }; });
@@ -383,15 +396,6 @@
         : H.table([t("app.more"), t("element.identity"), ""], termRows);
     return h("div", { class: "stack" },
       h("div", { class: "card" },
-        h("h3", { i18n: "settings.title" }),
-        h("div", { class: "row" }, theme, mode, language),
-        h("div", { class: "row" }, llm, allowlist),
-        h("div", { class: "row" }, effects, telemetry, hints),
-        h("div", { class: "row" },
-          h("button", { i18n: "act.settings.save", ui: "ui.set.btn.save", act: "settings.save", help: "set" }),
-          h("button", { class: "secondary", i18n: "act.settings.reset", ui: "ui.set.btn.reset",
-            act: "settings.reset" }))),
-      h("div", { class: "card" },
         h("h3", { i18n: "app.help_title" }),
         h("div", { class: "row" }, searchInput, quick),
         h("div", { class: "split" }, sections,
@@ -430,6 +434,7 @@
   U.screens.validation = validation;
   U.screens.diff = diff;
   U.screens.ai = ai;
-  U.screens.ops = ops;
+  U.screens.timeline = ops;
   U.screens.settings = settings;
+  U.screens.help = helpCenter;
 })();

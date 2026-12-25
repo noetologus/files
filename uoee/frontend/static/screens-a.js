@@ -332,7 +332,7 @@
       circle.addEventListener("dblclick", function () {
         state.selectedUid = node.id;
         U.persist();
-        U.setScreen("element");
+        U.setScreen("passport");
       });
       const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
       title.textContent = (node.label || node.id) + " · " + node.type;
@@ -529,6 +529,6 @@
   U.screens.dashboard = dashboard;
   U.screens.catalog = catalog;
   U.screens.import = importScreen;
-  U.screens.graph = graph;
+  U.screens.workbench = graph;
   U.helpers = { card: card, kpi: kpi, table: table, pill: pill, jsonBlock: jsonBlock };
 })();

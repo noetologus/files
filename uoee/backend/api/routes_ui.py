@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from backend.api import deps
+from backend.core.config import DEFAULT_WORKSPACE, DEMO_WORKSPACE
 from backend.core.errors import err
 from backend.core.identity import uuid7
 from backend.db.models import (AuditLogRow, JobRow, MappingRow, Model, ModuleArtifactRow,
@@ -17,7 +18,6 @@ from backend.db.models import (AuditLogRow, JobRow, MappingRow, Model, ModuleArt
 
 router = APIRouter(prefix="/api/v1", tags=["ui"])
 
-DEFAULT_WORKSPACE = "ws-default"
 SETTING_KEYS = {
     "theme", "ui_mode", "effects", "telemetry", "hints", "language",
     "llm_configured", "allowlist", "default_profile", "auto_layout",
@@ -389,7 +389,6 @@ def help_example_run(example_id: str) -> Any:
     return result.to_dict()
 
 
-DEMO_WORKSPACE = "ws-demo"
 DEMO_MODEL_NAME = "Демо-тур (песочница)"
 DEMO_TURTLE = """@prefix ex: <http://example.org/demo#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
