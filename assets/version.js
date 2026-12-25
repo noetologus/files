@@ -7,5 +7,5 @@
 (function (root) {
   "use strict";
   var U = root.U3VE = root.U3VE || {};
-  U.VERSION = { text: "32.2", full: "32.2.0" };
+  U.VERSION = { text: "32.3", full: "32.3.0" };
 })(typeof window !== "undefined" ? window : globalThis);
