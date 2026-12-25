@@ -202,6 +202,14 @@ def validation_run(body: ValidationModel) -> Any:
         return report.to_dict()
 
 
+@router.get("/revisions/{revision_id}/profile")
+def revision_profile(revision_id: str) -> Any:
+    """Профиль онтологии §8.7: структура, семантика, выразительность, качество."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        return svc["profile"].build(revision_id).to_dict()
+
+
 @router.post("/matching/run")
 def matching_run(body: MatchingModel) -> Any:
     """Каскад сопоставления S1–S8 с карточками кандидатов."""

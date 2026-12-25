@@ -887,7 +887,15 @@
       state.selectedFinding = uid;
       setScreen("validation");
     },
-    "validation.profile": function () { downloadJson("uoee-validation-profile.json", state.lastValidation || {}); },
+    "validation.profile": async function () {
+      if (!state.revisionId) { toast(t("element.select"), true); return; }
+      try {
+        state.ontologyProfile = await api.get("/revisions/" + state.revisionId + "/profile");
+        state.profileRevision = state.revisionId;
+        render();
+        toast(t("profile.title") + ": " + (state.ontologyProfile.expressivity || {}).profile);
+      } catch (error) { toast(error.message, true); }
+    },
     "diff.left": function (ctx) { state.diffLeft = ctx && ctx.node ? ctx.node.value : null; setScreen("diff"); },
     "diff.right": function (ctx) { state.diffRight = ctx && ctx.node ? ctx.node.value : null; setScreen("diff"); },
     "diff.filter": function (ctx) { state.diffFilter = ctx && ctx.node ? ctx.node.value : "all"; setScreen("diff"); },

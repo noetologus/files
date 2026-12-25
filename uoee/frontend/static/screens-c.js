@@ -15,6 +15,48 @@
     data: "L9", query: "L7", regression: "L3", performance: "L10", interop: "L11",
   };
 
+  function profileValue(profile, key) {
+    if (!profile) { return t("app.empty"); }
+    const counts = profile.counts || {};
+    const hierarchy = profile.hierarchy || {};
+    const semantics = profile.semantics || {};
+    const quality = profile.quality || {};
+    const expressivity = profile.expressivity || {};
+    const score = profile.score || {};
+    const map = {
+      classes: counts.classes,
+      properties: counts.properties,
+      individuals: semantics.individuals,
+      axioms: semantics.axioms_total,
+      restrictions: semantics.restrictions,
+      depth: hierarchy.max_depth,
+      roots: hierarchy.roots,
+      cycles: hierarchy.cycles,
+      profile: expressivity.profile,
+      labels: percent(quality.label_coverage),
+      descriptions: percent(quality.description_coverage),
+      score: percent(score.value),
+    };
+    const value = map[key];
+    return value === undefined || value === null || value === "" ? t("app.empty") : String(value);
+  }
+
+  function percent(value) {
+    return typeof value === "number" ? Math.round(value * 100) + "%" : undefined;
+  }
+
+  function profileBlock(profile) {
+    const keys = ["classes", "properties", "individuals", "axioms", "restrictions", "depth",
+      "roots", "cycles", "profile", "labels", "descriptions", "score"];
+    return h("div", { class: "card", ui: "ui.val.tbl.profile", help: "val" },
+      h("h3", { i18n: "profile.title" }),
+      H.table([t("profile.metric"), t("profile.value")],
+        keys.map(function (key) { return [t("profile." + key), profileValue(profile, key)]; })),
+      profile && profile.warnings && profile.warnings.length
+        ? h("p", { class: "muted", text: profile.warnings.map(function (item) { return item.message_ru; }).join("; ") })
+        : null);
+  }
+
   async function validation() {
     if (!U.needRevision()) { return h("p", { class: "muted", i18n: "element.select" }); }
     const lab = state.valLab || "syntax";
@@ -23,6 +65,11 @@
       revision_id: state.revisionId, level: "all",
     }).catch(function () { return null; });
     state.lastValidation = report;
+    if (state.profileRevision !== state.revisionId) {
+      state.ontologyProfile = await api.ontologyProfile(state.revisionId).catch(function () { return null; });
+      state.profileRevision = state.revisionId;
+    }
+    const profile = state.ontologyProfile;
     const allFindings = (report && report.findings) || [];
     const labFindings = allFindings.filter(function (finding) {
       return finding.level === state.valLevel;
@@ -65,7 +112,8 @@
         H.kpi("validation.findings", (report.findings || []).length),
         H.kpi("validation.level", report.level)) : null,
       h("div", { ui: "ui.val.tbl.findings", help: "val" },
-        H.table([t("validation.findings"), t("validation.mechanisms"), "message", t("app.more")], rows)));
+        H.table([t("validation.findings"), t("validation.mechanisms"), "message", t("app.more")], rows)),
+      profileBlock(profile));
   }
 
   const CHANGE_TYPES = ["added", "removed", "renamed", "type_changed", "property_changed",

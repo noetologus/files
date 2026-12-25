@@ -570,6 +570,10 @@
     "act": "validation.select",
     "kind": "table"
   },
+  "ui.val.tbl.profile": {
+    "act": "validation.profile",
+    "kind": "table"
+  },
   "ui.val.btn.goto_element": {
     "act": "validation.goto_element",
     "kind": "button"

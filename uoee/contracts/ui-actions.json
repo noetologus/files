@@ -1065,10 +1065,10 @@
    "help_en": "Opens validation at the structural level."
   },
   "validation.profile": {
-   "ru": "Профиль",
-   "en": "Profile",
-   "help_ru": "Открывает профиль валидации.",
-   "help_en": "Opens the validation profile."
+   "ru": "Профиль онтологии",
+   "en": "Ontology profile",
+   "help_ru": "Считает структурный и семантический профиль ревизии: классы, свойства, глубину иерархии, аксиомы, профиль OWL и покрытие подписей.",
+   "help_en": "Computes the structural and semantic profile of a revision: classes, properties, hierarchy depth, axioms, OWL profile and label coverage."
   },
   "validation.run_all": {
    "ru": "Все уровни",

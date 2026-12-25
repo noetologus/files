@@ -47,7 +47,7 @@
   },
   "locale": "ru — язык по умолчанию; каждый элемент обязан иметь help-запись на русском",
   "counts": {
-   "elements": 191,
+   "elements": 192,
    "states": 401,
    "screens": 14
   }
@@ -2069,6 +2069,19 @@
    },
    "req": [
     "REQ-VA-004"
+   ]
+  },
+  {
+   "id": "ui.val.tbl.profile",
+   "kind": "table",
+   "act": "validation.profile",
+   "eff": {
+    "type": "api",
+    "method": "GET",
+    "path": "/revisions/{revision_id}/profile"
+   },
+   "req": [
+    "REQ-VA-006"
    ]
   },
   {

@@ -79,6 +79,7 @@
     extractionPreview: function (body) { return json("POST", "/extraction/preview", body); },
     extractionApply: function (body) { return json("POST", "/extraction/apply", body); },
     validationRun: function (body) { return json("POST", "/validation/run", body); },
+    ontologyProfile: function (revisionId) { return request("/revisions/" + revisionId + "/profile"); },
     matchingRun: function (body) { return json("POST", "/matching/run", body); },
     matchingDecide: function (body) { return json("POST", "/matching/decide", body); },
     compositionPreview: function (body) { return json("POST", "/composition/preview", body); },

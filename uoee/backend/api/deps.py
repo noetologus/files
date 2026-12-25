@@ -22,6 +22,7 @@ from backend.services.extraction import ExtractionService
 from backend.services.import_ import ImportService
 from backend.services.jobs import JobService
 from backend.services.operations import OperationService
+from backend.services.profile import ProfileService
 from backend.services.provenance import ProvenanceService
 from backend.services.revisions import RevisionStore
 from backend.services.validation import ValidationService
@@ -58,6 +59,7 @@ def services(db: Session) -> dict[str, Any]:
         "provenance": ProvenanceService(db),
         "extraction": ExtractionService(revisions, db),
         "validation": ValidationService(revisions, registry()),
+        "profile": ProfileService(revisions),
         "ai": AiService(db, revisions),
         "export": ExportService(revisions, registry()),
         "editing": GraphEditService(db, revisions),
