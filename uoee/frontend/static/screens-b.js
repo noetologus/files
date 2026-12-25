@@ -153,8 +153,9 @@
       help: "ex",
       value: JSON.stringify(seedSelect.value === "multi" ? { uids: state.selection } : { type: "Class" }) });
     seedRows.append(h("div", { class: "row" }, seedSelect, seedParams),
-      h("p", { class: "muted" }, t("extraction.seed.hint") + " · " + t("extraction.seed.count") + ": "
-        + String(seedUids().length)));
+      seedMissing()
+        ? h("p", { class: "muted" }, t("extraction.seed.hint") + " · " + t("extraction.seed.count") + ": 0")
+        : null);
     const presetNames = PRESETS.filter(function (name) {
       return !options.presets || !Object.keys(options.presets).length || options.presets[name];
     });
@@ -177,8 +178,12 @@
         return h("label", {}, h("input", { type: "checkbox", value: name, data: { op: name },
           checked: name === "C_logical" ? "checked" : null, act: "extraction.ops" }), " " + name);
       }));
+    function seedMissing() {
+      return (seedSelect.value || "multi") === "multi" && !seedUids().length;
+    }
+
     function ensureSeeds() {
-      if (seedUids().length) { return true; }
+      if (!seedMissing()) { return true; }
       U.toast(t("extraction.seed.required"), true);
       return false;
     }
