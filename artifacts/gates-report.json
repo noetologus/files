@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-25T13:32:02.624432+00:00",
+ "at": "2026-12-25T13:36:10.614433+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -142,9 +142,9 @@
   },
   {
    "gate": "build-manifest",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "BUILD MANIFEST CHECK FAILED · 1 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "BUILD MANIFEST CHECK PASSED · 818 files · 32.3.0"
   },
   {
    "gate": "lint",
@@ -204,7 +204,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 181 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 186 ms"
   },
   {
    "gate": "audit-static",
@@ -573,6 +573,6 @@
    "detail": "--fast given, 19 gates not run"
   }
  ],
- "failed": 1,
+ "failed": 0,
  "skipped": 1
 }
