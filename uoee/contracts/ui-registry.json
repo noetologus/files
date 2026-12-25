@@ -3087,6 +3087,30 @@
    "req": [
     "REQ-UI-038"
    ]
+  },
+  {
+   "id": "ui.set.panel.capabilities",
+   "kind": "panel",
+   "act": "capabilities.refresh",
+   "eff": {
+    "type": "view",
+    "key": "capabilities"
+   },
+   "req": [
+    "REQ-UI-039"
+   ]
+  },
+  {
+   "id": "ui.set.btn.capabilities",
+   "kind": "button",
+   "act": "capabilities.refresh",
+   "eff": {
+    "type": "view",
+    "key": "capabilities"
+   },
+   "req": [
+    "REQ-UI-039"
+   ]
   }
  ]
 }

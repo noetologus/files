@@ -47,6 +47,7 @@
     lastNamespacePreview: null,
     lastNamespaceRename: null,
     lastNamespaces: null,
+    capabilities: null,
     catalogSection: "models",
     catalogGroup: false,
     catalogSort: false,
@@ -913,6 +914,14 @@
     "namespace.select": function (ctx) {
       state.namespaceSource = ctx && ctx.node ? ctx.node.value : "";
       setScreen("catalog");
+    },
+    "capabilities.refresh": async function () {
+      state.capabilities = null;
+      try {
+        state.capabilities = await api.get("/capabilities");
+        toast(t("capabilities.title") + ": " + state.capabilities.count);
+        setScreen("settings");
+      } catch (error) { fail(error); }
     },
     "recovery.scan": async function () {
       try {

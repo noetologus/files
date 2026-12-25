@@ -19,6 +19,7 @@ skip_or_fail(){ if [[ "$STRICT" == "1" ]]; then echo "STRICT=1: $1"; return 1; f
 
 run(){ case "$1" in
  G0) "$PY" tools/ui_registry_check.py --coverage 1.0 --values-coverage 1.0
+     "$PY" tools/deferred_check.py
      "$PY" tools/spec_conformance.py
      "$PY" tools/traceability.py --map docs/traceability.csv --require-all
      "$PY" tools/registry_gate.py --check

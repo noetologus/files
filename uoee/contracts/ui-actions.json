@@ -1,6 +1,6 @@
 {
  "version": "1.0",
- "count": 205,
+ "count": 206,
  "actions": {
   "ai.approve": {
    "ru": "Принять",
@@ -1231,6 +1231,12 @@
    "en": "Resume work",
    "help_ru": "Открывает голову ветви выбранного рабочего пространства, чтобы продолжить прерванную сессию.",
    "help_en": "Opens the branch head of the selected workspace to continue an interrupted session."
+  },
+  "capabilities.refresh": {
+   "ru": "Возможности вне P0",
+   "en": "Out-of-scope capabilities",
+   "help_ru": "Показывает десять возможностей, отложенных по §1.4: секцию ТЗ, порт, причину и ADR; вызов такой возможности возвращает UOEE-E9010.",
+   "help_en": "Lists the ten capabilities deferred by §1.4 with the spec section, port, reason and ADR; calling one returns UOEE-E9010."
   }
  }
 }

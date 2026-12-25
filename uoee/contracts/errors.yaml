@@ -568,3 +568,15 @@ codes:
     count: int
   help: help.validation.levels
   related: validation
+- code: UOEE-E9010
+  http: 501
+  slug: capability_deferred
+  message_ru: 'Возможность {capability} вне объёма P0 ({section}): {reason}'
+  details:
+    capability: string
+    section: string
+    reason: string
+    adr: string
+    action: string
+  help: help.deferred
+  related: scope

@@ -3943,6 +3943,42 @@
   "how_en": "Opens the branch head of the selected workspace to continue an interrupted session. Press the button. The result appears in this screen's result panel; for a mutation read the preview first.",
   "warning_ru": "Создаёт новую ревизию. Отменяется через Ctrl+Z или «Откат» в журнале операций.",
   "warning_en": "Creates a new revision. Undo with Ctrl+Z or Roll back in the operations log."
+ },
+ "ui.set.panel.capabilities": {
+  "help_id": "help.set.panel.capabilities",
+  "element_id": "ui.set.panel.capabilities",
+  "action": "capabilities.refresh",
+  "title_ru": "Возможности вне P0",
+  "title_en": "Out-of-scope capabilities",
+  "what_ru": "Показывает десять возможностей, отложенных по §1.4: секцию ТЗ, порт, причину и ADR; вызов такой возможности возвращает UOEE-E9010.",
+  "what_en": "Lists the ten capabilities deferred by §1.4 with the spec section, port, reason and ADR; calling one returns UOEE-E9010.",
+  "effect_kind": "view",
+  "mutation": false,
+  "hotkey": "",
+  "learn_more": "set",
+  "example_id": "",
+  "how_ru": "Показывает десять возможностей, отложенных по §1.4: секцию ТЗ, порт, причину и ADR; вызов такой возможности возвращает UOEE-E9010. Нажмите кнопку. Результат появится в панели результатов этого экрана; при мутации сначала смотрите предпросмотр.",
+  "how_en": "Lists the ten capabilities deferred by §1.4 with the spec section, port, reason and ADR; calling one returns UOEE-E9010. Press the button. The result appears in this screen's result panel; for a mutation read the preview first.",
+  "warning_ru": "",
+  "warning_en": ""
+ },
+ "ui.set.btn.capabilities": {
+  "help_id": "help.set.btn.capabilities",
+  "element_id": "ui.set.btn.capabilities",
+  "action": "capabilities.refresh",
+  "title_ru": "Возможности вне P0",
+  "title_en": "Out-of-scope capabilities",
+  "what_ru": "Показывает десять возможностей, отложенных по §1.4: секцию ТЗ, порт, причину и ADR; вызов такой возможности возвращает UOEE-E9010.",
+  "what_en": "Lists the ten capabilities deferred by §1.4 with the spec section, port, reason and ADR; calling one returns UOEE-E9010.",
+  "effect_kind": "view",
+  "mutation": false,
+  "hotkey": "",
+  "learn_more": "set",
+  "example_id": "",
+  "how_ru": "Показывает десять возможностей, отложенных по §1.4: секцию ТЗ, порт, причину и ADR; вызов такой возможности возвращает UOEE-E9010. Нажмите кнопку. Результат появится в панели результатов этого экрана; при мутации сначала смотрите предпросмотр.",
+  "how_en": "Lists the ten capabilities deferred by §1.4 with the spec section, port, reason and ADR; calling one returns UOEE-E9010. Press the button. The result appears in this screen's result panel; for a mutation read the preview first.",
+  "warning_ru": "",
+  "warning_en": ""
  }
 };
 })();

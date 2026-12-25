@@ -13,8 +13,21 @@ from backend.api import deps
 from backend.core.config import SETTINGS
 from backend.core.errors import err
 from backend.db.models import AuditLogRow, ControlQueryRow, ModuleArtifactRow
+from backend.ports import deferred
 
 router = APIRouter(prefix="/api/v1", tags=["meta"])
+
+
+@router.get("/capabilities")
+def deferred_capabilities() -> Any:
+    """Реестр возможностей вне P0 §1.4: порт, секция ТЗ и причина отложения."""
+    return deferred.catalog()
+
+
+@router.get("/capabilities/{capability_id}")
+def deferred_capability(capability_id: str) -> Any:
+    """Паспорт отложенной возможности; вызов самой возможности даёт UOEE-E9010."""
+    return deferred.by_id(capability_id).describe()
 
 
 @router.get("/operations")

@@ -335,7 +335,28 @@
         h("div", { class: "row" },
           h("button", { i18n: "act.settings.save", ui: "ui.set.btn.save", act: "settings.save", help: "set" }),
           h("button", { class: "secondary", i18n: "act.settings.reset", ui: "ui.set.btn.reset",
-            act: "settings.reset" }))));
+            act: "settings.reset" }))),
+      await capabilitiesCard());
+  }
+
+  async function capabilitiesCard() {
+    let payload = state.capabilities;
+    if (!payload) {
+      payload = await api.get("/capabilities").catch(function () { return null; });
+      state.capabilities = payload;
+    }
+    if (!payload) { return null; }
+    return h("div", { class: "card", ui: "ui.set.panel.capabilities", help: "set" },
+      h("h3", { i18n: "capabilities.title" }),
+      h("p", { class: "muted", i18n: "capabilities.policy" }),
+      table([t("capabilities.name"), t("capabilities.section"), t("capabilities.port"),
+        t("capabilities.reason")],
+        (payload.capabilities || []).map(function (item) {
+          return [item.title_ru, item.section, item.port || "—", item.reason_ru];
+        })),
+      h("div", { class: "row" },
+        h("button", { class: "secondary", i18n: "act.capabilities.refresh",
+          ui: "ui.set.btn.capabilities", act: "capabilities.refresh" })));
   }
 
   async function helpCenter() {
