@@ -77,6 +77,8 @@ if (!report) {
          release note cannot change a verdict. Code, assets and tools can. */
       if (rel.startsWith("artifacts/") || rel.startsWith("ui-audit-v9/") || rel.startsWith("dist/")) continue;
       if (rel.endsWith(".md")) continue;
+      /* deploy-manifest.json is written by deploy-site.py on every build. */
+      if (rel === "deploy-manifest.json") continue;
       try { newest = Math.max(newest, fs.statSync(path.join(ROOT, rel)).mtimeMs / 1000); } catch { /* deleted since */ }
     }
   } catch { newest = 0; }

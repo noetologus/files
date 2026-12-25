@@ -285,8 +285,8 @@
     },
     {
       "path": "RELEASE_V32.3.md",
-      "size": 5349,
-      "sha256": "bc840f12fd71aefd68310fb534111e5bd5c095a139c35ac6325f9ae02b3f758b"
+      "size": 6668,
+      "sha256": "5edb823fd2a1900687b422b6411a3d2371d82000f90080a889442bc100236da5"
     },
     {
       "path": "REMARKS_ANALYSIS.md",
@@ -3820,8 +3820,8 @@
     },
     {
       "path": "tools/release-gate.js",
-      "size": 7643,
-      "sha256": "6f83887e3b0c3430acf9fa3413ddcb79807751181170935498fa0b227c5284af"
+      "size": 7773,
+      "sha256": "6d1f0ac0c104712158e7e974cf9a42774cfcb861013bf964492fa554b572eb58"
     },
     {
       "path": "tools/s1-check.js",
@@ -4091,6 +4091,6 @@
   ],
   "counts": {
     "files": 817,
-    "bytes": 42460241
+    "bytes": 42461690
   }
 }
