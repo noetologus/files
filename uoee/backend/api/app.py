@@ -7,7 +7,14 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from backend.api import errors, routes_edit, routes_import, routes_meta, routes_semantics
+from backend.api import (
+    errors,
+    routes_edit,
+    routes_import,
+    routes_meta,
+    routes_semantics,
+    routes_ui,
+)
 from backend.core.config import SETTINGS
 from backend.db.session import init_db
 
@@ -25,6 +32,7 @@ def create_app(init_database: bool = True) -> FastAPI:
     app.include_router(routes_semantics.router)
     app.include_router(routes_meta.router)
     app.include_router(routes_edit.router)
+    app.include_router(routes_ui.router)
     if FRONTEND.exists():
         app.mount("/static", StaticFiles(directory=FRONTEND / "static"), name="static")
 
