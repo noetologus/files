@@ -42,6 +42,12 @@ def build_block() -> str:
         key = f"help.{screen}.{name}"
         ru.append((key, texts["help_ru"]))
         en.append((key, texts["help_en"]))
+    empty = json.loads((ROOT / "contracts" / "empty-states.json").read_text(encoding="utf-8"))
+    for item in empty["screens"]:
+        ru.append((f"empty.{item['screen']}.title", item["title_ru"]))
+        ru.append((f"empty.{item['screen']}.hint", item["hint_ru"]))
+        en.append((f"empty.{item['screen']}.title", item["title_en"]))
+        en.append((f"empty.{item['screen']}.hint", item["hint_en"]))
     for element in registry["elements"]:
         parts = element["id"].split(".")
         screen = screens.get(parts[1], parts[1])

@@ -58,6 +58,42 @@
     localStorage.setItem("uoee.uid", state.selectedUid || "");
   }
 
+
+  function tooltipText(elementId) {
+    const entry = (window.UI_MAP || {})[elementId];
+    if (!entry || !entry.act) { return ""; }
+    const info = window.ACT_HELP ? window.ACT_HELP[entry.act] : null;
+    if (!info) { return ""; }
+    const lang = state.lang === "en" ? "en" : "ru";
+    const text = info["help_" + lang] || info.help_ru || "";
+    return text ? (info[lang] || entry.act) + " — " + text : "";
+  }
+
+  function applyTooltips(root) {
+    const scope = root || document;
+    Array.prototype.forEach.call(scope.querySelectorAll("[data-ui]"), function (node) {
+      if ((node.getAttribute("title") || "").trim()) { return; }
+      let text = tooltipText(node.getAttribute("data-ui"));
+      if (!text) {
+        const label = (node.textContent || "").trim() || node.getAttribute("aria-label") || "";
+        text = label ? label + " — " + t("app.help_title") : t("app.help_title");
+      }
+      node.setAttribute("title", text);
+    });
+  }
+
+  function applyTooltip(node, options) {
+    if (node.getAttribute("title")) { return; }
+    const act = options.act;
+    const info = act && window.ACT_HELP ? window.ACT_HELP[act] : null;
+    if (!info) { return; }
+    const lang = state.lang === "en" ? "en" : "ru";
+    const text = info["help_" + lang] || info.help_ru || info[lang] || "";
+    if (!text) { return; }
+    const label = info[lang] || act;
+    node.setAttribute("title", label + " — " + text);
+  }
+
   function h(tag, attrs) {
     const node = document.createElement(tag);
     const options = attrs || {};
@@ -87,6 +123,7 @@
       else if (key === "value") { node.value = value; }
       else { node.setAttribute(key, value); }
     });
+    applyTooltip(node, options);
     for (let index = 2; index < arguments.length; index += 1) {
       const child = arguments[index];
       if (child === null || child === undefined || child === false) { continue; }
@@ -255,6 +292,14 @@
     "validation.open.constraint": "constraint",
     "validation.open.data": "data",
   };
+
+  const NAV_SCREENS = ["dashboard", "catalog", "import", "graph", "element", "extraction",
+    "validation", "matching", "composition", "diff", "ai", "export", "ops", "settings"];
+
+  function focusSearch() {
+    const node = document.querySelector('[data-ui$="inp.search"]') || document.getElementById("search");
+    if (node) { node.focus(); }
+  }
 
   const actions = {
     "import.open": function () { setScreen("import"); },
@@ -1126,6 +1171,15 @@
     if (state.settings.hints !== undefined) { state.hints = !!state.settings.hints; }
   }
 
+  NAV_SCREENS.forEach(function (name) {
+    actions["screen." + name] = function () { setScreen(name); };
+  });
+  actions["search.focus"] = focusSearch;
+  actions["palette.close"] = function () {
+    const dialog = document.getElementById("palette");
+    if (dialog && dialog.open) { dialog.close(); }
+  };
+
   function run(actName, ctx) {
     const handler = actions[actName];
     if (!handler) {
@@ -1210,6 +1264,7 @@
     input.focus();
   }
 
+
   window.UOEE = {
     state: state, h: h, t: t, act: run, actions: actions, button: button,
     toast: toast, fail: fail, download: download, downloadJson: downloadJson, ask: ask,
@@ -1219,5 +1274,6 @@
     currentGraphNodes: currentGraphNodes, currentGraphEdges: currentGraphEdges,
     ensureModel: ensureModel, selected: selected,
     element: function (id) { return (window.UI_MAP || {})[id] || null; },
+    keymap: window.KEYMAP, applyTooltips: applyTooltips,
   };
 })();

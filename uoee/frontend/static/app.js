@@ -24,6 +24,33 @@
     ["settings", "nav.settings"],
   ];
 
+  const EMPTY_NEEDS = {
+    dashboard: "models", catalog: "models", import: "sources", graph: "revision",
+    element: "revision", extraction: "revision", validation: "revision",
+    matching: "revision", composition: "revision", diff: "revision",
+    ai: "revision", export: "revision", ops: "operations", settings: "settings",
+  };
+
+  function isEmptyState(screen) {
+    const need = EMPTY_NEEDS[screen];
+    if (need === "revision") { return !state.revisionId; }
+    if (need === "models") { return !(state.models || []).length; }
+    if (need === "sources") { return !(state.sources || []).length; }
+    if (need === "operations") { return !(state.operations || []).length; }
+    if (need === "settings") { return !state.settings || !Object.keys(state.settings).length; }
+    return false;
+  }
+
+  function emptyCard(screen) {
+    const target = screen === "settings" ? "settings" : (EMPTY_NEEDS[screen] === "revision"
+      ? "catalog" : (screen === "ops" || screen === "import" ? "import" : screen));
+    return h("div", { class: "card empty-state", "data-empty": screen },
+      h("h3", { i18n: "empty." + screen + ".title" }),
+      h("p", { class: "muted", i18n: "empty." + screen + ".hint" }),
+      h("button", { class: "secondary", i18n: "nav." + target,
+        onclick: function () { U.setScreen(target); } }));
+  }
+
   function renderNav() {
     const list = document.getElementById("nav-list");
     if (!list) { return; }
@@ -183,16 +210,11 @@
       if (close) { close.addEventListener("click", function () { palette.close(); }); }
     }
     document.addEventListener("keydown", function (event) {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        U.act("palette.open");
-      } else if (event.key === "F1") {
-        event.preventDefault();
-        U.act("help.context");
-      } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
-        event.preventDefault();
-        U.act(event.shiftKey ? "operation.redo" : "operation.undo");
-      }
+      const combo = U.keymap.combo(event);
+      const action = U.keymap.actions[combo];
+      if (!action) { return; }
+      event.preventDefault();
+      U.act(action);
     });
   }
 
@@ -227,15 +249,19 @@
     renderNav();
     view.innerHTML = "";
     view.append(h("p", { class: "muted", i18n: "app.loading" }));
+    const empty = isEmptyState(state.screen);
     const factory = U.screens[state.screen] || EXTRA[state.screen] || U.screens.dashboard;
     let body = null;
     try {
-      body = await factory();
+      body = empty && EMPTY_NEEDS[state.screen] === "revision" ? null : await factory();
     } catch (error) { U.fail(error); }
     view.innerHTML = "";
     const title = h("h2", { text: t("nav." + state.screen) || state.screen });
-    view.append(h("div", { class: "stack" }, title, body || h("p", { class: "muted", i18n: "app.empty" })));
+    view.append(h("div", { class: "stack" }, title,
+      empty ? emptyCard(state.screen) : null,
+      body || (empty ? null : h("p", { class: "muted", i18n: "app.empty" }))));
     window.I18N.apply();
+    if (U.applyTooltips) { U.applyTooltips(document); }
   }
 
   function fromHash() {
