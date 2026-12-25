@@ -1,7 +1,7 @@
 {
   "schema": "u3ve.release-proof/1.0",
-  "at": "2026-12-25T01:53:19.763Z",
-  "commit": "354139b81569e57bc4f4f87e2062a15e1727752e",
+  "at": "2026-12-25T02:55:30.312Z",
+  "commit": "ad48566e250802afada51bdb76d41865b01080d4",
   "distHash": "574552b6726bb3236bf5cc8e648981f9de9303e6f12bef3bb36771aa4b4b3733",
   "allGreen": false,
   "checks": [
@@ -14,13 +14,13 @@
     {
       "name": "gates-report-fresh",
       "status": "FAIL",
-      "detail": "report 2026-12-25T01:14:28.853508+00:00 vs last commit 2026-12-25T01:22:47.000Z",
+      "detail": "report 2026-12-25T02:54:58.500180+00:00 vs newest source 2026-12-25T02:55:17.566Z",
       "code": "RELEASE-RED-GATE"
     },
     {
       "name": "gates-report",
       "status": "PASS",
-      "detail": "109 gates, 0 failed, 0 skipped",
+      "detail": "111 gates, 0 failed, 0 skipped",
       "code": null
     },
     {
@@ -32,7 +32,7 @@
     {
       "name": "crawl-buttons-target",
       "status": "FAIL",
-      "detail": "0.0% of 0 buttons, 0 unexercised (target 100%)",
+      "detail": "40.7% of 2143 buttons, 1270 unexercised (target 100%)",
       "code": "CRAWL-UNCOVERED-BUTTON"
     },
     {
@@ -56,7 +56,7 @@
     {
       "name": "complexity-ratchet",
       "status": "PASS",
-      "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 0, new debt 0)",
+      "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 171, new debt 0)",
       "code": null
     },
     {
@@ -80,7 +80,8 @@
     "checkpoint"
   ],
   "crawl": {
-    "actionable": 0.3913
+    "actionable": 0.3913,
+    "buttons": 0.4074
   },
-  "token": "5b0ad58f5101e141006210ab645a519d9243131198ffab8b561621382f2b3b7e"
+  "token": "905946009a418c40b8d40ece7862bfe44c7d49f7b0eb91c7741f52d8ac8d47d0"
 }

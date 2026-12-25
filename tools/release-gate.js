@@ -65,12 +65,21 @@ const report = readJson(path.join(ARTIFACTS, "gates-report.json"));
 if (!report) {
   record("gates-report", false, "artifacts/gates-report.json is missing", "RELEASE-RED-GATE");
 } else {
-  /* A report from before the last commit proves nothing about this tree. */
-  let commitTime = 0;
-  try { commitTime = Number(execFileSync("git", ["log", "-1", "--format=%ct"], { cwd: ROOT, encoding: "utf8" }).trim()); } catch { commitTime = 0; }
+  /* A report older than the newest source file proves nothing about this tree.
+     Commit time is the wrong clock: the run writes its own artefacts, and the
+     commit that stores them lands seconds after the report. File mtimes are the
+     real question — did any input change after the suite looked at it? */
+  let newest = 0;
+  try {
+    const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8" }).split("\0").filter(Boolean);
+    for (const rel of tracked) {
+      if (rel.startsWith("artifacts/") || rel.startsWith("ui-audit-v9/") || rel.startsWith("dist/")) continue;
+      try { newest = Math.max(newest, fs.statSync(path.join(ROOT, rel)).mtimeMs / 1000); } catch { /* deleted since */ }
+    }
+  } catch { newest = 0; }
   const reported = Date.parse(report.at || "") / 1000;
-  record("gates-report-fresh", !commitTime || reported >= commitTime,
-    `report ${report.at || "undated"} vs last commit ${commitTime ? new Date(commitTime * 1000).toISOString() : "unknown"}`,
+  record("gates-report-fresh", !newest || reported >= newest,
+    `report ${report.at || "undated"} vs newest source ${newest ? new Date(newest * 1000).toISOString() : "unknown"}`,
     "RELEASE-RED-GATE");
   const failed = (report.gates || []).filter((g) => g.status !== "PASS" && !SELF.has(g.gate)).map((g) => g.gate);
   const skipped = (report.gates || []).filter((g) => g.status === "SKIP" || g.skipped).map((g) => g.gate);

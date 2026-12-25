@@ -5,7 +5,10 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 fail=0
 
-dirty="$(git status --porcelain)"
+# Gate evidence is written by the very run that checks the tree: treating it as
+# dirt would make a checkpoint impossible after any gate run. It is committed
+# with the release, and the paths are named so nothing else is excused.
+dirty="$(git status --porcelain | grep -vE ' (artifacts/|ui-audit-v9/)' || true)"
 if [ -n "$dirty" ]; then
   printf '[FAIL] worktree is dirty (%s path(s))\n' "$(printf '%s\n' "$dirty" | wc -l | tr -d ' ')"
   printf '%s\n' "$dirty" | head -8
