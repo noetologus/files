@@ -224,6 +224,7 @@
       }));
       const output = h("div", { class: "stack" });
       return h("div", { class: "stack" },
+        U.trainer("export"),
         h("div", { class: "row" }, select,
           h("button", { text: t("app.download"), onclick: async function () {
             try {

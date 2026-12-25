@@ -201,6 +201,8 @@
     const payload = state.lastImport;
     if (payload) {
       const counters = payload.counters || {};
+      result.append(U.trainer("import"));
+      result.append(U.trainer("profile"));
       result.append(h("h3", { i18n: "import.success" }));
       if (payload.reused) { result.append(h("p", { class: "muted", i18n: "import.reused" })); }
       result.append(h("div", { class: "grid", ui: "ui.import.tbl.detected", help: "import" },
@@ -442,10 +444,11 @@
     const payload = state.lastMatching || await api.matchingRun({
       source_revision_id: state.revisionId, target_revision_id: state.revisionId, threshold: 0.5,
     }).catch(function () { return { mapping_table: [] }; });
-    return table(["source", "target", "tier", "score"],
-      (payload.mapping_table || []).slice(0, 40).map(function (row) {
-        return [row.source, row.target, row.tier, row.score];
-      }));
+    return h("div", { class: "stack" }, U.trainer("matching"),
+      table(["source", "target", "tier", "score"],
+        (payload.mapping_table || []).slice(0, 40).map(function (row) {
+          return [row.source, row.target, row.tier, row.score];
+        })));
   }
 
   async function graph() {

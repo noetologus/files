@@ -1288,6 +1288,27 @@
   }
 
 
+  function trainer(key) {
+    const contract = window.TRAINER || { operations: [] };
+    const entry = (contract.operations || []).filter(function (item) { return item.key === key; })[0];
+    if (!entry) { return null; }
+    const block = function (titleKey, text, extra) {
+      return h("div", { class: "stack", ui: "ui.trainer.block." + titleKey, help: "trainer" },
+        h("h4", { text: t("trainer." + titleKey) }),
+        h("p", { text: text }),
+        extra || null);
+    };
+    const undoButton = entry.undo_act
+      ? h("button", { class: "secondary", text: t("act." + entry.undo_act), act: entry.undo_act,
+        ui: "ui.trainer.btn.undo", help: "trainer" })
+      : null;
+    return h("div", { class: "card", ui: "ui.trainer.panel", help: "trainer", "data-trainer": key },
+      h("h3", { text: t("trainer.title") + ": " + entry.title_ru }),
+      block("happens", entry.happens_ru),
+      block("lost", entry.lost_ru),
+      block("undo", entry.undo_ru, undoButton));
+  }
+
   window.UOEE = {
     state: state, h: h, t: t, act: run, actions: actions, button: button,
     toast: toast, fail: fail, download: download, downloadJson: downloadJson, ask: ask,
@@ -1297,6 +1318,6 @@
     currentGraphNodes: currentGraphNodes, currentGraphEdges: currentGraphEdges,
     ensureModel: ensureModel, selected: selected,
     element: function (id) { return (window.UI_MAP || {})[id] || null; },
-    keymap: window.KEYMAP, applyTooltips: applyTooltips,
+    keymap: window.KEYMAP, applyTooltips: applyTooltips, trainer: trainer,
   };
 })();

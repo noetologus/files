@@ -200,6 +200,7 @@
     };
     const result = state.lastExtraction;
     const summary = result ? h("div", { class: "stack" },
+      U.trainer("extraction"),
       h("div", { class: "grid" },
         Object.keys(result.counters || {}).slice(0, 8).map(function (key) {
           const label = "extraction.counter." + key;
@@ -323,7 +324,8 @@
         .catch(function () { return null; });
       state.lastComposition = preview;
     }
-    const detail = h("div", { class: "card" }, H.jsonBlock(preview || {}));
+    const detail = h("div", { class: "stack" }, U.trainer("composition"),
+      h("div", { class: "card" }, H.jsonBlock(preview || {})));
     return h("div", { class: "stack" },
       h("div", { class: "row" }, mode,
         h("button", { class: "secondary", i18n: "act.composition.create_branch", ui: "ui.cmp.btn.create_branch",

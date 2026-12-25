@@ -26,6 +26,7 @@ run(){ case "$1" in
      "$PY" tools/help_manifest_check.py
      "$PY" tools/help_center_check.py
      "$PY" tools/errors_explainer_check.py
+     "$PY" tools/preview_trainer_check.py
      "$PY" tools/gen_keymap.py --check
      "$PY" tools/gen_help_manifest.py --check
      "$PY" tools/anti_stub.py backend frontend/static

@@ -92,6 +92,7 @@
       ];
     });
     return h("div", { class: "stack" },
+      U.trainer("validation"),
       h("div", { class: "row" },
         h("button", { i18n: "act.validation.run_all", ui: "ui.val.btn.run_all", act: "validation.run_all", help: "val" }),
         h("button", { class: "secondary", i18n: "act.validation.run_level", ui: "ui.val.btn.run_level",
@@ -178,6 +179,7 @@
               data: { op: change.element } })];
         }));
     return h("div", { class: "stack" },
+      U.trainer("diff"),
       h("div", { class: "row" }, left, right, changeType,
         h("button", { class: "secondary", i18n: "act.diff.compare_branches", ui: "ui.diff.btn.compare_branches",
           act: "diff.compare_branches" }),
@@ -197,6 +199,7 @@
       AI_MODES.map(function (name) { return h("option", { value: name, text: name }); }));
     mode.value = state.aiMode || "advisory";
     const response = state.lastAi;
+    const trainerBlock = U.trainer("ai");
     const proposals = h("ul", { class: "list", ui: "ui.ai.list.proposals", help: "ai" },
       (response ? [response] : []).map(function (item) {
         return h("li", {}, h("button", { class: "ghost", text: item.function + " · " +
@@ -204,6 +207,7 @@
           data: { ledger: item.ledger_id || "" } }));
       }));
     return h("div", { class: "stack" },
+      trainerBlock,
       h("div", { class: "row" }, mode,
         h("button", { i18n: "act.ai.approve", ui: "ui.ai.btn.approve", act: "ai.approve" }),
         h("button", { class: "secondary", i18n: "act.ai.reject", ui: "ui.ai.btn.reject", act: "ai.reject" }),
@@ -237,6 +241,8 @@
         h("button", { class: "secondary", text: t("act.job.cancel"), act: "job.cancel", data: { job: job.id } })];
     });
     return h("div", { class: "stack" },
+      U.trainer("snapshot"),
+      U.trainer("rollback"),
       h("div", { class: "row" },
         h("button", { i18n: "act.operation.undo", ui: "ui.tl.btn.undo", act: "operation.undo", help: "tl" }),
         h("button", { class: "secondary", i18n: "act.operation.redo", ui: "ui.tl.btn.redo", act: "operation.redo" }),

@@ -82,3 +82,33 @@ def test_every_pipeline_operation_has_article() -> None:
     assert len(operations["items"]) == 11
     for item in operations["items"]:
         assert "т" in item["body_ru"].lower() or "не меняет" in item["body_ru"].lower(), item["title_ru"]
+
+
+def test_preview_trainer_has_three_blocks() -> None:
+    """§26.7: у каждой из 11 операций есть три блока и живая кнопка отмены."""
+    trainer = json.loads((CONTRACTS / "preview-trainer.json").read_text(encoding="utf-8"))
+    actions = json.loads((CONTRACTS / "ui-actions.json").read_text(encoding="utf-8"))["actions"]
+    assert len(trainer["operations"]) == 11
+    for operation in trainer["operations"]:
+        for block in trainer["blocks"]:
+            assert len(operation[block + "_ru"]) >= 40, (operation["key"], block)
+        assert operation["undo_act"] in actions, operation["key"]
+        assert operation["apply_act"] in actions, operation["key"]
+
+
+def test_trainer_bundle_is_fresh() -> None:
+    """Сгенерированный trainer-contract.js совпадает с контрактом."""
+    import sys
+
+    sys.path.insert(0, str(CONTRACTS.parent / "tools"))
+    from gen_trainer import TARGET, render  # noqa: PLC0415
+
+    contract = json.loads((CONTRACTS / "preview-trainer.json").read_text(encoding="utf-8"))
+    assert TARGET.read_text(encoding="utf-8") == render(contract)
+
+
+def test_trainer_endpoint_served_for_offline_pages(client) -> None:  # noqa: ANN001
+    """Страница получает бандл тренера как статический файл."""
+    response = client.get("/static/trainer-contract.js")
+    assert response.status_code == 200
+    assert "window.TRAINER" in response.text
