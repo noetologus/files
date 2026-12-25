@@ -1,0 +1,8 @@
+{
+ "sha256": "636953fe62a7507ad72fe03f86c9d5883664a30e3c4c9b7a8c94902985d029c1",
+ "triples": 22,
+ "native_ref": "rdf-636953fe62a7507a",
+ "adapter_id": "rdf",
+ "format_id": "rdf.turtle",
+ "media": "application/n-quads"
+}

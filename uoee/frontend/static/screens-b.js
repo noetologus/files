@@ -152,7 +152,9 @@
     const seedParams = h("input", { type: "text", ui: "ui.ex.inp.seed_params", act: "extraction.seed",
       help: "ex",
       value: JSON.stringify(seedSelect.value === "multi" ? { uids: state.selection } : { type: "Class" }) });
-    seedRows.append(h("div", { class: "row" }, seedSelect, seedParams));
+    seedRows.append(h("div", { class: "row" }, seedSelect, seedParams),
+      h("p", { class: "muted" }, t("extraction.seed.hint") + " · " + t("extraction.seed.count") + ": "
+        + String(seedUids().length)));
     const presetNames = PRESETS.filter(function (name) {
       return !options.presets || !Object.keys(options.presets).length || options.presets[name];
     });
@@ -175,26 +177,41 @@
         return h("label", {}, h("input", { type: "checkbox", value: name, data: { op: name },
           checked: name === "C_logical" ? "checked" : null, act: "extraction.ops" }), " " + name);
       }));
+    function ensureSeeds() {
+      if (seedUids().length) { return true; }
+      U.toast(t("extraction.seed.required"), true);
+      return false;
+    }
+
+    function seedUids() {
+      if (state.selection && state.selection.length) { return state.selection.slice(); }
+      return state.selectedUid ? [state.selectedUid] : [];
+    }
+
     function body() {
       const chosen = [];
       ops.querySelectorAll("input").forEach(function (input) { if (input.checked) { chosen.push(input.value); } });
       let params = {};
       try { params = JSON.parse(seedParams.value || "{}"); } catch (error) { params = {}; }
+      const predicate = seedSelect.value || "single";
+      if (predicate === "multi") { params = { uids: seedUids() }; }
       return {
         revision_id: state.revisionId,
-        seeds: [{ predicate: seedSelect.value || "single", params: params }],
+        seeds: [{ predicate: predicate, params: params }],
         closure_ops: chosen, closure_preset: preset.value || null,
         guarantee: guarantee.value, boundary_policy: boundary.value,
         depth: Number(depth.value) || 1, relation_kinds: [], custom: {}, control_queries: [],
       };
     }
     U.extractionPreview = async function () {
+      if (!ensureSeeds()) { return; }
       try {
         state.lastExtraction = await api.extractionPreview(body());
         U.setScreen("extraction");
       } catch (error) { U.fail(error); }
     };
     U.extractionApply = async function () {
+      if (!ensureSeeds()) { return; }
       try {
         const payload = await api.extractionApply(body());
         state.lastExtraction = payload;
