@@ -156,3 +156,41 @@ def test_empty_seed_raises(prepared) -> None:
         prepared["service"].preview(prepared["revision_id"],
                                     ExtractionRequest(seeds=[{"predicate": "single", "params": {}}]))
     assert error.value.code == "UOEE-E2010"
+
+
+def test_module_export_keeps_hierarchy_axioms(prepared) -> None:
+    """Модуль без C_logical всё равно экспортирует рёбра иерархии как триплеты."""
+    from backend.adapters.rdf.export import export_document
+
+    service = prepared["service"]
+    parent = next(obj for obj in prepared["classes"] if obj.native_id.endswith("#Equipment"))
+    request = ExtractionRequest(seeds=[{"predicate": "hierarchy_branch", "params": {"uid": parent.internal_uid}}],
+                                closure_ops=["C_descendant"], boundary_policy="reference")
+    preview = service.preview(prepared["revision_id"], request)
+    applied = service.apply(preview, source_revision_id=prepared["revision_id"],
+                            model_id=prepared["model_id"])
+    module = prepared["store"].require(applied["revision_id"])
+    assert module.edges, "модуль должен содержать рёбра иерархии"
+    assert not [obj for obj in module.objects if obj.canonical_type == "Statement"]
+
+    artifact = export_document(module, "rdf.turtle")
+    assert "subClassOf" in artifact.content
+    assert "Winding" in artifact.content
+    for edge in module.edges:
+        src = next(obj for obj in module.objects if obj.internal_uid == edge.src_uid)
+        dst = next(obj for obj in module.objects if obj.internal_uid == edge.dst_uid)
+        assert src.native_id.split("#")[-1] in artifact.content
+        assert dst.native_id.split("#")[-1] in artifact.content
+
+
+def test_full_document_export_unchanged_by_edge_reconstruction(prepared) -> None:
+    """Полный документ экспортируется из утверждений: рёбра не дублируются."""
+    from backend.adapters.rdf.export import export_document, typed_triples
+
+    document = prepared["document"]
+    triples = typed_triples(document)
+    statements = [obj for obj in document.objects if obj.canonical_type == "Statement"]
+    assert statements, "lossless-слой должен содержать утверждения"
+    assert len(triples) >= len(document.edges)
+    artifact = export_document(document, "rdf.turtle")
+    assert artifact.content.count("subClassOf") == 3

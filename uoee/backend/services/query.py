@@ -5,22 +5,14 @@ from typing import Any
 
 from rdflib import Graph
 
-from backend.adapters.rdf.export import typed_triples
+from backend.adapters.rdf.export import document_graph
 from backend.core.hashing import canonical_json
 from backend.ir.models import IRDocument
 
 
 def document_to_graph(doc: IRDocument) -> Graph:
-    """Строит RDF-граф из IR: утверждения приоритетны, иначе — типизированные объекты."""
-    graph = Graph()
-    statements = [obj for obj in doc.objects if obj.canonical_type == "Statement"]
-    if statements:
-        text = "\n".join(f"{o.payload['s']} {o.payload['p']} {o.payload['o']} ." for o in statements)
-        graph.parse(data=text, format="nt")
-        return graph
-    for s, p, o in typed_triples(doc):
-        graph.add((s, p, o))
-    return graph
+    """Строит RDF-граф из IR: утверждения приоритетны, рёбра без утверждений добавляются."""
+    return document_graph(doc)
 
 
 def run_query(graph: Graph, body: str) -> dict[str, Any]:

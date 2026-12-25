@@ -82,16 +82,9 @@ class ExportService:
         exported = Graph()
         exported.parse(data=content, format=rdf_format)
         document = self.revisions.require(revision_id)
-        original = Graph()
-        statements = [obj for obj in document.objects if obj.canonical_type == "Statement"]
-        if statements:
-            text = "\n".join(f"{o.payload['s']} {o.payload['p']} {o.payload['o']} ." for o in statements)
-            original.parse(data=text, format="nt")
-        else:
-            from backend.adapters.rdf.export import typed_triples
+        from backend.adapters.rdf.export import document_graph
 
-            for triple in typed_triples(document):
-                original.add(triple)
+        original = document_graph(document)
         same = isomorphic(original, exported)
         return {"roundtrip_checked": True, "roundtrip_isomorphic": same,
                 "roundtrip_triples_original": len(original), "roundtrip_triples_exported": len(exported),

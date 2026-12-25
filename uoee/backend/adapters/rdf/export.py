@@ -98,22 +98,85 @@ def typed_triples(doc: Any) -> list[tuple[Any, Any, Any]]:
     for obj in doc.objects:
         if obj.preferred_label and obj.canonical_type in ("Class", "Individual"):
             triples.append((URIRef(obj.native_id), RDFS.label, Literal(obj.preferred_label, lang="ru")))
+    triples.extend(edge_triples(doc, triples))
     return list(dict.fromkeys(triples))
 
+
+PREFIXES = {"rdf": RDF, "rdfs": RDFS, "owl": OWL, "skos": SKOS}
+
+
+def predicate_iri(name: str) -> URIRef | None:
+    """Разворачивает `rdfs:subClassOf` в IRI; неизвестный префикс — None."""
+    if name.startswith("http://") or name.startswith("https://") or name.startswith("urn:"):
+        return URIRef(name)
+    prefix, _, local = name.partition(":")
+    namespace = PREFIXES.get(prefix)
+    return URIRef(f"{namespace}{local}") if namespace and local else None
+
+
+def document_prefixes(doc: Any) -> dict[str, str]:
+    """Префиксы из объектов Namespace ревизии — для разворачивания `ex:partOf`."""
+    prefixes = {name: str(ns) for name, ns in PREFIXES.items()}
+    for obj in doc.objects:
+        if obj.canonical_type != "Namespace":
+            continue
+        iri = str(obj.payload.get("iri") or "")
+        prefix = str(obj.payload.get("prefix") or "")
+        if iri and prefix and prefix not in prefixes:
+            prefixes[prefix] = iri
+    return prefixes
+
+
+def edge_triples(doc: Any, existing: list[tuple[Any, Any, Any]]) -> list[tuple[Any, Any, Any]]:
+    """Триплеты для рёбер, не покрытых аксиомами и утверждениями.
+
+    Модуль извлечения может содержать ребро иерархии без объекта-аксиомы
+    (например, при замыкании только по потомкам). Без этой реконструкции
+    экспорт молча терял `rdfs:subClassOf`, хотя ребро в модуле есть.
+    """
+    by_uid = {obj.internal_uid: obj for obj in doc.objects}
+    present = {(str(s), str(p), str(o)) for s, p, o in existing}
+    prefixes = document_prefixes(doc)
+    result: list[tuple[Any, Any, Any]] = []
+    for edge in doc.edges:
+        src = by_uid.get(edge.src_uid)
+        dst = by_uid.get(edge.dst_uid)
+        if src is None or dst is None:
+            continue
+        raw = str(edge.native_predicate)
+        prefix, _, local = raw.partition(":")
+        predicate = URIRef(prefixes[prefix] + local) if prefix in prefixes and local else predicate_iri(raw)
+        if predicate is None:
+            continue
+        triple = (str(src.native_id), str(predicate), str(dst.native_id))
+        if triple in present:
+            continue
+        present.add(triple)
+        result.append((URIRef(triple[0]), predicate, URIRef(triple[2])))
+    return result
+
+
+
+def document_graph(doc: Any) -> Graph:
+    """Граф ревизии: утверждения приоритетны, рёбра без утверждений добавляются."""
+    statements = [obj for obj in doc.objects if obj.canonical_type == "Statement"]
+    graph: Graph = Graph()
+    if statements:
+        text = "\n".join(
+            f"{obj.payload['s']} {obj.payload['p']} {obj.payload['o']} ." for obj in statements
+        )
+        graph.parse(data=text, format="nt")
+    else:
+        for triple in typed_triples(doc):
+            graph.add(triple)
+    for triple in edge_triples(doc, list(graph)):
+        graph.add(triple)
+    return graph
 
 
 def export_document(doc: Any, target_format: str) -> ExportArtifact:
     """Экспорт: приоритет — сохранённые утверждения, иначе реконструкция из IR."""
-    statements = [o for o in doc.objects if o.canonical_type == "Statement"]
-    graph: Graph = Graph()
-    if statements:
-        text = "\n".join(
-            f"{o.payload['s']} {o.payload['p']} {o.payload['o']} ." for o in statements
-        )
-        graph.parse(data=text, format="nt")
-    else:
-        for s, p, o in typed_triples(doc):
-            graph.add((s, p, o))
+    graph = document_graph(doc)
     rdf_format = RDFLIB_FORMATS.get(target_format, "turtle")
     if target_format in QUAD_FORMATS:
         dataset = Dataset()
