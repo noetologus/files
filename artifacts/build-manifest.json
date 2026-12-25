@@ -3400,8 +3400,8 @@
     },
     {
       "path": "tools/checkpoint-gate.sh",
-      "size": 1092,
-      "sha256": "9c6b2568d49b122c249ae3869d9378d8fec38e54e0fafec3908dd7c1dcf73b94"
+      "size": 1370,
+      "sha256": "141b8a2918d21add6bb3abbfad7bdd1ecc864a81f8794a8b48dc8ff614c9e2a8"
     },
     {
       "path": "tools/completeness-gate.js",
@@ -3805,8 +3805,8 @@
     },
     {
       "path": "tools/release-gate.js",
-      "size": 6947,
-      "sha256": "8c40891b64bc2c97ab7635a9b62028c681aa3393719b55bc72ac0ed6a5e07170"
+      "size": 7447,
+      "sha256": "78654129dcb97f6c4feed036679ea6595d94bc8d26912acd45939d1b6ce65715"
     },
     {
       "path": "tools/s1-check.js",
@@ -4071,6 +4071,6 @@
   ],
   "counts": {
     "files": 813,
-    "bytes": 42443522
+    "bytes": 42444300
   }
 }
