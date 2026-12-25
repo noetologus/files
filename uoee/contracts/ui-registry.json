@@ -2897,6 +2897,43 @@
     "REQ-HP-009"
    ],
    "values": []
+  },
+  {
+   "id": "ui.val.btn.unsupported",
+   "kind": "button",
+   "act": "validation.unsupported",
+   "eff": {
+    "type": "api",
+    "method": "GET",
+    "path": "/revisions/{revision_id}/unsupported"
+   },
+   "req": [
+    "REQ-IM-009"
+   ]
+  },
+  {
+   "id": "ui.val.panel.unsupported",
+   "kind": "panel",
+   "act": "validation.unsupported",
+   "eff": {
+    "type": "panel",
+    "key": "unsupported"
+   },
+   "req": [
+    "REQ-IM-009"
+   ]
+  },
+  {
+   "id": "ui.val.tbl.unsupported",
+   "kind": "table",
+   "act": "validation.unsupported",
+   "eff": {
+    "type": "state",
+    "key": "unsupported"
+   },
+   "req": [
+    "REQ-IM-009"
+   ]
   }
  ]
 }

@@ -80,6 +80,9 @@
     extractionApply: function (body) { return json("POST", "/extraction/apply", body); },
     validationRun: function (body) { return json("POST", "/validation/run", body); },
     ontologyProfile: function (revisionId) { return request("/revisions/" + revisionId + "/profile"); },
+    unsupported: function (revisionId, limit) {
+      return request("/revisions/" + revisionId + "/unsupported?limit=" + (limit || 200));
+    },
     matchingRun: function (body) { return json("POST", "/matching/run", body); },
     matchingDecide: function (body) { return json("POST", "/matching/decide", body); },
     compositionPreview: function (body) { return json("POST", "/composition/preview", body); },

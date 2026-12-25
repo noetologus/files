@@ -94,6 +94,23 @@
             data: { code: finding.code } })),
       ];
     });
+    const gaps = state.unsupported;
+    const gapsRows = ((gaps && gaps.items) || []).slice(0, 60).map(function (item) {
+      return [item.kind, item.construct, item.reason_ru || "", item.action_ru || ""];
+    });
+    const gapsBlock = h("div", { class: "card", ui: "ui.val.panel.unsupported", help: "val" },
+      h("div", { class: "row" },
+        h("strong", { i18n: "validation.unsupported" }),
+        h("button", { class: "secondary", i18n: "act.validation.unsupported",
+          ui: "ui.val.btn.unsupported", act: "validation.unsupported" })),
+      gaps ? h("p", { class: "muted",
+        text: t("validation.unsupported.summary") + ": " + gaps.count + " · " +
+          Object.keys(gaps.by_kind || {}).map(function (key) { return key + "=" + gaps.by_kind[key]; }).join(", ") })
+        : h("p", { class: "muted", i18n: "validation.unsupported.idle" }),
+      gaps && gapsRows.length
+        ? H.table([t("validation.unsupported.kind"), t("validation.unsupported.construct"),
+          t("validation.unsupported.reason"), t("validation.unsupported.action")], gapsRows)
+        : null);
     return h("div", { class: "stack" },
       U.trainer("validation"),
       h("div", { class: "row" },
@@ -131,6 +148,7 @@
           text: (state.errorArticle.related || []).join(", ") })) : null,
       h("div", { ui: "ui.val.tbl.findings", help: "val" },
         H.table([t("validation.findings"), t("validation.mechanisms"), "message", t("app.more")], rows)),
+      gapsBlock,
       profileBlock(profile));
   }
 

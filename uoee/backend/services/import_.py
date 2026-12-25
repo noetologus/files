@@ -194,6 +194,11 @@ class ImportService:
         parse = self._parse(src, adapter, options, counters)
         counters["parsed_elements"] = parse.elements_count
         counters["unknown_constructs"] = len(parse.unknown_constructs)
+        for item in parse.lossy_constructs:
+            adapter.add_diagnostic("UOEE-E1007", "warning",
+                                   f"Конструкция {item.construct_name} не перенесена в IR "
+                                   f"(троек: {item.payload_ref or 0}).",
+                                   element_refs=[item.construct_name], help_id="help.formats.unknown")
         self.progress(counters)
         model_id = orphan_model or uuid7()
         revision_id = uuid7()
@@ -245,7 +250,8 @@ class ImportService:
                     "ordinal": index} for index, obj in enumerate(document.objects[:500], start=1)]
         return ApplyOutcome(result={"revision_id": revision_id, "model_id": model_id,
                                     "elements": len(document.objects), "edges": len(document.edges)},
-                            revision_id=revision_id, changes=changes)
+                            revision_id=revision_id, changes=changes,
+                            diagnostics=[d.model_dump() for d in adapter.diagnostics()])
 
     def _orphan_model_id(self, existing: Source) -> str | None:
         """Модель источника без актуальной ревизии: переиспользуем её идентификатор."""

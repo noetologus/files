@@ -65,6 +65,7 @@ class ParseResult(BaseModel):
     elements_count: int
     statements_count: int
     unknown_constructs: list[UnknownConstruct] = Field(default_factory=list)
+    lossy_constructs: list[UnknownConstruct] = Field(default_factory=list)
 
 
 class ParseOptions(BaseModel):

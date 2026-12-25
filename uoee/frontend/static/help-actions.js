@@ -1112,6 +1112,12 @@
     "help_ru": "Открывает валидацию на логическом уровне.",
     "help_en": "Opens validation at the logical level."
   },
+  "validation.unsupported": {
+    "ru": "Неподдерживаемые элементы",
+    "en": "Unsupported elements",
+    "help_ru": "Собирает реестр §11.2: аксиомы вне поддерживаемого профиля, элементы вне канонических видов IR, потери разбора источника и пробелы адаптеров форматов — с причиной и предложенным действием.",
+    "help_en": "Builds the §11.2 registry: axioms outside the supported profile, elements outside canonical IR types, source parse losses and adapter gaps — each with a reason and a suggested action."
+  },
   "validation.open.structural": {
     "ru": "Структура",
     "en": "Structural",

@@ -9,8 +9,9 @@ from sqlalchemy import or_, select
 
 from backend.api import deps
 from backend.core.errors import err
-from backend.db.models import MappingRow, Model, Revision, Source
+from backend.db.models import MappingRow, Model, OperationRow, Revision, Source
 from backend.graphindex.index import GraphIndex
+from backend.services.gaps import unsupported_registry
 from backend.services.import_ import ImportOptions
 from backend.services.search import search_objects
 
@@ -240,6 +241,22 @@ def search(revision_id: str, q: str, limit: int = Query(default=30, le=200)) -> 
     with deps.session() as db:
         document = deps.services(db)["revisions"].require(revision_id)
         return {"query": q, "results": search_objects(list(document.objects), q, limit=limit)}
+
+
+@router.get("/revisions/{revision_id}/unsupported")
+def unsupported(revision_id: str, limit: int = Query(default=200, le=1000)) -> Any:
+    """Реестр неподдерживаемых элементов ревизии плюс пробелы адаптеров формата."""
+    with deps.session() as db:
+        document = deps.services(db)["revisions"].require(revision_id)
+        index = GraphIndex(document)
+        capabilities = [adapter.capability_report().model_dump() for adapter in deps.registry().adapters()]
+        revision = db.get(Revision, revision_id)
+        operation = (db.get(OperationRow, revision.operation_id)
+                     if revision and revision.operation_id else None)
+        diagnostics = list(operation.diagnostics or []) if operation else []
+        payload = unsupported_registry(index, capabilities, diagnostics=diagnostics, limit=limit)
+        payload["revision_id"] = revision_id
+        return payload
 
 
 @router.get("/elements/{uid}/provenance")

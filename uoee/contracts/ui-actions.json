@@ -1,6 +1,6 @@
 {
  "version": "1.0",
- "count": 187,
+ "count": 197,
  "actions": {
   "ai.approve": {
    "ru": "Принять",
@@ -1177,6 +1177,12 @@
    "en": "Later",
    "help_ru": "Откладывает тур: предложение больше не показывается, тур остаётся доступен кнопкой «Тур».",
    "help_en": "Postpones the tour: the offer is not shown again, the tour stays available through the Tour button."
+  },
+  "validation.unsupported": {
+   "ru": "Неподдерживаемые элементы",
+   "en": "Unsupported elements",
+   "help_ru": "Собирает реестр §11.2: аксиомы вне поддерживаемого профиля, элементы вне канонических видов IR, потери разбора источника и пробелы адаптеров форматов — с причиной и предложенным действием.",
+   "help_en": "Builds the §11.2 registry: axioms outside the supported profile, elements outside canonical IR types, source parse losses and adapter gaps — each with a reason and a suggested action."
   }
  }
 }

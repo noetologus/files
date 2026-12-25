@@ -39,6 +39,7 @@ class ApplyOutcome:
     result: dict[str, Any] = field(default_factory=dict)
     revision_id: str | None = None
     changes: list[dict[str, Any]] = field(default_factory=list)
+    diagnostics: list[dict[str, Any]] = field(default_factory=list)
 
 
 ApplyFn = Callable[[OperationRow, PreviewOutcome], ApplyOutcome]
@@ -133,6 +134,8 @@ class OperationService:
                 before=change.get("before"), after=change.get("after"), ordinal=ordinal,
             ))
         row.state = State.APPLIED.value
+        if outcome.diagnostics:
+            row.diagnostics = list(row.diagnostics or []) + list(outcome.diagnostics)
         row.result = {**(row.result or {}), "applied": outcome.result, "revision_id": outcome.revision_id}
         row.applied_hash = applied_hash(outcome.result, outcome.revision_id)
         row.applied_at = datetime.now(timezone.utc)

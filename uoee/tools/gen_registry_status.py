@@ -31,6 +31,9 @@ E = {
                    "test": "tests/test_import_provenance.py::test_capability_reports_are_json"},
     "loss": {"module": "backend/services/import_.py",
              "test": "tests/test_ir_and_adapters.py::test_custom_profile_loss_report"},
+    "gaps": {"module": "backend/services/gaps.py",
+             "test": "tests/integration/test_unsupported_registry.py::"
+                     "test_unsupported_registry_lists_axioms_and_adapters"},
     "graph": {"module": "backend/graphindex/index.py",
               "test": "tests/integration/test_flow.py::test_graph_and_search_agree"},
     "search": {"module": "backend/services/search.py",
@@ -217,7 +220,24 @@ REQ_BY_CAPABILITY = {
     "arch": ["REQ-NF-001"], "spec": ["REQ-NF-001"], "integr": ["REQ-IM-010"],
     "semantic": ["REQ-EX-004"], "determinism": ["REQ-EX-005"], "extract_hier": ["REQ-EX-006"],
     "diff_rev": ["REQ-DF-002"], "search_ru": ["REQ-UI-012"], "sandbox": ["REQ-CM-002"],
+    "gaps": ["REQ-IM-009", "REQ-VA-004"],
 }
+
+# Точечные записи §11.2, закрытые продуктом (реестр — P0 S2-0152, контроль потерь — S2-0145).
+OVERRIDES = [
+    {"id": "S2-0152", "status": "implemented", "milestone": "M8", "capability": "gaps",
+     "req": ["REQ-IM-009", "REQ-VA-004"],
+     "evidence": "tests/integration/test_unsupported_registry.py::"
+                 "test_unsupported_registry_lists_axioms_and_adapters",
+     "reason_ru": "GET /revisions/{id}/unsupported: аксиомы вне профиля, неканонические виды, "
+                  "пробелы адаптеров и потери разбора с причиной и действием."},
+    {"id": "S2-0145", "status": "implemented", "milestone": "M8", "capability": "gaps",
+     "req": ["REQ-IM-009"],
+     "evidence": "tests/integration/test_unsupported_registry.py::"
+                 "test_unsupported_registry_lists_axioms_and_adapters",
+     "reason_ru": "Потери разбора фиксируются диагностикой UOEE-E1007 и попадают в реестр "
+                  "неподдерживаемых элементов вместе с loss_report адаптера."},
+]
 
 
 def main() -> int:
@@ -240,7 +260,7 @@ def main() -> int:
         "comment": "Классификация разделов реестра ТЗ: implemented требует модуль и тест, "
                    "deferred требует веху и причину (§1.2, §1.4).",
         "rules": rules,
-        "overrides": [],
+        "overrides": OVERRIDES,
     }
     target = ROOT / "contracts" / "registry-status.json"
     target.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

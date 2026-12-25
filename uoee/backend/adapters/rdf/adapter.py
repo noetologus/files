@@ -79,6 +79,20 @@ AXIOM_PREDICATES = {
     RDFS.domain: "ObjectPropertyDomain",
     RDFS.range: "ObjectPropertyRange",
 }
+LOSSY_PREDICATES = {
+    OWL.propertyChainAxiom: "owl:propertyChainAxiom",
+    OWL.hasKey: "owl:hasKey",
+    OWL.unionOf: "owl:unionOf",
+    OWL.intersectionOf: "owl:intersectionOf",
+    OWL.complementOf: "owl:complementOf",
+    OWL.oneOf: "owl:oneOf",
+    OWL.members: "owl:members",
+    OWL.onProperty: "owl:onProperty",
+    OWL.withRestrictions: "owl:withRestrictions",
+    OWL.qualifiedCardinality: "owl:qualifiedCardinality",
+    OWL.minQualifiedCardinality: "owl:minQualifiedCardinality",
+    OWL.maxQualifiedCardinality: "owl:maxQualifiedCardinality",
+}
 CHARACTERISTICS = {
     OWL.FunctionalProperty: "FunctionalObjectProperty",
     OWL.InverseFunctionalProperty: "InverseFunctionalObjectProperty",
@@ -213,13 +227,30 @@ class RdfAdapter(BaseAdapter):
                              media="application/n-quads", meta={"sha256": src.sha256, "triples": len(graph)},
                              payload=payload)
         self.ctx.native.cache_graph(native_ref, graph)
+        lossy = self._lossy_constructs(graph)
+        for item in lossy:
+            self.add_diagnostic("UOEE-E1007", "warning",
+                                f"Конструкция {item.construct_name} не перенесена в IR.",
+                                element_refs=[item.construct_name], help_id="help.formats.unknown")
         unknown = self._unknown_constructs(graph)
         for item in unknown:
             self.add_diagnostic("UOEE-E1006", "warning",
                                 f"Неизвестная конструкция {item.construct_name} сохранена без потерь.",
                                 help_id="help.formats.unknown")
         return ParseResult(native_model_ref=native_ref, elements_count=len(graph),
-                           statements_count=len(graph), unknown_constructs=unknown)
+                           statements_count=len(graph), unknown_constructs=unknown,
+                           lossy_constructs=lossy)
+
+    def _lossy_constructs(self, graph: Graph) -> list[UnknownConstruct]:
+        """Конструкции OWL, которые IR не представляет (основание §11.2)."""
+        counts: dict[str, int] = {}
+        for _s, p, _o in graph:
+            label = LOSSY_PREDICATES.get(p) if isinstance(p, URIRef) else None
+            if label:
+                counts[label] = counts.get(label, 0) + 1
+        return [UnknownConstruct(construct=label, native_id=label,
+                                 payload_ref=str(count), severity="warning")
+                for label, count in sorted(counts.items())]
 
     def _unknown_constructs(self, graph: Graph) -> list[UnknownConstruct]:
         unknown: list[UnknownConstruct] = []

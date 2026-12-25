@@ -1118,6 +1118,14 @@
         toast(t("profile.title") + ": " + (state.ontologyProfile.expressivity || {}).profile);
       } catch (error) { toast(error.message, true); }
     },
+    "validation.unsupported": async function () {
+      if (!needRevision()) { return; }
+      try {
+        state.unsupported = await api.unsupported(state.revisionId, 200);
+        render();
+        toast(t("validation.unsupported") + ": " + state.unsupported.count);
+      } catch (error) { fail(error); }
+    },
     "diff.left": function (ctx) { state.diffLeft = ctx && ctx.node ? ctx.node.value : null; setScreen("diff"); },
     "diff.right": function (ctx) { state.diffRight = ctx && ctx.node ? ctx.node.value : null; setScreen("diff"); },
     "diff.filter": function (ctx) { state.diffFilter = ctx && ctx.node ? ctx.node.value : "all"; setScreen("diff"); },
