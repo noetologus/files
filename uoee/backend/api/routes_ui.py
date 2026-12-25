@@ -319,6 +319,35 @@ def glossary() -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+@router.get("/help/center")
+def help_center(q: str = "") -> Any:
+    """Help Center §26.3: девять разделов; глоссарий и клавиши подставляются из контрактов."""
+    import json
+
+    from backend.core.config import SETTINGS
+
+    center = json.loads((SETTINGS.contracts_dir / "help-center.json").read_text(encoding="utf-8"))
+    glossary = json.loads((SETTINGS.contracts_dir / "glossary.json").read_text(encoding="utf-8"))
+    keymap = json.loads((SETTINGS.contracts_dir / "keymap.json").read_text(encoding="utf-8"))
+    needle = q.strip().casefold()
+    sections = []
+    for section in center["sections"]:
+        items = list(section["items"])
+        if section["id"] == "glossary":
+            items = [{"title_ru": term["ru"], "title_en": term["en"],
+                      "body_ru": term.get("definition_ru", ""), "body_en": term.get("definition_en", "")}
+                     for term in glossary["terms"]]
+        if section["id"] == "shortcuts":
+            items = [{"title_ru": item["combo"], "title_en": item["combo"],
+                      "body_ru": item["action"], "body_en": item["action"]} for item in keymap["shortcuts"]]
+        if needle:
+            items = [item for item in items
+                     if needle in json.dumps(item, ensure_ascii=False).casefold()]
+        sections.append({**section, "items": items, "count": len(items)})
+    return {"version": center["version"], "query": q, "sections": sections,
+            "counts": {section["id"]: section["count"] for section in sections}}
+
+
 @router.get("/help/examples")
 def help_examples() -> Any:
     """Каталог исполняемых примеров справки (§26.5)."""

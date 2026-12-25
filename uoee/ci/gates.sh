@@ -24,6 +24,7 @@ run(){ case "$1" in
      "$PY" tools/registry_gate.py --check
      "$PY" tools/help_examples_check.py
      "$PY" tools/help_manifest_check.py
+     "$PY" tools/help_center_check.py
      "$PY" tools/gen_keymap.py --check
      "$PY" tools/gen_help_manifest.py --check
      "$PY" tools/anti_stub.py backend frontend/static

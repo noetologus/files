@@ -280,6 +280,9 @@
       ui: "ui.set.chk.hints", act: "settings.hints", checked: state.hints ? "checked" : null }),
     " " + t("act.settings.hints"));
     const glossary = await api.get("/help/glossary").catch(function () { return { terms: [] }; });
+    if (!state.helpCenter) {
+      state.helpCenter = await api.get("/help/center").catch(function () { return { sections: [] }; });
+    }
     if (!state.helpExamples) {
       state.helpExamples = (await api.get("/help/examples").catch(function () { return { examples: [] }; })).examples || [];
     }
@@ -306,6 +309,26 @@
         h("button", { class: "secondary", text: t("act.help.article"), ui: "ui.hp.btn.open_article",
           act: "help.article", data: { topic: term.id || term.term || "" } })];
     });
+    const centerSection = ((state.helpCenter || {}).sections || []).filter(function (section) {
+      return section.id === state.helpSection;
+    })[0];
+    const sectionBody = centerSection
+      ? h("div", { class: "stack", ui: "ui.hp.panel.article", help: "hp" },
+        h("h4", { text: state.lang === "en" ? centerSection.title_en : centerSection.title_ru }),
+        h("p", { class: "muted",
+          text: state.lang === "en" ? centerSection.intro_en : centerSection.intro_ru }),
+        h("ol", { class: "list" }, (centerSection.items || []).map(function (entry) {
+          const jump = entry.act
+            ? h("button", { class: "ghost", text: t("app.more"), act: entry.act,
+              data: { value: entry.title_ru } })
+            : null;
+          return h("li", {},
+            h("strong", { text: state.lang === "en" ? entry.title_en : entry.title_ru }),
+            " ",
+            h("span", { text: state.lang === "en" ? entry.body_en : entry.body_ru }),
+            jump);
+        })))
+      : null;
     const quickBody = state.helpTab === "shortcuts"
       ? H.table([t("app.more"), "action"], SHORTCUTS.map(function (pair) {
         return [pair[0], t(pair[1])];
@@ -347,6 +370,7 @@
             h("label", { class: "row" }, h("input", { type: "checkbox",
               ui: "ui.hp.chk.hints_toggle", act: "help.hints", checked: state.hints ? "checked" : null }),
             " " + t("act.help.hints")),
+            sectionBody,
             quickBody,
             h("h4", { i18n: "example.title" }),
             h("div", { class: "row" },
