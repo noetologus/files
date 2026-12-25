@@ -61,7 +61,7 @@
     {
       "path": "API_MAP.md",
       "size": 77781,
-      "sha256": "40411db357d792d5e99b3454c1276aa33c87b1c14fadb7dbf07c0354b1d94bcb"
+      "sha256": "1ef9ef67ac8702c15cfbded516882bc0701ceeafded3bbe97581b737a9883063"
     },
     {
       "path": "ARCHITECTURE.md",
@@ -526,7 +526,7 @@
     {
       "path": "assets-manifest.json",
       "size": 61323,
-      "sha256": "0e7b53e809a1566057259ba8bfc6b5b575e0a6cc11324b659a927d522e4557b3"
+      "sha256": "49b6728e6e362c3e370bd1a23828bac6c4a27e44b447691b2af11d99a0cffa02"
     },
     {
       "path": "assets/adapters/clipboard.js",
@@ -3415,8 +3415,8 @@
     },
     {
       "path": "tools/complexity-ratchet.js",
-      "size": 2875,
-      "sha256": "ff86e39052c1aa78dcc04dd93a257b45a8c680f23142f3afa8d888760c1dd755"
+      "size": 3261,
+      "sha256": "93c9abbb6fdda6df02487b0561c6d13b19be31cac1b3e028638682fb40d0f12d"
     },
     {
       "path": "tools/complexity.js",
@@ -4091,6 +4091,6 @@
   ],
   "counts": {
     "files": 817,
-    "bytes": 42461690
+    "bytes": 42462076
   }
 }

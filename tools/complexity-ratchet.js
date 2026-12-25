@@ -47,7 +47,13 @@ try {
 }
 
 const changedSet = new Set(changed);
+/* A file counts as touched when its text changed, not when its functions did: a
+   version sweep rewrites one literal in app.js and would otherwise report a
+   1923-line anonymous function as newly created debt. Debt is new when the
+   offender is not in the baseline — same file, same name. */
+const known = new Set(baseline.functions || []);
 const fresh = (report.top || []).filter((e) => changedSet.has(e.file)
+  && !known.has(`${e.file}:${e.name}`)
   && (e.complexity > MAX_COMPLEX || e.lines > MAX_LINES));
 
 if (fresh.length) {

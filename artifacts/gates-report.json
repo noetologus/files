@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-25T05:40:49.239961+00:00",
+ "at": "2026-12-25T06:13:51.115600+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -52,15 +52,15 @@
   },
   {
    "gate": "complexity-owned",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 174, new debt 0)"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "COMPLEXITY RATCHET FAILED · 2 function(s) above the cap in changed files"
   },
   {
    "gate": "dist-parity",
    "status": "PASS",
    "rc": 0,
-   "detail": "DIST PARITY PASSED · 12 named modules, 345 referenced assets, fresh build identical · dist manifest 574552b6726b"
+   "detail": "DIST PARITY PASSED · 12 named modules, 345 referenced assets, fresh build identical · dist manifest 41b05af66459"
   },
   {
    "gate": "error-codes",
@@ -132,7 +132,7 @@
    "gate": "version-parity",
    "status": "PASS",
    "rc": 0,
-   "detail": "VERSION PARITY PASSED · 32.2.0 (release v32)"
+   "detail": "VERSION PARITY PASSED · 32.3.0 (release v32)"
   },
   {
    "gate": "coverage",
@@ -144,7 +144,7 @@
    "gate": "build-manifest",
    "status": "PASS",
    "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 817 files · 32.2.0"
+   "detail": "BUILD MANIFEST CHECK PASSED · 817 files · 32.3.0"
   },
   {
    "gate": "lint",
@@ -204,7 +204,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 189 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 194 ms"
   },
   {
    "gate": "audit-static",
@@ -406,9 +406,9 @@
   },
   {
    "gate": "api-map",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "API_MAP CHECK PASSED · 127 namespaces · 0 load error(s)"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "API_MAP STALE · /workspace/project/files/API_MAP.md differs from a fresh scan; run node tools/api-map.js"
   },
   {
    "gate": "wb-store",
@@ -532,9 +532,9 @@
   },
   {
    "gate": "package manifest + coverage",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PACKAGE CHECK PASSED · 176 js modules with sha256, 5 artifacts fresh"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "PACKAGE CHECK FAILED · 7 problem(s)"
   },
   {
    "gate": "archive completeness",
@@ -658,9 +658,9 @@
   },
   {
    "gate": "workbench-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "AssertionError: tab nexus reset the project"
   },
   {
    "gate": "workbench-dialogs-e2e",
@@ -678,15 +678,15 @@
    "gate": "dead-node-crawl",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 37 states, 3549 controls discovered, actionable 1082/2770 (39.1%)"
+   "detail": "DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 37 states, 3549 controls discovered, actionable 1082/2760 (39.2%)"
   },
   {
    "gate": "pre-release",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PRE-RELEASE CHECK PASSED"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "PRE-RELEASE CHECK FAILED · 1 problem(s)"
   }
  ],
- "failed": 0,
+ "failed": 5,
  "skipped": 0
 }
