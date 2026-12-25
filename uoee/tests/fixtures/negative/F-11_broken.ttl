@@ -1,0 +1,5 @@
+@prefix : <http://example.org/broken#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+:A a owl:Class .
+:B a owl:Class ; <http://www.w3.org/2000/01/rdf-schema#subClassOf> :A .
+:C a owl:Class ; <http://www.w3.org/2000/01/rdf-schema#subClassOf> :Missing .

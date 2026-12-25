@@ -64,9 +64,18 @@ CREATE TABLE IF NOT EXISTS ai_task(id uuid PRIMARY KEY, workspace_id uuid, goal 
   input_objects jsonb, sources jsonb, model_id text, model_version text, algorithm text,
   result jsonb, confidence numeric(4,3), evidence jsonb, checks jsonb,
   cost_usd numeric(10,4), duration_ms int, changes jsonb, approval_status text NOT NULL);
-CREATE TABLE IF NOT EXISTS job(id uuid PRIMARY KEY, kind text NOT NULL, state text NOT NULL,
+CREATE TABLE IF NOT EXISTS ai_ledger(id uuid PRIMARY KEY, operation_id uuid, function text NOT NULL,
+    request jsonb NOT NULL DEFAULT '{}', response jsonb NOT NULL DEFAULT '{}', model text NOT NULL DEFAULT 'uoee-heuristic-v1',
+    confidence double precision, approval_state text NOT NULL DEFAULT 'auto', approved_by text,
+    created_at timestamptz NOT NULL DEFAULT now());
+
+CREATE TABLE IF NOT EXISTS job(id uuid PRIMARY KEY, workspace_id uuid, kind text NOT NULL, state text NOT NULL,
   progress numeric(5,2) NOT NULL DEFAULT 0, counters jsonb NOT NULL DEFAULT '{}',
+  params jsonb NOT NULL DEFAULT '{}', steps jsonb NOT NULL DEFAULT '[]', error text,
   diagnostics jsonb, cancel_requested bool NOT NULL DEFAULT false, result_ref text,
-  created_at timestamptz NOT NULL, updated_at timestamptz NOT NULL);
+  created_at timestamptz NOT NULL, updated_at timestamptz NOT NULL, finished_at timestamptz);
 CREATE TABLE IF NOT EXISTS audit_log(id bigserial PRIMARY KEY, actor text, action text,
   target text, ts timestamptz NOT NULL, payload jsonb);
+
+CREATE TABLE IF NOT EXISTS idempotency(key varchar(120) PRIMARY KEY, params_hash char(64) NOT NULL,
+  response jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now());

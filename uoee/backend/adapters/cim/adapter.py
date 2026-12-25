@@ -28,11 +28,32 @@ class CimAdapter(RdfAdapter):
         if not any(namespace in text for namespace in CIM_NAMESPACES):
             raise err("UOEE-E1001", format_id=src.filename)
         return DetectResult(format_id="cim.iec61970", format_version="IEC 61970-301",
-                            confidence=0.92, model_kind="information_model",
+                            confidence=0.99, model_kind="information_model",
                             evidence=["найдены пространства имён CIM"] + base.evidence)
 
     def _model_kind(self, format_id: str, sample: str) -> str:
         return "information_model"
+
+    def _load_graph(self, src: SourceRef, format_id: str):
+        """CIM бывает в RDF/XML и Turtle: синтаксис выбирается по содержимому."""
+        from rdflib import Graph
+
+        text = self.text(src)[:4096].lstrip()
+        rdf_format = "xml" if text.startswith(("<?xml", "<rdf:RDF", "<rdf:rdf")) else "turtle"
+        graph = Graph()
+        try:
+            graph.parse(data=self.read_source(src), format=rdf_format, publicID=src.uri)
+        except Exception as exc:  # noqa: BLE001
+            raise err("UOEE-E1002", line=1, detail=str(exc)[:300]) from exc
+        return graph
+
+    def export_native(self, ir_revision: str, target_format: str):
+        """Экспорт CIM: turtle по умолчанию, RDF/XML по запросу."""
+        from backend.adapters.rdf.export import export_document
+
+        fmt = "rdf.xml" if target_format in ("cim.iec61970", "rdf.xml", "owl.rdfxml") and \
+            str(target_format).endswith(".xml") else "rdf.turtle"
+        return export_document(self.ir_document(ir_revision), fmt)
 
     def extract_metadata(self, src: SourceRef) -> dict[str, Any]:
         """Метаданные CIM: профиль и mRID-покрытие."""

@@ -230,7 +230,7 @@ class XlsxAdapter(TabularAdapter):
         """Определяет XLSX по расширению."""
         if not src.filename.lower().endswith((".xlsx", ".xlsm")):
             raise err("UOEE-E1001", format_id=src.filename)
-        return DetectResult(format_id="xlsx.tabular", format_version="OOXML", confidence=0.95,
+        return DetectResult(format_id="xlsx.tabular", format_version="OOXML", confidence=0.99,
                             model_kind="information_model", evidence=["расширение .xlsx"])
 
     def _sheets(self, src: SourceRef) -> dict[str, tuple[list[str], list[dict[str, str]]]]:

@@ -100,10 +100,19 @@ class RevisionStore:
     def create(self, *, model_id: str, objects: Iterable[IRObject], edges: Iterable[IREdge],
                native_ref: str = "", parent_revision_id: str | None = None,
                operation_id: str | None = None, actor: str = "agent", branch: str = "main",
-               content_hash: str | None = None, revision_id: str | None = None) -> RevisionInfo:
+               content_hash: str | None = None, revision_id: str | None = None,
+               remap_uids: bool = False) -> RevisionInfo:
         """Создаёт ревизию и вставляет объекты/рёбра пакетно."""
         objects = list(objects)
         edges = list(edges)
+        if remap_uids:
+            mapping = {obj.internal_uid: uuid7() for obj in objects}
+            for obj in objects:
+                obj.internal_uid = mapping[obj.internal_uid]
+            for edge in edges:
+                edge.src_uid = mapping.get(edge.src_uid, edge.src_uid)
+                edge.dst_uid = mapping.get(edge.dst_uid, edge.dst_uid)
+                edge.edge_id = uuid7()
         doc = IRDocument(revision_id=revision_id or uuid7(), objects=objects, edges=edges)
         last_no = self.session.execute(
             select(Revision.rev_no).where(Revision.model_id == model_id).order_by(Revision.rev_no.desc()).limit(1)

@@ -39,9 +39,13 @@ class ZipAdapter(BaseAdapter):
     def detect_format(self, src: SourceRef) -> DetectResult:
         """Определяет ZIP по расширению и сигнатуре PK."""
         data = self.read_source(src)[:4]
-        if not src.filename.lower().endswith(".zip") and data[:2] != b"PK":
+        lowered = src.filename.lower()
+        if lowered.endswith((".xlsx", ".xlsm", ".docx", ".pptx", ".odt", ".ods", ".epub")):
             raise err("UOEE-E1001", format_id=src.filename)
-        return DetectResult(format_id="zip", format_version="2.0", confidence=0.95,
+        if not lowered.endswith(".zip") and data[:2] != b"PK":
+            raise err("UOEE-E1001", format_id=src.filename)
+        return DetectResult(format_id="zip", format_version="2.0",
+                            confidence=0.99 if lowered.endswith(".zip") else 0.9,
                             model_kind="information_model", evidence=["сигнатура PK"])
 
     def _entries(self, src: SourceRef) -> list[dict[str, Any]]:

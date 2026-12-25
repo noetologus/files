@@ -1,0 +1,196 @@
+"""Импорт, модели, ревизии, граф, элементы, происхождение."""
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter, File, Form, Header, Query, UploadFile
+from fastapi.responses import JSONResponse
+from sqlalchemy import select
+
+from backend.api import deps
+from backend.core.errors import err
+from backend.db.models import Model, Source
+from backend.graphindex.index import GraphIndex
+from backend.services.import_ import ImportOptions
+from backend.services.search import search_objects
+
+router = APIRouter(prefix="/api/v1", tags=["import"])
+
+
+@router.post("/imports")
+def create_import(file: UploadFile = File(...), profile: str | None = Form(default=None),
+                  workspace_id: str | None = Form(default=None),
+                  idempotency_key: str | None = Header(default=None, alias="Idempotency-Key")) -> Any:
+    """Импорт файла: 13 шагов §7, идемпотентно по Idempotency-Key."""
+    data = file.file.read()
+    with deps.session() as db:
+        svc = deps.services(db)
+        options = ImportOptions(profile=profile)
+
+        def work() -> dict[str, Any]:
+            result = svc["imports"].import_bytes(data, file.filename or "upload.bin",
+                                                 workspace_id=workspace_id, options=options)
+            return result.to_dict()
+
+        payload = deps.idempotent(db, idempotency_key, {"filename": file.filename, "profile": profile,
+                                                       "size": len(data)}, work)
+        return JSONResponse(content=payload)
+
+
+@router.get("/imports/{operation_id}")
+def get_import(operation_id: str) -> Any:
+    """Состояние операции импорта."""
+    with deps.session() as db:
+        row = deps.services(db)["operations"].get(operation_id)
+        return {"operation": deps.services(db)["operations"].to_dict(row)}
+
+
+@router.get("/adapters")
+def list_adapters() -> Any:
+    """Реестр адаптеров и их возможности."""
+    return {"adapters": [adapter.capability_report().model_dump() for adapter in deps.registry().adapters()]}
+
+
+@router.get("/models")
+def list_models(workspace_id: str | None = None, limit: int = Query(default=100, le=500)) -> Any:
+    """Каталог моделей."""
+    with deps.session() as db:
+        query = select(Model).order_by(Model.created_at.desc()).limit(limit)
+        if workspace_id:
+            query = query.where(Model.workspace_id == workspace_id)
+        rows = db.execute(query).scalars().all()
+        return {"models": [{"id": row.id, "label": row.label, "profile": row.profile,
+                            "model_kind": row.model_kind, "namespace_iri": row.namespace_iri,
+                            "elements": row.elements_count, "relations": row.relations_count,
+                            "created_at": row.created_at.isoformat() if row.created_at else None}
+                           for row in rows], "count": len(rows)}
+
+
+@router.get("/models/{model_id}")
+def get_model(model_id: str) -> Any:
+    """Карточка модели с ревизиями."""
+    with deps.session() as db:
+        row = db.get(Model, model_id)
+        if row is None:
+            raise err("UOEE-E2007", op_id=model_id)
+        revisions = deps.services(db)["revisions"].list(model_id)
+        return {"id": row.id, "label": row.label, "profile": row.profile, "model_kind": row.model_kind,
+                "namespace_iri": row.namespace_iri, "elements": row.elements_count,
+                "relations": row.relations_count, "source_id": row.source_id,
+                "revisions": [info.to_dict() for info in revisions]}
+
+
+@router.get("/models/{model_id}/revisions")
+def list_revisions(model_id: str) -> Any:
+    """Список ревизий модели."""
+    with deps.session() as db:
+        infos = deps.services(db)["revisions"].list(model_id)
+        return {"revisions": [info.to_dict() for info in infos]}
+
+
+@router.get("/revisions/{revision_id}")
+def get_revision(revision_id: str) -> Any:
+    """Метаданные ревизии и статистика графа."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        row = svc["revisions"].get(revision_id)
+        if row is None:
+            raise err("UOEE-E2007", op_id=revision_id)
+        document = svc["revisions"].load(revision_id)
+        index = GraphIndex(document)
+        return {"id": row.id, "model_id": row.model_id, "rev_no": row.rev_no, "branch": row.branch,
+                "content_hash": row.content_hash, "native_ref": row.native_ref,
+                "parent_revision_id": row.parent_revision_id, "stats": index.stats()}
+
+
+@router.get("/revisions/{revision_id}/graph")
+def get_graph(revision_id: str, limit: int = Query(default=1500, le=5000),
+              kinds: str | None = None, types: str | None = None) -> Any:
+    """Проекция графа для UI (viewport-ограничение)."""
+    with deps.session() as db:
+        document = deps.services(db)["revisions"].load(revision_id)
+        index = GraphIndex(document)
+        projection = index.projection(
+            limit=limit,
+            kinds=kinds.split(",") if kinds else None,
+            types=types.split(",") if types else None,
+        )
+        return projection
+
+
+@router.get("/revisions/{revision_id}/elements")
+def list_elements(revision_id: str, type: str | None = None, q: str | None = None,
+                  limit: int = Query(default=100, le=1000), offset: int = 0) -> Any:
+    """Список элементов ревизии с фильтрами."""
+    with deps.session() as db:
+        document = deps.services(db)["revisions"].load(revision_id)
+        objects = document.objects
+        if type:
+            objects = [obj for obj in objects if obj.canonical_type == type]
+        if q:
+            ranked = search_objects(objects, q, limit=limit + offset)
+            items = ranked[offset:offset + limit]
+            return {"elements": items, "count": len(items), "total": len(ranked)}
+        items = [{"uid": obj.internal_uid, "native_id": obj.native_id, "label": obj.preferred_label,
+                  "type": obj.canonical_type, "native_type": obj.native_type,
+                  "validation_status": obj.validation_status, "mapping_status": obj.mapping_status}
+                 for obj in objects[offset:offset + limit]]
+        return {"elements": items, "count": len(items), "total": len(objects)}
+
+
+@router.get("/revisions/{revision_id}/elements/{uid}")
+def get_element(revision_id: str, uid: str) -> Any:
+    """Паспорт элемента: payload, связи, происхождение."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        document = svc["revisions"].load(revision_id)
+        index = GraphIndex(document)
+        obj = index.objects.get(uid) or index.objects.get(index.resolve(uid) or "")
+        if obj is None:
+            raise err("UOEE-E2007", op_id=uid)
+        return {
+            "element": obj.to_dict(),
+            "neighbors": {
+                "parents": [{"uid": parent, "label": index.label(parent)} for parent in index.parents(obj.internal_uid)],
+                "children": [{"uid": child, "label": index.label(child)} for child in index.children(obj.internal_uid)],
+                "outgoing": [{"kind": edge.kind, "predicate": edge.native_predicate,
+                              "target": index.label(edge.dst_uid)} for edge in index.out_edges.get(obj.internal_uid, [])[:50]],
+                "incoming": [{"kind": edge.kind, "predicate": edge.native_predicate,
+                              "source": index.label(edge.src_uid)} for edge in index.in_edges.get(obj.internal_uid, [])[:50]],
+            },
+            "provenance": svc["provenance"].trace_element(obj.internal_uid),
+        }
+
+
+@router.get("/revisions/{revision_id}/search")
+def search(revision_id: str, q: str, limit: int = Query(default=30, le=200)) -> Any:
+    """Поиск с русской нормализацией и транслитерацией."""
+    with deps.session() as db:
+        document = deps.services(db)["revisions"].load(revision_id)
+        return {"query": q, "results": search_objects(list(document.objects), q, limit=limit)}
+
+
+@router.get("/elements/{uid}/provenance")
+def trace(uid: str) -> Any:
+    """Цепочка происхождения элемента."""
+    with deps.session() as db:
+        return deps.services(db)["provenance"].trace_element(uid)
+
+
+@router.get("/sources")
+def list_sources(limit: int = Query(default=100, le=500)) -> Any:
+    """Список источников."""
+    with deps.session() as db:
+        rows = db.execute(select(Source).order_by(Source.imported_at.desc()).limit(limit)).scalars().all()
+        return {"sources": [{"id": row.id, "filename": row.filename, "size": row.size, "sha256": row.sha256,
+                             "adapter_id": row.adapter_id, "import_profile": row.import_profile,
+                             "object_key": row.object_key,
+                             "imported_at": row.imported_at.isoformat() if row.imported_at else None}
+                            for row in rows]}
+
+
+@router.get("/provenance/verify")
+def verify_provenance(revision_id: str | None = None) -> Any:
+    """Проверка цепочки происхождения."""
+    with deps.session() as db:
+        return deps.services(db)["provenance"].verify(revision_id)

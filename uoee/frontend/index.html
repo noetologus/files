@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UOEE — среда онтологической инженерии</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="app.skip">К основному содержимому</a>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">◈</span>
+    <div>
+      <h1 data-i18n="app.title">UOEE</h1>
+      <p class="subtitle" data-i18n="app.subtitle">Среда онтологической инженерии</p>
+    </div>
+  </div>
+  <div class="topbar-controls">
+    <label class="field">
+      <span data-i18n="app.model">Модель</span>
+      <select id="model-select" aria-label="Модель"></select>
+    </label>
+    <label class="field">
+      <span data-i18n="app.revision">Ревизия</span>
+      <select id="revision-select" aria-label="Ревизия"></select>
+    </label>
+    <input id="global-search" type="search" data-i18n-placeholder="app.search_placeholder"
+           placeholder="Поиск по элементам (рус/лат)" aria-label="Поиск">
+    <button id="lang-toggle" class="ghost" type="button" title="RU / EN">RU</button>
+    <button id="theme-toggle" class="ghost" type="button" title="Тема">◐</button>
+    <button id="help-toggle" class="ghost" type="button" data-i18n-title="app.help" title="Справка">?</button>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Разделы">
+    <ul id="nav-list"></ul>
+    <div class="sidebar-footer">
+      <span id="health-badge" class="badge" data-i18n="app.loading">Загрузка…</span>
+      <span class="version">v1.0 · ТЗ-115</span>
+    </div>
+  </nav>
+  <main id="main" tabindex="-1">
+    <div id="view" class="view"></div>
+  </main>
+  <aside id="help-panel" class="help-panel" hidden>
+    <header>
+      <h2 id="help-title" data-i18n="app.help_title">Справка</h2>
+      <button id="help-close" class="ghost" type="button" aria-label="Закрыть">×</button>
+    </header>
+    <div id="help-body"></div>
+  </aside>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/static/i18n.js"></script>
+<script src="/static/help.js"></script>
+<script src="/static/api.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

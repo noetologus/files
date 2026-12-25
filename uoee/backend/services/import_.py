@@ -137,7 +137,9 @@ class ImportService:
         revision_id = str(applied["result"]["revision_id"])
         document = self.revisions.load(revision_id)
         findings = validate_document(document)
-        loss = adapter.loss_report(_native_ref(candidate, sha256), revision_id)
+        revision_row = self.revisions.get(revision_id)
+        loss = adapter.loss_report(revision_row.native_ref if revision_row else
+                                   _native_ref(candidate, sha256), revision_id)
         capability = adapter.capability_report().model_dump()
         counters.update({"elements": len(document.objects), "edges": len(document.edges),
                          "statements": sum(1 for o in document.objects if o.canonical_type == "Statement"),

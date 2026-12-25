@@ -231,9 +231,11 @@ class OwlFunctionalAdapter(BaseAdapter):
             if not isinstance(node, list) or not node:
                 continue
             head = node[0]
-            if head == "Prefix" and len(node) >= 2 and isinstance(node[1], list) and len(node[1]) >= 2:
-                name = str(node[1][0]).strip(":=")
-                prefixes[name] = str(node[1][1]).strip("<>")
+            if head == "Prefix" and len(node) >= 3:
+                name = str(node[1]).strip(":=")
+                prefixes[name] = str(node[2]).strip("<>")
+            elif head == "Prefix" and len(node) >= 2 and isinstance(node[1], list) and len(node[1]) >= 2:
+                prefixes[str(node[1][0]).strip(":=")] = str(node[1][1]).strip("<>")
             elif head == "Ontology":
                 ontology = node
         if not ontology:

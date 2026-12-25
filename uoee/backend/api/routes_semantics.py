@@ -1,0 +1,309 @@
+"""Извлечение, валидация, сопоставление, композиция, diff, ИИ, экспорт."""
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter, Query
+from fastapi.responses import JSONResponse, Response
+from pydantic import BaseModel, Field
+
+from backend.api import deps
+from backend.services.composition import MODES, CompositionService
+from backend.services.diff import DiffService
+from backend.services.extraction import BOUNDARY_POLICIES, CLOSURE_PRESETS, SEED_PREDICATES, ExtractionRequest
+from backend.services.matching import MatchingService
+
+router = APIRouter(prefix="/api/v1", tags=["semantics"])
+
+
+class SeedModel(BaseModel):
+    """Предикат выделения."""
+
+    predicate: str = Field(description=f"Один из: {', '.join(SEED_PREDICATES)}")
+    params: dict[str, Any] = Field(default_factory=dict)
+
+
+class ExtractionModel(BaseModel):
+    """Запрос извлечения."""
+
+    revision_id: str
+    seeds: list[SeedModel]
+    closure_ops: list[str] = Field(default_factory=list)
+    closure_preset: str | None = None
+    guarantee: str = "G1"
+    boundary_policy: str = "reference"
+    depth: int = 1
+    relation_kinds: list[str] = Field(default_factory=list)
+    custom: dict[str, Any] = Field(default_factory=dict)
+    control_queries: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class ValidationModel(BaseModel):
+    """Запрос валидации."""
+
+    revision_id: str
+    level: str = "L3"
+    mechanisms: list[str] = Field(default_factory=list)
+    queries: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class MatchingModel(BaseModel):
+    """Запрос сопоставления."""
+
+    source_revision_id: str
+    target_revision_id: str
+    threshold: float = 0.8
+    ai_suggestions: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class CompositionModel(BaseModel):
+    """Запрос композиции."""
+
+    revision_ids: list[str]
+    mode: str = "union"
+    priority: list[int] = Field(default_factory=list)
+    sandbox: bool = False
+
+
+class DiffModel(BaseModel):
+    """Запрос diff."""
+
+    source_revision_id: str
+    target_revision_id: str
+
+
+class AiModel(BaseModel):
+    """Запрос ИИ-функции."""
+
+    function: str
+    revision_id: str
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+
+class AiPipelineModel(BaseModel):
+    """Конвейер ИИ-функций."""
+
+    revision_id: str
+    steps: list[dict[str, Any]]
+
+
+@router.get("/extraction/options")
+def extraction_options() -> Any:
+    """Справочник: предикаты, замыкания, пресеты, политики, гарантии."""
+    return {"seeds": list(SEED_PREDICATES), "closures": list(CLOSURE_PRESETS), "presets": CLOSURE_PRESETS,
+            "boundary_policies": list(BOUNDARY_POLICIES), "guarantees": ["G0", "G1", "G2", "G3"]}
+
+
+@router.post("/extraction/preview")
+def extraction_preview(body: ExtractionModel) -> Any:
+    """Фаза 1: модуль, гарантия, потери, impact — без мутации."""
+    with deps.session() as db:
+        svc = deps.services(db)["extraction"]
+        request = ExtractionRequest(seeds=[seed.model_dump() for seed in body.seeds],
+                                    closure_ops=body.closure_ops, closure_preset=body.closure_preset,
+                                    guarantee=body.guarantee, boundary_policy=body.boundary_policy,
+                                    depth=body.depth, relation_kinds=body.relation_kinds,
+                                    custom=body.custom)
+        preview = svc.preview(body.revision_id, request, control_queries=body.control_queries)
+        payload = preview.to_dict()
+        payload["extraction_rules"] = preview.extraction_rules
+        return payload
+
+
+@router.post("/extraction/apply")
+def extraction_apply(body: ExtractionModel) -> Any:
+    """Фаза 2: создаёт ревизию модуля и Module Artifact."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        request = ExtractionRequest(seeds=[seed.model_dump() for seed in body.seeds],
+                                    closure_ops=body.closure_ops, closure_preset=body.closure_preset,
+                                    guarantee=body.guarantee, boundary_policy=body.boundary_policy,
+                                    depth=body.depth, relation_kinds=body.relation_kinds,
+                                    custom=body.custom)
+        preview = svc["extraction"].preview(body.revision_id, request,
+                                           control_queries=body.control_queries)
+        if preview.blocking:
+            return JSONResponse(status_code=409, content={
+                "code": "UOEE-E3006", "message_ru": "Извлечение заблокировано неразрешёнными зависимостями.",
+                "diagnostics": preview.diagnostics})
+        revision = svc["revisions"].get(body.revision_id)
+        result = svc["extraction"].apply(preview, source_revision_id=body.revision_id,
+                                        model_id=revision.model_id if revision else "")
+        result["preview"] = preview.to_dict()
+        return result
+
+
+@router.post("/operations/hide")
+def operation_hide(body: dict[str, Any]) -> Any:
+    """Скрытие: только представление, ревизия не создаётся."""
+    with deps.session() as db:
+        return deps.services(db)["extraction"].hide(str(body.get("revision_id")), list(body.get("uids") or []))
+
+
+@router.post("/operations/filter")
+def operation_filter(body: dict[str, Any]) -> Any:
+    """Фильтр представления."""
+    with deps.session() as db:
+        return deps.services(db)["extraction"].filter_view(str(body.get("revision_id")),
+                                                           types=body.get("types"), kinds=body.get("kinds"))
+
+
+@router.post("/operations/remove")
+def operation_remove(body: dict[str, Any]) -> Any:
+    """Удаление: новая ревизия без объектов + отчёт о потерях."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        outcome = svc["extraction"].remove(str(body.get("revision_id")), list(body.get("uids") or []))
+        source = svc["revisions"].get(str(body.get("revision_id")))
+        revision = svc["revisions"].create(model_id=source.model_id if source else "",
+                                           objects=outcome["objects"], edges=outcome["edges"],
+                                           parent_revision_id=source.id if source else None)
+        return {"revision_id": revision.id, "loss_report": outcome["loss_report"],
+                "changes": outcome["changes"], "elements": len(outcome["objects"])}
+
+
+@router.post("/operations/deprecate")
+def operation_deprecate(body: dict[str, Any]) -> Any:
+    """Пометка deprecated."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        outcome = svc["extraction"].deprecate(str(body.get("revision_id")), list(body.get("uids") or []))
+        source = svc["revisions"].get(str(body.get("revision_id")))
+        revision = svc["revisions"].create(model_id=source.model_id if source else "",
+                                           objects=outcome["objects"], edges=outcome["edges"],
+                                           parent_revision_id=source.id if source else None)
+        return {"revision_id": revision.id, "changes": outcome["changes"]}
+
+
+@router.post("/operations/replace")
+def operation_replace(body: dict[str, Any]) -> Any:
+    """Замена элемента с таблицей соответствия."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        outcome = svc["extraction"].replace(str(body.get("revision_id")), str(body.get("old_uid")),
+                                            str(body.get("new_uid")))
+        source = svc["revisions"].get(str(body.get("revision_id")))
+        revision = svc["revisions"].create(model_id=source.model_id if source else "",
+                                           objects=outcome["objects"], edges=outcome["edges"],
+                                           parent_revision_id=source.id if source else None)
+        return {"revision_id": revision.id, "mapping_table": outcome["mapping_table"],
+                "changes": outcome["changes"]}
+
+
+@router.post("/validation/run")
+def validation_run(body: ValidationModel) -> Any:
+    """Валидация ревизии: 4 механизма и уровни L0–L11."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        revision = svc["revisions"].get(body.revision_id)
+        report = svc["validation"].run(body.revision_id, level=body.level,
+                                       mechanisms=body.mechanisms or None, queries=body.queries or None,
+                                       native_ref=revision.native_ref if revision else None)
+        return report.to_dict()
+
+
+@router.post("/matching/run")
+def matching_run(body: MatchingModel) -> Any:
+    """Каскад сопоставления S1–S8 с карточками кандидатов."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        source = svc["revisions"].load(body.source_revision_id)
+        target = svc["revisions"].load(body.target_revision_id)
+        return MatchingService().run(source, target, threshold=body.threshold,
+                                     ai_suggestions=body.ai_suggestions)
+
+
+@router.post("/matching/decide")
+def matching_decide(body: dict[str, Any]) -> Any:
+    """Решение по конфликту сопоставления."""
+    service = MatchingService()
+    return service.decide(str(body.get("conflict_id")), str(body.get("resolution")),
+                          note=str(body.get("note", "")))
+
+
+@router.post("/composition/preview")
+def composition_preview(body: CompositionModel) -> Any:
+    """Композиция: режимы union/intersection/overlay/priority."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        documents = [svc["revisions"].load(revision_id) for revision_id in body.revision_ids]
+        if body.sandbox or body.mode == "sandbox":
+            return CompositionService().sandbox(documents, "sandbox")
+        result = CompositionService().compose(documents, body.mode, priority=body.priority or None)
+        return {"mode": result["mode"], "stats": result["stats"], "conflicts": result["conflicts"],
+                "mapping_table": result["mapping_table"][:500],
+                "sample": [{"native_id": obj.native_id, "type": obj.canonical_type}
+                           for obj in result["objects"][:50]]}
+
+
+@router.post("/composition/sandbox")
+def composition_sandbox(body: CompositionModel) -> Any:
+    """Песочница: 10 артефактов и 8 оценок без изменения продакшна."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        documents = [svc["revisions"].load(revision_id) for revision_id in body.revision_ids]
+        return CompositionService().sandbox(documents, body.mode if body.mode in MODES else "sandbox")
+
+
+@router.post("/diff")
+def diff(body: DiffModel) -> Any:
+    """Семантический diff двух ревизий."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        return DiffService().compute(svc["revisions"].load(body.source_revision_id),
+                                     svc["revisions"].load(body.target_revision_id))
+
+
+@router.get("/ai/functions")
+def ai_functions() -> Any:
+    """Справочник ИИ-функций."""
+    from backend.services.ai import FUNCTIONS, MUTATING
+
+    return {"functions": list(FUNCTIONS), "mutating": sorted(MUTATING),
+            "model": "uoee-heuristic-v1", "llm_configured": False}
+
+
+@router.post("/ai/run")
+def ai_run(body: AiModel) -> Any:
+    """Одна ИИ-функция (журнал + подтверждение для мутирующих)."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        document = svc["revisions"].load(body.revision_id)
+        return svc["ai"].run(body.function, body.payload, document).to_dict()
+
+
+@router.post("/ai/pipeline")
+def ai_pipeline(body: AiPipelineModel) -> Any:
+    """Конвейер ИИ-функций."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        document = svc["revisions"].load(body.revision_id)
+        return svc["ai"].pipeline(body.steps, document)
+
+
+@router.post("/ai/approve")
+def ai_approve(body: dict[str, Any]) -> Any:
+    """Подтверждение предложения ИИ."""
+    with deps.session() as db:
+        return deps.services(db)["ai"].approve(str(body.get("ledger_id")), approved=bool(body.get("approved", True)),
+                                               actor=str(body.get("actor", "agent")))
+
+
+@router.get("/export/formats")
+def export_formats() -> Any:
+    """Доступные форматы экспорта."""
+    return {"formats": ["rdf.turtle", "rdf.ntriples", "rdf.nquads", "rdf.trig", "rdf.jsonld", "rdf.xml",
+                        "owl.rdfxml", "owl.functional", "dtdl.v3", "jsonschema.2020-12", "csv.tabular",
+                        "uoee.custom", "zip", "cim.iec61970", "integract.v9"]}
+
+
+@router.get("/export/{revision_id}")
+def export(revision_id: str, format_id: str = Query(default="rdf.turtle"),
+           download: bool = False) -> Any:
+    """Экспорт ревизии с проверкой round-trip."""
+    with deps.session() as db:
+        result = deps.services(db)["export"].export(revision_id, format_id)
+        if download:
+            return Response(content=result["content"], media_type=result["media_type"],
+                            headers={"Content-Disposition": f'attachment; filename="{result["filename"]}"'})
+        return result

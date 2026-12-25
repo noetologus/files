@@ -271,15 +271,34 @@ class AITaskRow(Base):
 class JobRow(Base):
     __tablename__ = "job"
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    workspace_id: Mapped[str | None] = mapped_column(String(36))
     kind: Mapped[str] = mapped_column(Text, nullable=False)
     state: Mapped[str] = mapped_column(Text, nullable=False)
     progress: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     counters: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    params: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    steps: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    error: Mapped[str | None] = mapped_column(Text)
     diagnostics: Mapped[list | None] = mapped_column(JSON)
     cancel_requested: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     result_ref: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(nullable=False, default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column()
+
+
+class AiLedgerRow(Base):
+    __tablename__ = "ai_ledger"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    operation_id: Mapped[str | None] = mapped_column(String(36))
+    function: Mapped[str] = mapped_column(Text, nullable=False)
+    request: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    response: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    model: Mapped[str] = mapped_column(Text, nullable=False, default="uoee-heuristic-v1")
+    confidence: Mapped[float | None] = mapped_column(Float)
+    approval_state: Mapped[str] = mapped_column(Text, nullable=False, default="auto")
+    approved_by: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(nullable=False, default=utcnow)
 
 
 class AuditLogRow(Base):
