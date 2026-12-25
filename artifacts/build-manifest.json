@@ -525,8 +525,8 @@
     },
     {
       "path": "assets-manifest.json",
-      "size": 61323,
-      "sha256": "49b6728e6e362c3e370bd1a23828bac6c4a27e44b447691b2af11d99a0cffa02"
+      "size": 61324,
+      "sha256": "6f8d14cef43bd458d15514997e3207a103bc1d0125383d10d569d8e8d9de9088"
     },
     {
       "path": "assets/adapters/clipboard.js",
@@ -4096,6 +4096,6 @@
   ],
   "counts": {
     "files": 818,
-    "bytes": 42496786
+    "bytes": 42496787
   }
 }

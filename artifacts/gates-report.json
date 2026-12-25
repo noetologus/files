@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-25T13:27:56.681331+00:00",
+ "at": "2026-12-25T13:32:02.624432+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -58,9 +58,9 @@
   },
   {
    "gate": "dist-parity",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "[FAIL] DIST-STALE · dist/ does not exist — run python3 tools/deploy-site.py --dest dist --force"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DIST PARITY PASSED · 12 named modules, 345 referenced assets, fresh build identical · dist manifest 9e5d0c887498"
   },
   {
    "gate": "error-codes",
@@ -144,7 +144,7 @@
    "gate": "build-manifest",
    "status": "FAIL",
    "rc": 1,
-   "detail": "BUILD MANIFEST CHECK FAILED · 5 problem(s)"
+   "detail": "BUILD MANIFEST CHECK FAILED · 1 problem(s)"
   },
   {
    "gate": "lint",
@@ -204,13 +204,13 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 184 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 181 ms"
   },
   {
    "gate": "audit-static",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "STATIC AUDIT FAILED · 1 high-confidence defect(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "STATIC AUDIT PASSED · 89 warning(s) recorded for the audit"
   },
   {
    "gate": "interface",
@@ -220,9 +220,9 @@
   },
   {
    "gate": "asset-versions",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "ASSET VERSION CHECK FAILED · 1 stale file(s), 0 unresolved ref(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "ASSET VERSION CHECK PASSED · 207 files carry a content-hash ?v="
   },
   {
    "gate": "security",
@@ -406,9 +406,9 @@
   },
   {
    "gate": "api-map",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "API_MAP STALE · /workspace/project/files/API_MAP.md differs from a fresh scan; run node tools/api-map.js"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "API_MAP CHECK PASSED · 127 namespaces · 0 load error(s)"
   },
   {
    "gate": "wb-store",
@@ -478,9 +478,9 @@
   },
   {
    "gate": "v301-hardening",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "Node.js v24.22.3"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "V30.1 HARDENING · 11 checks passed"
   },
   {
    "gate": "llm-qwen",
@@ -532,33 +532,33 @@
   },
   {
    "gate": "package manifest + coverage",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "PACKAGE CHECK FAILED · 5 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PACKAGE CHECK PASSED · 176 js modules with sha256, 5 artifacts fresh"
   },
   {
    "gate": "archive completeness",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "[FAIL] archive-check: no archives found for this tree (expected u3ve-model-stand-v32.zip, u3ve-solver-plus-v32.zip; run python3 tools/package.py)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete"
   },
   {
    "gate": "deploy tree links",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "DEPLOY CHECK FAILED - 17"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEPLOY CHECK PASSED"
   },
   {
    "gate": "deploy-check",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "[FAIL] deploy tree not found: /workspace/project/files/dist"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEPLOY CHECK PASSED · 429 local references, 17 page(s), manifest complete"
   },
   {
    "gate": "deploy tree fresh",
    "status": "PASS",
    "rc": 0,
-   "detail": "SKIP dist/ is not built"
+   "detail": "DEPLOY FRESHNESS PASSED · 291 files match a fresh build"
   },
   {
    "gate": "embed bundle freshness",
@@ -573,6 +573,6 @@
    "detail": "--fast given, 19 gates not run"
   }
  ],
- "failed": 10,
+ "failed": 1,
  "skipped": 1
 }
