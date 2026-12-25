@@ -42,7 +42,7 @@ def canonical_rdf_digest(graph: Any) -> str:
     """Канонический дайджест RDF-датасета (изоморфизм blank nodes)."""
     from rdflib.compare import to_isomorphic
 
-    return to_isomorphic(graph).graph_digest()
+    return format(to_isomorphic(graph).graph_digest(), "x")
 
 
 def short_hash(value: str, length: int = 12) -> str:

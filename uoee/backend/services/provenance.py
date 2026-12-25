@@ -1,0 +1,157 @@
+"""Сервис происхождения: запись цепочки и её проверка (Test G)."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any, Iterable
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from backend.core.identity import uuid7
+from backend.core.provenance import GENESIS, compute_entry_hash, verify_chain
+from backend.db.models import ProvRecord, ProvStatement
+
+
+def _iso(value: datetime) -> str:
+    """Каноническая ISO-8601 форма (UTC, микросекунды, Z) — одинаковая при записи и проверке."""
+    return value.astimezone(timezone.utc).replace(tzinfo=None).isoformat(timespec="microseconds") + "Z"
+
+
+def _as_dt(value: str) -> datetime:
+    """Преобразует ISO-8601 в datetime (для колонки БД)."""
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return datetime.now(timezone.utc)
+
+
+class ProvenanceService:
+    """Пишет prov_record/prov_statement с цепочкой хешей."""
+
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def _last(self) -> ProvRecord | None:
+        return self.session.execute(
+            select(ProvRecord).order_by(ProvRecord.seq.desc()).limit(1)
+        ).scalar_one_or_none()
+
+    def record(self, *, subject_kind: str, subject_uid: str | None = None, revision_id: str | None = None,
+               source_id: str | None = None, native_locator: str | None = None,
+               operation_id: str | None = None, agent: str = "uoee", actor: str = "agent") -> str:
+        """Добавляет запись происхождения и возвращает её id."""
+        last = self._last()
+        prev_hash = last.entry_hash if last else GENESIS
+        seq = (last.seq + 1) if last else 1
+        entry = {
+            "id": uuid7(),
+            "revision_id": revision_id,
+            "subject_uid": subject_uid,
+            "subject_kind": subject_kind,
+            "source_id": source_id,
+            "native_locator": native_locator,
+            "operation_id": operation_id,
+            "agent": agent,
+            "actor": actor,
+            "ts": _iso(datetime.now(timezone.utc)),
+        }
+        entry_hash = compute_entry_hash(prev_hash, entry)
+        row = ProvRecord(**{**entry, "ts": _as_dt(str(entry["ts"]))}, prev_hash=prev_hash,
+                         entry_hash=entry_hash, seq=seq)
+        self.session.add(row)
+        self.session.flush()
+        return str(entry["id"])
+
+    def record_batch(self, entries: Iterable[dict[str, Any]]) -> list[str]:
+        """Пакетная запись с непрерывной цепочкой (для больших импортов)."""
+        last = self._last()
+        prev_hash = last.entry_hash if last else GENESIS
+        seq = (last.seq + 1) if last else 1
+        ids: list[str] = []
+        for entry in entries:
+            item = {
+                "id": entry.get("id") or uuid7(),
+                "revision_id": entry.get("revision_id"),
+                "subject_uid": entry.get("subject_uid"),
+                "subject_kind": entry.get("subject_kind", "element"),
+                "source_id": entry.get("source_id"),
+                "native_locator": entry.get("native_locator"),
+                "operation_id": entry.get("operation_id"),
+                "agent": entry.get("agent", "uoee"),
+                "actor": entry.get("actor", "agent"),
+                "ts": _iso(_as_dt(entry["ts"])) if entry.get("ts") else _iso(datetime.now(timezone.utc)),
+            }
+            digest = compute_entry_hash(prev_hash, item)
+            self.session.add(ProvRecord(**{**item, "ts": _as_dt(str(item["ts"]))}, prev_hash=prev_hash,
+                                        entry_hash=digest, seq=seq))
+            ids.append(str(item["id"]))
+            prev_hash = digest
+            seq += 1
+        self.session.flush()
+        return ids
+
+    def add_statement(self, prov_id: str, *, subject: str, predicate: str, object_: str,
+                      graph: str | None = None, native_locator: str | None = None) -> None:
+        """Добавляет утверждение уровня элемента (statement-level provenance)."""
+        self.session.add(ProvStatement(id=uuid7(), prov_id=prov_id, subject=subject, predicate=predicate,
+                                       object=object_, graph=graph, native_locator=native_locator))
+
+    def chain(self, revision_id: str | None = None) -> list[dict[str, Any]]:
+        """Возвращает цепочку записей (по ревизии или всю)."""
+        query = select(ProvRecord).order_by(ProvRecord.seq)
+        if revision_id:
+            query = query.where(ProvRecord.revision_id == revision_id)
+        rows = self.session.execute(query).scalars().all()
+        return [
+            {
+                "id": row.id,
+                "revision_id": row.revision_id,
+                "subject_uid": row.subject_uid,
+                "subject_kind": row.subject_kind,
+                "source_id": row.source_id,
+                "native_locator": row.native_locator,
+                "operation_id": row.operation_id,
+                "agent": row.agent,
+                "actor": row.actor,
+                "ts": _iso(row.ts) if row.ts else "",
+                "prev_hash": row.prev_hash,
+                "entry_hash": row.entry_hash,
+            }
+            for row in rows
+        ]
+
+    def verify(self, revision_id: str | None = None) -> dict[str, Any]:
+        """Проверяет целостность цепочки."""
+        chain = self.chain(revision_id)
+        ok, broken = verify_chain(chain)
+        return {"valid": ok, "broken_id": broken, "entries": len(chain)}
+
+    def statements_for(self, prov_id: str) -> list[dict[str, Any]]:
+        """Утверждения, привязанные к записи."""
+        rows = self.session.execute(
+            select(ProvStatement).where(ProvStatement.prov_id == prov_id)
+        ).scalars().all()
+        return [
+            {"subject": r.subject, "predicate": r.predicate, "object": r.object,
+             "graph": r.graph, "native_locator": r.native_locator}
+            for r in rows
+        ]
+
+    def trace_element(self, uid: str) -> dict[str, Any]:
+        """Цепочка элемент → файл → native_id → ревизия → утверждение."""
+        row = self.session.execute(
+            select(ProvRecord).where(ProvRecord.subject_uid == uid)
+        ).scalars().first()
+        if row is None:
+            return {"found": False, "element": uid}
+        return {
+            "found": True,
+            "element": uid,
+            "prov_id": row.id,
+            "source_id": row.source_id,
+            "native_locator": row.native_locator,
+            "revision_id": row.revision_id,
+            "operation_id": row.operation_id,
+            "entry_hash": row.entry_hash,
+            "statements": self.statements_for(row.id),
+        }

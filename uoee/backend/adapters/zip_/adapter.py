@@ -1,0 +1,165 @@
+"""ZIP-пакет: лимиты §15.3, запрет traversal/абсолютных путей, список модулей."""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import zipfile
+from typing import Any, Iterator
+
+from backend.adapters.base import AdapterSpec, BaseAdapter, local_name
+from backend.core.errors import err
+from backend.ir.builder import RawEdge, RawObject
+from backend.ports.adapter import (
+    DependencyDecl,
+    DetectResult,
+    Diagnostic,
+    ExportArtifact,
+    InspectResult,
+    LossItem,
+    LossReport,
+    ParseOptions,
+    ParseResult,
+    SourceRef,
+    Statement,
+    ValidationRunModel,
+)
+
+
+class ZipAdapter(BaseAdapter):
+    """Контейнер ZIP: распаковка с лимитами, манифест, без исполнения содержимого."""
+
+    spec = AdapterSpec(
+        id="zip", version="1.0.0", formats=["zip"], standard_versions=["ZIP (PKWARE)"],
+        supported=["multi_file", "nested_dirs", "manifest"], partial=["nested_archives"],
+        unsupported=["encrypted_archives"], completeness=1.0, reverse_export="none",
+        reasoning_profile=None,
+    )
+
+    def detect_format(self, src: SourceRef) -> DetectResult:
+        """Определяет ZIP по расширению и сигнатуре PK."""
+        data = self.read_source(src)[:4]
+        if not src.filename.lower().endswith(".zip") and data[:2] != b"PK":
+            raise err("UOEE-E1001", format_id=src.filename)
+        return DetectResult(format_id="zip", format_version="2.0", confidence=0.95,
+                            model_kind="information_model", evidence=["сигнатура PK"])
+
+    def _entries(self, src: SourceRef) -> list[dict[str, Any]]:
+        data = self.read_source(src)
+        limits = self.ctx.settings
+        try:
+            archive = zipfile.ZipFile(io.BytesIO(data))
+        except zipfile.BadZipFile as exc:
+            raise err("UOEE-E1002", line=1, detail=f"повреждённый ZIP: {exc}") from exc
+        infos = archive.infolist()
+        if len(infos) > limits.max_zip_files:
+            raise err("UOEE-E4001", what="файлов в ZIP", value=str(len(infos)))
+        total = sum(info.file_size for info in infos)
+        if total > limits.max_zip_unpacked:
+            raise err("UOEE-E4001", what="распакованный размер", value=str(total))
+        if len(data) and total / max(1, len(data)) > limits.max_zip_ratio:
+            raise err("UOEE-E4002", ratio=round(total / max(1, len(data)), 1))
+        entries: list[dict[str, Any]] = []
+        for info in infos:
+            name = info.filename
+            if name.startswith(("/", "\\")) or ".." in name.replace("\\", "/").split("/"):
+                raise err("UOEE-E4003", path=name)
+            if info.is_dir():
+                continue
+            payload = archive.read(info)
+            entries.append({"name": name, "size": len(payload), "sha256": hashlib.sha256(payload).hexdigest(),
+                            "text": payload.decode("utf-8", errors="replace")[:20000]})
+        return entries
+
+    def inspect_source(self, src: SourceRef) -> InspectResult:
+        """Осмотр пакета: файлы, общий размер."""
+        entries = self._entries(src)
+        return InspectResult(files=len(entries), namespaces=[], estimated_elements=len(entries),
+                             dependencies=[e["name"] for e in entries], warnings=[])
+
+    def extract_metadata(self, src: SourceRef) -> dict[str, Any]:
+        """Метаданные пакета."""
+        entries = self._entries(src)
+        return {"format_id": "zip", "files": len(entries), "sha256": src.sha256,
+                "total_size": sum(e["size"] for e in entries)}
+
+    def parse_native(self, src: SourceRef, opt: ParseOptions) -> ParseResult:
+        """Сохраняет манифест и текстовые превью файлов."""
+        entries = self._entries(src)
+        native_ref = f"zip-{src.sha256[:16]}"
+        payload = json.dumps({"entries": entries}, ensure_ascii=False).encode("utf-8")
+        self.ctx.native.save(native_ref, adapter_id=self.id, format_id="zip", media="application/zip",
+                             meta={"sha256": src.sha256, "files": len(entries)}, payload=payload)
+        return ParseResult(native_model_ref=native_ref, elements_count=len(entries),
+                           statements_count=len(entries), unknown_constructs=[])
+
+    def validate_native(self, native_ref: str) -> ValidationRunModel:
+        """Проверка пакета: наличие файлов и уникальность имён."""
+        record = self.ctx.native.load(native_ref)
+        entries = json.loads(record.payload.decode("utf-8")).get("entries", [])
+        names = [entry["name"] for entry in entries]
+        findings: list[Diagnostic] = []
+        if not entries:
+            findings.append(Diagnostic(code="UOEE-E1004", severity="error", message_ru="Пакет пуст."))
+        if len(names) != len(set(names)):
+            findings.append(Diagnostic(code="UOEE-E3002", severity="warning",
+                                       message_ru="В пакете есть файлы с одинаковыми именами."))
+        return ValidationRunModel(engine="zipfile", profile=None,
+                                  status="warning" if findings else "valid", findings=findings,
+                                  covered_constructs=["zip"], not_covered=[])
+
+    def extract_dependencies(self, native_ref: str) -> list[DependencyDecl]:
+        """Файлы пакета как зависимости."""
+        record = self.ctx.native.load(native_ref)
+        entries = json.loads(record.payload.decode("utf-8")).get("entries", [])
+        return [DependencyDecl(target_iri=entry["name"], resolution="local_copy", sha256=entry["sha256"])
+                for entry in entries]
+
+    def iter_statements(self, native_ref: str) -> Iterator[Statement]:
+        """Файлы пакета как утверждения."""
+        record = self.ctx.native.load(native_ref)
+        for entry in json.loads(record.payload.decode("utf-8")).get("entries", []):
+            yield Statement(s=entry["name"], p="zip:sha256", o=entry["sha256"], o_kind="literal")
+
+    def project_to_ir(self, native_ref: str, profile: str) -> Iterator[RawObject | RawEdge]:
+        """Проекция: пакет → модуль, файлы → концепты."""
+        record = self.ctx.native.load(native_ref)
+        entries = json.loads(record.payload.decode("utf-8")).get("entries", [])
+        package_iri = f"urn:uoee:zip:{record.meta.get('sha256', '')[:16]}"
+        yield RawObject(canonical_type="Module", native_id=package_iri, native_type="zip:package",
+                        payload={"manifest": [entry["name"] for entry in entries],
+                                 "guarantee_level": "G0", "extraction_rules": {"kind": "zip"}},
+                        namespace_iri="urn:uoee:zip", preferred_label="Пакет ZIP",
+                        signature=[package_iri], native_locator="zip")
+        for entry in entries:
+            iri = f"{package_iri}#{entry['name']}"
+            yield RawObject(canonical_type="Concept", native_id=iri, native_type="zip:entry",
+                            payload={"iri": iri, "path": entry["name"], "size": entry["size"],
+                                     "sha256": entry["sha256"]},
+                            namespace_iri="urn:uoee:zip", preferred_label=local_name(entry["name"]),
+                            signature=[iri, package_iri], deps_hard=[package_iri],
+                            native_locator=f"zip:{entry['name']}")
+            yield RawEdge(kind="dependency", src=iri, dst=package_iri, native_predicate="in_package",
+                          interpretation="файл пакета")
+
+    def export_native(self, ir_revision: str, target_format: str) -> ExportArtifact:
+        """Экспорт манифеста пакета (содержимое не пересобирается)."""
+        doc = self.ir_document(ir_revision)
+        manifest = [{"path": obj.payload.get("path"), "sha256": obj.payload.get("sha256")}
+                    for obj in doc.objects if obj.native_type == "zip:entry"]
+        content = json.dumps({"manifest": manifest}, ensure_ascii=False, indent=1)
+        return ExportArtifact(format_id="zip", filename="manifest.json", content=content,
+                              sha256=hashlib.sha256(content.encode()).hexdigest(),
+                              media_type="application/json")
+
+    def loss_report(self, native_ref: str, ir_revision: str) -> LossReport:
+        """Отчёт о потерях: бинарное содержимое не переносится в IR."""
+        record = self.ctx.native.load(native_ref)
+        entries = json.loads(record.payload.decode("utf-8")).get("entries", [])
+        items = [LossItem(category="binary_content", detail=f"Файл {entry['name']} хранится только как ссылка",
+                          criticality="low") for entry in entries if not entry["name"].endswith(
+                              (".ttl", ".owl", ".json", ".csv", ".ofn", ".xml", ".html"))]
+        return LossReport(adapter_id=self.id, native_ref=native_ref, ir_revision=ir_revision,
+                          lossless=not items, items=items,
+                          summary={"files": len(entries), "binary": len(items)},
+                          notes=["Каждый файл импортируется отдельно своим адаптером."])

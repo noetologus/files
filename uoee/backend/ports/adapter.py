@@ -135,6 +135,7 @@ class ExportArtifact(BaseModel):
     sha256: str
     media_type: str = "text/plain"
     roundtrip_isomorphic: bool | None = None
+    digest: str | None = None
 
 
 class ValidationRunModel(BaseModel):
