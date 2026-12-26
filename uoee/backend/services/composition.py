@@ -73,7 +73,11 @@ class CompositionService:
                         })
                         if mode == "priority":
                             continue
-        objects = [obj for obj, _index in keyed.values()]
+        # Копии: интегрированная версия не должна делить объекты с исходными
+        # документами (они живут в кэше ревизий и обязаны остаться неизменными).
+        objects = [replace(obj, deps_hard=list(obj.deps_hard), deps_soft=list(obj.deps_soft),
+                           signature=list(obj.signature))
+                   for obj, _index in keyed.values()]
         if requested_mode == "normalized_merge":
             objects = [replace(obj, preferred_label=(obj.preferred_label or "").strip()) for obj in objects]
         by_identity = {obj.identity_key: obj for obj in objects}
