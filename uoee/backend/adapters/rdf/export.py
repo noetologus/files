@@ -46,6 +46,14 @@ def media_type_for(format_id: str) -> str:
     return MEDIA_TYPES.get(format_id, "text/plain")
 
 
+def _term(value: str) -> Any:
+    """Терм из payload: n3-строка (`<iri>`, литерал, bnode) или голый IRI функционального синтаксиса."""
+    text = str(value)
+    if text.startswith(("<", '"', "'", "_:")):
+        return from_n3(text)
+    return URIRef(text)
+
+
 def typed_triples(doc: Any) -> list[tuple[Any, Any, Any]]:
     from rdflib.util import from_n3
 
@@ -86,22 +94,22 @@ def typed_triples(doc: Any) -> list[tuple[Any, Any, Any]]:
                 triples.append((iri, SKOS.prefLabel, Literal(obj.preferred_label, lang="ru")))
         elif obj.canonical_type == "Axiom":
             axiom_type = payload.get("axiom_type")
-            terms = payload.get("terms", [])
+            terms = [_term(value) for value in payload.get("terms", [])]
             if axiom_type in ("SubClassOf", "EquivalentClasses", "DisjointClasses", "SubObjectPropertyOf",
                               "EquivalentObjectProperties", "DisjointObjectProperties",
                               "InverseObjectProperties") and len(terms) >= 2:
                 predicate = axiom_pred.get(axiom_type)
                 if predicate is not None:
-                    triples.append((from_n3(terms[0]), predicate, from_n3(terms[1])))
+                    triples.append((terms[0], predicate, terms[1]))
             elif axiom_type in ("ObjectPropertyDomain", "ObjectPropertyRange") and len(terms) >= 2:
                 predicate = axiom_pred.get(axiom_type)
                 if predicate is not None:
-                    triples.append((from_n3(terms[0]), predicate, from_n3(terms[1])))
+                    triples.append((terms[0], predicate, terms[1]))
             elif axiom_type in CHARACTERISTICS.values() and terms:
                 rdf_type = next(k for k, v in CHARACTERISTICS.items() if v == axiom_type)
-                triples.append((from_n3(terms[0]), RDF.type, rdf_type))
+                triples.append((terms[0], RDF.type, rdf_type))
         elif obj.canonical_type == "AnnotationAssertion":
-            target = from_n3(payload["target"]) if payload["target"].startswith("<") else URIRef(payload["target"])
+            target = _term(payload["target"])
             predicate = URIRef(payload["property_iri"])
             value = payload["value"]
             literal = Literal(value, lang=payload.get("lang")) if isinstance(value, str) else Literal(value)

@@ -94,6 +94,17 @@ LOSSY_PREDICATES = {
     OWL.minQualifiedCardinality: "owl:minQualifiedCardinality",
     OWL.maxQualifiedCardinality: "owl:maxQualifiedCardinality",
 }
+RESTRICTION_QUANTIFIERS = {
+    OWL.someValuesFrom: ("some_values_from", False),
+    OWL.allValuesFrom: ("all_values_from", False),
+    OWL.hasValue: ("has_value", False),
+    OWL.minCardinality: ("min_cardinality", True),
+    OWL.maxCardinality: ("max_cardinality", True),
+    OWL.cardinality: ("exact_cardinality", True),
+    OWL.minQualifiedCardinality: ("min_cardinality", True),
+    OWL.maxQualifiedCardinality: ("max_cardinality", True),
+    OWL.qualifiedCardinality: ("exact_cardinality", True),
+}
 CHARACTERISTICS = {
     OWL.FunctionalProperty: "FunctionalObjectProperty",
     OWL.InverseFunctionalProperty: "InverseFunctionalObjectProperty",
@@ -270,8 +281,11 @@ class RdfAdapter(BaseAdapter):
 
     def _lossy_constructs(self, graph: Graph) -> list[UnknownConstruct]:
         """Конструкции OWL, которые IR не представляет (основание §11.2)."""
+        nodes = self._restriction_nodes(graph)
         counts: dict[str, int] = {}
-        for _s, p, _o in graph:
+        for s, p, _o in graph:
+            if s in nodes:
+                continue
             label = LOSSY_PREDICATES.get(p) if isinstance(p, URIRef) else None
             if label:
                 counts[label] = counts.get(label, 0) + 1
@@ -504,6 +518,7 @@ class RdfAdapter(BaseAdapter):
                 emitted.add(subject)
         yield from self._namespaces(graph)
         yield from self._axioms(graph)
+        yield from self._restrictions(graph)
         yield from self._imports(graph)
         yield from self._annotation_assertions(graph, emitted)
         yield from self._statements(graph)
@@ -537,14 +552,9 @@ class RdfAdapter(BaseAdapter):
             if axiom_type is None:
                 continue
             if isinstance(o, BNode):
-                inner = " ".join(sorted(" ".join(n3(part) for part in triple)
-                                        for triple in graph.triples((o, None, None))))
-                serialization = f"{axiom_type}({s.n3()} ObjectSomeValuesFrom(... {inner}))"
-                axiom_type = "Restriction"
-                terms = [n3(s), n3(o)]
-            else:
-                serialization = f"{axiom_type}({n3(s)} {n3(o)})"
-                terms = [n3(s), n3(o)]
+                continue  # ограничения на bnode разбирает _restrictions(), дубль не нужен
+            serialization = f"{axiom_type}({n3(s)} {n3(o)})"
+            terms = [n3(s), n3(o)]
             yield RawObject(
                 canonical_type="Axiom",
                 native_id=self._axiom_id(axiom_type, terms),
@@ -569,6 +579,74 @@ class RdfAdapter(BaseAdapter):
                     native_locator=f"triple:{s.n3()} a {name}",
                 )
 
+    def _restriction_nodes(self, graph: Graph) -> set[Any]:
+        """bnode-узлы ограничений: объекты subClassOf, типы индивидов, пересечения."""
+        nodes = {o for _s, _p, o in graph.triples((None, RDFS.subClassOf, None)) if isinstance(o, BNode)}
+        nodes |= {o for _s, _p, o in graph.triples((None, RDF.type, None)) if isinstance(o, BNode)}
+        nodes |= {o for _s, _p, o in graph.triples((None, OWL.intersectionOf, None)) if isinstance(o, BNode)}
+        return nodes
+
+    def _restriction_view(self, graph: Graph, node: Any) -> dict[str, Any] | None:
+        """Структурное описание ограничения: свойство, квантор, наполнитель, мощность."""
+        prop = next(iter(graph.objects(node, OWL.onProperty)), None)
+        if prop is None:
+            return None
+        view: dict[str, Any] = {"on_property": str(prop), "quantifier": None, "filler": None,
+                                "cardinality": None, "qualified": False}
+        for predicate, (name, numeric) in RESTRICTION_QUANTIFIERS.items():
+            value = next(iter(graph.objects(node, predicate)), None)
+            if value is None:
+                continue
+            view["quantifier"] = name
+            if numeric:
+                try:
+                    view["cardinality"] = int(str(value))
+                except ValueError:
+                    return None
+            else:
+                view["filler"] = str(value)
+            break
+        qualified_class = next(iter(graph.objects(node, OWL.onClass)), None)
+        qualified_data = next(iter(graph.objects(node, OWL.onDataRange)), None)
+        if qualified_class is not None or qualified_data is not None:
+            view["qualified"] = True
+            view["filler"] = str(qualified_class or qualified_data)
+        if view["quantifier"] is None:
+            return None
+        return view
+
+    def _restrictions(self, graph: Graph) -> Iterator[RawObject]:
+        """Ограничения OWL → `Constraint`: L8 получает структурные посылки, а не текст."""
+        for subject, _p, node in graph.triples((None, RDFS.subClassOf, None)):
+            if not isinstance(node, BNode):
+                continue
+            view = self._restriction_view(graph, node)
+            if view is None:
+                continue
+            source = str(subject)
+            payload = {
+                "kind": "owl_restriction",
+                "source_class": source,
+                **view,
+                "serialization": f"SubClassOf({n3(subject)} {view['quantifier']}({view['on_property']}"
+                                 f"{' ' + view['filler'] if view['filler'] else ''}))",
+            }
+            terms = [source, view["on_property"], view["quantifier"],
+                     str(view["cardinality"]) if view["cardinality"] is not None else str(view["filler"])]
+            yield RawObject(
+                canonical_type="Constraint",
+                native_id=f"urn:uoee:restriction:{hashlib.sha256('|'.join(terms).encode()).hexdigest()[:24]}",
+                native_type="owl:Restriction",
+                payload=payload,
+                preferred_label=f"{local_name(source)}: {local_name(view['on_property'])} {view['quantifier']}",
+                signature=[source, view["on_property"]],
+                deps_hard=[source, view["on_property"]] +
+                          ([view["filler"]] if view["filler"] and view["filler"].startswith("http") else []),
+                namespace_iri=namespace_of(source),
+                native_locator=f"triple:{n3(subject)} rdfs:subClassOf {n3(node)}",
+            )
+
+
     def _imports(self, graph: Graph) -> Iterator[RawObject]:
         from backend.ir.models import payload_import_dependency
 
@@ -591,6 +669,7 @@ class RdfAdapter(BaseAdapter):
             if p not in annotation_predicates:
                 continue
             value = o.toPython() if isinstance(o, Literal) else str(o)
+            labelled = p in (RDFS.label, SKOS.prefLabel)
             yield RawObject(
                 canonical_type="AnnotationAssertion",
                 native_id=f"ann:{s.n3()}|{p.n3()}|{o.n3()}",
@@ -598,6 +677,7 @@ class RdfAdapter(BaseAdapter):
                 payload=payload_annotation_assertion(
                     str(p), str(s), value, lang=str(o.language) if isinstance(o, Literal) and o.language else None
                 ),
+                preferred_label=str(value) if labelled else None,
                 signature=[str(s), str(p)],
                 deps_hard=[str(s)],
                 namespace_iri=namespace_of(str(s)),
@@ -619,6 +699,7 @@ class RdfAdapter(BaseAdapter):
                 signature=[str(s), str(p)] if isinstance(p, URIRef) else [str(s)],
                 deps_hard=[str(s)],
                 role_flags=["imported"],
+                namespace_iri=namespace_of(str(s)),
                 native_locator=f"triple:{s.n3()} {p.n3()} {o.n3()}",
             )
 

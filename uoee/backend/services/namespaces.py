@@ -32,10 +32,13 @@ def _local(native_id: str) -> str:
 
 def inventory(document: IRDocument) -> dict[str, Any]:
     """Состав пространств имён: счётчики, типы, коллизии и дубли локальных имён."""
+    iris = {obj.internal_uid: str(obj.payload.get("iri") or "")
+            for obj in document.objects if obj.canonical_type == "Namespace"}
     buckets: dict[str, list[IRObject]] = defaultdict(list)
     for obj in document.objects:
         prefix, _name = split_native(obj.native_id)
-        buckets[obj.namespace_id or prefix or "—"].append(obj)
+        declared = iris.get(obj.namespace_id or "", "")
+        buckets[declared or prefix or "—"].append(obj)
     items = []
     collisions: list[dict[str, Any]] = []
     for prefix, objects in sorted(buckets.items()):
@@ -52,6 +55,7 @@ def inventory(document: IRDocument) -> dict[str, Any]:
             types[obj.canonical_type] += 1
         items.append({
             "prefix": prefix,
+            "iri": prefix,
             "objects": len(objects),
             "types": dict(sorted(types.items())),
             "local_names": len(by_local),

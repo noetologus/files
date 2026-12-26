@@ -66,6 +66,7 @@ class IRBuilder:
         self.edges: list[IREdge] = []
         self._by_native: dict[str, IRObject] = {}
         self._by_identity: dict[str, IRObject] = {}
+        self._ns_iri: dict[str, str] = {}
         self.duplicates: list[str] = []
         self.dangling: list[dict[str, Any]] = []
         self._pending_edges: list[RawEdge] = []
@@ -94,6 +95,8 @@ class IRBuilder:
             role_flags=raw.role_flags,
             native_payload_ref=raw.native_payload_ref,
         )
+        if raw.namespace_iri:
+            self._ns_iri[obj.internal_uid] = raw.namespace_iri
         existing = self._by_identity.get(obj.identity_key)
         if existing is not None:
             merged = sorted(set(existing.signature) | set(obj.signature))
@@ -145,6 +148,12 @@ class IRBuilder:
                     participants=[uid_map[p] for p in raw.participants if p in uid_map],
                 )
             )
+        namespaces = {str(o.payload.get("iri") or ""): o.internal_uid
+                      for o in self.objects if o.canonical_type == "Namespace"}
+        for obj in self.objects:
+            iri = self._ns_iri.get(obj.internal_uid)
+            if iri and iri in namespaces:
+                obj.namespace_id = namespaces[iri]
         for obj in self.objects:
             obj.deps_hard = sorted({uid_map[d] for d in obj.deps_hard if d in uid_map})
             obj.deps_soft = sorted({uid_map[d] for d in obj.deps_soft if d in uid_map})
