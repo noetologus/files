@@ -1,0 +1,10 @@
+{
+  "schema": "u3ve.component-coverage/1.0",
+  "at": "2026-12-26T10:40:17.603Z",
+  "types": 13,
+  "placed": 13,
+  "isolatedDetected": 13,
+  "checks": 93,
+  "failed": 0,
+  "failures": []
+}

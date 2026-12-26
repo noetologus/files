@@ -377,3 +377,21 @@ ZIP собраны: `u3ve-model-stand-v32.zip`, `u3ve-solver-plus-v32.zip`.
   после закрытия+перезагрузки журнал не короче (7 проверок).
 - `gates.sh --fast`: **ALL GATES PASSED** (97 гейтов, failed 0, skipped 1).
 - requirements: 33/40 closed. Осталось 7: R-0.5, R-1.2b, R-2.1, R-2.3, R-3.4, R-4.3, R-8.3.
+
+
+### M4 (продолжение): R-8.3 ЗАКРЫТ — component-coverage + детекция изолированных
+
+- Найдено линтером: изолированный компонент (ноль связей) не детектировался ни
+  одним правилом `Quality` — RW-06 ловит только single-flow-bus.
+- `assets/quality.js`: новое правило **RW-07** (`info`, `comp:<id>`) —
+  «компонент изолирован: ни одна связь не касается», suggestedOp = remove;
+  добавлено в `RULES`; микрофрид RW-07 не даёт (проверено).
+- `tools/component-coverage.js`: для каждого из 13 типов онтологии —
+  C-1 палитра и группа, C-2 `componentTemplate` даёт ops, C-3 ops приняты
+  журналом и компонент материализуется с этим типом, C-4 гейт знает тип,
+  C-5 изолированный X1 назван RW-07 (13/13), микрофрид без RW-07. Артефакт
+  `artifacts/component-coverage.json`.
+- Гейт зарегистрирован в gates.sh как `component-coverage` (98 гейтов);
+  `node tools/api-map.js` перегенерирован (store.js получил новые экспорты).
+- `gates.sh --fast`: **ALL GATES PASSED** (98 гейтов, failed 0, skipped 1).
+- requirements: 34/40 closed. Осталось 6: R-0.5, R-1.2b, R-2.1, R-2.3, R-3.4, R-4.3.

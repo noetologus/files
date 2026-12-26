@@ -312,10 +312,9 @@
       "id": "R-8.3",
       "section": "8.3",
       "text": "no dead ontology types, ops, tabs or menu items",
-      "test": "tools/dead-node-crawl.py",
-      "artifact": "artifacts/ui-crawl.json",
-      "status": "pending",
-      "why": "tabs are exercised, ontology-type placement coverage is not measured yet"
+      "test": "tools/component-coverage.js",
+      "artifact": "artifacts/component-coverage.json",
+      "status": "done"
     },
     {
       "id": "R-8.4",

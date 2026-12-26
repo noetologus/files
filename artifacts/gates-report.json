@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-26T10:33:06.682088+00:00",
+ "at": "2026-12-26T10:42:11.076854+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -54,13 +54,13 @@
    "gate": "complexity-owned",
    "status": "PASS",
    "rc": 0,
-   "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 193, new debt 0)"
+   "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 195, new debt 0)"
   },
   {
    "gate": "dist-parity",
    "status": "PASS",
    "rc": 0,
-   "detail": "DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 7818243890eb"
+   "detail": "DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 22b57232de3f"
   },
   {
    "gate": "error-codes",
@@ -99,10 +99,16 @@
    "detail": "CAL COVERAGE PASSED · every CAL gate is tested and fixtured"
   },
   {
+   "gate": "component-coverage",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "COMPONENT COVERAGE PASSED · 13 ontology types placed/materialized, isolated detection on 13/13 · artifacts/component-coverage.json"
+  },
+  {
    "gate": "v32-cal",
    "status": "PASS",
    "rc": 0,
-   "detail": "8 passed in 0.31s"
+   "detail": "8 passed in 0.32s"
   },
   {
    "gate": "dead-button",
@@ -150,7 +156,7 @@
    "gate": "build-manifest",
    "status": "PASS",
    "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 834 files · 32.3.0"
+   "detail": "BUILD MANIFEST CHECK PASSED · 835 files · 32.3.0"
   },
   {
    "gate": "lint",

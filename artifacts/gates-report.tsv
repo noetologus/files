@@ -6,15 +6,16 @@ v32-llm-quality	PASS	0	PASS test_v32_llm_quality · 0 failure(s)
 v32-refs	PASS	0	PASS test_v32_refs · 0 failure(s)
 v32-tabs	PASS	0	PASS test_v32_tabs · 0 failure(s)
 complexity-ratchet	PASS	0	COMPLEXITY REPORT · 765 warning(s) · artifacts/complexity-report.json
-complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 193, new debt 0)
-dist-parity	PASS	0	DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 7818243890eb
+complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 195, new debt 0)
+dist-parity	PASS	0	DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 22b57232de3f
 error-codes	PASS	0	ERROR CODE GATE PASSED · 15 codes documented and raised · no gaps in H-01…H-15 · test sentinels outside the vocabulary: H-99
 uncovered-module	PASS	0	UNCOVERED MODULE GATE PASSED · 173/173 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/semantic.js
 perf-budget	PASS	0	PERF BUDGET GATE PASSED · 17 pages within ceiling · heaviest synthesis.html 3650.3 KiB raw / 913.8 KiB gzip
 v32-llm-bindings	PASS	0	PASS test_v32_llm_bindings · 0 failure(s)
 semantic-purity	PASS	0	SEMANTIC PURITY PASSED · CAL gates are pure
 cal-coverage	PASS	0	CAL COVERAGE PASSED · every CAL gate is tested and fixtured
-v32-cal	PASS	0	8 passed in 0.31s
+component-coverage	PASS	0	COMPONENT COVERAGE PASSED · 13 ontology types placed/materialized, isolated detection on 13/13 · artifacts/component-coverage.json
+v32-cal	PASS	0	8 passed in 0.32s
 dead-button	PASS	0	DEAD BUTTON PASSED · every declared action has a handler
 adapter-contract	PASS	0	17/17 checks passed
 ssot	PASS	0	SSOT CHECK PASSED · journal is the only writer
@@ -22,7 +23,7 @@ tab-integrity	PASS	0	TAB INTEGRITY PASSED
 op-coverage	PASS	0	OP COVERAGE PASSED · every op kind has UI and test
 version-parity	PASS	0	VERSION PARITY PASSED · 32.3.0 (release v32)
 coverage	PASS	0	COVERAGE GATE PASSED · artifacts/coverage.json
-build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 834 files · 32.3.0
+build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 835 files · 32.3.0
 lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
 v21-tests	PASS	0	125 passed, 0 failed
 module-coverage	PASS	0	PASS · module coverage test · 10 uncovered modules exercised

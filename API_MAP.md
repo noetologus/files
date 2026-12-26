@@ -1255,7 +1255,7 @@ _no enumerable exports_
 
 | export | signature |
 |---|---|
-| `RULES` | array[10] |
+| `RULES` | array[11] |
 | `analyze` | function(2) · function analyze(model, opts) { |
 
 ## `U.Reactive`

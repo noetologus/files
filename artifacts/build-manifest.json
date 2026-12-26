@@ -66,7 +66,7 @@
     {
       "path": "API_MAP.md",
       "size": 77835,
-      "sha256": "934d75104c7c8efcab2a75908a6f45733a9ed78f82647d47d98ea786f55905b0"
+      "sha256": "df9fb0cf80cfa7997438ba4bfe1c9eb4940bca22ef2d7f1960ef06d715b09bca"
     },
     {
       "path": "ARCHITECTURE.md",
@@ -230,8 +230,8 @@
     },
     {
       "path": "PLAN.md",
-      "size": 31431,
-      "sha256": "df568d50a0ee26500b73ab80f8e2015ffa6ee11c0771d8e73b8b3b45c32e554a"
+      "size": 32951,
+      "sha256": "9381fe50597ab99c46d6d759385fed8e8afc19450c98062b6b5be8cbd36b06e0"
     },
     {
       "path": "PORTING_REPORT.md",
@@ -536,7 +536,7 @@
     {
       "path": "assets-manifest.json",
       "size": 61346,
-      "sha256": "5f3ae840965e43452b8738432883b09a95018ee8f23b66b77371e0c3cab1c7ca"
+      "sha256": "2e9daa1b81d7a002c9fff3b51b7879aec2d969ba92ef0c7f541b11861d3f8b7d"
     },
     {
       "path": "assets/adapters/clipboard.js",
@@ -1100,8 +1100,8 @@
     },
     {
       "path": "assets/quality.js",
-      "size": 8376,
-      "sha256": "63ee07c1da7b445c0695aadd4cac28b3a7ff4bb083f10d994aabf79c37f1cf79"
+      "size": 9367,
+      "sha256": "93f57e98577eb38fd5daddcd92e7301bcc1e7a79ae1e02b652997daf82745ade"
     },
     {
       "path": "assets/reactive.js",
@@ -1941,7 +1941,7 @@
     {
       "path": "deploy-manifest.json",
       "size": 29865,
-      "sha256": "7818243890eb826fc18f0704cf0b615eaa84488579c580bb37215e48a8cb7c02"
+      "sha256": "22b57232de3ffc1e5faa615aa2ab40b192842dcdfa34c4269f83e5e1e884675d"
     },
     {
       "path": "deploy/Dockerfile.api",
@@ -2170,8 +2170,8 @@
     },
     {
       "path": "requirements.v32.json",
-      "size": 11220,
-      "sha256": "83544c75a6e6afc9ab97f135172f9b4134ed1ac340f1bcde307e6686a27e4b16"
+      "size": 11141,
+      "sha256": "2f9a6d7c19b4c5f1625e6c4f21eb2e8bee7456cc6ec7b7b75ec29d48cab2631b"
     },
     {
       "path": "research/SYNTH_V15_LITERATURE.md",
@@ -3489,6 +3489,11 @@
       "sha256": "18ec152e70fbec1dc6984a99d4a680eaab0996394f17c90b12a3ceaf7cd527f5"
     },
     {
+      "path": "tools/component-coverage.js",
+      "size": 5717,
+      "sha256": "528f88d3369ccc6459d3e6726a1f0946b691ada151fb4b24c3981cd80783a895"
+    },
+    {
       "path": "tools/corpus/__init__.py",
       "size": 725,
       "sha256": "104526418f3cd95c75dfa7bcbfbb0bbaa5fdabc938e891e11024a50d9e654de7"
@@ -3645,8 +3650,8 @@
     },
     {
       "path": "tools/gates.sh",
-      "size": 14073,
-      "sha256": "c9b3893d31ad9a163f321a683a54ea9a08f178cb8803e08e4578fdca214a099f"
+      "size": 14321,
+      "sha256": "928a5dea236f8dd608fedc840e4a2f8b5c222bc1c355d5525766277c1687f3a1"
     },
     {
       "path": "tools/gates/anti-fixture.js",
@@ -4161,7 +4166,7 @@
     {
       "path": "workbench.html",
       "size": 3970,
-      "sha256": "f9ba110bdacc447c4752e7873c506da9fc897c966416977e8d1c10f96d9c529f"
+      "sha256": "508d2ea0f6734efcaf956f0ec12dee45ef7d8bae5917966007d5493456915792"
     },
     {
       "path": "ТЗ-рековер.docx",
@@ -4175,7 +4180,7 @@
     }
   ],
   "counts": {
-    "files": 834,
-    "bytes": 42653724
+    "files": 835,
+    "bytes": 42662121
   }
 }

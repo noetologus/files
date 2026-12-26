@@ -99,6 +99,27 @@
     return out;
   }
 
+  /* v32.3 R-8.3: an isolated component — a node with no connection at all — is
+     dead weight in the ontology: it cannot take part in any balance. Reported
+     as info (removing it is the only action; a single-port bus with one link is
+     RW-06, a different shape). */
+  function ruleIsolatedComponent(model) {
+    var out = [];
+    var linked = Object.create(null);
+    arr(model.connections).forEach(function (c) {
+      if (c.from && c.from.component) linked[c.from.component] = 1;
+      if (c.to && c.to.component) linked[c.to.component] = 1;
+    });
+    arr(model.components).forEach(function (c) {
+      if (linked[c.id]) return;
+      out.push(finding("RW-07", "rewiring", "info", "comp:" + c.id,
+        "the component is isolated: no connection touches " + c.id,
+        "connect it to a bus of its domain or remove it",
+        [{ op: "remove", target: "comp:" + c.id, source: src() }]));
+    });
+    return out;
+  }
+
   function ruleRefineConnection(model, datasets) {
     var out = [];
     var hasData = Object.keys(datasets || {}).length > 0;
@@ -159,6 +180,7 @@
       .concat(ruleParallelDuplicates(model))
       .concat(ruleInterfaceUnused(model, opts.interface || []))
       .concat(ruleLonelyBus(model))
+      .concat(ruleIsolatedComponent(model))
       .concat(ruleRefineConnection(model, opts.datasets))
       .concat(ruleUnits(model))
       .concat(ruleStructure(opts.structure));
@@ -176,5 +198,5 @@
     };
   }
 
-  U.Quality = { analyze: analyze, RULES: ["RW-01", "RW-02", "RW-03", "RW-05", "RW-06", "RF-01", "RF-03", "ST-01", "ST-02", "ST-03"] };
+  U.Quality = { analyze: analyze, RULES: ["RW-01", "RW-02", "RW-03", "RW-05", "RW-06", "RW-07", "RF-01", "RF-03", "ST-01", "ST-02", "ST-03"] };
 })(typeof window !== "undefined" ? window : globalThis);

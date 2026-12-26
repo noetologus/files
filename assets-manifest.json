@@ -1380,12 +1380,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 8376,
+      "bytes": 9367,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/quality.js",
-      "sha256": "63ee07c1da7b445c0695aadd4cac28b3a7ff4bb083f10d994aabf79c37f1cf79"
+      "sha256": "93f57e98577eb38fd5daddcd92e7301bcc1e7a79ae1e02b652997daf82745ade"
     },
     {
       "artifacts": [],

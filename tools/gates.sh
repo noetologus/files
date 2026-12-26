@@ -62,6 +62,10 @@ node_gate "perf-budget"       perf-budget.js
 node_gate "v32-llm-bindings" ../tests/test_v32_llm_bindings.mjs
 node_gate "semantic-purity" semantic-purity.js
 node_gate "cal-coverage"    cal-coverage.js
+# v32.3 R-8.3: every ontology type is in the palette, has a template, is accepted
+# by the journal and materialized by a gate, and an isolated component is
+# detected (RW-07) instead of ignored.
+node_gate "component-coverage" component-coverage.js
 # v32.3 R-8.2: CAL hardening fixtures (double-count, fidelity L0↔L3, unidentifiable,
 # emergent loop, assumption conflict, time-semantics) + certificate replay on two
 # machines. Needs artifacts/certificate-replay.json, which lint-all produces first.

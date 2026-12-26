@@ -2,7 +2,7 @@
  "schema": "u3ve.deploy/1.1",
  "tree": "dist",
  "files": 293,
- "bytes": 33593491,
+ "bytes": 33594482,
  "sha256": {
   "AUDIT_V12.md": "0181df19eb804f4a75894e0989bbacd7047f883c7757f0534b94e9ba16612c05",
   "ENTSOE.md": "f22d21881e4fdfd5fc9c802bcb47e6a784e26aa453c5335b4ea4e34b623509aa",
@@ -122,7 +122,7 @@
   "assets/nexus-edit-map.js": "aacf7d6e2d06951aac5167bcc89f1077e288d034fdcdbd765aaa1b5a0def3260",
   "assets/nexus-embed.js": "52a081a9a5f0ea3160c47b2ae9a23762ffcccea5a7cb075c5b9a9c6dd35a8063",
   "assets/presentation.js": "f286f5fc3db3b99cf9524c166c5b0f1d452f73d56badbc78d82e9ce94d287123",
-  "assets/quality.js": "63ee07c1da7b445c0695aadd4cac28b3a7ff4bb083f10d994aabf79c37f1cf79",
+  "assets/quality.js": "93f57e98577eb38fd5daddcd92e7301bcc1e7a79ae1e02b652997daf82745ade",
   "assets/reactive.js": "c680adf8df0d92076a316a62b3dc1f827426fee22f3d669b4386667ebb0cf5a9",
   "assets/refine.js": "302b287e430edfadee2f42916928263956f6cfa214b2abdac579b5a36f9734e6",
   "assets/render/axis-basis.js": "f550755d6bf10964f7949f7c7958fb61d50cd7e51dbd7e7b46af3e3723855d91",
@@ -296,7 +296,7 @@
   "u3ve-standalone.html": "0c098664ecd1c49b97cf9d6551d2e1185fd0ea31124be8923689447e6a1b8680",
   "u3ve-synthesis-standalone.html": "795cb8555c4a8bd84f767f3e50e17f89ef83a56733aff2a8b877e533e2cf5c5f",
   "universal-demo.html": "080d2b6d5106a0e17ce9fee6efe8a459d9b26697b271915053b37b6a6ece8645",
-  "workbench.html": "19fcdfae1c88e9489669d9e844baa1ef1e82f14703dccb4e29a6baae362a018d"
+  "workbench.html": "e1a33ff9f0478cda65b8d1df5ab438846147cdeda9baa5a2703a8eab8aa811f6"
  },
  "docs": [
   "AUDIT_V12.md",
