@@ -269,7 +269,8 @@ class ImportService:
             select(Model).where(Model.source_id == existing.id).order_by(Model.created_at)
         ).scalars().first()
         revision = self.session.execute(
-            select(Revision).where(Revision.model_id == model.id).order_by(Revision.rev_no.desc())
+            select(Revision).where(Revision.model_id == model.id, Revision.branch == "main")
+            .order_by(Revision.rev_no.desc())
         ).scalars().first() if model else None
         if model is None or revision is None:
             counters["reused"] = False

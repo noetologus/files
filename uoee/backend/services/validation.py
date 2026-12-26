@@ -16,6 +16,64 @@ LEVELS = {
     "L5": "семантика", "L6": "логика", "L7": "запросы", "L8": "ограничения", "L9": "единицы",
     "L10": "производительность", "L11": "безопасность",
 }
+RL_TRIPLE_BUDGET = 20000
+RL_DEPTH_BUDGET = 64
+
+
+def _plain_term(term: Any) -> str:
+    """Снимает n3-обёртку `<...>` / кавычки у терма утверждения."""
+    text = str(term).strip()
+    if text.startswith("<") and text.endswith(">"):
+        return text[1:-1]
+    return text
+
+
+def _as_int(term: Any) -> int | None:
+    """Целое из литерала вида "3"^^xsd:integer."""
+    text = str(term)
+    if "^" in text:
+        text = text.split("^", 1)[0]
+    text = text.strip().strip('"')
+    try:
+        return int(float(text))
+    except (TypeError, ValueError):
+        return None
+
+
+def _hierarchy_depth(document: IRDocument) -> int:
+    """Максимальная глубина иерархии (для бюджета L10)."""
+    children: dict[str, list[str]] = {}
+    incoming: set[str] = set()
+    parents: set[str] = set()
+    by_uid = {obj.internal_uid: obj.native_id for obj in document.objects}
+    for edge in document.edges:
+        if edge.kind not in ("hierarchy", "inheritance"):
+            continue
+        child = by_uid.get(edge.src_uid)
+        parent = by_uid.get(edge.dst_uid)
+        if not child or not parent:
+            continue
+        children.setdefault(parent, []).append(child)
+        incoming.add(child)
+        parents.add(parent)
+    for obj in document.objects:
+        for parent in obj.deps_hard:
+            children.setdefault(parent, []).append(obj.native_id)
+            incoming.add(obj.native_id)
+            parents.add(parent)
+    roots = [node for node in parents if node not in incoming]
+    deepest = 0
+    stack = [(root, 1) for root in roots]
+    seen_guard = 0
+    while stack and seen_guard < 200000:
+        node, level = stack.pop()
+        seen_guard += 1
+        deepest = max(deepest, level)
+        for child in children.get(node, []):
+            stack.append((child, level + 1))
+    return deepest
+
+
 def _is_rdf_profile(profile: str) -> bool:
     """Профиль с OWL/RDF-семантикой (для честного списка покрытия §10)."""
     return profile.startswith(("rdf.", "owl", "shacl", "skos.", "cim."))
@@ -228,7 +286,9 @@ class ValidationService:
                native_ok: bool, engines: dict[str, str] | None = None) -> Badge:
         """Бейдж механизма: свой статус, свои находки, свой движок — общей галочки нет."""
         levels = MECHANISM_LEVELS[mechanism]
-        own = [f for f in findings if f.get("level") in levels]
+        own = [f for f in findings
+               if f.get("mechanism") == mechanism
+               or (not f.get("mechanism") and f.get("level") in levels)]
         errors = [f for f in own if f.get("severity") == "error"]
         engines = {"structural": "rdflib + собственный обход" if native_ok else "собственный обход",
                    "logical_open_world": "owlrl (OWL 2 RL)",
@@ -238,6 +298,8 @@ class ValidationService:
                    "logical_open_world": "непротиворечивость классов и индивидов, замыкание",
                    "constraint_closed_world": "SHACL-формы из ограничений модели",
                    "data": "значения, бюджеты §15, безопасное содержимое"}
+        if any(item.get("code") == "UOEE-E3012" for item in own):
+            engines["logical_open_world"] = "бюджет L10"
         if mechanism == "constraint_closed_world" and not any(
                 obj.canonical_type == "Constraint" for obj in document.objects):
             return Badge(mechanism=mechanism, label=BADGE_LABELS[mechanism], status="not_run",
@@ -245,7 +307,7 @@ class ValidationService:
                          checked=checked[mechanism],
                          reason="в модели нет ограничений: SHACL-формы не построены")
         if mechanism == "data" and queries is None:
-            status = "warning" if own else "valid"
+            status = "invalid" if errors else "warning"
             return Badge(mechanism=mechanism, label=BADGE_LABELS[mechanism], status=status,
                          levels=["L10", "L11"], engine=engines[mechanism], findings=len(own),
                          errors=len(errors), checked=checked[mechanism],
@@ -296,6 +358,133 @@ class ValidationService:
                                          edge.edge_id))
         findings.extend(self._cycles(index))
         findings.extend(self._constraints(document))
+        findings.extend(self._dangling_externals(document))
+        findings.extend(self._unknown_predicates(document))
+        findings.extend(self._import_cycles(document))
+        findings.extend(self._cardinality_conflicts(document))
+        return findings
+
+    def _dangling_externals(self, document: IRDocument) -> list[dict[str, Any]]:
+        """Внешние ссылки без объявления — L3: символ упомянут, но объект не найден."""
+        declared = {obj.native_id for obj in document.objects
+                    if not (obj.payload or {}).get("external") and obj.canonical_type != "ImportDependency"}
+        declared |= {obj.payload.get("iri") for obj in document.objects
+                     if isinstance(obj.payload, dict) and obj.payload.get("iri")
+                     and obj.canonical_type != "ImportDependency"}
+        imported: set[str] = set()
+        for obj in document.objects:
+            payload = obj.payload if isinstance(obj.payload, dict) else {}
+            if payload.get("external"):
+                continue
+            for key in ("target_iri", "imports"):
+                value = payload.get(key)
+                values = value if isinstance(value, list) else ([value] if value else [])
+                imported.update(item for item in values if isinstance(item, str))
+            if obj.canonical_type == "ImportDependency" and str(obj.native_id).startswith("import:"):
+                imported.add(str(obj.native_id).removeprefix("import:"))
+        findings: list[dict[str, Any]] = []
+        for obj in document.objects:
+            if not (obj.payload or {}).get("external"):
+                continue
+            if obj.native_id in declared or obj.native_id in imported:
+                continue
+            findings.append(_finding("UOEE-E3001", "L3",
+                                     (f"Внешняя ссылка {obj.native_id} не объявлена в ревизии; "
+                                      "нужен импорт, заглушка или политика границ."),
+                                     obj.native_id, "warning"))
+        return findings
+
+    def _unknown_predicates(self, document: IRDocument) -> list[dict[str, Any]]:
+        """Предикат вне стандартных пространств и без объявления — неизвестная конструкция (L5)."""
+        declared = {obj.native_id for obj in document.objects}
+        declared |= {obj.payload.get("iri") for obj in document.objects
+                     if isinstance(obj.payload, dict)}
+        unknown: dict[str, str] = {}
+        for obj in document.objects:
+            if obj.canonical_type != "Statement":
+                continue
+            predicate = str((obj.payload or {}).get("p", "")).strip()
+            predicate = predicate.strip("<>")
+            if not predicate.startswith("http"):
+                continue
+            if predicate.startswith(("http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+                                     "http://www.w3.org/2000/01/rdf-schema#",
+                                     "http://www.w3.org/2002/07/owl#",
+                                     "http://www.w3.org/2001/XMLSchema#")):
+                continue
+            if predicate in declared:
+                continue
+            unknown.setdefault(predicate, obj.native_id)
+        return [_finding("UOEE-E1006", "L5",
+                         f"Неизвестная конструкция: предикат {predicate} не объявлен в модели",
+                         ref, "warning") for predicate, ref in sorted(unknown.items())]
+
+    def _import_cycles(self, document: IRDocument) -> list[dict[str, Any]]:
+        """Цикл owl:imports — L4: загрузка по импортам не завершится."""
+        from backend.services.dependencies import collect
+
+        graph = collect(document)
+        return [_finding("UOEE-E3005", "L4",
+                         "Цикл импорта: " + " → ".join(cycle), None, "warning")
+                for cycle in graph["cycles"]]
+
+    def _cardinality_conflicts(self, document: IRDocument) -> list[dict[str, Any]]:
+        """minCardinality > maxCardinality у одного класса и свойства — L8."""
+        findings = self._cardinality_from_statements(document)
+        bounds: dict[tuple[str, str], dict[str, int]] = {}
+        for obj in document.objects:
+            payload = obj.payload or {}
+            if payload.get("kind") != "owl_restriction":
+                continue
+            quantifier = str(payload.get("quantifier", ""))
+            cardinality = payload.get("cardinality")
+            if not isinstance(cardinality, int):
+                continue
+            key = (str(payload.get("source_class", "")), str(payload.get("on_property", "")))
+            slot = bounds.setdefault(key, {})
+            if "min" in quantifier:
+                slot["min"] = max(slot.get("min", 0), cardinality)
+            elif "max" in quantifier:
+                slot["max"] = min(slot.get("max", cardinality), cardinality)
+        for (klass, prop), slot in sorted(bounds.items()):
+            if "min" in slot and "max" in slot and slot["min"] > slot["max"]:
+                findings.append(_finding(
+                    "UOEE-E3004", "L8",
+                    (f"Несовместимые кардинальности у {klass}: minCardinality {slot['min']} > "
+                     f"maxCardinality {slot['max']} для {prop}"), klass, "error"))
+        return findings
+
+    def _cardinality_from_statements(self, document: IRDocument) -> list[dict[str, Any]]:
+        """Тот же конфликт, но по lossless-слою утверждений (RDF/OWL-файлы хранят ограничение в bnode)."""
+        OWL = "http://www.w3.org/2002/07/owl#"
+        RDFS = "http://www.w3.org/2000/01/rdf-schema#"
+        restrictions: dict[str, dict[str, Any]] = {}
+        owners: dict[str, set[str]] = {}
+        for obj in document.objects:
+            if obj.canonical_type != "Statement":
+                continue
+            payload = obj.payload or {}
+            subject = _plain_term(payload.get("s", ""))
+            predicate = _plain_term(payload.get("p", ""))
+            target = _plain_term(payload.get("o", ""))
+            if predicate in (OWL + "minCardinality", OWL + "maxCardinality"):
+                slot = restrictions.setdefault(subject, {})
+                slot["min" if "min" in predicate else "max"] = _as_int(payload.get("o"))
+            elif predicate == OWL + "onProperty":
+                restrictions.setdefault(subject, {})["property"] = target
+            elif predicate in (RDFS + "subClassOf",):
+                owners.setdefault(target, set()).add(subject)
+        findings: list[dict[str, Any]] = []
+        for node, slot in sorted(restrictions.items()):
+            low, high = slot.get("min"), slot.get("max")
+            if low is None or high is None or low <= high:
+                continue
+            for klass in sorted(owners.get(node, {node})):
+                findings.append(_finding(
+                    "UOEE-E3004", "L8",
+                    (f"Несовместимые кардинальности у {klass}: minCardinality {low} > "
+                     f"maxCardinality {high} для {slot.get('property', 'неизвестно')}"),
+                    klass, "error"))
         return findings
 
     def _cycles(self, index: GraphIndex) -> list[dict[str, Any]]:
@@ -364,6 +553,16 @@ class ValidationService:
 
         graph = document_to_graph(document)
         triples_before = len(graph)
+        depth = _hierarchy_depth(document)
+        if triples_before > RL_TRIPLE_BUDGET or depth > RL_DEPTH_BUDGET:
+            budget = _finding(
+                "UOEE-E3012", "L10",
+                (f"OWL RL замыкание не запускалось: {triples_before} утверждений и глубина {depth} "
+                 f"превышают бюджет ({RL_TRIPLE_BUDGET} утверждений / {RL_DEPTH_BUDGET}). "
+                 "Отчёт честно помечен как неполный."), None, "warning")
+            budget["mechanism"] = "logical_open_world"
+            findings.append(budget)
+            return findings, "бюджет L10"
         DeductiveClosure(RDFS_Semantics).expand(graph)
         if len(graph) == triples_before and triples_before:
             findings.append(_finding("UOEE-E3008", "L6",

@@ -724,7 +724,7 @@ class ExtractionService:
         kept = {obj.internal_uid for obj in objects}
         edges = [edge for edge in document.edges if edge.src_uid in kept and edge.dst_uid in kept]
         revision = self.revisions.create(
-            model_id=model_id, objects=objects, edges=edges, native_ref=source_revision_id,
+            model_id=model_id, objects=objects, edges=edges, native_ref="",
             parent_revision_id=source_revision_id, operation_id=operation_id, actor=actor, branch=branch,
             remap_uids=True,
         )
