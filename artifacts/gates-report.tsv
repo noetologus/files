@@ -6,7 +6,7 @@ v32-llm-quality	PASS	0	PASS test_v32_llm_quality · 0 failure(s)
 v32-refs	PASS	0	PASS test_v32_refs · 0 failure(s)
 v32-tabs	PASS	0	PASS test_v32_tabs · 0 failure(s)
 complexity-ratchet	PASS	0	COMPLEXITY REPORT · 765 warning(s) · artifacts/complexity-report.json
-complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 184, new debt 0)
+complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 192, new debt 0)
 dist-parity	PASS	0	DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 7bd5fa2c3c75
 error-codes	PASS	0	ERROR CODE GATE PASSED · 15 codes documented and raised · no gaps in H-01…H-15 · test sentinels outside the vocabulary: H-99
 uncovered-module	PASS	0	UNCOVERED MODULE GATE PASSED · 173/173 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/semantic.js
@@ -21,9 +21,10 @@ tab-integrity	PASS	0	TAB INTEGRITY PASSED
 op-coverage	PASS	0	OP COVERAGE PASSED · every op kind has UI and test
 version-parity	PASS	0	VERSION PARITY PASSED · 32.3.0 (release v32)
 coverage	PASS	0	COVERAGE GATE PASSED · artifacts/coverage.json
-build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 831 files · 32.3.0
+build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 832 files · 32.3.0
 lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
 v21-tests	PASS	0	125 passed, 0 failed
+module-coverage	PASS	0	PASS · module coverage test · 10 uncovered modules exercised
 solver-plus	PASS	0	solver plus: certificate carries entity classes with the rule behind each class
 solver-v291	PASS	0	14 passed, 0 failed
 solver-v292	PASS	0	17 passed, 0 failed
@@ -31,8 +32,8 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 203 ms
-audit-static	PASS	0	STATIC AUDIT PASSED · 97 warning(s) recorded for the audit
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 199 ms
+audit-static	PASS	0	STATIC AUDIT PASSED · 99 warning(s) recorded for the audit
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 284 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 207 files carry a content-hash ?v=
 security	PASS	0	SECURITY CHECK PASSED · 0 reviewable warning(s)

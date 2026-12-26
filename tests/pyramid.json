@@ -10,5 +10,10 @@
     "adversarial": {"path": "tests/adversarial", "minimum": 3, "purpose": "injection, malformed input, forbidden reads"},
     "e2e": {"path": "tests/e2e", "minimum": 2, "purpose": "CLI and standalone artifacts"},
     "regression": {"path": "tests/regression", "minimum": 19, "purpose": "D28 RED/GREEN evidence"}
+  },
+  "coverage": {
+    "modules": 0.95,
+    "ops": 1.0,
+    "note": "v32.3 R-8.1: reference coverage (a module named by some test/gate) is enforced at 95%; ops at 100%. Measured 173/173 = 100% after tests/test_v323_module_coverage.js."
   }
 }

@@ -75,6 +75,10 @@ node_gate "coverage"        coverage-gate.js
 py_gate "build-manifest" tools/build-manifest.py --check
 node_gate "lint"        lint.js
 node_gate "v21-tests"   ../tests/run.js
+# v32.3 R-8.1: the ten modules the reference-coverage gate named uncovered are
+# exercised headless (DOM shim) — telemetry bound, chart basis dispatch, engine
+# registry idle state, handoff journal bound, holo3d fail-closed.
+node_gate "module-coverage" ../tests/test_v323_module_coverage.js
 # solver-plus: HiGHS LP/MIP/QP, fallback provenance and the handoff envelope.
 # The base archive deliberately omits the 4.1 MiB engine payload; the test must
 # be a visible SKIP there, not a red gate for a feature that was not shipped.

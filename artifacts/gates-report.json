@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-26T10:08:33.088544+00:00",
+ "at": "2026-12-26T10:15:05.380117+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -54,7 +54,7 @@
    "gate": "complexity-owned",
    "status": "PASS",
    "rc": 0,
-   "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 184, new debt 0)"
+   "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 192, new debt 0)"
   },
   {
    "gate": "dist-parity",
@@ -144,7 +144,7 @@
    "gate": "build-manifest",
    "status": "PASS",
    "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 831 files · 32.3.0"
+   "detail": "BUILD MANIFEST CHECK PASSED · 832 files · 32.3.0"
   },
   {
    "gate": "lint",
@@ -157,6 +157,12 @@
    "status": "PASS",
    "rc": 0,
    "detail": "125 passed, 0 failed"
+  },
+  {
+   "gate": "module-coverage",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PASS · module coverage test · 10 uncovered modules exercised"
   },
   {
    "gate": "solver-plus",
@@ -204,13 +210,13 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 203 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 199 ms"
   },
   {
    "gate": "audit-static",
    "status": "PASS",
    "rc": 0,
-   "detail": "STATIC AUDIT PASSED · 97 warning(s) recorded for the audit"
+   "detail": "STATIC AUDIT PASSED · 99 warning(s) recorded for the audit"
   },
   {
    "gate": "interface",

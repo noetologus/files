@@ -230,8 +230,8 @@
     },
     {
       "path": "PLAN.md",
-      "size": 26624,
-      "sha256": "1f8de5dd2922adaab483ce926abd49142d876023c764895aaefa4e245279186b"
+      "size": 28147,
+      "sha256": "833b3114d63da6911b4786f8810c52c3d4c7ffe9e2ae6d0f9758e5938487cdae"
     },
     {
       "path": "PORTING_REPORT.md",
@@ -2170,8 +2170,8 @@
     },
     {
       "path": "requirements.v32.json",
-      "size": 11718,
-      "sha256": "5e0fdd7d51a78826e911e43570c486766f45b63b54375c6101fcb74d72d274c7"
+      "size": 11611,
+      "sha256": "42d8f695dc5d6395c87449a3aef3d6f92ee6203d86de9d629d89d0764177aafd"
     },
     {
       "path": "research/SYNTH_V15_LITERATURE.md",
@@ -2945,8 +2945,8 @@
     },
     {
       "path": "tests/pyramid.json",
-      "size": 929,
-      "sha256": "0af95f4f636b2e90b056e0ac8c115adbbdc786f16de37e35a82a163df86f2dd8"
+      "size": 1167,
+      "sha256": "8c320546282b53548e52c94d491d1a38076ce5c10a4c893018cc36bc044e99fb"
     },
     {
       "path": "tests/regression/test_v28_regressions.py",
@@ -3037,6 +3037,11 @@
       "path": "tests/test_v31_constructor.mjs",
       "size": 9397,
       "sha256": "07f3925b6531b1fee4ce8f8067a5aa48c0892a68af8b0b3d6f61c999af7524fc"
+    },
+    {
+      "path": "tests/test_v323_module_coverage.js",
+      "size": 8394,
+      "sha256": "b510f528d6d42c0c95bb51c1563ad55a38815bac2a4ce1e3fa00b72a3d372e05"
     },
     {
       "path": "tests/test_v32_adequacy.mjs",
@@ -3630,8 +3635,8 @@
     },
     {
       "path": "tools/gates.sh",
-      "size": 13481,
-      "sha256": "02a464e90f1a33e213b238803819d755d47b59337b3fafc19ef247d69ec201cc"
+      "size": 13774,
+      "sha256": "22de504a4441b082a80aec4d3fb9ac56169b517b428cf016d6d162b27132d721"
     },
     {
       "path": "tools/gates/anti-fixture.js",
@@ -4160,7 +4165,7 @@
     }
   ],
   "counts": {
-    "files": 831,
-    "bytes": 42617568
+    "files": 832,
+    "bytes": 42627909
   }
 }

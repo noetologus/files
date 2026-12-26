@@ -300,8 +300,7 @@
       "text": "test pyramid with module coverage at 95%",
       "test": "tools/coverage-gate.js",
       "artifact": "artifacts/coverage.json",
-      "status": "pending",
-      "why": "no coverage-gate; module coverage is reported by the test suite but not enforced at 95%"
+      "status": "done"
     },
     {
       "id": "R-8.2",

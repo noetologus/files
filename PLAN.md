@@ -317,3 +317,22 @@ b1b483c) и `-167959795.2800001` на текущем. Гейт не ослабл
 **ALL GATES PASSED** (95 гейтов, failed 0, skipped 1 = browser gates).
 ZIP собраны: `u3ve-model-stand-v32.zip`, `u3ve-solver-plus-v32.zip`.
 Требования: 29/40 closed (было 27/40). Осталось 11 pending.
+
+
+### M4 (частично): R-8.1 ЗАКРЫТ — покрытие модулей 173/173 = 100%
+
+- `tools/coverage-gate.js` показывал 163/173 (94.2%) и порог 90%; десять модулей
+  не упоминались ни одним тестом/гейтом: telemetry-console, deep-api,
+  engine-registry, chart-basis, holo3d, solver-charts, solver-ui, kernel-ui,
+  problem-ui, handoff-panel.
+- `tests/test_v323_module_coverage.js` — headless-тест с DOM-шимом (без браузера):
+  контракты, а не «упоминание имени» — telemetry-лог ограничен 100 событиями и
+  метится часами; chart-basis dispatch (svg/canvas) и списки семейств; solver-charts
+  переживает пустую серию; engine-registry до загрузки пуст (никто не тянет сеть);
+  holo3d без THREE/канвы fail-closed (`ok=false`, не бросает); handoff-журнал
+  ограничен 20 записями и панель рендерит; problem-ui/kernel-ui пустой вход не
+  роняют; deep-api грузится без бэкенда. 25 проверок.
+- `tests/pyramid.json`: порог `coverage.modules = 0.95` (был дефолт 0.9), ops = 1.0.
+- Тест зарегистрирован в `gates.sh` как `module-coverage` (96 гейтов).
+- `gates.sh --fast`: **ALL GATES PASSED** (96 гейтов, failed 0, skipped 1).
+- requirements: 30/40 closed.
