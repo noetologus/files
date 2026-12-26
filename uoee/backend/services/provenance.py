@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from backend.core.identity import uuid7
 from backend.core.provenance import GENESIS, compute_entry_hash, verify_chain
-from backend.db.models import IRObjectRow, ProvRecord, ProvStatement, Source
+from backend.db.models import IRObjectRow, Model, ProvRecord, ProvStatement, Revision, Source
 
 
 def _iso(value: datetime) -> str:
@@ -157,7 +157,10 @@ class ProvenanceService:
             select(ProvRecord).where(ProvRecord.subject_uid == uid)
         ).scalars().first()
         if row is None:
-            return {"found": False, "element": uid}
+            # У объекта может не быть отдельной записи происхождения (например,
+            # элемент, созданный операцией над ревизией): цепочку восстанавливаем
+            # по самой строке IR, чтобы элемент всё равно вёл к файлу-источнику.
+            return self._trace_from_element(uid)
         element = self.session.execute(
             select(IRObjectRow).where(IRObjectRow.internal_uid == uid)
         ).scalars().first()
@@ -174,6 +177,59 @@ class ProvenanceService:
             "source": self._source(row.source_id),
             "statements": self._statements(row, element),
             "revisions": self._revision_trail(element.native_id if element else ""),
+        }
+
+    def _trace_from_element(self, uid: str) -> dict[str, Any]:
+        """Цепочка происхождения без ProvRecord: элемент → ревизия → модель → файл.
+
+        Ревизии, созданные операциями, наследуют источник от предка: идём по
+        parent_revision_id и на каждом шаге ищем запись происхождения для того же
+        native_id внутри этой ревизии (глобальный поиск по native_id дал бы чужой
+        файл: IRI вроде owl:Class повторяются в разных моделях).
+        """
+        element = self.session.execute(
+            select(IRObjectRow).where(IRObjectRow.internal_uid == uid)
+        ).scalars().first()
+        if element is None:
+            return {"found": False, "element": uid}
+        revision = self.session.get(Revision, element.revision_id)
+        source_id: str | None = None
+        native_locator = ""
+        for _depth in range(50):
+            if revision is None:
+                break
+            record = self.session.execute(
+                select(ProvRecord)
+                .join(IRObjectRow, IRObjectRow.internal_uid == ProvRecord.subject_uid)
+                .where(IRObjectRow.revision_id == revision.id,
+                       IRObjectRow.native_id == element.native_id)
+            ).scalars().first()
+            if record is not None:
+                source_id = record.source_id
+                native_locator = record.native_locator or ""
+                revision = self.session.get(Revision, record.revision_id) or revision
+                break
+            model = self.session.get(Model, revision.model_id)
+            if model is not None and model.source_id:
+                source_id = model.source_id
+                break
+            if not revision.parent_revision_id:
+                break
+            revision = self.session.get(Revision, revision.parent_revision_id)
+        return {
+            "found": True,
+            "element": uid,
+            "prov_id": None,
+            "source_id": source_id,
+            "native_locator": native_locator or (element.native_payload_ref or ""),
+            "revision_id": element.revision_id,
+            "operation_id": revision.operation_id if revision is not None else None,
+            "entry_hash": element.content_hash,
+            "native_id": element.native_id,
+            "source": self._source(source_id),
+            "statements": self._statements_by_subject(element),
+            "revisions": self._revision_trail(element.native_id),
+            "derived": True,
         }
 
     def _source(self, source_id: str | None) -> dict[str, Any]:
