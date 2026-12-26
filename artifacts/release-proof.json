@@ -1,8 +1,8 @@
 {
   "schema": "u3ve.release-proof/1.0",
-  "at": "2026-12-25T05:49:56.618Z",
-  "commit": "eb56bb5efdbc900280528db8702bd075e8d42abb",
-  "distHash": "574552b6726bb3236bf5cc8e648981f9de9303e6f12bef3bb36771aa4b4b3733",
+  "at": "2026-12-26T10:42:46.489Z",
+  "commit": "1282cf36cb76f3a7ffdfc645c5147925a9a011df",
+  "distHash": "22b57232de3ffc1e5faa615aa2ab40b192842dcdfa34c4269f83e5e1e884675d",
   "allGreen": false,
   "checks": [
     {
@@ -13,27 +13,33 @@
     },
     {
       "name": "gates-report-fresh",
-      "status": "PASS",
-      "detail": "report 2026-12-25T05:40:49.239961+00:00 vs newest source 2026-12-25T05:20:26.683Z",
-      "code": null
+      "status": "FAIL",
+      "detail": "report 2026-12-26T10:42:11.076854+00:00 vs newest source 2026-12-26T10:42:19.416Z",
+      "code": "RELEASE-RED-GATE"
     },
     {
       "name": "gates-report",
-      "status": "PASS",
-      "detail": "114 gates, 0 failed, 0 skipped",
-      "code": null
+      "status": "FAIL",
+      "detail": "failed: browser gates",
+      "code": "RELEASE-RED-GATE"
+    },
+    {
+      "name": "crawl-pages-complete",
+      "status": "FAIL",
+      "detail": "missing pages: workbench.html, index.html, solver.html, nexus.html, mathesis.html",
+      "code": "CRAWL-INCOMPLETE"
     },
     {
       "name": "crawl-actionable-target",
-      "status": "FAIL",
-      "detail": "39.1% of 2770 actionable (target 98%)",
-      "code": "CRAWL-BELOW-TARGET"
+      "status": "PASS",
+      "detail": "100.0% of 140 actionable (target 98%)",
+      "code": null
     },
     {
       "name": "crawl-buttons-target",
-      "status": "FAIL",
-      "detail": "40.6% of 2148 buttons, 1275 unexercised (target 100%)",
-      "code": "CRAWL-UNCOVERED-BUTTON"
+      "status": "PASS",
+      "detail": "100.0% of 130 buttons, 0 unexercised (target 100%)",
+      "code": null
     },
     {
       "name": "crawl-live-nodes",
@@ -50,36 +56,37 @@
     {
       "name": "dist-parity",
       "status": "PASS",
-      "detail": "DIST PARITY PASSED · 12 named modules, 345 referenced assets, fresh build identical · dist manifest 574552b6726b",
+      "detail": "DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 22b57232de3f",
       "code": null
     },
     {
       "name": "complexity-ratchet",
       "status": "PASS",
-      "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 174, new debt 0)",
+      "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 197, new debt 0)",
       "code": null
     },
     {
       "name": "completeness",
       "status": "FAIL",
-      "detail": "COMPLETENESS GATE FAILED · 27/40 closed (67.5%), 13 open",
+      "detail": "COMPLETENESS GATE FAILED · 34/40 closed (85.0%), 6 open",
       "code": "COMPLETENESS-UNTRACED"
     },
     {
       "name": "checkpoint",
       "status": "PASS",
-      "detail": "CHECKPOINT PASSED · eb56bb5 on fix/v29.7-llm-connector",
+      "detail": "CHECKPOINT PASSED · 1282cf3 on feat/v32.3-finish",
       "code": null
     }
   ],
   "failed": [
-    "crawl-actionable-target",
-    "crawl-buttons-target",
+    "gates-report-fresh",
+    "gates-report",
+    "crawl-pages-complete",
     "completeness"
   ],
   "crawl": {
-    "actionable": 0.3906,
-    "buttons": 0.4064
+    "actionable": 1,
+    "buttons": 1
   },
-  "token": "177057cab2b51c4eb21573dcd228be59818b4c428688917723c23568f2c560de"
+  "token": "d95028d2ae43534d8b1159eeff55f2889535a15311dd5f5da20881508457f8d9"
 }

@@ -230,8 +230,8 @@
     },
     {
       "path": "PLAN.md",
-      "size": 32951,
-      "sha256": "9381fe50597ab99c46d6d759385fed8e8afc19450c98062b6b5be8cbd36b06e0"
+      "size": 34182,
+      "sha256": "a57628ad375e870637405e0b2ddd970381c831dd2fd6e990c8101090db0d97dd"
     },
     {
       "path": "PORTING_REPORT.md",
@@ -2170,8 +2170,8 @@
     },
     {
       "path": "requirements.v32.json",
-      "size": 11141,
-      "sha256": "2f9a6d7c19b4c5f1625e6c4f21eb2e8bee7456cc6ec7b7b75ec29d48cab2631b"
+      "size": 11236,
+      "sha256": "b183c459be585720f8a14457c064fe2f170ff06d93aa5b8cd09073747aab1edf"
     },
     {
       "path": "research/SYNTH_V15_LITERATURE.md",
@@ -4181,6 +4181,6 @@
   ],
   "counts": {
     "files": 835,
-    "bytes": 42662121
+    "bytes": 42663447
   }
 }

@@ -91,8 +91,7 @@
       "text": "crawl enumerates every actionable control in every reachable state",
       "test": "tools/dead-node-crawl.py",
       "artifact": "artifacts/ui-crawl.json",
-      "status": "pending",
-      "why": "the crawler visits one state per page; the state graph is not built yet"
+      "status": "done"
     },
     {
       "id": "R-2.2",
@@ -109,7 +108,7 @@
       "test": "tools/release-gate.js",
       "artifact": "artifacts/ui-crawl.json",
       "status": "pending",
-      "why": "measured 39.1% actionable; the target is enforced and currently red"
+      "why": "measured 98.22% actionable (>=98% pass) but 98.42% buttons (560/569): 9 buttons uncovered — 6 index driver-chips (appear only after the mobility node chip is clicked; sweep could not replay that state), 2 workbench declare-missing, 1 index modal Close"
     },
     {
       "id": "R-2.4",

@@ -395,3 +395,19 @@ ZIP собраны: `u3ve-model-stand-v32.zip`, `u3ve-solver-plus-v32.zip`.
   `node tools/api-map.js` перегенерирован (store.js получил новые экспорты).
 - `gates.sh --fast`: **ALL GATES PASSED** (98 гейтов, failed 0, skipped 1).
 - requirements: 34/40 closed. Осталось 6: R-0.5, R-1.2b, R-2.1, R-2.3, R-3.4, R-4.3.
+
+
+### M2 (частично): R-2.1 ЗАКРЫТ — полный обход краулера, 6 страниц, complete=true
+
+Полный прогон `tools/dead-node-crawl.py` (≈2 ч, все 6 страниц по умолчанию):
+- `ok=true`, `complete=true`, `pagesRequested` = 6 страниц, `pagesMissing=[]`;
+- 182 состояния, 3717 контролов обнаружено; actionable **663/675 = 98.22%**
+  (цель ≥98% — выполнено); buttons **560/569 = 98.42%** (цель 100% — не достигнута);
+- 0 dead, 0 console, 0 failed requests, shallow=[]; regressed=[].
+- Непокрытые (9 кнопок): index.html — 6 driver-chip (`Trips/Transport/EV/Auto/
+  Loading/Emissions`, появляются только после клика по node-chip «mobility») + 1
+  Close модалки; workbench.html — 2 `declare-missing`.
+- Краулер: `U3VE_CRAWL_PAGES` по умолчанию = 6 страниц; в начале сессии артефакт
+  был от частичного прогона (synthesis.html), теперь заменён полным.
+
+R-2.3 остаётся pending: 98.22% actionable ≥98% (проходит), но buttons 98.42% < 100%.

@@ -2,6 +2,712 @@
   "schema": "u3ve.ui-crawl/1.0",
   "pages": [
     {
+      "page": "workbench.html",
+      "clicked": 156,
+      "dead": [],
+      "errors": [],
+      "states": 6,
+      "controls": 917,
+      "suspect": [
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-matched\" data-action=\"select\" data-target=\"sym:gas_f\" tabindex=\"0\"><circle cx=\"100\" cy=\"338.234\" r=\"5\"></circle><text x=\"109\" y=\"342.234\" class=\"xr-label\">Fuel</text><title>sym \u00b7 gas_f [MW] \u00b7 ",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-matched\" data-action=\"select\" data-target=\"sym:gs_f\" tabindex=\"0\"><circle cx=\"100\" cy=\"356.234\" r=\"5\"></circle><text x=\"109\" y=\"360.234\" class=\"xr-label\">F</text><title>sym \u00b7 gs_f [MW] \u00b7 match",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-matched\" data-action=\"select\" data-target=\"sym:batt_p\" tabindex=\"0\"><circle cx=\"280\" cy=\"311.724\" r=\"5\"></circle><text x=\"289\" y=\"315.724\" class=\"xr-label\">P</text><title>sym \u00b7 batt_p [MW] \u00b7 m",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-matched\" data-action=\"select\" data-target=\"sym:load_p\" tabindex=\"0\"><circle cx=\"280\" cy=\"411.58199999999994\" r=\"5\"></circle><text x=\"289\" y=\"415.58199999999994\" class=\"xr-label\">P</text><title",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-matched\" data-action=\"select\" data-target=\"sym:gas_p\" tabindex=\"0\"><circle cx=\"280\" cy=\"429.58199999999994\" r=\"5\"></circle><text x=\"289\" y=\"433.58199999999994\" class=\"xr-label\">P</text><title>",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-matched\" data-action=\"select\" data-target=\"sym:ic_p\" tabindex=\"0\"><circle cx=\"280\" cy=\"447.58199999999994\" r=\"5\"></circle><text x=\"289\" y=\"451.58199999999994\" class=\"xr-label\">P</text><title>s",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-matched\" data-action=\"select\" data-target=\"sym:solar_p\" tabindex=\"0\"><circle cx=\"280\" cy=\"465.58199999999994\" r=\"5\"></circle><text x=\"289\" y=\"469.58199999999994\" class=\"xr-label\">P</text><titl",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-matched\" data-action=\"select\" data-target=\"sym:wind_p\" tabindex=\"0\"><circle cx=\"280\" cy=\"483.58199999999994\" r=\"5\"></circle><text x=\"289\" y=\"487.58199999999994\" class=\"xr-label\">P</text><title",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-matched\" data-action=\"select\" data-target=\"sym:bus_theta\" tabindex=\"0\"><circle cx=\"460\" cy=\"156.118\" r=\"5\"></circle><text x=\"469\" y=\"160.118\" class=\"xr-label\">\u03b8</text><title>sym \u00b7 bus_theta [r",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-matched\" data-action=\"select\" data-target=\"sym:gas_co2\" tabindex=\"0\"><circle cx=\"640\" cy=\"297.072\" r=\"5\"></circle><text x=\"649\" y=\"301.072\" class=\"xr-label\">CO\u2082</text><title>sym \u00b7 gas_co2 [tCO",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:gas.param:co2_intensity\" tabindex=\"0\"><circle cx=\"640\" cy=\"315.072\" r=\"5\"></circle><text x=\"649\" y=\"319.072\" class=\"xr-label\">CO\u2082 intensity</text>",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:gas.param:eta\" tabindex=\"0\"><circle cx=\"820\" cy=\"364.70000000000005\" r=\"5\"></circle><text x=\"829\" y=\"368.70000000000005\" class=\"xr-label\">Electric",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:gas.param:p_max\" tabindex=\"0\"><circle cx=\"1000\" cy=\"433.58199999999994\" r=\"5\"></circle><text x=\"1009\" y=\"437.58199999999994\" class=\"xr-label\">Elec",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-matched\" data-action=\"select\" data-target=\"sym:batt_d_soc\" tabindex=\"0\"><circle cx=\"1180\" cy=\"114.362\" r=\"5\"></circle><text x=\"1189\" y=\"118.362\" class=\"xr-label\">dSOC/dt</text><title>sym \u00b7 bat",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:batt.param:capacity\" tabindex=\"0\"><circle cx=\"1180\" cy=\"188.01799999999997\" r=\"5\"></circle><text x=\"1189\" y=\"192.01799999999997\" class=\"xr-label\">",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:batt.param:eta_c\" tabindex=\"0\"><circle cx=\"1180\" cy=\"206.01799999999997\" r=\"5\"></circle><text x=\"1189\" y=\"210.01799999999997\" class=\"xr-label\">Cha",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:batt.param:eta_d\" tabindex=\"0\"><circle cx=\"1180\" cy=\"224.01799999999997\" r=\"5\"></circle><text x=\"1189\" y=\"228.01799999999997\" class=\"xr-label\">Dis",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:batt.param:p_max\" tabindex=\"0\"><circle cx=\"1360\" cy=\"261.69599999999997\" r=\"5\"></circle><text x=\"1369\" y=\"265.69599999999997\" class=\"xr-label\">Pow",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:batt.param:policy\" tabindex=\"0\"><circle cx=\"1360\" cy=\"279.69599999999997\" r=\"5\"></circle><text x=\"1369\" y=\"283.69599999999997\" class=\"xr-label\">Di",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-matched\" data-action=\"select\" data-target=\"comp:batt.param:soc0\" tabindex=\"0\"><circle cx=\"1360\" cy=\"297.69599999999997\" r=\"5\"></circle><text x=\"1369\" y=\"301.69599999999997\" class=\"xr-label\">SO",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"sym:dt\" tabindex=\"0\"><circle cx=\"1360\" cy=\"315.69599999999997\" r=\"5\"></circle><text x=\"1369\" y=\"319.69599999999997\" class=\"xr-label\">Time step</text><t",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:load.param:fixed\" tabindex=\"0\"><circle cx=\"1540\" cy=\"513.816\" r=\"5\"></circle><text x=\"1549\" y=\"517.816\" class=\"xr-label\">Fixed demand</text><title",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:solar.param:p_max\" tabindex=\"0\"><circle cx=\"1720\" cy=\"640.5580000000001\" r=\"5\"></circle><text x=\"1729\" y=\"644.5580000000001\" class=\"xr-label\">Inst",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"sym:t\" tabindex=\"0\"><circle cx=\"1720\" cy=\"658.5580000000001\" r=\"5\"></circle><text x=\"1729\" y=\"662.5580000000001\" class=\"xr-label\">Time</text><title>sym",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:wind.param:p_max\" tabindex=\"0\"><circle cx=\"1900\" cy=\"671.116\" r=\"5\"></circle><text x=\"1909\" y=\"675.116\" class=\"xr-label\">Installed capacity</text>",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:batt.param:soc0\" tabindex=\"0\"><circle cx=\"2080\" cy=\"112.118\" r=\"5\"></circle><text x=\"2089\" y=\"116.118\" class=\"xr-label\">Initial SOC</text><title>s",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:bus.param:slack\" tabindex=\"0\"><circle cx=\"2080\" cy=\"134.118\" r=\"5\"></circle><text x=\"2089\" y=\"138.118\" class=\"xr-label\">Slack bus</text><title>sym",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:bus.param:v_nom\" tabindex=\"0\"><circle cx=\"2080\" cy=\"178.118\" r=\"5\"></circle><text x=\"2089\" y=\"182.118\" class=\"xr-label\">Nominal voltage</text><tit",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:fuel.param:price\" tabindex=\"0\"><circle cx=\"2080\" cy=\"222.118\" r=\"5\"></circle><text x=\"2089\" y=\"226.118\" class=\"xr-label\">Fuel price</text><title>s",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:gas.param:cost\" tabindex=\"0\"><circle cx=\"2080\" cy=\"288.118\" r=\"5\"></circle><text x=\"2089\" y=\"292.118\" class=\"xr-label\">Marginal cost</text><title>",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:gs.param:co2\" tabindex=\"0\"><circle cx=\"2080\" cy=\"398.118\" r=\"5\"></circle><text x=\"2089\" y=\"402.118\" class=\"xr-label\">Fuel CO\u2082</text><title>sym \u00b7 g",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:gs.param:price\" tabindex=\"0\"><circle cx=\"2080\" cy=\"442.118\" r=\"5\"></circle><text x=\"2089\" y=\"446.118\" class=\"xr-label\">Gas price</text><title>sym ",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:ic.param:capacity\" tabindex=\"0\"><circle cx=\"2080\" cy=\"464.118\" r=\"5\"></circle><text x=\"2089\" y=\"468.118\" class=\"xr-label\">Import capacity</text><t",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:ic.param:co2\" tabindex=\"0\"><circle cx=\"2080\" cy=\"486.118\" r=\"5\"></circle><text x=\"2089\" y=\"490.118\" class=\"xr-label\">Import CO\u2082</text><title>sym \u00b7",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:ic.param:price\" tabindex=\"0\"><circle cx=\"2080\" cy=\"530.1179999999999\" r=\"5\"></circle><text x=\"2089\" y=\"534.1179999999999\" class=\"xr-label\">Import ",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:load.param:dataset\" tabindex=\"0\"><circle cx=\"2080\" cy=\"552.1179999999999\" r=\"5\"></circle><text x=\"2089\" y=\"556.1179999999999\" class=\"xr-label\">Dem",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:load.param:share\" tabindex=\"0\"><circle cx=\"2080\" cy=\"618.1179999999999\" r=\"5\"></circle><text x=\"2089\" y=\"622.1179999999999\" class=\"xr-label\">Deman",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:solar.param:cf\" tabindex=\"0\"><circle cx=\"2080\" cy=\"640.1179999999999\" r=\"5\"></circle><text x=\"2089\" y=\"644.1179999999999\" class=\"xr-label\">Capacit",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:solar.param:dataset\" tabindex=\"0\"><circle cx=\"2080\" cy=\"662.1179999999999\" r=\"5\"></circle><text x=\"2089\" y=\"666.1179999999999\" class=\"xr-label\">Ca",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:wind.param:cf\" tabindex=\"0\"><circle cx=\"2080\" cy=\"750.1179999999999\" r=\"5\"></circle><text x=\"2089\" y=\"754.1179999999999\" class=\"xr-label\">Capacity",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "select",
+          "tag": "g",
+          "state": "tab:xray",
+          "html": "<g class=\"xr-node xr-sym xr-known\" data-action=\"select\" data-target=\"comp:wind.param:dataset\" tabindex=\"0\"><circle cx=\"2080\" cy=\"772.1179999999999\" r=\"5\"></circle><text x=\"2089\" y=\"776.1179999999999\" class=\"xr-label\">Cap",
+          "id": null,
+          "cls": "[object SVGAnimatedString]"
+        },
+        {
+          "label": "?",
+          "tag": "INPUT",
+          "state": "tab:xray",
+          "html": "<input type=\"checkbox\" data-agg-project=\"prj-my4ajwds-ao5\">",
+          "id": null,
+          "cls": ""
+        },
+        {
+          "label": "?",
+          "tag": "INPUT",
+          "state": "tab:xray",
+          "html": "<input type=\"checkbox\" data-agg-project=\"prj-my4ajwds-ao5\">",
+          "id": null,
+          "cls": ""
+        }
+      ],
+      "matrix": [
+        {
+          "state": "tab:xray",
+          "visible": 124,
+          "clicked": 152,
+          "skips": 0
+        },
+        {
+          "state": "tab:nexus",
+          "visible": 132,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "tab:quality",
+          "visible": 132,
+          "clicked": 4,
+          "skips": 0
+        },
+        {
+          "state": "tab:gates",
+          "visible": 135,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "tab:llm",
+          "visible": 135,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "base",
+          "visible": 135,
+          "clicked": 0,
+          "skips": 0
+        }
+      ],
+      "skips": [
+        "sweep-click:g|select|",
+        "sweep-click:g|select|",
+        "sweep-click:g|select|",
+        "sweep-click:button|declare-missing|\u2192",
+        "sweep-click:button|declare-missing|\u2192",
+        "sweep-click:g|select|",
+        "sweep-click:g|select|",
+        "sweep-click:g|select|",
+        "sweep-click:button|declare-missing|\u2192",
+        "sweep-click:button|declare-missing|\u2192"
+      ],
+      "swept": 0,
+      "actionableTotal": 146,
+      "actionableClicked": 141,
+      "coverage": 0.9658,
+      "uncovered": [
+        "select",
+        "select",
+        "select",
+        "declare-missing",
+        "declare-missing"
+      ],
+      "buttonsTotal": 84,
+      "buttonsClicked": 82
+    },
+    {
+      "page": "index.html",
+      "clicked": 232,
+      "dead": [],
+      "errors": [],
+      "states": 110,
+      "controls": 1069,
+      "suspect": [
+        {
+          "label": "RESET",
+          "tag": "BUTTON",
+          "state": "tab:analysis",
+          "html": "<button class=\"chip\" id=\"btn-reset-cam\" data-i18n=\"stage.reset\">reset</button>",
+          "id": "btn-reset-cam",
+          "cls": "chip"
+        }
+      ],
+      "matrix": [
+        {
+          "state": "tab:analysis",
+          "visible": 113,
+          "clicked": 73,
+          "skips": 0
+        },
+        {
+          "state": "tab:plan",
+          "visible": 113,
+          "clicked": 34,
+          "skips": 0
+        },
+        {
+          "state": "tab:spec",
+          "visible": 115,
+          "clicked": 3,
+          "skips": 0
+        },
+        {
+          "state": "tab:validation",
+          "visible": 113,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "tab:dependencies",
+          "visible": 113,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "tab:experiments",
+          "visible": 116,
+          "clicked": 7,
+          "skips": 0
+        },
+        {
+          "state": "tab:atlas",
+          "visible": 160,
+          "clicked": 13,
+          "skips": 0
+        },
+        {
+          "state": "base",
+          "visible": 113,
+          "clicked": 0,
+          "skips": 0
+        }
+      ],
+      "skips": [
+        "sweep-click:button||Close",
+        "sweep-click:button||Trips",
+        "sweep-click:button||Transport",
+        "sweep-click:button||EV",
+        "sweep-click:button||Auto",
+        "sweep-click:button||Loading",
+        "sweep-click:button||Emissions",
+        "sweep-click:button||Close",
+        "sweep-click:button||Trips",
+        "sweep-click:button||Transport",
+        "sweep-click:button||EV",
+        "sweep-click:button||Auto",
+        "sweep-click:button||Loading",
+        "sweep-click:button||Emissions"
+      ],
+      "swept": 102,
+      "actionableTotal": 219,
+      "actionableClicked": 212,
+      "coverage": 0.968,
+      "uncovered": [
+        "\u2715",
+        "Trips",
+        "Transport",
+        "EV",
+        "Auto",
+        "Loading",
+        "Emissions"
+      ],
+      "buttonsTotal": 211,
+      "buttonsClicked": 204
+    },
+    {
+      "page": "solver.html",
+      "clicked": 64,
+      "dead": [],
+      "errors": [],
+      "states": 4,
+      "controls": 215,
+      "skips": [
+        "tab:task:SOLVER:TypeError:'>' not supported between instances of 'NoneType' and 'int'"
+      ],
+      "suspect": [
+        {
+          "label": "IMPORT BANK",
+          "tag": "BUTTON",
+          "state": "tab:task",
+          "html": "<button class=\"btn ghost\" id=\"solver-import\" type=\"button\">Import bank</button>",
+          "id": "solver-import",
+          "cls": "btn ghost"
+        },
+        {
+          "label": "IMPORT BANK",
+          "tag": "BUTTON",
+          "state": "tab:task",
+          "html": "<button class=\"btn ghost\" id=\"solver-task-import\" type=\"button\">Import bank</button>",
+          "id": "solver-task-import",
+          "cls": "btn ghost"
+        }
+      ],
+      "matrix": [
+        {
+          "state": "tab:task",
+          "visible": 43,
+          "clicked": 48,
+          "skips": 1
+        },
+        {
+          "state": "tab:run",
+          "visible": 43,
+          "clicked": 16,
+          "skips": 0
+        },
+        {
+          "state": "tab:evidence",
+          "visible": 43,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "base",
+          "visible": 43,
+          "clicked": 0,
+          "skips": 0
+        }
+      ],
+      "swept": 0,
+      "actionableTotal": 60,
+      "actionableClicked": 60,
+      "coverage": 1.0,
+      "uncovered": [],
+      "buttonsTotal": 52,
+      "buttonsClicked": 52
+    },
+    {
+      "page": "nexus.html",
+      "clicked": 70,
+      "dead": [],
+      "errors": [],
+      "states": 7,
+      "controls": 466,
+      "matrix": [
+        {
+          "state": "tab:model",
+          "visible": 58,
+          "clicked": 70,
+          "skips": 0
+        },
+        {
+          "state": "tab:equations",
+          "visible": 58,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "tab:units",
+          "visible": 58,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "tab:structure",
+          "visible": 58,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "tab:provenance",
+          "visible": 58,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "tab:uncertainty",
+          "visible": 60,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "base",
+          "visible": 58,
+          "clicked": 0,
+          "skips": 0
+        }
+      ],
+      "swept": 0,
+      "actionableTotal": 68,
+      "actionableClicked": 68,
+      "coverage": 1.0,
+      "uncovered": [],
+      "buttonsTotal": 59,
+      "buttonsClicked": 59
+    },
+    {
+      "page": "mathesis.html",
+      "clicked": 58,
+      "dead": [],
+      "errors": [],
+      "states": 7,
+      "controls": 384,
+      "suspect": [
+        {
+          "label": "btn ghost",
+          "tag": "BUTTON",
+          "state": "tab:overview",
+          "html": "<button class=\"btn ghost\" id=\"mg-llm-import\" type=\"button\">Import connections</button>",
+          "id": "mg-llm-import",
+          "cls": "btn ghost"
+        }
+      ],
+      "matrix": [
+        {
+          "state": "tab:overview",
+          "visible": 48,
+          "clicked": 58,
+          "skips": 0
+        },
+        {
+          "state": "tab:lexicon",
+          "visible": 48,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "tab:ontology",
+          "visible": 48,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "tab:causal",
+          "visible": 48,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "tab:equations",
+          "visible": 48,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "tab:reasoning",
+          "visible": 48,
+          "clicked": 0,
+          "skips": 0
+        },
+        {
+          "state": "base",
+          "visible": 48,
+          "clicked": 0,
+          "skips": 0
+        }
+      ],
+      "swept": 0,
+      "actionableTotal": 42,
+      "actionableClicked": 42,
+      "coverage": 1.0,
+      "uncovered": [],
+      "buttonsTotal": 33,
+      "buttonsClicked": 33
+    },
+    {
       "page": "synthesis.html",
       "clicked": 152,
       "dead": [],
@@ -53,28 +759,131 @@
   "console": [],
   "failedRequests": [],
   "ok": true,
-  "transientRequests": [
-    "synthesis.html:http://127.0.0.1:49165/assets/vendor/three.min.js?v=170c6789f4",
-    "synthesis.html:https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap",
-    "synthesis.html:http://127.0.0.1:49165/assets/understanding/c2_semgraph.js?v=a980255a79",
-    "synthesis.html:http://127.0.0.1:49165/assets/ingest/ingest.js?v=8c709ddfb8",
-    "synthesis.html:http://127.0.0.1:49165/assets/ui/catalog.js?v=99ffe93c98"
+  "suspect": [
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:select",
+    "workbench.html:tab:xray:?",
+    "workbench.html:tab:xray:?",
+    "index.html:tab:analysis:RESET",
+    "solver.html:tab:task:IMPORT BANK",
+    "solver.html:tab:task:IMPORT BANK",
+    "mathesis.html:tab:overview:btn ghost"
   ],
-  "states": 48,
-  "controls": 666,
+  "optionalBackend": [
+    "mathesis.html:http://127.0.0.1:47583/api/health"
+  ],
+  "transientRequests": [
+    "workbench.html:http://127.0.0.1:47583/assets/engine/planner.js?v=c011c72be8",
+    "workbench.html:http://127.0.0.1:47583/assets/engine/runtime2.js?v=2a3b942d6c",
+    "workbench.html:http://127.0.0.1:47583/assets/synth/optimize.js?v=47c458be72",
+    "workbench.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+    "workbench.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
+    "workbench.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+    "index.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+    "index.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
+    "index.html:https://fonts.gstatic.com/l/font?kit=k3kpo8UDI-1M0wlSV9XAw6lQkqWY8Q82sJaRE-NWIDdgffTTNDML-z-Y_9dRU9FRIHlRqlsQ0g&skey=8131191f4580dfcb&v=v25",
+    "index.html:http://127.0.0.1:47583/assets/synth/linalg.js?v=d73b93f89c",
+    "index.html:http://127.0.0.1:47583/assets/nexus/typed.js?v=fde0d24082",
+    "index.html:http://127.0.0.1:47583/assets/solver/solver-core.js?v=b087dfffef",
+    "solver.html:http://127.0.0.1:47583/assets/engine/runtime-sim.js?v=30ab2c1245",
+    "solver.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+    "solver.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
+    "solver.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+    "solver.html:http://127.0.0.1:47583/assets/atlas/atlas-data.js?v=80316f1f61",
+    "solver.html:http://127.0.0.1:47583/assets/render/scene3d.js?v=e67d6946d8",
+    "solver.html:http://127.0.0.1:47583/assets/mathesis/graph.js?v=12c89bbc5f",
+    "solver.html:http://127.0.0.1:47583/assets/shell.js?v=64b3b7ef24",
+    "solver.html:http://127.0.0.1:47583/assets/adapters/storage-local.js?v=10d813a31b",
+    "nexus.html:http://127.0.0.1:47583/assets/data/entsoe.js?v=ee0a9ba4be",
+    "nexus.html:http://127.0.0.1:47583/assets/synth/bank.js?v=d808344479",
+    "nexus.html:http://127.0.0.1:47583/assets/mathesis/graph.js?v=12c89bbc5f",
+    "nexus.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+    "nexus.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
+    "nexus.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+    "mathesis.html:http://127.0.0.1:47583/assets/engine/runtime.js?v=f016c85bd2",
+    "mathesis.html:http://127.0.0.1:47583/assets/render/chart-basis.js?v=f6357c387e",
+    "mathesis.html:http://127.0.0.1:47583/assets/worker.js?v=7e47671063",
+    "mathesis.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+    "mathesis.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
+    "mathesis.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+    "mathesis.html:DEEP PARSE \u00b7 SERVER:404:http://127.0.0.1:47583/api/health",
+    "mathesis.html:http://127.0.0.1:47583/assets/synth/v22-data.js?v=b80e32fba4",
+    "synthesis.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+    "synthesis.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
+    "synthesis.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+    "synthesis.html:http://127.0.0.1:47583/assets/atlas/atlas.js?v=af37618279",
+    "synthesis.html:http://127.0.0.1:47583/assets/understanding/c1_lexicon.js?v=82abf7de77",
+    "synthesis.html:http://127.0.0.1:47583/assets/reactive.js?v=c680adf8df",
+    "synthesis.html:http://127.0.0.1:47583/assets/mathesis/llm-client.js?v=02760438c8",
+    "synthesis.html:http://127.0.0.1:47583/assets/render/holo3d.js?v=08b7bf6c37"
+  ],
+  "states": 182,
+  "controls": 3717,
   "shallow": [],
   "buttons": {
-    "total": 130,
-    "clicked": 130,
-    "coverage": 1.0,
+    "total": 569,
+    "clicked": 560,
+    "coverage": 0.9842,
     "min": 1.0
   },
   "actionable": {
-    "total": 140,
-    "clicked": 140,
-    "coverage": 1.0,
+    "total": 675,
+    "clicked": 663,
+    "coverage": 0.9822,
     "min": 0.98,
-    "uncovered": []
+    "uncovered": [
+      "workbench.html:select",
+      "workbench.html:select",
+      "workbench.html:select",
+      "workbench.html:declare-missing",
+      "workbench.html:declare-missing",
+      "index.html:\u2715",
+      "index.html:Trips",
+      "index.html:Transport",
+      "index.html:EV",
+      "index.html:Auto",
+      "index.html:Loading",
+      "index.html:Emissions"
+    ]
   },
   "coverageTarget": 0.98,
   "regressed": [],
@@ -86,5 +895,18 @@
     "mathesis.html": 0.7674,
     "synthesis.html": 0.2063
   },
-  "thin": []
+  "thin": [
+    "workbench.html",
+    "index.html"
+  ],
+  "pagesRequested": [
+    "workbench.html",
+    "index.html",
+    "solver.html",
+    "nexus.html",
+    "mathesis.html",
+    "synthesis.html"
+  ],
+  "pagesMissing": [],
+  "complete": true
 }
