@@ -45,7 +45,8 @@ run(){ case "$1" in
  G6) "$PY" -m pytest tests/perf -q ;;
  G7) "$PY" -m pytest tests -q ;;
  G8) "$PY" tools/ux_states_check.py &&
-     if "$PY" -c "import playwright" >/dev/null 2>&1; then
+     if "$PY" -c "import playwright" >/dev/null 2>&1 &&
+        "$PY" tools/browsers_ready.py >/dev/null 2>&1; then
        "$PY" tools/ui_contract_gate.py --coverage 1.0 &&
        "$PY" tools/tour_e2e.py &&
        "$PY" tools/tooltip_e2e.py &&

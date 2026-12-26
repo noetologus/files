@@ -7,7 +7,11 @@ requires-python = ">=3.12"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
-filterwarnings = ["error::UserWarning"]
+filterwarnings = [
+    "error::UserWarning",
+    # starlette предупреждает о httpx внутри TestClient: это не наш код и не дефект.
+    "ignore:Using .httpx. with .starlette.testclient.*:UserWarning",
+]
 
 [tool.ruff]
 line-length = 120

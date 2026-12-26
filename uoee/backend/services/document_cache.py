@@ -19,6 +19,9 @@ _DOCUMENTS: OrderedDict[str, IRDocument] = OrderedDict()
 _INDEXES: OrderedDict[str, Any] = OrderedDict()
 _HUGE_DOCUMENT: dict[str, IRDocument] = {}
 _HUGE_INDEX: dict[str, Any] = {}
+# Бюджет по числу объектов: несколько крупных ревизий подряд (Large 100 000 узлов
+# плюс Integract) иначе держат в памяти гигабайты и процесс упирается в лимит.
+MAX_OBJECTS = 150_000
 
 
 def _objects_of(value: Any) -> Any:
@@ -40,6 +43,7 @@ def _store(cache: OrderedDict[str, Any], key: str, value: Any) -> None:
         return
     cache[key] = value
     cache.move_to_end(key)
+    _enforce_budget(key)
     while len(cache) > LIMIT:
         evicted, _ = cache.popitem(last=False)
         if evicted != key:
@@ -47,6 +51,23 @@ def _store(cache: OrderedDict[str, Any], key: str, value: Any) -> None:
                 _INDEXES.pop(evicted, None)
             else:
                 _DOCUMENTS.pop(evicted, None)
+
+
+def _budget_used() -> int:
+    used = sum(len(_objects_of(doc)) for doc in _DOCUMENTS.values())
+    used += sum(len(_objects_of(index)) for index in _INDEXES.values())
+    return used
+
+
+def _enforce_budget(keep: str) -> None:
+    while _DOCUMENTS and _budget_used() > MAX_OBJECTS:
+        evicted = next(iter(_DOCUMENTS))
+        if evicted == keep:
+            if len(_DOCUMENTS) == 1:
+                break
+            evicted = next(key for key in _DOCUMENTS if key != keep)
+        _DOCUMENTS.pop(evicted, None)
+        _INDEXES.pop(evicted, None)
 
 
 def document(revision_id: str, loader: Callable[[str], IRDocument]) -> IRDocument:
