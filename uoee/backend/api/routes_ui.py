@@ -283,7 +283,8 @@ def diff_report(source_revision_id: str, target_revision_id: str) -> Any:
         lines = [f"# Сравнение {source_revision_id} → {target_revision_id}", "", "## Оценки", ""]
         lines += [f"- {name}: {value}" for name, value in report["scores"].items()]
         lines += ["", f"## Изменения ({len(report['changes'])})", ""]
-        lines += [f"- {change['change_type']}: {change['element']}" for change in report["changes"][:200]]
+        lines += [f"- {change['change_type']}: {change.get('target') or change.get('element') or ''}"
+                  for change in report["changes"][:200]]
         return PlainTextResponse("\n".join(lines), media_type="text/markdown")
 
 

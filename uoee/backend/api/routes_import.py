@@ -139,6 +139,13 @@ def get_graph(revision_id: str, limit: int = Query(default=1500, le=5000),
             projection.update({"nodes": rendered["nodes"], "edges": rendered["edges"],
                                "view": {key: value for key, value in rendered.items()
                                         if key not in ("nodes", "edges")}})
+        elif budget is not None:
+            shown = zoom_view.progressive(projection["nodes"], budget)
+            ids = {node["id"] for node in shown["nodes"]}
+            projection.update({"nodes": shown["nodes"],
+                               "edges": [edge for edge in projection["edges"]
+                                         if edge["source"] in ids and edge["target"] in ids],
+                               "view": {"budget": budget, "deferred": shown["deferred"]}})
         projection["stats"] = index.stats()
         return projection
 

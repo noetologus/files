@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from backend.core.identity import uuid7
 from backend.core.provenance import GENESIS, compute_entry_hash, verify_chain
-from backend.db.models import IRObjectRow, ProvRecord, ProvStatement
+from backend.db.models import IRObjectRow, ProvRecord, ProvStatement, Source
 
 
 def _iso(value: datetime) -> str:
@@ -171,9 +171,21 @@ class ProvenanceService:
             "operation_id": row.operation_id,
             "entry_hash": row.entry_hash,
             "native_id": element.native_id if element else "",
+            "source": self._source(row.source_id),
             "statements": self._statements(row, element),
             "revisions": self._revision_trail(element.native_id if element else ""),
         }
+
+    def _source(self, source_id: str | None) -> dict[str, Any]:
+        """Файл-источник элемента: имя, sha256 и профиль импорта."""
+        if not source_id:
+            return {}
+        source = self.session.get(Source, source_id)
+        if source is None:
+            return {"id": source_id}
+        return {"id": source.id, "filename": source.filename, "sha256": source.sha256,
+                "size": source.size, "adapter_id": source.adapter_id,
+                "import_profile": source.import_profile}
 
     def _statements(self, row: ProvRecord, element: IRObjectRow | None) -> list[dict[str, Any]]:
         """Утверждения элемента: записанные явно, иначе — из lossless-слоя ревизии.

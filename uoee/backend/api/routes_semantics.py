@@ -10,8 +10,9 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from backend.api import deps
+from backend.core.errors import err
 from backend.core.identity import uuid7
-from backend.db.models import MappingRow
+from backend.db.models import MappingRow, Model, Revision
 from backend.services.composition import MODES, CompositionService
 from backend.services.diff import DiffService
 from backend.services.extraction import BOUNDARY_POLICIES, CLOSURE_PRESETS, SEED_PREDICATES, ExtractionRequest
@@ -259,6 +260,42 @@ def composition_preview(body: CompositionModel) -> Any:
                 "mapping_table": result["mapping_table"][:500],
                 "sample": [{"native_id": obj.native_id, "type": obj.canonical_type}
                            for obj in result["objects"][:50]]}
+
+
+@router.post("/composition/apply")
+def composition_apply(body: CompositionModel) -> Any:
+    """Композиция создаёт отдельную интегрированную версию (§13): исходные модели не меняются."""
+    with deps.session() as db:
+        svc = deps.services(db)
+        documents = [svc["revisions"].require(revision_id) for revision_id in body.revision_ids]
+        if not documents:
+            raise err("UOEE-E2002", detail="нет ревизий для композиции")
+        result = CompositionService().compose(documents, body.mode, priority=body.priority or None)
+        operation = svc["operations"].create(
+            kind="compose",
+            params={"mode": body.mode, "priority": body.priority or []},
+            input_revisions=list(body.revision_ids))
+        head_revision = db.get(Revision, body.revision_ids[0])
+        head_model = db.get(Model, head_revision.model_id) if head_revision else None
+        model_id = uuid7()
+        db.add(Model(id=model_id, workspace_id=None, source_id=None,
+                     profile=(head_model.profile if head_model else None) or "mixed",
+                     model_kind="integrated",
+                     namespace_iri=None,
+                     label=f"Интеграция {len(documents)} моделей",
+                     elements_count=len(result["objects"]),
+                     relations_count=len(result["edges"])))
+        db.flush()
+        revision = svc["revisions"].create(
+            model_id=model_id, objects=result["objects"], edges=result["edges"],
+            parent_revision_id=None, operation_id=operation.id, remap_uids=True,
+            content_hash=None)
+        operation.state = "APPLIED"
+        db.flush()
+        return {"revision_id": revision.id, "model_id": model_id, "operation_id": operation.id,
+                "mode": result["mode"], "stats": result["stats"],
+                "conflicts": result["conflicts"][:200],
+                "mapping_table": result["mapping_table"][:500]}
 
 
 @router.post("/composition/sandbox")

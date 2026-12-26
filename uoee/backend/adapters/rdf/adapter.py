@@ -178,6 +178,14 @@ class RdfAdapter(BaseAdapter):
         suffix = "." + src.filename.rsplit(".", 1)[-1].lower() if "." in src.filename else ""
         by_ext = FORMATS.get(suffix)
         sample = self.text(src)[:4096].lstrip()
+        if "dtmi:dtdl:context" in sample.lower():
+            return DetectResult(
+                format_id=by_ext or "rdf.jsonld",
+                format_version=None,
+                confidence=0.3,
+                model_kind=self._model_kind(by_ext or "rdf.jsonld", sample),
+                evidence=["контекст DTDL — документ относится к адаптеру dtdl"],
+            )
         sniff = self._sniff(sample)
         if by_ext and sniff and by_ext != sniff:
             return DetectResult(
