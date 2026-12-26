@@ -1,7 +1,7 @@
 {
   "schema": "u3ve.release-proof/1.0",
-  "at": "2026-12-26T11:41:14.908Z",
-  "commit": "1bd323727e609c139c6e37ae4ccef8ba12e742a5",
+  "at": "2026-12-26T19:34:38.354Z",
+  "commit": "09a748baa3a9e2a715f7abfd5f979406a0893621",
   "distHash": "22b57232de3ffc1e5faa615aa2ab40b192842dcdfa34c4269f83e5e1e884675d",
   "allGreen": false,
   "checks": [
@@ -13,9 +13,9 @@
     },
     {
       "name": "gates-report-fresh",
-      "status": "FAIL",
-      "detail": "report 2026-12-26T10:42:11.076854+00:00 vs newest source 2026-12-26T11:37:36.420Z",
-      "code": "RELEASE-RED-GATE"
+      "status": "PASS",
+      "detail": "report 2026-12-26T19:34:28.460072+00:00 vs newest source 2026-12-26T19:20:09.083Z",
+      "code": null
     },
     {
       "name": "gates-report",
@@ -32,13 +32,13 @@
     {
       "name": "crawl-actionable-target",
       "status": "PASS",
-      "detail": "98.2% of 675 actionable (target 98%)",
+      "detail": "99.7% of 686 actionable (target 98%)",
       "code": null
     },
     {
       "name": "crawl-buttons-target",
       "status": "FAIL",
-      "detail": "98.4% of 569 buttons, 9 unexercised (target 100%)",
+      "detail": "99.8% of 571 buttons, 1 unexercised (target 100%)",
       "code": "CRAWL-UNCOVERED-BUTTON"
     },
     {
@@ -74,19 +74,18 @@
     {
       "name": "checkpoint",
       "status": "PASS",
-      "detail": "CHECKPOINT PASSED · 1bd3237 on feat/v32.3-finish",
+      "detail": "CHECKPOINT PASSED · 09a748b on feat/v32.3-finish",
       "code": null
     }
   ],
   "failed": [
-    "gates-report-fresh",
     "gates-report",
     "crawl-buttons-target",
     "completeness"
   ],
   "crawl": {
-    "actionable": 0.9822,
-    "buttons": 0.9842
+    "actionable": 0.9971,
+    "buttons": 0.9982
   },
-  "token": "18fddec4082fa3706752fc8197a3dc8ca165a6963a61a7caf2236caed80f152f"
+  "token": "364e2d86be159f284319a882dd88019ca94fff8349a1e70b808c444b6ea28e91"
 }
