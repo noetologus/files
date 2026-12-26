@@ -23,3 +23,5 @@ var/
 # gate run artifacts
 ci/run-*.json
 .mutation-gate.lock
+# мусорный каталог от UOEE_DATA_DIR=None
+None/
