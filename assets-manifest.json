@@ -1,9 +1,9 @@
 {
   "artifacts": [
     {
-      "bytes": 2081629,
+      "bytes": 2082498,
       "path": "u3ve-mathesis-standalone.html",
-      "sha256": "9141c6575d4b174a607fb542cf495d5db84e3bc9ab369251e2710a7071cd4099"
+      "sha256": "2d75707f71aa7dfb4180dab7bd7a56314bec757ab9d9a3f2f919735b01c8e644"
     },
     {
       "bytes": 3541767,
@@ -1514,12 +1514,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 94748,
+      "bytes": 94960,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/shell.js",
-      "sha256": "52c134a40689e7738a0e1ad2dba55a686793f02f90654d90232466948e0b1ef2"
+      "sha256": "64b3b7ef246c8d3ef5f4487dc67cec8ca346ab9fdf6c7aa08027dd3c2dc4bb1d"
     },
     {
       "artifacts": [
@@ -1572,12 +1572,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 16307,
+      "bytes": 20676,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/store.js",
-      "sha256": "0b0d6c8433f44d6988f1460f572e6099b83bfb849ffc6120cb0fc628019c1720"
+      "sha256": "39d45ff22c13c05203086f62b3966d4125e06557ad4d2b203d30a1de935b1e32"
     },
     {
       "artifacts": [

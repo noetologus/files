@@ -40,7 +40,12 @@
 
     function store() {
       if (!S.store) {
-        S.store = U.ProjectStore.create(global.indexedDB ? U.ProjectStore.idbAdapter("u3ve") : U.ProjectStore.memoryAdapter());
+        /* v32.3 R-7.2: debounced auto-commit — a burst of edits becomes one
+           commit after a pause, so a closed tab still leaves a checkpoint. */
+        S.store = U.ProjectStore.create(
+          global.indexedDB ? U.ProjectStore.idbAdapter("u3ve") : U.ProjectStore.memoryAdapter(),
+          { autoCommitMs: 1200 }
+        );
       }
       return S.store;
     }

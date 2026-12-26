@@ -7,14 +7,14 @@ v32-refs	PASS	0	PASS test_v32_refs · 0 failure(s)
 v32-tabs	PASS	0	PASS test_v32_tabs · 0 failure(s)
 complexity-ratchet	PASS	0	COMPLEXITY REPORT · 765 warning(s) · artifacts/complexity-report.json
 complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 193, new debt 0)
-dist-parity	PASS	0	DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 7bd5fa2c3c75
+dist-parity	PASS	0	DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 7818243890eb
 error-codes	PASS	0	ERROR CODE GATE PASSED · 15 codes documented and raised · no gaps in H-01…H-15 · test sentinels outside the vocabulary: H-99
 uncovered-module	PASS	0	UNCOVERED MODULE GATE PASSED · 173/173 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/semantic.js
 perf-budget	PASS	0	PERF BUDGET GATE PASSED · 17 pages within ceiling · heaviest synthesis.html 3650.3 KiB raw / 913.8 KiB gzip
 v32-llm-bindings	PASS	0	PASS test_v32_llm_bindings · 0 failure(s)
 semantic-purity	PASS	0	SEMANTIC PURITY PASSED · CAL gates are pure
 cal-coverage	PASS	0	CAL COVERAGE PASSED · every CAL gate is tested and fixtured
-v32-cal	PASS	0	8 passed in 0.30s
+v32-cal	PASS	0	8 passed in 0.31s
 dead-button	PASS	0	DEAD BUTTON PASSED · every declared action has a handler
 adapter-contract	PASS	0	17/17 checks passed
 ssot	PASS	0	SSOT CHECK PASSED · journal is the only writer
@@ -33,7 +33,7 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 202 ms
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 191 ms
 audit-static	PASS	0	STATIC AUDIT PASSED · 99 warning(s) recorded for the audit
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 284 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 207 files carry a content-hash ?v=
@@ -68,7 +68,7 @@ index-sets-measure	PASS	0	INDEX SETS MEASURE OK · 8 forms, yield reported not p
 problem	PASS	0	PROBLEM CHECK PASSED · 51 checks
 unify	PASS	0	UNIFY CHECK PASSED · 12 checks, 0 failed
 api-map	PASS	0	API_MAP CHECK PASSED · 127 namespaces · 0 load error(s)
-wb-store	PASS	0	13/13 checks passed
+wb-store	PASS	0	23/23 checks passed
 wb-journal	PASS	0	18/18 checks passed
 wb-refine	PASS	0	7/7 checks passed
 wb-gates	PASS	0	12/12 checks passed

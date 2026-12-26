@@ -121,7 +121,83 @@
       });
     }
     function getProject(projectId) {
-      return adapter.get("projects", projectId).then(function (p) { return p || null; });
+      return adapter.get("projects", projectId).then(function (p) {
+        return p ? recoverWal(projectId, p) : null;
+      });
+    }
+
+    /* v32.3 R-7.2: write-ahead journal. An op is written to the WAL on disk
+       BEFORE the project document is rewritten, and the caller is acknowledged
+       only after both. A crash between the two cannot lose the op: the next
+       getProject folds the WAL over the stored document. Replay is idempotent
+       because Journal.append dedupes on opId (content hash, no seq/at). */
+    var WAL = "u3ve.wal.";
+    var BACKUP = "u3ve.backup.";
+    var timers = Object.create(null);
+
+    function readWal(projectId) {
+      return adapter.get("kv", WAL + projectId).then(function (list) { return Array.isArray(list) ? list : []; });
+    }
+    function writeWal(projectId, op) {
+      return readWal(projectId).then(function (list) {
+        list.push({ op: op, at: new Date().toISOString() });
+        return adapter.put("kv", WAL + projectId, list);
+      });
+    }
+    function clearWal(projectId) { return adapter.delete("kv", WAL + projectId); }
+    function recoverWal(projectId, project) {
+      return readWal(projectId).then(function (list) {
+        if (!list.length) return project;
+        var p = project;
+        list.forEach(function (entry) {
+          var r = U.Journal.append(p, entry.op, { at: entry.op && entry.op.at });
+          if (r.op) p = r.project;
+        });
+        return putProject(p).then(function () { return clearWal(projectId); }).then(function () { return p; });
+      });
+    }
+
+    /* v32.3 R-7.2: backup of the last commit. Restoring it is one call and it
+       writes the same document shape, so the restore path is the ordinary
+       project path, not a second contract. */
+    function writeBackup(projectId, project, commitRow) {
+      var row = { schema: "u3ve.backup/1.0", at: (commitRow && commitRow.at) || new Date().toISOString(),
+        commitId: (commitRow && commitRow.id) || null, stateHash: (commitRow && commitRow.stateHash) || null,
+        project: project };
+      return adapter.put("kv", BACKUP + projectId, row);
+    }
+    function getBackup(projectId) { return adapter.get("kv", BACKUP + projectId); }
+    function restoreBackup(projectId) {
+      return getBackup(projectId).then(function (row) {
+        if (!row || !row.project) throw new Error("TARGET-NOT-FOUND: no backup for " + projectId);
+        return putProject(clone(row.project)).then(function () { return row; });
+      });
+    }
+
+    function autoCommitConfig(o) {
+      var src = (o && o.autoCommitMs != null) ? o : opts;
+      return Number(src && src.autoCommitMs || 0);
+    }
+    function autoCommitNow(projectId) {
+      return getProject(projectId).then(function (p) {
+        if (!p) return null;
+        var last = (p.commits || []).slice(-1)[0];
+        if (last && last.seq === p.journal.length) return null;
+        return commit(projectId, "auto-commit", {}).then(function (r) { return r.commit; });
+      });
+    }
+    /* v32.3 R-7.2: debounced auto-commit — a burst of edits becomes one commit.
+       Off by default (autoCommitMs = 0): the shell turns it on; a headless store
+       stays deterministic. */
+    function scheduleAutoCommit(projectId, opts) {
+      var ms = autoCommitConfig(opts);
+      if (!ms || (opts && opts.autoCommit === false)) return;
+      if (timers[projectId]) clearTimeout(timers[projectId]);
+      timers[projectId] = setTimeout(function () {
+        timers[projectId] = null;
+        autoCommitNow(projectId).catch(function () {});
+      }, ms);
+      if (timers[projectId] && timers[projectId].unref) timers[projectId].unref();
     }
     function putProject(project) {
       if (!project || project.schema !== PROJECT) return Promise.reject(new Error("SCHEMA-VERSION: project"));
@@ -159,13 +235,22 @@
       });
     }
     function appendOp(projectId, op, opts) {
-      opts = opts || {};
+      var callOpts = opts || {};
       return withLock(projectId, function () {
         return getProject(projectId).then(function (p) {
           if (!p) throw new Error("TARGET-NOT-FOUND: project " + projectId);
           var r = U.Journal.append(p, op, opts);
           if (!r.op) return r;
-          return putProject(r.project).then(function () { return r; });
+          /* v32.3 R-7.2 write-ahead: the op hits the WAL BEFORE the project is
+             rewritten, and the promise resolves only after both. A crash in
+             between leaves the WAL entry, which getProject folds back in. */
+          return writeWal(projectId, r.op)
+            .then(function () { return putProject(r.project); })
+            .then(function () { return clearWal(projectId); })
+            .then(function () {
+              scheduleAutoCommit(projectId, callOpts);
+              return r;
+            });
         });
       });
     }
@@ -173,7 +258,9 @@
       return getProject(projectId).then(function (p) {
         if (!p) throw new Error("TARGET-NOT-FOUND: project " + projectId);
         var r = U.Journal.commit(p, title, opts);
-        return putProject(r.project).then(function () { return r; });
+        return putProject(r.project)
+          .then(function () { return writeBackup(projectId, r.project, r.commit); })
+          .then(function () { return r; });
       });
     }
     function setLayerEnabled(projectId, layerId, enabled) {
@@ -307,7 +394,10 @@
       cloneProject: cloneProject, appendOp: appendOp, commit: commit, setLayerEnabled: setLayerEnabled,
       createBranch: createBranch, checkout: checkout,
       saveDataset: saveDataset, getDataset: getDataset, exportPack: exportPack, importPack: importPack,
-      scratch: scratch, truncateChild: truncateChild, PACK: PACK, PROJECT: PROJECT, MAX_INLINE: MAX_INLINE
+      scratch: scratch, truncateChild: truncateChild, PACK: PACK, PROJECT: PROJECT, MAX_INLINE: MAX_INLINE,
+      /* v32.3 R-7.2: write-ahead journal, backup, debounced auto-commit */
+      readWal: readWal, clearWal: clearWal, getBackup: getBackup, restoreBackup: restoreBackup,
+      autoCommitNow: autoCommitNow, scheduleAutoCommit: scheduleAutoCommit
     };
   }
 

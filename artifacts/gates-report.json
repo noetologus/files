@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-26T10:22:44.090273+00:00",
+ "at": "2026-12-26T10:33:06.682088+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -60,7 +60,7 @@
    "gate": "dist-parity",
    "status": "PASS",
    "rc": 0,
-   "detail": "DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 7bd5fa2c3c75"
+   "detail": "DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 7818243890eb"
   },
   {
    "gate": "error-codes",
@@ -102,7 +102,7 @@
    "gate": "v32-cal",
    "status": "PASS",
    "rc": 0,
-   "detail": "8 passed in 0.30s"
+   "detail": "8 passed in 0.31s"
   },
   {
    "gate": "dead-button",
@@ -216,7 +216,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 202 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 191 ms"
   },
   {
    "gate": "audit-static",
@@ -426,7 +426,7 @@
    "gate": "wb-store",
    "status": "PASS",
    "rc": 0,
-   "detail": "13/13 checks passed"
+   "detail": "23/23 checks passed"
   },
   {
    "gate": "wb-journal",

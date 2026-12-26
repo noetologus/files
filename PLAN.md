@@ -352,3 +352,28 @@ ZIP собраны: `u3ve-model-stand-v32.zip`, `u3ve-solver-plus-v32.zip`.
 - `tests/test_v32_cal.py` зарегистрирован в gates.sh как `v32-cal` (97 гейтов).
 - `gates.sh --fast`: **ALL GATES PASSED** (97 гейтов, failed 0, skipped 1).
 - requirements: 31/40 closed.
+
+
+### M3 (продолжение): R-7.2 и R-7.3 ЗАКРЫТЫ — write-ahead журнал, backup, auto-commit, crash-replay
+
+- `assets/store.js`:
+  * **write-ahead**: `appendOp` пишет op в WAL (`kv` `u3ve.wal.<id>`) ДО
+    перезаписи проекта, чистит WAL после успешной записи; `getProject` при
+    чтении сворачивает оставшиеся WAL-записи через `Journal.append`
+    (идемпотентно по `opId`), затем чистит WAL — краш между WAL и проектом
+    не теряет op. Ack только после обеих записей.
+  * **backup**: после каждого `commit` пишется `u3ve.backup.<id>`
+    (`u3ve.backup/1.0`, commitId, stateHash, project); `restoreBackup`
+    возвращает проект к коммитному состоянию тем же путём записи.
+  * **debounced auto-commit**: `scheduleAutoCommit` (настройка `autoCommitMs`,
+    по умолчанию 0 = выкл; shell включает 1200 мс) — пачка правок → один
+    коммит; `autoCommitNow` — no-op, если всё уже закоммичено.
+- `tools/store-check.js`: 23/23 (было 13) — WAL живёт и очищается, recovery
+  сворачивает ровно один раз, op идемпотентен по opId, backup пишется и
+  восстанавливает, auto-commit дебаунсит бурст в 1 коммит, no-op на чистом.
+- `tools/workbench-e2e.py`: после «add-component» — op уже на диске (WAL
+  свёрнут), через паузу auto-commit оставил checkpoint (`commits >= 1`).
+- `tools/workbench-dialogs-e2e.py`: crash-replay — op на диске до reload,
+  после закрытия+перезагрузки журнал не короче (7 проверок).
+- `gates.sh --fast`: **ALL GATES PASSED** (97 гейтов, failed 0, skipped 1).
+- requirements: 33/40 closed. Осталось 7: R-0.5, R-1.2b, R-2.1, R-2.3, R-3.4, R-4.3, R-8.3.

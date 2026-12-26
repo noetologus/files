@@ -45,14 +45,14 @@
       "line": 5,
       "name": "(anonymous)",
       "complexity": 597,
-      "lines": 1706
+      "lines": 1711
     },
     {
       "file": "assets/shell.js",
       "line": 23,
       "name": "mount",
       "complexity": 591,
-      "lines": 1679
+      "lines": 1684
     },
     {
       "file": "assets/solver/solver-ui.js",

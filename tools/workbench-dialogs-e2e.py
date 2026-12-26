@@ -87,6 +87,43 @@ def main() -> int:
         remaining = titles()
         check("delete removes the renamed project", "renamed-node" not in remaining, str(remaining))
         check("delete keeps a working project", bool(remaining), str(remaining))
+
+        # v32.3 R-7.3 crash-replay: close the tab immediately after an op (no
+        # debounce wait, no commit), reopen the page, and the op is still there.
+        page.wait_for_selector('[data-action="add-component"]', timeout=15000)
+        page.wait_for_timeout(300)
+        project_before = page.eval_on_selector("#wb-project", "el => el.value")
+        count_before = page.evaluate(
+            """async (id) => {
+              const s = U3VE.ProjectStore.create(U3VE.ProjectStore.idbAdapter('u3ve'));
+              const p = await s.getProject(id);
+              return (p.journal || []).length;
+            }""", project_before)
+        page.click('[data-action="add-component"]')
+        page.wait_for_function(
+            "() => /component .* added|saved/.test((document.querySelector('.wb-status') || {}).textContent || '')",
+            timeout=15000)
+        # Read the journal straight out of IndexedDB right after the ack and
+        # then reload: the op must be on disk without waiting for auto-commit.
+        immediate = page.evaluate(
+            """async (id) => {
+              const s = U3VE.ProjectStore.create(U3VE.ProjectStore.idbAdapter('u3ve'));
+              const p = await s.getProject(id);
+              return (p.journal || []).length;
+            }""", project_before)
+        check("op persisted before reload", immediate > count_before, f"{count_before} -> {immediate}")
+        page.reload(wait_until="networkidle")
+        page.wait_for_selector("#wb-project", timeout=15000)
+        page.wait_for_timeout(900)
+        count_after = page.evaluate(
+            """async (id) => {
+              const s = U3VE.ProjectStore.create(U3VE.ProjectStore.idbAdapter('u3ve'));
+              const p = await s.getProject(id);
+              return (p.journal || []).length;
+            }""", project_before)
+        check("crash-replay: op survives close+reload", count_after >= immediate,
+              f"after reload {count_after}, before {immediate}")
+
         check("no page errors", not errors, str(errors[:2]))
         browser.close()
 

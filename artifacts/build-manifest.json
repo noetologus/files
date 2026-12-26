@@ -230,8 +230,8 @@
     },
     {
       "path": "PLAN.md",
-      "size": 29303,
-      "sha256": "58eced793a0ea2de1f1e4415467ed8b565c883443308adb132cb921cc7891083"
+      "size": 31431,
+      "sha256": "df568d50a0ee26500b73ab80f8e2015ffa6ee11c0771d8e73b8b3b45c32e554a"
     },
     {
       "path": "PORTING_REPORT.md",
@@ -536,7 +536,7 @@
     {
       "path": "assets-manifest.json",
       "size": 61346,
-      "sha256": "982c75029efa5ab8b1e7845cce207844f946a01aac48a70bf2d77adeb92580f0"
+      "sha256": "5f3ae840965e43452b8738432883b09a95018ee8f23b66b77371e0c3cab1c7ca"
     },
     {
       "path": "assets/adapters/clipboard.js",
@@ -1165,8 +1165,8 @@
     },
     {
       "path": "assets/shell.js",
-      "size": 94748,
-      "sha256": "52c134a40689e7738a0e1ad2dba55a686793f02f90654d90232466948e0b1ef2"
+      "size": 94960,
+      "sha256": "64b3b7ef246c8d3ef5f4487dc67cec8ca346ab9fdf6c7aa08027dd3c2dc4bb1d"
     },
     {
       "path": "assets/solver/solver-charts.js",
@@ -1195,8 +1195,8 @@
     },
     {
       "path": "assets/store.js",
-      "size": 16307,
-      "sha256": "0b0d6c8433f44d6988f1460f572e6099b83bfb849ffc6120cb0fc628019c1720"
+      "size": 20676,
+      "sha256": "39d45ff22c13c05203086f62b3966d4125e06557ad4d2b203d30a1de935b1e32"
     },
     {
       "path": "assets/style.css",
@@ -1941,7 +1941,7 @@
     {
       "path": "deploy-manifest.json",
       "size": 29865,
-      "sha256": "7bd5fa2c3c7548b7a9ae6d58bd3aee648d55c44af18824101191f63e8524647e"
+      "sha256": "7818243890eb826fc18f0704cf0b615eaa84488579c580bb37215e48a8cb7c02"
     },
     {
       "path": "deploy/Dockerfile.api",
@@ -2170,8 +2170,8 @@
     },
     {
       "path": "requirements.v32.json",
-      "size": 11457,
-      "sha256": "30ce058cf7ef53b6d08fde624ffd7b9cf17076655bcbd0cd4d02cafbc50949ff"
+      "size": 11220,
+      "sha256": "83544c75a6e6afc9ab97f135172f9b4134ed1ac340f1bcde307e6686a27e4b16"
     },
     {
       "path": "research/SYNTH_V15_LITERATURE.md",
@@ -3975,8 +3975,8 @@
     },
     {
       "path": "tools/store-check.js",
-      "size": 3362,
-      "sha256": "53cd49477113b4b316e06582846bf036ef702a78c166312f0330d54463631d23"
+      "size": 6748,
+      "sha256": "034c98056489d2918f476c7e256b7b73e465a435d5cde9915f4c484bc70844e0"
     },
     {
       "path": "tools/studio-handoff-e2e.py",
@@ -4085,13 +4085,13 @@
     },
     {
       "path": "tools/workbench-dialogs-e2e.py",
-      "size": 3863,
-      "sha256": "739eefb83377f4b1886795437163ea31e680aba7de8577d1e3d195474a0f0d3a"
+      "size": 5849,
+      "sha256": "d5e838ee191a067154fd1ecb7102fb173e6f3ce42a7de60fd4e48e86d0761842"
     },
     {
       "path": "tools/workbench-e2e.py",
-      "size": 14469,
-      "sha256": "72c90d563df107e5577cab5a0836db4fda9c5e323e3220b8f3329727b88eedd6"
+      "size": 15939,
+      "sha256": "860232a5f33271ea545f01f2c7193c479ca01e5733e3086370b21d05c376b639"
     },
     {
       "path": "tools/worker-check.js",
@@ -4161,7 +4161,7 @@
     {
       "path": "workbench.html",
       "size": 3970,
-      "sha256": "9a5bf65a458b0370924a8f2b00cfbdcfd797c7b3cba17c859951d964fc687516"
+      "sha256": "f9ba110bdacc447c4752e7873c506da9fc897c966416977e8d1c10f96d9c529f"
     },
     {
       "path": "ТЗ-рековер.docx",
@@ -4176,6 +4176,6 @@
   ],
   "counts": {
     "files": 834,
-    "bytes": 42640410
+    "bytes": 42653724
   }
 }

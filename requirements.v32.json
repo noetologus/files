@@ -280,19 +280,17 @@
       "id": "R-7.2",
       "section": "7.2",
       "text": "write-ahead journal, debounced auto-commit, backup, crash replay",
-      "test": "tools/workbench-e2e.py",
-      "artifact": "assets/workbench/journal.js",
-      "status": "pending",
-      "why": "the workbench journal is in-memory with a debounced store write; write-ahead and backup are not implemented"
+      "test": "tools/store-check.js",
+      "artifact": "assets/store.js",
+      "status": "done"
     },
     {
       "id": "R-7.3",
       "section": "7.3",
       "text": "close the tab right after an operation, reload, the operation is there",
       "test": "tools/workbench-dialogs-e2e.py",
-      "artifact": "assets/workbench/journal.js",
-      "status": "pending",
-      "why": "the crash-recovery test needs the write-ahead journal from R-7.2"
+      "artifact": "assets/store.js",
+      "status": "done"
     },
     {
       "id": "R-8.1",

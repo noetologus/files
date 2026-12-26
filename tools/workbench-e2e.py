@@ -89,6 +89,31 @@ def run() -> int:
             page.wait_for_function("() => document.querySelectorAll('.wb-xray-svg .xr-node').length > " + str(xray_nodes), timeout=15000)
             assert page.locator(".wb-xray-svg .xr-node").count() > xray_nodes, "adding a component did not update X-RAY"
 
+            # v32.3 R-7.2: the write-ahead journal. The op is on disk at the moment
+            # the UI acknowledges it (the WAL is folded and cleared), and after a
+            # pause the debounced auto-commit leaves a checkpoint without a click.
+            wa = page.evaluate(
+                """async (id) => {
+                  const s = U3VE.ProjectStore.create(U3VE.ProjectStore.idbAdapter('u3ve'));
+                  const p = await s.getProject(id);
+                  const wal = await s.readWal(id);
+                  return { journal: (p.journal || []).length, wal: wal.length, commits: (p.commits || []).length };
+                }""",
+                page.eval_on_selector("#wb-project", "el => el.value"),
+            )
+            assert wa["journal"] >= 1, f"the op is not on disk at ack: {wa}"
+            assert wa["wal"] == 0, f"the WAL was not folded on ack: {wa}"
+            page.wait_for_timeout(1800)  # autoCommitMs = 1200 in the shell
+            ac = page.evaluate(
+                """async (id) => {
+                  const s = U3VE.ProjectStore.create(U3VE.ProjectStore.idbAdapter('u3ve'));
+                  const p = await s.getProject(id);
+                  return { commits: (p.commits || []).length, journal: (p.journal || []).length };
+                }""",
+                page.eval_on_selector("#wb-project", "el => el.value"),
+            )
+            assert ac["commits"] >= 1, f"debounced auto-commit left no checkpoint: {ac}"
+
             # v31 §2/§3: tabs share one journal, a palette edit becomes an op, and the
             # deterministic analyzer can be switched off without touching the model.
             project_before = page.eval_on_selector("#wb-project", "el => el.value")
