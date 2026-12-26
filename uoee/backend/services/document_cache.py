@@ -11,39 +11,55 @@ from typing import Any, Callable
 
 from backend.ir.models import IRDocument
 
-LIMIT = 2
-# Крупная модель (Large, 100 000 узлов) не должна вытеснять всё остальное:
-# для неё держим один документ, для обычных — два.
+LIMIT = 4
+# Крупная модель (Large, 100 000 узлов) живёт в отдельном слоте: иначе она
+# вытесняет обычные ревизии, и каждый следующий запрос снова читает БД.
 BIG_MODEL = 50_000
 _DOCUMENTS: OrderedDict[str, IRDocument] = OrderedDict()
 _INDEXES: OrderedDict[str, Any] = OrderedDict()
+_HUGE_DOCUMENT: dict[str, IRDocument] = {}
+_HUGE_INDEX: dict[str, Any] = {}
 
 
-def _limit_for(value: Any) -> int:
+def _objects_of(value: Any) -> Any:
     objects = getattr(value, "objects", None)
     if objects is None:
-        document = getattr(value, "document", None)
-        objects = getattr(document, "objects", ())
-    return 1 if len(objects) > BIG_MODEL else LIMIT
+        objects = getattr(getattr(value, "document", None), "objects", ())
+    return objects
+
+
+def _is_huge(value: Any) -> bool:
+    return len(_objects_of(value)) > BIG_MODEL
 
 
 def _store(cache: OrderedDict[str, Any], key: str, value: Any) -> None:
+    if _is_huge(value):
+        _HUGE_DOCUMENT.clear()
+        _HUGE_INDEX.clear()
+        _HUGE_DOCUMENT[key] = value
+        return
     cache[key] = value
     cache.move_to_end(key)
-    while len(cache) > _limit_for(value):
+    while len(cache) > LIMIT:
         evicted, _ = cache.popitem(last=False)
-        if evicted != key and evicted not in cache:
-            _INDEXES.pop(evicted, None)
+        if evicted != key:
+            if cache is _DOCUMENTS:
+                _INDEXES.pop(evicted, None)
+            else:
+                _DOCUMENTS.pop(evicted, None)
 
 
 def document(revision_id: str, loader: Callable[[str], IRDocument]) -> IRDocument:
     """Документ ревизии из кэша или через загрузчик."""
+    huge = _HUGE_DOCUMENT.get(revision_id)
+    if huge is not None:
+        return huge
     cached = _DOCUMENTS.get(revision_id)
     if cached is not None:
         _DOCUMENTS.move_to_end(revision_id)
         return cached
     loaded = loader(revision_id)
-    _store(_DOCUMENTS, revision_id, loaded)
+    put(revision_id, loaded)
     return loaded
 
 
@@ -56,11 +72,19 @@ def index(revision_id: str, loader: Callable[[str], IRDocument]) -> Any:
     """Графовый индекс ревизии, построенный один раз."""
     from backend.graphindex.index import GraphIndex
 
+    huge = _HUGE_INDEX.get(revision_id)
+    if huge is not None:
+        return huge
     cached = _INDEXES.get(revision_id)
     if cached is not None:
         _INDEXES.move_to_end(revision_id)
         return cached
     built = GraphIndex(document(revision_id, loader))
+    if _is_huge(built):
+        _HUGE_DOCUMENT.setdefault(revision_id, built.document)
+        _HUGE_INDEX.clear()
+        _HUGE_INDEX[revision_id] = built
+        return built
     _store(_INDEXES, revision_id, built)
     return built
 
@@ -69,9 +93,13 @@ def evict(revision_id: str) -> None:
     """Сбрасывает кэш ревизии (удаление, откат)."""
     _DOCUMENTS.pop(revision_id, None)
     _INDEXES.pop(revision_id, None)
+    _HUGE_DOCUMENT.pop(revision_id, None)
+    _HUGE_INDEX.pop(revision_id, None)
 
 
 def clear() -> None:
     """Полный сброс кэша."""
     _DOCUMENTS.clear()
     _INDEXES.clear()
+    _HUGE_DOCUMENT.clear()
+    _HUGE_INDEX.clear()

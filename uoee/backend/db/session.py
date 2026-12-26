@@ -64,6 +64,26 @@ def _ensure_columns(engine: Engine) -> None:
                     f"ALTER TABLE ir_object ADD COLUMN {column} JSON NOT NULL DEFAULT {default}")
 
 
+# Индексы поиска по ссылкам: паспорт элемента и происхождение ищут строки по
+# uid/native_id, без индексов SQLite сканирует всю таблицу (Large: 400 000 строк).
+_LOOKUP_INDEXES = (
+    "CREATE INDEX IF NOT EXISTS ix_ir_object_native ON ir_object(native_id)",
+    "CREATE INDEX IF NOT EXISTS ix_prov_record_subject ON prov_record(subject_uid)",
+    "CREATE INDEX IF NOT EXISTS ix_prov_record_revision ON prov_record(revision_id)",
+    "CREATE INDEX IF NOT EXISTS ix_prov_statement_prov ON prov_statement(prov_id)",
+    "CREATE INDEX IF NOT EXISTS ix_mapping_src ON mapping(src_uid)",
+    "CREATE INDEX IF NOT EXISTS ix_mapping_dst ON mapping(dst_uid)",
+    "CREATE INDEX IF NOT EXISTS ix_revision_model ON revision(model_id, rev_no)",
+)
+
+
+def _ensure_indexes(engine: Engine) -> None:
+    """Доводит индексы до текущей схемы (идемпотентно, диалект-независимо)."""
+    with engine.begin() as connection:
+        for statement in _LOOKUP_INDEXES:
+            connection.exec_driver_sql(statement)
+
+
 def init_db(url: str | None = None, engine: Engine | None = None) -> Engine:
     """Создаёт все таблицы (идемпотентно) и возвращает движок."""
     global _engine, _session_factory
@@ -72,6 +92,7 @@ def init_db(url: str | None = None, engine: Engine | None = None) -> Engine:
         Path(SETTINGS.data_dir).mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(engine)
     _ensure_columns(engine)
+    _ensure_indexes(engine)
     seed_default_workspace(engine)
     _engine = engine
     _session_factory = sessionmaker(bind=engine, expire_on_commit=False, future=True)
@@ -116,6 +137,7 @@ def reset_db(url: str | None = None) -> Engine:
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     _ensure_columns(engine)
+    _ensure_indexes(engine)
     seed_default_workspace(engine)
     _engine = engine
     _session_factory = sessionmaker(bind=engine, expire_on_commit=False, future=True)

@@ -100,6 +100,7 @@ class IRObjectRow(Base):
     __table_args__ = (
         UniqueConstraint("revision_id", "identity_key", name="uq_ir_object_identity"),
         Index("ix_ir_object_rev_type", "revision_id", "canonical_type"),
+        Index("ix_ir_object_native", "native_id"),
     )
 
 
