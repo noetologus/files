@@ -2170,8 +2170,8 @@
     },
     {
       "path": "requirements.v32.json",
-      "size": 11302,
-      "sha256": "081692dba10368905b7146be5b39d7b2afdfe8d5c1956e36e5a04d37cdba98d9"
+      "size": 11283,
+      "sha256": "93eba03bdd3819ce7b146795446c632bf3dc3d966db9ce333a68fce171aad6d3"
     },
     {
       "path": "research/SYNTH_V15_LITERATURE.md",
@@ -3565,8 +3565,8 @@
     },
     {
       "path": "tools/dead-node-crawl.py",
-      "size": 52026,
-      "sha256": "45cc545890ac2aefddd0f87900b239d16c208bee132a28d424b1d0a040bde6ff"
+      "size": 54055,
+      "sha256": "a3e665cdde920bc37cd3e0f8f41f7235b65ebdb3f1724fe2b88b940caaa99177"
     },
     {
       "path": "tools/deep-e2e.py",
@@ -4181,6 +4181,6 @@
   ],
   "counts": {
     "files": 835,
-    "bytes": 42672219
+    "bytes": 42674229
   }
 }

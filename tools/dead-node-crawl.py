@@ -815,6 +815,46 @@ def run() -> int:
             except Exception as exc:
                 entry.setdefault("skips", []).append(f"sweep-grouped:{exc.__class__.__name__}")
 
+            def sweep_cross_tab():
+                """A recorded path can mix tabs: the add-layer form lives in xray,
+                the component palette (data-nx-type) in nexus, and the walk saw the
+                declare-missing button right after the palette click. Replaying the
+                path inside the recorded tab then finds nothing. For the few keys
+                that are still pending, try the same path + door in every tab."""
+                remaining = [k for k in actionable if k not in clicked_keys]
+                done = 0
+                for key in remaining[:12]:
+                    if done >= SWEEP_LIMIT:
+                        break
+                    rv = reveal.get(key, (None, (), ()))
+                    door = opener.get(key)
+                    paths = [rv[1]] + ([rv[2]] if len(rv) > 2 and rv[2] != rv[1] else [])
+                    for tab_value in (tabs or [])[:8]:
+                        if done >= SWEEP_LIMIT:
+                            break
+                        for path in paths:
+                            try:
+                                enter_state(tab_value, tuple(path) + ((door,) if door else ()),
+                                            door_index=(len(path) if door else None))
+                            except Exception:
+                                continue
+                            if click_key(key):
+                                clicked_keys.add(key)
+                                exercised[key] = "swept"
+                                entry["clicked"] += 1
+                                entry["states"] += 1
+                                done += 1
+                                break
+                        if key in clicked_keys:
+                            break
+                entry["sweptCrossTab"] = done
+                return done
+
+            try:
+                sweep_cross_tab()
+            except Exception as exc:
+                entry.setdefault("skips", []).append(f"sweep-crosstab:{exc.__class__.__name__}")
+
             entry["actionableTotal"] = len(actionable)
             entry["actionableClicked"] = len(set(actionable) & set(exercised))
             entry["coverage"] = round(entry["actionableClicked"] / entry["actionableTotal"], 4) if entry["actionableTotal"] else 1.0

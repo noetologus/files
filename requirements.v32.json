@@ -108,7 +108,7 @@
       "test": "tools/release-gate.js",
       "artifact": "artifacts/ui-crawl.json",
       "status": "pending",
-      "why": "measured 99.7% actionable (674/676, >=98% pass) and 99.6% buttons (560/562); 2 buttons uncovered: workbench declare-missing whose label embeds a generated name (Bus_1_theta) that changes between replays; the family fallback in the crawler finds the tag|action but the state that produced it needs a mutating door replay"
+      "why": "measured 99.71% actionable (684/686, >=98% pass) and 99.82% buttons (570/571); 1 button uncovered: workbench declare-missing (label embeds a generated name); crawler defects fixed: ident visibility, data-* identity twins, select replay, head+tail reveal, IndexedDB reset, grouped and cross-tab sweeps"
     },
     {
       "id": "R-2.4",

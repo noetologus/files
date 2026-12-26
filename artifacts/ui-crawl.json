@@ -3,10 +3,10 @@
   "pages": [
     {
       "page": "workbench.html",
-      "clicked": 157,
+      "clicked": 158,
       "dead": [],
       "errors": [],
-      "states": 6,
+      "states": 7,
       "controls": 868,
       "suspect": [
         {
@@ -480,15 +480,15 @@
       ],
       "swept": 0,
       "sweptGrouped": 0,
+      "sweptCrossTab": 1,
       "actionableTotal": 146,
-      "actionableClicked": 144,
-      "coverage": 0.9863,
+      "actionableClicked": 145,
+      "coverage": 0.9932,
       "uncovered": [
-        "declare-missing",
         "declare-missing"
       ],
       "buttonsTotal": 76,
-      "buttonsClicked": 74
+      "buttonsClicked": 75
     },
     {
       "page": "index.html",
@@ -559,6 +559,7 @@
       ],
       "swept": 110,
       "sweptGrouped": 0,
+      "sweptCrossTab": 0,
       "actionableTotal": 220,
       "actionableClicked": 220,
       "coverage": 1.0,
@@ -622,6 +623,7 @@
       ],
       "swept": 0,
       "sweptGrouped": 0,
+      "sweptCrossTab": 0,
       "actionableTotal": 60,
       "actionableClicked": 60,
       "coverage": 1.0,
@@ -682,6 +684,7 @@
       ],
       "swept": 0,
       "sweptGrouped": 0,
+      "sweptCrossTab": 0,
       "actionableTotal": 68,
       "actionableClicked": 68,
       "coverage": 1.0,
@@ -691,7 +694,7 @@
     },
     {
       "page": "mathesis.html",
-      "clicked": 58,
+      "clicked": 68,
       "dead": [],
       "errors": [],
       "states": 7,
@@ -704,13 +707,21 @@
           "html": "<button class=\"btn ghost\" id=\"mg-llm-import\" type=\"button\">Import connections</button>",
           "id": "mg-llm-import",
           "cls": "btn ghost"
+        },
+        {
+          "label": "IMPORT CONNECTIONS",
+          "tag": "BUTTON",
+          "state": "tab:overview",
+          "html": "<button class=\"btn ghost\" id=\"mg-llm-import\" type=\"button\">Import connections</button>",
+          "id": "mg-llm-import",
+          "cls": "btn ghost"
         }
       ],
       "matrix": [
         {
           "state": "tab:overview",
           "visible": 48,
-          "clicked": 58,
+          "clicked": 68,
           "skips": 0
         },
         {
@@ -750,14 +761,21 @@
           "skips": 0
         }
       ],
+      "skips": [
+        "sweep-click:a||",
+        "sweep-click:a||"
+      ],
       "swept": 0,
       "sweptGrouped": 0,
-      "actionableTotal": 42,
-      "actionableClicked": 42,
-      "coverage": 1.0,
-      "uncovered": [],
-      "buttonsTotal": 33,
-      "buttonsClicked": 33
+      "sweptCrossTab": 0,
+      "actionableTotal": 52,
+      "actionableClicked": 51,
+      "coverage": 0.9808,
+      "uncovered": [
+        "?"
+      ],
+      "buttonsTotal": 42,
+      "buttonsClicked": 42
     },
     {
       "page": "synthesis.html",
@@ -800,6 +818,7 @@
       ],
       "swept": 43,
       "sweptGrouped": 0,
+      "sweptCrossTab": 0,
       "actionableTotal": 140,
       "actionableClicked": 140,
       "coverage": 1.0,
@@ -869,71 +888,70 @@
     "index.html:tab:analysis:RESET",
     "solver.html:tab:task:IMPORT BANK",
     "solver.html:tab:task:IMPORT BANK",
-    "mathesis.html:tab:overview:btn ghost"
+    "mathesis.html:tab:overview:btn ghost",
+    "mathesis.html:tab:overview:IMPORT CONNECTIONS"
   ],
   "optionalBackend": [
-    "mathesis.html:http://127.0.0.1:39069/api/health"
+    "mathesis.html:http://127.0.0.1:42933/api/health"
   ],
   "transientRequests": [
-    "workbench.html:http://127.0.0.1:39069/assets/engine/planner.js?v=c011c72be8",
-    "workbench.html:http://127.0.0.1:39069/assets/engine/validation.js?v=61efe3b660",
-    "workbench.html:http://127.0.0.1:39069/assets/synth/exact.js?v=f7835eadf7",
+    "workbench.html:http://127.0.0.1:42933/assets/data/entsoe.js?v=ee0a9ba4be",
+    "workbench.html:http://127.0.0.1:42933/assets/synth/ode.js?v=3bfb8bf390",
     "workbench.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
     "workbench.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
     "workbench.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
-    "index.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
-    "index.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
-    "index.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
-    "index.html:http://127.0.0.1:39069/assets/atlas/atlas.js?v=af37618279",
-    "index.html:http://127.0.0.1:39069/assets/vendor/katex/katex.min.js?v=e6bfe5deeb",
-    "index.html:http://127.0.0.1:39069/assets/store.js?v=39d45ff22c",
-    "index.html:http://127.0.0.1:39069/assets/engines/engine-registry.js?v=f124a3e8d3",
-    "solver.html:http://127.0.0.1:39069/assets/engine/analysis.js?v=e9daedf69b",
-    "solver.html:http://127.0.0.1:39069/assets/models/nodes.js?v=34fce719d5",
-    "solver.html:http://127.0.0.1:39069/assets/synth/units.js?v=7cffea5268",
-    "solver.html:http://127.0.0.1:39069/assets/nexus-embed.js?v=52a081a9a5",
-    "solver.html:http://127.0.0.1:39069/assets/domain/dm.js?v=467e019aad",
-    "nexus.html:http://127.0.0.1:39069/assets/engine/runtime.js?v=f016c85bd2",
-    "nexus.html:http://127.0.0.1:39069/assets/render/charts.js?v=1e69de0012",
-    "nexus.html:http://127.0.0.1:39069/assets/tabs.js?v=44ea6a5be3",
-    "nexus.html:http://127.0.0.1:39069/assets/synth/discover.js?v=3d48812d4a",
-    "nexus.html:http://127.0.0.1:39069/assets/xray.js?v=e9d57729c3",
+    "workbench.html:http://127.0.0.1:42933/assets/data/entsoe.js?v=ee0a9ba4be",
+    "index.html:http://127.0.0.1:42933/assets/nexus-edit-map.js?v=aacf7d6e2d",
+    "index.html:http://127.0.0.1:42933/assets/engines/engine-registry.js?v=f124a3e8d3",
+    "solver.html:http://127.0.0.1:42933/assets/engine/validation.js?v=61efe3b660",
+    "solver.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+    "solver.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
+    "solver.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+    "solver.html:http://127.0.0.1:42933/assets/render/chart-basis.js?v=f6357c387e",
+    "solver.html:http://127.0.0.1:42933/assets/synth/propagate.js?v=2c7d04c4a8",
+    "solver.html:http://127.0.0.1:42933/assets/migrate.js?v=2a00a3142d",
+    "nexus.html:http://127.0.0.1:42933/assets/engine/runtime.js?v=f016c85bd2",
+    "nexus.html:http://127.0.0.1:42933/assets/engine/validation.js?v=61efe3b660",
+    "nexus.html:http://127.0.0.1:42933/assets/mathesis/lexicon.js?v=40965d561a",
+    "nexus.html:http://127.0.0.1:42933/assets/xray.js?v=e9d57729c3",
     "nexus.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
     "nexus.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
     "nexus.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
-    "mathesis.html:http://127.0.0.1:39069/assets/engine/runtime2.js?v=2a3b942d6c",
-    "mathesis.html:http://127.0.0.1:39069/assets/ingest/ingest-latex.js?v=dbe536aa54",
-    "mathesis.html:http://127.0.0.1:39069/assets/worker.js?v=7e47671063",
-    "mathesis.html:https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap",
-    "mathesis.html:DEEP PARSE \u00b7 SERVER:404:http://127.0.0.1:39069/api/health",
-    "mathesis.html:http://127.0.0.1:39069/assets/synth/v22-data.js?v=b80e32fba4",
-    "synthesis.html:http://127.0.0.1:39069/assets/vendor/three-warning-filter.js?v=af8618008e",
+    "nexus.html:http://127.0.0.1:42933/assets/atlas/atlas.js?v=af37618279",
+    "mathesis.html:http://127.0.0.1:42933/assets/engine/runtime-sim.js?v=30ab2c1245",
+    "mathesis.html:http://127.0.0.1:42933/assets/xray.js?v=e9d57729c3",
+    "mathesis.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+    "mathesis.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
+    "mathesis.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+    "mathesis.html:DEEP PARSE \u00b7 SERVER:404:http://127.0.0.1:42933/api/health",
+    "mathesis.html:http://127.0.0.1:42933/assets/synth/v22-data.js?v=b80e32fba4",
+    "synthesis.html:http://127.0.0.1:42933/assets/vendor/three.min.js?v=170c6789f4",
     "synthesis.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
     "synthesis.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
     "synthesis.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
-    "synthesis.html:http://127.0.0.1:39069/assets/atlas/atlas.js?v=af37618279",
-    "synthesis.html:http://127.0.0.1:39069/assets/understanding/c1_lexicon.js?v=82abf7de77",
-    "synthesis.html:http://127.0.0.1:39069/assets/xray.js?v=e9d57729c3",
-    "synthesis.html:http://127.0.0.1:39069/assets/mathesis/llm-ui.js?v=4237e0ff10",
-    "synthesis.html:http://127.0.0.1:39069/assets/ingest/ingest-infer.js?v=94045b7a69"
+    "synthesis.html:http://127.0.0.1:42933/assets/ui/a11y.js?v=2c467f6569",
+    "synthesis.html:http://127.0.0.1:42933/assets/understanding/c2_semgraph.js?v=a980255a79",
+    "synthesis.html:http://127.0.0.1:42933/assets/aggregate.js?v=da9f7b692b",
+    "synthesis.html:http://127.0.0.1:42933/assets/application/deep-api.js?v=a2f9075703",
+    "synthesis.html:http://127.0.0.1:42933/assets/ingest/ingest.js?v=8c709ddfb8"
   ],
-  "states": 190,
+  "states": 191,
   "controls": 3668,
   "shallow": [],
   "buttons": {
-    "total": 562,
-    "clicked": 560,
-    "coverage": 0.9964,
+    "total": 571,
+    "clicked": 570,
+    "coverage": 0.9982,
     "min": 1.0
   },
   "actionable": {
-    "total": 676,
-    "clicked": 674,
-    "coverage": 0.997,
+    "total": 686,
+    "clicked": 684,
+    "coverage": 0.9971,
     "min": 0.98,
     "uncovered": [
       "workbench.html:declare-missing",
-      "workbench.html:declare-missing"
+      "mathesis.html:?"
     ]
   },
   "coverageTarget": 0.98,
