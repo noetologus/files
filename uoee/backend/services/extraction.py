@@ -23,6 +23,17 @@ CLOSURE_PRESETS: dict[str, list[str]] = {
     "minimal": ["C_exact"],
     "custom": ["C_custom"],
 }
+PRESET_ALIASES: dict[str, str] = {
+    "exactselection": "exact", "exact": "exact", "minimal": "minimal",
+    "parentclosure": "parent", "hierarchyclosure": "parent", "parent": "parent",
+    "descendantclosure": "descendant", "descendant": "descendant",
+    "relationclosure": "relation", "relation": "relation",
+    "dependencyclosure": "dependency", "dependency": "dependency",
+    "logicalclosure": "logical", "semanticclosure": "logical", "logical": "logical",
+    "importclosure": "import", "import": "import",
+    "extendedmodule": "extended", "extended": "extended",
+    "customclosure": "custom", "custom": "custom",
+}
 CLOSURE_OPS = ("C_exact", "C_parent", "C_descendant", "C_relation", "C_dependency", "C_logical",
                "C_import", "C_custom")
 SEED_PREDICATES = (
@@ -32,6 +43,33 @@ SEED_PREDICATES = (
     "by_confidence", "by_relation", "by_property",
 )
 BOUNDARY_POLICIES = ("include", "reference", "stub", "exclude", "require_resolution")
+MODULE_ARTIFACT_VERSION = "1.0"
+BUILTIN_NAMESPACES = ("http://www.w3.org/1999/02/22-rdf-syntax-ns#", "http://www.w3.org/2000/01/rdf-schema#",
+                      "http://www.w3.org/2002/07/owl#", "http://www.w3.org/2001/XMLSchema#")
+
+
+def _resolve_real(index: GraphIndex, symbol: str) -> str | None:
+    """Разрешает символ только в реальный объект: заглушка внешней ссылки не считается копией."""
+    uid = index.resolve(symbol)
+    if uid is None:
+        return None
+    obj = index.objects.get(uid)
+    if obj is None:
+        return None
+    if obj.canonical_type == "ImportDependency" or (obj.payload or {}).get("external"):
+        return None
+    return uid
+
+
+def _dangling_in(index: GraphIndex, objects: list[Any]) -> int:
+    """Символы сигнатуры модуля, которые не объявлены внутри него (G1-проверка)."""
+    declared = {obj.native_id for obj in objects}
+    declared |= {obj.payload.get("iri") for obj in objects if isinstance(obj.payload, dict)}
+    signatures: set[str] = set()
+    for obj in objects:
+        signatures.update(obj.signature)
+    return len({symbol for symbol in signatures
+                if symbol not in declared and not symbol.startswith(BUILTIN_NAMESPACES)})
 
 
 @dataclass
@@ -60,11 +98,17 @@ class ExtractionRequest:
     custom: dict[str, Any] = field(default_factory=dict)
 
     def ops(self) -> list[str]:
-        """Итоговый список операторов замыкания."""
+        """Итоговый список операторов замыкания (пресеты ТЗ §8.1, без молчаливого отката)."""
         if self.closure_ops:
-            return [op for op in self.closure_ops if op in CLOSURE_OPS]
+            unknown = [op for op in self.closure_ops if op not in CLOSURE_OPS]
+            if unknown:
+                raise err("UOEE-E2010", seed=f"closure:{','.join(unknown)}")
+            return list(self.closure_ops)
         if self.closure_preset:
-            return CLOSURE_PRESETS.get(self.closure_preset, ["C_exact"])
+            key = PRESET_ALIASES.get(str(self.closure_preset).strip().lower())
+            if key is None:
+                raise err("UOEE-E2010", seed=f"preset:{self.closure_preset}")
+            return list(CLOSURE_PRESETS.get(key, ["C_exact"]))
         return ["C_exact"]
 
 
@@ -509,15 +553,26 @@ class ExtractionService:
         policy = request.boundary_policy
         if policy not in BOUNDARY_POLICIES:
             raise err("UOEE-E2002", detail=f"неизвестная политика границ {policy}")
-        declared = {index.objects[uid].native_id for uid in module if uid in index.objects}
+        declared = {index.objects[uid].native_id for uid in module
+                    if uid in index.objects and index.objects[uid].canonical_type != "ImportDependency"
+                    and not (index.objects[uid].payload or {}).get("external")}
         signature = index.signature_of(module)
-        external = sorted(symbol for symbol in signature if symbol not in declared
-                          and not symbol.startswith(("http://www.w3.org/1999/02/22-rdf-syntax-ns#",
-                                                     "http://www.w3.org/2000/01/rdf-schema#",
-                                                     "http://www.w3.org/2002/07/owl#",
-                                                     "http://www.w3.org/2001/XMLSchema#")))
+        candidates = set(signature)
+        for uid in module:
+            obj = index.objects.get(uid)
+            if obj is None:
+                continue
+            candidates.update(obj.deps_hard)
+            candidates.update(obj.deps_soft)
+            payload = obj.payload or {}
+            for key in ("imports", "requires", "references", "is_defined_by", "target_iri"):
+                value = payload.get(key)
+                values = value if isinstance(value, list) else ([value] if value else [])
+                candidates.update(item for item in values if isinstance(item, str))
+        external = sorted(symbol for symbol in candidates if symbol not in declared
+                          and not symbol.startswith(BUILTIN_NAMESPACES))
         for symbol in external:
-            found = index.resolve(symbol)
+            found = _resolve_real(index, symbol)
             if policy == "include" and found:
                 module |= index.dependency_closure({found})
                 deps["included"].append(symbol)
@@ -535,7 +590,9 @@ class ExtractionService:
                 stub_objects.append(stub)
                 deps["stubs"].append(symbol)
             elif policy == "exclude":
-                affected = {uid for uid in module if symbol in index.objects[uid].signature}
+                affected = {uid for uid in module if symbol in index.objects[uid].signature
+                            or (index.objects[uid].native_id == symbol
+                                and index.objects[uid].canonical_type == "ImportDependency")}
                 module -= affected
                 deps["excluded"].append(symbol)
                 loss_items.append({"category": "excluded_symbol", "detail": symbol, "criticality": "high",
@@ -564,6 +621,12 @@ class ExtractionService:
             return "G0", requested, diagnostics
         if requested == "G1":
             return "G1", None, diagnostics
+        profile = index.objects[next(iter(module))].semantic_profile if module else ""
+        if not str(profile).startswith(("owl2", "rdf.rdfs")):
+            diagnostics.append({"code": "UOEE-E3008", "severity": "warning",
+                                "message_ru": ("G2 определён только для OWL-подмножества P0 §8.2; "
+                                               f"профиль {profile or 'неизвестен'} — уровень понижен до G1.")})
+            return "G1", requested, diagnostics
         axiom_uids = [uid for uid in module if index.objects[uid].canonical_type == "Axiom"]
         axioms = [AxiomView(uid=uid, axiom_type=str(index.objects[uid].payload.get("axiom_type", "")),
                             terms=tuple(index.objects[uid].payload.get("terms", [])),
@@ -665,17 +728,29 @@ class ExtractionService:
             parent_revision_id=source_revision_id, operation_id=operation_id, actor=actor, branch=branch,
             remap_uids=True,
         )
-        manifest = {"revision_id": revision.id, "objects": [obj.internal_uid for obj in objects],
-                    "guarantee_level": preview.guarantee_level, "source_revision": source_revision_id}
-        artifact_id = None
-        content_hash = sha256_hex(canonical_json(manifest) + canonical_json(preview.extraction_rules))
         checks = {
-            "dangling": 0,
+            "dangling": _dangling_in(index, objects),
             "axioms": sum(1 for obj in objects if obj.canonical_type == "Axiom"),
             "stubs": len(preview.stub_objects),
             "edges": len(edges),
             "query_equivalence": preview.guarantee_level == "G3",
         }
+        semantic = [{"native_id": obj.native_id, "type": obj.canonical_type,
+                     "content_hash": obj.content_hash, "signature": sorted(obj.signature)}
+                    for obj in sorted(objects, key=lambda item: item.native_id)]
+        content_hash = sha256_hex(canonical_json({"objects": semantic, "checks": checks,
+                                                  "rules": preview.extraction_rules,
+                                                  "deps": preview.deps,
+                                                  "guarantee": preview.guarantee_level}))
+        manifest = {
+            "id": revision.id, "source": source_revision_id, "version": MODULE_ARTIFACT_VERSION,
+            "manifest": [obj.native_id for obj in sorted(objects, key=lambda item: item.native_id)],
+            "deps": preview.deps, "provenance": {"source_revision": source_revision_id,
+                                                 "module_revision": revision.id, "branch": branch},
+            "extraction_rules": preview.extraction_rules, "checks": checks,
+            "guarantee_level": preview.guarantee_level,
+        }
+        artifact_id = None
         if self.session is not None:
             from backend.core.identity import uuid7
 

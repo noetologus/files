@@ -1,6 +1,8 @@
 """Сборка IR из «сырых» объектов адаптеров: uid, хеши, рёбра, висячие ссылки."""
 from __future__ import annotations
 
+import re
+
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable
 
@@ -51,6 +53,11 @@ class BuildResult:
     dangling: list[dict[str, Any]] = field(default_factory=list)
     duplicates: list[str] = field(default_factory=list)
     objects: dict[str, IRObject] = field(default_factory=dict)
+
+
+SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*:")
+STANDARD_NAMESPACES = ("http://www.w3.org/1999/02/22-rdf-syntax-ns#", "http://www.w3.org/2000/01/rdf-schema#",
+                       "http://www.w3.org/2002/07/owl#", "http://www.w3.org/2001/XMLSchema#")
 
 
 class IRBuilder:
@@ -124,7 +131,9 @@ class IRBuilder:
 
     def _external_placeholder(self, native_id: str) -> None:
         """Создаёт узел внешней зависимости, чтобы ребро не терялось (§13)."""
-        if not native_id or native_id.startswith('"') or native_id.startswith("_:"):
+        if not native_id or native_id.startswith('"') or native_id.startswith("_:") or not SCHEME_RE.match(native_id):
+            return
+        if native_id.startswith(STANDARD_NAMESPACES):
             return
         if native_id in self._by_native:
             return
