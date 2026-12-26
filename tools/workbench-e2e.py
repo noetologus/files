@@ -92,26 +92,30 @@ def run() -> int:
             # v32.3 R-7.2: the write-ahead journal. The op is on disk at the moment
             # the UI acknowledges it (the WAL is folded and cleared), and after a
             # pause the debounced auto-commit leaves a checkpoint without a click.
-            wa = page.evaluate(
-                """async (id) => {
-                  const s = U3VE.ProjectStore.create(U3VE.ProjectStore.idbAdapter('u3ve'));
-                  const p = await s.getProject(id);
-                  const wal = await s.readWal(id);
-                  return { journal: (p.journal || []).length, wal: wal.length, commits: (p.commits || []).length };
-                }""",
-                page.eval_on_selector("#wb-project", "el => el.value"),
-            )
+            # getProject may race the store's own write on a slow run: retry a few
+            # times instead of reading a null document.
+            def _store_probe(js: str, want_commits: bool = False) -> dict:
+                for _ in range(12):
+                    out = page.evaluate(js, page.eval_on_selector("#wb-project", "el => el.value"))
+                    if out.get("present"):
+                        return out
+                    page.wait_for_timeout(250)
+                return out
+
+            probe_js = """async (id) => {
+              const s = U3VE.ProjectStore.create(U3VE.ProjectStore.idbAdapter('u3ve'));
+              const p = await s.getProject(id);
+              if (!p) return { present: false };
+              const wal = await s.readWal(id);
+              return { present: true, journal: (p.journal || []).length, wal: wal.length, commits: (p.commits || []).length };
+            }"""
+            wa = _store_probe(probe_js)
+            assert wa.get("present"), f"the project is not in IndexedDB: {wa}"
             assert wa["journal"] >= 1, f"the op is not on disk at ack: {wa}"
             assert wa["wal"] == 0, f"the WAL was not folded on ack: {wa}"
             page.wait_for_timeout(1800)  # autoCommitMs = 1200 in the shell
-            ac = page.evaluate(
-                """async (id) => {
-                  const s = U3VE.ProjectStore.create(U3VE.ProjectStore.idbAdapter('u3ve'));
-                  const p = await s.getProject(id);
-                  return { commits: (p.commits || []).length, journal: (p.journal || []).length };
-                }""",
-                page.eval_on_selector("#wb-project", "el => el.value"),
-            )
+            ac = _store_probe(probe_js, True)
+            assert ac.get("present"), f"the project disappeared from IndexedDB: {ac}"
             assert ac["commits"] >= 1, f"debounced auto-commit left no checkpoint: {ac}"
 
             # v31 §2/§3: tabs share one journal, a palette edit becomes an op, and the
