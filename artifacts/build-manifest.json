@@ -4095,8 +4095,8 @@
     },
     {
       "path": "tools/workbench-e2e.py",
-      "size": 15939,
-      "sha256": "860232a5f33271ea545f01f2c7193c479ca01e5733e3086370b21d05c376b639"
+      "size": 16207,
+      "sha256": "97b6f4e7820670c08951094b5cecd9ae10c799ee1df9b549e04249fb80bb4517"
     },
     {
       "path": "tools/worker-check.js",
@@ -4181,6 +4181,6 @@
   ],
   "counts": {
     "files": 835,
-    "bytes": 42678229
+    "bytes": 42678497
   }
 }

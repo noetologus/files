@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-26T19:34:28.460072+00:00",
+ "at": "2026-12-26T20:25:29.748911+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -108,7 +108,7 @@
    "gate": "v32-cal",
    "status": "PASS",
    "rc": 0,
-   "detail": "8 passed in 0.30s"
+   "detail": "8 passed in 0.32s"
   },
   {
    "gate": "dead-button",
@@ -222,7 +222,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 197 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 183 ms"
   },
   {
    "gate": "audit-static",
@@ -585,12 +585,126 @@
    "detail": "[OK] u3ve-embed.js is fresh (127958 bytes)"
   },
   {
-   "gate": "browser gates",
-   "status": "SKIP",
+   "gate": "e2e",
+   "status": "PASS",
    "rc": 0,
-   "detail": "--fast given, 19 gates not run"
+   "detail": "E2E PASSED: v11 themes, focus, basis, grid, 29 locales, persistence, Atlas, bridge and universal config"
+  },
+  {
+   "gate": "deep-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEEP E2E PASSED: 10 pages, critical flows, mobile, no-JS, storage corruption, no console/page errors"
+  },
+  {
+   "gate": "ingest-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "INGEST E2E PASSED · LaTeX/DOCX/CSV + bridge (45 -> 48 models)"
+  },
+  {
+   "gate": "ui-audit",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "UI AUDIT PASSED · 66 controls exercised, 0 page errors, modal focus, tabs and mobile catalog"
+  },
+  {
+   "gate": "ui-theme-audit",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "UI THEME AUDIT PASSED · 10 themes, persistence, URL selection, Atlas, type floor"
+  },
+  {
+   "gate": "data-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DATA E2E PASSED: upload, units, quality, real axis, Atlas and live window"
+  },
+  {
+   "gate": "synthesis-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SYNTHESIS E2E PASSED: studio, projection matrix, fragment parse, LaTeX channel, diagnosis, Atlas wiring, kernel + atlas-system panels and main-stand handoff"
+  },
+  {
+   "gate": "nexus-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "NEXUS E2E PASSED: graph, DAE, units, structure, provenance, sensitivity and text extraction"
+  },
+  {
+   "gate": "scroll-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SCROLL/TEX E2E PASSED · studios × modes × viewports + standalone artifacts"
+  },
+  {
+   "gate": "solver-plus-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "SOLVER PLUS E2E PASSED · embedded HiGHS LP + MIP + equality, no engine requests"
+  },
+  {
+   "gate": "handoff-nav-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "handoff-nav-e2e: 8 checks, 0 failed"
+  },
+  {
+   "gate": "engine-serve-check",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "engine-serve: 2 hosts, HiGHS loaded and solved on both"
+  },
+  {
+   "gate": "theme-consistency",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "THEME CONSISTENCY PASSED · 15 pages, selector + CSS variable + persistence"
+  },
+  {
+   "gate": "llm-panel-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "53/53 checks passed"
+  },
+  {
+   "gate": "llm-relay-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "25/25 checks passed"
+  },
+  {
+   "gate": "workbench-e2e",
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "    at async <anonymous>:388:23"
+  },
+  {
+   "gate": "workbench-dialogs-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "WORKBENCH DIALOGS E2E PASSED · 7 checks (rename and delete act on the store)"
+  },
+  {
+   "gate": "studio-handoff-e2e",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task"
+  },
+  {
+   "gate": "dead-node-crawl",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 191 states, 3668 controls discovered, actionable 675/676 (99.9%)"
+  },
+  {
+   "gate": "pre-release",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PRE-RELEASE CHECK PASSED"
   }
  ],
- "failed": 0,
- "skipped": 1
+ "failed": 1,
+ "skipped": 0
 }
