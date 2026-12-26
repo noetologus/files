@@ -1,7 +1,7 @@
 {
   "schema": "u3ve.release-proof/1.0",
-  "at": "2026-12-26T19:34:38.354Z",
-  "commit": "09a748baa3a9e2a715f7abfd5f979406a0893621",
+  "at": "2026-12-26T21:22:28.778Z",
+  "commit": "458c67be924ce298f518f4a0fb8b9f3dc7f5743e",
   "distHash": "22b57232de3ffc1e5faa615aa2ab40b192842dcdfa34c4269f83e5e1e884675d",
   "allGreen": false,
   "checks": [
@@ -14,14 +14,14 @@
     {
       "name": "gates-report-fresh",
       "status": "PASS",
-      "detail": "report 2026-12-26T19:34:28.460072+00:00 vs newest source 2026-12-26T19:20:09.083Z",
+      "detail": "report 2026-12-26T21:17:24.238205+00:00 vs newest source 2026-12-26T19:56:24.858Z",
       "code": null
     },
     {
       "name": "gates-report",
-      "status": "FAIL",
-      "detail": "failed: browser gates",
-      "code": "RELEASE-RED-GATE"
+      "status": "PASS",
+      "detail": "117 gates, 0 failed, 0 skipped",
+      "code": null
     },
     {
       "name": "crawl-pages-complete",
@@ -32,13 +32,13 @@
     {
       "name": "crawl-actionable-target",
       "status": "PASS",
-      "detail": "99.7% of 686 actionable (target 98%)",
+      "detail": "99.9% of 676 actionable (target 98%)",
       "code": null
     },
     {
       "name": "crawl-buttons-target",
       "status": "FAIL",
-      "detail": "99.8% of 571 buttons, 1 unexercised (target 100%)",
+      "detail": "99.8% of 562 buttons, 1 unexercised (target 100%)",
       "code": "CRAWL-UNCOVERED-BUTTON"
     },
     {
@@ -74,18 +74,17 @@
     {
       "name": "checkpoint",
       "status": "PASS",
-      "detail": "CHECKPOINT PASSED · 09a748b on feat/v32.3-finish",
+      "detail": "CHECKPOINT PASSED · 458c67b on feat/v32.3-finish",
       "code": null
     }
   ],
   "failed": [
-    "gates-report",
     "crawl-buttons-target",
     "completeness"
   ],
   "crawl": {
-    "actionable": 0.9971,
+    "actionable": 0.9985,
     "buttons": 0.9982
   },
-  "token": "364e2d86be159f284319a882dd88019ca94fff8349a1e70b808c444b6ea28e91"
+  "token": "c9163aae8b7bba8bf1e47a74600410ba5765aad18fb6549fccd2b4eaecd69de9"
 }

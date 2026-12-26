@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.lint/1.0",
- "at": "2026-12-26T19:35:00.245Z",
+ "at": "2026-12-26T20:26:52.860Z",
  "checks": [
   {
    "id": "ARCH-01",
@@ -8,7 +8,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "ARCH DEPS PASSED · 176 modules, 3 internal edge(s)",
-   "durationMs": 899
+   "durationMs": 907
   },
   {
    "id": "ARCH-02",
@@ -16,7 +16,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "ARCH CYCLES PASSED · 176 modules, 0 cycle(s)",
-   "durationMs": 953
+   "durationMs": 863
   },
   {
    "id": "CODE-04",
@@ -24,7 +24,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECRET SCAN PASSED · no token-shaped secrets in shipped files",
-   "durationMs": 63
+   "durationMs": 74
   },
   {
    "id": "CODE-05",
@@ -32,7 +32,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "COMPLEXITY REPORT · 765 warning(s) · artifacts/complexity-report.json",
-   "durationMs": 1113
+   "durationMs": 1108
   },
   {
    "id": "MOD-04",
@@ -48,7 +48,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECURITY CHECK PASSED · 0 reviewable warning(s)",
-   "durationMs": 338
+   "durationMs": 337
   },
   {
    "id": "UI-03",
@@ -56,7 +56,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "UI-BINDING CHECK PASSED · 15 checks",
-   "durationMs": 301
+   "durationMs": 302
   },
   {
    "id": "UI-04",
@@ -64,7 +64,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "KEYBOARD-NAV PASSED · 11 page(s), tablists keyboard-reachable",
-   "durationMs": 121
+   "durationMs": 125
   },
   {
    "id": "UI-05",
@@ -72,7 +72,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "FOCUS-MANAGEMENT PASSED · 11 page(s), dialogs trap and return focus",
-   "durationMs": 112
+   "durationMs": 104
   },
   {
    "id": "L4-01",
@@ -80,7 +80,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "CERTIFICATE REPLAY PASSED · identical verdicts on two machines · artifacts/certificate-replay.json",
-   "durationMs": 533
+   "durationMs": 519
   }
  ],
  "failed": 0

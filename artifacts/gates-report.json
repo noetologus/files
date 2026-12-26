@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-26T20:25:29.748911+00:00",
+ "at": "2026-12-26T21:17:24.238205+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -108,7 +108,7 @@
    "gate": "v32-cal",
    "status": "PASS",
    "rc": 0,
-   "detail": "8 passed in 0.32s"
+   "detail": "8 passed in 0.30s"
   },
   {
    "gate": "dead-button",
@@ -222,7 +222,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 183 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 197 ms"
   },
   {
    "gate": "audit-static",
@@ -676,9 +676,9 @@
   },
   {
    "gate": "workbench-e2e",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "    at async <anonymous>:388:23"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality"
   },
   {
    "gate": "workbench-dialogs-e2e",
@@ -705,6 +705,6 @@
    "detail": "PRE-RELEASE CHECK PASSED"
   }
  ],
- "failed": 1,
+ "failed": 0,
  "skipped": 0
 }
