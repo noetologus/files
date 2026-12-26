@@ -207,7 +207,10 @@ def revision_profile(revision_id: str) -> Any:
     """Профиль онтологии §8.7: структура, семантика, выразительность, качество."""
     with deps.session() as db:
         svc = deps.services(db)
-        return svc["profile"].build(revision_id).to_dict()
+        document = svc["revisions"].require(revision_id)
+        payload = svc["profile"].build(revision_id).to_dict()
+        payload["semantic_profile"] = document.semantic_profile
+        return payload
 
 
 @router.post("/matching/run")

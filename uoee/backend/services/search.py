@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections import OrderedDict
 from typing import Any
 
 TRANSLIT = {
@@ -64,53 +65,55 @@ def similarity(left: str, right: str) -> float:
 
 
 class SearchIndex:
-    """Индекс поиска: нормализация, транслитерация и триграммы считаются один раз.
+    """Индекс поиска: нормализация считается один раз, триграммы — по запросу.
 
-    Без индекса каждый запрос транслитерировал подпись каждого объекта, из-за чего
-    p95 на 3.4k сущностей достигал 700 ms при бюджете §15.2 в 300 ms.
+    На Large (100 000 узлов) полнотекстовые триграммы каждого объекта стоят
+    сотни мегабайт, поэтому постпинги триграмм строятся только для моделей до
+    `FUZZY_LIMIT`; на больших моделях решает подстрочный поиск, а сходство
+    считается по кандидатам.
     """
 
+    FUZZY_LIMIT = 20_000
+
     def __init__(self, objects: list[Any]) -> None:
-        self.entries: list[tuple[Any, str, str, str, set[str]]] = []
+        self.entries: list[tuple[Any, str, str]] = []
+        self.fuzzy = len(objects) <= self.FUZZY_LIMIT
         self.postings: dict[str, list[int]] = {}
         for obj in objects:
             label = obj.preferred_label or obj.native_id
-            haystack = normalize_query(" ".join(filter(None, [label, obj.native_id, obj.description or ""])))
-            entry = (obj, label, haystack, transliterate(haystack), trigrams(haystack))
+            haystack = normalize_query(" ".join(filter(None, [label, obj.native_id,
+                                                              obj.description or ""])))
             position = len(self.entries)
-            self.entries.append(entry)
-            for gram in entry[4]:
-                self.postings.setdefault(gram, []).append(position)
+            self.entries.append((obj, label, haystack))
+            if self.fuzzy:
+                for gram in trigrams_of(haystack):
+                    self.postings.setdefault(gram, []).append(position)
+
+    def _match(self, normalized: str, latin: str, cyrillic: str) -> list[tuple[int, float]]:
+        exact: list[tuple[int, float]] = []
+        # Для латинского запроса транслитерация подписи не нужна: она совпадает
+        # с нормализованной строкой. Экономия существенна на Large.
+        translit_search = bool(latin) and latin != normalized
+        for position, entry in enumerate(self.entries):
+            haystack = entry[2]
+            if normalized and normalized in haystack:
+                exact.append((position, 1.0))
+            elif translit_search and latin in transliterate(haystack):
+                exact.append((position, 0.9))
+            elif cyrillic and cyrillic in haystack:
+                exact.append((position, 0.85))
+        return exact
 
     def search(self, query: str, *, limit: int = 50, threshold: float = 0.3) -> list[dict[str, Any]]:
         """Ранжирует объекты: точная подстрока, транслитерация, триграммное сходство."""
         normalized = normalize_query(query)
         latin = transliterate(normalized)
-        cyrillic = detransliterate(latin)
-        exact: list[tuple[int, float]] = []
-        for position, entry in enumerate(self.entries):
-            haystack = entry[2]
-            if normalized and normalized in haystack:
-                exact.append((position, 1.0))
-            elif latin and latin in entry[3]:
-                exact.append((position, 0.9))
-            elif cyrillic and cyrillic in haystack:
-                exact.append((position, 0.85))
-        fuzzy: list[tuple[int, float]] = []
-        query_grams = trigrams(query)
-        if query_grams:
-            counts: dict[int, int] = {}
-            for gram in query_grams:
-                for position in self.postings.get(gram, ()):
-                    counts[position] = counts.get(position, 0) + 1
-            total = len(query_grams)
-            for position, shared in counts.items():
-                union = total + len(self.entries[position][4]) - shared
-                score = shared / union if union else 0.0
-                if score >= threshold:
-                    fuzzy.append((position, score))
+        cyrillic = detransliterate(latin) if latin else ""
+        matches = self._match(normalized, latin, cyrillic)
+        if len(matches) < limit and self.fuzzy:
+            matches += self._fuzzy(query, threshold)
         merged: dict[int, float] = {}
-        for position, score in exact + fuzzy:
+        for position, score in matches:
             if score > merged.get(position, 0.0):
                 merged[position] = score
         ranked = sorted(merged.items(), key=lambda item: (-item[1], self.entries[item[0]][1]))
@@ -121,22 +124,53 @@ class SearchIndex:
                             "type": obj.canonical_type, "score": round(score, 3)})
         return results
 
+    def _fuzzy(self, query: str, threshold: float) -> list[tuple[int, float]]:
+        query_grams = trigrams_of(normalize_query(query))
+        if not query_grams:
+            return []
+        counts: dict[int, int] = {}
+        for gram in query_grams:
+            for position in self.postings.get(gram, ()):
+                counts[position] = counts.get(position, 0) + 1
+        total = len(query_grams)
+        fuzzy: list[tuple[int, float]] = []
+        for position, shared in counts.items():
+            union = total + len(trigrams_of(self.entries[position][2])) - shared
+            score = shared / union if union else 0.0
+            if score >= threshold:
+                fuzzy.append((position, score))
+        return fuzzy
 
-_LAST_INDEX: tuple[int, int, SearchIndex] | None = None
+
+def trigrams_of(normalized: str) -> set[str]:
+    """Триграммы уже нормализованной строки."""
+    padded = f"  {normalized} "
+    return {padded[i:i + 3] for i in range(max(1, len(padded) - 2))}
 
 
-def index_for(objects: list[Any]) -> SearchIndex:
-    """Индекс для списка объектов; последний построенный переиспользуется."""
-    global _LAST_INDEX
-    key = (id(objects), len(objects))
-    if _LAST_INDEX is not None and _LAST_INDEX[0] == key[0] and _LAST_INDEX[1] == key[1]:
-        return _LAST_INDEX[2]
+_INDEX_CACHE: "OrderedDict[str, SearchIndex]" = OrderedDict()
+INDEX_LIMIT = 2
+
+
+def index_for(objects: list[Any], revision_id: str | None = None) -> SearchIndex:
+    """Индекс поиска ревизии: строится один раз и переиспользуется."""
+    if revision_id is None:
+        key = f"objects:{id(objects)}:{len(objects)}"
+    else:
+        key = revision_id
+    cached = _INDEX_CACHE.get(key)
+    if cached is not None:
+        _INDEX_CACHE.move_to_end(key)
+        return cached
     index = SearchIndex(objects)
-    _LAST_INDEX = (key[0], key[1], index)
+    _INDEX_CACHE[key] = index
+    _INDEX_CACHE.move_to_end(key)
+    while len(_INDEX_CACHE) > INDEX_LIMIT:
+        _INDEX_CACHE.popitem(last=False)
     return index
 
 
 def search_objects(objects: list[Any], query: str, *, limit: int = 50,
-                   threshold: float = 0.3) -> list[dict[str, Any]]:
+                   threshold: float = 0.3, revision_id: str | None = None) -> list[dict[str, Any]]:
     """Ищет объекты по подписи с учётом RU-нормализации и транслитерации."""
-    return index_for(objects).search(query, limit=limit, threshold=threshold)
+    return index_for(objects, revision_id).search(query, limit=limit, threshold=threshold)

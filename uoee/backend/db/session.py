@@ -50,6 +50,20 @@ def make_engine(url: str | None = None) -> Engine:
     return engine
 
 
+def _ensure_columns(engine: Engine) -> None:
+    """Догоняет схему SQLite: create_all не добавляет колонки в живую БД."""
+    if engine.dialect.name != "sqlite":
+        return
+    with engine.begin() as connection:
+        rows = connection.exec_driver_sql("PRAGMA table_info(ir_object)").fetchall()
+        names = {row[1] for row in rows}
+        for column in ("annotations", "deps_hard", "deps_soft"):
+            if column not in names:
+                default = "'{}'" if column == "annotations" else "'[]'"
+                connection.exec_driver_sql(
+                    f"ALTER TABLE ir_object ADD COLUMN {column} JSON NOT NULL DEFAULT {default}")
+
+
 def init_db(url: str | None = None, engine: Engine | None = None) -> Engine:
     """Создаёт все таблицы (идемпотентно) и возвращает движок."""
     global _engine, _session_factory
@@ -57,6 +71,7 @@ def init_db(url: str | None = None, engine: Engine | None = None) -> Engine:
     if engine.dialect.name == "sqlite":
         Path(SETTINGS.data_dir).mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(engine)
+    _ensure_columns(engine)
     seed_default_workspace(engine)
     _engine = engine
     _session_factory = sessionmaker(bind=engine, expire_on_commit=False, future=True)
@@ -100,6 +115,7 @@ def reset_db(url: str | None = None) -> Engine:
     engine = make_engine(url)
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+    _ensure_columns(engine)
     seed_default_workspace(engine)
     _engine = engine
     _session_factory = sessionmaker(bind=engine, expire_on_commit=False, future=True)

@@ -145,6 +145,7 @@ class GraphIndex:
             kept.add(obj.internal_uid)
             nodes.append({
                 "id": obj.internal_uid,
+                "uid": obj.internal_uid,
                 "native_id": obj.native_id,
                 "label": obj.preferred_label or obj.native_id,
                 "type": obj.canonical_type,

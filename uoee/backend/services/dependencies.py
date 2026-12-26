@@ -50,6 +50,7 @@ def _triple(native_id: str) -> tuple[str, str, str] | None:
 def collect(document: IRDocument, *, external: Iterable[str] = ()) -> dict[str, Any]:
     """Строит граф зависимостей: узлы, рёбра, циклы и неразрешённые ссылки."""
     declared = _declared(document)
+    native = {obj.internal_uid: obj.native_id for obj in document.objects}
     edges: list[dict[str, Any]] = []
     unresolved: list[dict[str, Any]] = []
     seen: set[tuple[str, str, str]] = set()
@@ -64,13 +65,15 @@ def collect(document: IRDocument, *, external: Iterable[str] = ()) -> dict[str, 
 
     for obj in document.objects:
         for dep in obj.deps_hard:
+            # deps_hard хранят internal_uid; в отчёте нужны устойчивые native_id.
+            dep = native.get(dep, dep)
             add(obj.native_id, dep, "dependency", "deps_hard")
             if dep not in declared:
                 unresolved.append({"from": obj.native_id, "to": dep, "hard": True,
                                    "code": "UOEE-E3006",
                                    "reason_ru": "жёсткая зависимость не объявлена в ревизии"})
         for dep in obj.deps_soft:
-            add(obj.native_id, dep, "reference", "deps_soft")
+            add(obj.native_id, native.get(dep, dep), "reference", "deps_soft")
         payload = obj.payload or {}
         for key in ("imports", "requires", "references", "is_defined_by"):
             values = payload.get(key)

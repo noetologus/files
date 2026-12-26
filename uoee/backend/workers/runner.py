@@ -35,9 +35,23 @@ def loads(payload: bytes) -> Any:
     return SafeUnpickler(io.BytesIO(payload)).load()
 
 
-def _child(fn: Callable[[], Any], write_fd: int, lim: WorkerLimits) -> None:
+def current_vm_bytes() -> int:
+    """Текущий размер адресного пространства процесса (Linux /proc)."""
     try:
-        resource.setrlimit(resource.RLIMIT_AS, (lim.memory_mb * 1024 * 1024, lim.memory_mb * 1024 * 1024))
+        with open("/proc/self/statm", encoding="ascii") as handle:
+            pages = int(handle.read().split()[0])
+        return pages * os.sysconf("SC_PAGE_SIZE")
+    except (OSError, ValueError, IndexError):  # pragma: no cover - не Linux
+        return 0
+
+
+def _child(fn: Callable[[], Any], write_fd: int, lim: WorkerLimits, base_bytes: int = 0) -> None:
+    # RLIMIT_AS ограничивает адресное пространство целиком, а после fork оно
+    # наследует страницы родителя. Бюджет §15.3 — это добавка на шаг разбора,
+    # поэтому лимит отсчитывается от текущего размера.
+    limit = base_bytes + lim.memory_mb * 1024 * 1024
+    try:
+        resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
     except (ValueError, OSError):
         pass
     try:
@@ -55,6 +69,7 @@ def run_isolated(fn: Callable[[], Any], *, step: str = "parse", lim: WorkerLimit
     if not hasattr(os, "fork"):  # pragma: no cover - не POSIX
         return fn()
     read_fd, write_fd = os.pipe()
+    base_bytes = current_vm_bytes()
     started = time.monotonic()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
@@ -62,7 +77,7 @@ def run_isolated(fn: Callable[[], Any], *, step: str = "parse", lim: WorkerLimit
     if pid == 0:  # pragma: no cover - дочерний процесс
         os.close(read_fd)
         try:
-            _child(fn, write_fd, lim)
+            _child(fn, write_fd, lim, base_bytes)
         finally:
             os._exit(0)
     os.close(write_fd)

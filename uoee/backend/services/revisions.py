@@ -1,7 +1,7 @@
 """Ревизии IR: создание, загрузка, список, удаление (для undo)."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Iterable
 
 from sqlalchemy import delete, select
@@ -10,6 +10,12 @@ from sqlalchemy.orm import Session
 from backend.core.identity import uuid7
 from backend.db.models import IREdgeRow, IRObjectRow, Revision
 from backend.ir.models import IRDocument, IREdge, IRObject
+from backend.services import document_cache, search
+
+
+# Ревизии неизменяемы, поэтому документ кэшируется на время сессии: паспорт и
+# повторные чтения иначе перезагружают всю ревизию на каждый запрос.
+_CACHE_KEY = "uoee.revisions.cache"
 
 
 @dataclass
@@ -61,8 +67,8 @@ def row_to_object(row: IRObjectRow, model_id: str = "") -> IRObject:
         created_at=row.created_at.isoformat() if row.created_at else "",
         updated_at=row.updated_at.isoformat() if row.updated_at else "",
         signature=list(row.signature or []),
-        deps_hard=[],
-        deps_soft=[],
+        deps_hard=list(row.deps_hard or []),
+        deps_soft=list(row.deps_soft or []),
         role_flags=list(row.role_flags or []),
         payload=dict(row.payload or {}),
         namespace_id=row.namespace_id,
@@ -70,7 +76,7 @@ def row_to_object(row: IRObjectRow, model_id: str = "") -> IRObject:
         preferred_label=row.preferred_label,
         alternative_labels=[],
         description=None,
-        annotations={},
+        annotations=dict(row.annotations or {}),
         native_payload_ref=row.native_payload_ref,
     )
 
@@ -91,6 +97,35 @@ def row_to_edge(row: IREdgeRow) -> IREdge:
     )
 
 
+_OBJECT_COLUMNS = (
+    IRObjectRow.internal_uid, IRObjectRow.revision_id, IRObjectRow.canonical_type,
+    IRObjectRow.native_type, IRObjectRow.native_id, IRObjectRow.namespace_id,
+    IRObjectRow.identity_key, IRObjectRow.preferred_label, IRObjectRow.payload,
+    IRObjectRow.content_hash,
+    IRObjectRow.annotations, IRObjectRow.deps_hard, IRObjectRow.deps_soft,
+    IRObjectRow.signature, IRObjectRow.validation_status,
+    IRObjectRow.mapping_status, IRObjectRow.role_flags, IRObjectRow.native_payload_ref,
+    IRObjectRow.provenance_ref, IRObjectRow.version, IRObjectRow.created_at,
+    IRObjectRow.updated_at,
+)
+_EDGE_COLUMNS = (
+    IREdgeRow.edge_id, IREdgeRow.kind, IREdgeRow.src_uid, IREdgeRow.dst_uid,
+    IREdgeRow.native_predicate, IREdgeRow.interpretation, IREdgeRow.properties,
+    IREdgeRow.provenance_ref, IREdgeRow.weight, IREdgeRow.revision_id,
+)
+
+
+def _dedupe(values: Iterable[str]) -> list[str]:
+    """Убирает повторы, сохраняя порядок (порядок должен быть устойчив к перенумерации)."""
+    seen: set[str] = set()
+    result: list[str] = []
+    for value in values:
+        if value not in seen:
+            seen.add(value)
+            result.append(value)
+    return result
+
+
 class RevisionStore:
     """Хранилище ревизий: одна ревизия = набор объектов и рёбер."""
 
@@ -106,13 +141,22 @@ class RevisionStore:
         objects = list(objects)
         edges = list(edges)
         if remap_uids:
+            # Сначала копии для БД и кэша, затем перенумерация на месте: вызывающий
+            # код строит uid_map по своим объектам, а кэш документов не должен
+            # меняться под ним.
             mapping = {obj.internal_uid: uuid7() for obj in objects}
             for obj in objects:
                 obj.internal_uid = mapping[obj.internal_uid]
+                obj.deps_hard = _dedupe(mapping.get(dep, dep) for dep in obj.deps_hard)
+                obj.deps_soft = _dedupe(mapping.get(dep, dep) for dep in obj.deps_soft)
             for edge in edges:
+                edge.edge_id = uuid7()
                 edge.src_uid = mapping.get(edge.src_uid, edge.src_uid)
                 edge.dst_uid = mapping.get(edge.dst_uid, edge.dst_uid)
-                edge.edge_id = uuid7()
+                edge.participants = [mapping.get(uid, uid) for uid in edge.participants]
+            objects = [replace(obj, deps_hard=list(obj.deps_hard), deps_soft=list(obj.deps_soft))
+                       for obj in objects]
+            edges = [replace(edge, participants=list(edge.participants)) for edge in edges]
         doc = IRDocument(revision_id=revision_id or uuid7(), objects=objects, edges=edges,
                          content_hash=content_hash or "")
         last_no = self.session.execute(
@@ -146,6 +190,9 @@ class RevisionStore:
                         "identity_key": obj.identity_key,
                         "preferred_label": obj.preferred_label,
                         "payload": obj.payload,
+                        "annotations": obj.annotations,
+                        "deps_hard": obj.deps_hard,
+                        "deps_soft": obj.deps_soft,
                         "signature": obj.signature,
                         "content_hash": obj.content_hash,
                         "validation_status": obj.validation_status,
@@ -158,6 +205,10 @@ class RevisionStore:
                     for obj in objects
                 ],
             )
+        cached = IRDocument(revision_id=doc.revision_id, objects=objects, edges=edges,
+                            content_hash=content_hash or doc.content_hash)
+        document_cache.put(doc.revision_id, cached)
+        search.index_for(cached.objects, doc.revision_id)
         if edges:
             self.session.execute(
                 IREdgeRow.__table__.insert(),
@@ -185,12 +236,17 @@ class RevisionStore:
 
     def load(self, revision_id: str) -> IRDocument:
         """Загружает ревизию как IR-документ."""
+        return document_cache.document(revision_id, self._load)
+
+    def _load(self, revision_id: str) -> IRDocument:
+        # Строки читаются колонками, а не ORM-сущностями: на Large (100 000 узлов)
+        # identity map сессии держал сотни мегабайт до самого закрытия.
         objects = self.session.execute(
-            select(IRObjectRow).where(IRObjectRow.revision_id == revision_id)
-        ).scalars().all()
+            select(*_OBJECT_COLUMNS).where(IRObjectRow.revision_id == revision_id)
+        ).all()
         edges = self.session.execute(
-            select(IREdgeRow).where(IREdgeRow.revision_id == revision_id)
-        ).scalars().all()
+            select(*_EDGE_COLUMNS).where(IREdgeRow.revision_id == revision_id)
+        ).all()
         revision = self.get(revision_id)
         model_id = revision.model_id if revision else ""
         return IRDocument(revision_id=revision_id,
@@ -236,8 +292,13 @@ class RevisionStore:
             ))
         return infos
 
+    def index(self, revision_id: str):
+        """Графовый индекс ревизии через общий кэш."""
+        return document_cache.index(revision_id, self._load)
+
     def delete(self, revision_id: str) -> None:
         """Удаляет ревизию вместе с объектами и рёбрами (для undo)."""
         self.session.execute(delete(IREdgeRow).where(IREdgeRow.revision_id == revision_id))
         self.session.execute(delete(IRObjectRow).where(IRObjectRow.revision_id == revision_id))
         self.session.execute(delete(Revision).where(Revision.id == revision_id))
+        document_cache.evict(revision_id)

@@ -163,11 +163,17 @@ class IRDocument:
             self.content_hash = revision_hash([o.to_dict() for o in self.objects],
                                               [e.to_dict() for e in self.edges])
 
+    @property
+    def semantic_profile(self) -> str:
+        """Профиль ревизии: семантический профиль первого объекта."""
+        return self.objects[0].semantic_profile if self.objects else ""
+
     def to_dict(self) -> dict[str, Any]:
         """Полная сериализация документа."""
         return {
             "ir_version": self.ir_version,
             "revision_id": self.revision_id,
+            "semantic_profile": self.semantic_profile,
             "content_hash": self.content_hash,
             "objects": [o.to_dict() for o in self.objects],
             "edges": [e.to_dict() for e in self.edges],

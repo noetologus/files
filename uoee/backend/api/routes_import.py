@@ -14,7 +14,6 @@ from backend.graphindex import zoom as zoom_view
 from backend.services import dependencies as deps_view
 from backend.services import namespaces as ns_view
 from backend.services import reduction as reduction_view
-from backend.graphindex.index import GraphIndex
 from backend.services.gaps import unsupported_registry
 from backend.services.import_ import ImportOptions
 from backend.services.search import search_objects
@@ -106,10 +105,10 @@ def get_revision(revision_id: str) -> Any:
         row = svc["revisions"].get(revision_id)
         if row is None:
             raise err("UOEE-E2007", op_id=revision_id)
-        document = svc["revisions"].require(revision_id)
-        index = GraphIndex(document)
+        index = svc["revisions"].index(revision_id)
         return {"id": row.id, "model_id": row.model_id, "rev_no": row.rev_no, "branch": row.branch,
                 "content_hash": row.content_hash, "native_ref": row.native_ref,
+                "semantic_profile": index.document.semantic_profile,
                 "parent_revision_id": row.parent_revision_id, "stats": index.stats()}
 
 
@@ -125,8 +124,7 @@ def get_graph(revision_id: str, limit: int = Query(default=1500, le=5000),
     if lens is not None and lens not in zoom_view.LENSES:
         raise err("UOEE-E2002", detail=f"неизвестная линза: {lens}")
     with deps.session() as db:
-        document = deps.services(db)["revisions"].require(revision_id)
-        index = GraphIndex(document)
+        index = deps.services(db)["revisions"].index(revision_id)
         projection = index.projection(
             limit=limit,
             kinds=kinds.split(",") if kinds else None,
@@ -145,7 +143,8 @@ def get_graph(revision_id: str, limit: int = Query(default=1500, le=5000),
             projection.update({"nodes": shown["nodes"],
                                "edges": [edge for edge in projection["edges"]
                                          if edge["source"] in ids and edge["target"] in ids],
-                               "view": {"budget": budget, "deferred": shown["deferred"]}})
+                               "view": {"budget": budget, "deferred": shown["deferred"],
+                                        "truncated": bool(shown["deferred"]) or projection["truncated"]}})
         projection["stats"] = index.stats()
         return projection
 
@@ -166,7 +165,7 @@ def list_elements(revision_id: str, type: str | None = None, q: str | None = Non
         if type:
             objects = [obj for obj in objects if obj.canonical_type == type]
         if q:
-            ranked = search_objects(objects, q, limit=limit + offset)
+            ranked = search_objects(objects, q, limit=limit + offset, revision_id=revision_id)
             items = ranked[offset:offset + limit]
             return {"elements": items, "count": len(items), "total": len(ranked)}
         items = [{"uid": obj.internal_uid, "native_id": obj.native_id, "label": obj.preferred_label,
@@ -181,8 +180,7 @@ def get_element(revision_id: str, uid: str) -> Any:
     """Паспорт элемента: payload, связи, происхождение."""
     with deps.session() as db:
         svc = deps.services(db)
-        document = svc["revisions"].require(revision_id)
-        index = GraphIndex(document)
+        index = svc["revisions"].index(revision_id)
         obj = index.objects.get(uid) or index.objects.get(index.resolve(uid) or "")
         if obj is None:
             raise err("UOEE-E2007", op_id=uid)
@@ -221,14 +219,13 @@ def get_passport(uid: str, revision_id: str | None = Query(default=None)) -> Any
                 rows = db.execute(select(Revision).order_by(Revision.created_at.desc())
                                   .limit(25)).scalars().all()
                 for row in rows:
-                    candidate = svc["revisions"].load(row.id)
-                    probe = GraphIndex(candidate)
+                    probe = svc["revisions"].index(row.id)
                     if uid in probe.objects or probe.resolve(uid):
                         document = candidate
                         break
         if document is None:
             raise err("UOEE-E2007", op_id=uid)
-        index = GraphIndex(document)
+        index = svc["revisions"].index(document.revision_id)
         obj = index.objects.get(uid) or index.objects.get(index.resolve(uid) or "")
         if obj is None:
             raise err("UOEE-E2007", op_id=uid)
@@ -277,7 +274,8 @@ def search(revision_id: str, q: str, limit: int = Query(default=30, le=200)) -> 
     """Поиск с русской нормализацией и транслитерацией."""
     with deps.session() as db:
         document = deps.services(db)["revisions"].require(revision_id)
-        return {"query": q, "results": search_objects(list(document.objects), q, limit=limit)}
+        results = search_objects(document.objects, q, limit=limit, revision_id=revision_id)
+        return {"query": q, "results": results, "total": len(results), "count": len(results)}
 
 
 @router.get("/revisions/{revision_id}/loss-report")
@@ -289,7 +287,7 @@ def loss_report(revision_id: str) -> Any:
         model = db.get(Model, revision.model_id) if revision else None
         source = db.get(Source, model.source_id) if model and model.source_id else None
         adapter = next((item for item in deps.registry().adapters()
-                        if document.semantic_profile in item.formats), None)
+                        if document.semantic_profile in item.spec.formats), None)
         if adapter is not None:
             try:
                 report = adapter.loss_report(revision.native_ref, revision_id).model_dump()
@@ -310,8 +308,7 @@ def loss_report(revision_id: str) -> Any:
 def unsupported(revision_id: str, limit: int = Query(default=200, le=1000)) -> Any:
     """Реестр неподдерживаемых элементов ревизии плюс пробелы адаптеров формата."""
     with deps.session() as db:
-        document = deps.services(db)["revisions"].require(revision_id)
-        index = GraphIndex(document)
+        index = deps.services(db)["revisions"].index(revision_id)
         capabilities = [adapter.capability_report().model_dump() for adapter in deps.registry().adapters()]
         revision = db.get(Revision, revision_id)
         operation = (db.get(OperationRow, revision.operation_id)

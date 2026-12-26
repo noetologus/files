@@ -562,8 +562,9 @@ class ExtractionService:
             obj = index.objects.get(uid)
             if obj is None:
                 continue
-            candidates.update(obj.deps_hard)
-            candidates.update(obj.deps_soft)
+            for dep in list(obj.deps_hard) + list(obj.deps_soft):
+                target = index.objects.get(dep)
+                candidates.add(target.native_id if target is not None else dep)
             payload = obj.payload or {}
             for key in ("imports", "requires", "references", "is_defined_by", "target_iri"):
                 value = payload.get(key)

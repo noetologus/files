@@ -338,7 +338,7 @@ class ValidationService:
     def _structural(self, document: IRDocument, index: GraphIndex) -> list[dict[str, Any]]:
         findings: list[dict[str, Any]] = []
         identities: dict[str, str] = {}
-        declared = {obj.native_id for obj in document.objects}
+        declared = {obj.internal_uid for obj in document.objects}
         for obj in document.objects:
             errors = validate_object_dict(obj.to_dict())
             for error in errors:
@@ -349,8 +349,9 @@ class ValidationService:
             identities[obj.identity_key] = obj.native_id
             for dep in obj.deps_hard:
                 if dep not in declared:
+                    label = index.objects[dep].native_id if dep in index.objects else dep
                     findings.append(_finding("UOEE-E3001", "L3",
-                                             f"Жёсткая зависимость {dep} не объявлена в ревизии",
+                                             f"Жёсткая зависимость {label} не объявлена в ревизии",
                                              obj.native_id, "warning"))
         for edge in document.edges:
             if edge.src_uid not in index.objects or edge.dst_uid not in index.objects:
@@ -396,7 +397,7 @@ class ValidationService:
 
     def _unknown_predicates(self, document: IRDocument) -> list[dict[str, Any]]:
         """Предикат вне стандартных пространств и без объявления — неизвестная конструкция (L5)."""
-        declared = {obj.native_id for obj in document.objects}
+        declared = {obj.internal_uid for obj in document.objects}
         declared |= {obj.payload.get("iri") for obj in document.objects
                      if isinstance(obj.payload, dict)}
         unknown: dict[str, str] = {}
