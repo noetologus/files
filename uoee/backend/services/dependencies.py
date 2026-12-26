@@ -25,7 +25,7 @@ DEPENDENCY_EDGE_KINDS = ("dependency", "import", "reference", "external_ref")
 
 def _declared(document: IRDocument) -> set[str]:
     """Пространства имён и native_id, объявленные в ревизии."""
-    declared = {obj.native_id for obj in document.objects}
+    declared = {obj.native_id for obj in document.objects if not (obj.payload or {}).get("external")}
     prefixes = set()
     for obj in document.objects:
         prefix, _sep, _tail = obj.native_id.rpartition("#")

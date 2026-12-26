@@ -122,8 +122,24 @@ class IRBuilder:
         obj = self._by_native.get(native_id)
         return obj.internal_uid if obj else None
 
+    def _external_placeholder(self, native_id: str) -> None:
+        """Создаёт узел внешней зависимости, чтобы ребро не терялось (§13)."""
+        if not native_id or native_id.startswith('"') or native_id.startswith("_:"):
+            return
+        if native_id in self._by_native:
+            return
+        self.add(RawObject(
+            canonical_type="ImportDependency", native_id=native_id, native_type="external_reference",
+            payload={"target_iri": native_id, "resolution": "unresolved", "external": True},
+            native_locator=f"external:{native_id}", preferred_label=native_id, signature=[native_id],
+        ))
+
     def build(self, revision_id: str) -> BuildResult:
         """Финализирует документ: разрешает рёбра и зависимости."""
+        for raw in self._pending_edges:
+            for side in (raw.src, raw.dst):
+                if side and side not in self._by_native:
+                    self._external_placeholder(side)
         uid_map = {o.native_id: o.internal_uid for o in self.objects}
         edges: list[IREdge] = []
         for raw in self._pending_edges:

@@ -367,6 +367,113 @@ class DtdlAdapter(JsonDocumentAdapter):
                 yield RawEdge(kind="semantic_relation", src=iri, dst=target, native_predicate="target",
                               interpretation="цель отношения")
 
+    def export_native(self, ir_revision: str, target_format: str) -> ExportArtifact:
+        """Обратный экспорт в DTDL v3: интерфейсы, contents, extends, схемы Enum/Object/Map."""
+        doc = self.ir_document(ir_revision)
+        by_native = {obj.native_id: obj for obj in doc.objects}
+        edges = {(edge.src_uid, edge.dst_uid): edge for edge in doc.edges}
+        uid_of = {obj.native_id: obj.internal_uid for obj in doc.objects}
+        interfaces: list[dict[str, Any]] = []
+        for obj in sorted(doc.objects, key=lambda item: item.native_id):
+            if obj.canonical_type != "Class" or obj.native_type != "Interface":
+                continue
+            iri = obj.native_id
+            interface: dict[str, Any] = {"@context": "dtmi:dtdl:context;3", "@id": iri, "@type": "Interface"}
+            if obj.preferred_label:
+                interface["displayName"] = obj.preferred_label
+            if obj.description:
+                interface["comment"] = obj.description
+            parents = [parent for parent in obj.deps_hard
+                       if (uid_of.get(iri), uid_of.get(parent)) in edges]
+            if parents:
+                interface["extends"] = parents
+            contents: list[dict[str, Any]] = []
+            for child in sorted(doc.objects, key=lambda item: item.native_id):
+                if not child.native_id.startswith(iri + "#") or "::" in child.native_id:
+                    continue
+                name = child.native_id.split("#", 1)[1]
+                content = self._content_json(child, name, by_native)
+                if content:
+                    contents.append(content)
+            interface["contents"] = contents
+            interfaces.append(interface)
+        if not interfaces:
+            document: Any = {"@context": "dtmi:dtdl:context;3", "interfaces": []}
+        elif len(interfaces) == 1:
+            document = interfaces[0]
+        else:
+            document = {"@context": "dtmi:dtdl:context;3", "interfaces": interfaces}
+        content = json.dumps(document, ensure_ascii=False, indent=1, sort_keys=False)
+        return ExportArtifact(format_id="dtdl.v3", filename="export.dtdl.json", content=content,
+                              sha256=hashlib.sha256(content.encode()).hexdigest(),
+                              media_type="application/json")
+
+    def _content_json(self, child: Any, name: str, by_native: dict[str, Any]) -> dict[str, Any] | None:
+        """Один элемент contents: Property/Telemetry/Command/Component/Relationship."""
+        kind = child.native_type
+        payload = child.payload or {}
+        if kind in ("Property", "Telemetry"):
+            item: dict[str, Any] = {"@type": kind, "name": name}
+            schema = payload.get("schema")
+            enum = by_native.get(child.native_id + "::enum")
+            struct = by_native.get(child.native_id + "::schema")
+            if isinstance(schema, dict):
+                item["schema"] = schema
+            elif enum is not None:
+                enum_payload = enum.payload or {}
+                item["schema"] = {"@type": "Enum", "valueSchema": enum_payload.get("valueSchema", "string"),
+                                  "enumValues": enum_payload.get("enum_values", [])}
+            elif struct is not None:
+                struct_payload = struct.payload or {}
+                if struct.native_type == "Map":
+                    item["schema"] = {"@type": "Map", "mapKey": struct_payload.get("mapKey"),
+                                      "mapValue": struct_payload.get("mapValue")}
+                else:
+                    item["schema"] = {"@type": "Object", "fields": struct_payload.get("fields", [])}
+            else:
+                item["schema"] = (payload.get("range") or ["string"])[0] or "string"
+            if child.preferred_label and child.preferred_label != name:
+                item["displayName"] = child.preferred_label
+            if child.description:
+                item["comment"] = child.description
+            if payload.get("unit"):
+                item["unit"] = payload["unit"]
+            if kind == "Property" and payload.get("writable") is not None:
+                item["writable"] = payload["writable"]
+            return item
+        if kind == "Command":
+            item = {"@type": "Command", "name": name}
+            binding = payload.get("binding") or {}
+            if binding.get("request"):
+                item["request"] = binding["request"]
+            if binding.get("response"):
+                item["response"] = binding["response"]
+            if child.preferred_label and child.preferred_label != name:
+                item["displayName"] = child.preferred_label
+            if child.description:
+                item["comment"] = child.description
+            return item
+        if kind == "Component":
+            target = payload.get("component_schema") or ""
+            item = {"@type": "Component", "name": name}
+            if target:
+                item["schema"] = target
+            if child.preferred_label and child.preferred_label != name:
+                item["displayName"] = child.preferred_label
+            return item
+        if kind == "Relationship":
+            item = {"@type": "Relationship", "name": name}
+            targets = payload.get("range") or []
+            if targets:
+                item["target"] = targets[0]
+            for key in ("minMultiplicity", "maxMultiplicity"):
+                if payload.get(key) is not None:
+                    item[key] = payload[key]
+            if child.preferred_label and child.preferred_label != name:
+                item["displayName"] = child.preferred_label
+            return item
+        return None
+
 
 class JsonSchemaAdapter(JsonDocumentAdapter):
     """JSON Schema 2020-12: $defs, $ref, allOf/oneOf/anyOf, patternProperties, dependentSchemas."""

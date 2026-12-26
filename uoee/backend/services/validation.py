@@ -16,6 +16,35 @@ LEVELS = {
     "L5": "семантика", "L6": "логика", "L7": "запросы", "L8": "ограничения", "L9": "единицы",
     "L10": "производительность", "L11": "безопасность",
 }
+def _is_rdf_profile(profile: str) -> bool:
+    """Профиль с OWL/RDF-семантикой (для честного списка покрытия §10)."""
+    return profile.startswith(("rdf.", "owl", "shacl", "skos.", "cim."))
+
+
+PROFILE_LABELS_MAP = {
+    "owl2.dl": "OWL 2 DL",
+    "owl2.rl": "OWL 2 RL",
+    "rdf.rdfs": "RDF 1.1 / RDFS",
+    "shacl": "SHACL",
+    "dtdl.v3": "DTDL v3",
+    "jsonschema.2020-12": "JSON Schema 2020-12",
+    "csv.tabular": "табличная модель CSV",
+    "xlsx.tabular": "табличная модель XLSX",
+    "cim.iec61970": "CIM IEC 61970",
+    "integract.v9": "INTEGRACT v9",
+    "uoee.custom": "пользовательский профиль",
+}
+
+
+def PROFILE_LABELS(profile: str) -> list[str]:
+    """Название профиля для блока covered: покрытие не должно приписывать RDF чужим моделям."""
+    if profile in PROFILE_LABELS_MAP:
+        return [PROFILE_LABELS_MAP[profile]]
+    if profile.startswith(("rdf.", "owl.")):
+        return ["RDF 1.1"]
+    return [profile or "профиль не указан"]
+
+
 MECHANISMS = ("structural", "logical_open_world", "constraint_closed_world", "data")
 LABS = ("syntax", "schema", "identity", "references", "hierarchy", "semantics", "queries",
         "constraints", "performance", "security")
@@ -147,14 +176,17 @@ class ValidationService:
                 not_covered.append("L0: native-модель недоступна (валидация формата не запускалась)")
             findings.extend(self._structural(document, index))
             timings["structural"] = round((time.perf_counter() - started) * 1000, 2)
-            covered.extend(["RDF 1.1", "ссылки", "циклы"])
+            profile = document.objects[0].semantic_profile if document.objects else ""
+            covered.extend([*PROFILE_LABELS(profile), "ссылки", "циклы"])
         if "logical_open_world" in chosen:
             started = time.perf_counter()
             logical, engine = self._logical(document, index)
             engines["logical_open_world"] = engine
             findings.extend(logical)
             timings["logical_open_world"] = round((time.perf_counter() - started) * 1000, 2)
-            covered.append("OWL 2 RL")
+            profile = document.objects[0].semantic_profile if document.objects else ""
+            covered.append("OWL 2 RL" if _is_rdf_profile(profile)
+                           else "логика открытого мира (правила профиля)")
             if engine == "owlrl":
                 not_covered.append("OWL DL (полный): нужен сайдкар HermiT")
         if "constraint_closed_world" in chosen:
