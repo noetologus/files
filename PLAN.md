@@ -411,3 +411,28 @@ ZIP собраны: `u3ve-model-stand-v32.zip`, `u3ve-solver-plus-v32.zip`.
   был от частичного прогона (synthesis.html), теперь заменён полным.
 
 R-2.3 остаётся pending: 98.22% actionable ≥98% (проходит), но buttons 98.42% < 100%.
+
+### Итог сессии 2026-12-26 (ветка feat/v32.3-finish, HEAD 1bd3237)
+
+`gates.sh --fast`: **ALL GATES PASSED** (98 гейтов, failed 0, skipped 1 — browser gates).
+`release-gate --reuse`: **RED 8/12** — честно, не всё закрыто.
+
+Закрыто 8 требований из 13 pending (27→35/40): R-5.6, R-5.7, R-8.1, R-8.2,
+R-7.2, R-7.3, R-8.3, R-2.1.
+
+Осталось 5:
+- **R-2.3** — 98.22% actionable (≥98% ✓), но buttons 98.42% (560/569): 9 кнопок
+  не покрыто (6 index driver-chips после клика по node-chip mobility, 2 workbench
+  declare-missing, 1 index Close модалки). Причина: эвристика `reveal` в краулере
+  хранит голову цепочки кликов (`chain[:MAX_PATH]`), а driver-chips раскрываются
+  кликом по node-chip в хвосте. Гипотеза проверена пробой (ident-click открывает
+  6/6 чипов), патч не вносил.
+- **R-1.2b** — live-паритет: `deploy-check --live` требует деплоя на
+  math-stand6.emd.energy (механизм §3.1), но §16 «не релизить red/partial» →
+  деплой только при allGreen. Сейчас red.
+- **R-3.4** — `assets/synth/problem.js` 1682/4110 не уменьшен (ratchet держит).
+- **R-4.3** — 40/40 не закрыто (35/40).
+- **R-0.5** — release-gate GREEN не достигнут.
+
+Все теги сессии запушены: v32.3-m3, v32.3-m4-cov, v32.3-m4-cal, v32.3-m3-wal,
+v32.3-m4-cov2, v32.3-m2-crawl. Worktree чист, ветка = origin.
