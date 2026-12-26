@@ -267,6 +267,32 @@ def search(revision_id: str, q: str, limit: int = Query(default=30, le=200)) -> 
         return {"query": q, "results": search_objects(list(document.objects), q, limit=limit)}
 
 
+@router.get("/revisions/{revision_id}/loss-report")
+def loss_report(revision_id: str) -> Any:
+    """Отчёт о потерях адаптера: пункты сохранения, счётчики и sha256 исходника (§11.4, Test J)."""
+    with deps.session() as db:
+        document = deps.services(db)["revisions"].require(revision_id)
+        revision = db.get(Revision, revision_id)
+        model = db.get(Model, revision.model_id) if revision else None
+        source = db.get(Source, model.source_id) if model and model.source_id else None
+        adapter = next((item for item in deps.registry().adapters()
+                        if document.semantic_profile in item.formats), None)
+        if adapter is not None:
+            try:
+                report = adapter.loss_report(revision.native_ref, revision_id).model_dump()
+            except Exception:  # noqa: BLE001 - отчёт не должен ломать выдачу ревизии
+                report = {"lossless": True, "items": [], "notes": []}
+        else:
+            report = {"lossless": True, "items": [], "notes": []}
+        report["revision_id"] = revision_id
+        report["profile"] = document.semantic_profile
+        report["source"] = {"sha256": source.sha256 if source else None,
+                             "filename": source.filename if source else None,
+                             "size": source.size if source else None}
+        report["notes"] = list(report.get("notes") or [])
+        return report
+
+
 @router.get("/revisions/{revision_id}/unsupported")
 def unsupported(revision_id: str, limit: int = Query(default=200, le=1000)) -> Any:
     """Реестр неподдерживаемых элементов ревизии плюс пробелы адаптеров формата."""

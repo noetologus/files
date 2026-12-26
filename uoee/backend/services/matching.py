@@ -15,6 +15,13 @@ TIERS = {
     "S5": "synonyms", "S6": "structural", "S7": "lexical", "S8": "ai",
 }
 CONFLICT_KINDS = ("type_mismatch", "cardinality", "datatype", "unit", "direction", "provenance")
+# Ступень каскада → тип соответствия §9. Совпадение подписи или лексики — не эквивалентность:
+# эквивалентность подтверждает только совпавший identity_key, точный native_id даёт ExactMapping.
+MAPPING_TYPE_BY_TIER = {
+    "S1": "Equivalent", "S2": "ExactMapping", "S3": "Related", "S4": "Related",
+    "S5": "Related", "S6": "Related", "S7": "Related", "S8": "Unresolved",
+}
+LEXICAL_TIERS = ("S3", "S4", "S5", "S7")
 RESOLUTIONS = ("A", "B", "both", "manual", "split", "new")
 
 
@@ -32,8 +39,10 @@ class Candidate:
     def to_dict(self) -> dict[str, Any]:
         """Сериализация кандидата."""
         return {"source_uid": self.source_uid, "target_uid": self.target_uid, "score": round(self.score, 3),
-                "tier": self.tier, "tier_ru": TIERS[self.tier], "evidence": self.evidence,
-                "conflicts": self.conflicts, "conflict_count": len(self.conflicts)}
+                "tier": self.tier, "tier_ru": TIERS[self.tier],
+                "mapping_type": MAPPING_TYPE_BY_TIER.get(self.tier, "Unresolved"),
+                "evidence": self.evidence, "conflicts": self.conflicts,
+                "conflict_count": len(self.conflicts)}
 
 
 class MatchingService:
@@ -58,6 +67,7 @@ class MatchingService:
         unmatched_target = [uid for uid in target_index.objects if uid not in used]
         table = [{"source": source_index.objects[c.source_uid].native_id,
                   "target": target_index.objects[c.target_uid].native_id, "tier": c.tier,
+                  "mapping_type": c.to_dict()["mapping_type"],
                   "score": round(c.score, 3), "conflicts": len(c.conflicts)} for c in candidates]
         conflicts = [{"id": uuid7(), "source": source_index.objects[c.source_uid].native_id,
                       "target": target_index.objects[c.target_uid].native_id, **conflict}

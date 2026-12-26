@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from backend.core.identity import uuid7
 from backend.core.provenance import GENESIS, compute_entry_hash, verify_chain
-from backend.db.models import ProvRecord, ProvStatement
+from backend.db.models import IRObjectRow, ProvRecord, ProvStatement
 
 
 def _iso(value: datetime) -> str:
@@ -152,12 +152,15 @@ class ProvenanceService:
         ]
 
     def trace_element(self, uid: str) -> dict[str, Any]:
-        """Цепочка элемент → файл → native_id → ревизия → утверждение."""
+        """Цепочка элемент → файл → native_id → ревизия → утверждение → все преобразования."""
         row = self.session.execute(
             select(ProvRecord).where(ProvRecord.subject_uid == uid)
         ).scalars().first()
         if row is None:
             return {"found": False, "element": uid}
+        element = self.session.execute(
+            select(IRObjectRow).where(IRObjectRow.internal_uid == uid)
+        ).scalars().first()
         return {
             "found": True,
             "element": uid,
@@ -167,5 +170,60 @@ class ProvenanceService:
             "revision_id": row.revision_id,
             "operation_id": row.operation_id,
             "entry_hash": row.entry_hash,
-            "statements": self.statements_for(row.id),
+            "native_id": element.native_id if element else "",
+            "statements": self._statements(row, element),
+            "revisions": self._revision_trail(element.native_id if element else ""),
         }
+
+    def _statements(self, row: ProvRecord, element: IRObjectRow | None) -> list[dict[str, Any]]:
+        """Утверждения элемента: записанные явно, иначе — из lossless-слоя ревизии.
+
+        Для элемента-утверждения это само утверждение, для производного элемента —
+        утверждения ревизии с тем же субъектом, то есть его источник в файле.
+        """
+        explicit = self.statements_for(row.id)
+        if explicit or element is None:
+            return explicit
+        payload = element.payload if isinstance(element.payload, dict) else {}
+        if "s" in payload and "p" in payload:
+            return [{"subject": str(payload["s"]), "predicate": str(payload["p"]),
+                     "object": str(payload.get("o", "")), "graph": payload.get("graph"),
+                     "native_locator": row.native_locator}]
+        return self._statements_by_subject(element)
+
+    def _statements_by_subject(self, element: IRObjectRow) -> list[dict[str, Any]]:
+        """Утверждения ревизии, где субъект совпадает с native_id элемента."""
+        rows = self.session.execute(
+            select(IRObjectRow).where(IRObjectRow.revision_id == element.revision_id,
+                                      IRObjectRow.canonical_type == "Statement")
+        ).scalars()
+        found: list[dict[str, Any]] = []
+        for candidate in rows:
+            payload = candidate.payload if isinstance(candidate.payload, dict) else {}
+            subject = str(payload.get("s", "")).strip("<>")
+            if subject != element.native_id:
+                continue
+            found.append({"subject": str(payload["s"]), "predicate": str(payload["p"]),
+                          "object": str(payload.get("o", "")), "graph": payload.get("graph"),
+                          "native_locator": f"stmt:{candidate.internal_uid}"})
+            if len(found) >= 20:
+                break
+        return found
+
+    def _revision_trail(self, native_id: str) -> list[dict[str, Any]]:
+        """Все преобразования: ревизии, где встречается тот же native_id."""
+        if not native_id:
+            return []
+        rows = self.session.execute(
+            select(ProvRecord)
+            .join(IRObjectRow, IRObjectRow.internal_uid == ProvRecord.subject_uid)
+            .where(IRObjectRow.native_id == native_id)
+            .order_by(ProvRecord.seq)
+        ).scalars().all()
+        trail: list[dict[str, Any]] = []
+        for row in rows:
+            item = {"revision_id": row.revision_id, "operation_id": row.operation_id,
+                    "prov_id": row.id, "entry_hash": row.entry_hash}
+            if item not in trail:
+                trail.append(item)
+        return trail

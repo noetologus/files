@@ -49,7 +49,7 @@ BUILTIN_NAMESPACES = ("http://www.w3.org/1999/02/22-rdf-syntax-ns#", "http://www
 
 
 def _resolve_real(index: GraphIndex, symbol: str) -> str | None:
-    """Разрешает символ только в реальный объект: заглушка внешней ссылки не считается копией."""
+    """Разрешает символ только в реальный объект: плейсхолдер внешней ссылки не является копией."""
     uid = index.resolve(symbol)
     if uid is None:
         return None

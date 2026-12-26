@@ -19,6 +19,12 @@ from backend.services.revisions import RevisionStore
 EDITABLE_OBJECT_FIELDS = ("preferred_label", "definition", "status", "aliases", "comment")
 
 
+def _object_from_snapshot(data: dict[str, Any]) -> IRObject:
+    """Восстанавливает объект IR из снимка изменения («до» в журнале)."""
+    known = set(IRObject.__dataclass_fields__)
+    return IRObject(**{key: value for key, value in data.items() if key in known})
+
+
 class GraphEditService:
     """Мутации IR через двухфазные операции: preview → apply → undo."""
 
@@ -43,10 +49,12 @@ class GraphEditService:
                       provenance_ref=uuid7(),
                       properties={**dict(properties or {}), "src_native": natives.get(src, ""),
                                   "dst_native": natives.get(dst, "")})
-        return self._commit(revision_id, document, changes=[self._change("edge_added", edge.edge_id,
-                                                                        None, edge.to_dict())],
-                            mutate=lambda doc: doc.edges.append(edge),
-                            kind="graph.create_rel", branch=branch, actor=actor)
+        result = self._commit(revision_id, document, changes=[self._change("edge_added", edge.edge_id,
+                                                                           None, edge.to_dict())],
+                              mutate=lambda doc: doc.edges.append(edge),
+                              kind="graph.create_rel", branch=branch, actor=actor)
+        result["edge_id"] = edge.edge_id
+        return result
 
     def edit_relation(self, revision_id: str, edge_id: str, *, predicate: str | None = None,
                       kind: str | None = None, properties: dict[str, Any] | None = None,
@@ -62,20 +70,24 @@ class GraphEditService:
         def mutate(doc: IRDocument) -> None:
             doc.edges = [updated if item.edge_id == edge_id else item for item in doc.edges]
 
-        return self._commit(revision_id, document,
-                            changes=[self._change("edge_edited", edge_id, before, updated.to_dict())],
-                            mutate=mutate, kind="graph.edit_rel", branch=branch, actor=actor)
+        result = self._commit(revision_id, document,
+                              changes=[self._change("edge_edited", edge_id, before, updated.to_dict())],
+                              mutate=mutate, kind="graph.edit_rel", branch=branch, actor=actor)
+        result["edge_id"] = edge_id
+        return result
 
     def delete_relation(self, revision_id: str, edge_id: str, *, branch: str = "main",
                         actor: str = "agent") -> dict[str, Any]:
         """Удаляет ребро."""
         document = self.revisions.require(revision_id)
         edge = self._edge(document, edge_id)
-        return self._commit(revision_id, document,
-                            changes=[self._change("edge_removed", edge_id, edge.to_dict(), None)],
-                            mutate=lambda doc: doc.__setattr__(
-                                "edges", [item for item in doc.edges if item.edge_id != edge_id]),
-                            kind="graph.delete_rel", branch=branch, actor=actor)
+        result = self._commit(revision_id, document,
+                              changes=[self._change("edge_removed", edge_id, edge.to_dict(), None)],
+                              mutate=lambda doc: doc.__setattr__(
+                                  "edges", [item for item in doc.edges if item.edge_id != edge_id]),
+                              kind="graph.delete_rel", branch=branch, actor=actor)
+        result["edge_id"] = edge_id
+        return result
 
     def patch_element(self, revision_id: str, uid: str, *, fields: dict[str, Any],
                       branch: str = "main", actor: str = "agent") -> dict[str, Any]:
@@ -151,6 +163,37 @@ class GraphEditService:
         kind = "graph.bulk_tag" if tag else "graph.bulk_edit"
         return self._commit(revision_id, document, changes=changes, mutate=mutate, kind=kind,
                             branch=branch, actor=actor)
+
+    def remove(self, revision_id: str, *, uids: list[str], branch: str = "main",
+               actor: str = "agent") -> dict[str, Any]:
+        """Удаление элементов операцией ревизии: снимок «до» полный, поэтому откат точен."""
+        if not uids:
+            raise err("UOEE-E2002", detail="пустой список на удаление")
+        document = self.revisions.require(revision_id)
+        by_uid = {obj.internal_uid: obj for obj in document.objects}
+        missing = [uid for uid in uids if uid not in by_uid]
+        if missing:
+            raise err("UOEE-E2002", detail=f"нет элементов: {', '.join(missing[:5])}")
+        targets = set(uids)
+        dropped_edges = [edge for edge in document.edges
+                         if edge.src_uid in targets or edge.dst_uid in targets]
+        changes = [self._change("element_removed", uid, by_uid[uid].to_dict(), None) for uid in uids]
+        changes.extend(self._change("edge_removed", edge.edge_id, edge.to_dict(), None)
+                       for edge in dropped_edges)
+
+        def mutate(doc: IRDocument) -> None:
+            doc.objects = [obj for obj in doc.objects if obj.internal_uid not in targets]
+            doc.edges = [edge for edge in doc.edges
+                         if edge.src_uid not in targets and edge.dst_uid not in targets]
+
+        result = self._commit(revision_id, document, changes=changes, mutate=mutate,
+                              kind="graph.remove", branch=branch, actor=actor)
+        result["removed"] = len(targets)
+        result["dropped_edges"] = len(dropped_edges)
+        result["loss_report"] = {"lossless": not dropped_edges,
+                                 "summary": {"removed": len(targets), "edges": len(dropped_edges)},
+                                 "items": [{"kind": "removed", "uid": uid} for uid in uids]}
+        return result
 
     def rename_namespace(self, revision_id: str, *, source: str, target: str,
                          branch: str = "main", actor: str = "agent") -> dict[str, Any]:
@@ -309,11 +352,26 @@ class GraphEditService:
                                     provenance_ref=uuid7(), properties=dict(after.get("properties") or {})))
                 applied += 1
             elif row.change_type == "edge_removed":
-                src = by_native.get((row.before or {}).get("properties", {}).get("src_native", ""))
-                dst = by_native.get((row.before or {}).get("properties", {}).get("dst_native", ""))
-                predicate = (row.before or {}).get("native_predicate", "")
+                snapshot = row.before or {}
+                properties = dict(snapshot.get("properties") or {})
+                src = by_native.get(properties.get("src_native", ""), snapshot.get("src_uid", ""))
+                dst = by_native.get(properties.get("dst_native", ""), snapshot.get("dst_uid", ""))
+                predicate = snapshot.get("native_predicate", "")
                 edges = [edge for edge in edges
-                         if not (edge.src_uid == src and edge.dst_uid == dst and edge.native_predicate == predicate)]
+                         if not (edge.src_uid == src and edge.dst_uid == dst
+                                 and edge.native_predicate == predicate)]
+                applied += 1
+            elif row.change_type == "element_removed":
+                gone = (row.before or {}).get("identity_key", "")
+                kept = [obj for obj in objects if obj.identity_key != gone]
+                if len(kept) == len(objects):
+                    raise err("UOEE-E2004", kind="element_removed")
+                objects = kept
+                applied += 1
+            elif row.change_type == "element_added":
+                snapshot = _object_from_snapshot(after)
+                if snapshot.identity_key not in {obj.identity_key for obj in objects}:
+                    objects.append(replace(snapshot, internal_uid=uuid7()))
                 applied += 1
             elif row.change_type == "element_edited":
                 uid = by_identity.get((after or {}).get("identity_key", ""))

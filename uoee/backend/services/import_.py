@@ -264,13 +264,17 @@ class ImportService:
 
     def _reuse_existing(self, existing: Source, src: SourceRef, counters: dict[str, Any],
                         state: dict[str, Any]) -> ApplyOutcome | None:
-        """Переиспользует ревизию источника; None — если ревизия удалена и нужен новый разбор."""
+        """Переиспользует корневую ревизию импорта; None — если ревизия удалена или её нет.
+
+        Голова ветки может быть результатом правки или отката; повторный импорт того же
+        файла обязан возвращать исходную версию разбора, а не чужую правку.
+        """
         model = self.session.execute(
             select(Model).where(Model.source_id == existing.id).order_by(Model.created_at)
         ).scalars().first()
         revision = self.session.execute(
             select(Revision).where(Revision.model_id == model.id, Revision.branch == "main")
-            .order_by(Revision.rev_no.desc())
+            .order_by(Revision.rev_no)
         ).scalars().first() if model else None
         if model is None or revision is None:
             counters["reused"] = False

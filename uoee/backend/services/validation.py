@@ -390,7 +390,7 @@ class ValidationService:
                 continue
             findings.append(_finding("UOEE-E3001", "L3",
                                      (f"Внешняя ссылка {obj.native_id} не объявлена в ревизии; "
-                                      "нужен импорт, заглушка или политика границ."),
+                                      "нужен импорт, граничный плейсхолдер или политика границ."),
                                      obj.native_id, "warning"))
         return findings
 

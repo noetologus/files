@@ -10,6 +10,8 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from backend.api import deps
+from backend.core.identity import uuid7
+from backend.db.models import MappingRow
 from backend.services.composition import MODES, CompositionService
 from backend.services.diff import DiffService
 from backend.services.extraction import BOUNDARY_POLICIES, CLOSURE_PRESETS, SEED_PREDICATES, ExtractionRequest
@@ -152,16 +154,11 @@ def operation_filter(body: dict[str, Any]) -> Any:
 
 @router.post("/operations/remove")
 def operation_remove(body: dict[str, Any]) -> Any:
-    """Удаление: новая ревизия без объектов + отчёт о потерях."""
+    """Удаление: отменяемая операция ревизии с отчётом о потерях."""
     with deps.session() as db:
-        svc = deps.services(db)
-        outcome = svc["extraction"].remove(str(body.get("revision_id")), list(body.get("uids") or []))
-        source = svc["revisions"].get(str(body.get("revision_id")))
-        revision = svc["revisions"].create(model_id=source.model_id if source else "",
-                                           objects=outcome["objects"], edges=outcome["edges"],
-                                           parent_revision_id=source.id if source else None)
-        return {"revision_id": revision.id, "loss_report": outcome["loss_report"],
-                "changes": outcome["changes"], "elements": len(outcome["objects"])}
+        return deps.services(db)["editing"].remove(
+            str(body.get("revision_id")), uids=list(body.get("uids") or []),
+            branch=str(body.get("branch") or "main"), actor=str(body.get("actor") or "agent"))
 
 
 @router.post("/operations/deprecate")
@@ -214,21 +211,39 @@ def revision_profile(revision_id: str) -> Any:
 
 @router.post("/matching/run")
 def matching_run(body: MatchingModel) -> Any:
-    """Каскад сопоставления S1–S8 с карточками кандидатов."""
+    """Каскад сопоставления S1–S8: карточки кандидатов сохраняются как Mapping с типом."""
     with deps.session() as db:
         svc = deps.services(db)
         source = svc["revisions"].require(body.source_revision_id)
         target = svc["revisions"].require(body.target_revision_id)
-        return MatchingService().run(source, target, threshold=body.threshold,
-                                     ai_suggestions=body.ai_suggestions)
+        report = MatchingService().run(source, target, threshold=body.threshold,
+                                       ai_suggestions=body.ai_suggestions)
+        for candidate, table_row in zip(report["candidates"], report["mapping_table"]):
+            row = MappingRow(id=uuid7(), src_uid=candidate["source_uid"], dst_uid=candidate["target_uid"],
+                             mapping_type=candidate["mapping_type"], confidence=candidate["score"],
+                             evidence=list(candidate["evidence"]),
+                             counter_evidence=[conflict.get("details", conflict) for conflict in candidate["conflicts"]],
+                             algorithm=f"каскад {candidate['tier']} ({table_row['tier']})",
+                             status="candidate")
+            db.add(row)
+            candidate["mapping_id"] = row.id
+        db.flush()
+        return report
 
 
 @router.post("/matching/decide")
 def matching_decide(body: dict[str, Any]) -> Any:
-    """Решение по конфликту сопоставления."""
-    service = MatchingService()
-    return service.decide(str(body.get("conflict_id")), str(body.get("resolution")),
-                          note=str(body.get("note", "")))
+    """Решение по конфликту сопоставления: пишется в Mapping, если это сохранённый кандидат."""
+    result = MatchingService().decide(str(body.get("conflict_id")), str(body.get("resolution")),
+                                      note=str(body.get("note", "")))
+    with deps.session() as db:
+        row = db.get(MappingRow, str(body.get("conflict_id")))
+        if row is not None:
+            row.human_decision = result["resolution"]
+            row.status = "resolved"
+            result["mapping_id"] = row.id
+            db.flush()
+    return result
 
 
 @router.post("/composition/preview")

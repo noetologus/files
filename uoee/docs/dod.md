@@ -4,7 +4,7 @@
 Дата сборки: 2026-12-25. Дерево: ветка `feat/uoee-tz115`.
 Машинная проверка таблицы: `python3 tools/dod_check.py` (гейт G0).
 
-Сводка: 263 автотеста, 86 маршрутов API, 236 элементов реестра интерфейса,
+Сводка: 328 автотестов, 86 маршрутов API, 236 элементов реестра интерфейса,
 697/697 записей реестра требований размечены, 69 кодов ошибок с объяснителем.
 
 | № | Требование | Статус | Evidence |
@@ -27,7 +27,7 @@
 | 16 | Provenance statement-level | ✅ | `backend/core/provenance.py`, `backend/services/provenance.py`, `tests/test_import_provenance.py` |
 | 17 | Export + round-trip | ✅ | 16 форматов (`backend/adapters/base.py::EXPORT_FORMATS`), `backend/services/export_.py` (`_verify_rdf`), `tests/contract/test_export_roundtrip.py` (18 проверок: 7 RDF-синтаксисов изоморфны, CSV/XLSX читаются обратно импортёром, ZIP — архив с манифестом и SHA-256, CIM — CIM/XML с mRID, INTEGRACT — самостоятельный HTML с DATA, `download=true` отдаёт байты) |
 | 18 | Undo / Redo / Rollback | ✅ | `backend/core/operations.py` (`invert_change`), `POST /operations/{id}/undo`, `tests/test_editing.py` |
-| 19 | Критические операции покрыты тестами | ✅ | 263 теста в `tests/`, гейты G2–G3 |
+| 19 | Критические операции покрыты тестами | ✅ | 328 тестов в `tests/`, гейты G2–G3 |
 | 20 | Испытания A–J и T-MVP-01…17 | ✅ | `tests/semantic/`, `tests/migration/`, `tests/security/`, `tests/golden/`, `tests/perf/` |
 | 21 | OpenAPI-документация | ✅ | `docs/openapi.json` (`tools/dump_openapi.py --check`), `backend/api/schemas/`, `tests/test_api_contract.py::test_openapi` |
 | 22 | Архитектурная документация | ✅ | `docs/SPEC.md`, `docs/adr/ADR-0001…0008`, `docs/registry-map.csv` |
@@ -52,7 +52,7 @@
 cd uoee
 python3 tools/dod_check.py          # эта таблица: 36 пунктов с evidence
 bash ci/gates.sh --ms M8            # все гейты G0…G9 (+G10 на чистом дереве)
-python3 -m pytest tests -q          # 263 теста
+python3 -m pytest tests -q          # 328 тестов
 ```
 
 ## Честные оговорки
