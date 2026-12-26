@@ -294,12 +294,18 @@ class RdfAdapter(BaseAdapter):
                 for label, count in sorted(counts.items())]
 
     def _unknown_constructs(self, graph: Graph) -> list[UnknownConstruct]:
+        """Предикаты вне стандартных пространств имён, не объявленные в модели."""
+        declared = {
+            str(subject)
+            for subject, _p, kind in graph.triples((None, RDF.type, None))
+            if kind in (OWL.ObjectProperty, OWL.DatatypeProperty, OWL.AnnotationProperty, RDF.Property)
+        }
         unknown: list[UnknownConstruct] = []
         seen: set[str] = set()
         for _s, p, o in graph:
             if not isinstance(p, URIRef):
                 continue
-            if str(p).startswith(BUILTIN_NS) or str(p) in (str(SKOS),):
+            if str(p).startswith(BUILTIN_NS) or str(p) in (str(SKOS),) or str(p) in declared:
                 continue
             key = str(p)
             if key not in seen:
@@ -396,7 +402,18 @@ class RdfAdapter(BaseAdapter):
         for s, _p, o in graph.triples((None, OWL.disjointWith, None)):
             disjoint.setdefault(str(s), []).append(str(o))
             disjoint.setdefault(str(o), []).append(str(s))
+        for node in self._all_disjoint_nodes(graph):
+            members = [str(item) for item in graph.items(next(iter(graph.objects(node, OWL.members)), None))]
+            for first in members:
+                for second in members:
+                    if first != second and second not in disjoint.setdefault(first, []):
+                        disjoint[first].append(second)
         return equivalent, disjoint
+
+    def _all_disjoint_nodes(self, graph: Graph) -> list[Any]:
+        """Узлы AllDisjointClasses/AllDifferent: члены заданы списком owl:members."""
+        kinds = (OWL.AllDisjointClasses, OWL.AllDifferent, OWL.AllDisjointProperties)
+        return [node for kind in kinds for node in graph.subjects(RDF.type, kind)]
 
     def project_to_ir(self, native_ref: str, profile: str) -> Iterator[RawObject | RawEdge]:
         """Проецирует RDF в IR: типизированные объекты + аксиомы + все утверждения."""
@@ -580,10 +597,12 @@ class RdfAdapter(BaseAdapter):
                 )
 
     def _restriction_nodes(self, graph: Graph) -> set[Any]:
-        """bnode-узлы ограничений: объекты subClassOf, типы индивидов, пересечения."""
+        """bnode-узлы, разобранные структурно: ограничения, списки членов, пересечения."""
         nodes = {o for _s, _p, o in graph.triples((None, RDFS.subClassOf, None)) if isinstance(o, BNode)}
         nodes |= {o for _s, _p, o in graph.triples((None, RDF.type, None)) if isinstance(o, BNode)}
         nodes |= {o for _s, _p, o in graph.triples((None, OWL.intersectionOf, None)) if isinstance(o, BNode)}
+        for node in self._all_disjoint_nodes(graph):
+            nodes.add(node)
         return nodes
 
     def _restriction_view(self, graph: Graph, node: Any) -> dict[str, Any] | None:

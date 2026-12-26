@@ -81,3 +81,26 @@ def first_uid(client, revision_id: str) -> str:
     items = page.get("items") or page.get("elements") or []
     assert items, "в ревизии нет элементов"
     return items[0]["uid"] if "uid" in items[0] else items[0]["internal_uid"]
+
+
+def passport_payload(client, uid: str) -> dict:
+    """Полезная нагрузка элемента из паспорта (сам payload, без обёрток)."""
+    return passport(client, uid)["payload"]["payload"]
+
+
+def _plain(term: str) -> str:
+    """Терм из payload Statement: снимает n3-обёртку, оставляя IRI или литерал."""
+    text = str(term)
+    if text.startswith("<") and text.endswith(">"):
+        return text[1:-1]
+    return text
+
+
+def statement_triples(client, revision_id: str, *, limit: int = 500) -> set[tuple[str, str, str]]:
+    """Тройки lossless-слоя ревизии в виде (subject, predicate, object)."""
+    page = elements(client, revision_id, limit=limit, type="Statement")
+    triples: set[tuple[str, str, str]] = set()
+    for item in page["elements"]:
+        payload = passport_payload(client, item["uid"])
+        triples.add((_plain(payload.get("s", "")), _plain(payload.get("p", "")), _plain(payload.get("o", ""))))
+    return triples
