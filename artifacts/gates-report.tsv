@@ -6,7 +6,7 @@ v32-llm-quality	PASS	0	PASS test_v32_llm_quality · 0 failure(s)
 v32-refs	PASS	0	PASS test_v32_refs · 0 failure(s)
 v32-tabs	PASS	0	PASS test_v32_tabs · 0 failure(s)
 complexity-ratchet	PASS	0	COMPLEXITY REPORT · 765 warning(s) · artifacts/complexity-report.json
-complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 195, new debt 0)
+complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 197, new debt 0)
 dist-parity	PASS	0	DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 22b57232de3f
 error-codes	PASS	0	ERROR CODE GATE PASSED · 15 codes documented and raised · no gaps in H-01…H-15 · test sentinels outside the vocabulary: H-99
 uncovered-module	PASS	0	UNCOVERED MODULE GATE PASSED · 173/173 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/semantic.js
@@ -15,7 +15,7 @@ v32-llm-bindings	PASS	0	PASS test_v32_llm_bindings · 0 failure(s)
 semantic-purity	PASS	0	SEMANTIC PURITY PASSED · CAL gates are pure
 cal-coverage	PASS	0	CAL COVERAGE PASSED · every CAL gate is tested and fixtured
 component-coverage	PASS	0	COMPONENT COVERAGE PASSED · 13 ontology types placed/materialized, isolated detection on 13/13 · artifacts/component-coverage.json
-v32-cal	PASS	0	8 passed in 0.32s
+v32-cal	PASS	0	8 passed in 0.30s
 dead-button	PASS	0	DEAD BUTTON PASSED · every declared action has a handler
 adapter-contract	PASS	0	17/17 checks passed
 ssot	PASS	0	SSOT CHECK PASSED · journal is the only writer
@@ -34,7 +34,7 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 191 ms
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 200 ms
 audit-static	PASS	0	STATIC AUDIT PASSED · 99 warning(s) recorded for the audit
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 284 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 207 files carry a content-hash ?v=

@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-26T10:42:11.076854+00:00",
+ "at": "2026-12-26T18:16:36.745361+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -54,7 +54,7 @@
    "gate": "complexity-owned",
    "status": "PASS",
    "rc": 0,
-   "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 195, new debt 0)"
+   "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 197, new debt 0)"
   },
   {
    "gate": "dist-parity",
@@ -108,7 +108,7 @@
    "gate": "v32-cal",
    "status": "PASS",
    "rc": 0,
-   "detail": "8 passed in 0.32s"
+   "detail": "8 passed in 0.30s"
   },
   {
    "gate": "dead-button",
@@ -222,7 +222,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 191 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 200 ms"
   },
   {
    "gate": "audit-static",

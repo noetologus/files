@@ -53,7 +53,19 @@ SKIP_TAGS = {"OPTION", "OPTGROUP"}
 CLEARISH = r"(clear|reset|empty|очист|сброс)"
 
 
-SNAPSHOT_JS = """([selector, actionable]) => Array.from(document.querySelectorAll(selector)).map((e, i) => ({
+# Two Close buttons (data-ident-close and data-data-close) share the label "Close"
+# and carry no data-action/id — their ident collided, so the ordinal pointed at
+# whichever twin happened to be visible. The NAMES of the data-* attributes are
+# static markup (only values change), so they separate the twins without
+# inventing identity out of volatile text.
+DATA_NAMES_FN = """function dataNames(e) {
+  return Array.from(e.attributes || []).filter(a => a.name.indexOf('data-') === 0 && a.name !== 'data-i18n')
+    .map(a => a.name).sort().join('+');
+}"""
+
+
+SNAPSHOT_JS = """([selector, actionable]) => { """ + DATA_NAMES_FN + """
+  return Array.from(document.querySelectorAll(selector)).map((e, i) => ({
   i: i,
   tag: e.tagName,
   action: e.getAttribute('data-action') || '',
@@ -83,37 +95,59 @@ SNAPSHOT_JS = """([selector, actionable]) => Array.from(document.querySelectorAl
      identical stars on two cards apart. */
   ident: (function (e) {
     const t = e.tagName.toLowerCase();
-    const a = e.getAttribute('data-action') || e.getAttribute('data-id') || e.id || '';
+    const a = e.getAttribute('data-action') || e.getAttribute('data-id') || e.id || dataNames(e);
     const lab = (e.getAttribute('aria-label') || e.innerText || e.value || '').trim().replace(/\s+/g, ' ').slice(0, 40);
     return t + '|' + a + '|' + lab;
   })(e),
   label: ((e.getAttribute('data-action') || e.innerText || e.className || '?') + '').slice(0, 60)
-}))"""
+  }))
+}"""
 
 
 IDENT_FN = """(e) => {
   const t = e.tagName.toLowerCase();
-  const a = e.getAttribute('data-action') || e.getAttribute('data-id') || e.id || '';
+  const a = e.getAttribute('data-action') || e.getAttribute('data-id') || e.id || dataNames(e);
   const lab = (e.getAttribute('aria-label') || e.innerText || e.value || '').trim().replace(/\\s+/g, ' ').slice(0, 40);
   return t + '|' + a + '|' + lab;
 }"""
 
-FIND_JS = """([selector, ident, ordinal]) => {
+FIND_JS = """([selector, ident, ordinal]) => { """ + DATA_NAMES_FN + """
   const identOf = %s;
   const els = Array.from(document.querySelectorAll(selector));
   let n = 0;
   for (let i = 0; i < els.length; i++) {
+    /* The walk numbers a control among VISIBLE ones (SNAPSHOT_JS skips the
+       invisible). Counting all DOM matches here made the ordinal point at a
+       hidden twin — the modal Close button was found at a hidden index. */
+    if (!(els[i].offsetParent || els[i].getClientRects().length)) continue;
     if (identOf(els[i]) === ident) { if (n === ordinal) return i; n++; }
   }
   return -1;
 }""" % IDENT_FN
 
 
-CLICK_JS = """([selector, ident, ordinal]) => {
+FIND_FAMILY_JS = """([selector, ident]) => {
+  /* Fallback for a control whose label embeds a generated name (the workbench
+     "→ declare Bus_1_theta" buttons): the name changes between replays, so the
+     exact ident misses. Same tag|action|… family, first visible match. */
+  const family = String(ident).split('|').slice(0, 2).join('|');
+  const els = Array.from(document.querySelectorAll(selector));
+  for (let i = 0; i < els.length; i++) {
+    if (!(els[i].offsetParent || els[i].getClientRects().length)) continue;
+    const t = els[i].tagName.toLowerCase();
+    const a = els[i].getAttribute('data-action') || els[i].getAttribute('data-id') || els[i].id || '';
+    if ((t + '|' + a) === family) return i;
+  }
+  return -1;
+}"""
+
+
+CLICK_JS = """([selector, ident, ordinal]) => { """ + DATA_NAMES_FN + """
   const identOf = %s;
   const els = Array.from(document.querySelectorAll(selector));
   let n = 0;
   for (const e of els) {
+    if (!(e.offsetParent || e.getClientRects().length)) continue;
     if (identOf(e) !== ident) continue;
     if (n++ !== ordinal) continue;
     try { e.scrollIntoView({ block: 'center' }); } catch (_) {}
@@ -339,7 +373,10 @@ def run() -> int:
                             # Keep the head of the chain, not the tail: the first clicks
                             # are the state setup (load the bank, open the panel), while
                             # the last ones are often recovery noise from a reload.
-                            reveal.setdefault(key, (tab_value, tuple(chain[:MAX_PATH])))
+                            # The TAIL is a second candidate: a panel opened late in a
+                            # long chain (palette → Bus) lives at the end, and the head
+                            # alone (theme/project selects) never reaches it.
+                            reveal.setdefault(key, (tab_value, tuple(chain[:MAX_PATH]), tuple(chain[-MAX_PATH:])))
                         if key in clicked_keys:
                             continue
                         if target is None:
@@ -536,8 +573,19 @@ def run() -> int:
                 # A crawl writes to localStorage (project edits, view switches), so a
                 # reload alone comes back in the state the crawl left behind. Clear the
                 # store first: every tab must be reachable from a clean shell.
+                # The workbench keeps its project in IndexedDB ("u3ve"), which a
+                # localStorage.clear() does not touch: without this the state piled
+                # up between replays (13 → 15 components) and the ordinals behind a
+                # mutating click drifted out from under the sweep.
                 try:
-                    page.evaluate("() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} }")
+                    page.evaluate("""() => new Promise((res) => {
+                      try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+                      try {
+                        const r = indexedDB.deleteDatabase('u3ve');
+                        r.onsuccess = r.onerror = r.onblocked = () => res(true);
+                        setTimeout(() => res(false), 600);
+                      } catch (e) { res(true); }
+                    })""")
                 except Exception:
                     pass
                 try:
@@ -598,7 +646,7 @@ def run() -> int:
                     "state": "base", "visible": len(page.query_selector_all(SELECTOR)),
                     "clicked": entry.get("clicked", 0) - c0,
                     "skips": len(entry.get("skips", [])) - s0})
-            def click_key(key):
+            def click_key(key, select_value=False):
                 """Click by page identity, re-reading the DOM first.
 
                 The index from one evaluate is stale the moment the page
@@ -607,12 +655,30 @@ def run() -> int:
                 """
                 idx = page.evaluate(FIND_JS, [SELECTOR, key[0], key[1]])
                 if not isinstance(idx, int) or idx < 0:
+                    # The label embeds a generated name (declare Bus_1_theta): the
+                    # name changes between replays, so try the tag|action family
+                    # before giving up.
+                    idx = page.evaluate(FIND_FAMILY_JS, [SELECTOR, key[0]])
+                if not isinstance(idx, int) or idx < 0:
                     return False
+                handles = page.query_selector_all(SELECTOR)
+                if idx >= len(handles):
+                    return False
+                # A select opens no panel on a click: the walk exercises it by
+                # moving selectedIndex and dispatching input/change. Only the
+                # DOOR may be replayed that way — a select on the path is state
+                # setup that the walk already left as-is (changing the locale
+                # mid-replay re-labels every control and the ident stops matching).
+                try:
+                    if handles[idx].evaluate("e => e.tagName") == "SELECT":
+                        if not select_value:
+                            return True
+                        handles[idx].evaluate("e => { if (e.options.length > 1) { e.selectedIndex = (e.selectedIndex + 1) % e.options.length; ['input','change'].forEach(t => e.dispatchEvent(new Event(t, { bubbles: true }))); } }")
+                        return True
+                except Exception:
+                    pass
                 for force in (False, True):
                     try:
-                        handles = page.query_selector_all(SELECTOR)
-                        if idx >= len(handles):
-                            return False
                         try:
                             # A control below the fold throws "outside of the
                             # viewport" and used to be lost as an unreachable skip.
@@ -625,15 +691,15 @@ def run() -> int:
                         continue
                 return False
 
-            def enter_state(tab_value, path):
+            def enter_state(tab_value, path, door_index=None):
                 fresh()
                 if tab_value:
                     handle = page.query_selector(f'[data-tab="{tab_value}"]')
                     if handle:
                         handle.click(timeout=1500, no_wait_after=True)
                         page.wait_for_timeout(250)
-                for step in path:
-                    click_key(step)
+                for i, step in enumerate(path):
+                    click_key(step, select_value=(door_index is not None and i == door_index))
                     page.wait_for_timeout(150)
 
             def sweep_pending():
@@ -654,34 +720,47 @@ def run() -> int:
                     for key in [k for k in list(actionable) if k not in clicked_keys]:
                         if done >= SWEEP_LIMIT:
                             break
-                        tab_value, path = reveal.get(key, (None, ()))
+                        rv = reveal.get(key, (None, (), ()))
+                        tab_value = rv[0]
+                        paths = [rv[1]] + ([rv[2]] if len(rv) > 2 and rv[2] != rv[1] else [])
                         door = opener.get(key)
-                        try:
-                            enter_state(tab_value, path)
-                        except Exception as exc:
-                            # A state that cannot be replayed is the reason a control
-                            # stays uncovered. Say so instead of dropping it silently.
-                            entry.setdefault("skips", []).append(
-                                f"sweep-enter:{str(key[0])[:24]}:{exc.__class__.__name__}")
-                            continue
-                        ok = click_key(key)
-                        if not ok and door:
-                            # The path was truncated to its last clicks, so the click
-                            # that opened the panel may be gone. Replay the door first:
-                            # it is the only click that makes the control exist at all.
+                        ok = False
+                        for path in paths:
                             try:
-                                enter_state(tab_value, tuple(path) + (door,))
-                            except Exception:
-                                pass
+                                enter_state(tab_value, path)
+                            except Exception as exc:
+                                # A state that cannot be replayed is the reason a control
+                                # stays uncovered. Say so instead of dropping it silently.
+                                entry.setdefault("skips", []).append(
+                                    f"sweep-enter:{str(key[0])[:24]}:{exc.__class__.__name__}")
+                                continue
                             ok = click_key(key)
-                        if not ok:
-                            # The state drifts under a replay; open what the page
-                            # collapsed and try the same control once more.
-                            page.evaluate(EXPAND_JS)
-                            page.wait_for_timeout(150)
-                            ok = click_key(key)
+                            if not ok and door:
+                                # The path was truncated to its last clicks, so the click
+                                # that opened the panel may be gone. Replay the door first:
+                                # it is the only click that makes the control exist at all.
+                                # The door may be a SELECT whose value switch is what
+                                # reveals the panel (the node selector): replay it by
+                                # value, not by a click that changes nothing.
+                                try:
+                                    enter_state(tab_value, tuple(path) + (door,), door_index=len(path))
+                                except Exception:
+                                    pass
+                                ok = click_key(key)
+                            if not ok:
+                                # The state drifts under a replay; open what the page
+                                # collapsed and try the same control once more.
+                                page.evaluate(EXPAND_JS)
+                                page.wait_for_timeout(150)
+                                ok = click_key(key)
+                            if ok:
+                                break
                         if not ok:
                             entry.setdefault("skips", []).append(f"sweep-click:{str(key[0])[:24]}")
+                            if os.environ.get("U3VE_CRAWL_DEBUG"):
+                                sys.stderr.write(
+                                    f"[dbg] sweep-miss key={key} tab={tab_value} path={list(path)} "
+                                    f"door={door} find={page.evaluate(FIND_JS, [SELECTOR, key[0], key[1]])}\n")
                         if ok:
                             clicked_keys.add(key)
                             exercised[key] = "swept"
@@ -694,6 +773,47 @@ def run() -> int:
                 sweep_pending()
             except Exception as exc:
                 entry.setdefault("skips", []).append(f"sweep:{exc.__class__.__name__}")
+
+            def sweep_grouped():
+                """A door that MUTATES (add-component) makes per-key replay unstable:
+                every replay creates another component, so the ordinals behind it
+                shift and the per-key find returns -1. Enter the state ONCE per
+                (tab, path, door) group and click every pending control of that
+                group in place — one visit, many clicks, no re-entry between them."""
+                remaining = [k for k in actionable if k not in clicked_keys]
+                groups = {}
+                for k in remaining:
+                    rv = reveal.get(k, (None, (), ()))
+                    for path in ([rv[1]] + ([rv[2]] if len(rv) > 2 and rv[2] != rv[1] else [])):
+                        groups.setdefault((rv[0], tuple(path), opener.get(k)), []).append(k)
+                    continue
+                done = 0
+                for (tab_value, path, door), keys in groups.items():
+                    if done >= SWEEP_LIMIT:
+                        break
+                    try:
+                        if door:
+                            enter_state(tab_value, tuple(path) + (door,), door_index=len(path))
+                        else:
+                            enter_state(tab_value, path)
+                    except Exception:
+                        continue
+                    for key in keys:
+                        if done >= SWEEP_LIMIT:
+                            break
+                        if click_key(key):
+                            clicked_keys.add(key)
+                            exercised[key] = "swept"
+                            entry["clicked"] += 1
+                            entry["states"] += 1
+                            done += 1
+                entry["sweptGrouped"] = done
+                return done
+
+            try:
+                sweep_grouped()
+            except Exception as exc:
+                entry.setdefault("skips", []).append(f"sweep-grouped:{exc.__class__.__name__}")
 
             entry["actionableTotal"] = len(actionable)
             entry["actionableClicked"] = len(set(actionable) & set(exercised))
