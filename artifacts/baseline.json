@@ -1,0 +1,72 @@
+{
+  "schema": "u3ve.baseline/1.0",
+  "at": "2026-12-26T07:55:28.971432+00:00",
+  "commit": "a8c58a665ded655f2ad77b0b7565e11f781840e7",
+  "branch": "feat/v32.3-finish",
+  "command": "bash tools/gates.sh --fast",
+  "environment": {
+    "node": "v24.22.2",
+    "python": "3.12.16 (playwright in /root/projects/universal/.venv)",
+    "dist": "292 files / 31.98 MiB, built by tools/deploy-site.py --dest dist --force",
+    "node_modules": "npm ci with PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 (acorn 8.15.0, playwright, playwright-core)"
+  },
+  "gates": 95,
+  "failed": 4,
+  "skipped": 1,
+  "e2e": {
+    "run": 0,
+    "skipped": 19,
+    "failed": 0,
+    "note": "--fast skips the browser suite by design; run>0 is checked only by the full bash tools/gates.sh"
+  },
+  "corrected_from": {
+    "raw_failed": 6,
+    "raw_failed_gates": [
+      "build-manifest",
+      "unify",
+      "api-map",
+      "v301-hardening",
+      "package manifest + coverage",
+      "archive completeness"
+    ],
+    "why": "build-manifest was red because the newly added ТЗ-рековер.docx is untracked (the manifest describes the tree, `git ls-files --cached --others`), and api-map was red because tools/api-map.js stdout was redirected over API_MAP.md (the tool writes the file itself; the redirection corrupted it). Both are bootstrap artefacts, not defects: after re-running `node tools/api-map.js` and regenerating the manifest the tree is at 4 failed / 95 gates, matching the expected start line."
+  },
+  "failed_gates": [
+    {
+      "gate": "unify",
+      "tool": "tools/unify-check.js",
+      "rc": 1,
+      "class": "real-defect",
+      "detail": "U9 reference glue: objective -167959795.2800001, expected -170706961.28 (delta 2747166.0); live FR: 2943 records / 2888 rows / 13 systems / optimal=0 / refused=2193 / orphan=695 / coverage=100%",
+      "plan": "diagnose the root cause: goal written as two forms vs float tolerance in the comparison; do not weaken the gate or edit the number"
+    },
+    {
+      "gate": "v301-hardening",
+      "tool": "tests/test_v301_hardening.mjs",
+      "rc": 1,
+      "class": "cascade",
+      "detail": "child_process -> tools/archive-check.py: no archives found (expected u3ve-model-stand-v32.zip, u3ve-solver-plus-v32.zip; run python3 tools/package.py)",
+      "plan": "do not touch the hardening test; closes with the archive family after tools/package.py builds the ZIPs"
+    },
+    {
+      "gate": "package manifest + coverage",
+      "tool": "tools/package.py",
+      "rc": 1,
+      "class": "expected-on-dev",
+      "detail": "no archives; plus [NOTE] RELEASE_V32.3.md and RESCUE_V32.3.md are not in the DOCS list",
+      "plan": "add RELEASE_V32.3.md and RESCUE_V32.3.md to DOCS in tools/package.py (meaningful fix); archives close on the release build"
+    },
+    {
+      "gate": "archive completeness",
+      "tool": "tools/archive-check.py",
+      "rc": 1,
+      "class": "expected-on-dev",
+      "detail": "no archives found for this tree (run python3 tools/package.py)",
+      "plan": "run tools/package.py before the gates in the release path"
+    }
+  ],
+  "notes": [
+    "anti-fixture passes after npm ci (acorn present) - not a defect",
+    "solver-plus e2e/browser gates were skipped by --fast only"
+  ]
+}

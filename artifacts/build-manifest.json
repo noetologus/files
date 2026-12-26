@@ -14,6 +14,11 @@
       "sha256": "ba4da0302fd8c3e4650d46ce405846aa9fb1835fb3ca3a833c61806fd0e638b2"
     },
     {
+      "path": ".working-tree-path",
+      "size": 25,
+      "sha256": "7ecbf1fdcfa8b5c5e88113299a0bb249a358d52025222a25fa553fe5f7ea37a0"
+    },
+    {
       "path": "ADAPTER_DEVELOPMENT_GUIDE.md",
       "size": 5807,
       "sha256": "3c1e0bc1144c8d86362291462ad95fbc3fae9e5506710b69fa2875eed9ae161f"
@@ -225,8 +230,8 @@
     },
     {
       "path": "PLAN.md",
-      "size": 17648,
-      "sha256": "10be1703b4277733fc01e54804e7f08ad96e746b2078fa0c81b61c92526fd66a"
+      "size": 20663,
+      "sha256": "fab43c393c303213872f655c1c3b382ef60f683e9cf43dcc592d7a6b0a573915"
     },
     {
       "path": "PORTING_REPORT.md",
@@ -4094,13 +4099,18 @@
       "sha256": "9a5bf65a458b0370924a8f2b00cfbdcfd797c7b3cba17c859951d964fc687516"
     },
     {
+      "path": "ТЗ-рековер.docx",
+      "size": 27869,
+      "sha256": "2a12703a5c9959016f3e80d2e60c01296c740690eaf81de8f70c46b958458b2d"
+    },
+    {
       "path": "ТЗ111.docx",
       "size": 69786,
       "sha256": "3509fb3ebba87c95e5150cd442f943d22901ea6499f3263b6b830cbe6ce5bfe5"
     }
   ],
   "counts": {
-    "files": 819,
-    "bytes": 42500306
+    "files": 821,
+    "bytes": 42531215
   }
 }

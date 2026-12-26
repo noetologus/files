@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-25T13:36:10.614433+00:00",
+ "at": "2026-12-26T07:55:28.971432+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -142,9 +142,9 @@
   },
   {
    "gate": "build-manifest",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 818 files · 32.3.0"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "BUILD MANIFEST CHECK FAILED · 2 problem(s)"
   },
   {
    "gate": "lint",
@@ -204,7 +204,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 186 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 203 ms"
   },
   {
    "gate": "audit-static",
@@ -312,7 +312,7 @@
    "gate": "problem-lift",
    "status": "PASS",
    "rc": 0,
-   "detail": "PROBLEM-LIFT CHECK PASSED · 20 checks, 0 failed"
+   "detail": "PROBLEM-LIFT CHECK PASSED · 21 checks, 0 failed"
   },
   {
    "gate": "ident",
@@ -384,31 +384,31 @@
    "gate": "index-sets",
    "status": "PASS",
    "rc": 0,
-   "detail": "INDEX SETS CHECK PASSED · 9 checks (7 ran without the raw corpus, so their comparison was skipped)"
+   "detail": "INDEX SETS CHECK PASSED · 9 checks"
   },
   {
    "gate": "index-sets-measure",
    "status": "PASS",
    "rc": 0,
-   "detail": "INDEX SETS MEASURE OK · 6 forms, yield reported not promised"
+   "detail": "INDEX SETS MEASURE OK · 8 forms, yield reported not promised"
   },
   {
    "gate": "problem",
    "status": "PASS",
    "rc": 0,
-   "detail": "PROBLEM CHECK PASSED · 48 checks, 3 skipped (external corpus)"
+   "detail": "PROBLEM CHECK PASSED · 51 checks"
   },
   {
    "gate": "unify",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "UNIFY CHECK PASSED · 12 checks, 0 failed"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "UNIFY CHECK FAILED · 11 checks, 1 failed"
   },
   {
    "gate": "api-map",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "API_MAP CHECK PASSED · 127 namespaces · 0 load error(s)"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "API_MAP STALE · /root/projects/workbench/API_MAP.md differs from a fresh scan; run node tools/api-map.js"
   },
   {
    "gate": "wb-store",
@@ -478,9 +478,9 @@
   },
   {
    "gate": "v301-hardening",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "V30.1 HARDENING · 11 checks passed"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "Node.js v24.22.2"
   },
   {
    "gate": "llm-qwen",
@@ -532,15 +532,15 @@
   },
   {
    "gate": "package manifest + coverage",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PACKAGE CHECK PASSED · 176 js modules with sha256, 5 artifacts fresh"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "PACKAGE CHECK FAILED · 1 problem(s)"
   },
   {
    "gate": "archive completeness",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "[FAIL] archive-check: no archives found for this tree (expected u3ve-model-stand-v32.zip, u3ve-solver-plus-v32.zip; run python3 tools/package.py)"
   },
   {
    "gate": "deploy tree links",
@@ -573,6 +573,6 @@
    "detail": "--fast given, 19 gates not run"
   }
  ],
- "failed": 0,
+ "failed": 6,
  "skipped": 1
 }

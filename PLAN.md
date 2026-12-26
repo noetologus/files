@@ -212,3 +212,39 @@ bash tools/gates.sh
   показывает 0 ошибок загрузки и 9 browser-only модулей.
 - Гейты: 107, failed 0, skipped 0. Тег `v32.1`, релиз с полным архивом
   (`sha256 193a0f87…`) и Solver Plus (`sha256 cc24eb91…`).
+
+## v32.3 — ZERO-DEFECT RELEASE (в работе, ветка feat/v32.3-finish)
+
+Рабочее дерево: `/root/projects/workbench` (клон noetologus/files, ветка
+`fix/v29.7-llm-connector`, HEAD `a8c58a665ded655f2ad77b0b7565e11f781840e7`).
+Live-таргет: `https://math-stand6.emd.energy` → `/var/www/math-stand6/current`
+→ `releases/<ts>` (`artifacts/live-target.json`).
+
+### Baseline, переснятый на этом дереве (2026-12-26, `bash tools/gates.sh --fast`)
+
+- 95 гейтов, **failed 4**, skipped 1 (browser gates, `--fast`), e2e skipped 19.
+- Красные: `unify` (U9), `v301-hardening`, `package manifest + coverage`,
+  `archive completeness`.
+- Первый сырой прогон дал 6 красных; два — артефакты самого bootstrap:
+  `build-manifest` (новый `ТЗ-рековер.docx` ещё не в индексе) и `api-map`
+  (`node tools/api-map.js > API_MAP.md` — инструмент пишет файл сам, редирект
+  его обнулил). После `node tools/api-map.js` и `python3 tools/build-manifest.py`
+  — ровно 4 красных, как и ожидает ТЗ. Числа: `artifacts/baseline.json`.
+
+### Шаг 0 — диагноз красных гейтов
+
+| Гейт | Класс | Причина | План |
+|---|---|---|---|
+| `unify` | **подлинный дефект** | U9 эталон склейки: objective `-167959795.2800001`, ожидается `-170706961.28` (Δ `2747166.0`). Живая Франция: 2943 записей / 2888 строк / 13 систем / optimal=0 / refused=2193 / orphan=695 / coverage=100% | найти корневую причину (воспроизводимость цели двумя формами записи ИЛИ допуск сравнения float), гейт не ослаблять |
+| `v301-hardening` | каскад | child_process → `tools/archive-check.py`: нет архивов | hardening-тест НЕ править; закроется вместе с архивным семейством |
+| `package manifest + coverage` | ожидаемый-на-dev | нет ZIP; плюс `[NOTE]` RELEASE_V32.3.md и RESCUE_V32.3.md не в DOCS-листе | добавить оба в `DOCS` (`tools/package.py`) — осмысленная правка; архивы — на релизной сборке |
+| `archive completeness` | ожидаемый-на-dev | нет ZIP (`python3 tools/package.py` не запускался) | собрать ZIP перед гейтами в релизном пути |
+
+`anti-fixture` после `npm ci` проходит (acorn есть) — не дефект.
+
+### Порядок работы (по ТЗ §9)
+
+M2 (R-2.1 → R-2.3 → R-8.3 → R-1.2b) → M3 (R-5.6, R-5.7, R-7.2, R-7.3) →
+M4 (R-3.4, R-8.1, R-8.2, R-4.3, R-0.5) → релизный путь §14.
+Каждый под-эпик: commit → push origin `feat/v32.3-finish` → `bash tools/checkpoint-gate.sh`.
+

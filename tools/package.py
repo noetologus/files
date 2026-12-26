@@ -103,6 +103,10 @@ DOCS = [
     "TZ_V30_M2_WORKBENCH.md", "RELEASE_V30_M2.md", "RELEASE_V30.2_LLM.md", "RELEASE_V30_M3.md",
     "RELEASE_V30.4.md",
     "RELEASE_V32.2.md",
+    # v32.3: the release note and the rescue report are the two documents that
+    # explain why this release exists; the package check names any root doc that
+    # is not in this list, so they ship as registered documents, not notes.
+    "RELEASE_V32.3.md", "RESCUE_V32.3.md",
     # TZ_V20.md is a specification (the unificator contract), not a handoff note: it ships.
     "TZ_V20.md", "DEPLOY.md", "PORTING_REPORT.md", "PLAN.md", "REPORT.md", "DEMO.md",
     # The index-sets fixture ships through EXTRA_DIRS("data"), which copies data/ whole; its README

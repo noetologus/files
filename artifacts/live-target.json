@@ -1,0 +1,20 @@
+{
+  "schema": "u3ve.live-target/1.0",
+  "url": "https://math-stand6.emd.energy",
+  "host_root": "/var/www/math-stand6",
+  "docroot": "/var/www/math-stand6/current -> releases/<ts>",
+  "owner": "root (written by openhands)",
+  "tls_csp": "already configured - do not disable, do not replace",
+  "deploy": {
+    "mechanism": "deploy-site.py --dest <release dir> --force, then switch the symlink",
+    "commands": [
+      "TS=$(date +%Y%m%d-%H%M%S)",
+      "mkdir -p /var/www/math-stand6/releases/$TS",
+      "python3 tools/deploy-site.py --dest /var/www/math-stand6/releases/$TS --force",
+      "ln -sfn /var/www/math-stand6/releases/$TS /var/www/math-stand6/current"
+    ],
+    "rollback": "point the `current` symlink back at the previous release; never write into `current`, never delete releases/* (20261217-042045 is the only v20.1 rollback point)",
+    "verify": "node tools/deploy-check.js --live https://math-stand6.emd.energy"
+  },
+  "note": "deploy-check WITHOUT --live (the gate at gates.sh:205) checks local references and the manifest only; R-1.2b/S3 is closed exclusively by the --live run"
+}

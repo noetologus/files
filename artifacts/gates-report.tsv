@@ -21,7 +21,7 @@ tab-integrity	PASS	0	TAB INTEGRITY PASSED
 op-coverage	PASS	0	OP COVERAGE PASSED · every op kind has UI and test
 version-parity	PASS	0	VERSION PARITY PASSED · 32.3.0 (release v32)
 coverage	PASS	0	COVERAGE GATE PASSED · artifacts/coverage.json
-build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 818 files · 32.3.0
+build-manifest	FAIL	1	BUILD MANIFEST CHECK FAILED · 2 problem(s)
 lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
 v21-tests	PASS	0	125 passed, 0 failed
 solver-plus	PASS	0	solver plus: certificate carries entity classes with the rule behind each class
@@ -31,7 +31,7 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 186 ms
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 203 ms
 audit-static	PASS	0	STATIC AUDIT PASSED · 89 warning(s) recorded for the audit
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 284 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 207 files carry a content-hash ?v=
@@ -49,7 +49,7 @@ atlas-system	PASS	0	ATLAS-SYSTEM CHECK PASSED · 42 checks, 0 failed
 latex	PASS	0	LATEX CHECK PASSED · 33 checks, 0 failed
 symbolic	PASS	0	SYMBOLIC CHECK PASSED · 57 checks, 0 failed
 propagate	PASS	0	PROPAGATE CHECK PASSED · 18 checks, 0 failed
-problem-lift	PASS	0	PROBLEM-LIFT CHECK PASSED · 20 checks, 0 failed
+problem-lift	PASS	0	PROBLEM-LIFT CHECK PASSED · 21 checks, 0 failed
 ident	PASS	0	IDENT CHECK PASSED · 29 checks, 0 failed
 graph	PASS	0	GRAPH CHECK PASSED · 47 checks, 0 failed
 kernel	PASS	0	KERNEL CHECK PASSED · 31 checks, 0 failed
@@ -61,11 +61,11 @@ ui-binding	PASS	0	UI-BINDING CHECK PASSED · 15 checks
 scroll-tex	PASS	0	SCROLL-TEX CHECK PASSED · 15 checks, 0 failed
 gaps	PASS	0	GAPS CHECK PASSED · 22 checks, 0 failed
 coupling	PASS	0	COUPLING CHECK PASSED · 22 checks, 0 failed
-index-sets	PASS	0	INDEX SETS CHECK PASSED · 9 checks (7 ran without the raw corpus, so their comparison was skipped)
-index-sets-measure	PASS	0	INDEX SETS MEASURE OK · 6 forms, yield reported not promised
-problem	PASS	0	PROBLEM CHECK PASSED · 48 checks, 3 skipped (external corpus)
-unify	PASS	0	UNIFY CHECK PASSED · 12 checks, 0 failed
-api-map	PASS	0	API_MAP CHECK PASSED · 127 namespaces · 0 load error(s)
+index-sets	PASS	0	INDEX SETS CHECK PASSED · 9 checks
+index-sets-measure	PASS	0	INDEX SETS MEASURE OK · 8 forms, yield reported not promised
+problem	PASS	0	PROBLEM CHECK PASSED · 51 checks
+unify	FAIL	1	UNIFY CHECK FAILED · 11 checks, 1 failed
+api-map	FAIL	1	API_MAP STALE · /root/projects/workbench/API_MAP.md differs from a fresh scan; run node tools/api-map.js
 wb-store	PASS	0	13/13 checks passed
 wb-journal	PASS	0	18/18 checks passed
 wb-refine	PASS	0	7/7 checks passed
@@ -77,7 +77,7 @@ wb-export	PASS	0	12/12 checks passed
 wb-s1	PASS	0	12/12 checks passed
 wb-m2	PASS	0	18/18 checks passed
 wb-m3	PASS	0	23/23 checks passed
-v301-hardening	PASS	0	V30.1 HARDENING · 11 checks passed
+v301-hardening	FAIL	1	Node.js v24.22.2
 llm-qwen	PASS	0	V30.1 QWEN · 20/20 checks passed
 llm-relay	PASS	0	V30.1 RELAY · 6/6 checks passed
 llm-handoff-v304	PASS	0	V30.4 HANDOFF LLM · 35/35 checks passed
@@ -86,8 +86,8 @@ standalone fresh (synthesis)	PASS	0	[OK] u3ve-synthesis-standalone.html is fresh
 standalone fresh (nexus)	PASS	0	[OK] u3ve-nexus-standalone.html is fresh (1563.8 KiB)
 standalone fresh (solver)	PASS	0	[OK] u3ve-solver-standalone.html is fresh (1016.1 KiB)
 standalone fresh (solver plus)	PASS	0	[OK] u3ve-solver-plus-standalone.html is fresh (6619.1 KiB)
-package manifest + coverage	PASS	0	PACKAGE CHECK PASSED · 176 js modules with sha256, 5 artifacts fresh
-archive completeness	PASS	0	ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete
+package manifest + coverage	FAIL	1	PACKAGE CHECK FAILED · 1 problem(s)
+archive completeness	FAIL	1	[FAIL] archive-check: no archives found for this tree (expected u3ve-model-stand-v32.zip, u3ve-solver-plus-v32.zip; run python3 tools/package.py)
 deploy tree links	PASS	0	DEPLOY CHECK PASSED
 deploy-check	PASS	0	DEPLOY CHECK PASSED · 429 local references, 17 page(s), manifest complete
 deploy tree fresh	PASS	0	DEPLOY FRESHNESS PASSED · 291 files match a fresh build
