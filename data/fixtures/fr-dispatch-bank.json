@@ -1,0 +1,872 @@
+{
+ "bank": {
+  "assumed": {
+   "DeltaP_bar": {
+    "unit": "MW",
+    "value": 142044.28,
+    "why": "RTE не публикует предел манёвренного резерва; взято «вся установленная мощность» — граница, активная только при дисбалансе больше всего парка"
+   },
+   "DeltaP_under": {
+    "unit": "MW",
+    "value": -142044.28,
+    "why": "симметрично снизу"
+   },
+   "F_bar": {
+    "unit": "MW",
+    "value": 142044.28,
+    "why": "предел перетока между узлами: для одноузловой постановки сети нет, граница объявлена неактивной"
+   },
+   "Phi": {
+    "unit": "-",
+    "value": 1.0,
+    "why": "СДФ: 1 = поток равен перетоку, потерь нет; иное значение требует данных сети, а не догадки"
+   },
+   "c_deg": {
+    "unit": "-",
+    "value": 0.0,
+    "why": "стоимость деградации не измерена; 0 значит «её нет в целевой функции», а не «её нет в мире»"
+   },
+   "s_bar": {
+    "unit": "-",
+    "value": 1.0,
+    "why": "SOC сверху = 100 % (норма накопителя)"
+   },
+   "s_under": {
+    "unit": "-",
+    "value": 0.0,
+    "why": "SOC снизу = 0 %"
+   },
+   "u_bar": {
+    "unit": "-",
+    "value": 1.0,
+    "why": "мощность заряда/разряда нормирована к 1"
+   }
+  },
+  "declared": {
+   "c_1": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 5,
+    "type": "BIOMASS",
+    "via": "declared"
+   },
+   "c_10": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 1,
+    "type": "NUCLEAR",
+    "via": "declared"
+   },
+   "c_11": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 12,
+    "type": "OTHER",
+    "via": "declared"
+   },
+   "c_12": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 10,
+    "type": "SOLAR",
+    "via": "declared"
+   },
+   "c_13": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 11,
+    "type": "WASTE",
+    "via": "declared"
+   },
+   "c_14": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 8,
+    "type": "WIND_OFFSHORE",
+    "via": "declared"
+   },
+   "c_15": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 7,
+    "type": "WIND_ONSHORE",
+    "via": "declared"
+   },
+   "c_2": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 14,
+    "type": "FOSSIL_GAS",
+    "via": "declared"
+   },
+   "c_3": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 13,
+    "type": "FOSSIL_HARD_COAL",
+    "via": "declared"
+   },
+   "c_4": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 15,
+    "type": "FOSSIL_OIL",
+    "via": "declared"
+   },
+   "c_5": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 6,
+    "type": "GEOTHERMAL",
+    "via": "declared"
+   },
+   "c_6": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 4,
+    "type": "HYDRO_PUMPED_STORAGE",
+    "via": "declared"
+   },
+   "c_7": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 3,
+    "type": "HYDRO_RUN_OF_RIVER_AND_POUNDAGE",
+    "via": "declared"
+   },
+   "c_8": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 2,
+    "type": "HYDRO_WATER_RESERVOIR",
+    "via": "declared"
+   },
+   "c_9": {
+    "note": "приоритет объявлен пользователем (D-023); RTE таких чисел не публикует — это порядок, а не цена в евро",
+    "rank": 9,
+    "type": "MARINE",
+    "via": "declared"
+   }
+  },
+  "derived": {
+   "Delta_P_10_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T09",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -2512.0,
+    "via": "derived"
+   },
+   "Delta_P_11_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T10",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -4021.75,
+    "via": "derived"
+   },
+   "Delta_P_12_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T11",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -5005.0,
+    "via": "derived"
+   },
+   "Delta_P_13_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T12",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -4726.5,
+    "via": "derived"
+   },
+   "Delta_P_14_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T13",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -6341.75,
+    "via": "derived"
+   },
+   "Delta_P_15_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T14",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -6095.0,
+    "via": "derived"
+   },
+   "Delta_P_16_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T15",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -6521.75,
+    "via": "derived"
+   },
+   "Delta_P_17_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T16",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -7003.25,
+    "via": "derived"
+   },
+   "Delta_P_18_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T17",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -7195.0,
+    "via": "derived"
+   },
+   "Delta_P_19_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T18",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -6071.25,
+    "via": "derived"
+   },
+   "Delta_P_1_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T00",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -4964.75,
+    "via": "derived"
+   },
+   "Delta_P_20_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T19",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -5292.0,
+    "via": "derived"
+   },
+   "Delta_P_21_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T20",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -6264.0,
+    "via": "derived"
+   },
+   "Delta_P_2_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T01",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -5000.0,
+    "via": "derived"
+   },
+   "Delta_P_3_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T02",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -6015.75,
+    "via": "derived"
+   },
+   "Delta_P_4_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T03",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -7164.25,
+    "via": "derived"
+   },
+   "Delta_P_5_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T04",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -7388.0,
+    "via": "derived"
+   },
+   "Delta_P_6_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T05",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -6052.25,
+    "via": "derived"
+   },
+   "Delta_P_7_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T06",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -5183.5,
+    "via": "derived"
+   },
+   "Delta_P_8_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T07",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -3547.75,
+    "via": "derived"
+   },
+   "Delta_P_9_imb": {
+    "formula": "imports(hour) - exports(hour)  [закон баланса: = load - sum_g generation]  [орфография развёртки: индекс до надстрочника]",
+    "hour": "2026-12-12T08",
+    "source": "rte__physical_flow_v1_physical_flows.json ± rte__actual_generation_v1_actual_generations_per_production_type.json",
+    "unit": "MW",
+    "value": -2099.75,
+    "via": "derived"
+   },
+   "Delta_P_t_imb": {
+    "formula": "среднее по часам: imports - exports",
+    "hours": 21,
+    "unit": "MW",
+    "value": -5450.726,
+    "via": "derived"
+   }
+  },
+  "schema": "u3ve.valuebank/1.0",
+  "values": {
+   "K_1": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=BIOMASS].value",
+    "type": "BIOMASS",
+    "unit": "MW",
+    "value": 973.05,
+    "via": "data"
+   },
+   "K_10": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=NUCLEAR].value",
+    "type": "NUCLEAR",
+    "unit": "MW",
+    "value": 62990.0,
+    "via": "data"
+   },
+   "K_11": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=OTHER].value",
+    "type": "OTHER",
+    "unit": "MW",
+    "value": 1152.64,
+    "via": "data"
+   },
+   "K_12": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=SOLAR].value",
+    "type": "SOLAR",
+    "unit": "MW",
+    "value": 23012.84,
+    "via": "data"
+   },
+   "K_13": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=WASTE].value",
+    "type": "WASTE",
+    "unit": "MW",
+    "value": 471.33,
+    "via": "data"
+   },
+   "K_14": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=WIND_OFFSHORE].value",
+    "type": "WIND_OFFSHORE",
+    "unit": "MW",
+    "value": 2008.2,
+    "via": "data"
+   },
+   "K_15": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=WIND_ONSHORE].value",
+    "type": "WIND_ONSHORE",
+    "unit": "MW",
+    "value": 12871.96,
+    "via": "data"
+   },
+   "K_2": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=FOSSIL_GAS].value",
+    "type": "FOSSIL_GAS",
+    "unit": "MW",
+    "value": 10870.63,
+    "via": "data"
+   },
+   "K_3": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=FOSSIL_HARD_COAL].value",
+    "type": "FOSSIL_HARD_COAL",
+    "unit": "MW",
+    "value": 1810.71,
+    "via": "data"
+   },
+   "K_4": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=FOSSIL_OIL].value",
+    "type": "FOSSIL_OIL",
+    "unit": "MW",
+    "value": 2420.51,
+    "via": "data"
+   },
+   "K_5": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=GEOTHERMAL].value",
+    "type": "GEOTHERMAL",
+    "unit": "MW",
+    "value": 1.85,
+    "via": "data"
+   },
+   "K_6": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=HYDRO_PUMPED_STORAGE].value",
+    "type": "HYDRO_PUMPED_STORAGE",
+    "unit": "MW",
+    "value": 5046.05,
+    "via": "data"
+   },
+   "K_7": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=HYDRO_RUN_OF_RIVER_AND_POUNDAGE].value",
+    "type": "HYDRO_RUN_OF_RIVER_AND_POUNDAGE",
+    "unit": "MW",
+    "value": 9481.97,
+    "via": "data"
+   },
+   "K_8": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=HYDRO_WATER_RESERVOIR].value",
+    "type": "HYDRO_WATER_RESERVOIR",
+    "unit": "MW",
+    "value": 8692.0,
+    "via": "data"
+   },
+   "K_9": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=MARINE].value",
+    "type": "MARINE",
+    "unit": "MW",
+    "value": 240.54,
+    "via": "data"
+   },
+   "P_load": {
+    "as_of": "2026-10-31T23:30:00+01:00",
+    "source": "rte__consolidated_consumption_v1_consolidated_power_consumption.json#consolidated_power_consumption[-1].values[last].value",
+    "unit": "MW",
+    "value": 49308.0,
+    "via": "data"
+   },
+   "P_max_1": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=BIOMASS].value",
+    "type": "BIOMASS",
+    "unit": "MW",
+    "value": 973.05,
+    "via": "data"
+   },
+   "P_max_10": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=NUCLEAR].value",
+    "type": "NUCLEAR",
+    "unit": "MW",
+    "value": 62990.0,
+    "via": "data"
+   },
+   "P_max_11": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=OTHER].value",
+    "type": "OTHER",
+    "unit": "MW",
+    "value": 1152.64,
+    "via": "data"
+   },
+   "P_max_12": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=SOLAR].value",
+    "type": "SOLAR",
+    "unit": "MW",
+    "value": 23012.84,
+    "via": "data"
+   },
+   "P_max_13": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=WASTE].value",
+    "type": "WASTE",
+    "unit": "MW",
+    "value": 471.33,
+    "via": "data"
+   },
+   "P_max_14": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=WIND_OFFSHORE].value",
+    "type": "WIND_OFFSHORE",
+    "unit": "MW",
+    "value": 2008.2,
+    "via": "data"
+   },
+   "P_max_15": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=WIND_ONSHORE].value",
+    "type": "WIND_ONSHORE",
+    "unit": "MW",
+    "value": 12871.96,
+    "via": "data"
+   },
+   "P_max_2": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=FOSSIL_GAS].value",
+    "type": "FOSSIL_GAS",
+    "unit": "MW",
+    "value": 10870.63,
+    "via": "data"
+   },
+   "P_max_3": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=FOSSIL_HARD_COAL].value",
+    "type": "FOSSIL_HARD_COAL",
+    "unit": "MW",
+    "value": 1810.71,
+    "via": "data"
+   },
+   "P_max_4": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=FOSSIL_OIL].value",
+    "type": "FOSSIL_OIL",
+    "unit": "MW",
+    "value": 2420.51,
+    "via": "data"
+   },
+   "P_max_5": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=GEOTHERMAL].value",
+    "type": "GEOTHERMAL",
+    "unit": "MW",
+    "value": 1.85,
+    "via": "data"
+   },
+   "P_max_6": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=HYDRO_PUMPED_STORAGE].value",
+    "type": "HYDRO_PUMPED_STORAGE",
+    "unit": "MW",
+    "value": 5046.05,
+    "via": "data"
+   },
+   "P_max_7": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=HYDRO_RUN_OF_RIVER_AND_POUNDAGE].value",
+    "type": "HYDRO_RUN_OF_RIVER_AND_POUNDAGE",
+    "unit": "MW",
+    "value": 9481.97,
+    "via": "data"
+   },
+   "P_max_8": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=HYDRO_WATER_RESERVOIR].value",
+    "type": "HYDRO_WATER_RESERVOIR",
+    "unit": "MW",
+    "value": 8692.0,
+    "via": "data"
+   },
+   "P_max_9": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=MARINE].value",
+    "type": "MARINE",
+    "unit": "MW",
+    "value": 240.54,
+    "via": "data"
+   },
+   "cap_1": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=BIOMASS].value",
+    "type": "BIOMASS",
+    "unit": "MW",
+    "value": 973.05,
+    "via": "data"
+   },
+   "cap_10": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=NUCLEAR].value",
+    "type": "NUCLEAR",
+    "unit": "MW",
+    "value": 62990.0,
+    "via": "data"
+   },
+   "cap_11": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=OTHER].value",
+    "type": "OTHER",
+    "unit": "MW",
+    "value": 1152.64,
+    "via": "data"
+   },
+   "cap_12": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=SOLAR].value",
+    "type": "SOLAR",
+    "unit": "MW",
+    "value": 23012.84,
+    "via": "data"
+   },
+   "cap_13": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=WASTE].value",
+    "type": "WASTE",
+    "unit": "MW",
+    "value": 471.33,
+    "via": "data"
+   },
+   "cap_14": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=WIND_OFFSHORE].value",
+    "type": "WIND_OFFSHORE",
+    "unit": "MW",
+    "value": 2008.2,
+    "via": "data"
+   },
+   "cap_15": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=WIND_ONSHORE].value",
+    "type": "WIND_ONSHORE",
+    "unit": "MW",
+    "value": 12871.96,
+    "via": "data"
+   },
+   "cap_2": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=FOSSIL_GAS].value",
+    "type": "FOSSIL_GAS",
+    "unit": "MW",
+    "value": 10870.63,
+    "via": "data"
+   },
+   "cap_3": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=FOSSIL_HARD_COAL].value",
+    "type": "FOSSIL_HARD_COAL",
+    "unit": "MW",
+    "value": 1810.71,
+    "via": "data"
+   },
+   "cap_4": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=FOSSIL_OIL].value",
+    "type": "FOSSIL_OIL",
+    "unit": "MW",
+    "value": 2420.51,
+    "via": "data"
+   },
+   "cap_5": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=GEOTHERMAL].value",
+    "type": "GEOTHERMAL",
+    "unit": "MW",
+    "value": 1.85,
+    "via": "data"
+   },
+   "cap_6": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=HYDRO_PUMPED_STORAGE].value",
+    "type": "HYDRO_PUMPED_STORAGE",
+    "unit": "MW",
+    "value": 5046.05,
+    "via": "data"
+   },
+   "cap_7": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=HYDRO_RUN_OF_RIVER_AND_POUNDAGE].value",
+    "type": "HYDRO_RUN_OF_RIVER_AND_POUNDAGE",
+    "unit": "MW",
+    "value": 9481.97,
+    "via": "data"
+   },
+   "cap_8": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=HYDRO_WATER_RESERVOIR].value",
+    "type": "HYDRO_WATER_RESERVOIR",
+    "unit": "MW",
+    "value": 8692.0,
+    "via": "data"
+   },
+   "cap_9": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#capacities_per_production_type[-1].values[type=MARINE].value",
+    "type": "MARINE",
+    "unit": "MW",
+    "value": 240.54,
+    "via": "data"
+   },
+   "cap_total": {
+    "as_of": "2026-12-12T01:37:15+01:00",
+    "over": 15,
+    "source": "rte__generation_installed_capacities_v1_capacities_per_production_type.json#sum(values[*].value)",
+    "unit": "MW",
+    "value": 142044.28,
+    "via": "data"
+   },
+   "demand": {
+    "as_of": "2026-10-31T23:30:00+01:00",
+    "source": "rte__consolidated_consumption_v1_consolidated_power_consumption.json#consolidated_power_consumption[-1].values[last].value",
+    "unit": "MW",
+    "value": 49308.0,
+    "via": "data"
+   },
+   "gen_biomass": {
+    "as_of": "2026-12-12T20:00:00+01:00",
+    "source": "rte__actual_generation_v1_actual_generations_per_production_type.json#values[last].value",
+    "type": "BIOMASS",
+    "unit": "MW",
+    "value": 286.0,
+    "via": "data"
+   },
+   "gen_fossil_gas": {
+    "as_of": "2026-12-12T20:00:00+01:00",
+    "source": "rte__actual_generation_v1_actual_generations_per_production_type.json#values[last].value",
+    "type": "FOSSIL_GAS",
+    "unit": "MW",
+    "value": 5223.0,
+    "via": "data"
+   },
+   "gen_fossil_hard_coal": {
+    "as_of": "2026-12-12T20:00:00+01:00",
+    "source": "rte__actual_generation_v1_actual_generations_per_production_type.json#values[last].value",
+    "type": "FOSSIL_HARD_COAL",
+    "unit": "MW",
+    "value": -1.0,
+    "via": "data"
+   },
+   "gen_fossil_oil": {
+    "as_of": "2026-12-12T20:00:00+01:00",
+    "source": "rte__actual_generation_v1_actual_generations_per_production_type.json#values[last].value",
+    "type": "FOSSIL_OIL",
+    "unit": "MW",
+    "value": 43.0,
+    "via": "data"
+   },
+   "gen_hydro_pumped_storage": {
+    "as_of": "2026-12-12T20:00:00+01:00",
+    "source": "rte__actual_generation_v1_actual_generations_per_production_type.json#values[last].value",
+    "type": "HYDRO_PUMPED_STORAGE",
+    "unit": "MW",
+    "value": 461.0,
+    "via": "data"
+   },
+   "gen_hydro_run_of_river_and_poundage": {
+    "as_of": "2026-12-12T20:00:00+01:00",
+    "source": "rte__actual_generation_v1_actual_generations_per_production_type.json#values[last].value",
+    "type": "HYDRO_RUN_OF_RIVER_AND_POUNDAGE",
+    "unit": "MW",
+    "value": 4915.0,
+    "via": "data"
+   },
+   "gen_hydro_water_reservoir": {
+    "as_of": "2026-12-12T20:00:00+01:00",
+    "source": "rte__actual_generation_v1_actual_generations_per_production_type.json#values[last].value",
+    "type": "HYDRO_WATER_RESERVOIR",
+    "unit": "MW",
+    "value": 1436.0,
+    "via": "data"
+   },
+   "gen_nuclear": {
+    "as_of": "2026-12-12T20:00:00+01:00",
+    "source": "rte__actual_generation_v1_actual_generations_per_production_type.json#values[last].value",
+    "type": "NUCLEAR",
+    "unit": "MW",
+    "value": 46258.0,
+    "via": "data"
+   },
+   "gen_solar": {
+    "as_of": "2026-12-12T20:00:00+01:00",
+    "source": "rte__actual_generation_v1_actual_generations_per_production_type.json#values[last].value",
+    "type": "SOLAR",
+    "unit": "MW",
+    "value": 0.0,
+    "via": "data"
+   },
+   "gen_waste": {
+    "as_of": "2026-12-12T20:00:00+01:00",
+    "source": "rte__actual_generation_v1_actual_generations_per_production_type.json#values[last].value",
+    "type": "WASTE",
+    "unit": "MW",
+    "value": 423.0,
+    "via": "data"
+   },
+   "gen_wind_offshore": {
+    "as_of": "2026-12-12T20:00:00+01:00",
+    "source": "rte__actual_generation_v1_actual_generations_per_production_type.json#values[last].value",
+    "type": "WIND_OFFSHORE",
+    "unit": "MW",
+    "value": 865.0,
+    "via": "data"
+   },
+   "gen_wind_onshore": {
+    "as_of": "2026-12-12T20:00:00+01:00",
+    "source": "rte__actual_generation_v1_actual_generations_per_production_type.json#values[last].value",
+    "type": "WIND_ONSHORE",
+    "unit": "MW",
+    "value": 7229.0,
+    "via": "data"
+   },
+   "load": {
+    "as_of": "2026-10-31T23:30:00+01:00",
+    "source": "rte__consolidated_consumption_v1_consolidated_power_consumption.json#consolidated_power_consumption[-1].values[last].value",
+    "unit": "MW",
+    "value": 49308.0,
+    "via": "data"
+   }
+  }
+ },
+ "counts": {
+  "assumed": 8,
+  "declared": 15,
+  "derived_imb": 22,
+  "g": 15,
+  "t": 21,
+  "values": 61
+ },
+ "purpose": "Pinned slice of the France value bank and index sets for the unify-check U9 reference glue: goal + rows as separate records must reproduce the dispatch optimum. Pinned so the gate reads the shipped tree, not a neighbouring checkout that moves.",
+ "schema": "u3ve.dispatchbank/1.0",
+ "sets": {
+  "g": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15"
+  ],
+  "t": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "13",
+   "14",
+   "15",
+   "16",
+   "17",
+   "18",
+   "19",
+   "20",
+   "21"
+  ]
+ },
+ "source": {
+  "commit": "10f84970c3f62a3c739bbef43f361ab1bca00216",
+  "files": [
+   {
+    "bytes": 157315,
+    "name": "web/data/value-bank.json",
+    "sha256": "8838227c1d31500d27d2d8cf41c5ad3c1cd3e068176a1d9bade9ffa581e28784"
+   },
+   {
+    "bytes": 6853,
+    "name": "web/data/index-sets.json",
+    "sha256": "2b42551b2280e4f6158cff855ac297561cdbd38fa6ce80cbb36d1915316bed6a"
+   }
+  ],
+  "note": "Values are copied verbatim from the named files at the commit above; nothing is recomputed, reconciled or rounded here.",
+  "repo": "/root/projects/france"
+ }
+}

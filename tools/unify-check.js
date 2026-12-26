@@ -263,16 +263,26 @@ check("U6 France fixture: no silent loss, one basket per row and per form, no fa
 });
 
 /* ------------------------------------------- U9 эталон склейки (внешние данные, guard) */
+/* Корпус ФРАНЦИИ ПИННИРОВАН в data/fixtures/fr-dispatch-bank.json (генератор
+   data/fixtures/make-fr-dispatch-bank.py, с провенансом: commit + sha256 обоих
+   исходных файлов). Раньше U9 читал живой чекаут /root/projects/france — а он
+   поехал: b1b483c (16.12, FR-033 шаг 4a) сменил свёртку 15-минуток с СУММЫ на
+   СРЕДНЕЕ, отчего каждый Delta_P_*_imb уменьшился, и оптимум ушёл на 2 747 166
+   (= 8 × Δ суммы невязок) без единой правки в этом репозитории. Гейт краснел на
+   дереве, которого никто не трогал, а прошитое число было ответом ДО b1b483c
+   (проверено независимым решателем: оба банка сходятся замкнутой формой).
+   Итог: сверять эталон не с чужим рабочим каталогом, а с фикстурой в дереве. */
 const FR_DATA = "/root/projects/france";
 check("U9 reference glue: goal + rows as SEPARATE records reproduce the French dispatch answer", function () {
-  const ixFile = path.join(FR_DATA, "web", "data", "index-sets.json");
-  const vbFile = path.join(FR_DATA, "web", "data", "value-bank.json");
-  if (!fs.existsSync(ixFile) || !fs.existsSync(vbFile)) {
-    console.log("      NOTE  France corpus absent (" + ixFile + ") — reference glue skipped");
+  const pinFile = path.join(ROOT, "data", "fixtures", "fr-dispatch-bank.json");
+  if (!fs.existsSync(pinFile)) {
+    console.log("      NOTE  pinned dispatch fixture absent (" + pinFile +
+      ") — run: python3 data/fixtures/make-fr-dispatch-bank.py — reference glue skipped");
     return;
   }
-  const sets = JSON.parse(fs.readFileSync(ixFile, "utf8")).sets;
-  const bank = JSON.parse(fs.readFileSync(vbFile, "utf8"));
+  const pin = JSON.parse(fs.readFileSync(pinFile, "utf8"));
+  const sets = pin.sets;
+  const bank = pin.bank;
   const goal = String.raw`\min_{\Delta P^g_t}\ \sum_t \sum_g c_g\Delta P^g_t`;
   const rows = [
     String.raw`\sum_g \Delta P^g_t=\Delta P^{imb}_t`,
@@ -292,7 +302,31 @@ check("U9 reference glue: goal + rows as SEPARATE records reproduce the French d
   is(s.duals_nonzero_count, 21, "one shadow per component — the balance rows are the tight face");
   truth(s.duals_nonzero.every((d) => Math.abs(Math.abs(d.value) - 8) < 1e-3),
     "shadow = 8.0 = rank of the tight face: " + JSON.stringify(s.duals_nonzero.slice(0, 2)));
-  truth(Math.abs(s.objective + 170706961.28) < 1e-2, "objective " + s.objective);
+  /* Ожидаемый оптимум считается ЗДЕСЬ ЖЕ из пиннутого банка (замкнутая форма этой
+     семьи): час t — независимая коробка [lo, hi] на каждый g с sum_g x_g = imb_t и
+     ценой = ранг диспетчеризации; жадное заполнение от lo по возрастанию ранга даёт
+     точный оптимум. Это метаморфный оракул, а не прошитое число: он не может устареть
+     отдельно от входных данных, а движок с ним сверяется. */
+  const ranks = Object.keys(bank.declared).filter((k) => /^c_\d+$/.test(k))
+    .map((k) => Number(bank.declared[k].rank)).sort((a, b) => a - b);
+  const lo = Number(bank.assumed.DeltaP_under.value);
+  const hi = Number(bank.assumed.DeltaP_bar.value);
+  const imbs = Object.keys(bank.derived).filter((k) => /_imb$/.test(k) && k !== "Delta_P_t_imb")
+    .map((k) => Number(bank.derived[k].value));
+  let expected = 0;
+  imbs.forEach((d) => {
+    let rem = d - ranks.length * lo;
+    let obj = ranks.reduce((a, c) => a + c * lo, 0);
+    ranks.forEach((c) => {
+      if (rem <= 1e-9) return;
+      const add = Math.min(rem, hi - lo);
+      obj += c * add; rem -= add;
+    });
+    truth(rem <= 1e-6, "the balance row is reachable inside the box: " + rem);
+    expected += obj;
+  });
+  truth(Math.abs(s.objective - expected) < 1e-2,
+    "engine objective " + s.objective + " vs closed-form oracle " + expected);
   /* имена RHS, которые порождает компилятор, живут в банке: связывание шло через bindValues */
   truth(s.bind.bank_rows > 100, "the bank reached the system through the engine: " + JSON.stringify(s.bind));
   is(rep.coverage.percent, 100, "all three author rows accounted");

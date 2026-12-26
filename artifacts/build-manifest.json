@@ -230,8 +230,8 @@
     },
     {
       "path": "PLAN.md",
-      "size": 20663,
-      "sha256": "fab43c393c303213872f655c1c3b382ef60f683e9cf43dcc592d7a6b0a573915"
+      "size": 23703,
+      "sha256": "d5a8a6ed555d5ecc814a1e63b5fdd88d5fad6f31f07e7775cec8d91095f98719"
     },
     {
       "path": "PORTING_REPORT.md",
@@ -1879,6 +1879,11 @@
       "sha256": "faad278c1ecbd2753dc65678dfe6d281c201e0be6248e3d79a88cb5b94093f7f"
     },
     {
+      "path": "data/fixtures/fr-dispatch-bank.json",
+      "size": 34648,
+      "sha256": "c34eb9b0d908618389fa74c4c86a275de73dc577892bab270b5604f3a19d9fc6"
+    },
+    {
       "path": "data/fixtures/fr-index-sets.README.md",
       "size": 15801,
       "sha256": "6f25ee480ca771686f3d84e4baecb1a8793c304bf3041dcb45f56200031904e0"
@@ -1892,6 +1897,11 @@
       "path": "data/fixtures/fr-payload-subset.json",
       "size": 79635,
       "sha256": "35793c52d401e68a08e3d06ad9076404d56a43245cafb942d9b12ad7780d6f8c"
+    },
+    {
+      "path": "data/fixtures/make-fr-dispatch-bank.py",
+      "size": 4260,
+      "sha256": "10fd0c788a10f6aebd76e292a428140ee675b110eff1fb150fba4228537cad25"
     },
     {
       "path": "data/fixtures/make-fr-subset.py",
@@ -3765,8 +3775,8 @@
     },
     {
       "path": "tools/package.py",
-      "size": 33273,
-      "sha256": "413be01fa2395e5bc5e2088c36176d4995c2f5eb752327322ceb4fa04c5ba13f"
+      "size": 33552,
+      "sha256": "57404c72d838be9bb292e1240f65a04942d4ad5e9197b840753766c934fc6d58"
     },
     {
       "path": "tools/package.sh",
@@ -3980,8 +3990,8 @@
     },
     {
       "path": "tools/unify-check.js",
-      "size": 32629,
-      "sha256": "db18e22752f82d90c95f7d39d3f8219704558d6e3f1c20dc47a8a579254e44c9"
+      "size": 35216,
+      "sha256": "0ccd38b36c0f7773047b63505e3f64b84d1693adb68de39f84e7cecf1c00cc31"
     },
     {
       "path": "tools/universal-check.js",
@@ -4110,7 +4120,7 @@
     }
   ],
   "counts": {
-    "files": 821,
-    "bytes": 42531215
+    "files": 823,
+    "bytes": 42576029
   }
 }

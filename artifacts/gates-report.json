@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-26T07:55:28.971432+00:00",
+ "at": "2026-12-26T08:38:26.253679+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -142,9 +142,9 @@
   },
   {
    "gate": "build-manifest",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "BUILD MANIFEST CHECK FAILED · 2 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "BUILD MANIFEST CHECK PASSED · 823 files · 32.3.0"
   },
   {
    "gate": "lint",
@@ -204,7 +204,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 203 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 213 ms"
   },
   {
    "gate": "audit-static",
@@ -400,15 +400,15 @@
   },
   {
    "gate": "unify",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "UNIFY CHECK FAILED · 11 checks, 1 failed"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "UNIFY CHECK PASSED · 12 checks, 0 failed"
   },
   {
    "gate": "api-map",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "API_MAP STALE · /root/projects/workbench/API_MAP.md differs from a fresh scan; run node tools/api-map.js"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "API_MAP CHECK PASSED · 127 namespaces · 0 load error(s)"
   },
   {
    "gate": "wb-store",
@@ -573,6 +573,6 @@
    "detail": "--fast given, 19 gates not run"
   }
  ],
- "failed": 6,
+ "failed": 3,
  "skipped": 1
 }
