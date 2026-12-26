@@ -9,7 +9,7 @@ from sqlalchemy import or_, select
 
 from backend.api import deps
 from backend.core.errors import err
-from backend.db.models import MappingRow, Model, OperationRow, Revision, Source
+from backend.db.models import IRObjectRow, MappingRow, Model, OperationRow, Revision, Source
 from backend.graphindex import zoom as zoom_view
 from backend.services import dependencies as deps_view
 from backend.services import namespaces as ns_view
@@ -213,13 +213,19 @@ def get_passport(uid: str, revision_id: str | None = Query(default=None)) -> Any
         if revision_id:
             document = svc["revisions"].require(revision_id)
         else:
-            rows = db.execute(select(Revision).order_by(Revision.created_at.desc()).limit(25)).scalars().all()
-            for row in rows:
-                candidate = svc["revisions"].load(row.id)
-                probe = GraphIndex(candidate)
-                if uid in probe.objects or probe.resolve(uid):
-                    document = candidate
-                    break
+            owner = db.execute(select(IRObjectRow.revision_id)
+                               .where(IRObjectRow.internal_uid == uid)).scalars().first()
+            if owner is not None:
+                document = svc["revisions"].load(owner)
+            else:
+                rows = db.execute(select(Revision).order_by(Revision.created_at.desc())
+                                  .limit(25)).scalars().all()
+                for row in rows:
+                    candidate = svc["revisions"].load(row.id)
+                    probe = GraphIndex(candidate)
+                    if uid in probe.objects or probe.resolve(uid):
+                        document = candidate
+                        break
         if document is None:
             raise err("UOEE-E2007", op_id=uid)
         index = GraphIndex(document)

@@ -54,7 +54,7 @@ def test_progressive_loading_is_paged_and_budgeted(client, corpus: Path) -> None
     assert {item["uid"] for item in first["elements"]} & {item["uid"] for item in second["elements"]} == set()
     view = graph(client, revision_id, budget=500)
     assert len(view["nodes"]) <= 500
-    assert view["stats"]["nodes"] >= 100_000
+    assert view["stats"]["objects"] >= 100_000
     assert view["view"]["truncated"] is True or view["view"].get("budget") is not None
 
 
@@ -65,8 +65,8 @@ def test_search_finds_element_in_large_model(client, corpus: Path) -> None:
     result = search(client, revision_id, "C99999")
     elapsed = time.perf_counter() - started
     assert elapsed < BUDGET_SEARCH_S, f"поиск {elapsed:.2f}s превысил бюджет"
-    assert result["total"] >= 1, result["total"]
-    assert any("C99999" in (item.get("native_id") or "") for item in result["elements"])
+    assert result["results"], result
+    assert any("C99999" in (item.get("native_id") or "") for item in result["results"])
 
 
 def test_filters_narrow_large_model(client, corpus: Path) -> None:

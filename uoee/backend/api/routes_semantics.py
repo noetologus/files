@@ -223,7 +223,8 @@ def matching_run(body: MatchingModel) -> Any:
             row = MappingRow(id=uuid7(), src_uid=candidate["source_uid"], dst_uid=candidate["target_uid"],
                              mapping_type=candidate["mapping_type"], confidence=candidate["score"],
                              evidence=list(candidate["evidence"]),
-                             counter_evidence=[conflict.get("details", conflict) for conflict in candidate["conflicts"]],
+                             counter_evidence=[conflict.get("details", conflict)
+                                               for conflict in candidate["conflicts"]],
                              algorithm=f"каскад {candidate['tier']} ({table_row['tier']})",
                              status="candidate")
             db.add(row)
