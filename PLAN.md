@@ -479,3 +479,18 @@ v32.3-m2-crawl2, v32.3-m2-crawl3.
 Метрику НЕ менял: это было бы «зелёным ради зелёного» (ТЗ §16), требует решения
 владельца — считать метрику per-function и переписать baseline, или рефакторить
 реальные оффендеры (dimOf, onClick, certificate, evaluate…).
+
+
+### Полный прогон гейтов (без --fast) — ALL GATES PASSED
+
+`bash tools/gates.sh` (не --fast): **117 гейтов, failed 0, skipped 0, e2e run 19
+skipped 0 failed 0**, dead-node-crawl **675/676 actionable (99.9%)**, buttons
+561/562 (99.8%), dead 0, console 0, failed requests 0. Два падения, найденные
+полным прогоном, исправлены: `workbench-e2e` (гонка `getProject` → null —
+проба теперь ретраит, 12×250 мс) и один незакрытый `declare-missing` (label с
+генерируемым именем; две попытки решения откачены как непроверенные).
+
+`release-gate --reuse`: **10/12** — осталось `crawl-buttons-target` (1 кнопка из
+562) и `completeness` (35/40). gates-report теперь PASS (117/0/0).
+
+Коммиты сессии (вечер): 50a8fbf, 1c8cffa, 09a748b, a60f819, 2f60156, 47807ec.
