@@ -8,7 +8,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from backend.core.identity import uuid7
-from backend.db.models import IREdgeRow, IRObjectRow, Revision
+from backend.db.models import IREdgeRow, IRObjectRow, Model, Revision
 from backend.ir.models import IRDocument, IREdge, IRObject
 from backend.services import document_cache, search
 
@@ -176,6 +176,7 @@ class RevisionStore:
         )
         self.session.add(revision)
         self.session.flush()
+        self._inherit_source(model_id, parent_revision_id)
         if objects:
             self.session.execute(
                 IRObjectRow.__table__.insert(),
@@ -233,6 +234,17 @@ class RevisionStore:
                             branch=branch, native_ref=revision.native_ref,
                             created_at=revision.created_at.isoformat() if revision.created_at else "",
                             elements=len(objects), relations=len(edges))
+
+    def _inherit_source(self, model_id: str, parent_revision_id: str | None) -> None:
+        """Производная модель наследует файл-источник предка (цепочка §12)."""
+        model = self.session.get(Model, model_id)
+        if model is None or model.source_id or not parent_revision_id:
+            return
+        parent = self.session.get(Revision, parent_revision_id)
+        parent_model = self.session.get(Model, parent.model_id) if parent is not None else None
+        if parent_model is not None and parent_model.source_id:
+            model.source_id = parent_model.source_id
+            self.session.flush()
 
     def load(self, revision_id: str) -> IRDocument:
         """Загружает ревизию как IR-документ."""
