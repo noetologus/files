@@ -308,8 +308,7 @@
       "text": "CAL hardening fixtures and certificate replay on two machines",
       "test": "tests/test_v32_cal.py",
       "artifact": "artifacts/certificate-replay.json",
-      "status": "pending",
-      "why": "CAL fixtures for double-count, fidelity, identifiability and loop exist as unit cases, but certificate replay across machines does not"
+      "status": "done"
     },
     {
       "id": "R-8.3",

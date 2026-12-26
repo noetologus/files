@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.lint/1.0",
- "at": "2026-12-26T10:13:04.611Z",
+ "at": "2026-12-26T10:20:41.058Z",
  "checks": [
   {
    "id": "ARCH-01",
@@ -8,7 +8,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "ARCH DEPS PASSED · 176 modules, 3 internal edge(s)",
-   "durationMs": 909
+   "durationMs": 928
   },
   {
    "id": "ARCH-02",
@@ -16,7 +16,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "ARCH CYCLES PASSED · 176 modules, 0 cycle(s)",
-   "durationMs": 897
+   "durationMs": 920
   },
   {
    "id": "CODE-04",
@@ -24,7 +24,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECRET SCAN PASSED · no token-shaped secrets in shipped files",
-   "durationMs": 76
+   "durationMs": 75
   },
   {
    "id": "CODE-05",
@@ -32,7 +32,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "COMPLEXITY REPORT · 765 warning(s) · artifacts/complexity-report.json",
-   "durationMs": 1105
+   "durationMs": 1117
   },
   {
    "id": "MOD-04",
@@ -40,7 +40,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "LOC BUDGET PASSED",
-   "durationMs": 34
+   "durationMs": 32
   },
   {
    "id": "SEC-HTML",
@@ -48,7 +48,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECURITY CHECK PASSED · 0 reviewable warning(s)",
-   "durationMs": 352
+   "durationMs": 349
   },
   {
    "id": "UI-03",
@@ -56,7 +56,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "UI-BINDING CHECK PASSED · 15 checks",
-   "durationMs": 294
+   "durationMs": 319
   },
   {
    "id": "UI-04",
@@ -64,7 +64,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "KEYBOARD-NAV PASSED · 11 page(s), tablists keyboard-reachable",
-   "durationMs": 124
+   "durationMs": 137
   },
   {
    "id": "UI-05",
@@ -72,7 +72,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "FOCUS-MANAGEMENT PASSED · 11 page(s), dialogs trap and return focus",
-   "durationMs": 104
+   "durationMs": 115
   },
   {
    "id": "L4-01",
@@ -80,7 +80,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "CERTIFICATE REPLAY PASSED · identical verdicts on two machines · artifacts/certificate-replay.json",
-   "durationMs": 491
+   "durationMs": 531
   }
  ],
  "failed": 0

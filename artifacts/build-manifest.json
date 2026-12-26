@@ -230,8 +230,8 @@
     },
     {
       "path": "PLAN.md",
-      "size": 28147,
-      "sha256": "833b3114d63da6911b4786f8810c52c3d4c7ffe9e2ae6d0f9758e5938487cdae"
+      "size": 29303,
+      "sha256": "58eced793a0ea2de1f1e4415467ed8b565c883443308adb132cb921cc7891083"
     },
     {
       "path": "PORTING_REPORT.md",
@@ -2170,8 +2170,8 @@
     },
     {
       "path": "requirements.v32.json",
-      "size": 11611,
-      "sha256": "42d8f695dc5d6395c87449a3aef3d6f92ee6203d86de9d629d89d0764177aafd"
+      "size": 11457,
+      "sha256": "30ce058cf7ef53b6d08fde624ffd7b9cf17076655bcbd0cd4d02cafbc50949ff"
     },
     {
       "path": "research/SYNTH_V15_LITERATURE.md",
@@ -2894,6 +2894,11 @@
       "sha256": "ff280c45d070d230a88a77cd8f9f111ea4ed74a9922140c3dea777e40c6f7919"
     },
     {
+      "path": "tests/cal-fixtures.mjs",
+      "size": 7123,
+      "sha256": "dd3d2ab0c8454ebf8c055ccad1df5a9592b0b71b80ce570604aeffd4492caf59"
+    },
+    {
       "path": "tests/contract/test_v28_contracts.py",
       "size": 2263,
       "sha256": "fb6c450db8a36f272a400a60024a587477e65e595ecb807d91840170bd71c2cb"
@@ -3047,6 +3052,11 @@
       "path": "tests/test_v32_adequacy.mjs",
       "size": 7940,
       "sha256": "9045a1595e41c4e9f3bf9449613dd4892b51507d3ec20af3212c54a4165a5f26"
+    },
+    {
+      "path": "tests/test_v32_cal.py",
+      "size": 4077,
+      "sha256": "4e240d3edfff69f284cc840df7485fbdd40492d9631137c86ad907af2fb0ddea"
     },
     {
       "path": "tests/test_v32_llm_bindings.mjs",
@@ -3635,8 +3645,8 @@
     },
     {
       "path": "tools/gates.sh",
-      "size": 13774,
-      "sha256": "22de504a4441b082a80aec4d3fb9ac56169b517b428cf016d6d162b27132d721"
+      "size": 14073,
+      "sha256": "c9b3893d31ad9a163f321a683a54ea9a08f178cb8803e08e4578fdca214a099f"
     },
     {
       "path": "tools/gates/anti-fixture.js",
@@ -4165,7 +4175,7 @@
     }
   ],
   "counts": {
-    "files": 832,
-    "bytes": 42627909
+    "files": 834,
+    "bytes": 42640410
   }
 }

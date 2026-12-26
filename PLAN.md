@@ -336,3 +336,19 @@ ZIP собраны: `u3ve-model-stand-v32.zip`, `u3ve-solver-plus-v32.zip`.
 - Тест зарегистрирован в `gates.sh` как `module-coverage` (96 гейтов).
 - `gates.sh --fast`: **ALL GATES PASSED** (96 гейтов, failed 0, skipped 1).
 - requirements: 30/40 closed.
+
+
+### M4 (продолжение): R-8.2 ЗАКРЫТ — CAL-фикстуры + replay двух машин
+
+- `tests/cal-fixtures.mjs` (runner, JSON-факты) + `tests/test_v32_cal.py` (8 pytest):
+  double-count (BOUNDARY-EXOGENOUS-SHARED), fidelity L0↔L3 (лестница, L2 без
+  evidence → FIT-QUALITY, с datasetHash → ок, L3 с validation → ок), unidentifiable
+  (неиспользуемый параметр назван, verdict conditional), emergent loop (алгебраическая
+  петля → warn; динамическая batt_p↔batt_soc → pass), assumption conflict
+  (lossless vs lossy → ASSUMPTION-CONFLICT), time-semantics (dispatch vs averaged →
+  BLOCK, Aggregate.compile отказывает).
+- Certificate replay двух машин читается из artifacts/certificate-replay.json
+  (tools/certificate-replay.js, L4-01): 4 кейса, infeasible остаётся rejected.
+- `tests/test_v32_cal.py` зарегистрирован в gates.sh как `v32-cal` (97 гейтов).
+- `gates.sh --fast`: **ALL GATES PASSED** (97 гейтов, failed 0, skipped 1).
+- requirements: 31/40 closed.
