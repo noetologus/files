@@ -238,6 +238,20 @@
       + '<div class="mg-card"><h3>Assumption audit</h3>' + (asm || '<div class="mg-empty">No assumptions yet.</div>') + '</div>';
   }
 
+  /* One owner for the tab state: class, ARIA and the roving tabindex move
+     together, so a keyboard user and a mouse user see the same tab as selected. */
+  function selectTab(button) {
+    if (!button) return;
+    state.tab = button.getAttribute("data-tab");
+    $$(".mg-tabs button").forEach(function (x) {
+      var on = x === button;
+      x.classList.toggle("active", on);
+      x.setAttribute("aria-selected", on ? "true" : "false");
+      x.setAttribute("tabindex", on ? "0" : "-1");
+    });
+    render();
+  }
+
   function render() {
     var panel = $("#mg-panel");
     if (!panel) return;
@@ -284,8 +298,7 @@
     state.tab = "overview";
     var textEl = $("#mg-text");
     if (textEl) textEl.value = report.text || "";
-    $$(".mg-tabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === "overview"); });
-    render();
+    selectTab(document.querySelector('.mg-tabs [data-tab="overview"]'));
     var n = Object.keys(bank.symbols || {}).length, e = (bank.equations || []).length;
     var id = envelope && envelope.envelopeId ? envelope.envelopeId : "local";
     handoffLine("ACCEPTED · " + id + " · from " + ((envelope && envelope.origin && envelope.origin.page) || "Synthesis") + " · " + n + " symbols · " + e + " equations · ladder L" + report.ladder.level + " " + report.ladder.label, "ok");
@@ -342,8 +355,7 @@
     try {
       state.report = U.Mathesis.analyze(text, { depth: $("#mg-depth").value });
       state.tab = "overview";
-      $$(".mg-tabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === "overview"); });
-      render();
+      selectTab(document.querySelector('.mg-tabs [data-tab="overview"]'));
       setStatus("ready · " + state.report.ladder.label + " · level " + state.report.ladder.level);
       toast("Mathesis: " + state.report.ladder.label + " · " + state.report.plan.summary);
     } catch (e) {
@@ -370,11 +382,25 @@
       });
     });
     $$(".mg-tabs button").forEach(function (b) {
-      b.addEventListener("click", function () {
-        state.tab = b.getAttribute("data-tab");
-        $$(".mg-tabs button").forEach(function (x) { x.classList.toggle("active", x === b); });
-        render();
-      });
+      b.addEventListener("click", function () { selectTab(b); });
+    });
+    /* L3 (R-5.6): the tablist must be keyboard-reachable. Arrow keys move the
+       selection and the focus (roving tabindex: only the selected tab is a
+       Tab stop), Home/End jump to the ends. */
+    var bar = document.querySelector(".mg-tabs");
+    if (bar) bar.addEventListener("keydown", function (ev) {
+      var list = Array.prototype.slice.call(bar.querySelectorAll("[data-tab]"));
+      var at = list.indexOf(document.activeElement);
+      if (at < 0) return;
+      var next = null;
+      if (ev.key === "ArrowRight") next = list[(at + 1) % list.length];
+      else if (ev.key === "ArrowLeft") next = list[(at - 1 + list.length) % list.length];
+      else if (ev.key === "Home") next = list[0];
+      else if (ev.key === "End") next = list[list.length - 1];
+      if (!next) return;
+      ev.preventDefault();
+      selectTab(next);
+      next.focus();
     });
     $("#mg-copy-report").addEventListener("click", function () { if (state.report) copy(U.Mathesis.toMarkdown(state.report), "Report copied"); });
     $("#mg-copy-bank").addEventListener("click", function () {
@@ -463,8 +489,7 @@
     setReport: function (report) {
       state.report = report;
       state.tab = "overview";
-      $$(".mg-tabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === "overview"); });
-      render();
+      selectTab(document.querySelector('.mg-tabs [data-tab="overview"]'));
     },
     run: run,
     toast: toast,

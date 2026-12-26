@@ -2258,10 +2258,10 @@ display: none;
 
 <main class="synth-shell" id="synth-main">
   <div class="studio-tabs" id="synth-tabs" role="tablist" aria-label="Synthesis stages">
-    <button type="button" class="studio-tab" role="tab" data-tab="bank" aria-selected="true" aria-controls="synth-panel-bank"><b>Bank</b><small>fragments → equations</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="model" aria-selected="false" aria-controls="synth-panel-system"><b>Model</b><small>system, kernel, archetypes</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="view" aria-selected="false" aria-controls="synth-panel-projection"><b>View</b><small>projection and preview</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="handoff" aria-selected="false" aria-controls="ho-panel"><b>Handoff</b><small>Mathesis · Solver · stand</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="bank" aria-selected="true" tabindex="0" aria-controls="synth-panel-bank"><b>Bank</b><small>fragments → equations</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="model" aria-selected="false" tabindex="-1" aria-controls="synth-panel-system"><b>Model</b><small>system, kernel, archetypes</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="view" aria-selected="false" tabindex="-1" aria-controls="synth-panel-projection"><b>View</b><small>projection and preview</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="handoff" aria-selected="false" tabindex="-1" aria-controls="ho-panel"><b>Handoff</b><small>Mathesis · Solver · stand</small></button>
   </div>
   <section class="card synth-panel synth-bank" id="synth-panel-bank" data-tab-panel="bank" aria-labelledby="bank-title">
     <div class="synth-panel-head">

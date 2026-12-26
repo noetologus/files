@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<title>focus fixture · good</title></head>
+<body>
+<div id="dlg" aria-hidden="true">
+  <div role="dialog" aria-modal="true" aria-labelledby="t">
+    <h2 id="t">Dialog</h2>
+    <button id="ok">OK</button>
+  </div>
+</div>
+<script>
+/* Focus fixture · good: traps Tab, closes on Escape, returns focus to the opener. */
+(function () {
+  "use strict";
+  var dlg = document.querySelector('[role="dialog"]');
+  var host = document.getElementById("dlg");
+  var opener = null;
+  function trap(el) {
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { release(el); return; }
+      if (e.key !== "Tab") return;
+      var list = el.querySelectorAll("a[href],button,input,select,textarea");
+      if (!list.length) return;
+      var first = list[0], last = list[list.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
+  function open() {
+    opener = document.activeElement;
+    host.setAttribute("aria-hidden", "false");
+    trap(dlg);
+  }
+  function release(el) {
+    host.setAttribute("aria-hidden", "true");
+    if (opener && opener.focus) opener.focus();
+  }
+})();
+</script>
+</body></html>

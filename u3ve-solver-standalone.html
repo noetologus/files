@@ -1929,9 +1929,9 @@ overflow: auto;
 
 <main class="solver-shell" id="solver-main">
   <div class="studio-tabs" id="solver-tabs" role="tablist" aria-label="Solver stages" style="grid-column:1/-1">
-    <button type="button" class="studio-tab" role="tab" data-tab="task" aria-selected="true" aria-controls="solver-panel-task"><b>Task</b><small>what arrived from Synthesis</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="run" aria-selected="false" aria-controls="solver-panel-problem"><b>Solve</b><small>model → answer</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="evidence" aria-selected="false" aria-controls="solver-panel-cert"><b>Evidence</b><small>certificate and return</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="task" aria-selected="true" tabindex="0" aria-controls="solver-panel-task"><b>Task</b><small>what arrived from Synthesis</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="run" aria-selected="false" tabindex="-1" aria-controls="solver-panel-problem"><b>Solve</b><small>model → answer</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="evidence" aria-selected="false" tabindex="-1" aria-controls="solver-panel-cert"><b>Evidence</b><small>certificate and return</small></button>
   </div>
 
   <section class="card solver-panel" id="solver-panel-task" data-tab-panel="task" aria-labelledby="solver-task-title" style="grid-column:1/-1">
@@ -1955,12 +1955,12 @@ overflow: auto;
     <p class="solver-lead">One text, six modes. The parser never executes code; every expression goes through the U3VE AST, every run is reproducible.</p>
 
     <div class="solver-modes" id="solver-modes" role="tablist" aria-label="Solver mode">
-      <button type="button" class="solver-mode active" data-solver-mode="solve"><b>Solve</b><span>equations → x</span></button>
-      <button type="button" class="solver-mode" data-solver-mode="optimize"><b>Optimize</b><span>objective + bounds</span></button>
-      <button type="button" class="solver-mode" data-solver-mode="simulate"><b>Simulate</b><span>ODE trajectories</span></button>
-      <button type="button" class="solver-mode" data-solver-mode="estimate"><b>Estimate</b><span>fit parameters</span></button>
-      <button type="button" class="solver-mode" data-solver-mode="analyze"><b>Analyze</b><span>rank · roots · sensitivity</span></button>
-      <button type="button" class="solver-mode" data-solver-mode="explore"><b>Explore</b><span>sweep a variable</span></button>
+      <button type="button" class="solver-mode active" role="tab" aria-selected="true" tabindex="0" data-solver-mode="solve"><b>Solve</b><span>equations → x</span></button>
+      <button type="button" class="solver-mode" role="tab" aria-selected="false" tabindex="-1" data-solver-mode="optimize"><b>Optimize</b><span>objective + bounds</span></button>
+      <button type="button" class="solver-mode" role="tab" aria-selected="false" tabindex="-1" data-solver-mode="simulate"><b>Simulate</b><span>ODE trajectories</span></button>
+      <button type="button" class="solver-mode" role="tab" aria-selected="false" tabindex="-1" data-solver-mode="estimate"><b>Estimate</b><span>fit parameters</span></button>
+      <button type="button" class="solver-mode" role="tab" aria-selected="false" tabindex="-1" data-solver-mode="analyze"><b>Analyze</b><span>rank · roots · sensitivity</span></button>
+      <button type="button" class="solver-mode" role="tab" aria-selected="false" tabindex="-1" data-solver-mode="explore"><b>Explore</b><span>sweep a variable</span></button>
     </div>
     <p class="solver-mode-hint" id="solver-mode-hint">Find x from equations and constraints. Linear, nonlinear, square and least-squares systems.</p>
 
@@ -6428,7 +6428,10 @@ function setMode(mode, loadExample) {
 if (!MODES[mode]) return;
 state.mode = mode;
 Array.prototype.forEach.call(document.querySelectorAll("[data-solver-mode]"), function (b) {
-b.classList.toggle("active", b.getAttribute("data-solver-mode") === mode);
+var on = b.getAttribute("data-solver-mode") === mode;
+b.classList.toggle("active", on);
+b.setAttribute("aria-selected", on ? "true" : "false");
+b.setAttribute("tabindex", on ? "0" : "-1");
 });
 var hint = $("solver-mode-hint"); if (hint) hint.textContent = MODES[mode].hint;
 if (!loadExample && state.ready) {
@@ -6797,15 +6800,40 @@ if ((result.constraints || []).length) tabs.push(["constraints", "Constraint act
 if (result.duals || result.reducedCosts) tabs.push(["duals", "Duals"]);
 return tabs;
 }
+function bindChartTabKeys(host) {
+if (!host || host._keysBound) return;
+host._keysBound = true;
+host.addEventListener("keydown", function (ev) {
+var list = Array.prototype.slice.call(host.querySelectorAll("[data-chart]"));
+var at = list.indexOf(document.activeElement);
+if (at < 0) return;
+var next = null;
+if (ev.key === "ArrowRight") next = list[(at + 1) % list.length];
+else if (ev.key === "ArrowLeft") next = list[(at - 1 + list.length) % list.length];
+else if (ev.key === "Home") next = list[0];
+else if (ev.key === "End") next = list[list.length - 1];
+if (!next) return;
+ev.preventDefault();
+state.chart = next.getAttribute("data-chart");
+renderChartTabs(state.result);
+var again = host.querySelector('[data-chart="' + state.chart + '"]');
+if (again && again.focus) again.focus();
+});
+}
 function renderChartTabs(result) {
 var host = $("solver-chart-tabs"); if (!host) return;
 var tabs = chartTabsFor(result);
 if (!tabs.length) { host.innerHTML = ""; drawChart(); return; }
 if (!tabs.some(function (t) { return t[0] === state.chart; })) state.chart = tabs[0][0];
-host.innerHTML = tabs.map(function (t) { return '<button type="button" data-chart="' + t[0] + '" class="' + (state.chart === t[0] ? "active" : "") + '">' + esc(t[1]) + "</button>"; }).join("");
+host.innerHTML = tabs.map(function (t) {
+var on = state.chart === t[0];
+return '<button type="button" data-chart="' + t[0] + '" role="tab" aria-selected="' + (on ? "true" : "false") +
+'" tabindex="' + (on ? "0" : "-1") + '" class="' + (on ? "active" : "") + '">' + esc(t[1]) + "</button>";
+}).join("");
 Array.prototype.forEach.call(host.querySelectorAll("[data-chart]"), function (b) {
 b.addEventListener("click", function () { state.chart = b.getAttribute("data-chart"); renderChartTabs(result); drawChart(); });
 });
+bindChartTabKeys(host);
 drawChart();
 }
 function drawChart() {
@@ -6926,6 +6954,21 @@ reader.readAsText(file);
 function bind() {
 Array.prototype.forEach.call(document.querySelectorAll("[data-solver-mode]"), function (b) {
 b.addEventListener("click", function () { setMode(b.getAttribute("data-solver-mode"), false); });
+});
+var modesBar = $("solver-modes");
+if (modesBar) modesBar.addEventListener("keydown", function (ev) {
+var list = Array.prototype.slice.call(modesBar.querySelectorAll("[data-solver-mode]"));
+var at = list.indexOf(document.activeElement);
+if (at < 0) return;
+var next = null;
+if (ev.key === "ArrowRight") next = list[(at + 1) % list.length];
+else if (ev.key === "ArrowLeft") next = list[(at - 1 + list.length) % list.length];
+else if (ev.key === "Home") next = list[0];
+else if (ev.key === "End") next = list[list.length - 1];
+if (!next) return;
+ev.preventDefault();
+setMode(next.getAttribute("data-solver-mode"), false);
+if (next.focus) next.focus();
 });
 $("solver-run").addEventListener("click", parseAndRun);
 $("solver-example").addEventListener("click", function () {

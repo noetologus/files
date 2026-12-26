@@ -255,11 +255,15 @@
     frame.src = standUrl(node);
     overlay.classList.add("open");
     document.body.classList.add("stand-open");
+    /* L3 (R-5.6): the overlay is aria-modal, so focus is trapped inside it and
+       returned to the node that opened it on close. */
+    if (U.A11y) U.A11y.trap(overlay, { onClose: closeStand });
   }
 
   function closeStand() {
     var overlay = $("#stand-overlay"), frame = $("#stand-frame");
     if (!overlay) return;
+    if (U.A11y) U.A11y.release(overlay);
     if (frame && frame.contentWindow) {
       try { frame.contentWindow.postMessage({ type: "u3ve:pause", payload: {} }, location.origin); } catch (e) {}
     }

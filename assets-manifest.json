@@ -11,19 +11,19 @@
       "sha256": "0c098664ecd1c49b97cf9d6551d2e1185fd0ea31124be8923689447e6a1b8680"
     },
     {
-      "bytes": 4275939,
+      "bytes": 4275994,
       "path": "u3ve-synthesis-standalone.html",
-      "sha256": "ba3f7ca3a3e8e04cf5454c1feb14f68943c92cda02a078b07a8e2dcd33a4fbd6"
+      "sha256": "2fe277fa2917d35cbf611e00ab6b38f2ffe246809fa4d79b5d019c17e656aa89"
     },
     {
-      "bytes": 1601301,
+      "bytes": 1602142,
       "path": "u3ve-nexus-standalone.html",
-      "sha256": "3a74474da04b85f3899e225f29e4a3c0573bbbff42bc622e7160b8e282f31b6e"
+      "sha256": "0ff150509acee179881ac1f46c15c910bd9382e15bd4a9e567842bc005e6e873"
     },
     {
-      "bytes": 1040479,
+      "bytes": 1042493,
       "path": "u3ve-solver-standalone.html",
-      "sha256": "e5ef72735a347728046f95616db852c6edae741f780d453c6c9f268208d30328"
+      "sha256": "e2ec950dc736c1c2ffb31444b8b62c75683b1d30f16f5538baf0f7d230c12ead"
     }
   ],
   "loaded_by_any_page": [
@@ -436,12 +436,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 24501,
+      "bytes": 24741,
       "pages": [
         "atlas.html"
       ],
       "path": "assets/atlas/atlas.js",
-      "sha256": "f05959e7066f78ed41a9bd9ccf9bb22c527b12f838475f0df94b3aaccf039ba8"
+      "sha256": "af37618279f5d216272a493779cc54c77e363d4749c9ac9c2cd375f6ec1ed2d1"
     },
     {
       "artifacts": [
@@ -1140,12 +1140,12 @@
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 31310,
+      "bytes": 32348,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/mathesis/ui.js",
-      "sha256": "47aeaae8538ef7d88a7ecdda4e4377a18e9078d696b43e3c62c95e3fa4b93b67"
+      "sha256": "37968af44ded078071ddad4c41193607ee3fd6e44e2b2e6f7c2fd4c04e584cf1"
     },
     {
       "artifacts": [],
@@ -1326,12 +1326,12 @@
       "artifacts": [
         "u3ve-nexus-standalone.html"
       ],
-      "bytes": 36967,
+      "bytes": 38132,
       "pages": [
         "nexus.html"
       ],
       "path": "assets/nexus/ui.js",
-      "sha256": "734bab5eaea695773d2423a2e935bdd766294b30bc58c52ad9e5f4fa2ebc17cf"
+      "sha256": "db9f6d086710bf7b5e4e2171454f872b1afe92bcaa8b091785d45d8cddeb7d76"
     },
     {
       "artifacts": [
@@ -1563,12 +1563,12 @@
       "artifacts": [
         "u3ve-solver-standalone.html"
       ],
-      "bytes": 53828,
+      "bytes": 56080,
       "pages": [
         "solver.html"
       ],
       "path": "assets/solver/solver-ui.js",
-      "sha256": "5fe8ed6cc0cc134d53d63621935b44ff9aa3b5ee02f99025a2e948d65720d2da"
+      "sha256": "4ecf8e23008f5835cace9b841ef6cd42addef538ad6a97060f9b8b3ee93f4d9b"
     },
     {
       "artifacts": [],
@@ -2099,6 +2099,7 @@
       ],
       "bytes": 2869,
       "pages": [
+        "atlas.html",
         "index.html"
       ],
       "path": "assets/ui/a11y.js",

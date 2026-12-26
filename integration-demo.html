@@ -198,6 +198,7 @@
   function nodeName(id) { return T("demo." + id); }
   var current = "energy";
   var controller = null;
+  var opener = null;
 
   function standUrl(node) {
     return U3VE.Bridge.createUrl("u3ve-standalone.html", { embed: true, node: node, catalog: true, locale: U3VE.I18N ? U3VE.I18N.lang() : "en", theme: U3VE.Theme ? U3VE.Theme.current() : undefined });
@@ -207,6 +208,7 @@
     title.textContent = T("demo.mathModels") + " · " + nodeName(current);
     openTab.href = standUrl(current);
     live.textContent = T("demo.loading");
+    opener = document.activeElement;
     modal.hidden = false;
     if (controller) controller.destroy();
     controller = U3VE.Bridge.connect(frame, {
@@ -235,6 +237,7 @@
   function close() {
     if (controller) { try { controller.pause(); } catch (e) {} controller.destroy(); controller = null; }
     modal.hidden = true;
+    if (opener && opener.focus) { try { opener.focus(); } catch (e) {} }
     setTimeout(function () { frame.src = "about:blank"; }, 250);
   }
 
@@ -251,7 +254,21 @@
   });
   document.getElementById("close").addEventListener("click", close);
   modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) close(); });
+  document.addEventListener("keydown", function (e) {
+    if (modal.hidden) return;
+    if (e.key === "Escape") { close(); return; }
+    /* L3 (R-5.6): the modal is aria-modal, so Tab must stay inside it */
+    if (e.key !== "Tab") return;
+    var card = modal.querySelector(".modal-card") || modal;
+    var list = Array.prototype.slice.call(card.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+      .filter(function (el) { return el.offsetWidth || el.offsetHeight || el.getClientRects().length; });
+    if (!list.length) { e.preventDefault(); return; }
+    var first = list[0], last = list[list.length - 1];
+    var inside = card.contains(document.activeElement);
+    if (e.shiftKey && (!inside || document.activeElement === first)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus(); }
+  });
 })();
 </script>
 </body>

@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.lint/1.0",
- "at": "2026-12-26T08:36:33.975Z",
+ "at": "2026-12-26T10:06:35.348Z",
  "checks": [
   {
    "id": "ARCH-01",
@@ -8,7 +8,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "ARCH DEPS PASSED · 176 modules, 3 internal edge(s)",
-   "durationMs": 897
+   "durationMs": 924
   },
   {
    "id": "ARCH-02",
@@ -16,7 +16,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "ARCH CYCLES PASSED · 176 modules, 0 cycle(s)",
-   "durationMs": 905
+   "durationMs": 927
   },
   {
    "id": "CODE-04",
@@ -24,7 +24,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECRET SCAN PASSED · no token-shaped secrets in shipped files",
-   "durationMs": 68
+   "durationMs": 70
   },
   {
    "id": "CODE-05",
@@ -32,7 +32,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "COMPLEXITY REPORT · 765 warning(s) · artifacts/complexity-report.json",
-   "durationMs": 1085
+   "durationMs": 1093
   },
   {
    "id": "MOD-04",
@@ -40,7 +40,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "LOC BUDGET PASSED",
-   "durationMs": 37
+   "durationMs": 34
   },
   {
    "id": "SEC-HTML",
@@ -48,7 +48,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECURITY CHECK PASSED · 0 reviewable warning(s)",
-   "durationMs": 367
+   "durationMs": 352
   },
   {
    "id": "UI-03",
@@ -56,7 +56,31 @@
    "rc": 0,
    "status": "PASS",
    "detail": "UI-BINDING CHECK PASSED · 15 checks",
-   "durationMs": 309
+   "durationMs": 306
+  },
+  {
+   "id": "UI-04",
+   "file": "keyboard-nav.js",
+   "rc": 0,
+   "status": "PASS",
+   "detail": "KEYBOARD-NAV PASSED · 11 page(s), tablists keyboard-reachable",
+   "durationMs": 132
+  },
+  {
+   "id": "UI-05",
+   "file": "focus-management.js",
+   "rc": 0,
+   "status": "PASS",
+   "detail": "FOCUS-MANAGEMENT PASSED · 11 page(s), dialogs trap and return focus",
+   "durationMs": 109
+  },
+  {
+   "id": "L4-01",
+   "file": "certificate-replay.js",
+   "rc": 0,
+   "status": "PASS",
+   "detail": "CERTIFICATE REPLAY PASSED · identical verdicts on two machines · artifacts/certificate-replay.json",
+   "durationMs": 503
   }
  ],
  "failed": 0

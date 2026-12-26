@@ -198,7 +198,11 @@
     if (!MODES[mode]) return;
     state.mode = mode;
     Array.prototype.forEach.call(document.querySelectorAll("[data-solver-mode]"), function (b) {
-      b.classList.toggle("active", b.getAttribute("data-solver-mode") === mode);
+      var on = b.getAttribute("data-solver-mode") === mode;
+      b.classList.toggle("active", on);
+      /* L3 (R-5.6): the mode bar is a tablist — ARIA and roving tabindex follow the mode */
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.setAttribute("tabindex", on ? "0" : "-1");
     });
     var hint = $("solver-mode-hint"); if (hint) hint.textContent = MODES[mode].hint;
     if (!loadExample && state.ready) {
@@ -586,15 +590,43 @@
     if (result.duals || result.reducedCosts) tabs.push(["duals", "Duals"]);
     return tabs;
   }
+  /* L3 (R-5.6): the chart tabs are rebuilt on every run, so the key handler lives on
+     the host (which survives the innerHTML swap). */
+  function bindChartTabKeys(host) {
+    if (!host || host._keysBound) return;
+    host._keysBound = true;
+    host.addEventListener("keydown", function (ev) {
+      var list = Array.prototype.slice.call(host.querySelectorAll("[data-chart]"));
+      var at = list.indexOf(document.activeElement);
+      if (at < 0) return;
+      var next = null;
+      if (ev.key === "ArrowRight") next = list[(at + 1) % list.length];
+      else if (ev.key === "ArrowLeft") next = list[(at - 1 + list.length) % list.length];
+      else if (ev.key === "Home") next = list[0];
+      else if (ev.key === "End") next = list[list.length - 1];
+      if (!next) return;
+      ev.preventDefault();
+      state.chart = next.getAttribute("data-chart");
+      renderChartTabs(state.result);
+      var again = host.querySelector('[data-chart="' + state.chart + '"]');
+      if (again && again.focus) again.focus();
+    });
+  }
+
   function renderChartTabs(result) {
     var host = $("solver-chart-tabs"); if (!host) return;
     var tabs = chartTabsFor(result);
     if (!tabs.length) { host.innerHTML = ""; drawChart(); return; }
     if (!tabs.some(function (t) { return t[0] === state.chart; })) state.chart = tabs[0][0];
-    host.innerHTML = tabs.map(function (t) { return '<button type="button" data-chart="' + t[0] + '" class="' + (state.chart === t[0] ? "active" : "") + '">' + esc(t[1]) + "</button>"; }).join("");
+    host.innerHTML = tabs.map(function (t) {
+      var on = state.chart === t[0];
+      return '<button type="button" data-chart="' + t[0] + '" role="tab" aria-selected="' + (on ? "true" : "false") +
+        '" tabindex="' + (on ? "0" : "-1") + '" class="' + (on ? "active" : "") + '">' + esc(t[1]) + "</button>";
+    }).join("");
     Array.prototype.forEach.call(host.querySelectorAll("[data-chart]"), function (b) {
       b.addEventListener("click", function () { state.chart = b.getAttribute("data-chart"); renderChartTabs(result); drawChart(); });
     });
+    bindChartTabKeys(host);
     drawChart();
   }
 
@@ -719,6 +751,22 @@
   function bind() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-solver-mode]"), function (b) {
       b.addEventListener("click", function () { setMode(b.getAttribute("data-solver-mode"), false); });
+    });
+    /* L3 (R-5.6): the mode bar is a tablist, so arrows move the selection like click */
+    var modesBar = $("solver-modes");
+    if (modesBar) modesBar.addEventListener("keydown", function (ev) {
+      var list = Array.prototype.slice.call(modesBar.querySelectorAll("[data-solver-mode]"));
+      var at = list.indexOf(document.activeElement);
+      if (at < 0) return;
+      var next = null;
+      if (ev.key === "ArrowRight") next = list[(at + 1) % list.length];
+      else if (ev.key === "ArrowLeft") next = list[(at - 1 + list.length) % list.length];
+      else if (ev.key === "Home") next = list[0];
+      else if (ev.key === "End") next = list[list.length - 1];
+      if (!next) return;
+      ev.preventDefault();
+      setMode(next.getAttribute("data-solver-mode"), false);
+      if (next.focus) next.focus();
     });
     $("solver-run").addEventListener("click", parseAndRun);
     $("solver-example").addEventListener("click", function () {

@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-26T10:06:35.338Z",
+  "checks": 25,
+  "failed": 0,
+  "schema": "u3ve.certificate-replay/1.0",
+  "cases": [
+    {
+      "id": "linear",
+      "mode": "solve",
+      "status": "solved",
+      "objective": null,
+      "verdict": "verified",
+      "digest": "c3a63bc9",
+      "identical": true
+    },
+    {
+      "id": "lp",
+      "mode": "optimize",
+      "status": "optimal-found",
+      "objective": 30,
+      "verdict": "verified",
+      "digest": "f433488e",
+      "identical": true
+    },
+    {
+      "id": "nlp",
+      "mode": "optimize",
+      "status": "optimal-found",
+      "objective": 75.00000000241523,
+      "verdict": "verified",
+      "digest": "af38bbcb",
+      "identical": true
+    },
+    {
+      "id": "infeasible",
+      "mode": "optimize",
+      "status": "infeasible",
+      "objective": 1.9999999999712443,
+      "verdict": "rejected",
+      "digest": "6cde863d",
+      "identical": true
+    }
+  ]
+}

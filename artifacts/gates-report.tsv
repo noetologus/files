@@ -1,4 +1,4 @@
-lint-all	PASS	0	LINT REPORT · 7 checks, 0 blocking failure(s) · artifacts/lint-report.json
+lint-all	PASS	0	LINT REPORT · 10 checks, 0 blocking failure(s) · artifacts/lint-report.json
 v31-constructor	PASS	0	PASS test_v31_constructor · 0 failure(s)
 v32-semantic	PASS	0	PASS test_v32_semantic · 0 failure(s)
 v32-adequacy	PASS	0	PASS test_v32_adequacy · 0 failure(s)
@@ -6,8 +6,8 @@ v32-llm-quality	PASS	0	PASS test_v32_llm_quality · 0 failure(s)
 v32-refs	PASS	0	PASS test_v32_refs · 0 failure(s)
 v32-tabs	PASS	0	PASS test_v32_tabs · 0 failure(s)
 complexity-ratchet	PASS	0	COMPLEXITY REPORT · 765 warning(s) · artifacts/complexity-report.json
-complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 183, new debt 0)
-dist-parity	PASS	0	DIST PARITY PASSED · 12 named modules, 345 referenced assets, fresh build identical · dist manifest 9e5d0c887498
+complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 184, new debt 0)
+dist-parity	PASS	0	DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 7bd5fa2c3c75
 error-codes	PASS	0	ERROR CODE GATE PASSED · 15 codes documented and raised · no gaps in H-01…H-15 · test sentinels outside the vocabulary: H-99
 uncovered-module	PASS	0	UNCOVERED MODULE GATE PASSED · 173/173 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/semantic.js
 perf-budget	PASS	0	PERF BUDGET GATE PASSED · 17 pages within ceiling · heaviest synthesis.html 3650.3 KiB raw / 913.8 KiB gzip
@@ -21,7 +21,7 @@ tab-integrity	PASS	0	TAB INTEGRITY PASSED
 op-coverage	PASS	0	OP COVERAGE PASSED · every op kind has UI and test
 version-parity	PASS	0	VERSION PARITY PASSED · 32.3.0 (release v32)
 coverage	PASS	0	COVERAGE GATE PASSED · artifacts/coverage.json
-build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 823 files · 32.3.0
+build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 831 files · 32.3.0
 lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
 v21-tests	PASS	0	125 passed, 0 failed
 solver-plus	PASS	0	solver plus: certificate carries entity classes with the rule behind each class
@@ -31,8 +31,8 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 213 ms
-audit-static	PASS	0	STATIC AUDIT PASSED · 89 warning(s) recorded for the audit
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 203 ms
+audit-static	PASS	0	STATIC AUDIT PASSED · 97 warning(s) recorded for the audit
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 284 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 207 files carry a content-hash ?v=
 security	PASS	0	SECURITY CHECK PASSED · 0 reviewable warning(s)
@@ -77,19 +77,19 @@ wb-export	PASS	0	12/12 checks passed
 wb-s1	PASS	0	12/12 checks passed
 wb-m2	PASS	0	18/18 checks passed
 wb-m3	PASS	0	23/23 checks passed
-v301-hardening	FAIL	1	Node.js v24.22.2
+v301-hardening	PASS	0	V30.1 HARDENING · 11 checks passed
 llm-qwen	PASS	0	V30.1 QWEN · 20/20 checks passed
 llm-relay	PASS	0	V30.1 RELAY · 6/6 checks passed
 llm-handoff-v304	PASS	0	V30.4 HANDOFF LLM · 35/35 checks passed
 standalone fresh (index)	PASS	0	[OK] u3ve-standalone.html is fresh (3458.8 KiB)
-standalone fresh (synthesis)	PASS	0	[OK] u3ve-synthesis-standalone.html is fresh (4175.7 KiB)
-standalone fresh (nexus)	PASS	0	[OK] u3ve-nexus-standalone.html is fresh (1563.8 KiB)
-standalone fresh (solver)	PASS	0	[OK] u3ve-solver-standalone.html is fresh (1016.1 KiB)
-standalone fresh (solver plus)	PASS	0	[OK] u3ve-solver-plus-standalone.html is fresh (6619.1 KiB)
-package manifest + coverage	FAIL	1	PACKAGE CHECK FAILED · 1 problem(s)
-archive completeness	FAIL	1	[FAIL] archive-check: no archives found for this tree (expected u3ve-model-stand-v32.zip, u3ve-solver-plus-v32.zip; run python3 tools/package.py)
+standalone fresh (synthesis)	PASS	0	[OK] u3ve-synthesis-standalone.html is fresh (4175.8 KiB)
+standalone fresh (nexus)	PASS	0	[OK] u3ve-nexus-standalone.html is fresh (1564.6 KiB)
+standalone fresh (solver)	PASS	0	[OK] u3ve-solver-standalone.html is fresh (1018.1 KiB)
+standalone fresh (solver plus)	PASS	0	[OK] u3ve-solver-plus-standalone.html is fresh (6621.0 KiB)
+package manifest + coverage	PASS	0	PACKAGE CHECK PASSED · 176 js modules with sha256, 5 artifacts fresh
+archive completeness	PASS	0	ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete
 deploy tree links	PASS	0	DEPLOY CHECK PASSED
-deploy-check	PASS	0	DEPLOY CHECK PASSED · 429 local references, 17 page(s), manifest complete
-deploy tree fresh	PASS	0	DEPLOY FRESHNESS PASSED · 291 files match a fresh build
+deploy-check	PASS	0	DEPLOY CHECK PASSED · 430 local references, 17 page(s), manifest complete
+deploy tree fresh	PASS	0	DEPLOY FRESHNESS PASSED · 293 files match a fresh build
 embed bundle freshness	PASS	0	[OK] u3ve-embed.js is fresh (127958 bytes)
 browser gates	SKIP	0	--fast given, 19 gates not run

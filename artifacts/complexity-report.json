@@ -55,6 +55,13 @@
       "lines": 1679
     },
     {
+      "file": "assets/solver/solver-ui.js",
+      "line": 4,
+      "name": "(anonymous)",
+      "complexity": 588,
+      "lines": 878
+    },
+    {
       "file": "assets/data/core.js",
       "line": 5,
       "name": "(anonymous)",
@@ -67,13 +74,6 @@
       "name": "(anonymous)",
       "complexity": 572,
       "lines": 793
-    },
-    {
-      "file": "assets/solver/solver-ui.js",
-      "line": 4,
-      "name": "(anonymous)",
-      "complexity": 566,
-      "lines": 830
     },
     {
       "file": "assets/atlas/atlas-synth.js",

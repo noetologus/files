@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<title>keyboard fixture · good</title></head>
+<body>
+<div role="tablist" aria-label="Fixture tabs">
+  <button type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="p1" data-tab="a">A</button>
+  <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="p2" data-tab="b">B</button>
+</div>
+<section id="p1" role="tabpanel">a</section>
+<section id="p2" role="tabpanel">b</section>
+<script>
+/* Keyboard fixture · good: the tablist answers arrows/Home/End and moves focus. */
+(function () {
+  "use strict";
+  var bar = document.querySelector('[role="tablist"]');
+  if (!bar) return;
+  bar.addEventListener("keydown", function (ev) {
+    var list = Array.prototype.slice.call(bar.querySelectorAll('[role="tab"]'));
+    var at = list.indexOf(document.activeElement);
+    if (at < 0) return;
+    var next = null;
+    if (ev.key === "ArrowRight") next = list[(at + 1) % list.length];
+    else if (ev.key === "ArrowLeft") next = list[(at - 1 + list.length) % list.length];
+    else if (ev.key === "Home") next = list[0];
+    else if (ev.key === "End") next = list[list.length - 1];
+    if (!next) return;
+    ev.preventDefault();
+    list.forEach(function (b) {
+      var on = b === next;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.setAttribute("tabindex", on ? "0" : "-1");
+    });
+    next.focus();
+  });
+})();
+</script>
+</body></html>

@@ -1,12 +1,12 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-26T08:38:26.253679+00:00",
+ "at": "2026-12-26T10:08:33.088544+00:00",
  "gates": [
   {
    "gate": "lint-all",
    "status": "PASS",
    "rc": 0,
-   "detail": "LINT REPORT · 7 checks, 0 blocking failure(s) · artifacts/lint-report.json"
+   "detail": "LINT REPORT · 10 checks, 0 blocking failure(s) · artifacts/lint-report.json"
   },
   {
    "gate": "v31-constructor",
@@ -54,13 +54,13 @@
    "gate": "complexity-owned",
    "status": "PASS",
    "rc": 0,
-   "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 183, new debt 0)"
+   "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 184, new debt 0)"
   },
   {
    "gate": "dist-parity",
    "status": "PASS",
    "rc": 0,
-   "detail": "DIST PARITY PASSED · 12 named modules, 345 referenced assets, fresh build identical · dist manifest 9e5d0c887498"
+   "detail": "DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 7bd5fa2c3c75"
   },
   {
    "gate": "error-codes",
@@ -144,7 +144,7 @@
    "gate": "build-manifest",
    "status": "PASS",
    "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 823 files · 32.3.0"
+   "detail": "BUILD MANIFEST CHECK PASSED · 831 files · 32.3.0"
   },
   {
    "gate": "lint",
@@ -204,13 +204,13 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 213 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 203 ms"
   },
   {
    "gate": "audit-static",
    "status": "PASS",
    "rc": 0,
-   "detail": "STATIC AUDIT PASSED · 89 warning(s) recorded for the audit"
+   "detail": "STATIC AUDIT PASSED · 97 warning(s) recorded for the audit"
   },
   {
    "gate": "interface",
@@ -478,9 +478,9 @@
   },
   {
    "gate": "v301-hardening",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "Node.js v24.22.2"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "V30.1 HARDENING · 11 checks passed"
   },
   {
    "gate": "llm-qwen",
@@ -510,37 +510,37 @@
    "gate": "standalone fresh (synthesis)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-synthesis-standalone.html is fresh (4175.7 KiB)"
+   "detail": "[OK] u3ve-synthesis-standalone.html is fresh (4175.8 KiB)"
   },
   {
    "gate": "standalone fresh (nexus)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-nexus-standalone.html is fresh (1563.8 KiB)"
+   "detail": "[OK] u3ve-nexus-standalone.html is fresh (1564.6 KiB)"
   },
   {
    "gate": "standalone fresh (solver)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-solver-standalone.html is fresh (1016.1 KiB)"
+   "detail": "[OK] u3ve-solver-standalone.html is fresh (1018.1 KiB)"
   },
   {
    "gate": "standalone fresh (solver plus)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-solver-plus-standalone.html is fresh (6619.1 KiB)"
+   "detail": "[OK] u3ve-solver-plus-standalone.html is fresh (6621.0 KiB)"
   },
   {
    "gate": "package manifest + coverage",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "PACKAGE CHECK FAILED · 1 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PACKAGE CHECK PASSED · 176 js modules with sha256, 5 artifacts fresh"
   },
   {
    "gate": "archive completeness",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "[FAIL] archive-check: no archives found for this tree (expected u3ve-model-stand-v32.zip, u3ve-solver-plus-v32.zip; run python3 tools/package.py)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete"
   },
   {
    "gate": "deploy tree links",
@@ -552,13 +552,13 @@
    "gate": "deploy-check",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEPLOY CHECK PASSED · 429 local references, 17 page(s), manifest complete"
+   "detail": "DEPLOY CHECK PASSED · 430 local references, 17 page(s), manifest complete"
   },
   {
    "gate": "deploy tree fresh",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEPLOY FRESHNESS PASSED · 291 files match a fresh build"
+   "detail": "DEPLOY FRESHNESS PASSED · 293 files match a fresh build"
   },
   {
    "gate": "embed bundle freshness",
@@ -573,6 +573,6 @@
    "detail": "--fast given, 19 gates not run"
   }
  ],
- "failed": 3,
+ "failed": 0,
  "skipped": 1
 }

@@ -281,3 +281,39 @@ b1b483c) и `-167959795.2800001` на текущем. Гейт не ослабл
 структурные (coverage closed/100%, нет ложных optimal, каждый отказ назван), а не
 числовые, поэтому смена чисел корпуса его не ломает, но смена состава отказов —
 может. Кандидат в тот же пиннинг, если покраснеет.
+
+
+### M3 (частично): L3/L4-линтеры — R-5.6, R-5.7 ЗАКРЫТЫ
+
+Инструменты (все BLOCK в `lint-all.js`, артефакт `artifacts/lint-report.json`):
+- `tools/keyboard-nav.js` (UI-04): tablist — `role=tab` у детей, `aria-selected`,
+  roving tabindex (один Tab-стоп на tablist), обработка ArrowRight/ArrowLeft в
+  скриптах страницы, запрет положительного `tabindex`, `aria-controls` резолвится.
+- `tools/focus-management.js` (UI-05): `aria-modal` имеет accessible name, страница
+  несёт focus-trap (A11y.trap или свой Tab-handler), Escape, возврат фокуса,
+  `role=dialog` без `aria-modal` не допускается, диалог не внутри `aria-hidden`.
+- `tools/certificate-replay.js` (L4-01): две независимые vm-песочницы (разный
+  порядок загрузки модулей) → сертификаты байт-идентичны (canonical JSON из
+  `assets/hash.js`), digest равен, verify пересчитывает тот же вердикт; infeasible
+  воспроизводится как rejected. 4 кейса: linear/lp/nlp/infeasible; 25/25.
+
+Найденные и исправленные дефекты (линтеры сначала покраснели):
+- `mathesis.html` вкладки: не было `role=tab`/`aria-selected`/tabindex и клавиатуры;
+- `nexus.html` вкладки: не было roving tabindex (I-5) и Arrow-навигации;
+- `solver.html` режимы и chart-tabs: без `role=tab`/`aria-selected` и клавиатуры;
+- `synthesis.html`/`solver.html`: roving tabindex;
+- `atlas.html` overlay (`role=dialog aria-modal`) — не было focus-trap и возврата фокуса
+  (`assets/ui/a11y.js` теперь подключён, `U.A11y.trap/release`);
+- `integration-demo.html` модалка — не было Tab-trap, Escape возврата фокуса.
+
+Фикстуры (§10): `tests/fixtures/keyboard/{good,bad}` и `tests/fixtures/focus/{good,bad}`;
+тест `tests/unit/test_v325_linters.py` (7 проверок, good PASS / bad FAIL по кодам правил).
+
+Побочное: фикстуры ловились `security-check` (нет CSP) и `audit-static` (mode 600 /
+неверсионированный `assets/...js` в fixture) — исправлено (CSP в фикстурах, инлайн
+скриптов в good-фикстурах, `chmod 644` новым инструментам).
+
+`gates.sh --fast` после пересборки (standalone → dist → manifest → package):
+**ALL GATES PASSED** (95 гейтов, failed 0, skipped 1 = browser gates).
+ZIP собраны: `u3ve-model-stand-v32.zip`, `u3ve-solver-plus-v32.zip`.
+Требования: 29/40 closed (было 27/40). Осталось 11 pending.

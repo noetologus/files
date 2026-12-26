@@ -54,9 +54,9 @@
 
 <main class="solver-shell" id="solver-main">
   <div class="studio-tabs" id="solver-tabs" role="tablist" aria-label="Solver stages" style="grid-column:1/-1">
-    <button type="button" class="studio-tab" role="tab" data-tab="task" aria-selected="true" aria-controls="solver-panel-task"><b>Task</b><small>what arrived from Synthesis</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="run" aria-selected="false" aria-controls="solver-panel-problem"><b>Solve</b><small>model → answer</small></button>
-    <button type="button" class="studio-tab" role="tab" data-tab="evidence" aria-selected="false" aria-controls="solver-panel-cert"><b>Evidence</b><small>certificate and return</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="task" aria-selected="true" tabindex="0" aria-controls="solver-panel-task"><b>Task</b><small>what arrived from Synthesis</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="run" aria-selected="false" tabindex="-1" aria-controls="solver-panel-problem"><b>Solve</b><small>model → answer</small></button>
+    <button type="button" class="studio-tab" role="tab" data-tab="evidence" aria-selected="false" tabindex="-1" aria-controls="solver-panel-cert"><b>Evidence</b><small>certificate and return</small></button>
   </div>
 
   <section class="card solver-panel" id="solver-panel-task" data-tab-panel="task" aria-labelledby="solver-task-title" style="grid-column:1/-1">
@@ -80,12 +80,12 @@
     <p class="solver-lead">One text, six modes. The parser never executes code; every expression goes through the U3VE AST, every run is reproducible.</p>
 
     <div class="solver-modes" id="solver-modes" role="tablist" aria-label="Solver mode">
-      <button type="button" class="solver-mode active" data-solver-mode="solve"><b>Solve</b><span>equations → x</span></button>
-      <button type="button" class="solver-mode" data-solver-mode="optimize"><b>Optimize</b><span>objective + bounds</span></button>
-      <button type="button" class="solver-mode" data-solver-mode="simulate"><b>Simulate</b><span>ODE trajectories</span></button>
-      <button type="button" class="solver-mode" data-solver-mode="estimate"><b>Estimate</b><span>fit parameters</span></button>
-      <button type="button" class="solver-mode" data-solver-mode="analyze"><b>Analyze</b><span>rank · roots · sensitivity</span></button>
-      <button type="button" class="solver-mode" data-solver-mode="explore"><b>Explore</b><span>sweep a variable</span></button>
+      <button type="button" class="solver-mode active" role="tab" aria-selected="true" tabindex="0" data-solver-mode="solve"><b>Solve</b><span>equations → x</span></button>
+      <button type="button" class="solver-mode" role="tab" aria-selected="false" tabindex="-1" data-solver-mode="optimize"><b>Optimize</b><span>objective + bounds</span></button>
+      <button type="button" class="solver-mode" role="tab" aria-selected="false" tabindex="-1" data-solver-mode="simulate"><b>Simulate</b><span>ODE trajectories</span></button>
+      <button type="button" class="solver-mode" role="tab" aria-selected="false" tabindex="-1" data-solver-mode="estimate"><b>Estimate</b><span>fit parameters</span></button>
+      <button type="button" class="solver-mode" role="tab" aria-selected="false" tabindex="-1" data-solver-mode="analyze"><b>Analyze</b><span>rank · roots · sensitivity</span></button>
+      <button type="button" class="solver-mode" role="tab" aria-selected="false" tabindex="-1" data-solver-mode="explore"><b>Explore</b><span>sweep a variable</span></button>
     </div>
     <p class="solver-mode-hint" id="solver-mode-hint">Find x from equations and constraints. Linear, nonlinear, square and least-squares systems.</p>
 
@@ -219,6 +219,6 @@
 <script src="assets/engines/engine-registry.js?v=f124a3e8d3"></script>
 <script src="assets/solver/solver-charts.js?v=627ad1076f"></script>
 <script src="assets/tabs.js?v=44ea6a5be3"></script>
-<script src="assets/solver/solver-ui.js?v=5fe8ed6cc0"></script>
+<script src="assets/solver/solver-ui.js?v=4ecf8e2300"></script>
 </body>
 </html>

@@ -73,8 +73,9 @@
     $("#nexus-extract").addEventListener("click", extractText);
     $("#nexus-clear-text").addEventListener("click", function () { $("#nexus-text").value = ""; $("#nexus-extract-result").innerHTML = ""; state.extraction = null; });
     $$(".nexus-tab").forEach(function (b) {
-      b.addEventListener("click", function () { state.tab = b.getAttribute("data-tab"); renderTabs(); renderInspector(); });
+      b.addEventListener("click", function () { selectTab(b); });
     });
+    bindTabKeys();
     ["t0", "t1", "dt", "tol"].forEach(function (k) {
       var el = $("#nexus-" + k);
       el.addEventListener("change", function () {
@@ -134,10 +135,41 @@
     var p = U.NexusPresets.presets.filter(function (x) { return x.id === state.model.id; })[0];
     $("#nexus-preset-desc").innerHTML = p ? "<b>" + esc(p.label) + "</b> · " + esc(p.description) : "";
   }
+  /* One owner for the inspector tab selection: class, ARIA and roving tabindex
+     move together (L3, R-5.6). */
+  function selectTab(button) {
+    if (!button) return;
+    state.tab = button.getAttribute("data-tab");
+    renderTabs();
+    renderInspector();
+  }
+
+  /* L3 (R-5.6): arrows/Home/End walk the tablist, moving focus and selection. */
+  function bindTabKeys() {
+    var bar = document.querySelector(".nexus-tabs");
+    if (!bar) return;
+    bar.addEventListener("keydown", function (ev) {
+      var list = Array.prototype.slice.call(bar.querySelectorAll("[data-tab]"));
+      var at = list.indexOf(document.activeElement);
+      if (at < 0) return;
+      var next = null;
+      if (ev.key === "ArrowRight") next = list[(at + 1) % list.length];
+      else if (ev.key === "ArrowLeft") next = list[(at - 1 + list.length) % list.length];
+      else if (ev.key === "Home") next = list[0];
+      else if (ev.key === "End") next = list[list.length - 1];
+      if (!next) return;
+      ev.preventDefault();
+      selectTab(next);
+      next.focus();
+    });
+  }
+
   function renderTabs() {
     $$(".nexus-tab").forEach(function (b) {
       var on = b.getAttribute("data-tab") === state.tab;
       b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false");
+      /* roving tabindex (L3, R-5.6): one Tab stop per tablist, arrows move inside */
+      b.setAttribute("tabindex", on ? "0" : "-1");
     });
   }
 

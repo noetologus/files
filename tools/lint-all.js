@@ -15,7 +15,13 @@ const checks = [
   ["CODE-05", "complexity.js", false],
   ["MOD-04", "loc-budget.js", true],
   ["SEC-HTML", "security-check.js", true],
-  ["UI-03", "ui-binding-check.js", true]
+  ["UI-03", "ui-binding-check.js", true],
+  /* v32 §9 R-5.6 (L3): keyboard navigation and focus management. BLOCK (true):
+     a tablist or a modal that cannot be reached from the keyboard is a defect. */
+  ["UI-04", "keyboard-nav.js", true],
+  ["UI-05", "focus-management.js", true],
+  /* v32 §9 R-5.7 (L4): certificate replay is identical on two machines. BLOCK. */
+  ["L4-01", "certificate-replay.js", true]
 ];
 const rows = [];
 let failed = 0;

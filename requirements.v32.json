@@ -225,8 +225,7 @@
       "text": "keyboard-nav and focus-management linters (L3)",
       "test": "tools/keyboard-nav.js",
       "artifact": "artifacts/lint-report.json",
-      "status": "pending",
-      "why": "no keyboard/focus linter yet; the browser suite checks theme and interfaces but not tab order"
+      "status": "done"
     },
     {
       "id": "R-5.7",
@@ -234,8 +233,7 @@
       "text": "certificate-replay linter (L4)",
       "test": "tools/certificate-replay.js",
       "artifact": "artifacts/lint-report.json",
-      "status": "pending",
-      "why": "SolverCore.verify() recomputes a certificate, but no gate replays it across two machines"
+      "status": "done"
     },
     {
       "id": "R-5.8",

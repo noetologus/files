@@ -1958,12 +1958,12 @@ display: none;
       <div class="mg-sub" id="mg-score">score —</div>
     </div>
     <div class="mg-tabs" role="tablist" aria-label="Report sections">
-      <button type="button" class="active" data-tab="overview">Overview</button>
-      <button type="button" data-tab="lexicon">Lexicon</button>
-      <button type="button" data-tab="ontology">Ontology</button>
-      <button type="button" data-tab="causal">Causal</button>
-      <button type="button" data-tab="equations">Equations</button>
-      <button type="button" data-tab="reasoning">Reasoning</button>
+      <button type="button" class="active" role="tab" aria-selected="true" tabindex="0" data-tab="overview">Overview</button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" data-tab="lexicon">Lexicon</button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" data-tab="ontology">Ontology</button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" data-tab="causal">Causal</button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" data-tab="equations">Equations</button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" data-tab="reasoning">Reasoning</button>
     </div>
     <div id="mg-panel"></div>
   </section>
@@ -12555,6 +12555,17 @@ return '<div class="mg-card"><h3>System archetypes</h3>' + (arch || '<div class=
 + '<div class="mg-card"><h3>High-leverage moves</h3>' + (moves || '<div class="mg-empty">No moves.</div>') + '</div>'
 + '<div class="mg-card"><h3>Assumption audit</h3>' + (asm || '<div class="mg-empty">No assumptions yet.</div>') + '</div>';
 }
+function selectTab(button) {
+if (!button) return;
+state.tab = button.getAttribute("data-tab");
+$$(".mg-tabs button").forEach(function (x) {
+var on = x === button;
+x.classList.toggle("active", on);
+x.setAttribute("aria-selected", on ? "true" : "false");
+x.setAttribute("tabindex", on ? "0" : "-1");
+});
+render();
+}
 function render() {
 var panel = $("#mg-panel");
 if (!panel) return;
@@ -12600,8 +12611,7 @@ state.report = report;
 state.tab = "overview";
 var textEl = $("#mg-text");
 if (textEl) textEl.value = report.text || "";
-$$(".mg-tabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === "overview"); });
-render();
+selectTab(document.querySelector('.mg-tabs [data-tab="overview"]'));
 var n = Object.keys(bank.symbols || {}).length, e = (bank.equations || []).length;
 var id = envelope && envelope.envelopeId ? envelope.envelopeId : "local";
 handoffLine("ACCEPTED · " + id + " · from " + ((envelope && envelope.origin && envelope.origin.page) || "Synthesis") + " · " + n + " symbols · " + e + " equations · ladder L" + report.ladder.level + " " + report.ladder.label, "ok");
@@ -12655,8 +12665,7 @@ state.running = true; setStatus("running · phase 1 collect");
 try {
 state.report = U.Mathesis.analyze(text, { depth: $("#mg-depth").value });
 state.tab = "overview";
-$$(".mg-tabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === "overview"); });
-render();
+selectTab(document.querySelector('.mg-tabs [data-tab="overview"]'));
 setStatus("ready · " + state.report.ladder.label + " · level " + state.report.ladder.level);
 toast("Mathesis: " + state.report.ladder.label + " · " + state.report.plan.summary);
 } catch (e) {
@@ -12681,11 +12690,22 @@ run();
 });
 });
 $$(".mg-tabs button").forEach(function (b) {
-b.addEventListener("click", function () {
-state.tab = b.getAttribute("data-tab");
-$$(".mg-tabs button").forEach(function (x) { x.classList.toggle("active", x === b); });
-render();
+b.addEventListener("click", function () { selectTab(b); });
 });
+var bar = document.querySelector(".mg-tabs");
+if (bar) bar.addEventListener("keydown", function (ev) {
+var list = Array.prototype.slice.call(bar.querySelectorAll("[data-tab]"));
+var at = list.indexOf(document.activeElement);
+if (at < 0) return;
+var next = null;
+if (ev.key === "ArrowRight") next = list[(at + 1) % list.length];
+else if (ev.key === "ArrowLeft") next = list[(at - 1 + list.length) % list.length];
+else if (ev.key === "Home") next = list[0];
+else if (ev.key === "End") next = list[list.length - 1];
+if (!next) return;
+ev.preventDefault();
+selectTab(next);
+next.focus();
 });
 $("#mg-copy-report").addEventListener("click", function () { if (state.report) copy(U.Mathesis.toMarkdown(state.report), "Report copied"); });
 $("#mg-copy-bank").addEventListener("click", function () {
@@ -12773,8 +12793,7 @@ getText: function () { return $("#mg-text").value; },
 setReport: function (report) {
 state.report = report;
 state.tab = "overview";
-$$(".mg-tabs button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-tab") === "overview"); });
-render();
+selectTab(document.querySelector('.mg-tabs [data-tab="overview"]'));
 },
 run: run,
 toast: toast,

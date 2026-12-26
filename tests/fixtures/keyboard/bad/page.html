@@ -1,0 +1,13 @@
+<!doctype html>
+<html><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<title>keyboard fixture · bad</title></head>
+<body>
+<div role="tablist" aria-label="Fixture tabs">
+  <button type="button" data-tab="a">A</button>
+  <button type="button" data-tab="b">B</button>
+</div>
+<table tabindex="3"><tr><td>positive tabindex breaks DOM order</td></tr></table>
+<div role="tablist" aria-label="Empty tablist with no builder">
+</div>
+</body></html>
