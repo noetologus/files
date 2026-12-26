@@ -1,0 +1,27 @@
+__pycache__/
+*.pyc
+.venv/
+.venv-dev/
+.data/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+coverage.xml
+.mutmut-cache/
+node_modules/
+dist/
+ci/logs/
+tests/fixtures/generated/*.ttl
+.agent/checkpoints/*.bundle
+
+# runtime data (L0/L1 archive, sqlite, logs)
+var/
+*.db
+*.db-wal
+*.db-shm
+
+# gate run artifacts
+ci/run-*.json
+.mutation-gate.lock
+# мусорный каталог от UOEE_DATA_DIR=None
+None/

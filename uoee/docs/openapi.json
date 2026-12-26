@@ -1,0 +1,4951 @@
+{
+ "components": {
+  "schemas": {
+   "AiModel": {
+    "description": "Запрос ИИ-функции.",
+    "properties": {
+     "function": {
+      "title": "Function",
+      "type": "string"
+     },
+     "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+     },
+     "revision_id": {
+      "title": "Revision Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "function",
+     "revision_id"
+    ],
+    "title": "AiModel",
+    "type": "object"
+   },
+   "AiPipelineModel": {
+    "description": "Конвейер ИИ-функций.",
+    "properties": {
+     "revision_id": {
+      "title": "Revision Id",
+      "type": "string"
+     },
+     "steps": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Steps",
+      "type": "array"
+     }
+    },
+    "required": [
+     "revision_id",
+     "steps"
+    ],
+    "title": "AiPipelineModel",
+    "type": "object"
+   },
+   "Body_create_import_api_v1_imports_post": {
+    "properties": {
+     "file": {
+      "contentMediaType": "application/octet-stream",
+      "format": "binary",
+      "title": "File",
+      "type": "string"
+     },
+     "profile": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile"
+     },
+     "workspace_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workspace Id"
+     }
+    },
+    "required": [
+     "file"
+    ],
+    "title": "Body_create_import_api_v1_imports_post",
+    "type": "object"
+   },
+   "BranchModel": {
+    "description": "Создание ветки.",
+    "properties": {
+     "actor": {
+      "default": "agent",
+      "title": "Actor",
+      "type": "string"
+     },
+     "branch": {
+      "minLength": 1,
+      "title": "Branch",
+      "type": "string"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     }
+    },
+    "required": [
+     "branch"
+    ],
+    "title": "BranchModel",
+    "type": "object"
+   },
+   "BulkModel": {
+    "description": "Массовая правка или метка.",
+    "properties": {
+     "actor": {
+      "default": "agent",
+      "title": "Actor",
+      "type": "string"
+     },
+     "branch": {
+      "default": "main",
+      "title": "Branch",
+      "type": "string"
+     },
+     "fields": {
+      "additionalProperties": true,
+      "title": "Fields",
+      "type": "object"
+     },
+     "tag": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tag"
+     },
+     "uids": {
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "title": "Uids",
+      "type": "array"
+     },
+     "untag": {
+      "default": false,
+      "title": "Untag",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "uids"
+    ],
+    "title": "BulkModel",
+    "type": "object"
+   },
+   "ClusterModel": {
+    "description": "Кластерная операция над выделением.",
+    "properties": {
+     "branch": {
+      "default": "main",
+      "title": "Branch",
+      "type": "string"
+     },
+     "op": {
+      "title": "Op",
+      "type": "string"
+     },
+     "revision_id": {
+      "title": "Revision Id",
+      "type": "string"
+     },
+     "uids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Uids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "revision_id",
+     "op"
+    ],
+    "title": "ClusterModel",
+    "type": "object"
+   },
+   "CompositionModel": {
+    "description": "Запрос композиции.",
+    "properties": {
+     "mode": {
+      "default": "union",
+      "title": "Mode",
+      "type": "string"
+     },
+     "priority": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Priority",
+      "type": "array"
+     },
+     "revision_ids": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Revision Ids",
+      "type": "array"
+     },
+     "sandbox": {
+      "default": false,
+      "title": "Sandbox",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "revision_ids"
+    ],
+    "title": "CompositionModel",
+    "type": "object"
+   },
+   "DecisionModel": {
+    "description": "Решение по кандидату сопоставления.",
+    "properties": {
+     "decision": {
+      "title": "Decision",
+      "type": "string"
+     },
+     "note": {
+      "default": "",
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "required": [
+     "decision"
+    ],
+    "title": "DecisionModel",
+    "type": "object"
+   },
+   "DiffModel": {
+    "description": "Запрос diff.",
+    "properties": {
+     "source_revision_id": {
+      "title": "Source Revision Id",
+      "type": "string"
+     },
+     "target_revision_id": {
+      "title": "Target Revision Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_revision_id",
+     "target_revision_id"
+    ],
+    "title": "DiffModel",
+    "type": "object"
+   },
+   "ElementPatchModel": {
+    "description": "Правка паспорта элемента.",
+    "properties": {
+     "actor": {
+      "default": "agent",
+      "title": "Actor",
+      "type": "string"
+     },
+     "aliases": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Aliases"
+     },
+     "branch": {
+      "default": "main",
+      "title": "Branch",
+      "type": "string"
+     },
+     "comment": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     },
+     "definition": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Definition"
+     },
+     "preferred_label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preferred Label"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     }
+    },
+    "title": "ElementPatchModel",
+    "type": "object"
+   },
+   "ExtractionModel": {
+    "description": "Запрос извлечения.",
+    "properties": {
+     "boundary_policy": {
+      "default": "reference",
+      "title": "Boundary Policy",
+      "type": "string"
+     },
+     "closure_ops": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Closure Ops",
+      "type": "array"
+     },
+     "closure_preset": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closure Preset"
+     },
+     "control_queries": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Control Queries",
+      "type": "array"
+     },
+     "custom": {
+      "additionalProperties": true,
+      "title": "Custom",
+      "type": "object"
+     },
+     "depth": {
+      "default": 1,
+      "title": "Depth",
+      "type": "integer"
+     },
+     "guarantee": {
+      "default": "G1",
+      "title": "Guarantee",
+      "type": "string"
+     },
+     "relation_kinds": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Relation Kinds",
+      "type": "array"
+     },
+     "revision_id": {
+      "title": "Revision Id",
+      "type": "string"
+     },
+     "seeds": {
+      "items": {
+       "$ref": "#/components/schemas/SeedModel"
+      },
+      "title": "Seeds",
+      "type": "array"
+     }
+    },
+    "required": [
+     "revision_id",
+     "seeds"
+    ],
+    "title": "ExtractionModel",
+    "type": "object"
+   },
+   "FeedbackModel": {
+    "description": "Отзыв по справке.",
+    "properties": {
+     "message": {
+      "default": "",
+      "title": "Message",
+      "type": "string"
+     },
+     "page": {
+      "default": "",
+      "title": "Page",
+      "type": "string"
+     },
+     "topic": {
+      "default": "",
+      "title": "Topic",
+      "type": "string"
+     }
+    },
+    "title": "FeedbackModel",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "MatchingModel": {
+    "description": "Запрос сопоставления.",
+    "properties": {
+     "ai_suggestions": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Ai Suggestions",
+      "type": "array"
+     },
+     "source_revision_id": {
+      "title": "Source Revision Id",
+      "type": "string"
+     },
+     "target_revision_id": {
+      "title": "Target Revision Id",
+      "type": "string"
+     },
+     "threshold": {
+      "default": 0.8,
+      "title": "Threshold",
+      "type": "number"
+     }
+    },
+    "required": [
+     "source_revision_id",
+     "target_revision_id"
+    ],
+    "title": "MatchingModel",
+    "type": "object"
+   },
+   "QueryModel": {
+    "description": "Контрольный запрос SPARQL.",
+    "properties": {
+     "body": {
+      "minLength": 1,
+      "title": "Body",
+      "type": "string"
+     },
+     "revision_id": {
+      "title": "Revision Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "revision_id",
+     "body"
+    ],
+    "title": "QueryModel",
+    "type": "object"
+   },
+   "RelationModel": {
+    "description": "Создание связи между элементами.",
+    "properties": {
+     "actor": {
+      "default": "agent",
+      "title": "Actor",
+      "type": "string"
+     },
+     "branch": {
+      "default": "main",
+      "title": "Branch",
+      "type": "string"
+     },
+     "dst": {
+      "title": "Dst",
+      "type": "string"
+     },
+     "kind": {
+      "default": "rel",
+      "title": "Kind",
+      "type": "string"
+     },
+     "predicate": {
+      "minLength": 1,
+      "title": "Predicate",
+      "type": "string"
+     },
+     "properties": {
+      "additionalProperties": true,
+      "title": "Properties",
+      "type": "object"
+     },
+     "src": {
+      "title": "Src",
+      "type": "string"
+     }
+    },
+    "required": [
+     "src",
+     "dst",
+     "predicate"
+    ],
+    "title": "RelationModel",
+    "type": "object"
+   },
+   "RelationPatchModel": {
+    "description": "Правка связи.",
+    "properties": {
+     "actor": {
+      "default": "agent",
+      "title": "Actor",
+      "type": "string"
+     },
+     "branch": {
+      "default": "main",
+      "title": "Branch",
+      "type": "string"
+     },
+     "kind": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kind"
+     },
+     "predicate": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Predicate"
+     },
+     "properties": {
+      "additionalProperties": true,
+      "title": "Properties",
+      "type": "object"
+     }
+    },
+    "title": "RelationPatchModel",
+    "type": "object"
+   },
+   "SeedModel": {
+    "description": "Предикат выделения.",
+    "properties": {
+     "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+     },
+     "predicate": {
+      "description": "Один из: single, multi, rect, lasso, connected_component, community, hierarchy_branch, by_type, by_namespace, by_source, by_depth, semantic_query, sparql, ai_suggestion, depends_on, path, descendants, ancestors, impacted_by_change, by_metadata, by_date, by_confidence, by_relation, by_property",
+      "title": "Predicate",
+      "type": "string"
+     }
+    },
+    "required": [
+     "predicate"
+    ],
+    "title": "SeedModel",
+    "type": "object"
+   },
+   "SettingsModel": {
+    "description": "Настройки интерфейса (хранятся в рабочей области).",
+    "properties": {
+     "values": {
+      "additionalProperties": true,
+      "title": "Values",
+      "type": "object"
+     },
+     "workspace_id": {
+      "default": "ws-default",
+      "title": "Workspace Id",
+      "type": "string"
+     }
+    },
+    "title": "SettingsModel",
+    "type": "object"
+   },
+   "SnapshotModel": {
+    "description": "Снимок модели.",
+    "properties": {
+     "actor": {
+      "default": "agent",
+      "title": "Actor",
+      "type": "string"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     }
+    },
+    "title": "SnapshotModel",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "ValidationModel": {
+    "description": "Запрос валидации.",
+    "properties": {
+     "level": {
+      "default": "L3",
+      "title": "Level",
+      "type": "string"
+     },
+     "mechanisms": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Mechanisms",
+      "type": "array"
+     },
+     "queries": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "title": "Queries",
+      "type": "array"
+     },
+     "revision_id": {
+      "title": "Revision Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "revision_id"
+    ],
+    "title": "ValidationModel",
+    "type": "object"
+   },
+   "WorkspaceModel": {
+    "description": "Создание рабочей области.",
+    "properties": {
+     "name": {
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "settings": {
+      "additionalProperties": true,
+      "title": "Settings",
+      "type": "object"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "WorkspaceModel",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "description": "Universal Ontology Engineering Environment (ТЗ-115)",
+  "title": "UOEE",
+  "version": "1.0.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/v1/adapters": {
+   "get": {
+    "description": "Реестр адаптеров и их возможности.",
+    "operationId": "list_adapters_api_v1_adapters_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response List Adapters Api V1 Adapters Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Adapters",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/ai/approve": {
+   "post": {
+    "description": "Подтверждение предложения ИИ.",
+    "operationId": "ai_approve_api_v1_ai_approve_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Ai Approve Api V1 Ai Approve Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Approve",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/ai/functions": {
+   "get": {
+    "description": "Справочник ИИ-функций.",
+    "operationId": "ai_functions_api_v1_ai_functions_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Ai Functions Api V1 Ai Functions Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Ai Functions",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/ai/pipeline": {
+   "post": {
+    "description": "Конвейер ИИ-функций.",
+    "operationId": "ai_pipeline_api_v1_ai_pipeline_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AiPipelineModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Ai Pipeline Api V1 Ai Pipeline Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Pipeline",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/ai/run": {
+   "post": {
+    "description": "Одна ИИ-функция (журнал + подтверждение для мутирующих).",
+    "operationId": "ai_run_api_v1_ai_run_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AiModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Ai Run Api V1 Ai Run Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ai Run",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/artifacts/{artifact_id}": {
+   "get": {
+    "description": "Module Artifact целиком.",
+    "operationId": "get_artifact_api_v1_artifacts__artifact_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "artifact_id",
+      "required": true,
+      "schema": {
+       "title": "Artifact Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Get Artifact Api V1 Artifacts  Artifact Id  Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Artifact",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/artifacts/{artifact_id}/export": {
+   "get": {
+    "description": "Экспорт Module Artifact вместе с payload.",
+    "operationId": "artifact_export_api_v1_artifacts__artifact_id__export_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "artifact_id",
+      "required": true,
+      "schema": {
+       "title": "Artifact Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Artifact Export Api V1 Artifacts  Artifact Id  Export Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Artifact Export",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/audit": {
+   "get": {
+    "description": "Журнал аудита.",
+    "operationId": "audit_api_v1_audit_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 1000,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Audit Api V1 Audit Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Audit",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/capabilities": {
+   "get": {
+    "description": "Реестр возможностей вне P0 §1.4: порт, секция ТЗ и причина отложения.",
+    "operationId": "deferred_capabilities_api_v1_capabilities_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Deferred Capabilities Api V1 Capabilities Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Deferred Capabilities",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/capabilities/{capability_id}": {
+   "get": {
+    "description": "Паспорт отложенной возможности; вызов самой возможности даёт UOEE-E9010.",
+    "operationId": "deferred_capability_api_v1_capabilities__capability_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "capability_id",
+      "required": true,
+      "schema": {
+       "title": "Capability Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Deferred Capability Api V1 Capabilities  Capability Id  Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Deferred Capability",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/catalog": {
+   "get": {
+    "description": "Каталог: модели, источники, ревизии, артефакты модулей.",
+    "operationId": "catalog_api_v1_catalog_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "workspace_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Workspace Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Catalog Api V1 Catalog Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Catalog",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/composition/preview": {
+   "post": {
+    "description": "Композиция: режимы union/intersection/overlay/priority.",
+    "operationId": "composition_preview_api_v1_composition_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CompositionModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Composition Preview Api V1 Composition Preview Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Composition Preview",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/composition/sandbox": {
+   "post": {
+    "description": "Песочница: 10 артефактов и 8 оценок без изменения продакшна.",
+    "operationId": "composition_sandbox_api_v1_composition_sandbox_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CompositionModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Composition Sandbox Api V1 Composition Sandbox Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Composition Sandbox",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/control-queries": {
+   "get": {
+    "description": "Контрольные запросы.",
+    "operationId": "control_queries_api_v1_control_queries_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 500,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Control Queries Api V1 Control Queries Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Control Queries",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/diff": {
+   "post": {
+    "description": "Семантический diff двух ревизий.",
+    "operationId": "diff_api_v1_diff_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DiffModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Diff Api V1 Diff Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Diff",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/diff/report": {
+   "get": {
+    "description": "Markdown-отчёт сравнения ревизий.",
+    "operationId": "diff_report_api_v1_diff_report_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "source_revision_id",
+      "required": true,
+      "schema": {
+       "title": "Source Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "target_revision_id",
+      "required": true,
+      "schema": {
+       "title": "Target Revision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "text/plain": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Diff Report",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/elements/{uid}/passport": {
+   "get": {
+    "description": "Паспорт §8: семь блоков — идентичность, payload, связи, происхождение,\nвалидация, сопоставление, флаги.",
+    "operationId": "get_passport_api_v1_elements__uid__passport_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "uid",
+      "required": true,
+      "schema": {
+       "title": "Uid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "revision_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Revision Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Get Passport Api V1 Elements  Uid  Passport Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Passport",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/elements/{uid}/provenance": {
+   "get": {
+    "description": "Цепочка происхождения элемента.",
+    "operationId": "trace_api_v1_elements__uid__provenance_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "uid",
+      "required": true,
+      "schema": {
+       "title": "Uid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Trace Api V1 Elements  Uid  Provenance Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Trace",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/export/formats": {
+   "get": {
+    "description": "Доступные форматы экспорта.",
+    "operationId": "export_formats_api_v1_export_formats_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Export Formats Api V1 Export Formats Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Export Formats",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/export/{revision_id}": {
+   "get": {
+    "description": "Экспорт ревизии с проверкой round-trip.",
+    "operationId": "export_api_v1_export__revision_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format_id",
+      "required": false,
+      "schema": {
+       "default": "rdf.turtle",
+       "title": "Format Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "download",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Download",
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Export Api V1 Export  Revision Id  Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Export",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/extraction/apply": {
+   "post": {
+    "description": "Фаза 2: создаёт ревизию модуля и Module Artifact.",
+    "operationId": "extraction_apply_api_v1_extraction_apply_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExtractionModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Extraction Apply Api V1 Extraction Apply Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Extraction Apply",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/extraction/cluster": {
+   "post": {
+    "description": "Кластерные операции над выделением: извлечение, скрытие, ветка, подмодель, разбор зависимостей.",
+    "operationId": "extraction_cluster_api_v1_extraction_cluster_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClusterModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Extraction Cluster Api V1 Extraction Cluster Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Extraction Cluster",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/extraction/options": {
+   "get": {
+    "description": "Справочник: предикаты, замыкания, пресеты, политики, гарантии.",
+    "operationId": "extraction_options_api_v1_extraction_options_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Extraction Options Api V1 Extraction Options Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Extraction Options",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/extraction/preview": {
+   "post": {
+    "description": "Фаза 1: модуль, гарантия, потери, impact — без мутации.",
+    "operationId": "extraction_preview_api_v1_extraction_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExtractionModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Extraction Preview Api V1 Extraction Preview Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Extraction Preview",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/graph/catalog": {
+   "get": {
+    "description": "Уровни детализации, линзы и приёмы масштабирования §9.7.",
+    "operationId": "graph_catalog_api_v1_graph_catalog_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Graph Catalog Api V1 Graph Catalog Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Graph Catalog",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/health": {
+   "get": {
+    "description": "Здоровье сервиса и версия.",
+    "operationId": "health_api_v1_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Health Api V1 Health Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/help/center": {
+   "get": {
+    "description": "Help Center §26.3: девять разделов; глоссарий и клавиши подставляются из контрактов.",
+    "operationId": "help_center_api_v1_help_center_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Q",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Help Center Api V1 Help Center Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Help Center",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/help/demo": {
+   "post": {
+    "description": "Демо-песочница для тура §26.4: отдельная рабочая область, не трогает модели.\n\nПовторный вызов возвращает уже созданную ревизию, чтобы тур не плодил копии.",
+    "operationId": "help_demo_sandbox_api_v1_help_demo_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Help Demo Sandbox Api V1 Help Demo Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Help Demo Sandbox",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/help/errors": {
+   "get": {
+    "description": "Объяснитель ошибок §26.6: статьи по кодам UOEE-Exxxx.",
+    "operationId": "help_errors_api_v1_help_errors_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "code",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Code",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Help Errors Api V1 Help Errors Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Help Errors",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/help/examples": {
+   "get": {
+    "description": "Каталог исполняемых примеров справки (§26.5).",
+    "operationId": "help_examples_api_v1_help_examples_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Help Examples Api V1 Help Examples Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Help Examples",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/help/examples/{example_id}/run": {
+   "post": {
+    "description": "Прогоняет пример справки в изолированной песочнице и возвращает вердикт.",
+    "operationId": "help_example_run_api_v1_help_examples__example_id__run_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "example_id",
+      "required": true,
+      "schema": {
+       "title": "Example Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Help Example Run Api V1 Help Examples  Example Id  Run Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Help Example Run",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/help/feedback": {
+   "post": {
+    "description": "Отзыв по статье справки пишется в аудит.",
+    "operationId": "help_feedback_api_v1_help_feedback_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FeedbackModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Help Feedback Api V1 Help Feedback Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Help Feedback",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/help/glossary": {
+   "get": {
+    "description": "Глоссарий ТЗ из контракта.",
+    "operationId": "glossary_api_v1_help_glossary_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Glossary Api V1 Help Glossary Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Glossary",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/imports": {
+   "post": {
+    "description": "Импорт файла: 13 шагов §7, идемпотентно по Idempotency-Key.",
+    "operationId": "create_import_api_v1_imports_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "Idempotency-Key",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Idempotency-Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_create_import_api_v1_imports_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Create Import Api V1 Imports Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Import",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/imports/{operation_id}": {
+   "get": {
+    "description": "Состояние операции импорта.",
+    "operationId": "get_import_api_v1_imports__operation_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "operation_id",
+      "required": true,
+      "schema": {
+       "title": "Operation Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Get Import Api V1 Imports  Operation Id  Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Import",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/jobs": {
+   "get": {
+    "description": "Список заданий.",
+    "operationId": "list_jobs_api_v1_jobs_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "workspace_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Workspace Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response List Jobs Api V1 Jobs Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Jobs",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/jobs/{job_id}": {
+   "get": {
+    "description": "Состояние задания.",
+    "operationId": "get_job_api_v1_jobs__job_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Get Job Api V1 Jobs  Job Id  Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Job",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/jobs/{job_id}/cancel": {
+   "post": {
+    "description": "Запрашивает отмену фоновой задачи.",
+    "operationId": "cancel_job_api_v1_jobs__job_id__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Cancel Job Api V1 Jobs  Job Id  Cancel Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel Job",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/jobs/{job_id}/events": {
+   "get": {
+    "description": "SSE-поток прогресса задания (poll из БД, без сна в тестах).",
+    "operationId": "job_events_api_v1_jobs__job_id__events_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "maximum": 1000,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Job Events",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/mappings": {
+   "get": {
+    "description": "Список кандидатов сопоставления.",
+    "operationId": "list_mappings_api_v1_mappings_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "revision_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Revision Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "maximum": 1000,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response List Mappings Api V1 Mappings Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Mappings",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/mappings/{mapping_id}/decision": {
+   "post": {
+    "description": "Фиксирует решение по кандидату сопоставления.",
+    "operationId": "mapping_decision_api_v1_mappings__mapping_id__decision_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mapping_id",
+      "required": true,
+      "schema": {
+       "title": "Mapping Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecisionModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Mapping Decision Api V1 Mappings  Mapping Id  Decision Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Mapping Decision",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/matching/decide": {
+   "post": {
+    "description": "Решение по конфликту сопоставления.",
+    "operationId": "matching_decide_api_v1_matching_decide_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Matching Decide Api V1 Matching Decide Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Matching Decide",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/matching/run": {
+   "post": {
+    "description": "Каскад сопоставления S1–S8 с карточками кандидатов.",
+    "operationId": "matching_run_api_v1_matching_run_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MatchingModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Matching Run Api V1 Matching Run Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Matching Run",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/models": {
+   "get": {
+    "description": "Каталог моделей: демо-песочница тура скрыта, пока её не запросят явно.",
+    "operationId": "list_models_api_v1_models_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "workspace_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Workspace Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_demo",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Include Demo",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 500,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response List Models Api V1 Models Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Models",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/models/{model_id}": {
+   "get": {
+    "description": "Карточка модели с ревизиями.",
+    "operationId": "get_model_api_v1_models__model_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Get Model Api V1 Models  Model Id  Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Model",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/models/{model_id}/branches": {
+   "get": {
+    "description": "Ветки модели и их головы.",
+    "operationId": "branches_api_v1_models__model_id__branches_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Branches Api V1 Models  Model Id  Branches Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Branches",
+    "tags": [
+     "edit"
+    ]
+   }
+  },
+  "/api/v1/models/{model_id}/revisions": {
+   "get": {
+    "description": "Список ревизий модели.",
+    "operationId": "list_revisions_api_v1_models__model_id__revisions_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response List Revisions Api V1 Models  Model Id  Revisions Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Revisions",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/operations": {
+   "get": {
+    "description": "Журнал операций.",
+    "operationId": "list_operations_api_v1_operations_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "workspace_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Workspace Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response List Operations Api V1 Operations Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Operations",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/operations/deprecate": {
+   "post": {
+    "description": "Пометка deprecated.",
+    "operationId": "operation_deprecate_api_v1_operations_deprecate_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Operation Deprecate Api V1 Operations Deprecate Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Operation Deprecate",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/operations/filter": {
+   "post": {
+    "description": "Фильтр представления.",
+    "operationId": "operation_filter_api_v1_operations_filter_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Operation Filter Api V1 Operations Filter Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Operation Filter",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/operations/hide": {
+   "post": {
+    "description": "Скрытие: только представление, ревизия не создаётся.",
+    "operationId": "operation_hide_api_v1_operations_hide_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Operation Hide Api V1 Operations Hide Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Operation Hide",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/operations/remove": {
+   "post": {
+    "description": "Удаление: новая ревизия без объектов + отчёт о потерях.",
+    "operationId": "operation_remove_api_v1_operations_remove_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Operation Remove Api V1 Operations Remove Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Operation Remove",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/operations/replace": {
+   "post": {
+    "description": "Замена элемента с таблицей соответствия.",
+    "operationId": "operation_replace_api_v1_operations_replace_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Operation Replace Api V1 Operations Replace Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Operation Replace",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/operations/{operation_id}": {
+   "get": {
+    "description": "Операция с изменениями.",
+    "operationId": "get_operation_api_v1_operations__operation_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "operation_id",
+      "required": true,
+      "schema": {
+       "title": "Operation Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Get Operation Api V1 Operations  Operation Id  Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Operation",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/operations/{operation_id}/cancel": {
+   "post": {
+    "description": "Отмена операции до применения.",
+    "operationId": "cancel_operation_api_v1_operations__operation_id__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "operation_id",
+      "required": true,
+      "schema": {
+       "title": "Operation Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Cancel Operation Api V1 Operations  Operation Id  Cancel Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel Operation",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/operations/{operation_id}/redo": {
+   "post": {
+    "description": "Повторяет отменённую операцию правки на текущей ревизии.",
+    "operationId": "redo_operation_api_v1_operations__operation_id__redo_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "operation_id",
+      "required": true,
+      "schema": {
+       "title": "Operation Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "actor",
+      "required": false,
+      "schema": {
+       "default": "agent",
+       "title": "Actor",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Redo Operation Api V1 Operations  Operation Id  Redo Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Redo Operation",
+    "tags": [
+     "edit"
+    ]
+   }
+  },
+  "/api/v1/operations/{operation_id}/undo": {
+   "post": {
+    "description": "Откат операции: создаёт ревизию с состоянием до правки, историю не удаляет.",
+    "operationId": "undo_operation_api_v1_operations__operation_id__undo_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "operation_id",
+      "required": true,
+      "schema": {
+       "title": "Operation Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "actor",
+      "required": false,
+      "schema": {
+       "default": "agent",
+       "title": "Actor",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Undo Operation Api V1 Operations  Operation Id  Undo Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Undo Operation",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/provenance/verify": {
+   "get": {
+    "description": "Проверка цепочки происхождения.",
+    "operationId": "verify_provenance_api_v1_provenance_verify_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "revision_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Revision Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Verify Provenance Api V1 Provenance Verify Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Verify Provenance",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/query/run": {
+   "post": {
+    "description": "Контрольный SPARQL-запрос по ревизии.",
+    "operationId": "run_query_endpoint_api_v1_query_run_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/QueryModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Run Query Endpoint Api V1 Query Run Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Run Query Endpoint",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/recovery": {
+   "get": {
+    "description": "Восстановление проекта: головы ветвей, незавершённые операции, упавшие задания.",
+    "operationId": "recovery_survey_api_v1_recovery_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Recovery Survey Api V1 Recovery Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Recovery Survey",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/recovery/{workspace_id}": {
+   "get": {
+    "description": "План восстановления конкретного рабочего пространства.",
+    "operationId": "recovery_resume_api_v1_recovery__workspace_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Recovery Resume Api V1 Recovery  Workspace Id  Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Recovery Resume",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}": {
+   "get": {
+    "description": "Метаданные ревизии и статистика графа.",
+    "operationId": "get_revision_api_v1_revisions__revision_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Get Revision Api V1 Revisions  Revision Id  Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Revision",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/branch": {
+   "post": {
+    "description": "Создаёт ветку от ревизии.",
+    "operationId": "create_branch_api_v1_revisions__revision_id__branch_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BranchModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Create Branch Api V1 Revisions  Revision Id  Branch Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Branch",
+    "tags": [
+     "edit"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/bulk": {
+   "post": {
+    "description": "Массовая правка или метка выделения.",
+    "operationId": "bulk_api_v1_revisions__revision_id__bulk_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BulkModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Bulk Api V1 Revisions  Revision Id  Bulk Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Bulk",
+    "tags": [
+     "edit"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/candidates": {
+   "get": {
+    "description": "Кандидаты сопоставления между двумя ревизиями.",
+    "operationId": "candidates_api_v1_revisions__revision_id__candidates_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "target_revision_id",
+      "required": true,
+      "schema": {
+       "title": "Target Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "threshold",
+      "required": false,
+      "schema": {
+       "default": 0.5,
+       "title": "Threshold",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "maximum": 1000,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Candidates Api V1 Revisions  Revision Id  Candidates Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Candidates",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/dependencies": {
+   "get": {
+    "description": "Граф зависимостей ревизии: импорты, циклы и неразрешённые ссылки (§11.2).",
+    "operationId": "get_dependencies_api_v1_revisions__revision_id__dependencies_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Get Dependencies Api V1 Revisions  Revision Id  Dependencies Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Dependencies",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/elements": {
+   "get": {
+    "description": "Список элементов ревизии с фильтрами.",
+    "operationId": "list_elements_api_v1_revisions__revision_id__elements_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "type",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Type"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 1000,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response List Elements Api V1 Revisions  Revision Id  Elements Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Elements",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/elements/{uid}": {
+   "get": {
+    "description": "Паспорт элемента: payload, связи, происхождение.",
+    "operationId": "get_element_api_v1_revisions__revision_id__elements__uid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "uid",
+      "required": true,
+      "schema": {
+       "title": "Uid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Get Element Api V1 Revisions  Revision Id  Elements  Uid  Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Element",
+    "tags": [
+     "import"
+    ]
+   },
+   "patch": {
+    "description": "Правит паспорт элемента (подпись, определение, статус, синонимы).",
+    "operationId": "patch_element_api_v1_revisions__revision_id__elements__uid__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "uid",
+      "required": true,
+      "schema": {
+       "title": "Uid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ElementPatchModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Patch Element Api V1 Revisions  Revision Id  Elements  Uid  Patch"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Patch Element",
+    "tags": [
+     "edit"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/graph": {
+   "get": {
+    "description": "Проекция графа для UI: viewport, семантический зум и линза.",
+    "operationId": "get_graph_api_v1_revisions__revision_id__graph_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 1500,
+       "maximum": 5000,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "kinds",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kinds"
+      }
+     },
+     {
+      "in": "query",
+      "name": "types",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Types"
+      }
+     },
+     {
+      "description": "уровень детализации §9.7",
+      "in": "query",
+      "name": "zoom",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "уровень детализации §9.7",
+       "title": "Zoom"
+      }
+     },
+     {
+      "description": "семантическая линза §9.7",
+      "in": "query",
+      "name": "lens",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "семантическая линза §9.7",
+       "title": "Lens"
+      }
+     },
+     {
+      "in": "query",
+      "name": "budget",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 5000,
+         "minimum": 0,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Budget"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Get Graph Api V1 Revisions  Revision Id  Graph Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Graph",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/namespaces": {
+   "get": {
+    "description": "Состав пространств имён ревизии с коллизиями (§11.2).",
+    "operationId": "list_namespaces_api_v1_revisions__revision_id__namespaces_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response List Namespaces Api V1 Revisions  Revision Id  Namespaces Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Namespaces",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/namespaces/preview": {
+   "post": {
+    "description": "Предпросмотр переименования пространства имён: что изменится и где коллизии.",
+    "operationId": "preview_namespace_api_v1_revisions__revision_id__namespaces_preview_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Preview Namespace Api V1 Revisions  Revision Id  Namespaces Preview Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Preview Namespace",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/namespaces/rename": {
+   "post": {
+    "description": "Переименование пространства имён новой ревизией (обратимо операцией).",
+    "operationId": "rename_namespace_api_v1_revisions__revision_id__namespaces_rename_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Rename Namespace Api V1 Revisions  Revision Id  Namespaces Rename Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rename Namespace",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/profile": {
+   "get": {
+    "description": "Профиль онтологии §8.7: структура, семантика, выразительность, качество.",
+    "operationId": "revision_profile_api_v1_revisions__revision_id__profile_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Revision Profile Api V1 Revisions  Revision Id  Profile Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Revision Profile",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/reduction": {
+   "get": {
+    "description": "Ассистент сокращения: предложения по удалению с причиной и риском (§11.2).",
+    "operationId": "get_reduction_api_v1_revisions__revision_id__reduction_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "maximum": 1000,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Get Reduction Api V1 Revisions  Revision Id  Reduction Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Reduction",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/relations": {
+   "post": {
+    "description": "Создаёт связь и возвращает новую ревизию.",
+    "operationId": "create_relation_api_v1_revisions__revision_id__relations_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RelationModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Create Relation Api V1 Revisions  Revision Id  Relations Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Relation",
+    "tags": [
+     "edit"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/relations/{edge_id}": {
+   "delete": {
+    "description": "Удаляет связь.",
+    "operationId": "delete_relation_api_v1_revisions__revision_id__relations__edge_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "edge_id",
+      "required": true,
+      "schema": {
+       "title": "Edge Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "branch",
+      "required": false,
+      "schema": {
+       "default": "main",
+       "title": "Branch",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "actor",
+      "required": false,
+      "schema": {
+       "default": "agent",
+       "title": "Actor",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Delete Relation Api V1 Revisions  Revision Id  Relations  Edge Id  Delete"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Relation",
+    "tags": [
+     "edit"
+    ]
+   },
+   "patch": {
+    "description": "Меняет связь.",
+    "operationId": "edit_relation_api_v1_revisions__revision_id__relations__edge_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "edge_id",
+      "required": true,
+      "schema": {
+       "title": "Edge Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RelationPatchModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Edit Relation Api V1 Revisions  Revision Id  Relations  Edge Id  Patch"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edit Relation",
+    "tags": [
+     "edit"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/restore": {
+   "post": {
+    "description": "Восстанавливает ревизию как новую голову ветки.",
+    "operationId": "restore_api_v1_revisions__revision_id__restore_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "branch",
+      "required": false,
+      "schema": {
+       "default": "main",
+       "title": "Branch",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "actor",
+      "required": false,
+      "schema": {
+       "default": "agent",
+       "title": "Actor",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Restore Api V1 Revisions  Revision Id  Restore Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Restore",
+    "tags": [
+     "edit"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/search": {
+   "get": {
+    "description": "Поиск с русской нормализацией и транслитерацией.",
+    "operationId": "search_api_v1_revisions__revision_id__search_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": true,
+      "schema": {
+       "title": "Q",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "maximum": 200,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Search Api V1 Revisions  Revision Id  Search Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Search",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/snapshot": {
+   "post": {
+    "description": "Снимок ревизии.",
+    "operationId": "create_snapshot_api_v1_revisions__revision_id__snapshot_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SnapshotModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Create Snapshot Api V1 Revisions  Revision Id  Snapshot Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Snapshot",
+    "tags": [
+     "edit"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/unsupported": {
+   "get": {
+    "description": "Реестр неподдерживаемых элементов ревизии плюс пробелы адаптеров формата.",
+    "operationId": "unsupported_api_v1_revisions__revision_id__unsupported_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "maximum": 1000,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Unsupported Api V1 Revisions  Revision Id  Unsupported Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Unsupported",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/settings": {
+   "get": {
+    "description": "Настройки: лимиты, профили, флаги ИИ.",
+    "operationId": "settings_api_v1_settings_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Settings Api V1 Settings Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Settings",
+    "tags": [
+     "meta"
+    ]
+   }
+  },
+  "/api/v1/settings/ui": {
+   "get": {
+    "description": "Настройки интерфейса рабочей области.",
+    "operationId": "get_ui_settings_api_v1_settings_ui_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "workspace_id",
+      "required": false,
+      "schema": {
+       "default": "ws-default",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Get Ui Settings Api V1 Settings Ui Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Ui Settings",
+    "tags": [
+     "ui"
+    ]
+   },
+   "put": {
+    "description": "Сохраняет настройки интерфейса; ключи вне закрытого набора отвергаются.",
+    "operationId": "put_ui_settings_api_v1_settings_ui_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SettingsModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Put Ui Settings Api V1 Settings Ui Put"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Ui Settings",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/sources": {
+   "get": {
+    "description": "Список источников.",
+    "operationId": "list_sources_api_v1_sources_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 500,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response List Sources Api V1 Sources Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Sources",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/validation/run": {
+   "post": {
+    "description": "Валидация ревизии: 4 механизма и уровни L0–L11.",
+    "operationId": "validation_run_api_v1_validation_run_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ValidationModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Validation Run Api V1 Validation Run Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Validation Run",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
+  "/api/v1/validation/{revision_id}/report": {
+   "get": {
+    "description": "Markdown-отчёт валидации.",
+    "operationId": "validation_report_api_v1_validation__revision_id__report_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "level",
+      "required": false,
+      "schema": {
+       "default": "L11",
+       "title": "Level",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "text/plain": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Validation Report",
+    "tags": [
+     "ui"
+    ]
+   }
+  },
+  "/api/v1/workspaces": {
+   "get": {
+    "description": "Список рабочих областей.",
+    "operationId": "workspaces_api_v1_workspaces_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Workspaces Api V1 Workspaces Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Workspaces",
+    "tags": [
+     "ui"
+    ]
+   },
+   "post": {
+    "description": "Создаёт рабочую область.",
+    "operationId": "create_workspace_api_v1_workspaces_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WorkspaceModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Create Workspace Api V1 Workspaces Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Workspace",
+    "tags": [
+     "ui"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,710 @@
+{
+ "version": "1.0",
+ "comment": "Help Center §26.3: 9 разделов. Глоссарий и горячие клавиши подставляются из contracts/glossary.json и contracts/keymap.json. Гейт tools/help_center_check.py проверяет счётчики и то, что каждая кнопка ведёт к существующему действию.",
+ "sections": [
+  {
+   "id": "quickstart",
+   "kind": "steps",
+   "title_ru": "Быстрый старт",
+   "title_en": "Quick start",
+   "intro_ru": "Семь шагов до первого результата: от файла до экспорта.",
+   "intro_en": "Seven steps to the first result: from a file to an export.",
+   "items": [
+    {
+     "title_ru": "1. Импортируйте файл",
+     "title_en": "1. Import a file",
+     "act": "import.open",
+     "body_ru": "Откройте мастер импорта и перетащите файл. Формат определяется по содержимому, а не по расширению: вы увидите профиль, уверенность и найденные признаки.",
+     "body_en": "Open the import wizard and drop a file. The format is detected from content, not the extension: you see the profile, the confidence and the evidence found."
+    },
+    {
+     "title_ru": "2. Проверьте профиль",
+     "title_en": "2. Check the profile",
+     "act": "import.profile",
+     "body_ru": "Профиль показывает честный род модели: TBox, ABox или смешанная. Если род определён неверно, смените профиль вручную до импорта.",
+     "body_en": "The profile shows the honest model kind: TBox, ABox or mixed. If it is wrong, switch the profile manually before importing."
+    },
+    {
+     "title_ru": "3. Прочитайте отчёт о потерях",
+     "title_en": "3. Read the loss report",
+     "act": "import.start",
+     "body_ru": "Отчёт перечисляет, что не переносится: аннотации, формулы, стили, координаты. Это цена решения, и она видна до применения.",
+     "body_en": "The report lists what is not carried over: annotations, formulas, styles, coordinates. That is the price, visible before you apply."
+    },
+    {
+     "title_ru": "4. Откройте каталог и граф",
+     "title_en": "4. Open the catalog and the graph",
+     "act": "layout.switch",
+     "body_ru": "Каталог показывает модели, источники и ревизии. Кнопка «В граф» открывает рабочую область: граф, таблицу, дерево, матрицу.",
+     "body_en": "The catalog lists models, sources and revisions. The graph button opens the workbench: graph, table, tree, matrix."
+    },
+    {
+     "title_ru": "5. Выделите элементы",
+     "title_en": "5. Select elements",
+     "act": "selection.lasso",
+     "body_ru": "Выделяйте одиночным кликом, рамкой или лассо. Счётчик выделения и предпросмотр показывают, сколько объектов попадёт в операцию.",
+     "body_en": "Select with a click, a rectangle or a lasso. The selection counter and the preview show how many objects the operation will touch."
+    },
+    {
+     "title_ru": "6. Извлеките модуль и проверьте",
+     "title_en": "6. Extract a module and validate",
+     "act": "extraction.preview",
+     "body_ru": "Извлечение создаёт модуль из выделения и обязательных зависимостей (замыкание). Затем запустите валидацию: четыре бейджа показывают механизмы, находки — уровни L0–L11.",
+     "body_en": "Extraction creates a module from the selection plus required dependencies (closure). Then run validation: four badges show the mechanisms, findings show levels L0–L11."
+    },
+    {
+     "title_ru": "7. Экспортируйте результат",
+     "title_en": "7. Export the result",
+     "act": "diff.export",
+     "body_ru": "Экспорт сохраняет модель в выбранном формате вместе с отчётом о потерях и пакетом доказательств. Пакет воспроизводит результат у другого агента.",
+     "body_en": "Export saves the model in the chosen format together with the loss report and the evidence package. The package reproduces the result for another agent."
+    }
+   ]
+  },
+  {
+   "id": "scenarios",
+   "kind": "scenarios",
+   "title_ru": "Сценарии",
+   "title_en": "Scenarios",
+   "intro_ru": "Двенадцать сквозных сценариев FDE: каждый пошагово, с кнопкой перехода.",
+   "intro_en": "Twelve end-to-end FDE scenarios: each step by step with a jump button.",
+   "items": [
+    {
+     "title_ru": "С1. Первый граф из RDF/OWL",
+     "title_en": "S1. First graph from RDF/OWL",
+     "act": "import.open",
+     "body_ru": "Импорт → профиль TBox/ABox → отчёт о потерях → каталог → граф. Результат: модель с классами и свойствами в 11 режимах.",
+     "body_en": "Import → TBox/ABox profile → loss report → catalog → graph. Result: a model with classes and properties in 11 modes."
+    },
+    {
+     "title_ru": "С2. Честный род модели",
+     "title_en": "S2. Honest model kind",
+     "act": "import.profile",
+     "body_ru": "Смешанный файл (TBox+ABox) должен получить род mixed, а не TBox. Проверьте паспорт модели и предупреждение о смешении.",
+     "body_en": "A mixed file (TBox+ABox) must get kind mixed, not TBox. Check the model passport and the mixing warning."
+    },
+    {
+     "title_ru": "С3. Паспорт и происхождение",
+     "title_en": "S3. Passport and provenance",
+     "act": "passport.tab",
+     "body_ru": "Откройте паспорт элемента: семь блоков, включая происхождение — источник, ревизия, строка, адаптер. Цепочка не редактируется вручную.",
+     "body_en": "Open an entity passport: seven blocks including provenance — source, revision, line, adapter. The chain is not edited by hand."
+    },
+    {
+     "title_ru": "С4. Извлечение с замыканием",
+     "title_en": "S4. Extraction with closure",
+     "act": "extraction.preview",
+     "body_ru": "Выделите класс, включите замыкание и прочитайте предпросмотр: в модуль войдут обязательные зависимости, лишнее — нет.",
+     "body_en": "Select a class, enable closure and read the preview: required dependencies enter the module, unrelated objects do not."
+    },
+    {
+     "title_ru": "С5. Валидация четырьмя механизмами",
+     "title_en": "S5. Validation with four mechanisms",
+     "act": "validation.run_all",
+     "body_ru": "Запустите native, structural, logical и query. Бейджи показывают статус механизмов, находки сгруппированы по уровням L0–L11.",
+     "body_en": "Run native, structural, logical and query. Badges show each mechanism, findings are grouped by levels L0–L11."
+    },
+    {
+     "title_ru": "С6. Сопоставление и 12 конфликтов",
+     "title_en": "S6. Matching and 12 conflicts",
+     "act": "mapping.cascade",
+     "body_ru": "Загрузите две модели и запустите сопоставление: кандидаты идут с уверенностью и доказательством, конфликты разрешаются по одному и попадают в ledger.",
+     "body_en": "Load two models and run matching: candidates come with confidence and evidence, conflicts are resolved one by one and land in the ledger."
+    },
+    {
+     "title_ru": "С7. Композиция union",
+     "title_en": "S7. Union composition",
+     "act": "composition.diff",
+     "body_ru": "Выберите режим union и прочитайте предпросмотр: конфликты имён, разные типы одного свойства и потерянные аннотации перечислены до применения.",
+     "body_en": "Choose union and read the preview: name conflicts, property type clashes and lost annotations are listed before applying."
+    },
+    {
+     "title_ru": "С8. Diff двух ревизий",
+     "title_en": "S8. Diff of two revisions",
+     "act": "diff.view",
+     "body_ru": "Diff показывает добавленные, удалённые и изменённые объекты с фильтрами по типу. Бюджет — 5 секунд на 10 000 объектов.",
+     "body_en": "Diff shows added, removed and changed objects with type filters. The budget is 5 seconds for 10 000 objects."
+    },
+    {
+     "title_ru": "С9. Снимок и откат",
+     "title_en": "S9. Snapshot and rollback",
+     "act": "snapshot.create",
+     "body_ru": "Снимок фиксирует состояние модели, откат возвращает ревизию и пишет обратный changeset в журнал операций.",
+     "body_en": "A snapshot pins the model state, rollback restores the revision and writes the inverse changeset to the operations log."
+    },
+    {
+     "title_ru": "С10. AI-предложение с ledger",
+     "title_en": "S10. AI suggestion with ledger",
+     "act": "ai.find_similar",
+     "body_ru": "ИИ предлагает действие, но не применяет его: предложение, уверенность и обоснование попадают в ledger, решение принимает агент.",
+     "body_en": "AI proposes an action but never applies it: the proposal, confidence and rationale go to the ledger, the agent decides."
+    },
+    {
+     "title_ru": "С11. Экспорт пакета доказательств",
+     "title_en": "S11. Evidence package export",
+     "act": "diff.export",
+     "body_ru": "Пакет содержит модель, параметры, отчёт валидации, отчёт о потерях и контрольные суммы. Он воспроизводит результат на другой машине.",
+     "body_en": "The package contains the model, parameters, validation report, loss report and checksums. It reproduces the result on another machine."
+    },
+    {
+     "title_ru": "С12. Оффлайн-профиль и лимиты",
+     "title_en": "S12. Offline profile and limits",
+     "act": "settings.save",
+     "body_ru": "Приложение работает без сети: ИИ выключен по умолчанию, внешние вызовы только через allowlist. Лимиты файла, ZIP и парсера задаются в настройках.",
+     "body_en": "The app works offline: AI is off by default, external calls only via allowlist. File, ZIP and parser limits are set in settings."
+    }
+   ]
+  },
+  {
+   "id": "operations",
+   "kind": "operations",
+   "title_ru": "Операции конвейера",
+   "title_en": "Pipeline operations",
+   "intro_ru": "Одиннадцать операций: что делает каждая и чем отменяется.",
+   "intro_en": "Eleven operations: what each does and how it is undone.",
+   "items": [
+    {
+     "title_ru": "Импорт",
+     "title_en": "Import",
+     "act": "import.start",
+     "body_ru": "Разбор источника, архив оригинала, цепочка происхождения, диагностика до применения. Отменяется удалением ревизии.",
+     "body_en": "Parses the source, archives the original, records provenance, diagnoses before applying. Undone by deleting the revision."
+    },
+    {
+     "title_ru": "Профилирование",
+     "title_en": "Profiling",
+     "act": "import.profile",
+     "body_ru": "Определяет род модели и профиль семантики, показывает уверенность и признаки. Не меняет данные.",
+     "body_en": "Detects the model kind and semantic profile, shows confidence and evidence. Does not change data."
+    },
+    {
+     "title_ru": "Извлечение",
+     "title_en": "Extraction",
+     "act": "extraction.preview",
+     "body_ru": "Создаёт модуль из выделения с замыканием зависимостей и отчётом о потерях. Отменяется через Ctrl+Z.",
+     "body_en": "Creates a module from the selection with dependency closure and a loss report. Undo with Ctrl+Z."
+    },
+    {
+     "title_ru": "Валидация",
+     "title_en": "Validation",
+     "act": "validation.run_all",
+     "body_ru": "Четыре механизма, уровни L0–L11, находки с кодами и ссылками на статьи. Не меняет данные.",
+     "body_en": "Four mechanisms, levels L0–L11, findings with codes and article links. Does not change data."
+    },
+    {
+     "title_ru": "Сопоставление",
+     "title_en": "Matching",
+     "act": "mapping.cascade",
+     "body_ru": "Кандидаты с уверенностью и доказательством, 12 типов конфликтов, ledger решений. Применение соответствий отменяется через Ctrl+Z.",
+     "body_en": "Candidates with confidence and evidence, 12 conflict types, decision ledger. Applying mappings is undone with Ctrl+Z."
+    },
+    {
+     "title_ru": "Композиция",
+     "title_en": "Composition",
+     "act": "composition.diff",
+     "body_ru": "union, intersection, difference и merge с предпросмотром конфликтов. Применение создаёт новую модель и отменяется через Ctrl+Z.",
+     "body_en": "union, intersection, difference and merge with a conflict preview. Applying creates a model and is undone with Ctrl+Z."
+    },
+    {
+     "title_ru": "Diff",
+     "title_en": "Diff",
+     "act": "diff.view",
+     "body_ru": "Добавленные, удалённые и изменённые объекты, фильтры по типу, бюджет 5 с на 2×10 000. Не меняет данные.",
+     "body_en": "Added, removed and changed objects, type filters, 5 s budget for 2×10 000. Does not change data."
+    },
+    {
+     "title_ru": "Экспорт",
+     "title_en": "Export",
+     "act": "diff.export",
+     "body_ru": "Формат, отчёт о потерях, контрольные суммы, пакет доказательств. Не меняет модель.",
+     "body_en": "Format, loss report, checksums, evidence package. Does not change the model."
+    },
+    {
+     "title_ru": "ИИ-ассистент",
+     "title_en": "AI assistant",
+     "act": "ai.explain",
+     "body_ru": "Восемь функций с предложением и ledger; ничего не применяется автоматически.",
+     "body_en": "Eight functions with proposals and a ledger; nothing is applied automatically."
+    },
+    {
+     "title_ru": "Снимок",
+     "title_en": "Snapshot",
+     "act": "snapshot.create",
+     "body_ru": "Фиксирует состояние модели для сравнения и отката. Создаёт запись, а не ревизию данных.",
+     "body_en": "Pins the model state for comparison and rollback. Creates a record, not a data revision."
+    },
+    {
+     "title_ru": "Откат",
+     "title_en": "Rollback",
+     "act": "operation.undo",
+     "body_ru": "Применяет обратный changeset и помечает операцию ROLLED_BACK. Повторный откат недоступен.",
+     "body_en": "Applies the inverse changeset and marks the operation ROLLED_BACK. A second rollback is unavailable."
+    }
+   ]
+  },
+  {
+   "id": "glossary",
+   "kind": "glossary",
+   "title_ru": "Глоссарий",
+   "title_en": "Glossary",
+   "intro_ru": "Единственный допустимый перевод доменных терминов (§25.6).",
+   "intro_en": "The only allowed translation of domain terms (§25.6).",
+   "items": []
+  },
+  {
+   "id": "formats",
+   "kind": "formats",
+   "title_ru": "Форматы",
+   "title_en": "Formats",
+   "intro_ru": "Что поддерживается честно, что теряется и какой уровень сохранности даёт.",
+   "intro_en": "What is supported honestly, what is lost and which guarantee level it gives.",
+   "items": [
+    {
+     "title_ru": "RDF-семейство",
+     "title_en": "RDF family",
+     "act": "import.open",
+     "body_ru": "Turtle, N-Triples, N-Quads, TriG, JSON-LD, RDF/XML. Теряются комментарии, порядок триплов и исходные префиксы — они нормализуются. Уровень сохранности G1.",
+     "body_en": "Turtle, N-Triples, N-Quads, TriG, JSON-LD, RDF/XML. Comments, triple order and original prefixes are lost — they are normalised. Guarantee level G1."
+    },
+    {
+     "title_ru": "OWL 2 Functional",
+     "title_en": "OWL 2 Functional",
+     "act": "import.open",
+     "body_ru": "Классы, свойства, SubClassOf, EquivalentClasses, DisjointWith, утверждения. Сложные выражения вне поддерживаемого подмножества дают диагностику, а не тихую потерю. G1.",
+     "body_en": "Classes, properties, SubClassOf, EquivalentClasses, DisjointWith, assertions. Complex expressions outside the supported subset produce diagnostics instead of silent loss. G1."
+    },
+    {
+     "title_ru": "DTDL v3",
+     "title_en": "DTDL v3",
+     "act": "import.open",
+     "body_ru": "Interface, Property, Telemetry, Command, Component, Relationship. Расширения вне DTDL v3 переносятся как аннотации. G1.",
+     "body_en": "Interface, Property, Telemetry, Command, Component, Relationship. Extensions outside DTDL v3 are carried as annotations. G1."
+    },
+    {
+     "title_ru": "JSON Schema 2020-12",
+     "title_en": "JSON Schema 2020-12",
+     "act": "import.open",
+     "body_ru": "$defs, $ref, allOf/oneOf/anyOf, patternProperties. Ключи валидации становятся формами валидации. G1.",
+     "body_en": "$defs, $ref, allOf/oneOf/anyOf, patternProperties. Validation keywords become validation shapes. G1."
+    },
+    {
+     "title_ru": "uoee.custom",
+     "title_en": "uoee.custom",
+     "act": "import.open",
+     "body_ru": "Все шесть поведенческих типов: event, process, state, function, action, databinding. Полный round-trip, G2.",
+     "body_en": "All six behavioural types: event, process, state, function, action, databinding. Full round-trip, G2."
+    },
+    {
+     "title_ru": "CSV/TSV",
+     "title_en": "CSV/TSV",
+     "act": "import.open",
+     "body_ru": "Определение диалекта, кодировки, пустых ячеек. Без явной схемы типы колонок остаются строками. G0.",
+     "body_en": "Dialect, encoding and empty cell detection. Without an explicit schema column types stay strings. G0."
+    },
+    {
+     "title_ru": "XLSX",
+     "title_en": "XLSX",
+     "act": "import.open",
+     "body_ru": "Много листов, кириллица, пустые ячейки. Формулы, стили и объединённые ячейки попадают в отчёт о потерях. G0.",
+     "body_en": "Multiple sheets, Cyrillic, empty cells. Formulas, styles and merged cells go to the loss report. G0."
+    },
+    {
+     "title_ru": "ZIP-контейнер",
+     "title_en": "ZIP container",
+     "act": "import.open",
+     "body_ru": "Распаковка с лимитами по размеру, коэффициенту и числу файлов; содержимое никогда не исполняется. G0, для вложенной модели — по её формату.",
+     "body_en": "Unpacking with size, ratio and file-count limits; content is never executed. G0, for a nested model by its own format."
+    },
+    {
+     "title_ru": "CIM (IEC 61970)",
+     "title_en": "CIM (IEC 61970)",
+     "act": "import.open",
+     "body_ru": "Подмножество: Substation, PowerTransformer, ConductingEquipment и связи между ними. Профили вне подмножества дают диагностику. G1.",
+     "body_en": "Subset: Substation, PowerTransformer, ConductingEquipment and their links. Profiles outside the subset produce diagnostics. G1."
+    },
+    {
+     "title_ru": "INTEGRACT",
+     "title_en": "INTEGRACT",
+     "act": "import.open",
+     "body_ru": "Узлы, связи, вопросы и лексика корпуса. Координаты узлов — только визуальные, семантикой не считаются. G0.",
+     "body_en": "Corpus nodes, links, questions and lexicon. Node coordinates are visual only and never treated as semantics. G0."
+    }
+   ]
+  },
+  {
+   "id": "validation",
+   "kind": "validation",
+   "title_ru": "Валидация",
+   "title_en": "Validation",
+   "intro_ru": "Двенадцать уровней и четыре механизма: что означает каждый.",
+   "intro_en": "Twelve levels and four mechanisms: what each one means.",
+   "items": [
+    {
+     "title_ru": "L0 — синтаксис",
+     "title_en": "L0 — syntax",
+     "act": "validation.run_all",
+     "body_ru": "Разбор исходника: закрывающие скобки, кодировка, экранирование. Механизм native.",
+     "body_en": "Source parsing: brackets, encoding, escaping. Mechanism native."
+    },
+    {
+     "title_ru": "L1 — схема",
+     "title_en": "L1 — schema",
+     "act": "validation.run_all",
+     "body_ru": "Соответствие обязательным полям IR и типам payload. Механизм structural.",
+     "body_en": "IR required fields and payload types. Mechanism structural."
+    },
+    {
+     "title_ru": "L2 — идентичность",
+     "title_en": "L2 — identity",
+     "act": "validation.run_all",
+     "body_ru": "Уникальность IRI и внутренних идентификаторов, отсутствие дублей после нормализации.",
+     "body_en": "IRI and internal identifier uniqueness, no duplicates after normalisation."
+    },
+    {
+     "title_ru": "L3 — ссылки",
+     "title_en": "L3 — references",
+     "act": "validation.run_all",
+     "body_ru": "Все ссылки разрешаются внутри ревизии или помечены как внешние.",
+     "body_en": "Every reference resolves inside the revision or is marked external."
+    },
+    {
+     "title_ru": "L4 — иерархия",
+     "title_en": "L4 — hierarchy",
+     "act": "validation.run_all",
+     "body_ru": "Отсутствие циклов в таксономии и корректность родителей.",
+     "body_en": "No cycles in the taxonomy, parents are valid."
+    },
+    {
+     "title_ru": "L5 — семантика",
+     "title_en": "L5 — semantics",
+     "act": "validation.run_all",
+     "body_ru": "Домены и диапазоны свойств, совместимость типов. Механизм logical.",
+     "body_en": "Property domains and ranges, type compatibility. Mechanism logical."
+    },
+    {
+     "title_ru": "L6 — логика",
+     "title_en": "L6 — logic",
+     "act": "validation.run_all",
+     "body_ru": "Непротиворечивость утверждений и аксиом в поддерживаемом фрагменте.",
+     "body_en": "Consistency of assertions and axioms in the supported fragment."
+    },
+    {
+     "title_ru": "L7 — запросы",
+     "title_en": "L7 — queries",
+     "act": "validation.run_all",
+     "body_ru": "Контрольные запросы выполняются и возвращают ожидаемое. Механизм query.",
+     "body_en": "Control queries run and return the expected result. Mechanism query."
+    },
+    {
+     "title_ru": "L8 — ограничения",
+     "title_en": "L8 — constraints",
+     "act": "validation.run_all",
+     "body_ru": "Формы валидации SHACL-подобного профиля: кардинальность, обязательность, диапазоны.",
+     "body_en": "Validation shapes of the SHACL-like profile: cardinality, required, ranges."
+    },
+    {
+     "title_ru": "L9 — единицы",
+     "title_en": "L9 — units",
+     "act": "validation.run_all",
+     "body_ru": "Согласованность единиц измерения и их размерностей.",
+     "body_en": "Consistency of measurement units and dimensions."
+    },
+    {
+     "title_ru": "L10 — производительность",
+     "title_en": "L10 — performance",
+     "act": "validation.run_all",
+     "body_ru": "Бюджеты §15.2: импорт, замыкание, сопоставление, diff, экспорт.",
+     "body_en": "Budgets of §15.2: import, closure, matching, diff, export."
+    },
+    {
+     "title_ru": "L11 — безопасность",
+     "title_en": "L11 — security",
+     "act": "validation.run_all",
+     "body_ru": "Опасные конструкции, внешние вызовы, отсутствие исполнения содержимого.",
+     "body_en": "Dangerous constructs, external calls, no content execution."
+    }
+   ]
+  },
+  {
+   "id": "shortcuts",
+   "kind": "shortcuts",
+   "title_ru": "Горячие клавиши",
+   "title_en": "Shortcuts",
+   "intro_ru": "Двадцать комбинаций, привязка по физической клавише — раскладка не важна.",
+   "intro_en": "Twenty combinations bound by physical key — the layout does not matter.",
+   "items": []
+  },
+  {
+   "id": "faq",
+   "kind": "faq",
+   "title_ru": "Вопросы и ответы",
+   "title_en": "FAQ",
+   "intro_ru": "Тридцать частых вопросов с короткими ответами.",
+   "intro_en": "Thirty frequent questions with short answers.",
+   "items": [
+    {
+     "title_ru": "Почему формат определился не так, как я ждал?",
+     "title_en": "Why was the format detected differently?",
+     "body_ru": "Определение идёт по содержимому и возвращает уверенность с признаками. Смените профиль вручную: решение сохранится в происхождении.",
+     "body_en": "Detection uses content and returns confidence with evidence. Switch the profile manually: the decision is recorded in provenance."
+    },
+    {
+     "title_ru": "Что такое честный род модели?",
+     "title_en": "What is the honest model kind?",
+     "body_ru": "TBox — только схема, ABox — только данные, mixed — и то и другое. Система не выдаёт данные за схему.",
+     "body_en": "TBox is schema only, ABox is data only, mixed is both. The system never presents data as schema."
+    },
+    {
+     "title_ru": "Почему импорт не применился сразу?",
+     "title_en": "Why was the import not applied at once?",
+     "body_ru": "Сначала показываются диагностика и отчёт о потерях. Применение — отдельное действие, чтобы цена решения была видна.",
+     "body_en": "Diagnostics and the loss report come first. Applying is a separate action so the cost is visible."
+    },
+    {
+     "title_ru": "Что попадает в отчёт о потерях?",
+     "title_en": "What goes into the loss report?",
+     "body_ru": "Всё, что не переносится: комментарии, формулы, стили, координаты, расширения. Каждая строка ссылается на элемент источника.",
+     "body_en": "Everything that is not carried over: comments, formulas, styles, coordinates, extensions. Every row links to a source element."
+    },
+    {
+     "title_ru": "Где хранится оригинал файла?",
+     "title_en": "Where is the original file stored?",
+     "body_ru": "В архиве объектов по SHA-256. Оригинал неизменяем, повторный импорт того же файла даёт тот же хеш.",
+     "body_en": "In the object archive by SHA-256. The original is immutable; re-importing the same file yields the same hash."
+    },
+    {
+     "title_ru": "Почему повторный импорт не создал новую модель?",
+     "title_en": "Why did re-import not create a new model?",
+     "body_ru": "Импорт идемпотентен по содержимому: тот же файл с тем же профилем возвращает существующую ревизию.",
+     "body_en": "Import is idempotent by content: the same file with the same profile returns the existing revision."
+    },
+    {
+     "title_ru": "Что делает замыкание при извлечении?",
+     "title_en": "What does closure do during extraction?",
+     "body_ru": "Добавляет обязательные зависимости выделения: родителей, диапазоны, аксиомы. Лишнее не добавляется.",
+     "body_en": "It adds the required dependencies of the selection: parents, ranges, axioms. Nothing unrelated is added."
+    },
+    {
+     "title_ru": "Почему извлечение отказалось работать?",
+     "title_en": "Why did extraction refuse?",
+     "body_ru": "Пустое выделение или незамкнутые ссылки дают код UOEE-E4001. Предпросмотр перечисляет незамкнутые ссылки.",
+     "body_en": "An empty selection or unresolved references produce UOEE-E4001. The preview lists unresolved references."
+    },
+    {
+     "title_ru": "Чем отличаются четыре механизма валидации?",
+     "title_en": "How do the four validation mechanisms differ?",
+     "body_ru": "native разбирает синтаксис, structural проверяет структуру и ссылки, logical — семантику и логику, query выполняет контрольные запросы.",
+     "body_en": "native parses syntax, structural checks structure and references, logical checks semantics and logic, query runs control queries."
+    },
+    {
+     "title_ru": "Что значит уровень L8?",
+     "title_en": "What does level L8 mean?",
+     "body_ru": "Ограничения: кардинальность, обязательность, диапазоны. Находки L8 приходят с указанием формы и элемента.",
+     "body_en": "Constraints: cardinality, required, ranges. L8 findings name the shape and the element."
+    },
+    {
+     "title_ru": "Можно ли валидировать только один уровень?",
+     "title_en": "Can I validate a single level?",
+     "body_ru": "Да: выберите уровень или all. Механизмы подбираются автоматически по выбранному уровню.",
+     "body_en": "Yes: choose a level or all. Mechanisms are selected automatically for the chosen level."
+    },
+    {
+     "title_ru": "Что такое 12 конфликтов сопоставления?",
+     "title_en": "What are the 12 matching conflicts?",
+     "body_ru": "Типы расхождений: класс против свойства, разные домены, несовместимые диапазоны, дубли имён и другие. Каждый разрешается отдельно.",
+     "body_en": "Kinds of mismatch: class versus property, different domains, incompatible ranges, duplicate names and more. Each is resolved separately."
+    },
+    {
+     "title_ru": "Почему сопоставление не применилось само?",
+     "title_en": "Why was matching not applied automatically?",
+     "body_ru": "Кандидаты — предложения с уверенностью и доказательством. Применение — решение агента, оно попадает в ledger.",
+     "body_en": "Candidates are proposals with confidence and evidence. Applying is the agent's decision and lands in the ledger."
+    },
+    {
+     "title_ru": "Что делает режим union?",
+     "title_en": "What does union do?",
+     "body_ru": "Объединяет модели, сохраняя оба пространства имён. Совпадающие элементы сливаются, конфликты перечисляются до применения.",
+     "body_en": "Merges models keeping both namespaces. Matching elements are merged, conflicts are listed before applying."
+    },
+    {
+     "title_ru": "Чем intersection отличается от difference?",
+     "title_en": "How does intersection differ from difference?",
+     "body_ru": "intersection оставляет только общее, difference — только то, чего нет во второй модели.",
+     "body_en": "intersection keeps only the common part, difference keeps only what is absent from the second model."
+    },
+    {
+     "title_ru": "Сколько времени занимает diff?",
+     "title_en": "How long does diff take?",
+     "body_ru": "Бюджет — 5 секунд на 2×10 000 объектов; результат кешируется по паре ревизий.",
+     "body_en": "The budget is 5 seconds for 2×10 000 objects; the result is cached per revision pair."
+    },
+    {
+     "title_ru": "Что такое снимок?",
+     "title_en": "What is a snapshot?",
+     "body_ru": "Зафиксированное состояние модели с идентификатором и временем. Снимки сравниваются и служат точкой отката.",
+     "body_en": "A pinned model state with an identifier and a timestamp. Snapshots are compared and serve as rollback points."
+    },
+    {
+     "title_ru": "Как отменить операцию?",
+     "title_en": "How do I undo an operation?",
+     "body_ru": "Ctrl+Z или «Откат» в журнале: применяется обратный changeset, операция получает состояние ROLLED_BACK.",
+     "body_en": "Ctrl+Z or Roll back in the log: the inverse changeset is applied and the operation becomes ROLLED_BACK."
+    },
+    {
+     "title_ru": "Почему откат недоступен?",
+     "title_en": "Why is undo unavailable?",
+     "body_ru": "Откат доступен для применённых операций с обратным changeset. Импорт источника откатывается удалением ревизии.",
+     "body_en": "Undo is available for applied operations with an inverse changeset. A source import is undone by deleting the revision."
+    },
+    {
+     "title_ru": "Что ИИ делает сам?",
+     "title_en": "What does AI do on its own?",
+     "body_ru": "Ничего. Восемь функций возвращают предложения с уверенностью и обоснованием; применение — отдельное действие агента.",
+     "body_en": "Nothing. Eight functions return proposals with confidence and rationale; applying is a separate agent action."
+    },
+    {
+     "title_ru": "Почему ИИ недоступен?",
+     "title_en": "Why is AI unavailable?",
+     "body_ru": "Внешняя модель выключена по умолчанию. Включите её в настройках и добавьте домен в allowlist.",
+     "body_en": "The external model is off by default. Enable it in settings and add the domain to the allowlist."
+    },
+    {
+     "title_ru": "Где хранятся решения ИИ?",
+     "title_en": "Where are AI decisions stored?",
+     "body_ru": "В ledger: предложение, уверенность, обоснование, решение агента и время. Ledger экспортируется вместе с пакетом доказательств.",
+     "body_en": "In the ledger: proposal, confidence, rationale, the agent's decision and the time. The ledger is exported with the evidence package."
+    },
+    {
+     "title_ru": "Что содержит пакет доказательств?",
+     "title_en": "What does the evidence package contain?",
+     "body_ru": "Модель, параметры, отчёт валидации, отчёт о потерях, снимки и контрольные суммы SHA-256.",
+     "body_en": "The model, parameters, validation report, loss report, snapshots and SHA-256 checksums."
+    },
+    {
+     "title_ru": "Можно ли работать без сети?",
+     "title_en": "Can I work offline?",
+     "body_ru": "Да, это режим по умолчанию. Все данные локальны, внешние вызовы только через allowlist.",
+     "body_en": "Yes, that is the default. All data is local, external calls only via allowlist."
+    },
+    {
+     "title_ru": "Почему экспорт потерял аннотации?",
+     "title_en": "Why did export lose annotations?",
+     "body_ru": "Целевой формат их не поддерживает. Отчёт о потерях перечисляет каждую потерю с элементом источника.",
+     "body_en": "The target format does not support them. The loss report lists every loss with the source element."
+    },
+    {
+     "title_ru": "Какой формат выбрать для полного round-trip?",
+     "title_en": "Which format gives a full round-trip?",
+     "body_ru": "uoee.custom сохраняет все шесть поведенческих типов и даёт уровень G2.",
+     "body_en": "uoee.custom keeps all six behavioural types and gives guarantee level G2."
+    },
+    {
+     "title_ru": "Что значит уровень сохранности G0/G1/G2?",
+     "title_en": "What do guarantee levels G0/G1/G2 mean?",
+     "body_ru": "G0 — данные переносятся, семантика частично; G1 — структура и связи сохранены; G2 — полный round-trip.",
+     "body_en": "G0 carries data with partial semantics; G1 keeps structure and links; G2 is a full round-trip."
+    },
+    {
+     "title_ru": "Почему поиск не нашёл элемент?",
+     "title_en": "Why did search miss an element?",
+     "body_ru": "Поиск нормализует ё/й и раскладку, но не угадывает смысл. Попробуйте транслит или часть названия.",
+     "body_en": "Search normalises ё/й and keyboard layout but does not guess meaning. Try transliteration or part of the name."
+    },
+    {
+     "title_ru": "Как сменить язык интерфейса?",
+     "title_en": "How do I switch the UI language?",
+     "body_ru": "Кнопка языка в шапке или настройки. Русский — язык по умолчанию, выбор сохраняется.",
+     "body_en": "The language button in the header or settings. Russian is the default and the choice is remembered."
+    },
+    {
+     "title_ru": "Где посмотреть горячие клавиши?",
+     "title_en": "Where are the shortcuts listed?",
+     "body_ru": "В справке, раздел «Горячие клавиши»: все 20 комбинаций, привязка по физической клавише, поэтому раскладка не важна.",
+     "body_en": "In the help center, Shortcuts section: all 20 combinations bound by physical key, so the layout does not matter."
+    },
+    {
+     "title_ru": "Почему кнопка «Применить» неактивна?",
+     "title_en": "Why is Apply disabled?",
+     "body_ru": "Предпросмотр обязан показать «Что произойдёт», «Что будет потеряно» и «Как отменить». Пока блоков нет, применение запрещено.",
+     "body_en": "The preview must show What happens, What is lost and How to undo. Until those blocks render, applying is blocked."
+    },
+    {
+     "title_ru": "Что делать при ошибке UOEE-E5xxx?",
+     "title_en": "What to do with a UOEE-E5xxx error?",
+     "body_ru": "Откройте статью по коду: что случилось, почему, что делать. Каждый код имеет статью и пример.",
+     "body_en": "Open the article for the code: what happened, why, what to do. Every code has an article and an example."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "kind": "limits",
+   "title_ru": "Ограничения",
+   "title_en": "Limits",
+   "intro_ru": "Что система не делает и говорит об этом прямо.",
+   "intro_en": "What the system does not do and says so plainly.",
+   "items": [
+    {
+     "title_ru": "Нет OWL DL ризонера",
+     "title_en": "No OWL DL reasoner",
+     "body_ru": "Полная логика DL не поддерживается: система понижает гарантию G2→G1 и говорит об этом прямо, а не выдаёт вывод за доказанный.",
+     "body_en": "Full DL logic is not supported: the system downgrades the guarantee G2→G1 and says so instead of presenting inference as proven."
+    },
+    {
+     "title_ru": "ИИ только по разрешению",
+     "title_en": "AI only by permission",
+     "body_ru": "Внешняя модель выключена по умолчанию; вызовы идут только на домены из allowlist и логируются в ledger.",
+     "body_en": "The external model is off by default; calls go only to allowlisted domains and are logged in the ledger."
+    },
+    {
+     "title_ru": "Лимиты файла и архива",
+     "title_en": "File and archive limits",
+     "body_ru": "Размер файла, распакованный размер ZIP, коэффициент сжатия и число файлов ограничены настройками; превышение даёт код, а не падение.",
+     "body_en": "File size, unpacked ZIP size, compression ratio and file count are limited by settings; exceeding them yields a code, not a crash."
+    },
+    {
+     "title_ru": "Таймаут парсера",
+     "title_en": "Parser timeout",
+     "body_ru": "Разбор ограничен по времени и памяти: долгий файл возвращает диагностику вместо зависания.",
+     "body_en": "Parsing is bounded in time and memory: a slow file returns a diagnostic instead of hanging."
+    },
+    {
+     "title_ru": "Плоский граф вместо 3D",
+     "title_en": "Flat graph instead of 3D",
+     "body_ru": "Пространственная визуализация с параллаксом и шесть уровней зума — пост-P0; сейчас доступны fit, in, out и level.",
+     "body_en": "Parallax spatial visualisation and six zoom levels are post-P0; fit, in, out and level are available now."
+    },
+    {
+     "title_ru": "Нет оркестратора и федерации",
+     "title_en": "No orchestrator or federation",
+     "body_ru": "Оркестратор, генерация языков, маркетплейс и федерация явно исключены из P0; архитектурные порты оставлены.",
+     "body_en": "Orchestrator, language generation, marketplace and federation are explicitly out of P0; architectural ports are kept."
+    },
+    {
+     "title_ru": "SQLite вместо PostgreSQL",
+     "title_en": "SQLite instead of PostgreSQL",
+     "body_ru": "Хранилище локальное: полнотекстовый поиск реализован нормализацией и триграммами в приложении, а не pg_trgm.",
+     "body_en": "Storage is local: full-text search uses in-app normalisation and trigrams instead of pg_trgm."
+    },
+    {
+     "title_ru": "Экспорт PDF через браузер",
+     "title_en": "PDF export via the browser",
+     "body_ru": "PDF формируется печатью браузера: серверных шрифтов нет, поэтому сложная вёрстка упрощается.",
+     "body_en": "PDF is produced by browser printing: there are no server fonts, so complex layout is simplified."
+    },
+    {
+     "title_ru": "Смешанные модели",
+     "title_en": "Mixed models",
+     "body_ru": "Файл с TBox и ABox получает род mixed; разделение выполняется извлечением, а не угадыванием.",
+     "body_en": "A file with both TBox and ABox gets kind mixed; separation is done by extraction, not by guessing."
+    },
+    {
+     "title_ru": "Координаты INTEGRACT",
+     "title_en": "INTEGRACT coordinates",
+     "body_ru": "Координаты узлов используются только для отображения и не попадают в семантику или экспорт.",
+     "body_en": "Node coordinates are used for display only and never enter semantics or export."
+    }
+   ]
+  }
+ ]
+}

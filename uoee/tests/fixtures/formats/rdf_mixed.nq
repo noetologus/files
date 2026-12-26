@@ -1,0 +1,13 @@
+<http://example.org/mixed#Asset> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> <http://example.org/mixed-graph> .
+<http://example.org/mixed#Asset> <http://www.w3.org/2000/01/rdf-schema#label> "Актив"@ru <http://example.org/mixed-graph> .
+<http://example.org/mixed#Unit> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> <http://example.org/mixed-graph> .
+<http://example.org/mixed#Unit> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <http://example.org/mixed#Asset> <http://example.org/mixed-graph> .
+<http://example.org/mixed#Unit> <http://www.w3.org/2000/01/rdf-schema#label> "Агрегат"@ru <http://example.org/mixed-graph> .
+<http://example.org/mixed#ownedBy> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> <http://example.org/mixed-graph> .
+<http://example.org/mixed#ownedBy> <http://www.w3.org/2000/01/rdf-schema#domain> <http://example.org/mixed#Asset> <http://example.org/mixed-graph> .
+<http://example.org/mixed#ownedBy> <http://www.w3.org/2000/01/rdf-schema#range> <http://example.org/mixed#Unit> <http://example.org/mixed-graph> .
+<http://example.org/mixed#U1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://example.org/mixed#Unit> <http://example.org/mixed-graph> .
+<http://example.org/mixed#U1> <http://www.w3.org/2000/01/rdf-schema#label> "Агрегат-1"@ru <http://example.org/mixed-graph> .
+<http://example.org/mixed#U1> <http://example.org/mixed#capacity> "12.5"^^<http://www.w3.org/2001/XMLSchema#decimal> <http://example.org/mixed-graph> .
+<http://example.org/mixed#capacity> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> <http://example.org/mixed-graph> .
+<http://example.org/mixed#capacity> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#decimal> <http://example.org/mixed-graph> .

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark" data-mode="compact">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UOEE — среда онтологической инженерии</title>
+<link rel="stylesheet" href="/static/styles.css?b=__BUILD__">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="app.skip" data-ui="ui.shell.link.skip" data-help="shell">К основному содержимому</a>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">◈</span>
+    <div>
+      <h1 data-i18n="app.title">UOEE</h1>
+      <p class="subtitle" data-i18n="app.subtitle">Среда онтологической инженерии</p>
+    </div>
+  </div>
+  <div class="topbar-controls">
+    <label class="field">
+      <span data-i18n="act.workspace.switch">Рабочая область</span>
+      <select id="workspace-select" aria-label="Рабочая область" data-ui="ui.shell.top.sel.workspace" data-help="shell"></select>
+    </label>
+    <label class="field">
+      <span data-i18n="app.model">Модель</span>
+      <select id="model-select" aria-label="Модель" data-ui="ui.shell.top.sel.model" data-help="shell"></select>
+    </label>
+    <label class="field">
+      <span data-i18n="app.revision">Ревизия</span>
+      <select id="revision-select" aria-label="Ревизия" data-ui="ui.shell.top.sel.revision" data-help="shell"></select>
+    </label>
+    <input id="global-search" type="search" data-ui="ui.shell.top.inp.search" data-help="shell"
+           data-i18n-placeholder="app.search_placeholder"
+           placeholder="Поиск по элементам (рус/лат)" aria-label="Поиск">
+    <div class="badges" role="group" aria-label="Валидация">
+      <button id="badge-structural" class="badge-btn" type="button"
+              data-ui="ui.shell.top.badge.structural" data-help="shell"
+              data-i18n-title="act.validation.open.structural" title="Структура">S</button>
+      <button id="badge-logical" class="badge-btn" type="button"
+              data-ui="ui.shell.top.badge.logical" data-help="shell"
+              data-i18n-title="act.validation.open.logical" title="Логика">L</button>
+      <button id="badge-constraint" class="badge-btn" type="button"
+              data-ui="ui.shell.top.badge.constraint" data-help="shell"
+              data-i18n-title="act.validation.open.constraint" title="Ограничения">C</button>
+      <button id="badge-data" class="badge-btn" type="button"
+              data-ui="ui.shell.top.badge.data" data-help="shell"
+              data-i18n-title="act.validation.open.data" title="Данные">D</button>
+    </div>
+    <button id="shell-import" class="ghost" type="button" data-ui="ui.shell.top.btn.import"
+            data-help="shell.import" data-i18n-title="act.import.open" title="Импорт">⇪</button>
+    <button id="shell-save" class="ghost" type="button" data-ui="ui.shell.top.btn.save"
+            data-help="shell" data-i18n-title="act.snapshot.create" title="Снимок">⛁</button>
+    <button id="shell-undo" class="ghost" type="button" data-ui="ui.shell.top.btn.undo"
+            data-help="shell.undo" data-i18n-title="act.operation.undo" title="Отменить">↶</button>
+    <button id="shell-redo" class="ghost" type="button" data-ui="ui.shell.top.btn.redo"
+            data-help="shell" data-i18n-title="act.operation.redo" title="Повторить">↷</button>
+    <button id="shell-ai" class="ghost" type="button" data-ui="ui.shell.top.btn.ai"
+            data-help="shell" data-i18n-title="act.ai.toggle" title="ИИ">✧</button>
+    <button id="shell-preview" class="ghost" type="button" data-ui="ui.shell.top.btn.preview"
+            data-help="shell" data-i18n-title="act.preview.run" title="Предпросмотр (Space)">▶</button>
+    <button id="shell-palette" class="ghost" type="button" data-ui="ui.shell.top.btn.palette"
+            data-help="shell" data-i18n-title="act.palette.open" title="Палитра">⌘</button>
+    <button id="shell-settings" class="ghost" type="button" data-ui="ui.shell.top.btn.settings"
+            data-help="shell" data-i18n-title="act.settings.open" title="Настройки">⚙</button>
+    <button id="shell-tour" class="ghost" type="button" data-ui="ui.shell.top.btn.tour"
+            data-help="shell" data-i18n-title="act.help.tour" title="Тур">◎</button>
+    <button id="shell-help" class="ghost" type="button" data-ui="ui.shell.top.btn.help"
+            data-help="shell" data-i18n-title="act.help.context" title="Справка">?</button>
+    <select id="lang-select" aria-label="Язык" data-ui="ui.shell.top.sel.language" data-help="shell.language">
+      <option value="ru">RU</option>
+      <option value="en">EN</option>
+    </select>
+    <button id="theme-toggle" class="ghost" type="button" data-i18n-title="app.theme" title="Тема"
+            data-ui="ui.shell.top.btn.theme" data-help="shell">◐</button>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Разделы">
+    <ul id="nav-list"></ul>
+    <div class="sidebar-footer">
+      <span id="health-badge" class="badge">Загрузка…</span>
+      <span class="version">v1.0 · ТЗ-115</span>
+    </div>
+  </nav>
+  <main id="main" tabindex="-1">
+    <div id="view" class="view" role="region" aria-live="polite"></div>
+  </main>
+  <aside id="help-panel" class="help-panel" hidden aria-label="Справка">
+    <header>
+      <h2 id="help-title" data-i18n="app.help_title">Справка</h2>
+      <button id="help-close" class="ghost" type="button" aria-label="Закрыть"
+              data-ui="ui.shell.top.btn.help_close" data-help="shell">×</button>
+    </header>
+    <div id="help-body"></div>
+  </aside>
+</div>
+<aside id="tour-card" class="tour-card" hidden aria-label="Тур по интерфейсу"></aside>
+  <dialog id="palette" class="palette" aria-label="Командная палитра">
+  <header>
+    <input id="palette-input" type="search" data-i18n-placeholder="act.help.search" placeholder="Поиск действия"
+           data-ui="ui.shell.top.inp.palette_search" data-help="shell">
+    <button id="palette-close" class="ghost" type="button" aria-label="Закрыть"
+            data-ui="ui.shell.top.btn.palette_close" data-help="shell">×</button>
+  </header>
+  <ul id="palette-list" class="list"></ul>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/static/i18n.js?b=__BUILD__"></script>
+<script src="/static/ui-map.js?b=__BUILD__"></script>
+<script src="/static/help-actions.js?b=__BUILD__"></script>
+<script src="/static/help.js?b=__BUILD__"></script>
+<script src="/static/help-manifest.js?b=__BUILD__"></script>
+<script src="/static/ir-types.js?b=__BUILD__"></script>
+<script src="/static/api.js?b=__BUILD__"></script>
+<script src="/static/keymap.js?b=__BUILD__"></script>
+<script src="/static/trainer-contract.js?b=__BUILD__"></script>
+<script src="/static/tour-contract.js?b=__BUILD__"></script>
+<script src="/static/ui-core.js?b=__BUILD__"></script>
+<script src="/static/screens-a.js?b=__BUILD__"></script>
+<script src="/static/screens-b.js?b=__BUILD__"></script>
+<script src="/static/screens-c.js?b=__BUILD__"></script>
+<script src="/static/app.js?b=__BUILD__"></script>
+</body>
+</html>

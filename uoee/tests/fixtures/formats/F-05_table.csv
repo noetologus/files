@@ -1,0 +1,5 @@
+код,название,родитель,класс
+EQ-1,Оборудование,,Equipment
+EQ-2,Трансформатор,EQ-1,Transformer
+EQ-3,Подстанция,EQ-1,Substation
+EQ-4,Линия,EQ-1,Line

@@ -1,0 +1,4 @@
+@prefix : <http://example.org/b#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix ex: <http://example.org/unknown#> .
+:A a owl:Class ; ex:mysteryFeature "x" .

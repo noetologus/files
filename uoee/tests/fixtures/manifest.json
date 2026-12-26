@@ -1,0 +1,16 @@
+{
+ "formats/F-01_owl.ttl": 981,
+ "formats/F-02_owl.ofn": 715,
+ "formats/F-03_dtdl.json": 898,
+ "formats/F-04_schema.json": 878,
+ "formats/F-05_table.csv": 210,
+ "formats/F-08_cim.ttl": 592,
+ "formats/F-10_custom.json": 1465,
+ "negative/F-11_broken.ttl": 256,
+ "negative/F-11_broken.ofn": 64,
+ "real/F-14_control_queries.json": 917,
+ "formats/F-06_multi_sheet.xlsx": 12629,
+ "formats/F-07_package.zip": 1790,
+ "large/F-13_deep_hierarchy.ttl": 1736,
+ "large/F-12_wide_graph.ttl": 40977
+}
