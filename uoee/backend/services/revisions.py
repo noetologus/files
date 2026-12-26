@@ -293,7 +293,14 @@ class RevisionStore:
         return infos
 
     def index(self, revision_id: str):
-        """Графовый индекс ревизии через общий кэш."""
+        """Графовый индекс ревизии через общий кэш; неизвестная ревизия — UOEE-E2011."""
+        from backend.core.errors import err
+
+        cached = document_cache.peek_index(revision_id)
+        if cached is not None:
+            return cached
+        if self.get(revision_id) is None:
+            raise err("UOEE-E2011", revision_id=revision_id)
         return document_cache.index(revision_id, self._load)
 
     def delete(self, revision_id: str) -> None:

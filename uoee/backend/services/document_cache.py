@@ -89,6 +89,14 @@ def index(revision_id: str, loader: Callable[[str], IRDocument]) -> Any:
     return built
 
 
+def peek_index(revision_id: str) -> Any | None:
+    """Индекс из кэша без похода в БД (None, если его ещё нет)."""
+    cached = _HUGE_INDEX.get(revision_id) or _INDEXES.get(revision_id)
+    if cached is not None:
+        return cached
+    return None
+
+
 def evict(revision_id: str) -> None:
     """Сбрасывает кэш ревизии (удаление, откат)."""
     _DOCUMENTS.pop(revision_id, None)

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Iterable
 
 from backend.core.errors import err
@@ -720,10 +720,17 @@ class ExtractionService:
 
         document = self.revisions.require(source_revision_id)
         index = GraphIndex(document)
-        objects = [index.objects[uid] for uid in sorted(preview.module_uids) if uid in index.objects]
-        objects.extend(preview.stub_objects)
+        # Копии: create() перенумеровывает объекты на месте, а документ-источник
+        # живёт в кэше ревизий и должен остаться неизменным.
+        objects = [replace(index.objects[uid], deps_hard=list(index.objects[uid].deps_hard),
+                           deps_soft=list(index.objects[uid].deps_soft),
+                           signature=list(index.objects[uid].signature))
+                   for uid in sorted(preview.module_uids) if uid in index.objects]
+        objects.extend(replace(stub, deps_hard=list(stub.deps_hard), deps_soft=list(stub.deps_soft))
+                       for stub in preview.stub_objects)
         kept = {obj.internal_uid for obj in objects}
-        edges = [edge for edge in document.edges if edge.src_uid in kept and edge.dst_uid in kept]
+        edges = [replace(edge, participants=list(edge.participants))
+                 for edge in document.edges if edge.src_uid in kept and edge.dst_uid in kept]
         revision = self.revisions.create(
             model_id=model_id, objects=objects, edges=edges, native_ref="",
             parent_revision_id=source_revision_id, operation_id=operation_id, actor=actor, branch=branch,

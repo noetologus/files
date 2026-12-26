@@ -221,7 +221,7 @@ def get_passport(uid: str, revision_id: str | None = Query(default=None)) -> Any
                 for row in rows:
                     probe = svc["revisions"].index(row.id)
                     if uid in probe.objects or probe.resolve(uid):
-                        document = candidate
+                        document = probe.document
                         break
         if document is None:
             raise err("UOEE-E2007", op_id=uid)
