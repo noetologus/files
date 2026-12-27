@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import secrets
+import threading
 import time
 import uuid
 from typing import Any
@@ -17,6 +18,21 @@ SEMANTIC_FIELDS = ("alternative_labels", "annotations", "canonical_type", "deps_
                    "payload", "preferred_label", "role_flags", "semantic_profile", "signature")
 
 
+_RANDOM_POOL = bytearray()
+_POOL_LOCK = threading.Lock()
+
+
+def _random_bytes(count: int) -> bytes:
+    """Случайные байты из буфера: `secrets.token_bytes` на каждый uid стоил ~40 % uuid7."""
+    global _RANDOM_POOL
+    with _POOL_LOCK:
+        if len(_RANDOM_POOL) < count:
+            _RANDOM_POOL = bytearray(secrets.token_bytes(4096))
+        chunk = bytes(_RANDOM_POOL[:count])
+        del _RANDOM_POOL[:count]
+    return chunk
+
+
 def uuid7(timestamp_ms: int | None = None) -> str:
     """Генерирует UUID v7 (время + случайность), строкой.
 
@@ -24,7 +40,7 @@ def uuid7(timestamp_ms: int | None = None) -> str:
     заметную долю импорта 10k триплетов (два uid на каждый объект IR).
     """
     ts = int(time.time() * 1000) if timestamp_ms is None else int(timestamp_ms)
-    raw = bytearray(ts.to_bytes(6, "big") + secrets.token_bytes(10))
+    raw = bytearray(ts.to_bytes(6, "big") + _random_bytes(10))
     raw[6] = (raw[6] & 0x0F) | 0x70
     raw[8] = (raw[8] & 0x3F) | 0x80
     hexed = raw.hex()

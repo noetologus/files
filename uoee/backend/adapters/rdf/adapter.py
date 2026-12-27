@@ -173,6 +173,11 @@ class RdfAdapter(BaseAdapter):
         reasoning_profile="owl2.rl",
     )
 
+    def __init__(self, ctx: Any) -> None:
+        super().__init__(ctx)
+        # native_ref → ключ кэша исходного графа: один разбор файла вместо трёх.
+        self._native_alias: dict[str, str] = {}
+
     def detect_format(self, src: SourceRef) -> DetectResult:
         """Определяет синтаксис по расширению и содержимому."""
         suffix = "." + src.filename.rsplit(".", 1)[-1].lower() if "." in src.filename else ""
@@ -231,7 +236,20 @@ class RdfAdapter(BaseAdapter):
             return "vocabulary"
         return "information_model"
 
+    def native_ref_for(self, src: SourceRef) -> str:
+        """Имя native-модели для источника: одно и то же при разборе и кэшировании."""
+        return f"rdf-{src.sha256[:16]}"
+
     def _load_graph(self, src: SourceRef, format_id: str) -> Graph | Dataset:
+        """Разбирает источник один раз: повторные вызовы берут граф из кэша.
+
+        Без кэша один импорт разбирал файл трижды (осмотр, изолированный разбор,
+        чтение native), что стоило около половины бюджета §15.2 на 10k триплетов.
+        """
+        key = f"source-{src.sha256}"
+        cached = self.ctx.native.cached_graph(key)
+        if cached is not None:
+            return cached
         data = self.read_source(src)
         rdf_format = RDFLIB_FORMATS.get(format_id)
         if rdf_format is None:
@@ -241,12 +259,16 @@ class RdfAdapter(BaseAdapter):
             graph.parse(data=data, format=rdf_format, publicID=src.uri)
         except Exception as exc:  # noqa: BLE001 - конвертируем в доменную ошибку
             raise err("UOEE-E1002", line=1, detail=str(exc)[:300]) from exc
+        self.ctx.native.cache_graph(key, graph)
         return graph
 
     def inspect_source(self, src: SourceRef) -> InspectResult:
         """Осмотр: пространства имён, оценка числа элементов, зависимости."""
         fmt = self.detect_format(src)
         graph = self._load_graph(src, fmt.format_id)
+        self._native_alias[self.native_ref_for(src)] = f"source-{src.sha256}"
+        while len(self._native_alias) > 32:
+            self._native_alias.pop(next(iter(self._native_alias)))
         namespaces = sorted({str(ns) for ns in graph.namespaces() if ns})
         deps = sorted({str(o) for s, p, o in graph.triples((None, OWL.imports, None)) if isinstance(o, URIRef)})
         warnings: list[Diagnostic] = []
@@ -266,7 +288,7 @@ class RdfAdapter(BaseAdapter):
         """Разбор в native-модель (N-Quads) с сохранением без потерь."""
         fmt = self.detect_format(src)
         graph = self._load_graph(src, fmt.format_id)
-        native_ref = f"rdf-{src.sha256[:16]}"
+        native_ref = self.native_ref_for(src)
         payload = graph.serialize(format="nquads" if isinstance(graph, Dataset) else "nt").encode("utf-8")
         self.ctx.native.save(native_ref, adapter_id=self.id, format_id=fmt.format_id,
                              media="application/n-quads", meta={"sha256": src.sha256, "triples": len(graph)},
@@ -326,6 +348,13 @@ class RdfAdapter(BaseAdapter):
         cached = self.ctx.native.cached_graph(native_ref)
         if cached is not None:
             return cached
+        alias = self._native_alias.get(native_ref)
+        if alias:
+            source = self.ctx.native.cached_graph(alias)
+            if source is not None:
+                view = flatten_dataset(source) if isinstance(source, Dataset) else source
+                self.ctx.native.cache_graph(native_ref, view)
+                return view
         record = self.ctx.native.load(native_ref)
         text = record.payload.decode("utf-8")
         if record.format_id in QUAD_FORMATS:

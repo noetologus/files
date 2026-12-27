@@ -36,7 +36,7 @@
 | 25 | AI-волна 1 (8 функций) + ledger + approval | ✅ | `backend/services/ai.py` (8 функций), `ai_task` 16 полей (§5), `tests/test_composition_diff_ai.py::test_ai_ledger_and_approval` |
 | 26 | UI interaction coverage = 100 % | ✅ | `tools/ui_registry_check.py --coverage 1.0 --values-coverage 1.0` → 236/236, 248/248 состояний, 216/216 действий |
 | 27 | Traceability 697/697 | ✅ | 581 `implemented` + 116 `deferred` (P1/P2 и выводы ТЗ; P0 откладывать запрещено), `python3 tools/traceability.py --map docs/traceability.csv --require-all`, `tools/registry_gate.py --check`, `tests/contract/test_registry_gate.py::test_no_p0_record_is_deferred` |
-| 28 | Все 13 гейтов зелёные | ✅ | `ci/run-*.json` (последний прогон M8), `ci/logs/<ts>/G0…G9` |
+| 28 | Все 13 гейтов зелёные | ✅ | `ci/run-*.json` (последний прогон M8), `ci/logs/<ts>/G0…G12` |
 | 29 | Mutation-пороги достигнуты | ✅ | `tools/mutation_gate.py` (G11), отчёт в `ci/logs/*/G11.log` |
 | 30 | Версии запушены, теги, bundle-checkpoint | ✅ | ветка `feat/uoee-tz115` в `origin`, тег `uoee-v1.0.0`, bundle в `.agent/checkpoints/` (`make bundle`) |
 | 31 | `ru` — локаль по умолчанию, 100 % ключей, 0 хардкода | ✅ | `UOEE_LOCALE=ru`, `tools/i18n_check.py`, `frontend/static/i18n.js` |
@@ -51,7 +51,8 @@
 ```bash
 cd uoee
 python3 tools/dod_check.py          # эта таблица: 36 пунктов с evidence
-bash ci/gates.sh --ms M8            # все гейты G0…G9 (+G10 на чистом дереве)
+bash ci/gates.sh --ms M8            # все гейты G0…G12 (+G10 на чистом дереве)
+python3 tools/build_release.py      # архив поставки release/uoee-1.0.0.zip
 python3 -m pytest tests -q          # 376 тестов
 ```
 

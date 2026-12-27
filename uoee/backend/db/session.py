@@ -1,6 +1,7 @@
 """Сессия БД и инициализация схемы."""
 from __future__ import annotations
 
+import json
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
@@ -26,10 +27,15 @@ def seed_default_workspace(engine: Engine) -> None:
             session.commit()
 
 
+def _compact_json(value: Any) -> str:
+    """JSON без пробелов и \\uXXXX-экранирования: меньше байт и меньше CPU на импорте."""
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
 def make_engine(url: str | None = None) -> Engine:
     """Создаёт движок под указанный URL (SQLite или PostgreSQL)."""
     url = url or SETTINGS.database_url
-    kwargs: dict[str, Any] = {"future": True}
+    kwargs: dict[str, Any] = {"future": True, "json_serializer": _compact_json}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
         if ":memory:" in url:

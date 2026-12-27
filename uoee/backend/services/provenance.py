@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from backend.core.identity import uuid7
 from backend.core.provenance import GENESIS, compute_entry_hash, verify_chain
+from backend.db.bulk import insert_rows
 from backend.db.models import IRObjectRow, Model, ProvRecord, ProvStatement, Revision, Source
 
 
@@ -90,7 +91,15 @@ class ProvenanceService:
             prev_hash = digest
             seq += 1
         if rows:
-            self.session.execute(ProvRecord.__table__.insert(), rows)
+            insert_rows(
+                self.session, ProvRecord.__table__,
+                ("id", "revision_id", "subject_uid", "subject_kind", "source_id", "native_locator",
+                 "operation_id", "agent", "actor", "ts", "prev_hash", "entry_hash", "seq"),
+                [(row["id"], row["revision_id"], row["subject_uid"], row["subject_kind"],
+                  row["source_id"], row["native_locator"], row["operation_id"], row["agent"],
+                  row["actor"], row["ts"], row["prev_hash"], row["entry_hash"], row["seq"])
+                 for row in rows],
+            )
             self.session.flush()
         return ids
 

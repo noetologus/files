@@ -25,3 +25,6 @@ ci/run-*.json
 .mutation-gate.lock
 # мусорный каталог от UOEE_DATA_DIR=None
 None/
+
+# архив поставки (сборка: make release)
+release/

@@ -12,7 +12,7 @@ export PYTHONHASHSEED := 42
 
 .PHONY: help bootstrap run dev migrate seed test test-unit test-contract test-integration \
         lint types arch sec perf semantic ui i18n help-check traceability ui-registry \
-        anti-stub spec gates checkpoint bundle clean
+        anti-stub spec gates checkpoint bundle release release-check clean
 
 help: ## список целей
 	@grep -E '^[a-z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN{FS=":.*?## "}{printf "  %-18s %s\n",$$1,$$2}'
@@ -102,6 +102,12 @@ checkpoint: ## WIP-коммит + push
 	git add -A
 	git commit -m "checkpoint($(TS)): partial [WIP-SAFE]" || true
 	git push -u origin HEAD
+
+release: ## архив поставки (продукт + тесты + гейты)
+	$(PY) tools/build_release.py
+
+release-check: ## свежесть архива поставки
+	$(PY) tools/build_release.py --check
 
 bundle: ## автономная копия истории
 	mkdir -p .agent/checkpoints && git bundle create .agent/checkpoints/uoee-$(TS).bundle --all

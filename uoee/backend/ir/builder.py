@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable
 
 from backend.core.identity import uuid7
-from backend.ir.models import IRDocument, IREdge, IRObject, make_edge, make_object
+from backend.ir.models import IRDocument, IREdge, IRObject, make_edge, make_object, now_iso
 
 
 @dataclass
@@ -78,6 +78,8 @@ class IRBuilder:
         self.dangling: list[dict[str, Any]] = []
         self._pending_edges: list[RawEdge] = []
         self.locators: dict[str, str | None] = {}
+        # Одна метка времени на документ: 20 399 вызовов `datetime.now` на импорт 10k.
+        self._stamp = now_iso()
 
     def add(self, raw: RawObject) -> IRObject:
         """Добавляет объект; повторный identity_key сливается (сигнатуры объединяются)."""
@@ -101,6 +103,7 @@ class IRBuilder:
             deps_soft=raw.deps_soft,
             role_flags=raw.role_flags,
             native_payload_ref=raw.native_payload_ref,
+            created_at=self._stamp,
         )
         if raw.namespace_iri:
             self._ns_iri[obj.internal_uid] = raw.namespace_iri

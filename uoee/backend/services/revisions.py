@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from datetime import datetime, timezone
 from typing import Any, Iterable
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from backend.core.identity import uuid7
+from backend.db.bulk import insert_rows
 from backend.db.models import IREdgeRow, IRObjectRow, Model, Revision
 from backend.ir.models import IRDocument, IREdge, IRObject
 from backend.services import document_cache, search
@@ -115,6 +117,15 @@ _EDGE_COLUMNS = (
 )
 
 
+def _as_datetime(value: Any) -> datetime:
+    """Метка времени объекта IR (ISO-строка или datetime) для колонки TIMESTAMP."""
+    if isinstance(value, datetime):
+        return value
+    if isinstance(value, str) and value:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return datetime.now(timezone.utc)
+
+
 def _dedupe(values: Iterable[str]) -> list[str]:
     """Убирает повторы, сохраняя порядок (порядок должен быть устойчив к перенумерации)."""
     seen: set[str] = set()
@@ -178,56 +189,34 @@ class RevisionStore:
         self.session.flush()
         self._inherit_source(model_id, parent_revision_id)
         if objects:
-            self.session.execute(
-                IRObjectRow.__table__.insert(),
-                [
-                    {
-                        "internal_uid": obj.internal_uid,
-                        "revision_id": doc.revision_id,
-                        "canonical_type": obj.canonical_type,
-                        "native_type": obj.native_type,
-                        "native_id": obj.native_id,
-                        "namespace_id": obj.namespace_id,
-                        "identity_key": obj.identity_key,
-                        "preferred_label": obj.preferred_label,
-                        "payload": obj.payload,
-                        "annotations": obj.annotations,
-                        "deps_hard": obj.deps_hard,
-                        "deps_soft": obj.deps_soft,
-                        "signature": obj.signature,
-                        "content_hash": obj.content_hash,
-                        "validation_status": obj.validation_status,
-                        "mapping_status": obj.mapping_status,
-                        "role_flags": obj.role_flags,
-                        "native_payload_ref": obj.native_payload_ref,
-                        "provenance_ref": obj.provenance_ref,
-                        "version": obj.version,
-                    }
-                    for obj in objects
-                ],
+            stamp = _as_datetime(objects[0].created_at)
+            insert_rows(
+                self.session, IRObjectRow.__table__,
+                ("internal_uid", "revision_id", "canonical_type", "native_type", "native_id",
+                 "namespace_id", "identity_key", "preferred_label", "payload", "annotations",
+                 "deps_hard", "deps_soft", "signature", "content_hash", "validation_status",
+                 "mapping_status", "role_flags", "native_payload_ref", "provenance_ref",
+                 "version", "created_at", "updated_at"),
+                [(obj.internal_uid, doc.revision_id, obj.canonical_type, obj.native_type,
+                  obj.native_id, obj.namespace_id, obj.identity_key, obj.preferred_label,
+                  obj.payload, obj.annotations, obj.deps_hard, obj.deps_soft, obj.signature,
+                  obj.content_hash, obj.validation_status, obj.mapping_status, obj.role_flags,
+                  obj.native_payload_ref, obj.provenance_ref, obj.version, stamp, stamp)
+                 for obj in objects],
             )
         cached = IRDocument(revision_id=doc.revision_id, objects=objects, edges=edges,
                             content_hash=content_hash or doc.content_hash)
         document_cache.put(doc.revision_id, cached)
         search.index_for(cached.objects, doc.revision_id)
         if edges:
-            self.session.execute(
-                IREdgeRow.__table__.insert(),
-                [
-                    {
-                        "edge_id": edge.edge_id,
-                        "revision_id": doc.revision_id,
-                        "kind": edge.kind,
-                        "src_uid": edge.src_uid,
-                        "dst_uid": edge.dst_uid,
-                        "native_predicate": edge.native_predicate,
-                        "interpretation": edge.interpretation,
-                        "properties": edge.properties,
-                        "provenance_ref": edge.provenance_ref,
-                        "weight": edge.weight,
-                    }
-                    for edge in edges
-                ],
+            insert_rows(
+                self.session, IREdgeRow.__table__,
+                ("edge_id", "revision_id", "kind", "src_uid", "dst_uid", "native_predicate",
+                 "interpretation", "properties", "provenance_ref", "weight"),
+                [(edge.edge_id, doc.revision_id, edge.kind, edge.src_uid, edge.dst_uid,
+                  edge.native_predicate, edge.interpretation, edge.properties, edge.provenance_ref,
+                  edge.weight)
+                 for edge in edges],
             )
         return RevisionInfo(id=doc.revision_id, model_id=model_id, rev_no=rev_no,
                             content_hash=doc.content_hash, parent_revision_id=parent_revision_id,
