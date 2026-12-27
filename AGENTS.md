@@ -210,3 +210,20 @@ network at runtime. Three pages share one runtime:
   parses production JS with Acorn and refuses fixture IDs/acceptance values.
 - Commands: `npm run test:all`, `npm run lint`, `npm run gate:fast`,
   `npm run gate:all`, `npm run quality`. Delivery archives are `v26`.
+
+## UOEE (ТЗ-115) — продукт в `uoee/`
+- Источники: `ТЗ115.docx` + `дополнение к ТЗ-115.docx` (часть C: §25 русский
+  интерфейс, §26 справка, гейты L10/L11), `UOEE_registry.json`.
+- Запуск: `cd uoee && .venv/bin/python -m uvicorn backend.api.app:app`; гейты:
+  `bash ci/gates.sh --ms M8` (13 гейтов, ~13 мин, браузерным нужен Playwright).
+- Продукт = FastAPI (`backend/`) + статический интерфейс (`frontend/static/`),
+  контракты интерфейса в `contracts/*.json`, инструменты проверок в `tools/`.
+- Библиотека онтологий: каталог `uoee/ontology-pack/catalog.json` (25 пакетов,
+  sha256 у каждого), сервис `backend/services/ontology_packs.py`, маршруты
+  `backend/api/routes_packs.py`, экран `frontend/static/screens-d.js`,
+  CLI `tools/ontology_pack.py` (`check` входит в G0). Расширенные онтологии
+  (OBI, ENVO, DOID, GO, ChEBI) в поставку не входят — их скачивают по запросу
+  или берут из `uoee-ontologies-extended-*.zip`.
+- Версия продукта — только в `uoee/version.json` (`product_version()`);
+  после правки API пересобирать `tools/dump_openapi.py` (гейт G11).
+- Тесты: `pytest tests -q` (392); перф-бюджеты §15.2 в `tests/perf/`.
