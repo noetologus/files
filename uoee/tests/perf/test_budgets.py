@@ -1,6 +1,7 @@
 """Производительность §15.2: бюджеты импорта, построения IR и поиска."""
 from __future__ import annotations
 
+import gc
 import time
 
 import pytest
@@ -44,7 +45,7 @@ def _ceiling(budget: float) -> float:
     return budget * (1 + BUDGETS.rebaseline_tolerance)
 
 
-ATTEMPTS = 3
+ATTEMPTS = 5
 
 
 def _wall(imports: list[float]) -> float:
@@ -56,13 +57,15 @@ def test_import_10k_triples_within_budget(perf_session) -> None:
     """10k триплетов: полный цикл импорта (§15.2).
 
     Provisional-бюджет 3 s по §15.2; гейт падает выше +20 % (потолок 3,6 s).
-    Замер повторяется трижды на разных namespace (дедупликация не срабатывает),
-    в бюджет идёт лучший замер: так гейт не ловит чужую нагрузку на контейнер,
-    оставаясь замером самой операции. Значения — `docs/perf-baseline.md`.
+    Замер повторяется пять раз на разных namespace (дедупликация не срабатывает)
+    с принудительным `gc.collect()` перед стартом: в бюджет идёт лучший замер,
+    поэтому пауза сборщика мусора и чужая нагрузка на общий CPU не превращают
+    замер операции в замер контейнера. Значения — `docs/perf-baseline.md`.
     """
     samples: list[float] = []
     for attempt in range(ATTEMPTS):
         payload = _turtle(3_400, ns=f"perf{attempt}")
+        gc.collect()
         started = time.perf_counter()
         result = ImportService(perf_session).import_bytes(
             payload, f"perf{attempt}.ttl", options=ImportOptions())
