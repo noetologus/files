@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: uoee:1.0.0
+    image: uoee:1.1.0
     ports:
       - "8000:8000"
     environment:

@@ -21,7 +21,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE_DIR = ROOT / "release"
 INCLUDE = ("backend", "frontend", "contracts", "docs", "tools", "tests", "ci", "ontology-pack")
-INCLUDE_FILES = ("Makefile", "requirements.txt", "README.md", "version.json", "pyproject.toml")
+INCLUDE_FILES = ("Makefile", "requirements.txt", "README.md", "version.json", "pyproject.toml",
+                 "Dockerfile", "docker-compose.yml", ".gitignore")
+# Без этих файлов архив не разворачивается: контейнер, зависимости, каталог онтологий.
+REQUIRED = ("Dockerfile", "docker-compose.yml", "Makefile", "requirements.txt", "version.json",
+            "README.md", "pyproject.toml", "backend/api/app.py", "frontend/index.html",
+            "frontend/static/app.js", "ontology-pack/catalog.json", "ontology-pack/data/prov-o.ttl",
+            "contracts/ui-registry.json", "ci/gates.sh")
 SKIP_PARTS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "node_modules",
               "cache",
               ".venv", "venv", "venv-shared", "release", ".agent", ".git"}
@@ -71,6 +77,10 @@ def collect_files() -> list[Path]:
         path = ROOT / name
         if path.is_file():
             files.append(path.relative_to(ROOT))
+    present = {item.as_posix() for item in files}
+    missing = [name for name in REQUIRED if name not in present]
+    if missing:
+        raise SystemExit("архив неполный, нет файлов деплоя: " + ", ".join(missing))
     return sorted(files, key=lambda item: item.as_posix())
 
 

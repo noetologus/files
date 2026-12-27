@@ -14,6 +14,8 @@ COPY backend ./backend
 COPY frontend ./frontend
 COPY contracts ./contracts
 COPY docs ./docs
+COPY tools ./tools
+COPY ontology-pack ./ontology-pack
 
 RUN mkdir -p /data && python -c "from backend.db.session import init_db; init_db()"
 
