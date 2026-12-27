@@ -50,10 +50,13 @@ def test_hash_is_reproducible_across_processes(tmp_path) -> None:
     """Хеш не зависит от PYTHONHASHSEED и порядка загрузки модулей."""
     fixture = FIXTURES / "F-01_owl.ttl"
     script = SCRIPT % (str(ROOT), str(fixture))
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
     hashes = []
     for seed in ("0", "12345"):
         result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True,
-                                cwd=str(ROOT), env={"PYTHONHASHSEED": seed, "PATH": "/usr/bin:/bin"})
+                                cwd=str(ROOT), env={"PYTHONHASHSEED": seed, "PATH": "/usr/bin:/bin",
+                                                    "UOEE_DATA_DIR": str(data_dir)})
         assert result.returncode == 0, result.stderr[-800:]
         hashes.append(json.loads(result.stdout.strip().splitlines()[-1]))
     assert hashes[0]["hash"] == hashes[1]["hash"]

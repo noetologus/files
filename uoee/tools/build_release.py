@@ -24,7 +24,9 @@ INCLUDE = ("backend", "frontend", "contracts", "docs", "tools", "tests", "ci")
 INCLUDE_FILES = ("Makefile", "requirements.txt", "README.md", "version.json", "pyproject.toml")
 SKIP_PARTS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "node_modules",
               ".venv", "venv", "venv-shared", "release", ".agent", ".git"}
-SKIP_SUFFIXES = (".pyc", ".pyo", ".db", ".db-wal", ".db-shm", ".zip", ".tar.gz", ".log")
+SKIP_SUFFIXES = (".pyc", ".pyo", ".db", ".db-wal", ".db-shm", ".log")
+# Архивы в поставку не идут, но негативные фиксы (zip-бомба, zip-slip) — часть тестов.
+ARCHIVE_SUFFIXES = (".zip", ".tar.gz")
 ZIP_EPOCH = (2026, 1, 1, 0, 0, 0)
 
 
@@ -45,6 +47,8 @@ def _skip(relative: Path) -> bool:
     # и свежая запись `ci/logs/<run>/…` иначе делает архив «устаревшим».
     if relative.parts[:2] == ("ci", "logs"):
         return True
+    if relative.name.endswith(ARCHIVE_SUFFIXES):
+        return not (relative.parts[:2] == ("tests", "fixtures"))
     if relative.name.startswith("run-") and relative.suffix == ".json":
         return True
     return relative.name.endswith(SKIP_SUFFIXES)
