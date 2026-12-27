@@ -884,6 +884,42 @@
     "help_ru": "Откатывает последнюю операцию и удаляет созданную ею ревизию.",
     "help_en": "Reverts the last operation and removes the revision it created."
   },
+  "pack.fetch": {
+    "ru": "Скачать онтологию",
+    "en": "Download ontology",
+    "help_ru": "Скачивает расширенную онтологию в кэш и проверяет sha256 из каталога.",
+    "help_en": "Downloads an extended ontology into the cache and verifies the catalog sha256."
+  },
+  "pack.filter": {
+    "ru": "Фильтр каталога",
+    "en": "Catalog filter",
+    "help_ru": "Фильтрует онтологии по идентификатору, домену, лицензии или метке.",
+    "help_en": "Filters ontologies by identifier, domain, licence or tag."
+  },
+  "pack.install": {
+    "ru": "Установить онтологию",
+    "en": "Install ontology",
+    "help_ru": "Импортирует онтологию в библиотеку тем же конвейером §7: модель, ревизия, провенанс.",
+    "help_en": "Imports the ontology into the library through the §7 pipeline: model, revision, provenance."
+  },
+  "pack.installall": {
+    "ru": "Установить всю поставку",
+    "en": "Install whole release set",
+    "help_ru": "Ставит все онтологии уровня seed: 20 моделей за один проход.",
+    "help_en": "Installs every seed-tier ontology: 20 models in one pass."
+  },
+  "pack.open": {
+    "ru": "Открыть граф",
+    "en": "Open graph",
+    "help_ru": "Открывает установленную онтологию в конструкторе графа.",
+    "help_en": "Opens the installed ontology in the graph constructor."
+  },
+  "pack.refresh": {
+    "ru": "Обновить каталог",
+    "en": "Refresh catalog",
+    "help_ru": "Перечитывает каталог онтологий и состояние установки с сервера.",
+    "help_en": "Re-reads the ontology catalog and installation state from the server."
+  },
   "palette.close": {
     "ru": "Закрыть палитру",
     "en": "Close palette",

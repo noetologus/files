@@ -20,9 +20,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE_DIR = ROOT / "release"
-INCLUDE = ("backend", "frontend", "contracts", "docs", "tools", "tests", "ci")
+INCLUDE = ("backend", "frontend", "contracts", "docs", "tools", "tests", "ci", "ontology-pack")
 INCLUDE_FILES = ("Makefile", "requirements.txt", "README.md", "version.json", "pyproject.toml")
 SKIP_PARTS = {"__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "node_modules",
+              "cache",
               ".venv", "venv", "venv-shared", "release", ".agent", ".git"}
 SKIP_SUFFIXES = (".pyc", ".pyo", ".db", ".db-wal", ".db-shm", ".log")
 # Архивы в поставку не идут, но негативные фиксы (zip-бомба, zip-slip) — часть тестов.

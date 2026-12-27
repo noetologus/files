@@ -13,6 +13,7 @@ from backend.api import (
     routes_edit,
     routes_import,
     routes_meta,
+    routes_packs,
     routes_semantics,
     routes_ui,
 )
@@ -58,6 +59,7 @@ def create_app(init_database: bool = True) -> FastAPI:
     app.include_router(routes_meta.router)
     app.include_router(routes_edit.router)
     app.include_router(routes_ui.router)
+    app.include_router(routes_packs.router)
     if FRONTEND.exists():
         app.mount("/static", RevalidatingStaticFiles(directory=FRONTEND / "static"), name="static")
         stamp = static_stamp(FRONTEND / "static")

@@ -36,6 +36,7 @@ run(){ case "$1" in
      "$PY" tools/gen_ir_types.py --check &&
      "$PY" tools/anti_stub.py backend frontend/static &&
      "$PY" tools/i18n_check.py &&
+     "$PY" tools/ontology_pack.py check &&
      "$PY" tools/help_check.py ;;
  G1) "$PY" tools/lint_check.py && "$PY" tools/arch_check.py ;;
  G2) "$PY" -m pytest tests/unit tests/contract -q ;;

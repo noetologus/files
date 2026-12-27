@@ -152,6 +152,13 @@
      "act": "settings.save",
      "body_ru": "Приложение работает без сети: ИИ выключен по умолчанию, внешние вызовы только через allowlist. Лимиты файла, ZIP и парсера задаются в настройках.",
      "body_en": "The app works offline: AI is off by default, external calls only via allowlist. File, ZIP and parser limits are set in settings."
+    },
+    {
+     "title_ru": "С13. Готовая онтология из библиотеки",
+     "title_en": "S13. A ready ontology from the library",
+     "act": "pack.installall",
+     "body_ru": "Экран «Библиотека онтологий» → «Установить всю поставку»: 20 реальных онтологий (PROV-O, SKOS, GIST, BFO, SAREF, schema.org, QUDT, GeoNames и др.) импортируются конвейером §7 в отдельную область и сразу открываются в конструкторе.",
+     "body_en": "Ontology library screen → Install whole release set: 20 real ontologies (PROV-O, SKOS, GIST, BFO, SAREF, schema.org, QUDT, GeoNames and more) are imported through the §7 pipeline into a dedicated workspace and open in the constructor at once."
     }
    ]
   },

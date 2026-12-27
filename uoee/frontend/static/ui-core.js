@@ -500,7 +500,7 @@
     "validation.open.data": "data",
   };
 
-  const NAV_SCREENS = ["dashboard", "catalog", "import", "workbench", "passport", "extraction",
+  const NAV_SCREENS = ["dashboard", "catalog", "import", "library", "workbench", "passport", "extraction",
     "validation", "mapping", "composition", "diff", "ai", "export", "timeline", "settings", "help"];
 
   function focusSearch() {
@@ -509,6 +509,54 @@
   }
 
   const actions = {
+    "pack.refresh": async function () {
+      try {
+        if (window.UOEE.libraryReload) { await window.UOEE.libraryReload(); }
+        setScreen("library");
+        toast(t("app.ok"));
+      } catch (error) { fail(error); }
+    },
+    "pack.filter": function (ctx) {
+      const node = ctx && ctx.node ? ctx.node : null;
+      state.packFilter = node ? node.value : "";
+      setScreen("library");
+    },
+    "pack.install": async function (ctx) {
+      const packId = ctx && ctx.node && ctx.node.dataset ? ctx.node.dataset.pack : null;
+      if (!packId) { return; }
+      try {
+        toast(t("library.installing"));
+        const payload = await api.post("/ontology-packs/" + encodeURIComponent(packId) + "/install", {});
+        await applyMutation(payload);
+        if (window.UOEE.libraryReload) { await window.UOEE.libraryReload(); }
+        setScreen("library");
+        toast(t("library.installed") + ": " + ((payload.counters || {}).elements || ""));
+      } catch (error) { fail(error); }
+    },
+    "pack.fetch": async function (ctx) {
+      const packId = ctx && ctx.node && ctx.node.dataset ? ctx.node.dataset.pack : null;
+      if (!packId) { return; }
+      try {
+        toast(t("library.fetching"));
+        const payload = await api.post("/ontology-packs/" + encodeURIComponent(packId) + "/fetch", {});
+        if (window.UOEE.libraryReload) { await window.UOEE.libraryReload(); }
+        setScreen("library");
+        toast(t("library.fetched") + ": " + (payload.bytes || 0));
+      } catch (error) { fail(error); }
+    },
+    "pack.installall": async function () {
+      try {
+        toast(t("library.installing"));
+        const payload = await api.post("/ontology-packs/install?tier=seed", {});
+        await applyMutation({});
+        if (window.UOEE.libraryReload) { await window.UOEE.libraryReload(); }
+        setScreen("library");
+        toast(t("library.installed") + ": " + (payload.installed || 0) + "/" + (payload.requested || 0));
+      } catch (error) { fail(error); }
+    },
+    "pack.open": function (ctx) {
+      actions["catalog.open"](ctx);
+    },
     "import.open": function () { setScreen("import"); },
     "snapshot.create": async function () {
       if (!needRevision()) { return; }

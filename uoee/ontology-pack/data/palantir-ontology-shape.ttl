@@ -1,0 +1,261 @@
+# Palantir-style Ontology Shape (эталон примитивов enterprise-онтологии)
+#
+# Palantir Foundry не публикует свою онтологию в OWL/RDF: Ontology — часть платформы.
+# Модуль собран по публичной документации (Object Types, Properties, Link Types,
+# Action Types, Interfaces) как эталонная схема: на неё можно сопоставлять клиентские
+# онтологии и проверять, что конструктор UOEE воспроизводит привычные примитивы.
+#
+# Источники: https://www.palantir.com/docs/foundry/ontology/overview/
+# Лицензия: CC BY 4.0 (составлено UOEE)
+
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix po:   <https://uoee.example/ontology/palantir-shape#> .
+@prefix ex:   <https://uoee.example/ontology/palantir-shape/example/air-fleet#> .
+
+po: a owl:Ontology ;
+    dct:title "Palantir-style Ontology Shape"@en , "Palantir-style Ontology Shape"@ru ;
+    dct:description "Примитивы онтологии enterprise-класса в духе Palantir Foundry."@ru ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dct:source <https://www.palantir.com/docs/foundry/ontology/overview/> ;
+    owl:versionInfo "1.0" .
+
+############################################################
+# Мета-уровень: как устроена онтология (схема схем)
+############################################################
+
+po:Ontology a owl:Class ;
+    rdfs:label "Ontology"@en , "Онтология"@ru ;
+    rdfs:comment "Набор типов объектов, связей, действий и интерфейсов, общий для организации."@ru .
+
+po:ObjectType a owl:Class ;
+    rdfs:label "Object Type"@en , "Тип объекта"@ru ;
+    rdfs:comment "Тип сущности предметной области: Aircraft, Flight, Airport. Задаёт первичный ключ и свойства."@ru ;
+    rdfs:subClassOf po:OntologyElement .
+
+po:Property a owl:Class ;
+    rdfs:label "Property"@en , "Свойство"@ru ;
+    rdfs:comment "Атрибут типа объекта с базовым типом (string, integer, timestamp, geohash, array) и признаком первичного ключа."@ru ;
+    rdfs:subClassOf po:OntologyElement .
+
+po:LinkType a owl:Class ;
+    rdfs:label "Link Type"@en , "Тип связи"@ru ;
+    rdfs:comment "Именованная связь между двумя типами объектов с кратностью one-to-one, one-to-many, many-to-many."@ru ;
+    rdfs:subClassOf po:OntologyElement .
+
+po:ActionType a owl:Class ;
+    rdfs:label "Action Type"@en , "Тип действия"@ru ;
+    rdfs:comment "Разрешённое изменение онтологии: параметры, правила и создаваемые/изменяемые объекты."@ru ;
+    rdfs:subClassOf po:OntologyElement .
+
+po:Interface a owl:Class ;
+    rdfs:label "Interface"@en , "Интерфейс"@ru ;
+    rdfs:comment "Общий набор свойств и связей, который реализуют несколько типов объектов."@ru ;
+    rdfs:subClassOf po:OntologyElement .
+
+po:OntologyElement a owl:Class ;
+    rdfs:label "Ontology Element"@en , "Элемент онтологии"@ru .
+
+po:Function a owl:Class ;
+    rdfs:label "Function"@en , "Функция"@ru ;
+    rdfs:comment "Вычисляемое свойство или агрегат поверх объектов онтологии."@ru ;
+    rdfs:subClassOf po:OntologyElement .
+
+po:ObjectInstance a owl:Class ;
+    rdfs:label "Object Instance"@en , "Экземпляр объекта"@ru ;
+    rdfs:comment "Конкретный объект типа: строка датасета, спроецированная в онтологию."@ru .
+
+po:PrimaryKey a owl:ObjectProperty ;
+    rdfs:label "primary key"@en , "первичный ключ"@ru ;
+    rdfs:domain po:ObjectType ;
+    rdfs:range po:Property .
+
+po:hasProperty a owl:ObjectProperty ;
+    rdfs:label "has property"@en , "имеет свойство"@ru ;
+    rdfs:domain po:ObjectType ;
+    rdfs:range po:Property .
+
+po:hasLink a owl:ObjectProperty ;
+    rdfs:label "has link"@en , "имеет связь"@ru ;
+    rdfs:domain po:ObjectType ;
+    rdfs:range po:LinkType .
+
+po:sourceType a owl:ObjectProperty ;
+    rdfs:label "source type"@en , "исходный тип"@ru ;
+    rdfs:domain po:LinkType ;
+    rdfs:range po:ObjectType .
+
+po:targetType a owl:ObjectProperty ;
+    rdfs:label "target type"@en , "целевой тип"@ru ;
+    rdfs:domain po:LinkType ;
+    rdfs:range po:ObjectType .
+
+po:implements a owl:ObjectProperty ;
+    rdfs:label "implements"@en , "реализует"@ru ;
+    rdfs:domain po:ObjectType ;
+    rdfs:range po:Interface .
+
+po:cardinality a owl:DatatypeProperty ;
+    rdfs:label "cardinality"@en , "кратность"@ru ;
+    rdfs:domain po:LinkType ;
+    rdfs:range xsd:string .
+
+po:baseType a owl:DatatypeProperty ;
+    rdfs:label "base type"@en , "базовый тип"@ru ;
+    rdfs:domain po:Property ;
+    rdfs:range xsd:string .
+
+po:isPrimaryKey a owl:DatatypeProperty ;
+    rdfs:label "is primary key"@en , "признак первичного ключа"@ru ;
+    rdfs:domain po:Property ;
+    rdfs:range xsd:boolean .
+
+po:apiName a owl:DatatypeProperty ;
+    rdfs:label "API name"@en , "имя в API"@ru ;
+    rdfs:domain po:OntologyElement ;
+    rdfs:range xsd:string .
+
+po:actionParameter a owl:ObjectProperty ;
+    rdfs:label "action parameter"@en , "параметр действия"@ru ;
+    rdfs:domain po:ActionType ;
+    rdfs:range po:Property .
+
+po:appliesTo a owl:ObjectProperty ;
+    rdfs:label "applies to"@en , "применяется к"@ru ;
+    rdfs:domain po:ActionType ;
+    rdfs:range po:ObjectType .
+
+############################################################
+# Пример рабочей онтологии: авиапарк (Aircraft / Flight / Airport)
+############################################################
+
+ex:Aircraft a owl:Class , po:ObjectType ;
+    rdfs:label "Aircraft"@en , "Воздушное судно"@ru ;
+    po:apiName "aircraft" ;
+    po:hasProperty ex:aircraftTailNumber , ex:aircraftModel , ex:aircraftCapacity ;
+    po:primaryKey ex:aircraftTailNumber ;
+    po:hasLink ex:linkAircraftFlight ;
+    po:implements ex:FleetAsset .
+
+ex:aircraftTailNumber a owl:DatatypeProperty , po:Property ;
+    rdfs:label "tail number"@en , "бортовой номер"@ru ;
+    po:baseType "string" ;
+    po:isPrimaryKey true .
+
+ex:aircraftModel a owl:DatatypeProperty , po:Property ;
+    rdfs:label "model"@en , "модель"@ru ;
+    po:baseType "string" .
+
+ex:aircraftCapacity a owl:DatatypeProperty , po:Property ;
+    rdfs:label "capacity"@en , "вместимость"@ru ;
+    po:baseType "integer" .
+
+ex:Flight a owl:Class , po:ObjectType ;
+    rdfs:label "Flight"@en , "Рейс"@ru ;
+    po:apiName "flight" ;
+    po:hasProperty ex:flightNumber , ex:flightDeparture , ex:flightArrival , ex:flightStatus ;
+    po:primaryKey ex:flightNumber ;
+    po:hasLink ex:linkFlightDeparture , ex:linkFlightArrival , ex:linkAircraftFlight .
+
+ex:flightNumber a owl:DatatypeProperty , po:Property ;
+    rdfs:label "flight number"@en , "номер рейса"@ru ;
+    po:baseType "string" ;
+    po:isPrimaryKey true .
+
+ex:flightDeparture a owl:DatatypeProperty , po:Property ;
+    rdfs:label "departure time"@en , "время вылета"@ru ;
+    po:baseType "timestamp" .
+
+ex:flightArrival a owl:DatatypeProperty , po:Property ;
+    rdfs:label "arrival time"@en , "время прилёта"@ru ;
+    po:baseType "timestamp" .
+
+ex:flightStatus a owl:DatatypeProperty , po:Property ;
+    rdfs:label "status"@en , "статус"@ru ;
+    po:baseType "string" .
+
+ex:Airport a owl:Class , po:ObjectType ;
+    rdfs:label "Airport"@en , "Аэропорт"@ru ;
+    po:apiName "airport" ;
+    po:hasProperty ex:airportCode , ex:airportName , ex:airportLocation ;
+    po:primaryKey ex:airportCode ;
+    po:hasLink ex:linkFlightDeparture , ex:linkFlightArrival .
+
+ex:airportCode a owl:DatatypeProperty , po:Property ;
+    rdfs:label "IATA code"@en , "код ИАТА"@ru ;
+    po:baseType "string" ;
+    po:isPrimaryKey true .
+
+ex:airportName a owl:DatatypeProperty , po:Property ;
+    rdfs:label "name"@en , "название"@ru ;
+    po:baseType "string" .
+
+ex:airportLocation a owl:DatatypeProperty , po:Property ;
+    rdfs:label "geohash"@en , "геохеш"@ru ;
+    po:baseType "geohash" .
+
+ex:FleetAsset a owl:Class , po:Interface ;
+    rdfs:label "Fleet Asset"@en , "Актив парка"@ru ;
+    rdfs:comment "Интерфейс общих свойств: идентификатор и модель."@ru ;
+    po:apiName "fleetAsset" ;
+    po:hasProperty ex:aircraftModel .
+
+ex:linkAircraftFlight a owl:ObjectProperty , po:LinkType ;
+    rdfs:label "aircraft → flights"@en , "воздушное судно → рейсы"@ru ;
+    po:sourceType ex:Aircraft ;
+    po:targetType ex:Flight ;
+    po:cardinality "one-to-many" .
+
+ex:linkFlightDeparture a owl:ObjectProperty , po:LinkType ;
+    rdfs:label "flight → departure airport"@en , "рейс → аэропорт вылета"@ru ;
+    po:sourceType ex:Flight ;
+    po:targetType ex:Airport ;
+    po:cardinality "many-to-one" .
+
+ex:linkFlightArrival a owl:ObjectProperty , po:LinkType ;
+    rdfs:label "flight → arrival airport"@en , "рейс → аэропорт прилёта"@ru ;
+    po:sourceType ex:Flight ;
+    po:targetType ex:Airport ;
+    po:cardinality "many-to-one" .
+
+ex:AssignAircraft a owl:Class , po:ActionType ;
+    rdfs:label "Assign Aircraft"@en , "Назначить воздушное судно"@ru ;
+    rdfs:comment "Действие: привязать судно к рейсу, проверив вместимость."@ru ;
+    po:apiName "assignAircraft" ;
+    po:appliesTo ex:Flight ;
+    po:actionParameter ex:aircraftTailNumber .
+
+ex:DelayFlight a owl:Class , po:ActionType ;
+    rdfs:label "Delay Flight"@en , "Задержать рейс"@ru ;
+    po:apiName "delayFlight" ;
+    po:appliesTo ex:Flight ;
+    po:actionParameter ex:flightDeparture .
+
+ex:aircraftBA a ex:Aircraft ;
+    rdfs:label "G-EUUU"@en ;
+    ex:aircraftModel "Airbus A320" ;
+    ex:aircraftCapacity 168 .
+
+ex:flightBA123 a ex:Flight ;
+    rdfs:label "BA123"@en ;
+    ex:flightStatus "scheduled" ;
+    ex:flightNumber "BA123" .
+
+ex:airportLHR a ex:Airport ;
+    rdfs:label "London Heathrow"@en ;
+    ex:airportCode "LHR" ;
+    ex:airportName "London Heathrow" .
+
+ex:airportJFK a ex:Airport ;
+    rdfs:label "New York JFK"@en ;
+    ex:airportCode "JFK" ;
+    ex:airportName "New York John F. Kennedy" .
+
+ex:flightBA123 po:linkAircraftFlight ex:aircraftBA ;
+    po:linkFlightDeparture ex:airportLHR ;
+    po:linkFlightArrival ex:airportJFK .

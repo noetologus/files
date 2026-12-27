@@ -1,0 +1,501 @@
+{
+ "$meta": {
+  "schema": "uoee.ontology-pack/1.0",
+  "comment": "Каталог реальных публичных онтологий. sha256 фиксируется загрузкой: tools/ontology_pack.py fetch --all. tier=seed едет в поставке, tier=extended скачивается по запросу.",
+  "workspace": "ws-ontology-library",
+  "updated": "2026-12-27"
+ },
+ "packs": [
+  {
+   "id": "prov-o",
+   "title": "PROV-O (W3C Provenance Ontology)",
+   "domain": "provenance",
+   "summary": "Модель происхождения данных: Entity, Activity, Agent и связи между ними — основа провенанса §8.",
+   "licence": "W3C Document Licence",
+   "licence_url": "https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document",
+   "homepage": "https://www.w3.org/TR/prov-o/",
+   "url": "https://www.w3.org/ns/prov-o.ttl",
+   "format": "turtle",
+   "filename": "prov-o.ttl",
+   "tier": "seed",
+   "tags": [
+    "w3c",
+    "provenance",
+    "upper"
+   ],
+   "sha256": "7d203989f67b38bca572253942acc5a1bf24ce3ccfece16f072dcb4be2b79a96",
+   "bytes": 68795
+  },
+  {
+   "id": "org",
+   "title": "ORG (W3C Organization Ontology)",
+   "domain": "enterprise",
+   "summary": "Организационная структура: Organization, OrganizationalUnit, Post, Membership, Role.",
+   "licence": "W3C Document Licence",
+   "licence_url": "https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document",
+   "homepage": "https://www.w3.org/TR/vocab-org/",
+   "url": "https://www.w3.org/ns/org.ttl",
+   "format": "turtle",
+   "filename": "org.ttl",
+   "tier": "seed",
+   "tags": [
+    "w3c",
+    "enterprise",
+    "orgchart"
+   ],
+   "sha256": "3e01f89a17475a88f8b1606ca0fae04800d34dbbf93adc6db12dc30929848729",
+   "bytes": 84162
+  },
+  {
+   "id": "skos",
+   "title": "SKOS (Simple Knowledge Organization System)",
+   "domain": "knowledge-organization",
+   "summary": "Тезаурусы и классификаторы: Concept, ConceptScheme, broader/narrower, лексические метки.",
+   "licence": "W3C Document Licence",
+   "licence_url": "https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document",
+   "homepage": "https://www.w3.org/TR/skos-reference/",
+   "url": "https://www.w3.org/2009/08/skos-reference/skos.rdf",
+   "format": "rdfxml",
+   "filename": "skos.rdf",
+   "tier": "seed",
+   "tags": [
+    "w3c",
+    "thesaurus",
+    "vocabulary"
+   ],
+   "sha256": "e79633b8d0564816cee8a99f5c9acf9a0e6fc7257c7209acd684ecad53a89dd6",
+   "bytes": 28966
+  },
+  {
+   "id": "skos-xl",
+   "title": "SKOS-XL (расширенные метки)",
+   "domain": "knowledge-organization",
+   "summary": "Метки SKOS как самостоятельные ресурсы с собственной идентичностью и связями.",
+   "licence": "W3C Document Licence",
+   "licence_url": "https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document",
+   "homepage": "https://www.w3.org/TR/skos-reference/#xl",
+   "url": "https://www.w3.org/2008/05/skos-xl",
+   "format": "rdfxml",
+   "filename": "skos-xl.rdf",
+   "tier": "seed",
+   "tags": [
+    "w3c",
+    "thesaurus"
+   ],
+   "sha256": "fb6519c5719250d77f17a84ac28c75660c7de09da7286dda138bbe9d8f834b9a",
+   "bytes": 7614
+  },
+  {
+   "id": "foaf",
+   "title": "FOAF (Friend of a Friend)",
+   "domain": "people",
+   "summary": "Люди, их агентность, группы и социальные связи; базовый словарь описания персон.",
+   "licence": "CC BY 1.0",
+   "licence_url": "https://creativecommons.org/licenses/by/1.0/",
+   "homepage": "http://xmlns.com/foaf/spec/",
+   "url": "http://xmlns.com/foaf/spec/index.rdf",
+   "format": "rdfxml",
+   "filename": "foaf.rdf",
+   "tier": "seed",
+   "tags": [
+    "social",
+    "people"
+   ],
+   "sha256": "3d859b5d92a2c3d041545d014fa826f682ca06d056af8c7b31e32d930abf2bc5",
+   "bytes": 44209
+  },
+  {
+   "id": "dcat",
+   "title": "DCAT 2 (Data Catalog Vocabulary)",
+   "domain": "data-governance",
+   "summary": "Каталоги данных: Catalog, Dataset, Distribution, DataService.",
+   "licence": "W3C Document Licence",
+   "licence_url": "https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document",
+   "homepage": "https://www.w3.org/TR/vocab-dcat-2/",
+   "url": "https://www.w3.org/ns/dcat2.ttl",
+   "format": "turtle",
+   "filename": "dcat2.ttl",
+   "tier": "seed",
+   "tags": [
+    "w3c",
+    "data-governance"
+   ],
+   "sha256": "4f7eb189dfbabfdb1d0ef20936ca3d96462e98ed4495bed436c127c629e1b8bc",
+   "bytes": 165749
+  },
+  {
+   "id": "sosa",
+   "title": "SOSA (Sensor, Observation, Sample, Actuator)",
+   "domain": "iot",
+   "summary": "Наблюдения и датчики: Sensor, Observation, FeatureOfInterest, Result, Actuator.",
+   "licence": "W3C Document Licence",
+   "licence_url": "https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document",
+   "homepage": "https://www.w3.org/TR/vocab-ssn/",
+   "url": "https://www.w3.org/ns/sosa/sosa.ttl",
+   "format": "turtle",
+   "filename": "sosa.ttl",
+   "tier": "seed",
+   "tags": [
+    "w3c",
+    "iot",
+    "measurements"
+   ],
+   "sha256": "c70b0d1c843c0047e4c98e0a89392e46a05752ff6365bda7f7f55303905a0392",
+   "bytes": 27326
+  },
+  {
+   "id": "ssn",
+   "title": "SSN (Semantic Sensor Network)",
+   "domain": "iot",
+   "summary": "Системы датчиков и их свойства: System, Platform, Deployment, Input, Output.",
+   "licence": "W3C Document Licence",
+   "licence_url": "https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document",
+   "homepage": "https://www.w3.org/TR/vocab-ssn/",
+   "url": "https://www.w3.org/ns/ssn/ssn.ttl",
+   "format": "turtle",
+   "filename": "ssn.ttl",
+   "tier": "seed",
+   "tags": [
+    "w3c",
+    "iot"
+   ],
+   "sha256": "184d86189191146e314cc52b1bceb96fca11e70aacbc160d71588102a5153eb9",
+   "bytes": 22714
+  },
+  {
+   "id": "time",
+   "title": "OWL-Time",
+   "domain": "time",
+   "summary": "Временные сущности: Instant, Interval, TemporalPosition, Duration, TemporalEntity.",
+   "licence": "W3C Document Licence",
+   "licence_url": "https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document",
+   "homepage": "https://www.w3.org/TR/owl-time/",
+   "url": "https://www.w3.org/2006/time.ttl",
+   "format": "turtle",
+   "filename": "time.ttl",
+   "tier": "seed",
+   "tags": [
+    "w3c",
+    "time",
+    "upper"
+   ],
+   "sha256": "251bd6970b0d7a5efa97ff681afe81a297df85deab3d860fa4f8eeba72d8f16c",
+   "bytes": 101486
+  },
+  {
+   "id": "wgs84",
+   "title": "WGS84 Geo Positioning",
+   "domain": "geo",
+   "summary": "Точки и геометрия: SpatialThing, Point, lat/long, altitude.",
+   "licence": "W3C Document Licence",
+   "licence_url": "https://www.w3.org/Consortium/Legal/2015/copyright-software-and-document",
+   "homepage": "https://www.w3.org/2003/01/geo/",
+   "url": "http://www.w3.org/2003/01/geo/wgs84_pos",
+   "format": "rdfxml",
+   "filename": "wgs84.rdf",
+   "tier": "seed",
+   "tags": [
+    "w3c",
+    "geo"
+   ],
+   "sha256": "ee6e55bba8b94d4ff13af5e7c07c7d120239e0827a46487dd2b1b708b4e5eb6f",
+   "bytes": 7866
+  },
+  {
+   "id": "gist",
+   "title": "GIST (Semantic Arts Minimal Upper Ontology)",
+   "domain": "enterprise",
+   "summary": "Минимальная верхняя онтология для бизнеса: Person, Organization, Agreement, Commitment, Event.",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "https://www.semanticarts.com/gist/",
+   "url": "https://raw.githubusercontent.com/semanticarts/gist/main/ontologies/gistCore.ttl",
+   "format": "turtle",
+   "filename": "gistCore.ttl",
+   "tier": "seed",
+   "tags": [
+    "enterprise",
+    "upper",
+    "business"
+   ],
+   "sha256": "9b07ce5c11e7ce75d99849d0cad15fba86f5efd228b3d59593ae6d4f879cde57",
+   "bytes": 137914
+  },
+  {
+   "id": "bfo",
+   "title": "BFO 2020 (Basic Formal Ontology, ISO/IEC 21838-2)",
+   "domain": "upper",
+   "summary": "Верхняя онтология: Continuant/Occurrent, Independent/Generically Dependent, Quality, Disposition.",
+   "licence": "BSD 3-Clause",
+   "licence_url": "https://github.com/BFO-ontology/BFO-2020/blob/master/LICENSE",
+   "homepage": "https://basic-formal-ontology.org/",
+   "url": "https://raw.githubusercontent.com/BFO-ontology/BFO-2020/master/21838-2/owl/bfo-core.owl",
+   "format": "rdfxml",
+   "filename": "bfo-core.owl",
+   "tier": "seed",
+   "tags": [
+    "upper",
+    "iso",
+    "science"
+   ],
+   "sha256": "b65c817a7a25501499d287981aea972f2ce33146dcfb855915a459f6a051718d",
+   "bytes": 98418
+  },
+  {
+   "id": "iao",
+   "title": "IAO (Information Artifact Ontology)",
+   "domain": "science",
+   "summary": "Информационные артефакты: Document, Data Item, Directive, Measurement Datum; мост к BFO.",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "https://github.com/information-artifact-ontology/IAO",
+   "url": "http://purl.obolibrary.org/obo/iao.owl",
+   "format": "rdfxml",
+   "filename": "iao.owl",
+   "tier": "seed",
+   "tags": [
+    "obo",
+    "science",
+    "metadata"
+   ],
+   "sha256": "c27ff2964a2ad8165bc365698b628aae95108411384aa4450e6e1b1e82bf0f41",
+   "bytes": 609839
+  },
+  {
+   "id": "saref",
+   "title": "SAREF (ETSI Smart Applications REFerence)",
+   "domain": "iot",
+   "summary": "Устройства, функции, состояния и сервисы умного дома; эталон ETSI для IoT.",
+   "licence": "ETSI (текст CC BY 4.0)",
+   "licence_url": "https://www.etsi.org/standards",
+   "homepage": "https://saref.etsi.org/core/v3.1.1/",
+   "url": "https://saref.etsi.org/core/v3.1.1/saref.ttl",
+   "format": "turtle",
+   "filename": "saref.ttl",
+   "tier": "seed",
+   "tags": [
+    "etsi",
+    "iot",
+    "smart-home"
+   ],
+   "sha256": "e16efbb0f4fa9a940c7238646c0d872de4fcd6dcbdeeb61351f7ea107ebea7de",
+   "bytes": 74659
+  },
+  {
+   "id": "saref4bldg",
+   "title": "SAREF4BLDG (ETSI, здания)",
+   "domain": "building",
+   "summary": "Расширение SAREF для строительных объектов: Building, BuildingSpace, Device, Sensor.",
+   "licence": "ETSI (текст CC BY 4.0)",
+   "licence_url": "https://www.etsi.org/standards",
+   "homepage": "https://saref.etsi.org/saref4bldg/v1.1.2/",
+   "url": "https://saref.etsi.org/saref4bldg/v1.1.2/saref4bldg.ttl",
+   "format": "turtle",
+   "filename": "saref4bldg.ttl",
+   "tier": "seed",
+   "tags": [
+    "etsi",
+    "building",
+    "bim"
+   ],
+   "sha256": "5e00a083a7961d4c0ed577a12a9c6a3bae55c2b610948fdb33d5859c00c42545",
+   "bytes": 174753
+  },
+  {
+   "id": "schema-org",
+   "title": "schema.org",
+   "domain": "web",
+   "summary": "Крупнейший публичный словарь веба: Thing, Person, Organization, Product, Event, Place.",
+   "licence": "CC BY-SA 3.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+   "homepage": "https://schema.org/",
+   "url": "https://schema.org/version/latest/schemaorg-current-https.ttl",
+   "format": "turtle",
+   "filename": "schemaorg-current-https.ttl",
+   "tier": "seed",
+   "tags": [
+    "web",
+    "large"
+   ],
+   "sha256": "7f15ca89398c4f235f478a4b3b8d1f975d63c5a860b77c8a8fce01f791b7ae2f",
+   "bytes": 1088235
+  },
+  {
+   "id": "geonames",
+   "title": "GeoNames Ontology",
+   "domain": "geo",
+   "summary": "Географические объекты: Feature, Country, City, Class, Code; совместим с WGS84.",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "https://www.geonames.org/ontology/documentation.html",
+   "url": "https://www.geonames.org/ontology/ontology_v3.3.rdf",
+   "format": "rdfxml",
+   "filename": "geonames.rdf",
+   "tier": "seed",
+   "tags": [
+    "geo",
+    "places"
+   ],
+   "sha256": "dcd85810b10623520567700e4c6ab560ab9e16bd7f53387b893beee238b9f50c",
+   "bytes": 532782
+  },
+  {
+   "id": "qudt-unit",
+   "title": "QUDT Units",
+   "domain": "metrology",
+   "summary": "Единицы измерения и их преобразования: SI, US customary, имперские.",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "https://qudt.org/",
+   "url": "http://qudt.org/2.1/vocab/unit",
+   "format": "turtle",
+   "filename": "qudt-unit.ttl",
+   "tier": "seed",
+   "tags": [
+    "units",
+    "metrology",
+    "large"
+   ],
+   "sha256": "e370350d293d2c84d1d67b8963920ac2c5f153a9c283ac958b6a033e3c845511",
+   "bytes": 2393566
+  },
+  {
+   "id": "qudt-quantitykind",
+   "title": "QUDT Quantity Kinds",
+   "domain": "metrology",
+   "summary": "Виды величин (длина, масса, сила) и размерности; пара к QUDT Units.",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "https://qudt.org/",
+   "url": "http://qudt.org/2.1/vocab/quantitykind",
+   "format": "turtle",
+   "filename": "qudt-quantitykind.ttl",
+   "tier": "seed",
+   "tags": [
+    "units",
+    "metrology"
+   ],
+   "sha256": "f6b11065f2c093221f8720252fca0ecb34b5bc9dc4590d0c2871021125fc78a9",
+   "bytes": 1758973
+  },
+  {
+   "id": "palantir-ontology-shape",
+   "title": "Palantir-style Ontology Shape (эталон примитивов)",
+   "domain": "enterprise",
+   "summary": "Примитивы онтологии enterprise-класса в духе Palantir Foundry: ObjectType, Property, LinkType, ActionType, Interface. Palantir не публикует онтологию в OWL, поэтому модуль собран по публичной документации как эталонная схема для сопоставления.",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "https://www.palantir.com/docs/foundry/ontology/overview/",
+   "url": null,
+   "format": "turtle",
+   "filename": "palantir-ontology-shape.ttl",
+   "tier": "seed",
+   "tags": [
+    "enterprise",
+    "authored",
+    "object-types",
+    "palantir"
+   ],
+   "sha256": "9e3691539b54096fe413402dc69f36826b0fd22fb8a9ef21b5f542b68d1a5ae9",
+   "bytes": 11305
+  },
+  {
+   "id": "obi",
+   "title": "OBI (Ontology for Biomedical Investigations)",
+   "domain": "biomedical",
+   "summary": "Исследования, протоколы, приборы, материалы; крупная рабочая онтология OBO.",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "http://obi-ontology.org/",
+   "url": "http://purl.obolibrary.org/obo/obi.owl",
+   "format": "rdfxml",
+   "filename": "obi.owl",
+   "tier": "extended",
+   "tags": [
+    "obo",
+    "biomedical"
+   ],
+   "sha256": "467e12b47f5fffcae3231e9b9b6747b5903deb314887175482e3999a174babd9",
+   "bytes": 10337462
+  },
+  {
+   "id": "envo",
+   "title": "ENVO (Environment Ontology)",
+   "domain": "environment",
+   "summary": "Экосистемы, биомы, среды обитания; рабочая онтология для экологии и климата.",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "http://environmentontology.org/",
+   "url": "http://purl.obolibrary.org/obo/envo.owl",
+   "format": "rdfxml",
+   "filename": "envo.owl",
+   "tier": "extended",
+   "tags": [
+    "obo",
+    "ecology"
+   ],
+   "sha256": "cc070bc1ceca4bf7b6f745c1f0c09398536f46603ff0db53d22f7454fb182f88",
+   "bytes": 9955495
+  },
+  {
+   "id": "doid",
+   "title": "DOID (Human Disease Ontology)",
+   "domain": "medicine",
+   "summary": "Классификация заболеваний человека; рабочая клиническая онтология.",
+   "licence": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "homepage": "https://disease-ontology.org/",
+   "url": "http://purl.obolibrary.org/obo/doid.owl",
+   "format": "rdfxml",
+   "filename": "doid.owl",
+   "tier": "extended",
+   "tags": [
+    "obo",
+    "medicine",
+    "large"
+   ],
+   "sha256": "35ec5c582cdbb39f966d605099493228116b25630a49d864fdf93c704ba0524f",
+   "bytes": 29367604
+  },
+  {
+   "id": "go",
+   "title": "GO (Gene Ontology)",
+   "domain": "biology",
+   "summary": "Функции генов: молекулярные функции, биологические процессы, компоненты клетки.",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "https://geneontology.org/",
+   "url": "http://purl.obolibrary.org/obo/go.owl",
+   "format": "rdfxml",
+   "filename": "go.owl",
+   "tier": "extended",
+   "tags": [
+    "obo",
+    "biology",
+    "heavy"
+   ],
+   "sha256": null,
+   "bytes": null
+  },
+  {
+   "id": "chebi",
+   "title": "ChEBI (Chemical Entities of Biological Interest)",
+   "domain": "chemistry",
+   "summary": "Химические сущности и их роли; самая крупная онтология набора (сотни МБ).",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "homepage": "https://www.ebi.ac.uk/chebi/",
+   "url": "http://purl.obolibrary.org/obo/chebi.owl",
+   "format": "rdfxml",
+   "filename": "chebi.owl",
+   "tier": "extended",
+   "tags": [
+    "obo",
+    "chemistry",
+    "heavy"
+   ],
+   "sha256": null,
+   "bytes": null
+  }
+ ]
+}

@@ -945,6 +945,42 @@
   "ui.ai.row.proposal": {
     "act": "ai.run",
     "kind": "card"
+  },
+  "ui.library.panel.catalog": {
+    "act": "pack.refresh",
+    "kind": "panel"
+  },
+  "ui.library.list.packs": {
+    "act": "pack.refresh",
+    "kind": "table"
+  },
+  "ui.library.input.filter": {
+    "act": "pack.filter",
+    "kind": "input"
+  },
+  "ui.library.status.installed": {
+    "act": "pack.refresh",
+    "kind": "chip"
+  },
+  "ui.library.btn.refresh": {
+    "act": "pack.refresh",
+    "kind": "button"
+  },
+  "ui.library.btn.install": {
+    "act": "pack.install",
+    "kind": "button"
+  },
+  "ui.library.btn.fetch": {
+    "act": "pack.fetch",
+    "kind": "button"
+  },
+  "ui.library.btn.installall": {
+    "act": "pack.installall",
+    "kind": "button"
+  },
+  "ui.library.btn.open": {
+    "act": "pack.open",
+    "kind": "button"
   }
 };
 })();

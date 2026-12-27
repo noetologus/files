@@ -5,7 +5,40 @@
 
 - Язык продукта — русский (`ru` по умолчанию), идентификаторы кода — английские.
 - Backend: FastAPI + SQLAlchemy + rdflib/owlrl/pySHACL.
-- Frontend: SPA без сборки (ES-модули), 14 экранов, реестр UI из 191 элемента.
+- Frontend: SPA без сборки (ES-модули), 15 экранов, реестр UI из 245 элементов.
+
+## Библиотека реальных онтологий
+
+Продукт приходит с каталогом публичных онтологий и отдельным модулем, который ставит
+их в конструктор тем же конвейером §7, что и ручной импорт. Каталог:
+`ontology-pack/catalog.json` (25 пакетов), файлы поставки — `ontology-pack/data/`.
+
+| Уровень | Что внутри | Как попадает |
+|---|---|---|
+| `seed` (20) | PROV-O, ORG, SKOS, SKOS-XL, FOAF, DCAT 2, SOSA, SSN, OWL-Time, WGS84, GIST, BFO 2020, IAO, SAREF, SAREF4BLDG, schema.org, GeoNames, QUDT Units, QUDT Quantity Kinds, Palantir-style Ontology Shape | уже в поставке, ставится офлайн |
+| `extended` (5) | OBI, ENVO, DOID, GO, ChEBI | `tools/ontology_pack.py fetch --id obi` |
+
+```bash
+python3 tools/ontology_pack.py list                 # каталог
+python3 tools/ontology_pack.py check                # гейт: sha256 + разбор RDF
+python3 tools/ontology_pack.py install --tier seed   # 20 моделей в «Библиотеку онтологий»
+```
+
+В интерфейсе — экран «Библиотека онтологий»: таблица пакетов с доменом, лицензией,
+размером и состоянием, кнопки «Установить», «Скачать», «Установить всю поставку» и
+«Открыть граф». API: `GET /api/v1/ontology-packs`, `GET /api/v1/ontology-packs/{id}`,
+`POST /api/v1/ontology-packs/{id}/install`, `POST /api/v1/ontology-packs/{id}/fetch`,
+`POST /api/v1/ontology-packs/install?tier=seed`.
+
+Установка идёт в отдельный workspace `ws-ontology-library`, поэтому онтологии не
+смешиваются с рабочими моделями: они видны в каталоге, открываются в конструкторе,
+получают ревизию, провенанс и полный loss-report. Учёт установленного ведётся по
+sha256 источника, так что переименование модели ничего не ломает.
+
+Palantir Foundry не публикует свою онтологию в OWL, поэтому модуль
+`palantir-ontology-shape` — эталонная схема примитивов (Object Type, Property,
+Link Type, Action Type, Interface) по публичной документации: на неё удобно
+сопоставлять клиентские онтологии enterprise-класса.
 
 ## Быстрый старт
 

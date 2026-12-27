@@ -17,6 +17,11 @@
       body_ru: "Переключает русский и английский. Все подписи берутся из словаря, поэтому переключение мгновенное и не теряет состояние.",
       body_en: "Switches Russian and English. All labels come from a dictionary, so switching is instant and keeps state.",
     },
+    "library": {
+      title_ru: "Библиотека онтологий", title_en: "Ontology library",
+      body_ru: "Каталог реальных публичных онтологий: W3C (PROV-O, SKOS, ORG, DCAT, SOSA/SSN, OWL-Time, WGS84), GIST, BFO 2020, IAO, SAREF и SAREF4BLDG, schema.org, GeoNames, QUDT, эталон Palantir-style. Seed-набор уже в поставке и ставится офлайн; OBI, ENVO, DOID, GO и ChEBI качаются по запросу с проверкой sha256. Установка идёт тем же конвейером §7 в отдельный workspace «Библиотека онтологий», поэтому модели сразу видны в каталоге, открываются в графе и получают ревизию, провенанс и отчёт о потерях.",
+      body_en: "Catalog of real public ontologies: W3C (PROV-O, SKOS, ORG, DCAT, SOSA/SSN, OWL-Time, WGS84), GIST, BFO 2020, IAO, SAREF and SAREF4BLDG, schema.org, GeoNames, QUDT and the Palantir-style reference shape. The seed set ships with the product and installs offline; OBI, ENVO, DOID, GO and ChEBI are downloaded on demand with sha256 verification. Installation uses the same §7 pipeline into a dedicated Ontology library workspace, so models appear in the catalog at once, open in the graph and get a revision, provenance and loss report.",
+    },
     "catalog": {
       title_ru: "Каталог", title_en: "Catalog",
       body_ru: "Показывает модели, источники, ревизии и артефакты модулей. Отсюда можно открыть модель в графе или паспорт элемента.",

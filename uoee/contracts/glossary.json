@@ -341,6 +341,25 @@
    "en": "Control query",
    "ru": "контрольный запрос",
    "forbidden": []
+  },
+  {
+   "en": "ontology library",
+   "ru": "библиотека онтологий",
+   "forbidden": []
+  },
+  {
+   "en": "ontology pack",
+   "ru": "онтологический пакет",
+   "forbidden": [
+    "пак онтологий"
+   ]
+  },
+  {
+   "en": "object type",
+   "ru": "тип объекта",
+   "forbidden": [
+    "объектный тип"
+   ]
   }
  ],
  "forbidden_synonyms": [

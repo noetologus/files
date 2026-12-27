@@ -11,6 +11,7 @@
     ["dashboard", "nav.dashboard"],
     ["catalog", "nav.catalog"],
     ["import", "nav.import"],
+    ["library", "nav.library"],
     ["workbench", "nav.graph"],
     ["passport", "nav.element"],
     ["extraction", "nav.extraction"],

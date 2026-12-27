@@ -41,7 +41,7 @@ ex:OntoB a owl:Ontology ; owl:imports ex:OntoA .
 ex:OntoA owl:imports <http://missing.example/onto> .
 """
 
-SCREENS = ["dashboard", "catalog", "import", "graph", "element", "extraction",
+SCREENS = ["dashboard", "catalog", "import", "library", "graph", "element", "extraction",
            "validation", "matching", "composition", "diff", "ai", "export", "ops", "settings",
            "help"]
 

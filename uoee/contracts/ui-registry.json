@@ -18,7 +18,8 @@
    "set": "settings",
    "hp": "help",
    "dash": "dashboard",
-   "exp": "export"
+   "exp": "export",
+   "library": "library"
   },
   "keys": {
    "id": "идентификатор и data-testid",
@@ -3297,6 +3298,118 @@
    },
    "req": [
     "REQ-AI-002"
+   ]
+  },
+  {
+   "id": "ui.library.panel.catalog",
+   "kind": "panel",
+   "act": "pack.refresh",
+   "eff": {
+    "type": "panel",
+    "to": "catalog"
+   },
+   "req": [
+    "REQ-UI-020"
+   ]
+  },
+  {
+   "id": "ui.library.list.packs",
+   "kind": "table",
+   "act": "pack.refresh",
+   "eff": {
+    "type": "view",
+    "to": "packs"
+   },
+   "req": [
+    "REQ-UI-020"
+   ]
+  },
+  {
+   "id": "ui.library.input.filter",
+   "kind": "input",
+   "act": "pack.filter",
+   "eff": {
+    "type": "state",
+    "key": "packFilter"
+   },
+   "req": [
+    "REQ-UI-020"
+   ]
+  },
+  {
+   "id": "ui.library.status.installed",
+   "kind": "chip",
+   "act": "pack.refresh",
+   "eff": {
+    "type": "state",
+    "key": "packSummary"
+   },
+   "req": [
+    "REQ-UI-020"
+   ]
+  },
+  {
+   "id": "ui.library.btn.refresh",
+   "kind": "button",
+   "act": "pack.refresh",
+   "eff": {
+    "type": "api",
+    "method": "GET",
+    "path": "/ontology-packs"
+   },
+   "req": [
+    "REQ-UI-020"
+   ]
+  },
+  {
+   "id": "ui.library.btn.install",
+   "kind": "button",
+   "act": "pack.install",
+   "eff": {
+    "type": "api",
+    "method": "POST",
+    "path": "/ontology-packs/{pack}/install"
+   },
+   "req": [
+    "REQ-IM-011"
+   ]
+  },
+  {
+   "id": "ui.library.btn.fetch",
+   "kind": "button",
+   "act": "pack.fetch",
+   "eff": {
+    "type": "api",
+    "method": "POST",
+    "path": "/ontology-packs/{pack}/fetch"
+   },
+   "req": [
+    "REQ-IM-011"
+   ]
+  },
+  {
+   "id": "ui.library.btn.installall",
+   "kind": "button",
+   "act": "pack.installall",
+   "eff": {
+    "type": "api",
+    "method": "POST",
+    "path": "/ontology-packs/install"
+   },
+   "req": [
+    "REQ-IM-011"
+   ]
+  },
+  {
+   "id": "ui.library.btn.open",
+   "kind": "button",
+   "act": "pack.open",
+   "eff": {
+    "type": "route",
+    "to": "/workbench"
+   },
+   "req": [
+    "REQ-UI-010"
    ]
   }
  ]
