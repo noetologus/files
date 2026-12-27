@@ -11,7 +11,7 @@
 
 ```bash
 pip install -r requirements.txt
-python3 -m uvicorn backend.api.main:app --app-dir . --port 8000
+python3 -m uvicorn backend.api.app:app --app-dir . --port 8000
 # открыть http://localhost:8000/
 ```
 
