@@ -30,7 +30,21 @@ python3 tools/ontology_pack.py check                 # гейт целостно
 python3 tools/ontology_pack.py fetch --id obi        # скачать расширенную онтологию
 python3 tools/ontology_pack.py install --id prov-o   # поставить одну
 python3 tools/ontology_pack.py install --tier seed   # поставить всю поставку
+python3 tools/ontology_pack.py bundle --out release/uoee-ontologies-extended.zip
 ```
+
+Расширенные онтологии распространяются отдельным архивом
+(`uoee-ontologies-extended-1.1.0.zip`, в нём OBI, ENVO и DOID с манифестом
+sha256). Офлайн-путь без сети:
+
+```bash
+unzip -o uoee-ontologies-extended-1.1.0.zip -d ontology-pack/
+python3 tools/ontology_pack.py verify          # сверка sha256 с каталогом
+python3 tools/ontology_pack.py install --id obi
+```
+
+GO и ChEBI в архив не входят: это сотни мегабайт, их берут командой
+`fetch --id go` / `fetch --id chebi` по требованию.
 
 ## API
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -160,6 +161,30 @@ def _repin(root: Path, packs: list) -> dict[str, dict]:
     return updates
 
 
+def cmd_bundle(args: argparse.Namespace) -> int:
+    """Собирает архив расширенных онтологий из кэша для офлайн-поставки."""
+    root = pack_root()
+    library = OntologyLibrary(root=root)
+    present = [(pack, library.cache / pack.filename) for pack in library.packs("extended")]
+    present = [(pack, path) for pack, path in present if path.is_file()]
+    if not present:
+        print("в кэше нет расширенных онтологий: сначала fetch --tier extended")
+        return 1
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    manifest = {"schema": "uoee.ontology-bundle/1.0", "packs": []}
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
+        for pack, path in present:
+            archive.write(path, f"cache/{pack.filename}")
+            manifest["packs"].append({"id": pack.id, "filename": pack.filename,
+                                      "sha256": sha256_file(path), "bytes": path.stat().st_size})
+        archive.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=1))
+    total = out.stat().st_size
+    print(f"архив: {out} ({len(present)} онтологий, {total} B)")
+    print("распаковка: unzip -o <архив> -d ontology-pack/ && python3 tools/ontology_pack.py verify")
+    return 0
+
+
 def cmd_check(args: argparse.Namespace) -> int:
     """Гейт: каталог согласован, seed-файлы на месте и разбираются как RDF."""
     root = pack_root()
@@ -231,6 +256,10 @@ def main(argv: list[str] | None = None) -> int:
     fetch.add_argument("--dry-run", action="store_true", help="не менять каталог")
     fetch.add_argument("--write", action="store_true", help="оставить seed-файлы в data/")
     fetch.set_defaults(func=cmd_fetch)
+
+    bundle = sub.add_parser("bundle", help="архив расширенных онтологий из кэша")
+    bundle.add_argument("--out", default="release/uoee-ontologies-extended.zip")
+    bundle.set_defaults(func=cmd_bundle)
 
     verify = sub.add_parser("verify", help="проверить sha256 файлов")
     verify.add_argument("--tier", choices=("seed", "extended"))
