@@ -1,11 +1,12 @@
 """Конфигурация UOEE. Читается из переменных окружения, значения по умолчанию безопасны."""
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from backend.core.thresholds import LIMITS
-from pathlib import Path
 
 ROOT = Path(os.environ.get("UOEE_ROOT", Path(__file__).resolve().parents[2])).resolve()
 
@@ -69,3 +70,9 @@ def reload_settings() -> Settings:
     global SETTINGS
     SETTINGS = Settings()
     return SETTINGS
+
+
+def product_version() -> str:
+    """Версия продукта из `version.json` (единый источник для API и поставки)."""
+    path = Path(__file__).resolve().parents[2] / "version.json"
+    return json.loads(path.read_text(encoding="utf-8"))["version"]

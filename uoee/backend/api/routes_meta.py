@@ -10,7 +10,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 
 from backend.api import deps
-from backend.core.config import SETTINGS
+from backend.core.config import SETTINGS, product_version
 from backend.core.errors import err
 from backend.db.models import AuditLogRow, ControlQueryRow, ModuleArtifactRow
 from backend.ports import deferred
@@ -218,4 +218,5 @@ def control_queries(limit: int = Query(default=100, le=500)) -> Any:
 @router.get("/health")
 def health() -> Any:
     """Здоровье сервиса и версия."""
-    return {"status": "ok", "version": "1.0.0", "spec": "ТЗ-115", "adapters": len(deps.registry().adapters())}
+    return {"status": "ok", "version": product_version(), "spec": "ТЗ-115",
+            "adapters": len(deps.registry().adapters())}

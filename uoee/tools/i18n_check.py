@@ -84,6 +84,16 @@ def js_files() -> list[Path]:
     return sorted(path for path in STATIC.glob("*.js") if path.name != "i18n.js")
 
 
+def screen_key_problems(ru: dict[str, str]) -> list[str]:
+    """Каждый экран навигации должен иметь ключ подписи в словаре."""
+    app = (STATIC / "app.js").read_text(encoding="utf-8")
+    problems = []
+    for screen, key in re.findall(r'\["([a-z]+)", "(nav\.[a-z]+)"\]', app):
+        if key not in ru:
+            problems.append(f"экран {screen}: нет ключа {key}")
+    return problems
+
+
 def main(argv: list[str]) -> int:
     """Точка входа."""
     ru, en = load_dicts()
@@ -112,6 +122,7 @@ def main(argv: list[str]) -> int:
     missing = sorted(key for key in used if key not in ru)
     if missing:
         problems.append(f"использованы несуществующие ключи: {missing[:10]}")
+    problems.extend(screen_key_problems(ru))
     hotkeys = re.findall(r'\["([^"]+)",\s*"act\.', (STATIC / "screens-c.js").read_text(encoding="utf-8"))
     for combo in hotkeys:
         if CYRILLIC.search(combo):

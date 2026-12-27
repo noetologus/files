@@ -753,7 +753,7 @@
  "info": {
   "description": "Universal Ontology Engineering Environment (ТЗ-115)",
   "title": "UOEE",
-  "version": "1.0.0"
+  "version": "1.1.0"
  },
  "openapi": "3.1.0",
  "paths": {

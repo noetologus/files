@@ -287,7 +287,8 @@
     } catch (error) { U.fail(error); }
     if (state.renderSeq !== seq) { return; }
     view.innerHTML = "";
-    const title = h("h2", { text: t("nav." + state.screen) || state.screen });
+    const navKey = (SCREENS.find(function (pair) { return pair[0] === state.screen; }) || [])[1];
+    const title = h("h2", { text: t(navKey || ("nav." + state.screen)) || state.screen });
     view.append(h("div", { class: "stack" }, title,
       empty ? emptyCard(state.screen) : null,
       body || (empty ? null : h("p", { class: "muted", i18n: "app.empty" }))));

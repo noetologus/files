@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from backend.core.config import product_version
 from backend.api import (
     errors,
     routes_edit,
@@ -51,7 +52,7 @@ def create_app(init_database: bool = True) -> FastAPI:
     """Собирает приложение; статика монтируется, если фронтенд собран."""
     if init_database:
         init_db()
-    app = FastAPI(title="UOEE", version="1.0.0",
+    app = FastAPI(title="UOEE", version=product_version(),
                   description="Universal Ontology Engineering Environment (ТЗ-115)")
     errors.install(app)
     app.include_router(routes_import.router)

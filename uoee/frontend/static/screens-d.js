@@ -55,12 +55,11 @@
         act: "pack.fetch", help: "library", data: { pack: pack.id },
       }));
     }
-    if (installed) {
-      buttons.push(h("button", {
-        class: "secondary", i18n: "library.open", ui: "ui.library.btn.open",
-        act: "pack.open", help: "library", data: { model: installed.model_id },
-      }));
-    }
+    buttons.push(h("button", {
+      class: "secondary", i18n: "library.open", ui: "ui.library.btn.open",
+      act: "pack.open", help: "library", data: { model: installed ? installed.model_id : "" },
+      disabled: installed ? null : "disabled",
+    }));
     return [
       pack.domain || t("app.none"),
       h("div", { class: "stack" },
