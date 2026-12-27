@@ -41,6 +41,10 @@ def release_name() -> str:
 def _skip(relative: Path) -> bool:
     if any(part in SKIP_PARTS for part in relative.parts):
         return True
+    # Артефакты прогона гейтов: G12 сверяет архив с деревом во время самого прогона,
+    # и свежая запись `ci/logs/<run>/…` иначе делает архив «устаревшим».
+    if relative.parts[:2] == ("ci", "logs"):
+        return True
     if relative.name.startswith("run-") and relative.suffix == ".json":
         return True
     return relative.name.endswith(SKIP_SUFFIXES)
