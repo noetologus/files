@@ -1175,6 +1175,48 @@
     ]
    }
   },
+  "/api/v1/composition/apply": {
+   "post": {
+    "description": "Композиция создаёт отдельную интегрированную версию (§13): исходные модели не меняются.",
+    "operationId": "composition_apply_api_v1_composition_apply_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CompositionModel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Composition Apply Api V1 Composition Apply Post"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Composition Apply",
+    "tags": [
+     "semantics"
+    ]
+   }
+  },
   "/api/v1/composition/preview": {
    "post": {
     "description": "Композиция: режимы union/intersection/overlay/priority.",
@@ -2434,7 +2476,7 @@
   },
   "/api/v1/matching/decide": {
    "post": {
-    "description": "Решение по конфликту сопоставления.",
+    "description": "Решение по конфликту сопоставления: пишется в Mapping, если это сохранённый кандидат.",
     "operationId": "matching_decide_api_v1_matching_decide_post",
     "requestBody": {
      "content": {
@@ -2478,7 +2520,7 @@
   },
   "/api/v1/matching/run": {
    "post": {
-    "description": "Каскад сопоставления S1–S8 с карточками кандидатов.",
+    "description": "Каскад сопоставления S1–S8: карточки кандидатов сохраняются как Mapping с типом.",
     "operationId": "matching_run_api_v1_matching_run_post",
     "requestBody": {
      "content": {
@@ -2913,7 +2955,7 @@
   },
   "/api/v1/operations/remove": {
    "post": {
-    "description": "Удаление: новая ревизия без объектов + отчёт о потерях.",
+    "description": "Удаление: отменяемая операция ревизии с отчётом о потерях.",
     "operationId": "operation_remove_api_v1_operations_remove_post",
     "requestBody": {
      "content": {
@@ -3965,6 +4007,49 @@
      }
     },
     "summary": "Get Graph",
+    "tags": [
+     "import"
+    ]
+   }
+  },
+  "/api/v1/revisions/{revision_id}/loss-report": {
+   "get": {
+    "description": "Отчёт о потерях адаптера: пункты сохранения, счётчики и sha256 исходника (§11.4, Test J).",
+    "operationId": "loss_report_api_v1_revisions__revision_id__loss_report_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "revision_id",
+      "required": true,
+      "schema": {
+       "title": "Revision Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Loss Report Api V1 Revisions  Revision Id  Loss Report Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Loss Report",
     "tags": [
      "import"
     ]
