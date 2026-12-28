@@ -146,5 +146,15 @@
 .nx-node-label { fill: currentColor; font-size: 12px; }
 .nx-port { fill: #0b1a24; stroke: #5ef2ff; stroke-width: 1.5; cursor: pointer; }
 .nx-port.pend { fill: #5ef2ff; }
+.nx-port.compat { stroke: #3ddc97; stroke-width: 2.5; }
 .nx-edge { stroke: rgba(255,255,255,.45); stroke-width: 2; cursor: pointer; }
+.nx-edge.sel { stroke: #ffb15c; stroke-width: 3; }
+.nx-rubber { stroke-dasharray: 5 4; stroke: #5ef2ff; pointer-events: none; }
+.nx-embed-tools { display: flex; gap: 6px; margin: 6px 0 0; }
+.wb-param-input { width: 8.5em; font: inherit; padding: 2px 5px; }
+.wb-param-unit { opacity: .65; margin-left: 4px; }
+.wb-conn-remove { padding: 0 6px; line-height: 1.2; }
+.wb-gate-code { opacity: .55; font-family: var(--mono, monospace); font-size: 11px; margin: 2px 0; }
+.wb-history-banner { border: 1px solid #ffb15c; border-radius: 6px; padding: 5px 8px; margin: 4px 0; font-size: 12px; }
+.wb-hint { opacity: .7; font-size: 11px; margin: 2px 0 4px; }
 .nx-embed-actions { display: flex; gap: 6px; margin-top: 8px; }

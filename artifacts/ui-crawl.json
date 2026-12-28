@@ -3,12 +3,20 @@
   "pages": [
     {
       "page": "workbench.html",
-      "clicked": 158,
+      "clicked": 165,
       "dead": [],
       "errors": [],
-      "states": 7,
-      "controls": 868,
+      "states": 6,
+      "controls": 903,
       "suspect": [
+        {
+          "label": "?",
+          "tag": "INPUT",
+          "state": "tab:xray",
+          "html": "<input type=\"checkbox\" id=\"wb-llm-remember\">",
+          "id": "wb-llm-remember",
+          "cls": ""
+        },
         {
           "label": "select",
           "tag": "g",
@@ -437,66 +445,64 @@
       "matrix": [
         {
           "state": "tab:xray",
-          "visible": 124,
-          "clicked": 157,
+          "visible": 129,
+          "clicked": 165,
           "skips": 0
         },
         {
           "state": "tab:nexus",
-          "visible": 124,
+          "visible": 129,
           "clicked": 0,
           "skips": 0
         },
         {
           "state": "tab:quality",
-          "visible": 124,
+          "visible": 129,
           "clicked": 0,
           "skips": 0
         },
         {
           "state": "tab:gates",
-          "visible": 124,
+          "visible": 129,
           "clicked": 0,
           "skips": 0
         },
         {
           "state": "tab:llm",
-          "visible": 124,
+          "visible": 129,
           "clicked": 0,
           "skips": 0
         },
         {
           "state": "base",
-          "visible": 124,
+          "visible": 129,
           "clicked": 0,
           "skips": 0
         }
       ],
       "skips": [
-        "sweep-click:button|declare-missing|\u2192",
-        "sweep-click:button|declare-missing|\u2192",
-        "sweep-click:button|declare-missing|\u2192",
-        "sweep-click:button|declare-missing|\u2192"
+        "sweep-click:button|declare-missing|D",
+        "sweep-click:button|declare-missing|D"
       ],
       "swept": 0,
       "sweptGrouped": 0,
-      "sweptCrossTab": 1,
-      "actionableTotal": 146,
-      "actionableClicked": 145,
-      "coverage": 0.9932,
+      "sweptCrossTab": 0,
+      "actionableTotal": 151,
+      "actionableClicked": 150,
+      "coverage": 0.9934,
       "uncovered": [
         "declare-missing"
       ],
-      "buttonsTotal": 76,
-      "buttonsClicked": 75
+      "buttonsTotal": 81,
+      "buttonsClicked": 80
     },
     {
       "page": "index.html",
-      "clicked": 241,
+      "clicked": 242,
       "dead": [],
       "errors": [],
       "states": 118,
-      "controls": 1069,
+      "controls": 1078,
       "suspect": [
         {
           "label": "RESET",
@@ -510,49 +516,49 @@
       "matrix": [
         {
           "state": "tab:analysis",
-          "visible": 113,
-          "clicked": 73,
+          "visible": 114,
+          "clicked": 74,
           "skips": 0
         },
         {
           "state": "tab:plan",
-          "visible": 113,
+          "visible": 114,
           "clicked": 34,
           "skips": 0
         },
         {
           "state": "tab:spec",
-          "visible": 115,
+          "visible": 116,
           "clicked": 3,
           "skips": 0
         },
         {
           "state": "tab:validation",
-          "visible": 113,
+          "visible": 114,
           "clicked": 0,
           "skips": 0
         },
         {
           "state": "tab:dependencies",
-          "visible": 113,
+          "visible": 114,
           "clicked": 0,
           "skips": 0
         },
         {
           "state": "tab:experiments",
-          "visible": 116,
+          "visible": 117,
           "clicked": 7,
           "skips": 0
         },
         {
           "state": "tab:atlas",
-          "visible": 160,
+          "visible": 161,
           "clicked": 14,
           "skips": 0
         },
         {
           "state": "base",
-          "visible": 113,
+          "visible": 114,
           "clicked": 0,
           "skips": 0
         }
@@ -560,12 +566,12 @@
       "swept": 110,
       "sweptGrouped": 0,
       "sweptCrossTab": 0,
-      "actionableTotal": 220,
-      "actionableClicked": 220,
+      "actionableTotal": 221,
+      "actionableClicked": 221,
       "coverage": 1.0,
       "uncovered": [],
-      "buttonsTotal": 212,
-      "buttonsClicked": 212
+      "buttonsTotal": 213,
+      "buttonsClicked": 213
     },
     {
       "page": "solver.html",
@@ -633,51 +639,51 @@
     },
     {
       "page": "nexus.html",
-      "clicked": 70,
+      "clicked": 69,
       "dead": [],
       "errors": [],
       "states": 7,
-      "controls": 466,
+      "controls": 458,
       "matrix": [
         {
           "state": "tab:model",
-          "visible": 58,
-          "clicked": 70,
+          "visible": 57,
+          "clicked": 69,
           "skips": 0
         },
         {
           "state": "tab:equations",
-          "visible": 58,
+          "visible": 57,
           "clicked": 0,
           "skips": 0
         },
         {
           "state": "tab:units",
-          "visible": 58,
+          "visible": 57,
           "clicked": 0,
           "skips": 0
         },
         {
           "state": "tab:structure",
-          "visible": 58,
+          "visible": 57,
           "clicked": 0,
           "skips": 0
         },
         {
           "state": "tab:provenance",
-          "visible": 58,
+          "visible": 57,
           "clicked": 0,
           "skips": 0
         },
         {
           "state": "tab:uncertainty",
-          "visible": 60,
+          "visible": 59,
           "clicked": 0,
           "skips": 0
         },
         {
           "state": "base",
-          "visible": 58,
+          "visible": 57,
           "clicked": 0,
           "skips": 0
         }
@@ -685,8 +691,8 @@
       "swept": 0,
       "sweptGrouped": 0,
       "sweptCrossTab": 0,
-      "actionableTotal": 68,
-      "actionableClicked": 68,
+      "actionableTotal": 67,
+      "actionableClicked": 67,
       "coverage": 1.0,
       "uncovered": [],
       "buttonsTotal": 59,
@@ -694,7 +700,7 @@
     },
     {
       "page": "mathesis.html",
-      "clicked": 68,
+      "clicked": 58,
       "dead": [],
       "errors": [],
       "states": 7,
@@ -707,21 +713,13 @@
           "html": "<button class=\"btn ghost\" id=\"mg-llm-import\" type=\"button\">Import connections</button>",
           "id": "mg-llm-import",
           "cls": "btn ghost"
-        },
-        {
-          "label": "IMPORT CONNECTIONS",
-          "tag": "BUTTON",
-          "state": "tab:overview",
-          "html": "<button class=\"btn ghost\" id=\"mg-llm-import\" type=\"button\">Import connections</button>",
-          "id": "mg-llm-import",
-          "cls": "btn ghost"
         }
       ],
       "matrix": [
         {
           "state": "tab:overview",
           "visible": 48,
-          "clicked": 68,
+          "clicked": 58,
           "skips": 0
         },
         {
@@ -761,21 +759,15 @@
           "skips": 0
         }
       ],
-      "skips": [
-        "sweep-click:a||",
-        "sweep-click:a||"
-      ],
       "swept": 0,
       "sweptGrouped": 0,
       "sweptCrossTab": 0,
-      "actionableTotal": 52,
-      "actionableClicked": 51,
-      "coverage": 0.9808,
-      "uncovered": [
-        "?"
-      ],
-      "buttonsTotal": 42,
-      "buttonsClicked": 42
+      "actionableTotal": 42,
+      "actionableClicked": 42,
+      "coverage": 1.0,
+      "uncovered": [],
+      "buttonsTotal": 33,
+      "buttonsClicked": 33
     },
     {
       "page": "synthesis.html",
@@ -832,6 +824,7 @@
   "failedRequests": [],
   "ok": true,
   "suspect": [
+    "workbench.html:tab:xray:?",
     "workbench.html:tab:xray:select",
     "workbench.html:tab:xray:select",
     "workbench.html:tab:xray:select",
@@ -888,65 +881,60 @@
     "index.html:tab:analysis:RESET",
     "solver.html:tab:task:IMPORT BANK",
     "solver.html:tab:task:IMPORT BANK",
-    "mathesis.html:tab:overview:btn ghost",
-    "mathesis.html:tab:overview:IMPORT CONNECTIONS"
+    "mathesis.html:tab:overview:btn ghost"
   ],
   "optionalBackend": [
-    "mathesis.html:http://127.0.0.1:39735/api/health"
+    "mathesis.html:http://127.0.0.1:59389/api/health"
   ],
   "transientRequests": [
-    "workbench.html:http://127.0.0.1:39735/assets/engine/planner.js?v=c011c72be8",
-    "workbench.html:http://127.0.0.1:39735/assets/engine/validation.js?v=61efe3b660",
-    "index.html:https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap",
-    "index.html:http://127.0.0.1:39735/assets/nexus/units.js?v=3b54592cbe",
-    "index.html:http://127.0.0.1:39735/assets/migrate.js?v=2a00a3142d",
-    "solver.html:http://127.0.0.1:39735/assets/models/catalog.js?v=ae505a8f53",
+    "workbench.html:http://127.0.0.1:59389/assets/data/core.js?v=d92d664f43",
+    "workbench.html:http://127.0.0.1:59389/assets/scroll-mode.js?v=31602a7387",
+    "workbench.html:http://127.0.0.1:59389/assets/engines/engine-registry.js?v=f124a3e8d3",
+    "index.html:http://127.0.0.1:59389/assets/synth/conflicts.js?v=42bcab8022",
+    "index.html:http://127.0.0.1:59389/solver.html?from=stand",
+    "index.html:http://127.0.0.1:59389/assets/nexus/conflicts.js?v=faca28e87c",
+    "solver.html:http://127.0.0.1:59389/assets/data/binding.js?v=f4938ae30b",
     "solver.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
     "solver.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
     "solver.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
-    "solver.html:http://127.0.0.1:39735/assets/mathesis/ontology.js?v=d583fd530c",
-    "solver.html:http://127.0.0.1:39735/assets/ui/llm-connections.js?v=628a512a89",
-    "solver.html:http://127.0.0.1:39735/assets/adapters/telemetry-console.js?v=ee882464bf",
-    "nexus.html:http://127.0.0.1:39735/assets/engine/runtime-sim.js?v=30ab2c1245",
-    "nexus.html:http://127.0.0.1:39735/assets/synth/synth.js?v=c08444b39a",
-    "nexus.html:http://127.0.0.1:39735/assets/mathesis/reasoning.js?v=88ea16ca1a",
+    "nexus.html:http://127.0.0.1:59389/assets/data/binding.js?v=f4938ae30b",
+    "nexus.html:http://127.0.0.1:59389/assets/models/catalog.js?v=ae505a8f53",
+    "nexus.html:http://127.0.0.1:59389/assets/solver/solver-handoff.js?v=bab073acba",
+    "nexus.html:http://127.0.0.1:59389/assets/synth/ident.js?v=79b68a3ff4",
+    "nexus.html:http://127.0.0.1:59389/assets/migrate.js?v=2a00a3142d",
     "nexus.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
     "nexus.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
     "nexus.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
-    "mathesis.html:http://127.0.0.1:39735/assets/engine/analysis.js?v=e9daedf69b",
-    "mathesis.html:http://127.0.0.1:39735/assets/render/charts.js?v=1e69de0012",
-    "mathesis.html:http://127.0.0.1:39735/assets/nexus-embed.js?v=52a081a9a5",
-    "mathesis.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
-    "mathesis.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
-    "mathesis.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
-    "mathesis.html:DEEP PARSE \u00b7 SERVER:404:http://127.0.0.1:39735/api/health",
-    "mathesis.html:http://127.0.0.1:39735/assets/synth/v22-data.js?v=b80e32fba4",
-    "synthesis.html:http://127.0.0.1:39735/assets/vendor/three-warning-filter.js?v=af8618008e",
-    "synthesis.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
-    "synthesis.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
-    "synthesis.html:https://fonts.gstatic.com/l/font?kit=k3kpo8UDI-1M0wlSV9XAw6lQkqWY8Q82sJaRE-NWIDdgffTTNDML-z-Y_9dRU9FRIHlRqlsQ0g&skey=8131191f4580dfcb&v=v25",
-    "synthesis.html:http://127.0.0.1:39735/assets/understanding/c4_quant.js?v=7394af86cf",
-    "synthesis.html:http://127.0.0.1:39735/assets/adequacy.js?v=bf400a49d0",
-    "synthesis.html:http://127.0.0.1:39735/assets/ingest/ingest-parse.js?v=a295b15f7a",
-    "synthesis.html:http://127.0.0.1:39735/assets/app.js?v=16f6ce4b46"
+    "mathesis.html:http://127.0.0.1:59389/assets/data/streams.js?v=e11b89007e",
+    "mathesis.html:http://127.0.0.1:59389/assets/journal.js?v=cd9f273caf",
+    "mathesis.html:http://127.0.0.1:59389/assets/atlas.css?v=31761a9316",
+    "mathesis.html:DEEP PARSE \u00b7 SERVER:404:http://127.0.0.1:59389/api/health",
+    "mathesis.html:http://127.0.0.1:59389/assets/render/chart-basis.js?v=f6357c387e",
+    "synthesis.html:http://127.0.0.1:59389/assets/models/presentation.js?v=9b70089524",
+    "synthesis.html:http://127.0.0.1:59389/assets/solver/solver-ui.js?v=4ecf8e2300",
+    "synthesis.html:http://127.0.0.1:59389/assets/mathesis/graph.js?v=12c89bbc5f",
+    "synthesis.html:http://127.0.0.1:59389/assets/nexus/assembler.js?v=b6df1cc3be",
+    "synthesis.html:http://127.0.0.1:59389/assets/domain/qualia.js?v=2d50c077da",
+    "synthesis.html:http://127.0.0.1:59389/assets/vendor/three.min.js?v=170c6789f4",
+    "synthesis.html:http://127.0.0.1:59389/assets/vendor/three.min.js?v=170c6789f4",
+    "synthesis.html:http://127.0.0.1:59389/assets/understanding/pipeline.js?v=7fa2480efb"
   ],
-  "states": 191,
-  "controls": 3668,
+  "states": 190,
+  "controls": 3704,
   "shallow": [],
   "buttons": {
-    "total": 571,
-    "clicked": 570,
+    "total": 568,
+    "clicked": 567,
     "coverage": 0.9982,
     "min": 1.0
   },
   "actionable": {
-    "total": 686,
-    "clicked": 684,
-    "coverage": 0.9971,
+    "total": 681,
+    "clicked": 680,
+    "coverage": 0.9985,
     "min": 0.98,
     "uncovered": [
-      "workbench.html:declare-missing",
-      "mathesis.html:?"
+      "workbench.html:declare-missing"
     ]
   },
   "coverageTarget": 0.98,

@@ -536,7 +536,7 @@
     {
       "path": "assets-manifest.json",
       "size": 61381,
-      "sha256": "fa52faa6c25208f1cf21ba8aa01fe7ee92622f1416684de9fb1955ecc45b27bc"
+      "sha256": "c8d535ec529c811c05def08a58c16e4e0554f898a4fc45d0dbcd4545c1008ed9"
     },
     {
       "path": "assets/adapters/clipboard.js",
@@ -1025,8 +1025,8 @@
     },
     {
       "path": "assets/nexus-embed.js",
-      "size": 18647,
-      "sha256": "baf9fe5755e4e9bdf08b1f2d72bf66347c673652f93c78c3dbd3cdd85afb03a7"
+      "size": 19314,
+      "sha256": "aa0493e361b02526938a145f705809ce0aeef77cc0f643584f3b775baabea109"
     },
     {
       "path": "assets/nexus/analysis.js",
@@ -1700,8 +1700,8 @@
     },
     {
       "path": "assets/workbench.css",
-      "size": 12181,
-      "sha256": "f6fa02150fad1c4d8c4c3f11fe31d9c9b29b08af66fb4a24789e1a05922724ae"
+      "size": 12882,
+      "sha256": "0a0574572df16565571ee538e23c1aa1f49b04d3abcf87d85e32d1065bab936f"
     },
     {
       "path": "assets/worker.js",
@@ -1941,7 +1941,7 @@
     {
       "path": "deploy-manifest.json",
       "size": 29767,
-      "sha256": "b9da7c852b41fa1b4fc64d2273dfbe72d82ba04a4fc733ca994d18c44fd96419"
+      "sha256": "fe95d03c65a7c4f32287abeec19e5f42b81686785b64b29e51cac0763a8d98d8"
     },
     {
       "path": "deploy/Dockerfile.api",
@@ -4171,7 +4171,7 @@
     {
       "path": "workbench.html",
       "size": 3912,
-      "sha256": "9aa9da8e6a0af997ef90100a0701c7de4b3929cecf202ca6a25b7e31d56f13dc"
+      "sha256": "eb2a8e19186121149a8b3f45e69e19e85572145ce020e48f4857bfabba1e970d"
     },
     {
       "path": "ТЗ-рековер.docx",
@@ -4186,6 +4186,6 @@
   ],
   "counts": {
     "files": 836,
-    "bytes": 42737493
+    "bytes": 42738861
   }
 }

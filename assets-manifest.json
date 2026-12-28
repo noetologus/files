@@ -1360,12 +1360,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 18647,
+      "bytes": 19314,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/nexus-embed.js",
-      "sha256": "baf9fe5755e4e9bdf08b1f2d72bf66347c673652f93c78c3dbd3cdd85afb03a7"
+      "sha256": "aa0493e361b02526938a145f705809ce0aeef77cc0f643584f3b775baabea109"
     },
     {
       "artifacts": [

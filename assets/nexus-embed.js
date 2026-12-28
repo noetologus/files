@@ -336,6 +336,18 @@
     }
     return bar;
   }
+  function attachRubber(board, index) {
+    var box = index[state.pending.component];
+    if (!box) return;
+    var line = svg("line", { x1: box.x + NODE_W / 2, y1: box.y + 48, x2: box.x + NODE_W / 2, y2: box.y + 48,
+      class: "nx-edge nx-rubber" });
+    board.appendChild(line);
+    board.addEventListener("pointermove", function (ev) {
+      var pt = boardPoint(board, ev);
+      line.setAttribute("x2", pt.x); line.setAttribute("y2", pt.y);
+    });
+  }
+
   function render() {
     if (!state.container) return;
     var model = state.model || { components: [], connections: [] };
@@ -354,6 +366,9 @@
     state.boxes = index;
     model.components.forEach(function (c, i) { board.appendChild(buildNode(c, i, index, board)); });
     state.lines = buildEdges(board, index);
+    /* Rubber-band line from the pending port to the cursor: without it the
+       "click a matching port" note was the only hint that a port was armed. */
+    if (state.pending) attachRubber(board, index);
     state.container.appendChild(board);
     state.container.appendChild(buildActions());
     board.addEventListener("keydown", function (ev) {

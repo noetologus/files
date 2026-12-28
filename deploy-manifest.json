@@ -2,7 +2,7 @@
  "schema": "u3ve.deploy/1.1",
  "tree": "dist",
  "files": 292,
- "bytes": 33599747,
+ "bytes": 33601115,
  "sha256": {
   "AUDIT_V12.md": "0181df19eb804f4a75894e0989bbacd7047f883c7757f0534b94e9ba16612c05",
   "ENTSOE.md": "f22d21881e4fdfd5fc9c802bcb47e6a784e26aa453c5335b4ea4e34b623509aa",
@@ -119,7 +119,7 @@
   "assets/nexus/ui.js": "09f38d05ea2f8815fc6d8f2eb564851e7941745e0f3be6a90f9382011f026b45",
   "assets/nexus/units.js": "c87420e89a0f93ca2a3a2d339c233379c81dc3e567335144d0336855d08d9f79",
   "assets/nexus-edit-map.js": "aacf7d6e2d06951aac5167bcc89f1077e288d034fdcdbd765aaa1b5a0def3260",
-  "assets/nexus-embed.js": "baf9fe5755e4e9bdf08b1f2d72bf66347c673652f93c78c3dbd3cdd85afb03a7",
+  "assets/nexus-embed.js": "aa0493e361b02526938a145f705809ce0aeef77cc0f643584f3b775baabea109",
   "assets/presentation.js": "f286f5fc3db3b99cf9524c166c5b0f1d452f73d56badbc78d82e9ce94d287123",
   "assets/quality.js": "93f57e98577eb38fd5daddcd92e7301bcc1e7a79ae1e02b652997daf82745ade",
   "assets/reactive.js": "c680adf8df0d92076a316a62b3dc1f827426fee22f3d669b4386667ebb0cf5a9",
@@ -241,7 +241,7 @@
   "assets/version.js": "f76724073eeae08a2c6bc00a6c9c702d77c181ebf2cf4aef21f2db02293449fb",
   "assets/workbench-m2.js": "d118d60ef7c0582dee47963523bb0d6bc61bb7e2f4cc856cc509a7b486432229",
   "assets/workbench-stand.js": "ad7cd877230c650f40e4a6d9d4b2d0f8eda02223b8d0c26cf232d76003f99f4f",
-  "assets/workbench.css": "f6fa02150fad1c4d8c4c3f11fe31d9c9b29b08af66fb4a24789e1a05922724ae",
+  "assets/workbench.css": "0a0574572df16565571ee538e23c1aa1f49b04d3abcf87d85e32d1065bab936f",
   "assets/worker.js": "7e476710632ae25a059c5d33636ccc3e021c06ca9b26166cc8f0b1cb0ed1b4fc",
   "assets/xray.js": "e9d57729c3d14d7d55d6dc2eb27108396b8ae9bd0a923f55db0af1457ce45d46",
   "atlas.html": "21132ba99d500c83062af9ffc630d0ba2e2971625cd16b337981bf7cfae78c33",
@@ -295,7 +295,7 @@
   "u3ve-standalone.html": "27038fef7a273beca042d1ef4106b66e49accff6fdda44f2c132fc12a5749de7",
   "u3ve-synthesis-standalone.html": "a89a9f521aa7da9427fc57d93d192079db54010dfc9a5666c0ac226c64cec45d",
   "universal-demo.html": "5da19bb919d5747be7f38ff308d18128836209aa523754c2fc89e5fd4078b2d2",
-  "workbench.html": "a5f9599e3b922ed38117bb926ab426ebd7cc56a0a09592dc7575f004a2c63ea4"
+  "workbench.html": "d2c9f7fa9c1b497dfca9fab151cd7f5681d4efa4f13151d27d6cccff7188b2e1"
  },
  "docs": [
   "AUDIT_V12.md",
