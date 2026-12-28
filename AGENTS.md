@@ -227,3 +227,21 @@ network at runtime. Three pages share one runtime:
 - Версия продукта — только в `uoee/version.json` (`product_version()`);
   после правки API пересобирать `tools/dump_openapi.py` (гейт G11).
 - Тесты: `pytest tests -q` (392); перф-бюджеты §15.2 в `tests/perf/`.
+
+## UOEE Atlas (v2.0) — `uoee/atlas/`
+- Вторая редакция: один файл `dist/uoee-atlas.html` (2,4 МБ), работает из
+  `file://` без сети; серверная редакция `uoee/` остаётся для многопользовательских
+  сценариев.
+- Ядро `src/10_core … 80_i18n` без DOM/сети/часов; DOM только в `src/50_graph`,
+  `85_screens`, `90_shell`, `92_ui`. Сборка склеивает ES-модули в один `<script>`.
+- Библиотека: `data/library.json` — дистиллят `uoee/ontology-pack`
+  (`tools/distill_library.py`), 20 пакетов, 9 287 терминов. `--check` входит в L0.
+- Гейты: `bash ci/gates.sh` (L0 сборка, L1 линтеры, L2 юнит, L3–L6 браузер,
+  L7 упаковка), отчёт `ci/gates-*.json`. `--fast` пропускает браузер (SKIP),
+  `STRICT=1` делает SKIP провалом. Браузерным нужен Playwright и chromium.
+- Тесты: `node --test "tests/*.test.mjs"` (43); `python3 tools/ux_gate.py` (29
+  живых проверок и скриншоты в `ci/screens/`).
+- Поставка: `python3 tools/package_atlas.py` → `release/uoee-atlas-2.0.0.zip`
+  (сборка, исходники, тесты, гейты, README, скриншоты). `--check` — свежесть.
+- `uoee/atlas/dist/`, `release/` и `ci/screens/` — генерируемые артефакты;
+  в git они не входят, в архив поставки входят.

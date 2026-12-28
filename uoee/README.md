@@ -69,3 +69,17 @@ make release-check      # сверка архива с деревом (гейт 
 
 Документация: `docs/SPEC.md` (полное ТЗ), `docs/dod.md` (Definition of Done),
 `docs/limitations.md`, `docs/perf-baseline.md`, `docs/openapi.json`, `docs/adr/`.
+
+## Atlas 2.0 — портативная редакция
+
+`uoee/atlas/` — статическая среда онтологического инжиниринга: один файл
+`dist/uoee-atlas.html` (2,4 МБ), 20 публичных онтологий (9 287 терминов),
+граф, паспорт, валидация по 13 правилам, дифф и шесть форматов экспорта.
+Работает из `file://` без сети. Серверная редакция (эта папка) остаётся для
+многопользовательских сценариев и задач L8/L9.
+
+```bash
+cd atlas
+python3 tools/distill_library.py && python3 tools/build_atlas.py
+bash ci/gates.sh          # L0–L7, отчёт ci/gates-*.json
+```
