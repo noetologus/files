@@ -494,3 +494,56 @@ skipped 0 failed 0**, dead-node-crawl **675/676 actionable (99.9%)**, buttons
 562) и `completeness` (35/40). gates-report теперь PASS (117/0/0).
 
 Коммиты сессии (вечер): 50a8fbf, 1c8cffa, 09a748b, a60f819, 2f60156, 47807ec.
+
+
+## ТЗ v32.4 — полноценный Nexus Editor в Workbench, сквозной перенос, UX
+
+Ветка `feat/v32.3-finish`, коммиты `453c094` (эпик) и `eea5620` (версия 32.4.0),
+тег `v32.4`. `gates.sh --fast`: 98 гейтов, 0 failed.
+
+### §2 — редактор Nexus в Workbench (`assets/nexus-embed.js`, `assets/shell.js`)
+- Переписан `nexus-embed.js`: перетаскивание за заголовок (>3px = move, клик =
+  select без op), соединение портов двумя кликами (подсветка совместимых,
+  причина отказа в заметке), выбор связи и `Remove connection`, `Delete`/`Escape`,
+  **Tidy graph** (longest-path глубины в сетку, ограниченную канвой), зум `+/-/Fit`.
+- Инспектор: параметры — редактируемые `<input>` (число с границами онтологии или
+  текст) → `set-param`; у каждой связи `×`; checkout показан баннером
+  «History view mode (read-only)» и блокирует поля и кнопки правки.
+- Каскад: удаление компонента сначала шлёт `remove-connection` для его связей.
+
+Найденные по дороге настоящие дефекты:
+- `journal.js`: `stabilizeIR` даёт uid-связи пресета стабильный id (его и видит
+  UI), а журнал искал по uid → `remove-connection` не находил цель, линия
+  оставалась, прокручивался `DANGLING-CONNECTION` и «component is no longer in
+  the model». Добавлены `findConnection`/`findFragmentAny` (оба написания id).
+- `store.js`: `withLock` без Web Locks был no-op → два подряд `appendOp` читали
+  один проект и первый op терялся; добавлена цепочка промисов на проект.
+- `shell.js`: снятие выделения при удалении компонента (пропадает зависшее
+  сообщение инспектора).
+
+### §3 — перенос модели
+- `index.html`: кнопка **Open in Workbench**; `WorkbenchM2.fragmentsFromModel`
+  (t→tau, pi параметром, без единиц масштаба) — гейт Workbench ok на 4 sim-моделях.
+- `nexus.html`: ссылка Workbench отправляет всю типизированную схему снапшотом
+  (`u3ve.workbench.seed`); Workbench потребляет seed один раз и создаёт проект.
+- Tidy в nexus.html переписан: старая раскладка ставила узлы до x=1598 на канве
+  630px (визуально «ничего не происходит»); теперь сетка по ширине канвы
+  (0 перекрытий, все внутри). Удалена внутренняя кнопка `TZ V14`.
+
+### §4 — UX
+- Счётчик проектов: `Project (N)` в шапке.
+- `+ Add layer`: плейсхолдер с примером, подсказка в 1 строку, нормализация
+  `x + y = z` → `z = x + y` (и только когда справа один символ).
+- `04 · GATES`: человекочитаемые заголовки (`GATE_PLAIN`) + кнопки действия
+  («Declare X as an input parameter», «Remove the dangling connection»).
+- `05 · LLM CONNECTIONS`: кнопка «Настроить API-ключ и профиль»; `llm-client.js`
+  грузится лениво (бюджет страницы), профиль сохраняется через `saveProfile`.
+  Снят неиспользуемый `synth/bank.js` со страницы (бюджет −25.6 КБ).
+
+### §5 — автотесты
+- `tools/workbench-v324-e2e.py` (33 проверки; 5 вкладок, порты, drag, tidy,
+  параметры, каскад, проекты, два seed-переноса) зарегистрирован в `gates.sh`.
+- `tools/ui-crawl.py`: добавлена страница `workbench.html`.
+- Зелёные: workbench-e2e, workbench-dialogs-e2e, workbench-v324-e2e,
+  nexus-e2e, studio-handoff-e2e, e2e, deep-e2e, handoff-nav-e2e, ui-audit.
+- Версия поднята до 32.4.0 (`set_version.py 32 --minor 4`), артефакты пересобраны.
