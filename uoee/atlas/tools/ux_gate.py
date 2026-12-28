@@ -691,6 +691,109 @@ def main() -> int:
             return "шапка целиком видна на 1440, 1024 и 800 px"
         check("шапка: ни одна кнопка не обрезана", c_header)
 
+        def c_add_entity():
+            page.evaluate("window.__atlas.go('workbench')")
+            page.wait_for_timeout(400)
+            before = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
+            page.click('[data-act="wb.add_menu"]')
+            page.wait_for_timeout(300)
+            assert page.is_visible("#modal-choice"), "меню добавления не открылось"
+            page.select_option("#modal-choice", "class")
+            page.click('[data-act="modal.ok"]')
+            page.wait_for_timeout(300)
+            assert page.is_visible("#modal-text"), "модальное окно имени не открылось"
+            page.fill("#modal-text", "Новый класс проверки")
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(500)
+            after = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
+            labels = page.evaluate("() => Object.values(window.__atlas.model.entities).map((e) => (e.label && (e.label.ru || e.label.en)) || '')")
+            assert after == before + 1, f"класс не создан: {before} → {after}"
+            assert "Новый класс проверки" in labels, "метка класса не найдена"
+            page.keyboard.press("Control+z")
+            page.wait_for_timeout(300)
+            undone = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
+            assert undone == before, f"отмена создания: {undone}"
+            return f"{before} → {after} → {undone} с отменой"
+        check("создание класса через диалог и отмена", c_add_entity)
+
+        def c_model_switch():
+            page.evaluate("""() => {
+              const app = window.__atlas;
+              app.models = [];
+              app.state.modelId = null;
+              app.setStore();
+              app.installPack('prov-o');
+              app.state.modelId = null;
+              app.setStore();
+              app.installPack('org');
+            }""")
+            page.wait_for_timeout(1200)
+            page.evaluate("window.__atlas.go('home')")
+            page.wait_for_timeout(500)
+            cards = page.evaluate("() => [...document.querySelectorAll('[data-act=\"home.model.open\"]')].map((b) => b.dataset.iri)")
+            assert len(cards) >= 2, f"карточек моделей {len(cards)}"
+            first = page.evaluate("() => window.__atlas.state.modelId")
+            page.evaluate("(iri) => document.querySelector(`[data-act='home.model.open'][data-iri='${iri}']`).click()", cards[0])
+            page.wait_for_timeout(800)
+            switched = page.evaluate("() => ({id: window.__atlas.state.modelId, nodes: window.__atlas.currentLayout().nodes.length, screen: window.__atlas.state.screen})")
+            assert switched["id"] == cards[0], f"модель не переключилась: {switched['id']} != {cards[0]}"
+            assert switched["screen"] == "workbench", switched["screen"]
+            assert switched["nodes"] > 5, f"узлов {switched['nodes']}"
+            return f"{len(cards)} моделей, переключение на {switched['nodes']} узлов"
+        check("переключение моделей из обзора", c_model_switch)
+
+        def c_import_example():
+            page.evaluate("window.__atlas.go('import')")
+            page.wait_for_timeout(400)
+            page.click('[data-act="import.example"]')
+            page.wait_for_timeout(300)
+            text = page.input_value('[data-act="import.text"]')
+            assert "owl:Class" in text or "Class" in text, "пример не подставлен"
+            page.click('[data-act="import.apply"]')
+            page.wait_for_timeout(900)
+            info = page.evaluate("() => ({entities: Object.keys(window.__atlas.model.entities).length, screen: window.__atlas.state.screen, report: window.__atlas.state.lastImport || null})")
+            assert info["entities"] >= 5, f"импорт дал {info['entities']} терминов"
+            assert info["report"] is not None, "нет отчёта о потерях"
+            assert info["report"]["triples"] >= 5, f"триплетов {info['report']['triples']}"
+            return f"пример импортирован: {info['entities']} терминов, отчёт есть"
+        check("импорт: пример и отчёт о потерях", c_import_example)
+
+        def c_export_formats():
+            page.evaluate("window.__atlas.go('export')")
+            page.wait_for_timeout(400)
+            formats = page.evaluate("() => [...document.querySelectorAll('[data-act=\"exp.format\"]')].map((b) => b.dataset.format)")
+            assert len(formats) >= 6, f"форматов {formats}"
+            results = {}
+            for fmt in formats:
+                page.evaluate("(fmt) => document.querySelector(`[data-act='exp.format'][data-format='${fmt}']`).click()", fmt)
+                page.wait_for_timeout(250)
+                preview = page.evaluate("() => { const app = window.__atlas; return app.exportText(app.state.expFormat).length; }")
+                assert preview > 200, f"{fmt}: экспорт {preview} символов"
+                results[fmt] = preview
+            return ", ".join(f"{fmt}: {size}" for fmt, size in results.items())
+        check("экспорт: все шесть форматов", c_export_formats)
+
+        def c_passport_comment():
+            iri = page.evaluate("() => Object.keys(window.__atlas.model.entities)[2]")
+            page.evaluate("(iri) => { window.__atlas.openPassport(iri); window.__atlas.state.ppTab = 'main'; window.__atlas.renderPassport(); }", iri)
+            page.wait_for_timeout(300)
+            page.evaluate("() => { window.__atlas.state.ppTab = 'definition'; window.__atlas.renderPassport(); }")
+            page.wait_for_timeout(250)
+            page.click('[data-act="pp.edit_comment"]')
+            page.wait_for_timeout(300)
+            assert page.is_visible("#modal-text"), "редактор комментария не открылся"
+            page.fill("#modal-text", "Комментарий из гейта")
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(500)
+            value = page.evaluate("(iri) => { const e = window.__atlas.model.entities[iri]; return (e.comment && (e.comment.ru || e.comment.en)) || ''; }", iri)
+            assert value == "Комментарий из гейта", f"комментарий «{value}»"
+            page.keyboard.press("Control+z")
+            page.wait_for_timeout(300)
+            undone = page.evaluate("(iri) => { const e = window.__atlas.model.entities[iri]; return (e.comment && (e.comment.ru || e.comment.en)) || ''; }", iri)
+            assert undone != "Комментарий из гейта", "отмена не вернула комментарий"
+            return "комментарий записан и отменён"
+        check("паспорт: правка текста", c_passport_comment)
+
         def c_errors():
             serious = [item for item in errors_seen if item["type"] in ("error", "pageerror")]
             assert not serious, f"ошибки консоли: {serious[:3]}"
