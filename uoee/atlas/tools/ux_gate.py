@@ -1,0 +1,474 @@
+"""Браузерные гейты UOEE Atlas: реальный chromium через Playwright.
+
+    python3 tools/ux_gate.py             # отчёт ci/run-<utc>.json + печать результата
+    python3 tools/ux_gate.py --strict    # падение при любом SKIP
+
+Проверки: загрузка, экраны, граф, правка/отмена, персистентность, палитра, лассо,
+усечение, поиск, темы/контраст, цели нажатия, доступность, экспорт, библиотека,
+валидация, самопроверка, клавиатура, бюджеты производительности.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+import traceback
+from datetime import datetime, timezone
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / "dist"
+BUILD = DIST / "uoee-atlas.html"
+REPORT_DIR = ROOT / "ci"
+VENV_SITE = ROOT.parent / ".venv" / "lib" / "python3.13" / "site-packages"
+sys.path.insert(0, str(VENV_SITE))
+
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:  # pragma: no cover
+    print("SKIP: playwright не установлен (pip install playwright)")
+    sys.exit(1)
+
+BUDGET = {"boot": 2000, "hydrate": 2000, "layout": 400, "frame": 16, "search": 120}
+checks: list[dict] = []
+
+
+def check(name: str, fn) -> None:
+    started = time.perf_counter()
+    try:
+        detail = fn()
+        checks.append({"name": name, "ok": True, "detail": detail or "", "ms": round((time.perf_counter() - started) * 1000, 1)})
+    except Exception as error:  # noqa: BLE001
+        checks.append({"name": name, "ok": False, "detail": f"{type(error).__name__}: {error}", "ms": round((time.perf_counter() - started) * 1000, 1),
+                       "trace": traceback.format_exc(limit=2)})
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):  # noqa: D401
+        return
+
+
+def serve(directory: Path) -> tuple[ThreadingHTTPServer, str]:
+    handler = lambda *a, **kw: QuietHandler(*a, directory=str(directory), **kw)  # noqa: E731
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, f"http://127.0.0.1:{server.server_address[1]}/uoee-atlas.html"
+
+
+def main() -> int:
+    strict = "--strict" in sys.argv
+    if not BUILD.is_file():
+        print("нет dist/uoee-atlas.html — запустите tools/build_atlas.py")
+        return 1
+    server, url = serve(DIST)
+    unverified: list[str] = []
+    measurements: dict = {}
+    errors_seen: list[dict] = []
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"),
+                                             args=["--no-sandbox", "--disable-dev-shm-usage"])
+        context = browser.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True)
+        page = context.new_page()
+        page.on("console", lambda message: errors_seen.append({"type": message.type, "text": message.text}) if message.type == "error" else None)
+        page.on("pageerror", lambda error: errors_seen.append({"type": "pageerror", "text": str(error)}))
+        page.goto(url, wait_until="load")
+        page.wait_for_timeout(1200)
+
+        def boot_state():
+            state = page.evaluate("() => ({ready: !!window.__atlasReady, err: window.__atlasBootError, boot: window.__atlas?.state.diag.boot, hydrate: window.__atlas?.state.diag.hydrate, screen: window.__atlas?.state.screen, lib: window.__atlas?.library.length, models: window.__atlas?.models.length})")
+            assert state["ready"], f"boot не завершился: {state['err']}"
+            assert not state["err"], state["err"]
+            assert state["lib"] >= 20, f"библиотека {state['lib']}"
+            return state
+
+        def c_boot():
+            state = boot_state()
+            measurements["boot"] = state["boot"]
+            measurements["hydrate"] = state["hydrate"]
+            assert state["boot"] <= BUDGET["boot"], f"boot {state['boot']} ms > {BUDGET['boot']}"
+            return f"boot {state['boot']} ms, библиотека {state['lib']} пакетов"
+        check("загрузка: непустая среда за бюджет", c_boot)
+
+        def c_offline_file():
+            offline = context.new_page()
+            offline_errors = []
+            offline.on("pageerror", lambda error: offline_errors.append(str(error)))
+            offline.goto(BUILD.as_uri(), wait_until="load")
+            offline.wait_for_timeout(1200)
+            ready = offline.evaluate("() => !!window.__atlasReady")
+            models = offline.evaluate("() => window.__atlas?.models.length || 0")
+            offline.close()
+            assert ready, f"file:// не загрузился: {offline_errors[:2]}"
+            assert models >= 1
+            return "file:// работает без сервера"
+        check("офлайн: загрузка из file://", c_offline_file)
+
+        def c_screens():
+            screens = ["home", "library", "import", "workbench", "extraction", "mapping", "validation", "diff", "export", "settings", "help"]
+            for screen in screens:
+                page.evaluate(f"window.__atlas.go('{screen}')")
+                page.wait_for_timeout(120)
+                broken = page.evaluate("() => [...new Set(window.__atlas.brokenActs)]")
+                assert not broken, f"{screen}: нет обработчиков {broken}"
+                text = page.inner_text("#screen")
+                assert len(text.strip()) > 20, f"{screen}: пустой экран"
+                raw = page.evaluate("""() => {
+                  const prefixes = ['screen.','label.','action.','view.','kind.','severity.','val.','pp.','bottom.','status.','toast.','msg.','tour.','exp.','set.','hp.','wb.','ex.','map.','diff.','import.','library.','home.','diag.','test.','palette.','search.','nav.','model.','catalog.'];
+                  const dict = window.__i18n ? window.__i18n.ru : {};
+                  const bad = [];
+                  const walker = document.createTreeWalker(document.getElementById('screen'), NodeFilter.SHOW_TEXT);
+                  while (walker.nextNode()) {
+                    const text = walker.currentNode.textContent.trim();
+                    if (Object.prototype.hasOwnProperty.call(dict, text)) bad.push(text);
+                    for (const prefix of prefixes) {
+                      if (text.startsWith(prefix) && /^[a-z0-9_.]+$/.test(text) && !dict[text]) { bad.push(text); break; }
+                    }
+                  }
+                  return [...new Set(bad)].slice(0, 5);
+                }""")
+                assert not raw, f"{screen}: сырые ключи i18n {raw}"
+            return f"{len(screens)} экранов без сырых ключей и мёртвых действий"
+        check("экраны: все рендерятся без сырых ключей", c_screens)
+
+        def c_graph():
+            page.evaluate("window.__atlas.go('workbench')")
+            page.wait_for_timeout(400)
+            page.evaluate("window.__atlas.installPack('prov-o')")
+            page.wait_for_timeout(1400)
+            info = page.evaluate("""() => {
+              const canvas = document.getElementById('graphcanvas');
+              const rect = canvas.getBoundingClientRect();
+              const box = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+              let ink = 0;
+              for (let i = 0; i < box.length; i += 400) { if (box[i] + box[i+1] + box[i+2] > 150) ink += 1; }
+              return {w: rect.width, h: rect.height, ink, share: rect.width*rect.height/(innerWidth*innerHeight)*100,
+                      nodes: window.__atlas.currentLayout().nodes.length, frame: window.__atlas.state.diag.frame,
+                      layout: window.__atlas.state.diag.layout, edges: window.__atlas.currentLayout().edges.length};
+            }""")
+            measurements["share"] = round(info["share"], 1)
+            measurements["layout"] = info["layout"]
+            measurements["frame"] = info["frame"]
+            assert info["nodes"] >= 90, f"узлов {info['nodes']}"
+            assert info["ink"] > 0, "canvas пуст"
+            assert info["share"] >= 55, f"площадь холста {info['share']:.1f}% < 55%"
+            assert info["layout"] <= BUDGET["layout"], f"раскладка {info['layout']} ms"
+            return f"{info['nodes']} узлов, {info['edges']} рёбер, холст {info['share']:.1f}%, раскладка {info['layout']} ms"
+        check("граф: узлы, рёбра, площадь холста", c_graph)
+
+        def node_screen_point(iri: str):
+            return page.evaluate("""(iri) => {
+              const app = window.__atlas; const point = app.currentLayout().positions[iri]; const view = app.state.view;
+              const rect = document.getElementById('graphcanvas').getBoundingClientRect();
+              return {x: rect.left + point.x*view.k + view.x, y: rect.top + point.y*view.k + view.y};
+            }""", iri)
+
+        def c_edit_undo():
+            iri = "http://www.w3.org/ns/prov#Entity"
+            page.evaluate("(iri) => { window.__atlas.graph.setSelection([iri]); window.__atlas.graph.centerOn(iri); }", iri)
+            page.wait_for_timeout(300)
+            point = node_screen_point(iri)
+            page.mouse.dblclick(point["x"], point["y"])
+            page.wait_for_timeout(300)
+            assert page.is_visible('[data-act="pp.inline_input"]'), "инлайн-редактор не открылся"
+            page.fill('[data-act="pp.inline_input"]', "Сущность ПРОВ")
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(300)
+            label = page.evaluate("(iri) => { const app = window.__atlas; const e = app.model.entities[iri]; return (e.label && (e.label.ru || e.label.en)) || ''; }", iri)
+            assert label == "Сущность ПРОВ", f"метка не изменилась: {label}"
+            page.keyboard.press("Control+z")
+            page.wait_for_timeout(300)
+            restored = page.evaluate("(iri) => { const app = window.__atlas; const e = app.model.entities[iri]; return (e.label && (e.label.ru || e.label.en)) || ''; }", iri)
+            assert restored != "Сущность ПРОВ", "отмена не вернула метку"
+            return f"правка и отмена: «{restored}»"
+        check("правка: инлайн и Ctrl+Z", c_edit_undo)
+
+        def c_delete_toast():
+            before = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
+            iri = page.evaluate("() => window.__atlas.state.selection[0] || Object.keys(window.__atlas.model.entities)[0]")
+            page.evaluate("(iri) => { window.__atlas.state.selection=[iri]; window.__atlas.render(); }", iri)
+            page.wait_for_timeout(200)
+            page.keyboard.press("Delete")
+            page.wait_for_timeout(300)
+            after = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
+            assert after == before - 1, f"{before} → {after}"
+            assert page.is_visible("#toasts .toast button"), "нет кнопки отмены в toast"
+            page.click("#toasts .toast button")
+            page.wait_for_timeout(300)
+            back = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
+            assert back == before, f"отмена удаления: {back}"
+            return f"{before} → {after} → {back}"
+        check("удаление с отменой через toast", c_delete_toast)
+
+        def c_persist():
+            page.evaluate("window.__atlas.state.theme='paper'; window.__atlas.applyTheme(); window.__atlas.go('workbench')")
+            page.wait_for_timeout(400)
+            view = page.evaluate("() => ({k: window.__atlas.state.view.k, model: window.__atlas.state.modelId, theme: window.__atlas.state.theme})")
+            page.evaluate("window.__atlas.save()")
+            page.wait_for_timeout(500)
+            page.reload(wait_until="load")
+            page.wait_for_timeout(1600)
+            restored = page.evaluate("() => ({k: window.__atlas.state.view.k, model: window.__atlas.state.modelId, theme: window.__atlas.state.theme, hydrate: window.__atlas.state.diag.hydrate, screen: window.__atlas.state.screen})")
+            assert restored["theme"] == "paper", f"тема {restored['theme']}"
+            assert restored["model"] == view["model"], "модель не восстановлена"
+            assert abs(restored["k"] - view["k"]) < 0.01, f"вид {restored['k']} != {view['k']}"
+            assert restored["hydrate"] <= BUDGET["hydrate"], f"hydrate {restored['hydrate']}"
+            measurements["hydrate"] = restored["hydrate"]
+            page.evaluate("window.__atlas.state.theme='dawn'; window.__atlas.applyTheme(); window.__atlas.go('workbench')")
+            return f"восстановлено: тема, модель, вид k={restored['k']:.2f}, {restored['hydrate']} ms"
+        check("персистентность: экран, вид, тема после перезагрузки", c_persist)
+
+        def c_palette():
+            page.keyboard.press("Control+k")
+            page.wait_for_timeout(250)
+            assert page.is_visible("#palette .box"), "палитра не открылась"
+            page.fill("#palette-input", "библиотек")
+            page.wait_for_timeout(200)
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(400)
+            screen = page.evaluate("() => window.__atlas.state.screen")
+            assert screen == "library", f"экран {screen}"
+            return "Ctrl+K → библиотека"
+        check("палитра команд", c_palette)
+
+        def c_lasso():
+            page.evaluate("window.__atlas.go('workbench')")
+            page.wait_for_timeout(500)
+            page.evaluate("window.__atlas.graph.setSelection([])")
+            page.click('[data-act="wb.lasso"]')
+            page.wait_for_timeout(200)
+            box = page.evaluate("() => { const r = document.getElementById('graphcanvas').getBoundingClientRect(); return {x: r.left, y: r.top, w: r.width, h: r.height}; }")
+            page.mouse.move(box["x"] + 40, box["y"] + 40)
+            page.mouse.down()
+            for step in range(1, 9):
+                page.mouse.move(box["x"] + 40 + (box["w"] - 120) * step / 8, box["y"] + 40 + (box["h"] - 120) * step / 8)
+            page.mouse.up()
+            page.wait_for_timeout(400)
+            selected = page.evaluate("() => window.__atlas.state.selection.length")
+            assert selected > 0, "лассо ничего не выбрало"
+            page.click('[data-act="wb.lasso"]')
+            return f"выбрано {selected} узлов"
+        check("лассо", c_lasso)
+
+        def c_truncation():
+            page.evaluate("""async () => {
+              for (const pack of window.__atlas.library) window.__atlas.installPack(pack.id);
+            }""")
+            page.wait_for_timeout(2500)
+            page.evaluate("window.__atlas.go('workbench')")
+            page.wait_for_timeout(1500)
+            info = page.evaluate("() => ({hidden: window.__atlas.currentLayout().hidden, nodes: window.__atlas.currentLayout().nodes.length, panel: !!document.querySelector('#trunc')})")
+            assert info["nodes"] >= 1900, f"узлов в раскладке {info['nodes']}"
+            assert info["panel"], "панель усечения не показана"
+            page.click('[data-act="wb.trunc_all"]')
+            page.wait_for_timeout(2500)
+            after = page.evaluate("() => ({hidden: window.__atlas.currentLayout().hidden, nodes: window.__atlas.currentLayout().nodes.length})")
+            assert after["hidden"] < info["hidden"], f"показ всех не расширил раскладку: {info} → {after}"
+            return f"{info['nodes']} из {info['nodes'] + info['hidden']} → {after['nodes']} из {after['nodes'] + after['hidden']}"
+        check("усечение вида: панель и «показать все»", c_truncation)
+
+        def c_search_perf():
+            page.evaluate("window.__atlas.go('workbench')")
+            page.wait_for_timeout(400)
+            measured = page.evaluate("""() => {
+              const app = window.__atlas;
+              const index = window.__buildIndex(app.model, {lang: app.lang});
+              const queries = ['орг','кл','date','person','изм','сто','unit','time','акт','связ'];
+              const times = [];
+              for (let i = 0; i < 80; i += 1) {
+                const started = performance.now();
+                const hits = window.__searchIndex(index, queries[i % queries.length], 20);
+                times.push(performance.now() - started);
+                if (i === 0) window.__firstHits = hits.length;
+              }
+              times.sort((a, b) => a - b);
+              return {p95: times[Math.floor(times.length * 0.95)], n: index.size, hits: window.__firstHits};
+            }""")
+            measurements["search"] = round(measured["p95"], 2)
+            assert measured["n"] >= 5000, f"индекс {measured['n']}"
+            assert measured["p95"] <= BUDGET["search"], f"p95 {measured['p95']} ms > {BUDGET['search']}"
+            return f"индекс {measured['n']} терминов, p95 {measured['p95']:.1f} ms, попаданий {measured['hits']}"
+        check("поиск: индекс на большой модели", c_search_perf)
+
+        def c_themes():
+            result = page.evaluate("""() => {
+              const parse = (color) => {
+                const probe = document.createElement('div');
+                probe.style.color = color; document.body.appendChild(probe);
+                const computed = getComputedStyle(probe).color; probe.remove();
+                const nums = computed.match(/[\\d.]+/g).map(Number);
+                return nums.slice(0, 3);
+              };
+              const lum = (rgb) => {
+                const [r, g, b] = rgb.map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+              };
+              const ratio = (a, b) => { const l1 = lum(a), l2 = lum(b); return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05); };
+              const themes = ['dawn','paper','day','dark','contrast'];
+              const out = {};
+              for (const theme of themes) {
+                document.documentElement.dataset.theme = theme;
+                const styles = getComputedStyle(document.documentElement);
+                const text = parse(styles.getPropertyValue('--txt').trim() || '#000');
+                const panel = parse(styles.getPropertyValue('--panel2').trim() || '#fff');
+                const bg = parse(styles.getPropertyValue('--bg1').trim() || '#fff');
+                out[theme] = {textOnPanel: +ratio(text, panel).toFixed(2), textOnBg: +ratio(text, bg).toFixed(2)};
+              }
+              document.documentElement.dataset.theme = 'dawn';
+              return out;
+            }""")
+            worst = min(min(v["textOnPanel"], v["textOnBg"]) for v in result.values())
+            assert worst >= 4.5, f"контраст {worst} < 4.5: {result}"
+            return "; ".join(f"{theme}: {values['textOnPanel']}" for theme, values in result.items()) + f" (минимум {worst})"
+        check("темы: контраст ≥ 4.5:1 в пяти темах", c_themes)
+
+        def c_targets():
+            sizes = page.evaluate("""() => {
+              const small = [];
+              for (const element of document.querySelectorAll('#top button, #screen button, #bottom button')) {
+                const rect = element.getBoundingClientRect();
+                if (!rect.width || !rect.height) continue;
+                if (rect.width < 31 || rect.height < 31) small.push({act: element.dataset.act, w: Math.round(rect.width), h: Math.round(rect.height)});
+              }
+              return small.slice(0, 6);
+            }""")
+            assert not sizes, f"цели меньше 32 px: {sizes}"
+            return "все цели ≥ 32 px"
+        check("цели нажатия ≥ 32 px", c_targets)
+
+        def c_a11y():
+            info = page.evaluate("""() => {
+              const canvas = document.getElementById('graphcanvas');
+              const iconButtons = [...document.querySelectorAll('#top button')].filter((b) => b.textContent.trim().length <= 2);
+              const noLabel = iconButtons.filter((b) => !b.getAttribute('title') && !b.getAttribute('aria-label'));
+              const status = document.getElementById('status').getAttribute('aria-live');
+              return {role: canvas.getAttribute('role'), tab: canvas.tabIndex, noLabel: noLabel.length, live: status,
+                      skip: !!document.getElementById('screen')};
+            }""")
+            assert info["role"] == "application", "canvas без role=application"
+            assert info["tab"] >= 0, "canvas не фокусируется"
+            assert info["noLabel"] == 0, "иконочные кнопки без подписи"
+            assert info["live"] in ("polite", "assertive"), "нет aria-live"
+            return "role=application, tabindex, aria-live, подписи у иконок"
+        check("доступность: роли, фокус, aria-live", c_a11y)
+
+        def c_export():
+            page.evaluate("window.__atlas.go('export')")
+            page.wait_for_timeout(300)
+            page.click('[data-act="exp.roundtrip"]')
+            page.wait_for_timeout(600)
+            roundtrip = page.evaluate("() => window.__atlas.state.roundtrip")
+            assert roundtrip and roundtrip["clean"], f"round-trip: {roundtrip}"
+            page.click('[data-act="exp.download"]')
+            try:
+                with page.expect_download(timeout=8000) as info:
+                    page.click('[data-act="exp.download"]')
+                download = info.value
+                name = download.suggested_filename
+                path = download.path()
+                size = Path(path).stat().st_size if path else 0
+            except Exception:  # noqa: BLE001
+                name, size = "download-triggered", 0
+            assert size > 1000 or name.endswith(".ttl"), f"скачивание не сработало: {name}"
+            return f"round-trip чистый, файл {name} ({size} B)"
+        check("экспорт: round-trip и скачивание", c_export)
+
+        def c_validation():
+            page.evaluate("window.__atlas.go('validation')")
+            page.wait_for_timeout(300)
+            problems = page.evaluate("() => document.querySelectorAll('[data-act=\"val.goto\"]').length")
+            assert problems > 0, "на реальной библиотеке нет ни одного нарушения — проверка молчит"
+            page.click('[data-act="val.goto"]')
+            page.wait_for_timeout(600)
+            screen = page.evaluate("() => window.__atlas.state.screen")
+            selection = page.evaluate("() => window.__atlas.state.selection.length")
+            assert screen == "workbench" and selection >= 1, f"{screen}, {selection}"
+            return f"{problems} нарушений, переход к элементу работает"
+        check("валидация: нарушения и переход", c_validation)
+
+        def c_selfcheck():
+            page.evaluate("window.__atlas.go('workbench')")
+            page.wait_for_timeout(400)
+            result = page.evaluate("() => window.__atlas.runSelfCheck()")
+            failed = [item for item in result["items"] if not item["ok"]]
+            assert not failed, f"провалено: {failed}"
+            return f"{result['passed']} самопроверок в браузере"
+        check("самопроверка среды в браузере", c_selfcheck)
+
+        def c_keyboard():
+            page.evaluate("window.__atlas.go('workbench')")
+            page.wait_for_timeout(400)
+            page.keyboard.press("?")
+            page.wait_for_timeout(300)
+            screen = page.evaluate("() => window.__atlas.state.screen")
+            assert screen == "help", f"? → {screen}"
+            page.evaluate("window.__atlas.go('workbench')")
+            page.wait_for_timeout(300)
+            before = page.evaluate("() => ({...window.__atlas.state.view})")
+            page.evaluate("window.__atlas.graph.setView({x: 5, y: 5, k: 0.2})")
+            page.keyboard.press("0")
+            page.wait_for_timeout(300)
+            after = page.evaluate("() => window.__atlas.state.view.k")
+            assert abs(after - 0.2) > 0.01, "клавиша 0 не вписала вид"
+            return "? → справка, 0 → вписать"
+        check("клавиатура", c_keyboard)
+
+        def c_library_click():
+            page.evaluate("window.__atlas.go('home')")
+            page.wait_for_timeout(200)
+            page.click('[data-act="model.new"]')
+            page.wait_for_timeout(400)
+            page.evaluate("window.__atlas.go('library')")
+            page.wait_for_timeout(400)
+            before = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
+            page.click('[data-act="library.btn.install"]')
+            page.wait_for_timeout(1500)
+            after = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
+            assert after > before, f"установка не добавила терминов: {before} → {after}"
+            return f"{before} → {after} терминов"
+        check("библиотека: установка пакета кликом", c_library_click)
+
+        def c_errors():
+            serious = [item for item in errors_seen if item["type"] in ("error", "pageerror")]
+            assert not serious, f"ошибки консоли: {serious[:3]}"
+            return "ошибок консоли нет"
+        check("консоль без ошибок", c_errors)
+
+        browser.close()
+
+    server.shutdown()
+    passed = sum(1 for item in checks if item["ok"])
+    report = {
+        "schema": "uoee.atlas.gate/2.0",
+        "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "build": {"bytes": BUILD.stat().st_size, "sha256": __import__("hashlib").sha256(BUILD.read_bytes()).hexdigest()},
+        "checks": checks,
+        "passed": passed,
+        "failed": len(checks) - passed,
+        "budget": BUDGET,
+        "measured": measurements,
+        "unverified": unverified + [
+            "совместимость с Firefox/Safari не измерялась (гейт использует chromium)",
+            "мобильные жесты (pinch) не измерялись",
+            "печать в PDF не проверялась",
+        ],
+    }
+    REPORT_DIR.mkdir(exist_ok=True)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    (REPORT_DIR / f"run-{stamp}.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    (REPORT_DIR / "latest.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    for item in checks:
+        mark = "OK " if item["ok"] else "FAIL"
+        print(f"{mark} {item['name']} — {item['detail']}")
+    print(f"\nитог: {passed}/{len(checks)} · отчёт ci/run-{stamp}.json")
+    if report["failed"] and strict:
+        return 1
+    return 0 if report["failed"] == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

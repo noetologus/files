@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dawn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UOEE Atlas · среда онтологического инжиниринга</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2317b8a6'/%3E%3C/svg%3E">
+<meta name="description" content="UOEE Atlas v2.0: статическая среда онтологического инжиниринга — библиотека стандартов, граф, паспорт, валидация, дифф, экспорт. Работает без сервера и сети.">
+<style>
+:root{
+  --r-sm:6px; --r-md:12px; --r-lg:18px; --fs:14px;
+  --tr:.2s cubic-bezier(.22,.75,.2,1);
+  --gem-turq:#17b8a6; --gem-sapp:#2f6fd0; --gem-emer:#12a06a; --gem-ame:#8257d6;
+  --gem-topaz:#e0a02a; --gem-ruby:#cf3a63;
+}
+html[data-theme="dawn"]{
+  --bg1:#0d0820; --bg2:#1b1038; --bg3:#2a1348;
+  --txt:#efe7ff; --txt2:#c3b4e4; --txt3:#9184b5;
+  --panel:rgba(28,17,58,.86); --panel2:rgba(18,11,40,.94); --card:rgba(46,29,88,.55);
+  --line:rgba(163,133,224,.26); --line2:rgba(163,133,224,.5);
+  --hd:linear-gradient(100deg,#2b1657 0%,#4b1f6e 38%,#7b2a63 70%,#b8562f 100%);
+  --accent:#3fd3c2; --sel:#ffd98a; --ok:#4fd79a; --warn:#f2b64c; --err:#f0688d;
+  --graph-bg:#120b26; --graph-ink:#efe7ff; --graph-edge:#8a7bb8; --graph-node:#c9b6f5;
+  --c-class:#7c6cf5; --c-objectProperty:#2fb8a8; --c-datatypeProperty:#e0a02a;
+  --c-annotationProperty:#b07be8; --c-individual:#4fd79a; --c-datatype:#8fa0c0;
+  --bgapp:radial-gradient(1200px 700px at 20% 6%,rgba(80,190,205,.12),transparent 62%),
+          radial-gradient(1000px 800px at 84% 90%,rgba(190,90,160,.12),transparent 60%),
+          linear-gradient(160deg,#0d0820 0%,#1b1038 48%,#2a1348 74%,#0a0718 100%);
+  --shadow:0 16px 44px rgba(0,0,0,.5);
+}
+html[data-theme="paper"]{
+  --bg1:#fbf7ee; --bg2:#f3ecdd; --bg3:#e9dfcb;
+  --txt:#241f31; --txt2:#4d4460; --txt3:#6f6588;
+  --panel:rgba(255,253,247,.95); --panel2:rgba(250,246,238,.98); --card:rgba(255,255,255,.85);
+  --line:rgba(90,70,40,.2); --line2:rgba(90,70,40,.42);
+  --hd:linear-gradient(100deg,#3b2a63 0%,#6b3f7a 40%,#a4593f 75%,#c98a2e 100%);
+  --accent:#0e8a86; --sel:#8a5a00; --ok:#0d7f52; --warn:#b0700d; --err:#b02448;
+  --graph-bg:#fffdf7; --graph-ink:#1a1c22; --graph-edge:#8a8676; --graph-node:#3a3550;
+  --c-class:#6b3fc4; --c-objectProperty:#0e8a86; --c-datatypeProperty:#b0700d;
+  --c-annotationProperty:#6a3fa0; --c-individual:#0d7f52; --c-datatype:#5c6a80;
+  --bgapp:linear-gradient(160deg,#fdfaf3 0%,#f5eee0 50%,#efe5d2 100%);
+  --shadow:0 12px 32px rgba(80,60,30,.16);
+}
+html[data-theme="day"]{
+  --bg1:#eef7fb; --bg2:#dff0f7; --bg3:#cfe8f2;
+  --txt:#12242e; --txt2:#33566a; --txt3:#5f8296;
+  --panel:rgba(250,254,255,.96); --panel2:rgba(238,249,253,.98); --card:rgba(255,255,255,.9);
+  --line:rgba(20,90,120,.2); --line2:rgba(20,90,120,.42);
+  --hd:linear-gradient(100deg,#0b4f6c 0%,#1a6f8f 45%,#2f8fa8 100%);
+  --accent:#0b6e8f; --sel:#0b5f7a; --ok:#047857; --warn:#b45309; --err:#be123c;
+  --graph-bg:#ffffff; --graph-ink:#14283a; --graph-edge:#7f93a6; --graph-node:#2a4a5e;
+  --c-class:#5b21b6; --c-objectProperty:#0f766e; --c-datatypeProperty:#b45309;
+  --c-annotationProperty:#6d28d9; --c-individual:#047857; --c-datatype:#4a6076;
+  --bgapp:linear-gradient(160deg,#f2fafd 0%,#e2f1f8 55%,#d5ebf4 100%);
+  --shadow:0 12px 32px rgba(30,80,110,.16);
+}
+html[data-theme="dark"]{
+  --bg1:#07090e; --bg2:#0d1117; --bg3:#151b26;
+  --txt:#e6edf3; --txt2:#b6c2cf; --txt3:#7d8b99;
+  --panel:rgba(13,18,26,.94); --panel2:rgba(8,12,18,.96); --card:rgba(22,29,42,.7);
+  --line:rgba(110,130,160,.22); --line2:rgba(110,130,160,.45);
+  --hd:linear-gradient(100deg,#101826 0%,#16222f 55%,#1d3a52 100%);
+  --accent:#2fbfa8; --sel:#ffcf6b; --ok:#3ecf8e; --warn:#d9a138; --err:#ef6885;
+  --graph-bg:#0d1220; --graph-ink:#e8ecf6; --graph-edge:#5d6b85; --graph-node:#9fb0cc;
+  --c-class:#9d7bf0; --c-objectProperty:#2fbfa8; --c-datatypeProperty:#d9a138;
+  --c-annotationProperty:#c9a6f2; --c-individual:#3ecf8e; --c-datatype:#8fa0c0;
+  --bgapp:linear-gradient(160deg,#07090e 0%,#0d1117 60%,#000306 100%);
+  --shadow:0 16px 44px rgba(0,0,0,.6);
+}
+html[data-theme="contrast"]{
+  --bg1:#ffffff; --bg2:#f4f4f6; --bg3:#e6e6ea;
+  --txt:#000000; --txt2:#111118; --txt3:#33333f;
+  --panel:#ffffff; --panel2:#ffffff; --card:#ffffff;
+  --line:#000000; --line2:#000000;
+  --hd:linear-gradient(100deg,#000 0%,#222 100%);
+  --accent:#0f5f5a; --sel:#000; --ok:#065f3f; --warn:#8a4b00; --err:#9b0f36;
+  --graph-bg:#ffffff; --graph-ink:#000000; --graph-edge:#333333; --graph-node:#000000;
+  --c-class:#3b0f8f; --c-objectProperty:#0f5f5a; --c-datatypeProperty:#7a4200;
+  --c-annotationProperty:#4b0f7a; --c-individual:#065f3f; --c-datatype:#222222;
+  --bgapp:linear-gradient(180deg,#fff,#f2f2f5);
+  --shadow:0 0 0 2px #000;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Segoe UI","Noto Sans",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  font-size:var(--fs);color:var(--txt);background:var(--bg1);overflow:hidden}
+body::before{content:"";position:fixed;inset:0;background:var(--bgapp);z-index:-1;pointer-events:none}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;clip:rect(0 0 0 0);clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+button{font-family:inherit;color:inherit;cursor:pointer;background:var(--card);
+  border:1px solid var(--line2);border-radius:999px;padding:4px 11px;font-size:12.5px;
+  transition:all .16s ease;white-space:nowrap;min-height:32px;min-width:32px;display:inline-flex;align-items:center;gap:5px}
+button:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+button:active{transform:translateY(1px)}
+button.on{background:var(--hd);color:#fff;border-color:transparent;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--hd);color:#fff;border-color:transparent;font-weight:600;min-height:44px}
+button.danger{border-color:var(--err);color:var(--err)}
+button.ghost{background:transparent;border-color:var(--line)}
+input,select,textarea{font-family:inherit;font-size:13px;color:var(--txt);background:var(--panel2);
+  border:1px solid var(--line2);border-radius:var(--r-sm);padding:5px 8px;max-width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,
+[tabindex]:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+::selection{background:rgba(23,184,166,.32)}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+#app{display:flex;flex-direction:column;height:100vh;width:100vw;min-width:0}
+#top{display:flex;align-items:center;gap:8px;height:44px;min-height:44px;padding:0 10px;
+  background:var(--hd);color:#fff;box-shadow:var(--shadow);z-index:20;overflow:hidden}
+#top .brand{display:flex;align-items:baseline;gap:8px;font-weight:700;letter-spacing:.4px;white-space:nowrap}
+#top .brand small{font-weight:400;opacity:.86;font-size:11px;letter-spacing:.2px}
+#top .grow{flex:1}
+#top button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff;font-size:12.4px}
+#top button:hover{background:rgba(255,255,255,.24);box-shadow:none}
+#top input{min-width:220px;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
+#top input::placeholder{color:rgba(255,255,255,.75)}
+#cumbs{display:flex;align-items:center;gap:6px;height:30px;min-height:30px;padding:0 10px;
+  background:var(--panel2);border-bottom:1px solid var(--line);font-size:12.4px;color:var(--txt2);overflow:hidden}
+#cumbs .crumb{cursor:pointer;padding:2px 6px;border-radius:999px}
+#cumbs .crumb:hover{background:var(--card);color:var(--txt)}
+#cumbs .sep{opacity:.5}
+#body{flex:1;display:flex;min-height:0}
+#catalog{width:272px;min-width:272px;border-right:1px solid var(--line);background:var(--panel2);
+  display:flex;flex-direction:column;min-height:0}
+#catalog.hidden{display:none}
+#catalog .head{display:flex;align-items:center;gap:6px;padding:8px;border-bottom:1px solid var(--line)}
+#catalog .head input{flex:1}
+#catalog .scroll{overflow:auto;padding:6px 8px 12px;flex:1}
+.sec{margin:8px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--txt3)}
+.node-row{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:var(--r-sm);cursor:pointer;font-size:12.8px}
+.node-row:hover{background:var(--card)}
+.node-row.sel{background:var(--card);box-shadow:0 0 0 1px var(--accent) inset}
+.node-row .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.node-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stage{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+#viewbar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);
+  background:var(--panel);flex-wrap:wrap;min-height:40px}
+#viewbar-inner{overflow-x:auto;flex-wrap:nowrap!important}
+#viewbar .sp{flex:1}
+#screen{flex:1;min-height:0;overflow:auto;position:relative}
+#passport{width:368px;min-width:368px;border-left:1px solid var(--line);background:var(--panel2);
+  display:flex;flex-direction:column;min-height:0}
+#passport.hidden{display:none}
+#bottom{height:var(--bottom-h,128px);border-top:1px solid var(--line);background:var(--panel2);
+  display:flex;flex-direction:column;min-height:34px}
+#bottom.collapsed{height:34px}
+#bottom .tabs{display:flex;gap:4px;padding:4px 8px;border-bottom:1px solid var(--line);overflow:auto}
+#bottom .tabs button{font-size:12px;min-height:32px;padding:2px 10px;border-radius:var(--r-sm)}
+#bottom .body{flex:1;overflow:auto;padding:6px 10px;font-size:12.4px}
+#status{display:flex;align-items:center;gap:14px;height:26px;min-height:26px;padding:0 10px;
+  background:var(--panel);border-top:1px solid var(--line);font-size:11.6px;color:var(--txt3);overflow:hidden}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;margin:0 0 12px}
+.card h3{margin:0 0 8px;font-size:15px}
+.card p{margin:0 0 8px;color:var(--txt2)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi b{font-size:24px}
+.kpi span{color:var(--txt3);font-size:11.6px;text-transform:uppercase;letter-spacing:.6px}
+.wrap{padding:14px 16px}
+table{width:100%;border-collapse:collapse;font-size:12.6px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--txt3);font-weight:600;font-size:11.6px;text-transform:uppercase;letter-spacing:.4px}
+tr:hover td{background:var(--card)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;
+  border:1px solid var(--line2);font-size:11.2px;color:var(--txt2)}
+.tag{font-size:11px;padding:1px 6px;border-radius:var(--r-sm);background:var(--card);border:1px solid var(--line)}
+.badge{border-radius:999px;padding:1px 7px;font-size:11px;border:1px solid var(--line2)}
+.badge.err{color:var(--err);border-color:var(--err)}
+.badge.warn{color:var(--warn);border-color:var(--warn)}
+.badge.ok{color:var(--ok);border-color:var(--ok)}
+#graphwrap{position:absolute;inset:0;display:flex}
+#graphcanvas{flex:1;display:block;background:var(--graph-bg);touch-action:none;cursor:grab}
+#graphcanvas.lasso{cursor:crosshair}
+#hud{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:4px;pointer-events:none}
+#hud .hudbox{background:var(--panel2);border:1px solid var(--line2);border-radius:var(--r-sm);
+  padding:3px 8px;font-size:11.4px;color:var(--txt2);pointer-events:auto}
+#hud .hudbox b{color:var(--txt)}
+#trunc{position:absolute;left:10px;top:10px;max-width:min(680px,calc(100% - 20px));
+  background:var(--panel2);border:1px solid var(--warn);border-radius:var(--r-md);
+  padding:6px 10px;font-size:12.2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:5}
+#trunc[hidden]{display:none}
+#legend{position:absolute;right:10px;top:10px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:var(--r-md);padding:6px 9px;font-size:11.4px;color:var(--txt2);z-index:4}
+#legend .row{display:flex;align-items:center;gap:6px;margin:2px 0}
+#legend .sw{width:10px;height:10px;border-radius:3px}
+#minimap{position:absolute;right:10px;bottom:10px;width:180px;height:120px;border:1px solid var(--line2);
+  border-radius:var(--r-sm);background:var(--panel2);z-index:4}
+#labels-toggle{position:absolute;right:10px;top:150px;z-index:4}
+#toasts{position:fixed;right:14px;bottom:44px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{background:var(--panel2);border:1px solid var(--line2);border-left:3px solid var(--accent);
+  border-radius:var(--r-md);padding:8px 12px;font-size:12.6px;display:flex;gap:10px;align-items:center;
+  box-shadow:var(--shadow);max-width:420px}
+.toast.err{border-left-color:var(--err)}
+.toast.warn{border-left-color:var(--warn)}
+#palette{position:fixed;inset:0;background:rgba(4,2,12,.55);z-index:70;display:flex;align-items:flex-start;
+  justify-content:center;padding-top:10vh}
+#palette[hidden]{display:none}
+#palette .box{width:min(680px,92vw);background:var(--panel2);border:1px solid var(--line2);
+  border-radius:var(--r-md);box-shadow:var(--shadow);overflow:hidden}
+#palette input{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 14px;font-size:14px}
+#palette .list{max-height:52vh;overflow:auto}
+#palette .item{padding:8px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-size:13px}
+#palette .item.on,#palette .item:hover{background:var(--card)}
+#palette .item small{color:var(--txt3)}
+#tour{position:fixed;right:16px;bottom:56px;width:min(360px,88vw);background:var(--panel2);
+  border:1px solid var(--line2);border-radius:var(--r-md);padding:12px 14px;z-index:65;box-shadow:var(--shadow)}
+#tour[hidden]{display:none}
+#tour h4{margin:0 0 6px;font-size:14px}
+#tour p{margin:0 0 10px;color:var(--txt2);font-size:12.6px}
+#tour .row{display:flex;gap:6px;justify-content:space-between;align-items:center}
+#modal{position:fixed;inset:0;background:rgba(4,2,12,.6);z-index:80;display:flex;align-items:center;justify-content:center}
+#modal[hidden]{display:none}
+#modal .box{width:min(560px,92vw);background:var(--panel2);border:1px solid var(--line2);
+  border-radius:var(--r-md);padding:16px 18px;box-shadow:var(--shadow)}
+#modal h4{margin:0 0 8px}
+#modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#modal input,#modal select,#modal textarea{width:100%}
+.pp-group{margin:0 0 10px}
+.pp-group h5{margin:0 0 4px;font-size:11.6px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3)}
+.pp-row{display:grid;grid-template-columns:120px 1fr;gap:8px;font-size:12.4px;padding:2px 0;align-items:baseline}
+.pp-row .k{color:var(--txt3)}
+.pp-row .v{overflow-wrap:anywhere}
+.inline-edit{width:100%;font-size:12.4px}
+.hint{color:var(--txt3);font-size:11.6px}
+.empty{padding:18px;color:var(--txt3);font-size:12.8px}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line2);border-top-color:var(--accent);
+  border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.8px}
+@media (max-width:1100px){
+  #catalog{width:220px;min-width:220px}
+  #passport{width:300px;min-width:300px}
+}
+@media (max-width:800px){
+  #top input{min-width:120px}
+  #catalog,#passport{position:absolute;top:74px;bottom:0;z-index:15;box-shadow:var(--shadow)}
+  #catalog{left:0}
+  #passport{right:0;width:min(340px,92vw);min-width:0}
+  button{min-height:44px;min-width:44px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand">UOEE <small>Atlas · среда онтологического инжиниринга</small></div>
+    <button data-act="nav.catalog" title="Каталог (Ctrl+B)">☰ <span>Каталог</span></button>
+    <input id="global-search" data-act="search.global" placeholder="Поиск по модели и библиотеке… (Ctrl+F)" aria-label="Глобальный поиск">
+    <span class="grow"></span>
+    <button data-act="nav.palette" title="Палитра команд (Ctrl+K)">⌘ <span>Палитра</span></button>
+    <button data-act="nav.import" title="Импорт источника">⬇ <span>Импорт</span></button>
+    <button data-act="model.snapshot" title="Снапшот (Ctrl+S)">💾 <span>Снапшот</span></button>
+    <button data-act="model.undo" title="Отменить (Ctrl+Z)">↶ <span>Отменить</span></button>
+    <button data-act="model.redo" title="Повторить (Ctrl+Y)">↷ <span>Повторить</span></button>
+    <button data-act="nav.theme" title="Сменить тему">◐</button>
+    <button data-act="nav.tour" title="Тур">◈ <span>Тур</span></button>
+    <button data-act="nav.help" title="Справка (?)">? <span>Справка</span></button>
+    <button data-act="nav.settings" title="Настройки">⚙</button>
+    <button data-act="nav.passport" title="Паспорт элемента">▤ <span>Паспорт</span></button>
+  </header>
+  <nav id="cumbs" aria-label="Хлебные крошки"></nav>
+  <div id="body">
+    <aside id="catalog" aria-label="Каталог модели">
+      <div class="head">
+        <input id="catalog-search" data-act="catalog.search" placeholder="Фильтр каталога…" aria-label="Фильтр каталога">
+        <button data-act="catalog.add_class" title="Новый класс">＋</button>
+      </div>
+      <div class="scroll" id="catalog-body"></div>
+    </aside>
+    <main id="stage">
+      <section id="screen" tabindex="-1" aria-label="Рабочая область"></section>
+    </main>
+    <aside id="passport" class="hidden" aria-label="Паспорт элемента"></aside>
+  </div>
+  <footer id="bottom">
+    <div class="tabs" role="tablist" aria-label="Нижняя панель">
+      <button data-act="bottom.tab" data-tab="diag" role="tab">Диагностика</button>
+      <button data-act="bottom.tab" data-tab="val" role="tab">Валидация</button>
+      <button data-act="bottom.tab" data-tab="ops" role="tab">Операции</button>
+      <button data-act="bottom.tab" data-tab="import" role="tab">Импорт</button>
+      <button data-act="bottom.tab" data-tab="tests" role="tab">Тесты</button>
+      <span class="grow"></span>
+      <button data-act="bottom.toggle" title="Свернуть панель">▾</button>
+    </div>
+    <div class="body" id="bottom-body" role="tabpanel"></div>
+  </footer>
+  <div id="status" aria-live="polite"></div>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="modal" hidden></div>
+<div id="palette" hidden><div class="box"><input id="palette-input" placeholder="Команда или экран…" aria-label="Палитра команд"><div class="list" id="palette-list"></div></div></div>
+<div id="tour" hidden></div>
+</body>
+</html>
