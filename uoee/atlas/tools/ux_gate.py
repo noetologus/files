@@ -833,6 +833,31 @@ def main() -> int:
             return "; ".join(kpi[:3])
         check("склонения чисел в KPI", c_plurals)
 
+        def c_import_file():
+            turtle = """@prefix ex: <http://example.org/file#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+ex:Договор a owl:Class ; rdfs:label "Договор"@ru .
+ex:Акт a owl:Class ; rdfs:label "Акт"@ru ; rdfs:subClassOf ex:Договор .
+ex:подписан a owl:ObjectProperty ; rdfs:label "подписан"@ru ; rdfs:domain ex:Акт ; rdfs:range ex:Договор .
+"""
+            path = "/tmp/atlas-import-check.ttl"
+            open(path, "w", encoding="utf-8").write(turtle)
+            page.evaluate("window.__atlas.go('import')")
+            page.wait_for_selector('[data-act="import.file"]', state="attached", timeout=5000)
+            page.wait_for_timeout(400)
+            page.wait_for_selector('[data-act="import.file"]', state="attached").set_input_files(path)
+            page.wait_for_timeout(900)
+            info = page.evaluate("() => ({entities: Object.keys(window.__atlas.model.entities).length, screen: window.__atlas.state.screen, triples: (window.__atlas.state.lastImport || {}).triples || 0})")
+            assert info["triples"] >= 3, f"триплетов из файла {info['triples']}"
+            assert info["entities"] >= 3, f"терминов из файла {info['entities']}"
+            labels = page.evaluate("() => Object.values(window.__atlas.model.entities).map((e) => (e.label && (e.label.ru || e.label.en)) || '')")
+            if not ("Договор" in labels and "Акт" in labels):
+                diag = page.evaluate("() => ({text: (window.__atlas.state.importText || '').slice(0, 40), screen: window.__atlas.state.screen, models: window.__atlas.models.length, last: window.__atlas.state.lastImport, input: document.querySelectorAll('[data-act=\"import.file\"]').length})")
+                raise AssertionError(f"метки из файла не найдены: {labels[:4]} · {diag}")
+            return f"файл .ttl: {info['triples']} триплета, {info['entities']} термина"
+        check("импорт из файла .ttl", c_import_file)
+
         def c_errors():
             serious = [item for item in errors_seen if item["type"] in ("error", "pageerror")]
             assert not serious, f"ошибки консоли: {serious[:3]}"

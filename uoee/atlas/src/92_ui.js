@@ -341,7 +341,7 @@ ACTS["import.example"] = function () { this.state.importText = window.__SAMPLE__
 ACTS["import.apply"] = function () {
   const text = this.state.importText || "";
   const parsed = parseRdf(text);
-  const model = fromTriples(parsed.triples, parsed.ns, { label: `Импорт ${new Date().toISOString().slice(0, 16)}`, source: "import" });
+  const model = this.uniqueModel(fromTriples(parsed.triples, parsed.ns, { label: `Импорт ${new Date().toISOString().slice(0, 16)}`, source: "import" }));
   const info = stats(model);
   this.state.lastImport = { triples: parsed.triples.length, entities: info.total, format: parsed.format, loss: { ...parsed.loss, syntax: parsed.errors.filter((item) => item.code === "P-SYNTAX").length }, errors: parsed.errors };
   if (!parsed.triples.length) { this.toast(this.t("P-EMPTY") || "P-EMPTY", "err"); this.renderBottom(); return; }
