@@ -66,6 +66,8 @@
       toast(ok ? ("solved · " + state.system.equations.length + " equations · residual " + state.result.maxResidual.toExponential(2))
                : (state.result && state.result.error) || "not solved — see status");
     });
+    var wb = $("#nexus-workbench");
+    if (wb) wb.addEventListener("click", sendToWorkbench);
     $("#nexus-export").addEventListener("click", exportJSON);
     $("#nexus-delete").addEventListener("click", deleteSelected);
     var tidy = $("#nexus-tidy");
@@ -89,6 +91,21 @@
       });
     });
     global.addEventListener("resize", function () { drawEdges(); });
+  }
+
+  /* v32.4 §3.1: the graph travels to the Workbench, not an empty page. The seed
+     is the whole typed model; the Workbench turns it into a new project once. */
+  function sendToWorkbench(ev) {
+    if (!state.model) return;
+    if (ev) ev.preventDefault();
+    try {
+      global.localStorage.setItem("u3ve.workbench.seed", JSON.stringify({
+        schema: "u3ve.workbench-seed/1.0", source: "nexus", at: Date.now(),
+        title: (state.model && state.model.title) || "Nexus model",
+        snapshot: JSON.parse(U.NexusIR.toJSON(state.model))
+      }));
+    } catch (e) { /* navigation still happens below */ }
+    global.location.href = "workbench.html?from=nexus&seed=1";
   }
 
   function loadPreset(id) {
@@ -215,14 +232,16 @@
    (longest path from a source) into a grid sized to the live canvas: every node lands inside
    the visible area, no two cells collide, order follows the physics (sources left, loads right),
    and the result is deterministic — same model, same picture. */
+  /* Auto-layout (v32.4 rewrite). The old one grew a new column per dependency
+     layer, so a 17-node model landed at x=1004..1598 on a 630px canvas: the
+     click looked like it did nothing because every node stayed off-screen.
+     Now the width is bounded by the canvas: layers still go left to right by
+     depth, but a node that would leave the canvas wraps to the next row band
+     and the canvas scrolls DOWN (its own overflow:auto), never sideways. */
   function autoLayout(model) {
     if (!model || !model.components || !model.components.length) return;
     var canvas = $("#nexus-canvas");
     var W = canvas ? canvas.clientWidth : 620, H = canvas ? canvas.clientHeight : 460;
-    /* A node box is 174 × ~108 (header + up to three params + ports). Steps must never be
-       smaller than the box: that is what produced overlaps. Instead a layer that does not fit
-       vertically wraps into an extra column, and a graph wider than the canvas scrolls
-       horizontally — the canvas already has overflow: auto. */
     var nw = 174, nh = 108, gx = 24, gy = 18, pad = 14;
     var byId = {};
     model.components.forEach(function (c) { byId[c.id] = c; });
@@ -238,31 +257,23 @@
       if (!changed) break;
     }
     var layers = {};
-    model.components.forEach(function (c) {
-      var d = depth[c.id] || 0;
-      (layers[d] = layers[d] || []).push(c);
-    });
+    model.components.forEach(function (c) { var d = depth[c.id] || 0; (layers[d] = layers[d] || []).push(c); });
     var keys = Object.keys(layers).map(Number).sort(function (a, b) { return a - b; });
-    var rows = Math.max(1, Math.floor((H - pad * 2 + gy) / (nh + gy)));
-    var col = 0, lastLayer = -1;
+    var cols = Math.max(1, Math.floor((W - pad * 2 + gx) / (nw + gx)));
+    /* One cell per node, filled in depth order: a cell grid cannot overlap, and
+       bounding it by the canvas width means every node lands inside the visible
+       area (the canvas scrolls vertically, never sideways). */
+    var k = 0;
     keys.forEach(function (d) {
-      if (lastLayer >= 0) col++;              // keep a visual gap between dependency layers
-      var list = layers[d];
-      list.forEach(function (c, i) {
-        if (i > 0 && i % rows === 0) col++;   // wrap an over-tall layer
-        c.x = Math.round(pad + col * (nw + gx));
-        c.y = Math.round(pad + (i % rows) * (nh + gy));
+      layers[d].forEach(function (c) {
+        var cc = k % cols, rr = Math.floor(k / cols);
+        c.x = Math.round(pad + cc * (nw + gx));
+        c.y = Math.round(pad + rr * (nh + gy));
+        k++;
       });
-      lastLayer = d;
     });
-    /* Fit horizontally when the graph is narrow enough, otherwise let it scroll. */
-    var contentW = pad * 2 + (col + 1) * nw + col * gx;
-    if (contentW < W) {
-      var stretch = (W - contentW) / Math.max(1, col);
-      model.components.forEach(function (c) { c.x = Math.round(pad + (c.x - pad) * (1 + stretch / (nw + gx))); });
-    }
     model.meta = model.meta || {};
-    model.meta.layout = { rows: rows, columns: col + 1, contentWidth: contentW };
+    model.meta.layout = { rows: Math.ceil(k / cols), columns: cols, contentWidth: W };
   }
 
   function renderGraph() {

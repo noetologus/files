@@ -1827,9 +1827,8 @@ display: none;
     <a class="btn ghost" href="u3ve-synthesis-standalone.html" style="text-decoration:none">Synthesis Studio</a>
     <a class="btn ghost" href="u3ve-solver-standalone.html" style="text-decoration:none">Solver</a>
     <a class="btn ghost" href="u3ve-mathesis-standalone.html" style="text-decoration:none">Mathesis</a>
-    <a class="btn ghost" href="workbench.html" style="text-decoration:none">Workbench</a>
+    <a class="btn ghost" id="nexus-workbench" href="workbench.html" style="text-decoration:none">Workbench</a>
     <a class="btn ghost" href="atlas.html" style="text-decoration:none">Atlas tree</a>
-    <a class="btn ghost" href="TZ_V14.md" style="text-decoration:none">TZ v14</a>
   </div>
 </header>
 
@@ -4861,6 +4860,8 @@ if (host && host.scrollIntoView) host.scrollIntoView({ block: "nearest", behavio
 toast(ok ? ("solved · " + state.system.equations.length + " equations · residual " + state.result.maxResidual.toExponential(2))
 : (state.result && state.result.error) || "not solved — see status");
 });
+var wb = $("#nexus-workbench");
+if (wb) wb.addEventListener("click", sendToWorkbench);
 $("#nexus-export").addEventListener("click", exportJSON);
 $("#nexus-delete").addEventListener("click", deleteSelected);
 var tidy = $("#nexus-tidy");
@@ -4884,6 +4885,18 @@ solve(); renderAll();
 });
 });
 global.addEventListener("resize", function () { drawEdges(); });
+}
+function sendToWorkbench(ev) {
+if (!state.model) return;
+if (ev) ev.preventDefault();
+try {
+global.localStorage.setItem("u3ve.workbench.seed", JSON.stringify({
+schema: "u3ve.workbench-seed/1.0", source: "nexus", at: Date.now(),
+title: (state.model && state.model.title) || "Nexus model",
+snapshot: JSON.parse(U.NexusIR.toJSON(state.model))
+}));
+} catch (e) { /* navigation still happens below */ }
+global.location.href = "workbench.html?from=nexus&seed=1";
 }
 function loadPreset(id) {
 state.model = U.NexusPresets.get(id);
@@ -5012,30 +5025,20 @@ if (d > depth[e.to.component]) { depth[e.to.component] = d; changed = true; }
 if (!changed) break;
 }
 var layers = {};
-model.components.forEach(function (c) {
-var d = depth[c.id] || 0;
-(layers[d] = layers[d] || []).push(c);
-});
+model.components.forEach(function (c) { var d = depth[c.id] || 0; (layers[d] = layers[d] || []).push(c); });
 var keys = Object.keys(layers).map(Number).sort(function (a, b) { return a - b; });
-var rows = Math.max(1, Math.floor((H - pad * 2 + gy) / (nh + gy)));
-var col = 0, lastLayer = -1;
+var cols = Math.max(1, Math.floor((W - pad * 2 + gx) / (nw + gx)));
+var k = 0;
 keys.forEach(function (d) {
-if (lastLayer >= 0) col++;              // keep a visual gap between dependency layers
-var list = layers[d];
-list.forEach(function (c, i) {
-if (i > 0 && i % rows === 0) col++;   // wrap an over-tall layer
-c.x = Math.round(pad + col * (nw + gx));
-c.y = Math.round(pad + (i % rows) * (nh + gy));
+layers[d].forEach(function (c) {
+var cc = k % cols, rr = Math.floor(k / cols);
+c.x = Math.round(pad + cc * (nw + gx));
+c.y = Math.round(pad + rr * (nh + gy));
+k++;
 });
-lastLayer = d;
 });
-var contentW = pad * 2 + (col + 1) * nw + col * gx;
-if (contentW < W) {
-var stretch = (W - contentW) / Math.max(1, col);
-model.components.forEach(function (c) { c.x = Math.round(pad + (c.x - pad) * (1 + stretch / (nw + gx))); });
-}
 model.meta = model.meta || {};
-model.meta.layout = { rows: rows, columns: col + 1, contentWidth: contentW };
+model.meta.layout = { rows: Math.ceil(k / cols), columns: cols, contentWidth: W };
 }
 function renderGraph() {
 var host = $("#nexus-nodes");

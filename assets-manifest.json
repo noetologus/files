@@ -6,9 +6,9 @@
       "sha256": "2d75707f71aa7dfb4180dab7bd7a56314bec757ab9d9a3f2f919735b01c8e644"
     },
     {
-      "bytes": 3541767,
+      "bytes": 3555478,
       "path": "u3ve-standalone.html",
-      "sha256": "0c098664ecd1c49b97cf9d6551d2e1185fd0ea31124be8923689447e6a1b8680"
+      "sha256": "90c4767ae802db1bbdb2f25e2c30dbd7b369a9771bc4f8daa44ebcf324fc4303"
     },
     {
       "bytes": 4275994,
@@ -16,9 +16,9 @@
       "sha256": "2fe277fa2917d35cbf611e00ab6b38f2ffe246809fa4d79b5d019c17e656aa89"
     },
     {
-      "bytes": 1602142,
+      "bytes": 1602237,
       "path": "u3ve-nexus-standalone.html",
-      "sha256": "0ff150509acee179881ac1f46c15c910bd9382e15bd4a9e567842bc005e6e873"
+      "sha256": "1cd2f1ce508895153d28838d6e33bba389466c962178419a640b60db0861b5f9"
     },
     {
       "bytes": 1042493,
@@ -331,12 +331,12 @@
       "artifacts": [
         "u3ve-standalone.html"
       ],
-      "bytes": 113790,
+      "bytes": 114805,
       "pages": [
         "index.html"
       ],
       "path": "assets/app.js",
-      "sha256": "16f6ce4b4677a9e48858182a343b83113d07d1c8f9f3277879b157c3f19a576f"
+      "sha256": "8bfe988a7556de24e1352a5ae83fe4e03368b549766063c5d83aeefa05360f18"
     },
     {
       "artifacts": [
@@ -1003,12 +1003,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 37465,
+      "bytes": 39173,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/journal.js",
-      "sha256": "9ede88b295989c6a3d50c1cf7d13c3d503fc147cb5a7fb571992fd5704cb4f66"
+      "sha256": "cd9f273caf05d31e3855bc2f52fdae5bdcfb3ff5037b3981212d2425b4c24597"
     },
     {
       "artifacts": [],
@@ -1326,12 +1326,12 @@
       "artifacts": [
         "u3ve-nexus-standalone.html"
       ],
-      "bytes": 38132,
+      "bytes": 38736,
       "pages": [
         "nexus.html"
       ],
       "path": "assets/nexus/ui.js",
-      "sha256": "db9f6d086710bf7b5e4e2171454f872b1afe92bcaa8b091785d45d8cddeb7d76"
+      "sha256": "09f38d05ea2f8815fc6d8f2eb564851e7941745e0f3be6a90f9382011f026b45"
     },
     {
       "artifacts": [
@@ -1360,12 +1360,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 10426,
+      "bytes": 18647,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/nexus-embed.js",
-      "sha256": "52a081a9a5f0ea3160c47b2ae9a23762ffcccea5a7cb075c5b9a9c6dd35a8063"
+      "sha256": "baf9fe5755e4e9bdf08b1f2d72bf66347c673652f93c78c3dbd3cdd85afb03a7"
     },
     {
       "artifacts": [
@@ -1514,12 +1514,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 94960,
+      "bytes": 107378,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/shell.js",
-      "sha256": "64b3b7ef246c8d3ef5f4487dc67cec8ca346ab9fdf6c7aa08027dd3c2dc4bb1d"
+      "sha256": "0896d4d1446071c112400ef7601e8aae0150147dc9b75dc91ea349380ed492ce"
     },
     {
       "artifacts": [
@@ -1572,12 +1572,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 20676,
+      "bytes": 21278,
       "pages": [
         "workbench.html"
       ],
       "path": "assets/store.js",
-      "sha256": "39d45ff22c13c05203086f62b3966d4125e06557ad4d2b203d30a1de935b1e32"
+      "sha256": "f69550ed98dd2773e9b1c0af533a10fe28fb582c91348e29681bb037eab75eeb"
     },
     {
       "artifacts": [
@@ -1613,8 +1613,7 @@
         "index.html",
         "mathesis.html",
         "solver.html",
-        "synthesis.html",
-        "workbench.html"
+        "synthesis.html"
       ],
       "path": "assets/synth/bank.js",
       "sha256": "d80834447994a9c0e37e4d08d485379acb8002352c14b9d9d7d157ac1fee8043"
@@ -2276,13 +2275,16 @@
       "sha256": "744151f56006ee262117fc1477d1797fa7de25d3b86a3d28915eff8e5ad1db27"
     },
     {
-      "artifacts": [],
-      "bytes": 12687,
+      "artifacts": [
+        "u3ve-standalone.html"
+      ],
+      "bytes": 15174,
       "pages": [
+        "index.html",
         "workbench.html"
       ],
       "path": "assets/workbench-m2.js",
-      "sha256": "b4af4e1ef5404aa6ea6bdb3d30ac0c2362d3670daaafe362e13128160987d4d0"
+      "sha256": "d118d60ef7c0582dee47963523bb0d6bc61bb7e2f4cc856cc509a7b486432229"
     },
     {
       "artifacts": [],

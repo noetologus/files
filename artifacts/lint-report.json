@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.lint/1.0",
- "at": "2026-12-26T21:50:38.203Z",
+ "at": "2026-12-28T20:39:32.124Z",
  "checks": [
   {
    "id": "ARCH-01",
@@ -8,7 +8,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "ARCH DEPS PASSED · 176 modules, 3 internal edge(s)",
-   "durationMs": 936
+   "durationMs": 930
   },
   {
    "id": "ARCH-02",
@@ -16,7 +16,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "ARCH CYCLES PASSED · 176 modules, 0 cycle(s)",
-   "durationMs": 884
+   "durationMs": 923
   },
   {
    "id": "CODE-04",
@@ -24,15 +24,15 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECRET SCAN PASSED · no token-shaped secrets in shipped files",
-   "durationMs": 71
+   "durationMs": 74
   },
   {
    "id": "CODE-05",
    "file": "complexity.js",
    "rc": 0,
    "status": "PASS",
-   "detail": "COMPLEXITY REPORT · 765 warning(s) · artifacts/complexity-report.json",
-   "durationMs": 1097
+   "detail": "COMPLEXITY REPORT · 762 warning(s) · artifacts/complexity-report.json",
+   "durationMs": 1155
   },
   {
    "id": "MOD-04",
@@ -40,7 +40,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "LOC BUDGET PASSED",
-   "durationMs": 34
+   "durationMs": 33
   },
   {
    "id": "SEC-HTML",
@@ -48,7 +48,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECURITY CHECK PASSED · 0 reviewable warning(s)",
-   "durationMs": 348
+   "durationMs": 367
   },
   {
    "id": "UI-03",
@@ -56,7 +56,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "UI-BINDING CHECK PASSED · 15 checks",
-   "durationMs": 300
+   "durationMs": 322
   },
   {
    "id": "UI-04",
@@ -64,7 +64,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "KEYBOARD-NAV PASSED · 11 page(s), tablists keyboard-reachable",
-   "durationMs": 129
+   "durationMs": 136
   },
   {
    "id": "UI-05",
@@ -72,7 +72,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "FOCUS-MANAGEMENT PASSED · 11 page(s), dialogs trap and return focus",
-   "durationMs": 115
+   "durationMs": 121
   },
   {
    "id": "L4-01",
@@ -80,7 +80,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "CERTIFICATE REPLAY PASSED · identical verdicts on two machines · artifacts/certificate-replay.json",
-   "durationMs": 511
+   "durationMs": 543
   }
  ],
  "failed": 0

@@ -2,7 +2,7 @@
   "schema": "u3ve.complexity/1.1",
   "maxComplexity": 15,
   "maxLines": 80,
-  "count": 765,
+  "count": 762,
   "vendorSkipped": 3,
   "top": [
     {
@@ -16,8 +16,8 @@
       "file": "assets/app.js",
       "line": 2,
       "name": "(anonymous)",
-      "complexity": 1043,
-      "lines": 1923
+      "complexity": 1049,
+      "lines": 1940
     },
     {
       "file": "assets/solver/solver-core.js",
@@ -34,25 +34,25 @@
       "lines": 1663
     },
     {
-      "file": "assets/ingest/ingest-latex.js",
-      "line": 23,
-      "name": "(anonymous)",
-      "complexity": 604,
-      "lines": 1125
-    },
-    {
       "file": "assets/shell.js",
       "line": 5,
       "name": "(anonymous)",
-      "complexity": 597,
-      "lines": 1711
+      "complexity": 663,
+      "lines": 1932
     },
     {
       "file": "assets/shell.js",
       "line": 23,
       "name": "mount",
-      "complexity": 591,
-      "lines": 1684
+      "complexity": 657,
+      "lines": 1905
+    },
+    {
+      "file": "assets/ingest/ingest-latex.js",
+      "line": 23,
+      "name": "(anonymous)",
+      "complexity": 604,
+      "lines": 1125
     },
     {
       "file": "assets/solver/solver-ui.js",
@@ -128,8 +128,8 @@
       "file": "assets/journal.js",
       "line": 7,
       "name": "(anonymous)",
-      "complexity": 418,
-      "lines": 632
+      "complexity": 433,
+      "lines": 676
     },
     {
       "file": "assets/synth/atlas-system.js",

@@ -50,6 +50,7 @@ PAGES = [
     "u3ve-nexus-standalone.html",
     "u3ve-solver-standalone.html",
     "u3ve-solver-plus-standalone.html",
+    "workbench.html",
 ]
 
 CONTROLS = (

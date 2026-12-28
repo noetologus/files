@@ -12,12 +12,31 @@
   }
   function cleanTitle(s) { return String(s == null ? "" : s).trim().replace(/\s+/g, " "); }
 
+  /* v32.4 §4.2: people write the sum the way they read it — `x + y = z`, where
+     the lone symbol is on the right. Rewrite `a + b = z` into `z = a + b` so the
+     parser does not answer "LHS must be a simple symbol". The textbook form
+     `lhs = rhs` is untouched; a right side that is NOT one bare symbol stays an
+     error, because guessing there would invent a definition. */
+  function normalizeEquation(line) {
+    var m = /^(.*?)\s=\s*([A-Za-z_][A-Za-z0-9_]*)\s*$/.exec(line);
+    if (!m) return line;
+    var left = m[1].trim();
+    if (!left || /^[A-Za-z_][A-Za-z0-9_]*$/.test(left)) return line;   /* already simple, or empty */
+    if (!/[+\-*/().]/.test(left)) return line;                        /* not a compound expression */
+    return m[2] + " = " + left;
+  }
+
   function parseFragments(text, layerId, start) {
     var fragments = [], errors = [];
     String(text == null ? "" : text).split(/\r?\n/).forEach(function (raw, i) {
       var line = raw.trim();
       if (!line || /^#|^\/\//.test(line)) return;
       var m = /^([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[([^\]]+)\])?\s*=\s*(.+)$/.exec(line);
+      if (!m) {
+        var fixed = normalizeEquation(line);
+        m = /^([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[([^\]]+)\])?\s*=\s*(.+)$/.exec(fixed);
+        if (m) line = fixed;
+      }
       if (!m) {
         errors.push({ line: i + 1, text: line, code: "IMPORT-INVALID", why: "left side must be a simple symbol (optionally [unit]) and right side must be non-empty" });
         return;
@@ -239,10 +258,38 @@
     };
   }
 
+  /* v32.4 §3.1: a stand model becomes workbench content. The stand writes
+     expressions over the cursor `t` and free symbols (`pi`); the workbench
+     assembler has a `t` of hours and no constants, so the model is rewritten
+     without units (the stand's p.u. scale is a ratio, not a unit) and `t`
+     becomes the parameter `tau`. The probe on sim-energy-day/mobility/heat/
+     storage showed a clean gate (ok, square) for all four. */
+  function fragmentsFromModel(model) {
+    var frags = [];
+    if (!model) return frags;
+    var exprs = model.exprs || {};
+    var params = model.params || {};
+    var hasTime = Object.keys(exprs).some(function (k) { return /\bt\b/.test(String(exprs[k])); });
+    var hasPi = Object.keys(exprs).some(function (k) { return /\bpi\b/.test(String(exprs[k])); });
+    if (hasPi) frags.push({ kind: "parameter", lhs: "pi", rhs: "3.141592653589793" });
+    if (hasTime) frags.push({ kind: "parameter", lhs: "tau", rhs: String(model.sim && model.sim.cursor != null ? model.sim.cursor : 12) });
+    Object.keys(params).forEach(function (k) {
+      var p = params[k];
+      if (p && typeof p.value === "number") frags.push({ kind: "parameter", lhs: k, rhs: String(p.value) });
+    });
+    Object.keys(exprs).forEach(function (k) {
+      if (k === "constraint" || k === "objective") return;
+      var rhs = String(exprs[k]).replace(/\bt\b/g, "tau");
+      frags.push({ kind: "equation", lhs: k, rhs: rhs });
+    });
+    return frags;
+  }
+
   U.WorkbenchM2 = {
     parseFragments: parseFragments, nextLayerId: nextLayerId, uniqueTitle: uniqueTitle,
     layerBadge: layerBadge, modeForGate: modeForGate, datasetMeans: datasetMeans,
     atlasNodes: atlasNodes, atlasSnapshot: atlasSnapshot, atlasTitle: atlasTitle,
-    componentTemplate: componentTemplate, aggregateObjective: aggregateObjective, bankFromGate: bankFromGate
+    componentTemplate: componentTemplate, aggregateObjective: aggregateObjective, bankFromGate: bankFromGate,
+    fragmentsFromModel: fragmentsFromModel
   };
 })(typeof window !== "undefined" ? window : globalThis);

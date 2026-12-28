@@ -65,8 +65,8 @@
     },
     {
       "path": "API_MAP.md",
-      "size": 77835,
-      "sha256": "df9fb0cf80cfa7997438ba4bfe1c9eb4940bca22ef2d7f1960ef06d715b09bca"
+      "size": 77914,
+      "sha256": "5c8847ebffd73a51ac1f288a92040a265ec2e776d522277cc8d42f10a72c96f8"
     },
     {
       "path": "ARCHITECTURE.md",
@@ -535,8 +535,8 @@
     },
     {
       "path": "assets-manifest.json",
-      "size": 61346,
-      "sha256": "2e9daa1b81d7a002c9fff3b51b7879aec2d969ba92ef0c7f541b11861d3f8b7d"
+      "size": 61381,
+      "sha256": "77a840fda3ccec0892ff8b4647c341e434cc66a10d12e5fa0aac341fc77de6bd"
     },
     {
       "path": "assets/adapters/clipboard.js",
@@ -585,8 +585,8 @@
     },
     {
       "path": "assets/app.js",
-      "size": 113790,
-      "sha256": "16f6ce4b4677a9e48858182a343b83113d07d1c8f9f3277879b157c3f19a576f"
+      "size": 114805,
+      "sha256": "8bfe988a7556de24e1352a5ae83fe4e03368b549766063c5d83aeefa05360f18"
     },
     {
       "path": "assets/application/deep-api.js",
@@ -920,8 +920,8 @@
     },
     {
       "path": "assets/journal.js",
-      "size": 37465,
-      "sha256": "9ede88b295989c6a3d50c1cf7d13c3d503fc147cb5a7fb571992fd5704cb4f66"
+      "size": 39173,
+      "sha256": "cd9f273caf05d31e3855bc2f52fdae5bdcfb3ff5037b3981212d2425b4c24597"
     },
     {
       "path": "assets/lib/ast.js",
@@ -1025,8 +1025,8 @@
     },
     {
       "path": "assets/nexus-embed.js",
-      "size": 10426,
-      "sha256": "52a081a9a5f0ea3160c47b2ae9a23762ffcccea5a7cb075c5b9a9c6dd35a8063"
+      "size": 18647,
+      "sha256": "baf9fe5755e4e9bdf08b1f2d72bf66347c673652f93c78c3dbd3cdd85afb03a7"
     },
     {
       "path": "assets/nexus/analysis.js",
@@ -1085,8 +1085,8 @@
     },
     {
       "path": "assets/nexus/ui.js",
-      "size": 38132,
-      "sha256": "db9f6d086710bf7b5e4e2171454f872b1afe92bcaa8b091785d45d8cddeb7d76"
+      "size": 38736,
+      "sha256": "09f38d05ea2f8815fc6d8f2eb564851e7941745e0f3be6a90f9382011f026b45"
     },
     {
       "path": "assets/nexus/units.js",
@@ -1165,8 +1165,8 @@
     },
     {
       "path": "assets/shell.js",
-      "size": 94960,
-      "sha256": "64b3b7ef246c8d3ef5f4487dc67cec8ca346ab9fdf6c7aa08027dd3c2dc4bb1d"
+      "size": 107378,
+      "sha256": "0896d4d1446071c112400ef7601e8aae0150147dc9b75dc91ea349380ed492ce"
     },
     {
       "path": "assets/solver/solver-charts.js",
@@ -1195,8 +1195,8 @@
     },
     {
       "path": "assets/store.js",
-      "size": 20676,
-      "sha256": "39d45ff22c13c05203086f62b3966d4125e06557ad4d2b203d30a1de935b1e32"
+      "size": 21278,
+      "sha256": "f69550ed98dd2773e9b1c0af533a10fe28fb582c91348e29681bb037eab75eeb"
     },
     {
       "path": "assets/style.css",
@@ -1690,8 +1690,8 @@
     },
     {
       "path": "assets/workbench-m2.js",
-      "size": 12687,
-      "sha256": "b4af4e1ef5404aa6ea6bdb3d30ac0c2362d3670daaafe362e13128160987d4d0"
+      "size": 15174,
+      "sha256": "d118d60ef7c0582dee47963523bb0d6bc61bb7e2f4cc856cc509a7b486432229"
     },
     {
       "path": "assets/workbench-stand.js",
@@ -1940,8 +1940,8 @@
     },
     {
       "path": "deploy-manifest.json",
-      "size": 29865,
-      "sha256": "22b57232de3ffc1e5faa615aa2ab40b192842dcdfa34c4269f83e5e1e884675d"
+      "size": 29767,
+      "sha256": "926275aaa97fb95485a9573818ce31933d09a4823a682f05f80cb53aff22ffa9"
     },
     {
       "path": "deploy/Dockerfile.api",
@@ -2025,8 +2025,8 @@
     },
     {
       "path": "index.html",
-      "size": 16658,
-      "sha256": "58519c7cfb69acca8c10463edf3c49363dcb7272c6712964e694eaa278ff4f3f"
+      "size": 16814,
+      "sha256": "b26a98c9fff01259de9c1890dcdbfbbc1f2e4f6f6d1631288dc5d4ccba682579"
     },
     {
       "path": "integration-demo.html",
@@ -2135,8 +2135,8 @@
     },
     {
       "path": "nexus.html",
-      "size": 10483,
-      "sha256": "6f5183965eb97de8195aeff5becd2e696b26be1d0b42b5549aadcc8c6b6c72c1"
+      "size": 10422,
+      "sha256": "a78e3892a057073c0729ec38f774503f7b1365d3428e6a6c930c1b2bf6c7a94b"
     },
     {
       "path": "package-lock.json",
@@ -3650,8 +3650,8 @@
     },
     {
       "path": "tools/gates.sh",
-      "size": 14321,
-      "sha256": "928a5dea236f8dd608fedc840e4a2f8b5c222bc1c355d5525766277c1687f3a1"
+      "size": 14340,
+      "sha256": "dcc47f0902af2e1382354ba0d1cd762564fb1584ab9c791859da095a77620eca"
     },
     {
       "path": "tools/gates/anti-fixture.js",
@@ -4030,8 +4030,8 @@
     },
     {
       "path": "tools/ui-crawl.py",
-      "size": 22869,
-      "sha256": "6c3f13a1904d63b3deae41bac9b643f15b6290038936d90560cd6f8af9046626"
+      "size": 22891,
+      "sha256": "7d7c077f004bfc7e1aad3972e7f1041d426c55c7bee710b1df6d9e9307de2c74"
     },
     {
       "path": "tools/ui-journeys.py",
@@ -4099,6 +4099,11 @@
       "sha256": "97b6f4e7820670c08951094b5cecd9ae10c799ee1df9b549e04249fb80bb4517"
     },
     {
+      "path": "tools/workbench-v324-e2e.py",
+      "size": 12563,
+      "sha256": "ae378dc9ee25831caf799f2f74ce5ba959ad91bb519a68706cfef8079250f8d8"
+    },
+    {
       "path": "tools/worker-check.js",
       "size": 1383,
       "sha256": "a19fe804356ec9bafa579d04c73c121e9f893dbb59f74c1c14eba3a7e65a8ea5"
@@ -4115,8 +4120,8 @@
     },
     {
       "path": "u3ve-nexus-standalone.html",
-      "size": 1602142,
-      "sha256": "0ff150509acee179881ac1f46c15c910bd9382e15bd4a9e567842bc005e6e873"
+      "size": 1602237,
+      "sha256": "1cd2f1ce508895153d28838d6e33bba389466c962178419a640b60db0861b5f9"
     },
     {
       "path": "u3ve-solver-plus-standalone.html",
@@ -4130,8 +4135,8 @@
     },
     {
       "path": "u3ve-standalone.html",
-      "size": 3541767,
-      "sha256": "0c098664ecd1c49b97cf9d6551d2e1185fd0ea31124be8923689447e6a1b8680"
+      "size": 3555478,
+      "sha256": "90c4767ae802db1bbdb2f25e2c30dbd7b369a9771bc4f8daa44ebcf324fc4303"
     },
     {
       "path": "u3ve-synthesis-standalone.html",
@@ -4165,8 +4170,8 @@
     },
     {
       "path": "workbench.html",
-      "size": 3970,
-      "sha256": "508d2ea0f6734efcaf956f0ec12dee45ef7d8bae5917966007d5493456915792"
+      "size": 3912,
+      "sha256": "c2ab6e07ccdb0a6b5c78d5164cb45657ab7d96ca05bb2ba7b34054b0b89f3a7f"
     },
     {
       "path": "ТЗ-рековер.docx",
@@ -4180,7 +4185,7 @@
     }
   ],
   "counts": {
-    "files": 835,
-    "bytes": 42679466
+    "files": 836,
+    "bytes": 42732984
   }
 }

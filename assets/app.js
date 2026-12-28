@@ -1086,6 +1086,22 @@
        dead click, so a failed handoff no longer strands the reader here. */
     if (sent || nav) location.href = "solver.html?from=stand";
   }
+  /* v32.4 §3.1: hand the selected model to the Workbench. The seed is a
+     small JSON in localStorage (the same local channel the other handoffs
+     use); the Workbench reads it once, builds a project from its fragments
+     and clears the seed. The stand is navigation-first, so a failed write
+     still opens the page. */
+  function openWorkbench() {
+    var m = currentModel();
+    if (!m) { toast("No model is selected."); return; }
+    try {
+      var seed = { schema: "u3ve.workbench-seed/1.0", source: "stand", at: Date.now(),
+        modelId: m.id, title: m.title || m.id,
+        fragments: (U.WorkbenchM2 && U.WorkbenchM2.fragmentsFromModel) ? U.WorkbenchM2.fragmentsFromModel(m) : [] };
+      localStorage.setItem("u3ve.workbench.seed", JSON.stringify(seed));
+    } catch (e) { /* the page opens anyway; the workbench shows a default project */ }
+    location.href = "workbench.html?from=stand&seed=1";
+  }
   function modelLabel(m) {
     if (m && m.title) return m.title;
     if (State.analysis && State.analysis.familyLabel) return State.analysis.familyLabel;
@@ -1686,6 +1702,7 @@
     $("#btn-save").addEventListener("click", function () { State.tab = "experiments"; renderTab(); var i = $("#exp-name"); if (i) i.focus(); });
     $("#btn-export").addEventListener("click", function () { download("u3ve-scene-" + State.modelId + ".json", JSON.stringify(buildSpec(), null, 2)); });
     if ($("#btn-solver")) $("#btn-solver").addEventListener("click", openSolver);
+    if ($("#btn-workbench")) $("#btn-workbench").addEventListener("click", openWorkbench);
     if ($("#nav-solver")) $("#nav-solver").addEventListener("click", function (e) { e.preventDefault(); openSolver({ nav: true }); });
     $("#btn-compose").addEventListener("click", function () { if (U.Composer) U.Composer.open(); });
     $("#btn-support").addEventListener("click", function () { if (U.Composer) U.Composer.support(); });

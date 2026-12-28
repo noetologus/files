@@ -165,7 +165,8 @@
       themeWrap.appendChild(ui.theme); head.appendChild(themeWrap);
 
       var projectWrap = el("label", "wb-field");
-      projectWrap.appendChild(el("span", null, "Project"));
+      ui.projectLabel = el("span", null, "Project");
+      projectWrap.appendChild(ui.projectLabel);
       ui.project = doc.createElement("select"); ui.project.id = "wb-project"; ui.project.setAttribute("aria-label", "Project");
       projectWrap.appendChild(ui.project); head.appendChild(projectWrap);
       head.appendChild(button("Load from Atlas", "atlas-open"));
@@ -281,6 +282,7 @@
         var merged = U.FirmNodes ? U.FirmNodes.merge(list) : list;
         if (!merged.some(function (x) { return x.id === p.id; })) merged.push({ id: p.id, title: p.title });
         merged.forEach(function (x) { ui.project.appendChild(opt(x.id, x.title || x.id, x.id === p.id)); });
+        if (ui.projectLabel) ui.projectLabel.textContent = "Project (" + merged.length + ")";
         Object.keys(p.branches || {}).forEach(function (b) { ui.branch.appendChild(opt(b, b, b === p.head.branch)); });
       });
       ui.commit.textContent = p.head.commit || "no commit";
@@ -347,7 +349,17 @@
           status(d.code + " · " + d.why, true);
           return;
         }
-        return apply(mapped.op).then(function () { if (mapped.op.op === "presentation") status("layout saved (presentation, not model)"); });
+        return apply(mapped.op).then(function () {
+          if (mapped.op.op === "presentation") status("layout saved (presentation, not model)");
+          /* The removed component is no longer in the model: drop the selection
+             instead of leaving the inspector on "the selected component is no
+             longer in the model" forever. */
+          if (event.kind === "remove-component" && S.nexusSelected === event.id) {
+            S.nexusSelected = null;
+            if (S.nexus && S.nexus.setSelected) S.nexus.setSelected(null);
+            renderInspector();
+          }
+        });
       });
     }
 
@@ -563,6 +575,75 @@
               function (err) { llmStatus(moduleId + ": " + (err && err.message ? err.message : "failed")); });
     }
 
+    /* Load the BYOK client on demand; resolve with the module or an error string. */
+    function loadLLMClient() {
+      if (U.MathesisLLM) return Promise.resolve(U.MathesisLLM);
+      return new Promise(function (resolve) {
+        var s = doc.createElement("script");
+        s.src = "assets/mathesis/llm-client.js?v=02760438c8";
+        s.onload = function () { resolve(U.MathesisLLM || null); };
+        s.onerror = function () { resolve(null); };
+        doc.head.appendChild(s);
+      });
+    }
+    /* The key/profile form: provider, endpoint, model, key. The key is stored by
+       the client in its own slot; this form never writes it into a binding. */
+    function renderLLMSetup() {
+      var box = el("div", "wb-llm-setup");
+      box.setAttribute("data-llm-setup", "1");
+      var LLM = U.MathesisLLM;
+      if (!LLM) {
+        box.appendChild(el("p", "wb-note", "Loading the LLM client…"));
+        return box;
+      }
+      var provs = LLM.providers ? LLM.providers() : [];
+      var sel = doc.createElement("select"); sel.id = "wb-llm-provider"; sel.setAttribute("aria-label", "LLM provider");
+      provs.forEach(function (p) { sel.appendChild(opt(p.id, p.label || p.id, p.id === "openai")); });
+      var base = doc.createElement("input"); base.id = "wb-llm-base"; base.placeholder = "Base URL"; base.value = "https://api.openai.com/v1";
+      var model = doc.createElement("input"); model.id = "wb-llm-model"; model.placeholder = "Model"; model.value = "gpt-4o-mini";
+      var key = doc.createElement("input"); key.id = "wb-llm-key"; key.type = "password"; key.placeholder = "API key (kept in this tab)";
+      var name = doc.createElement("input"); name.id = "wb-llm-name"; name.placeholder = "Profile name";
+      var remember = doc.createElement("input"); remember.type = "checkbox"; remember.id = "wb-llm-remember";
+      var row = el("div", "wb-form");
+      [sel, base, model, key, name].forEach(function (f) { row.appendChild(f); });
+      var rem = el("label", "wb-toggle"); rem.appendChild(remember); rem.appendChild(el("span", null, "Remember the key on this device"));
+      row.appendChild(rem);
+      box.appendChild(row);
+      sel.addEventListener("change", function () {
+        var p = LLM.provider ? LLM.provider(sel.value) : null;
+        if (!p) return;
+        base.value = p.baseUrl || ""; model.value = (p.models && p.models[0]) || "";
+      });
+      var save = el("button", "wb-btn primary", "Save profile");
+      save.type = "button"; save.setAttribute("data-action", "llm-setup-save");
+      box.appendChild(save);
+      return box;
+    }
+    function saveLLMSetup() {
+      var LLM = U.MathesisLLM;
+      if (!LLM) { status("LLM client is not loaded", true); return; }
+      var pick = function (id) { return doc.getElementById(id) ? doc.getElementById(id).value : ""; };
+      var cfg = LLM.normalizeConfig({ provider: pick("wb-llm-provider"), baseUrl: pick("wb-llm-base"),
+        model: pick("wb-llm-model"), key: pick("wb-llm-key"), name: pick("wb-llm-name"),
+        remember: !!(doc.getElementById("wb-llm-remember") && doc.getElementById("wb-llm-remember").checked) });
+      if (!cfg.baseUrl) { status("the endpoint is empty", true); return; }
+      LLM.saveConfig(global.localStorage, cfg);
+      if (cfg.key) cfg.keyRef = LLM.saveKey(global.localStorage, global.sessionStorage, cfg);
+      var saved = LLM.saveProfile(global.localStorage, cfg);
+      doc.getElementById("wb-llm-key").value = "";
+      status("LLM profile saved · " + saved.name + (cfg.key ? " · key set" : " · no key"));
+      S.llmSetupOpen = false;
+      renderLLM();
+    }
+    function openLLMSetup() {
+      S.llmSetupOpen = true;
+      renderLLM();
+      loadLLMClient().then(function (mod) {
+        if (!mod) { status("LLM client could not be loaded", true); return; }
+        if (S.llmSetupOpen) renderLLM();
+      });
+    }
+
     function renderLLM() {
       if (!ui.llm) return;
       clear(ui.llm);
@@ -601,6 +682,13 @@
       });
       ui.llm.appendChild(table);
       var actions = el("div", "wb-actions");
+      /* v32.4 §4.3: configure the key and the profile from this tab. The client
+         (llm-client.js, 98 KB) is not a static script on this page — the page
+         budget is a ceiling — so it is pulled on first use. */
+      var setupBtn = el("button", "wb-mini", "Настроить API-ключ и профиль");
+      setupBtn.type = "button"; setupBtn.setAttribute("data-action", "llm-setup");
+      actions.appendChild(setupBtn);
+      if (S.llmSetupOpen) ui.llm.appendChild(renderLLMSetup());
       var exportBtn = el("button", "wb-mini", "Export bindings");
       exportBtn.type = "button"; exportBtn.setAttribute("data-action", "llm-export");
       var importInput = doc.createElement("input");
@@ -731,6 +819,7 @@
       var h = el("div", "wb-panel-head");
       h.appendChild(el("span", "wb-eyebrow", "01 · LAYERS"));
       var add = el("button", "wb-btn", "+ Add layer"); add.type = "button"; add.setAttribute("data-action", "add-layer");
+      add.disabled = S.project.head.mode === "history";
       h.appendChild(add); ui.layers.appendChild(h);
       var layers = S.gate.materialized.layers;
       Object.keys(layers).sort().forEach(function (id) { ui.layers.appendChild(layerRow(id, layers[id])); });
@@ -917,6 +1006,13 @@
       var h = el("div", "wb-panel-head");
       h.appendChild(el("span", "wb-eyebrow", "03 · INSPECTOR"));
       ui.inspector.appendChild(h);
+      /* v32.4 §2.2: a commit checkout is a read-only view. The banner names the
+         mode and every edit control below is disabled. */
+      if (S.project.head.mode === "history") {
+        var b = el("p", "wb-history-banner", "History view mode (read-only) — pick a branch head to edit.");
+        b.setAttribute("data-history-banner", "1");
+        ui.inspector.appendChild(b);
+      }
       if (S.tab === "nexus" && S.nexusSelected) { renderNexusInspector(); return; }
       if (S.tab === "nexus") { ui.inspector.appendChild(el("p", "wb-note", "Select a component on the Nexus canvas to see its passport.")); return; }
       if (!S.selected) { ui.inspector.appendChild(el("p", "wb-note", "Select a fragment in X-RAY to inspect its provenance.")); return; }
@@ -963,18 +1059,42 @@
       ui.inspector.appendChild(history);
       var edit = el("button", "wb-btn", "Edit in layer");
       edit.type = "button"; edit.setAttribute("data-action", "edit-selected");
+      edit.disabled = S.project.head.mode === "history";
       ui.inspector.appendChild(edit);
       var layers = Object.keys(S.gate.materialized.layers).filter(function (id) { return S.gate.materialized.layers[id].status === "draft"; });
       if (layers.length) ui.inspector.appendChild(el("p", "wb-note", "Draft: " + layers.join(", ")));
     }
 
-    function nexusParamRows(c, type) {
+    /* v32.4 §2.2: the passport edits. A parameter is a number (with bounds from
+       the ontology when it has them) or free text — the `p.u.` unit is a ratio,
+       not a label, so it never reaches the field suffix. */
+    /* Bounds/step from the ontology go on a numeric field; text stays text. */
+    function nexusParamInput(c, k, prm, v, readOnly) {
+      var input = doc.createElement("input");
+      input.className = "wb-param-input";
+      input.setAttribute("data-nexus-param", c.id);
+      input.setAttribute("data-param", k);
+      input.setAttribute("aria-label", (prm.label || k) + (prm.unit ? " (" + prm.unit + ")" : ""));
+      var isText = prm.unit === "text" || typeof v !== "number";
+      input.type = isText ? "text" : "number";
+      ["min", "max", "step"].forEach(function (b) {
+        if (!isText && typeof prm[b] === "number") input[b] = String(prm[b]);
+      });
+      if (!isText && !input.step) input.step = "any";
+      input.value = String(v);
+      input.disabled = !!readOnly;
+      return input;
+    }
+    function nexusParamRows(c, type, readOnly) {
       var rows = [];
       Object.keys(type.params || {}).forEach(function (k) {
         var prm = type.params[k], v = c.params ? c.params[k] : null;
         if (v == null || v === "") return;
-        var unit = prm.unit && prm.unit !== "p.u." ? " " + prm.unit : "";
-        rows.push(inspectorRow(prm.label || k, String(v) + unit));
+        var row = el("div", "wb-meta");
+        row.appendChild(el("span", "wb-kind", prm.label || k));
+        row.appendChild(nexusParamInput(c, k, prm, v, readOnly));
+        if (prm.unit && prm.unit !== "p.u.") row.appendChild(el("span", "wb-param-unit", prm.unit));
+        rows.push(row);
       });
       return rows;
     }
@@ -985,7 +1105,7 @@
       return ports.map(function (x) { return x.id + " · " + x.domain; }).join(", ");
     }
 
-    function nexusConnectionBox(c, ir) {
+    function nexusConnectionBox(c, ir, readOnly) {
       var conns = (ir.connections || []).filter(function (e) {
         return e && e.from && e.to && (e.from.component === c.id || e.to.component === c.id);
       });
@@ -993,7 +1113,16 @@
       box.appendChild(el("strong", null, "Connections"));
       if (!conns.length) box.appendChild(el("p", "wb-note", "No connections yet: click a port, then a target port."));
       conns.forEach(function (e) {
-        box.appendChild(el("div", "wb-chain", e.from.component + "." + e.from.port + " → " + e.to.component + "." + e.to.port + (e.domain ? " · " + e.domain : "")));
+        var line = el("div", "wb-chain");
+        line.appendChild(el("span", null, e.from.component + "." + e.from.port + " → " + e.to.component + "." + e.to.port + (e.domain ? " · " + e.domain : "")));
+        var x = el("button", "wb-btn ghost wb-conn-remove", "×");
+        x.type = "button";
+        x.setAttribute("data-action", "remove-connection");
+        x.setAttribute("data-conn", e.id);
+        x.setAttribute("aria-label", "Remove connection " + e.from.component + "." + e.from.port + " → " + e.to.component + "." + e.to.port);
+        x.disabled = !!readOnly;
+        line.appendChild(x);
+        box.appendChild(line);
       });
       return box;
     }
@@ -1003,21 +1132,56 @@
        inspected is a node the reader has to guess about. */
     function renderNexusInspector() {
       var ir = (S.gate.materialized && S.gate.materialized.ir) || {};
+      var readOnly = S.project.head.mode === "history";
       var c = (ir.components || []).filter(function (x) { return x && x.id === S.nexusSelected; })[0];
       if (!c) { ui.inspector.appendChild(el("p", "wb-note", "The selected component is no longer in the model.")); return; }
       var type = (U.NexusOntology && U.NexusOntology.types && U.NexusOntology.types[c.type]) || { params: {} };
       ui.inspector.appendChild(el("code", "wb-address", c.id));
       ui.inspector.appendChild(inspectorRow("label", c.label || c.id));
       ui.inspector.appendChild(inspectorRow("type", c.type));
-      nexusParamRows(c, type).forEach(function (row) { ui.inspector.appendChild(row); });
+      nexusParamRows(c, type, readOnly).forEach(function (row) { ui.inspector.appendChild(row); });
       var portsText = nexusPortsText(c);
       if (portsText) ui.inspector.appendChild(inspectorRow("ports", portsText));
-      ui.inspector.appendChild(nexusConnectionBox(c, ir));
+      ui.inspector.appendChild(nexusConnectionBox(c, ir, readOnly));
       var prov = c.provenance || {};
       ui.inspector.appendChild(inspectorRow("source", prov.source));
       ui.inspector.appendChild(inspectorRow("ref", prov.ref));
     }
 
+    /* v32.4 §4.3: the gate speaks plain language. The machine code stays in the
+       small print (a reader comparing with a report still finds it), while the
+       headline names the problem and the button names the action. */
+    var GATE_PLAIN = {
+      "STRUCT-UNDER": "Fewer equations than unknowns — a variable is not defined yet",
+      "STRUCT-OVER": "More equations than unknowns — one equation is redundant",
+      "DANGLING-CONNECTION": "A connection points at a component that is gone",
+      "ALGEBRAIC-CYCLE": "An algebraic loop has no integrator to close it",
+      "UNIT-CONFLICT": "Units on the two sides do not match",
+      "UNIT-SCALE-MISMATCH": "Same unit in two scales (for example MW and kW)",
+      "SYMBOL-CONFLICT": "Two definitions share one name",
+      "TARGET-NOT-FOUND": "An operation names something that does not exist",
+      "DRAFT-LLM": "A draft layer is enabled but not confirmed",
+      "IMPORT-INVALID": "The text cannot be read as an equation"
+    };
+    function gatePlain(code) { return GATE_PLAIN[code] || ""; }
+    function gateFix(r, card) {
+      if (r.code === "STRUCT-UNDER" && r.construct) {
+        String(r.construct).split(",").filter(Boolean).slice(0, 6).forEach(function (name) {
+          var b = el("button", "wb-btn wb-unlock", "Declare " + name.trim() + " as an input parameter");
+          b.type = "button"; b.setAttribute("data-action", "declare-missing"); b.setAttribute("data-var", name.trim());
+          card.appendChild(b);
+        });
+        return;
+      }
+      if (r.code === "DANGLING-CONNECTION") {
+        var id = String(r.construct || "").replace(/^conn:/, "");
+        var rm = el("button", "wb-btn wb-unlock", "Remove the dangling connection");
+        rm.type = "button"; rm.setAttribute("data-action", "remove-connection"); rm.setAttribute("data-conn", id);
+        card.appendChild(rm);
+        return;
+      }
+      if (r.unlock) card.appendChild(el("p", "wb-unlock", "→ " + r.unlock));
+    }
     function renderGates() {
       clear(ui.gates);
       var h = el("div", "wb-panel-head");
@@ -1030,17 +1194,11 @@
       if (!all.length) { ui.gates.appendChild(el("p", "wb-note", "No refusals. The gate set is clean.")); return; }
       all.forEach(function (r) {
         var card = el("div", "wb-refusal " + (r.severity || "BLOCK"));
-        card.appendChild(el("strong", null, r.code + " · " + r.construct));
+        var plain = gatePlain(r.code);
+        card.appendChild(el("strong", null, plain || (r.code + " · " + r.construct)));
+        card.appendChild(el("p", "wb-gate-code", r.code + " · " + r.construct));
         card.appendChild(el("p", null, r.why));
-        if (r.unlock) {
-          if (r.code === "STRUCT-UNDER" && r.construct) {
-            String(r.construct).split(",").filter(Boolean).slice(0, 6).forEach(function (name) {
-              var b = el("button", "wb-btn wb-unlock", "→ declare " + name);
-              b.type = "button"; b.setAttribute("data-action", "declare-missing"); b.setAttribute("data-var", name.trim());
-              card.appendChild(b);
-            });
-          } else card.appendChild(el("p", "wb-unlock", "→ " + r.unlock));
-        }
+        gateFix(r, card);
         ui.gates.appendChild(card);
       });
     }
@@ -1075,7 +1233,9 @@
       var kind = doc.createElement("select"); kind.id = "wb-add-kind";
       [["text", "from text"], ["equations", "formulas"], ["data", "CSV / JSON"]].forEach(function (x) { kind.appendChild(opt(x[0], x[1])); });
       var area = doc.createElement("textarea"); area.id = "wb-add-text"; area.rows = 6;
-      area.placeholder = "One equation per line: lhs = rhs\nFor CSV, choose a file below.";
+      area.placeholder = "One equation per line, for example: P_total = P_solar + P_wind\nFor CSV, choose a file below.";
+      var hint = el("p", "wb-hint", "Left of '=' is the new variable, right is its formula. 'x + y = z' becomes 'z = x + y'.");
+      hint.setAttribute("data-add-hint", "1");
       var file = doc.createElement("input"); file.type = "file"; file.id = "wb-add-file"; file.accept = ".csv,.json";
       var go = el("button", "wb-btn primary", "Add"); go.type = "button"; go.setAttribute("data-action", "add-submit");
       function sync() {
@@ -1084,7 +1244,7 @@
         go.disabled = kind.value === "data" ? !hasFile : !hasText;
       }
       area.addEventListener("input", sync); file.addEventListener("change", sync); kind.addEventListener("change", sync);
-      form.appendChild(title); form.appendChild(kind); form.appendChild(area); form.appendChild(file); form.appendChild(go);
+      form.appendChild(title); form.appendChild(kind); form.appendChild(area); form.appendChild(hint); form.appendChild(file); form.appendChild(go);
       ui.add.appendChild(form);
       sync();
     }
@@ -1517,6 +1677,8 @@
       var action = t.getAttribute("data-action");
       if (action === "tab") { setTab(t.getAttribute("data-tab")); return; }
       if (action === "llm-test") { testLLM(t.getAttribute("data-llm-test")); return; }
+      if (action === "llm-setup") { openLLMSetup(); return; }
+      if (action === "llm-setup-save") { saveLLMSetup(); return; }
       if (action === "llm-import") { importBindings(t); return; }
       if (action === "llm-export") {
         download("u3ve-llm-bindings.json", JSON.stringify(U.LLMConnections.exportDoc(global.localStorage), null, 2), "application/json");
@@ -1618,6 +1780,7 @@
       else if (action === "add-submit") { addLayer(); }
       else if (action === "add-component") { addComponent(); }
       else if (action === "declare-missing") { declareMissing(t.getAttribute("data-var")); }
+      else if (action === "remove-connection") { onNexusEdit({ kind: "remove-connection", id: t.getAttribute("data-conn") }); }
       else if (action === "zoom-in") { zoomAt(1.2, (S.view && S.view.vw || 900) / 2, (S.view && S.view.vh || 460) / 2); }
       else if (action === "zoom-out") { zoomAt(1 / 1.2, (S.view && S.view.vw || 900) / 2, (S.view && S.view.vh || 460) / 2); }
       else if (action === "zoom-reset") {
@@ -1642,6 +1805,15 @@
       }
     }
     function onChange(ev) {
+      var prm = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-nexus-param");
+      if (prm) {
+        var comp = prm, key = ev.target.getAttribute("data-param");
+        var raw = ev.target.value;
+        var num = Number(raw);
+        var value = raw !== "" && isFinite(num) ? num : raw;
+        onNexusEdit({ kind: "set-param", component: comp, param: key, value: value });
+        return;
+      }
       var moduleSelect = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-llm-module");
       if (moduleSelect) {
         var bound = U.LLMConnections.bind(moduleSelect, ev.target.value, global.localStorage);
@@ -1690,7 +1862,55 @@
       var snap = U.NexusPresets ? U.NexusPresets.get("microgrid") : U.NexusIR.empty({});
       return store().forkFromAtlas({ snapshot: snap, title: "Microgrid" }, { title: "Microgrid" });
     }
-    return store().listProjects().then(function (list) {
+    /* v32.4 §3.1: a model handed over by the stand (fragments) or by nexus.html
+       (a whole typed graph) becomes a NEW project once. The seed is cleared
+       before the project is built, so a reload never duplicates it. */
+    function takeSeed() {
+      var raw = null;
+      try { raw = global.localStorage.getItem("u3ve.workbench.seed"); global.localStorage.removeItem("u3ve.workbench.seed"); } catch (e) { return null; }
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch (e) { return null; }
+    }
+    function projectFromSeed(seed) {
+      if (!seed || !seed.schema) return Promise.resolve(null);
+      var title = seed.title || (seed.modelId || "Imported model");
+      if (seed.source === "nexus" && seed.snapshot) {
+        return uniqueProjectTitle(title).then(function (t) {
+          return store().forkFromAtlas({ snapshot: seed.snapshot, title: t }, { title: t });
+        });
+      }
+      var frags = Array.isArray(seed.fragments) ? seed.fragments : [];
+      if (!frags.length) return Promise.resolve(null);
+      return uniqueProjectTitle(title).then(function (t) {
+        return store().createProject({ title: t, snapshot: U.NexusIR ? U.NexusIR.empty({ title: t }) : undefined });
+      }).then(function (p) {
+        return store().appendOp(p.id, { op: "layer", action: "create", layerId: "L1", layer: "L1",
+          payload: { title: "From " + (seed.source || "stand"), kind: "equations", status: "active", fidelity: "L1" },
+          source: { module: "workbench", actor: "human" } }).then(function (r) {
+          return frags.reduce(function (chain, f, i) {
+            return chain.then(function () {
+              return store().appendOp(p.id, { op: "add", kind: "fragment", layer: "L1",
+                payload: { id: "seed-" + i + "-" + String(f.lhs || "eq").replace(/[^A-Za-z0-9_]/g, "_"), kind: f.kind || "equation",
+                  lhs: f.lhs, rhs: f.rhs, unit: f.unit || "" }, source: { module: "workbench", actor: "human" } });
+            });
+          }, Promise.resolve());
+        }).then(function () { return store().getProject(p.id); });
+      });
+    }
+    var seeded = takeSeed();
+    if (seeded) {
+      return projectFromSeed(seeded).then(function (p) {
+        if (!p) return null;
+        if (U.FirmNodes) { U.FirmNodes.upsert(p); U.FirmNodes.select(p.id); }
+        return p;
+      }).catch(function () { return null; }).then(function (p) {
+        if (p) { S.project = p; status("opened from " + (seeded.source || "handoff")); return refresh(); }
+        return bootDefault();
+      });
+    }
+    return bootDefault();
+    function bootDefault() {
+      return store().listProjects().then(function (list) {
       var preferred = U.FirmNodes && U.FirmNodes.current();
       var job = preferred ? store().getProject(preferred) : Promise.resolve(null);
       return job.then(function (p) {
@@ -1703,6 +1923,7 @@
       S.project = p;
       return refresh();
     }).catch(function (e) { status("store error: " + e.message, true); });
+    }
   }
 
   U.Shell = { mount: mount };

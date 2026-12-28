@@ -89,11 +89,20 @@
   function create(adapter, opts) {
     adapter = adapter || memoryAdapter();
     opts = opts || {};
+    /* Two edits fired back to back (a component removal emits its connections
+       first) must not both read the same project and overwrite each other: the
+       first op would be lost. Web Locks when the platform has them, and a plain
+       per-project promise chain when it does not — the chain makes the calls
+       serial in every environment, tests included. */
+    var chains = Object.create(null);
     function withLock(projectId, fn) {
       if (opts.locks && typeof opts.locks.request === "function") {
         return opts.locks.request("u3ve-project-" + projectId, fn);
       }
-      return Promise.resolve().then(fn);
+      var prev = chains[projectId] || Promise.resolve();
+      var run = prev.then(function () { return fn(); }, function () { return fn(); });
+      chains[projectId] = run.then(function () {}, function () {});
+      return run;
     }
     function notify(project) {
       if (opts.channel && typeof opts.channel.postMessage === "function") {

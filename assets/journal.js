@@ -121,6 +121,48 @@
   function findComponent(state, id) {
     return arr(state.components).filter(function (c) { return c.id === id; })[0] || null;
   }
+  /* stabilizeIR gives a preset's uid-id connection a stable id (the IR the view
+     shows), while the journal state keeps the snapshot's uid. A remove addressed
+     by the visible id then missed its target and the line stayed — the stuck
+     DANGLING-CONNECTION. Resolve both spellings to the same connection. */
+  function connKeyOf(c) {
+    return [c.from && c.from.component, c.from && c.from.port, c.to && c.to.component, c.to && c.to.port].join("|");
+  }
+  function stableConnIds(list) {
+    var used = Object.create(null), out = [];
+    arr(list).forEach(function (c, i) {
+      var id = generated(c.id, "conn") ? stable("conn", [connKeyOf(c), i]) : c.id;
+      while (used[id]) id += "-" + i;
+      used[id] = 1; out.push(id);
+    });
+    return out;
+  }
+  function findConnection(state, id) {
+    var list = arr(state.connections);
+    var direct = list.filter(function (c) { return c.id === id; })[0];
+    if (direct) return direct;
+    var ids = stableConnIds(list);
+    for (var i = 0; i < list.length; i++) if (ids[i] === id) return list[i];
+    return null;
+  }
+  function stableFragIds(list) {
+    var used = Object.create(null), out = [];
+    arr(list).forEach(function (f, i) {
+      var key = [f.lhs, f.rhs, f.kind || "equation"].join("|");
+      var id = generated(f.id, "frag") ? stable("frag", [key, i]) : f.id;
+      while (used[id]) id += "-" + i;
+      used[id] = 1; out.push(id);
+    });
+    return out;
+  }
+  function findFragmentAny(state, id) {
+    var list = arr(state.fragments);
+    var direct = list.filter(function (f) { return f.id === id; })[0];
+    if (direct) return direct;
+    var ids = stableFragIds(list);
+    for (var i = 0; i < list.length; i++) if (ids[i] === id) return list[i];
+    return null;
+  }
 
   function applyOp(state, op, ctx) {
     var d = [];
@@ -183,7 +225,7 @@
           }
           record("comp:" + q.id + (q.param ? ".param:" + q.param : ""), fidelity, evidence);
         } else if (q.kind === "eq" || q.kind === "obj" || q.kind === "decl") {
-          var f = findFragment(state, q.id);
+          var f = findFragmentAny(state, q.id);
           if (!f) { miss(); return; }
           if (typeof val === "string") {
             var sp2 = splitText(val);
@@ -201,7 +243,7 @@
           }
           record("eq:" + q.id, fidelity, evidence);
         } else if (q.kind === "conn") {
-          var conn = arr(state.connections).filter(function (x) { return x.id === q.id; })[0];
+          var conn = findConnection(state, q.id);
           if (!conn) { miss(); return; }
           if (val && typeof val === "object") Object.assign(conn, val);
           else { d.push({ severity: "error", code: "IMPORT-INVALID", construct: t, why: "a connection needs an object value", unlock: "set its endpoints or metadata" }); return; }
@@ -239,11 +281,13 @@
           return !bad;
         });
       } else if (parsed.kind === "conn") {
-        if (!arr(state.connections).some(function (c) { return c.id === parsed.id; })) { miss(); return d; }
-        state.connections = arr(state.connections).filter(function (c) { return c.id !== parsed.id; });
+        var gone = findConnection(state, parsed.id);
+        if (!gone) { miss(); return d; }
+        state.connections = arr(state.connections).filter(function (c) { return c !== gone; });
       } else if (parsed.kind === "eq") {
-        if (!findFragment(state, parsed.id)) { miss(); return d; }
-        state.fragments = arr(state.fragments).filter(function (f) { return f.id !== parsed.id; });
+        var fgone = findFragmentAny(state, parsed.id);
+        if (!fgone) { miss(); return d; }
+        state.fragments = arr(state.fragments).filter(function (f) { return f !== fgone; });
       } else if (parsed.kind === "series") {
         if (!arr(state.datasets).some(function (x) { return x.id === parsed.id; })) { miss(); return d; }
         state.datasets = arr(state.datasets).filter(function (x) { return x.id !== parsed.id; });

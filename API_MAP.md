@@ -1718,6 +1718,7 @@ _no enumerable exports_
 | `bankFromGate` | function(2) · function bankFromGate(gate, opts) { |
 | `componentTemplate` | function(3) · function componentTemplate(type, ir, componentId) { |
 | `datasetMeans` | function(1) · function datasetMeans(ir) { |
+| `fragmentsFromModel` | function(1) · function fragmentsFromModel(model) { |
 | `layerBadge` | function(2) · function layerBadge(id, layer) { |
 | `modeForGate` | function(1) · function modeForGate(gate) { |
 | `nextLayerId` | function(1) · function nextLayerId(project) { |
