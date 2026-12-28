@@ -546,7 +546,7 @@ def main() -> int:
         check("дифф снапшотов", c_diff)
 
         def c_filters():
-            page.evaluate("() => { const app = window.__atlas; app.state.filters = {kinds: {}, focus: false}; app.state.maxNodes = 0; app.layoutCache = {key: '', layout: null}; app.go('workbench'); }")
+            page.evaluate("() => { const app = window.__atlas; app.state.filters = {kinds: {}, focus: false}; app.state.maxNodes = 20000; app.layoutCache = {key: '', layout: null}; app.go('workbench'); }")
             page.wait_for_timeout(700)
             before = page.evaluate("() => ({nodes: window.__atlas.currentLayout().nodes.length, individuals: Object.values(window.__atlas.model.entities).filter((e) => e.kind === 'individual').length})")
             page.evaluate("() => { const app = window.__atlas; app.state.filters = {kinds: {individual: false}, focus: false}; app.layoutCache = {key: '', layout: null}; app.renderScreen(); }")
@@ -590,7 +590,7 @@ def main() -> int:
         check("групповое удаление и отмена", c_bulk_delete)
 
         def c_labels_budget():
-            page.evaluate("() => { const app = window.__atlas; app.state.maxNodes = 0; app.layoutCache = {key: '', layout: null}; app.go('workbench'); }")
+            page.evaluate("() => { const app = window.__atlas; app.state.maxNodes = 20000; app.layoutCache = {key: '', layout: null}; app.go('workbench'); }")
             page.wait_for_timeout(900)
             labels = page.evaluate("() => window.__atlas.state.diag.labels")
             nodes = page.evaluate("() => window.__atlas.currentLayout().nodes.length")
@@ -617,6 +617,79 @@ def main() -> int:
             assert not small, f"цели меньше 44 px на 800 px: {small}"
             return "на 800 px все цели ≥ 44 px"
         check("цели нажатия на узком экране ≥ 44 px", c_mobile_targets)
+
+        def c_language():
+            page.evaluate("window.__atlas.go('workbench')")
+            page.wait_for_timeout(300)
+            before = page.inner_text("#crumbs")
+            page.click('[data-act="app.lang"]')
+            page.wait_for_timeout(600)
+            lang = page.evaluate("() => window.__atlas.lang")
+            after = page.inner_text("#crumbs")
+            raw = page.evaluate("""() => {
+              const dict = window.__i18n.en;
+              const bad = [];
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+              while (walker.nextNode()) {
+                const text = walker.currentNode.textContent.trim();
+                if (/^[a-z][a-z0-9_]*(\\.[a-z0-9_]+){1,3}$/.test(text) && !dict[text]) bad.push(text);
+              }
+              return [...new Set(bad)].slice(0, 4);
+            }""")
+            assert lang == "en", f"язык не переключился: {lang}"
+            assert after != before, f"заголовок не переведён: «{before}»"
+            assert not raw, f"сырые ключи в en: {raw}"
+            page.click('[data-act="app.lang"]')
+            page.wait_for_timeout(500)
+            back = page.evaluate("() => window.__atlas.lang")
+            assert back == "ru", f"обратно не переключилось: {back}"
+            return f"«{before}» → «{after}»"
+        check("язык: переключение ru/en без сырых ключей", c_language)
+
+        def c_degradation():
+            page.evaluate("""() => {
+              const app = window.__atlas;
+              for (const pack of app.library) app.installPack(pack.id);
+            }""")
+            page.wait_for_timeout(3000)
+            page.evaluate("() => { const app = window.__atlas; app.state.maxNodes = 20000; app.state.filters = {kinds: {}, focus: false}; app.layoutCache = {key: '', layout: null}; app.go('workbench'); }")
+            page.wait_for_timeout(3000)
+            info = page.evaluate("""() => {
+              const app = window.__atlas;
+              const layout = app.currentLayout();
+              const started = performance.now();
+              for (let i = 0; i < 5; i += 1) app.graph.draw();
+              const ms = (performance.now() - started) / 5;
+              return {nodes: layout.nodes.length, ms: Math.round(ms * 10) / 10, lod: window.__atlas.graph.lastLod || null, labels: app.state.diag.labels};
+            }""")
+            measurements["draw9000"] = info["ms"]
+            measurements["nodes9000"] = info["nodes"]
+            assert info["nodes"] >= 9000, f"узлов {info['nodes']}"
+            assert info["labels"] <= 121, f"подписей {info['labels']}"
+            assert info["ms"] <= 60, f"кадр на {info['nodes']} узлах {info['ms']} мс > 60"
+            return f"{info['nodes']} узлов: кадр {info['ms']} мс, подписей {info['labels']}"
+        check("деградация на девяти тысячах узлов", c_degradation)
+
+        def c_header():
+            report = {}
+            for width in (1440, 1024, 800):
+                probe = context.new_page()
+                probe.set_viewport_size({"width": width, "height": 900})
+                probe.goto(url, wait_until="load")
+                probe.wait_for_timeout(900)
+                clipped = probe.evaluate("""() => {
+                  const bad = [];
+                  for (const element of document.querySelectorAll('#top button')) {
+                    const rect = element.getBoundingClientRect();
+                    if (rect.width && (rect.right > innerWidth + 1 || rect.left < -1)) bad.push(element.dataset.act || element.textContent.trim());
+                  }
+                  return bad;
+                }""")
+                probe.close()
+                assert not clipped, f"{width} px: обрезаны {clipped}"
+                report[width] = "ok"
+            return "шапка целиком видна на 1440, 1024 и 800 px"
+        check("шапка: ни одна кнопка не обрезана", c_header)
 
         def c_errors():
             serious = [item for item in errors_seen if item["type"] in ("error", "pageerror")]

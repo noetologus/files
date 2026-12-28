@@ -3,6 +3,8 @@ export const LANGS = ["ru", "en"];
 
 const RU = {
   "app.title": "UOEE Atlas · среда онтологического инжиниринга",
+  "app.lang.done": "Язык переключён: русский",
+  "app.lang.done.en": "Language switched: English",
   "nav.catalog": "Каталог", "nav.palette": "Палитра", "nav.import": "Импорт",
   "nav.help": "Справка", "nav.settings": "Настройки", "nav.tour": "Тур", "nav.theme": "Тема",
   "nav.passport": "Паспорт",
@@ -126,6 +128,8 @@ const RU = {
 
 const EN = {
   "app.title": "UOEE Atlas · ontology engineering environment",
+  "app.lang.done": "Language switched: English",
+  "app.lang.done.en": "Язык переключён: русский",
   "nav.catalog": "Catalog", "nav.palette": "Palette", "nav.import": "Import",
   "nav.help": "Help", "nav.settings": "Settings", "nav.tour": "Tour", "nav.theme": "Theme",
   "nav.passport": "Passport",

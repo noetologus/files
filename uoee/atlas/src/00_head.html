@@ -104,7 +104,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
 #app{display:flex;flex-direction:column;height:100vh;width:100vw;min-width:0}
-#top{display:flex;align-items:center;gap:8px;height:44px;min-height:44px;padding:0 10px;
+#top{display:flex;align-items:center;flex-wrap:wrap;gap:6px;height:auto;min-height:44px;padding:3px 10px;
   background:var(--hd);color:#fff;box-shadow:var(--shadow);z-index:20;overflow:hidden}
 #top .brand{display:flex;align-items:baseline;gap:8px;font-weight:700;letter-spacing:.4px;white-space:nowrap}
 #top .brand small{font-weight:400;opacity:.86;font-size:11px;letter-spacing:.2px}
@@ -113,13 +113,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 #top button:hover{background:rgba(255,255,255,.24);box-shadow:none}
 #top input{min-width:220px;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
 #top input::placeholder{color:rgba(255,255,255,.75)}
-#cumbs{display:flex;align-items:center;gap:6px;height:30px;min-height:30px;padding:0 10px;
+#crumbs{display:flex;align-items:center;gap:6px;height:26px;min-height:26px;padding:0 10px;
   background:var(--panel2);border-bottom:1px solid var(--line);font-size:12.4px;color:var(--txt2);overflow:hidden}
-#cumbs .crumb{cursor:pointer;padding:2px 6px;border-radius:999px}
-#cumbs .crumb:hover{background:var(--card);color:var(--txt)}
-#cumbs .sep{opacity:.5}
+#crumbs .crumb{cursor:pointer;padding:2px 6px;border-radius:999px}
+#crumbs .crumb:hover{background:var(--card);color:var(--txt)}
+#crumbs .sep{opacity:.5}
 #body{flex:1;display:flex;min-height:0}
-#catalog{width:272px;min-width:272px;border-right:1px solid var(--line);background:var(--panel2);
+#catalog{width:260px;min-width:260px;border-right:1px solid var(--line);background:var(--panel2);
   display:flex;flex-direction:column;min-height:0}
 #catalog.hidden{display:none}
 #catalog .head{display:flex;align-items:center;gap:6px;padding:8px;border-bottom:1px solid var(--line)}
@@ -140,7 +140,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 #passport{width:368px;min-width:368px;border-left:1px solid var(--line);background:var(--panel2);
   display:flex;flex-direction:column;min-height:0}
 #passport.hidden{display:none}
-#bottom{height:var(--bottom-h,128px);border-top:1px solid var(--line);background:var(--panel2);
+#bottom{height:var(--bottom-h,112px);border-top:1px solid var(--line);background:var(--panel2);
   display:flex;flex-direction:column;min-height:34px}
 #bottom.collapsed{height:34px}
 #bottom .tabs{display:flex;gap:4px;padding:4px 8px;border-bottom:1px solid var(--line);overflow:auto}
@@ -255,13 +255,14 @@ tr:hover td{background:var(--card)}
     <button data-act="model.snapshot" title="Снапшот (Ctrl+S)">◉ <span>Снапшот</span></button>
     <button data-act="model.undo" title="Отменить (Ctrl+Z)">↶ <span>Отменить</span></button>
     <button data-act="model.redo" title="Повторить (Ctrl+Y)">↷ <span>Повторить</span></button>
+    <button data-act="app.lang" id="lang-btn" title="Язык интерфейса: русский / English" aria-label="Язык интерфейса">RU</button>
     <button data-act="nav.theme" title="Сменить тему">◐</button>
     <button data-act="nav.tour" title="Тур">◈ <span>Тур</span></button>
     <button data-act="nav.help" title="Справка (?)">? <span>Справка</span></button>
     <button data-act="nav.settings" title="Настройки">⚙</button>
     <button data-act="nav.passport" title="Паспорт элемента">▤ <span>Паспорт</span></button>
   </header>
-  <nav id="cumbs" aria-label="Хлебные крошки"></nav>
+  <nav id="crumbs" aria-label="Хлебные крошки"></nav>
   <div id="body">
     <aside id="catalog" aria-label="Каталог модели">
       <div class="head">

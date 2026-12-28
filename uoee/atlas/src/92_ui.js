@@ -251,6 +251,10 @@ ACTS["nav.passport"] = function () {
   this.state.ppOpen = !this.state.ppOpen;
   this.renderPassport();
 };
+ACTS["app.lang"] = function () {
+  this.setLang(this.lang === "ru" ? "en" : "ru");
+  this.toast(this.t("app.lang.done"), "info");
+};
 ACTS["nav.theme"] = function () {
   const index = THEMES.indexOf(this.state.theme);
   this.state.theme = THEMES[(index + 1) % THEMES.length];

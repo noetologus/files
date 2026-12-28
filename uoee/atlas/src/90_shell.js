@@ -175,6 +175,20 @@ export class App {
     this.scheduleSave();
   }
 
+  applyLang() {
+    document.documentElement.lang = this.lang;
+    const button = document.getElementById("lang-btn");
+    if (button) button.textContent = this.lang.toUpperCase();
+  }
+
+  setLang(lang) {
+    this.lang = lang === "en" ? "en" : "ru";
+    this.state.lang = this.lang;
+    this.applyLang();
+    this.render();
+    this.scheduleSave();
+  }
+
   applyTheme() {
     document.documentElement.dataset.theme = this.state.theme;
     document.documentElement.lang = this.lang;
@@ -227,7 +241,7 @@ export class App {
   }
 
   renderCrumbs() {
-    const host = document.getElementById("cumbs");
+    const host = document.getElementById("crumbs");
     if (!host) return;
     const model = this.model;
     const chain = [["UOEE", "home"], [this.t("screen." + this.state.screen), this.state.screen]];
