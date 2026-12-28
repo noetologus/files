@@ -685,10 +685,13 @@ def main() -> int:
                   }
                   return bad;
                 }""")
+                height = probe.evaluate("() => Math.round(document.getElementById('top').getBoundingClientRect().height)")
+                if width >= 1024:
+                    assert height <= 50, f"{width} px: шапка {height} px — больше одной строки"
                 probe.close()
                 assert not clipped, f"{width} px: обрезаны {clipped}"
                 report[width] = "ok"
-            return "шапка целиком видна на 1440, 1024 и 800 px"
+            return "шапка целиком видна на 1440, 1024 и 800 px; до 900 px переносится"
         check("шапка: ни одна кнопка не обрезана", c_header)
 
         def c_add_entity():
@@ -793,6 +796,42 @@ def main() -> int:
             assert undone != "Комментарий из гейта", "отмена не вернула комментарий"
             return "комментарий записан и отменён"
         check("паспорт: правка текста", c_passport_comment)
+
+        def c_first_run():
+            fresh = browser.new_context(viewport={"width": 1440, "height": 900})
+            probe = fresh.new_page()
+            probe.goto(url, wait_until="load")
+            probe.wait_for_timeout(1200)
+            info = probe.evaluate("() => ({models: window.__atlas.models.length, entities: Object.keys(window.__atlas.model.entities).length, screen: window.__atlas.state.screen, packs: window.__atlas.library.length})")
+            probe.close()
+            fresh.close()
+            assert info["models"] == 1, f"моделей {info['models']}"
+            assert info["entities"] >= 30, f"демо-модель из {info['entities']} терминов"
+            assert info["screen"] == "home", info["screen"]
+            assert info["packs"] == 20, f"пакетов {info['packs']}"
+            return f"демо: {info['entities']} терминов, 20 пакетов, старт на обзоре"
+        check("первый запуск: демо-модель и библиотека", c_first_run)
+
+        def c_plurals():
+            forms = page.evaluate("""() => {
+              const app = window.__atlas;
+              const ru = {};
+              for (const n of [1, 2, 5, 11, 21, 112]) ru[n] = app.pluralT(n, "kpi.elements");
+              const lang = app.lang;
+              app.lang = "en";
+              const en = [1, 2, 5].map((n) => app.pluralT(n, "kpi.elements"));
+              app.lang = lang;
+              return { ru, en };
+            }""")
+            expect = {"1": "элемент", "2": "элемента", "5": "элементов", "11": "элементов", "21": "элемент", "112": "элементов"}
+            assert forms["ru"] == expect, f"склонения ru: {forms['ru']}"
+            assert forms["en"] == ["element", "elements", "elements"], f"склонения en: {forms['en']}"
+            page.evaluate("window.__atlas.go('home')")
+            page.wait_for_timeout(400)
+            kpi = page.evaluate("() => [...document.querySelectorAll('.kpi')].map((el) => el.innerText.replace(/\\n/g, ' '))")
+            assert not any("1 моделей" in item or "2 моделей" in item for item in kpi), f"плохие KPI: {kpi}"
+            return "; ".join(kpi[:3])
+        check("склонения чисел в KPI", c_plurals)
 
         def c_errors():
             serious = [item for item in errors_seen if item["type"] in ("error", "pageerror")]

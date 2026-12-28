@@ -146,13 +146,16 @@ export class App {
     this.library = (window.__LIBRARY && window.__LIBRARY.packs) || [];
     this.lang = this.state.lang || "ru";
     this.applyTheme();
+    let firstRun = false;
     if (!this.models.length) {
       const sample = fromTriples(parseRdf(SAMPLE_TURTLE).triples, parseRdf(SAMPLE_TURTLE).ns, { label: "Пример: библиотека", source: "sample" });
       this.models = [sample];
       this.state.modelId = sample.id;
       this.state.screen = "home";
+      firstRun = true;
     }
     this.setStore();
+    if (firstRun && this.library.some((pack) => pack.id === "skos")) this.installPack("skos", { silent: true });
     this.state.diag.hydrate = Math.round(performance.now() - started);
     this.bindEvents();
     this.render();
@@ -173,6 +176,20 @@ export class App {
     this.state.roundtrip = null;
     this.render();
     this.scheduleSave();
+  }
+
+  pluralT(count, base) {
+    const value = Math.abs(Number(count) || 0);
+    let form = "5";
+    if (this.lang === "en") form = value === 1 ? "1" : "5";
+    else {
+      const tail = value % 100;
+      const digit = tail % 10;
+      if (tail > 10 && tail < 20) form = "5";
+      else if (digit > 1 && digit < 5) form = "2";
+      else if (digit === 1) form = "1";
+    }
+    return this.t(`${base}.${form}`);
   }
 
   applyLang() {
@@ -556,7 +573,7 @@ export class App {
     }
   }
 
-  installPack(packId) {
+  installPack(packId, opts = {}) {
     const pack = this.library.find((item) => item.id === packId);
     if (!pack) return;
     const model = this.model || this.uniqueModel(modelFromPack(pack, { lang: this.lang }));
@@ -564,12 +581,14 @@ export class App {
       this.models = [...this.models, model];
       this.state.modelId = model.id;
       this.setStore();
+      if (opts.silent) return;
       this.toast(`${this.t("toast.installed")}: ${pack.title}`, "info");
       this.go("workbench");
       return;
     }
     const merged = modelFromPack(pack, { lang: this.lang });
-    this.runCommand(cmdMergeModel(merged, `${pack.id}-${Date.now()}`));
+    this.runCommand(cmdMergeModel(merged, `${pack.id}-${this.state.diag.boot || 0}-${pack.terms.length}`));
+    if (opts.silent) return;
     this.toast(`${this.t("toast.installed")}: ${pack.title} · ${fmtNum(pack.terms.length)}`, "info");
     this.go("workbench");
   }

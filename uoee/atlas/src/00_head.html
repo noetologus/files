@@ -104,7 +104,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 *::-webkit-scrollbar{width:10px;height:10px}
 *::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
 #app{display:flex;flex-direction:column;height:100vh;width:100vw;min-width:0}
-#top{display:flex;align-items:center;flex-wrap:wrap;gap:6px;height:auto;min-height:44px;padding:3px 10px;
+#top{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;height:44px;min-height:44px;padding:0 10px;
   background:var(--hd);color:#fff;box-shadow:var(--shadow);z-index:20;overflow:hidden}
 #top .brand{display:flex;align-items:baseline;gap:8px;font-weight:700;letter-spacing:.4px;white-space:nowrap}
 #top .brand small{font-weight:400;opacity:.86;font-size:11px;letter-spacing:.2px}
@@ -113,6 +113,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 #top button:hover{background:rgba(255,255,255,.24);box-shadow:none}
 #top input{min-width:220px;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
 #top input::placeholder{color:rgba(255,255,255,.75)}
+@media (max-width:1500px){ #top .brand small{display:none} #top{gap:4px;padding:0 8px} }
+@media (max-width:1220px){ #top button > span{display:none} }
+@media (max-width:900px){ #top{flex-wrap:wrap;height:auto;min-height:44px;padding:3px 8px} }
 #crumbs{display:flex;align-items:center;gap:6px;height:26px;min-height:26px;padding:0 10px;
   background:var(--panel2);border-bottom:1px solid var(--line);font-size:12.4px;color:var(--txt2);overflow:hidden}
 #crumbs .crumb{cursor:pointer;padding:2px 6px;border-radius:999px}

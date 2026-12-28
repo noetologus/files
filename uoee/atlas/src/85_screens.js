@@ -41,11 +41,11 @@ export const SCREENS = {
       return `<div class="wrap">
         <div class="card"><h3>${esc(app.t("home.title"))}</h3><p>${esc(app.t("home.intro"))}</p>
           <div class="grid">
-            <div class="kpi"><b>${fmtNum(models.length)}</b><span>${esc(app.t("label.models"))}</span></div>
-            <div class="kpi"><b>${fmtNum(counts.total)}</b><span>${esc(app.t("label.elements"))}</span></div>
-            <div class="kpi"><b>${fmtNum(counts.relations || 0)}</b><span>${esc(app.t("label.relations"))}</span></div>
-            <div class="kpi"><b>${fmtNum(check.counts.error || 0)}</b><span>${esc(app.t("label.errors"))}</span></div>
-            <div class="kpi"><b>${fmtNum(score.total)}</b><span>${esc(app.t("label.score"))}</span></div>
+            <div class="kpi"><b>${fmtNum(models.length)}</b><span>${esc(app.pluralT(models.length, "kpi.models"))}</span></div>
+            <div class="kpi"><b>${fmtNum(counts.total)}</b><span>${esc(app.pluralT(counts.total, "kpi.elements"))}</span></div>
+            <div class="kpi"><b>${fmtNum(counts.relations || 0)}</b><span>${esc(app.pluralT(counts.relations || 0, "kpi.relations"))}</span></div>
+            <div class="kpi"><b>${fmtNum(check.counts.error || 0)}</b><span>${esc(app.pluralT(check.counts.error || 0, "kpi.errors"))}</span></div>
+            <div class="kpi"><b>${fmtNum(score.total)}</b><span>${esc(app.t("kpi.score"))}</span></div>
           </div>
         </div>
         <div class="grid">
@@ -61,7 +61,7 @@ export const SCREENS = {
           <div class="card"><h3>${esc(app.t("home.status"))}</h3>
             <div class="pp-row"><span class="k">${esc(app.t("label.model"))}</span><span class="v">${esc(current ? current.label : app.t("status.no_model"))}</span></div>
             <div class="pp-row"><span class="k">${esc(app.t("label.revision"))}</span><span class="v">${current ? current.revision : "—"}</span></div>
-            <div class="pp-row"><span class="k">${esc(app.t("home.recent"))}</span><span class="v">${fmtNum(storage.models)} / ${fmtNum(storage.snapshots)} ${esc(app.t("action.snapshot").toLowerCase())}</span></div>
+            <div class="pp-row"><span class="k">${esc(app.t("home.recent"))}</span><span class="v">${fmtNum(storage.models)} ${esc(app.pluralT(storage.models, "kpi.models"))} / ${fmtNum(storage.snapshots)} ${esc(app.pluralT(storage.snapshots, "kpi.snapshot"))}</span></div>
             <div class="pp-row"><span class="k">${esc(app.t("label.library") || "Библиотека")}</span><span class="v">${fmtNum(app.library.length)} / ${fmtNum(app.library.reduce((sum, pack) => sum + pack.terms.length, 0))}</span></div>
           </div>
         </div>
