@@ -15,3 +15,13 @@ v32-llm-bindings	PASS	0	PASS test_v32_llm_bindings · 0 failure(s)
 semantic-purity	PASS	0	SEMANTIC PURITY PASSED · CAL gates are pure
 cal-coverage	PASS	0	CAL COVERAGE PASSED · every CAL gate is tested and fixtured
 component-coverage	PASS	0	COMPONENT COVERAGE PASSED · 13 ontology types placed/materialized, isolated detection on 13/13 · artifacts/component-coverage.json
+v32-cal	PASS	0	8 passed in 0.37s
+dead-button	PASS	0	DEAD BUTTON PASSED · every declared action has a handler
+adapter-contract	PASS	0	17/17 checks passed
+ssot	PASS	0	SSOT CHECK PASSED · journal is the only writer
+tab-integrity	PASS	0	TAB INTEGRITY PASSED
+op-coverage	PASS	0	OP COVERAGE PASSED · every op kind has UI and test
+version-parity	PASS	0	VERSION PARITY PASSED · 32.4.0 (release v32)
+coverage	PASS	0	COVERAGE GATE PASSED · artifacts/coverage.json
+build-manifest	FAIL	1	BUILD MANIFEST CHECK FAILED · 1 problem(s)
+lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
