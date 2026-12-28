@@ -151,9 +151,9 @@ export const SCREENS = {
           ${["graph", "tree", "table", "matrix", "dual"].map((item) => `<button data-act="wb.view" data-mode="${item}" class="${mode === item ? "on" : ""}">${esc(app.t("view." + item))}</button>`).join("")}
           <span class="sp" style="flex:1"></span>
           <input data-act="wb.search" id="wb-search" value="${esc(app.state.wbQuery || "")}" placeholder="${esc(app.t("wb.search_ph"))}" aria-label="${esc(app.t("wb.search_ph"))}" style="min-width:240px">
-          <button data-act="wb.fit" title="${esc(app.t("wb.fit"))}">⤢ <span>${esc(app.t("wb.fit"))}</span></button>
-          <button data-act="wb.lasso" class="${app.state.lasso ? "on" : ""}" title="${esc(app.t("wb.lasso"))}">◌ <span>${esc(app.t("wb.lasso"))}</span></button>
-          <button data-act="wb.add_menu">＋ ${esc(app.t("action.add"))}</button>
+          <button data-act="wb.fit" title="${esc(app.t("wb.fit"))}" aria-label="${esc(app.t("wb.fit"))}">⤢</button>
+          <button data-act="wb.lasso" class="${app.state.lasso ? "on" : ""}" title="${esc(app.t("wb.lasso"))}" aria-label="${esc(app.t("wb.lasso"))}">◌</button>
+          <button data-act="wb.add_menu" title="${esc(app.t("action.add"))}" aria-label="${esc(app.t("action.add"))}">＋</button>
         </div>
         <div style="flex:1;position:relative;min-height:0" id="wb-stage">${body}</div>
       </div>`;

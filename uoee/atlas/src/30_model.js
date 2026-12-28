@@ -34,7 +34,13 @@ export function emptyModel(options) {
     label: opts.label || "Новая модель",
     source: opts.source || "user",
     createdAt: opts.createdAt || "1970-01-01T00:00:00.000Z",
-    ns: opts.ns ? { ...opts.ns } : {},
+    ns: {
+      rdfs: "http://www.w3.org/2000/01/rdf-schema#",
+      owl: "http://www.w3.org/2002/07/owl#",
+      xsd: "http://www.w3.org/2001/XMLSchema#",
+      ex: "http://example.org/atlas#",
+      ...(opts.ns || {}),
+    },
     entities: {},
     relations: [],
     extras: [],
@@ -268,7 +274,7 @@ export class Store {
     if (result && result.ok === false) return result;
     this.undoStack.push(cmd);
     this.redoStack.length = 0;
-    this.history.push({ name: cmd.name, at: cmd.meta.at || null, seq: this.history.length + 1 });
+    this.history.push({ name: cmd.name, at: (cmd.meta && cmd.meta.at) || null, seq: this.history.length + 1 });
     if (this.history.length > 200) this.history.shift();
     this.model.revision = (this.model.revision || 1) + 1;
     this.emit("run");

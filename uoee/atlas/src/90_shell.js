@@ -322,7 +322,8 @@ export class App {
   renderPassport() {
     const host = document.getElementById("passport");
     if (!host) return;
-    const open = this.state.ppOpen && this.state.selection.length;
+    this.state.selection = this.state.selection.filter((iri) => this.model && this.model.entities[iri]);
+    const open = this.state.ppOpen && this.state.selection.length > 0;
     host.classList.toggle("hidden", !open);
     if (!open) { host.innerHTML = ""; return; }
     host.innerHTML = passportHtml(this, this.state.selection[this.state.selection.length - 1]);
@@ -506,7 +507,7 @@ export class App {
   installPack(packId) {
     const pack = this.library.find((item) => item.id === packId);
     if (!pack) return;
-    const model = this.model || modelFromPack(pack, { lang: this.lang });
+    const model = this.model || this.uniqueModel(modelFromPack(pack, { lang: this.lang }));
     if (!this.model) {
       this.models = [...this.models, model];
       this.state.modelId = model.id;
@@ -519,6 +520,19 @@ export class App {
     this.runCommand(cmdMergeModel(merged, `${pack.id}-${Date.now()}`));
     this.toast(`${this.t("toast.installed")}: ${pack.title} · ${fmtNum(pack.terms.length)}`, "info");
     this.go("workbench");
+  }
+
+  uniqueModel(model) {
+    if (!this.models.some((item) => item.id === model.id)) return model;
+    let counter = 2;
+    const base = model.id;
+    let candidate = `${base}-${counter}`;
+    while (this.models.some((item) => item.id === candidate)) {
+      counter += 1;
+      candidate = `${base}-${counter}`;
+    }
+    model.id = candidate;
+    return model;
   }
 
   takeSnapshot() {

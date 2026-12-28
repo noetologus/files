@@ -237,15 +237,16 @@ function parseTurtle(text, options) {
     if (token.type === "directive") {
       next();
       const isPrefix = token.value === "prefix";
-      const nameToken = next();
-      let iriToken = next();
-      if (!isPrefix && iriToken && iriToken.type === "punct" && iriToken.value === "<") iriToken = next();
-      if (isPrefix && nameToken && nameToken.type === "pname" && iriToken) {
-        const prefix = nameToken.prefix;
-        const iri = iriToken.value;
-        ns[prefix] = /[#/]$/.test(iri) ? iri : iri + (iri.includes("#") ? "" : "#");
-      } else if (!isPrefix && iriToken) {
-        base = iriToken.value;
+      if (isPrefix) {
+        const nameToken = next();
+        const iriToken = next();
+        if (nameToken && nameToken.type === "pname" && iriToken && iriToken.type === "iri") {
+          const iri = iriToken.value;
+          ns[nameToken.prefix] = /[#/]$/.test(iri) ? iri : `${iri}#`;
+        }
+      } else {
+        const iriToken = next();
+        if (iriToken && iriToken.type === "iri") base = iriToken.value;
       }
       const dot = peek();
       if (dot && dot.type === "punct" && dot.value === ".") next();
@@ -369,7 +370,13 @@ const KIND_TYPES = {
 /** Сериализация модели в Turtle. */
 export function toTurtle(model) {
   const lines = [];
-  const ns = { ...model.ns };
+  const ns = {
+    rdf: "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    rdfs: "http://www.w3.org/2000/01/rdf-schema#",
+    owl: "http://www.w3.org/2002/07/owl#",
+    xsd: "http://www.w3.org/2001/XMLSchema#",
+    ...model.ns,
+  };
   const used = new Set();
   const prefixFor = (iri) => {
     const base = nsOf(iri);

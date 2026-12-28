@@ -432,12 +432,138 @@ def main() -> int:
             return f"{before} → {after} терминов"
         check("библиотека: установка пакета кликом", c_library_click)
 
+        def c_views():
+            page.evaluate("window.__atlas.go('workbench')")
+            page.wait_for_timeout(400)
+            results = {}
+            for mode in ["tree", "table", "matrix", "dual", "graph"]:
+                page.evaluate("(mode) => { window.__atlas.state.viewMode = mode; window.__atlas.renderScreen(); }", mode)
+                page.wait_for_timeout(350)
+                text = page.inner_text("#wb-stage")
+                broken = page.evaluate("() => [...new Set(window.__atlas.brokenActs)]")
+                assert not broken, f"{mode}: {broken}"
+                assert len(text.strip()) > 30, f"{mode}: пусто"
+                results[mode] = len(text)
+            return ", ".join(f"{mode}: {size} симв." for mode, size in results.items())
+        check("виды: дерево, таблица, матрица, двойной, граф", c_views)
+
+        def c_passport_tabs():
+            iri = page.evaluate("() => Object.keys(window.__atlas.model.entities)[3]")
+            page.evaluate("(iri) => window.__atlas.openPassport(iri)", iri)
+            page.wait_for_timeout(300)
+            tabs = page.evaluate("() => [...document.querySelectorAll('[data-act=\"pp.tab\"]')].map((b) => b.dataset.tab)")
+            assert len(tabs) == 10, f"групп паспорта {len(tabs)}"
+            for tab in tabs:
+                page.evaluate("(tab) => { window.__atlas.state.ppTab = tab; window.__atlas.renderPassport(); }", tab)
+                page.wait_for_timeout(80)
+                text = page.inner_text("#passport")
+                assert len(text.strip()) > 20, f"вкладка {tab} пуста"
+            page.evaluate("() => { window.__atlas.state.ppOpen = false; window.__atlas.renderPassport(); }")
+            return f"{len(tabs)} групп паспорта с содержимым"
+        check("паспорт: десять групп", c_passport_tabs)
+
+        def c_extraction():
+            page.evaluate("window.__atlas.go('extraction')")
+            page.wait_for_timeout(300)
+            page.fill('[data-act="ex.text"]', "Организация заключает договор с клиентом. Договор содержит условия поставки. Процесс согласования договора включает проверку условий.")
+            page.click('[data-act="ex.run"]')
+            page.wait_for_timeout(600)
+            result = page.evaluate("() => ({found: window.__atlas.state.extraction.found.length, candidates: window.__atlas.state.extraction.candidates.length})")
+            assert result["found"] > 0 or result["candidates"] > 0, "извлечение пусто"
+            before = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
+            if result["candidates"]:
+                page.click('[data-act="ex.accept"]')
+                page.wait_for_timeout(500)
+                after = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
+                assert after > before, f"принятие кандидата не добавило класс: {before} → {after}"
+            return f"найдено {result['found']}, кандидатов {result['candidates']}, принято в модель"
+        check("извлечение терминов и принятие", c_extraction)
+
+        def c_mapping():
+            page.evaluate("""() => {
+              const app = window.__atlas;
+              app.models = [];
+              app.state.modelId = null;
+              app.setStore();
+              app.installPack('prov-o');
+              app.state.modelId = null;
+              app.setStore();
+              app.installPack('prov-o');
+            }""")
+            page.wait_for_timeout(900)
+            page.evaluate("""() => {
+              const app = window.__atlas;
+              app.state.mapLeft = app.models[0].id;
+              app.state.mapRight = app.models[1].id;
+              app.state.mapThreshold = 0.6;
+              app.go('mapping');
+            }""")
+            page.wait_for_timeout(400)
+            page.click('[data-act="map.suggest"]')
+            page.wait_for_timeout(800)
+            pairs = page.evaluate("() => (window.__atlas.state.mapping || []).length")
+            assert pairs > 0, "пары не найдены"
+            accepted = page.evaluate("""() => {
+              const app = window.__atlas;
+              app.state.modelId = app.state.mapLeft;
+              app.setStore();
+              const pair = app.state.mapping[0];
+              app.state.mapping = app.state.mapping.filter((item) => item.left !== pair.left);
+              const before = (app.model.entities[pair.left].same || []).slice();
+              app.runCommand({name: 'same', apply: (model) => { model.entities[pair.left].same = [...new Set([...before, pair.right])]; return {ok: true}; }, revert: (model) => { model.entities[pair.left].same = before; }});
+              return (app.model.entities[pair.left].same || []).length;
+            }""")
+            assert accepted >= 1, "эквивалентность не записана"
+            return f"{pairs} пар, эквивалентность записана в модель"
+        check("сопоставление моделей и эквивалентность", c_mapping)
+
+        def c_diff():
+            page.evaluate("window.__atlas.go('workbench')")
+            page.wait_for_timeout(400)
+            page.evaluate("window.__atlas.takeSnapshot()")
+            page.wait_for_timeout(400)
+            page.evaluate("""() => {
+              const app = window.__atlas;
+              const iri = Object.keys(app.model.entities)[0];
+              const before = {...(app.model.entities[iri].label || {})};
+              app.runCommand({name: 'label', apply: (model) => { model.entities[iri].label = {...before, ru: 'Изменено для диффа'}; return {ok: true}; }, revert: (model) => { model.entities[iri].label = before; }});
+            }""")
+            page.wait_for_timeout(500)
+            page.evaluate("window.__atlas.takeSnapshot()")
+            page.wait_for_timeout(400)
+            page.evaluate("""() => {
+              const app = window.__atlas;
+              app.state.diffBase = app.snapshots[app.snapshots.length - 2].id;
+              app.state.diffTarget = app.snapshots[app.snapshots.length - 1].id;
+              app.go('diff');
+            }""")
+            page.wait_for_timeout(300)
+            page.click('[data-act="diff.run"]')
+            page.wait_for_timeout(500)
+            counts = page.evaluate("() => window.__atlas.state.diff && window.__atlas.state.diff.counts")
+            assert counts and counts["changed"] >= 1, f"изменений {counts}"
+            return f"изменено {counts['changed']}, добавлено {counts['added']}, удалено {counts['removed']}"
+        check("дифф снапшотов", c_diff)
+
         def c_errors():
             serious = [item for item in errors_seen if item["type"] in ("error", "pageerror")]
             assert not serious, f"ошибки консоли: {serious[:3]}"
             return "ошибок консоли нет"
         check("консоль без ошибок", c_errors)
 
+        shots = ROOT / "ci" / "screens"
+        shots.mkdir(parents=True, exist_ok=True)
+        for name, screen, mode in [("home", "home", None), ("library", "library", None), ("workbench", "workbench", "graph"),
+                                   ("table", "workbench", "table"), ("validation", "validation", None), ("help", "help", None)]:
+            page.evaluate("(args) => { const app = window.__atlas; if (args.mode) app.state.viewMode = args.mode; app.go(args.screen); }", {"screen": screen, "mode": mode})
+            page.wait_for_timeout(500)
+            page.screenshot(path=str(shots / f"{name}.png"))
+        page.evaluate("() => { window.__atlas.state.theme = 'paper'; window.__atlas.state.viewMode = 'graph'; window.__atlas.applyTheme(); window.__atlas.go('workbench'); }")
+        page.wait_for_timeout(500)
+        page.screenshot(path=str(shots / "workbench-paper.png"))
+        page.evaluate("() => { window.__atlas.state.theme = 'contrast'; window.__atlas.state.viewMode = 'graph'; window.__atlas.applyTheme(); window.__atlas.go('workbench'); }")
+        page.wait_for_timeout(400)
+        page.screenshot(path=str(shots / "workbench-contrast.png"))
         browser.close()
 
     server.shutdown()

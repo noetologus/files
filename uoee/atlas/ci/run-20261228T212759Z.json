@@ -1,0 +1,184 @@
+{
+ "schema": "uoee.atlas.gate/2.0",
+ "at": "2026-12-28T21:27:59+00:00",
+ "build": {
+  "bytes": 2409626,
+  "sha256": "db342a2262ddcd201eeb18ba56796efe66a186f39a0a1ebc8b325d484c948482"
+ },
+ "checks": [
+  {
+   "name": "загрузка: непустая среда за бюджет",
+   "ok": true,
+   "detail": "boot 50 ms, библиотека 20 пакетов",
+   "ms": 5.4
+  },
+  {
+   "name": "офлайн: загрузка из file://",
+   "ok": true,
+   "detail": "file:// работает без сервера",
+   "ms": 1364.0
+  },
+  {
+   "name": "экраны: все рендерятся без сырых ключей",
+   "ok": true,
+   "detail": "11 экранов без сырых ключей и мёртвых действий",
+   "ms": 1454.1
+  },
+  {
+   "name": "граф: узлы, рёбра, площадь холста",
+   "ok": true,
+   "detail": "100 узлов, 159 рёбер, холст 60.7%, раскладка 57 ms",
+   "ms": 1905.1
+  },
+  {
+   "name": "правка: инлайн и Ctrl+Z",
+   "ok": true,
+   "detail": "правка и отмена: «»",
+   "ms": 1382.2
+  },
+  {
+   "name": "удаление с отменой через toast",
+   "ok": true,
+   "detail": "100 → 99 → 100",
+   "ms": 961.8
+  },
+  {
+   "name": "персистентность: экран, вид, тема после перезагрузки",
+   "ok": true,
+   "detail": "восстановлено: тема, модель, вид k=1.02, 11 ms",
+   "ms": 2631.8
+  },
+  {
+   "name": "палитра команд",
+   "ok": true,
+   "detail": "Ctrl+K → библиотека",
+   "ms": 924.1
+  },
+  {
+   "name": "лассо",
+   "ok": true,
+   "detail": "выбрано 90 узлов",
+   "ms": 1346.3
+  },
+  {
+   "name": "усечение вида: панель и «показать все»",
+   "ok": true,
+   "detail": "2000 из 9274 → 9274 из 9274",
+   "ms": 13658.9
+  },
+  {
+   "name": "поиск: индекс на большой модели",
+   "ok": true,
+   "detail": "индекс 9274 терминов, p95 6.7 ms, попаданий 20",
+   "ms": 991.7
+  },
+  {
+   "name": "темы: контраст ≥ 4.5:1 в пяти темах",
+   "ok": true,
+   "detail": "dawn: 15.89; paper: 14.81; day: 14.88; dark: 16.58; contrast: 21 (минимум 14.67)",
+   "ms": 52.8
+  },
+  {
+   "name": "цели нажатия ≥ 32 px",
+   "ok": true,
+   "detail": "все цели ≥ 32 px",
+   "ms": 13.9
+  },
+  {
+   "name": "доступность: роли, фокус, aria-live",
+   "ok": true,
+   "detail": "role=application, tabindex, aria-live, подписи у иконок",
+   "ms": 1.4
+  },
+  {
+   "name": "экспорт: round-trip и скачивание",
+   "ok": true,
+   "detail": "round-trip чистый, файл пример_-библиотека.ttl (2354693 B)",
+   "ms": 1364.5
+  },
+  {
+   "name": "валидация: нарушения и переход",
+   "ok": true,
+   "detail": "7592 нарушений, переход к элементу работает",
+   "ms": 2661.4
+  },
+  {
+   "name": "самопроверка среды в браузере",
+   "ok": true,
+   "detail": "9 самопроверок в браузере",
+   "ms": 515.4
+  },
+  {
+   "name": "клавиатура",
+   "ok": true,
+   "detail": "? → справка, 0 → вписать",
+   "ms": 1646.8
+  },
+  {
+   "name": "библиотека: установка пакета кликом",
+   "ok": true,
+   "detail": "0 → 77 терминов",
+   "ms": 2728.3
+  },
+  {
+   "name": "виды: дерево, таблица, матрица, двойной, граф",
+   "ok": true,
+   "detail": "tree: 640 симв., table: 5029 симв., matrix: 1400 симв., dual: 5201 симв., graph: 171 симв.",
+   "ms": 2227.3
+  },
+  {
+   "name": "паспорт: десять групп",
+   "ok": true,
+   "detail": "10 групп паспорта с содержимым",
+   "ms": 1169.0
+  },
+  {
+   "name": "извлечение терминов и принятие",
+   "ok": true,
+   "detail": "найдено 0, кандидатов 3, принято в модель",
+   "ms": 1520.3
+  },
+  {
+   "name": "сопоставление моделей и эквивалентность",
+   "ok": false,
+   "detail": "AssertionError: пары не найдены",
+   "ms": 2192.0,
+   "trace": "Traceback (most recent call last):\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 42, in check\n    detail = fn()\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 505, in c_mapping\n    assert pairs > 0, \"пары не найдены\"\n           ^^^^^^^^^\nAssertionError: пары не найдены\n"
+  },
+  {
+   "name": "дифф снапшотов",
+   "ok": false,
+   "detail": "Error: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'at')\n    at Store.run (http://127.0.0.1:38855/uoee-atlas.html:1237:54)\n    at App.runCommand (http://127.0.0.1:38855/uoee-atlas.html:3747:31)\n    at eval (eval at evaluate (:377:30), <anonymous>:5:19)\n    at UtilityScript.evaluate (<anonymous>:384:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+   "ms": 837.6,
+   "trace": "Traceback (most recent call last):\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 42, in check\n    detail = fn()\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 525, in c_diff\n    page.evaluate(\"\"\"() => {\n    ~~~~~~~~~~~~~^^^^^^^^^^^\n      const app = window.__atlas;\n      ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n      app.runCommand({name: 'label', apply: (model) => { model.entities[iri].label = {...before, ru: 'Изменено для диффа'}; return {ok: true}; }, revert: (model) => { model.entities[iri].label = before; }});\n      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    }\"\"\")\n    ^^^^^\nplaywright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'at')\n    at Store.run (http://127.0.0.1:38855/uoee-atlas.html:1237:54)\n    at App.runCommand (http://127.0.0.1:38855/uoee-atlas.html:3747:31)\n    at eval (eval at evaluate (:377:30), <anonymous>:5:19)\n    at UtilityScript.evaluate (<anonymous>:384:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)\n"
+  },
+  {
+   "name": "консоль без ошибок",
+   "ok": true,
+   "detail": "ошибок консоли нет",
+   "ms": 0.0
+  }
+ ],
+ "passed": 23,
+ "failed": 2,
+ "budget": {
+  "boot": 2000,
+  "hydrate": 2000,
+  "layout": 400,
+  "frame": 16,
+  "search": 120
+ },
+ "measured": {
+  "boot": 50,
+  "hydrate": 11,
+  "share": 60.7,
+  "layout": 57,
+  "frame": 0.8,
+  "search": 6.7
+ },
+ "unverified": [
+  "совместимость с Firefox/Safari не измерялась (гейт использует chromium)",
+  "мобильные жесты (pinch) не измерялись",
+  "печать в PDF не проверялась"
+ ]
+}

@@ -25,12 +25,13 @@ function problem(code, iri, extra) {
   };
 }
 
-function cycleNodes(model, predicateField) {
+function cycleNodes(model, predicateField, kinds) {
   const grey = new Set();
   const black = new Set();
   const offenders = new Set();
+  const allowed = (iri) => !kinds || kinds.includes(model.entities[iri]?.kind);
   const visit = (iri, path) => {
-    if (black.has(iri)) return;
+    if (black.has(iri) || !allowed(iri)) return;
     if (grey.has(iri)) {
       const start = path.indexOf(iri);
       for (const node of path.slice(start >= 0 ? start : 0)) offenders.add(node);
@@ -39,8 +40,10 @@ function cycleNodes(model, predicateField) {
     }
     grey.add(iri);
     path.push(iri);
-    for (const next of model.entities[iri]?.[predicateField] || []) {
-      if (model.entities[next]) visit(next, path);
+    const raw = model.entities[iri]?.[predicateField];
+    const next = raw == null ? [] : (Array.isArray(raw) ? raw : [raw]);
+    for (const target of next) {
+      if (model.entities[target]) visit(target, path);
     }
     path.pop();
     grey.delete(iri);
@@ -87,10 +90,10 @@ export function validate(model, options) {
     }
   }
 
-  for (const iri of cycleNodes(model, "sub")) problems.push(problem("V-L01", iri, { field: "sub" }));
-
-  const propertyCycle = cycleNodes(model, "inverse");
-  for (const iri of propertyCycle) problems.push(problem("V-L02", iri, { field: "inverse" }));
+  for (const iri of cycleNodes(model, "sub", ["class"])) problems.push(problem("V-L01", iri, { field: "sub" }));
+  for (const iri of cycleNodes(model, "sub", ["objectProperty", "datatypeProperty", "annotationProperty"])) {
+    problems.push(problem("V-L02", iri, { field: "sub" }));
+  }
 
   for (const entity of entities) {
     if (!(entity.disjoint || []).length) continue;
