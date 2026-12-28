@@ -1697,8 +1697,8 @@ _no enumerable exports_
 
 | export | signature |
 |---|---|
-| `full` | string "32.3.0" |
-| `text` | string "32.3" |
+| `full` | string "32.4.0" |
+| `text` | string "32.4" |
 
 ## `U.Validation`
 

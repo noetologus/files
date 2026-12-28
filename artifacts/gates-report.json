@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-28T20:41:34.115152+00:00",
+ "at": "2026-12-28T20:51:35.007748+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -54,13 +54,13 @@
    "gate": "complexity-owned",
    "status": "PASS",
    "rc": 0,
-   "detail": "COMPLEXITY RATCHET PASSED · owned 762 ≤ baseline 765 (vendor skipped 3, changed files 197, new debt 0)"
+   "detail": "COMPLEXITY RATCHET PASSED · owned 762 ≤ baseline 765 (vendor skipped 3, changed files 199, new debt 0)"
   },
   {
    "gate": "dist-parity",
    "status": "PASS",
    "rc": 0,
-   "detail": "DIST PARITY PASSED · 12 named modules, 344 referenced assets, fresh build identical · dist manifest 926275aaa97f"
+   "detail": "DIST PARITY PASSED · 12 named modules, 344 referenced assets, fresh build identical · dist manifest b9da7c852b41"
   },
   {
    "gate": "error-codes",
@@ -108,7 +108,7 @@
    "gate": "v32-cal",
    "status": "PASS",
    "rc": 0,
-   "detail": "8 passed in 0.30s"
+   "detail": "8 passed in 0.31s"
   },
   {
    "gate": "dead-button",
@@ -144,7 +144,7 @@
    "gate": "version-parity",
    "status": "PASS",
    "rc": 0,
-   "detail": "VERSION PARITY PASSED · 32.3.0 (release v32)"
+   "detail": "VERSION PARITY PASSED · 32.4.0 (release v32)"
   },
   {
    "gate": "coverage",
@@ -156,7 +156,7 @@
    "gate": "build-manifest",
    "status": "PASS",
    "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 836 files · 32.3.0"
+   "detail": "BUILD MANIFEST CHECK PASSED · 836 files · 32.4.0"
   },
   {
    "gate": "lint",
@@ -222,7 +222,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 199 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 194 ms"
   },
   {
    "gate": "audit-static",
