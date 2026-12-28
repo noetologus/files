@@ -296,6 +296,7 @@ export class App {
       },
       onFrame: (info) => {
         this.state.diag.frame = Math.round(info.ms * 10) / 10;
+        this.state.diag.labels = info.labels;
         const box = document.getElementById("hud-counts");
         if (box) box.innerHTML = `<b>${fmtNum(info.nodesInFrame)}</b> ${esc(this.t("wb.hud_nodes"))} · <b>${fmtNum(info.edges)}</b> ${esc(this.t("wb.hud_edges"))}`;
       },
@@ -384,6 +385,42 @@ export class App {
       <table><tbody>${rows}</tbody></table>`;
   }
 
+  /** Фильтры вида: скрытые виды и режим фокуса на выделении с соседями. */
+  allowedNode(iri) {
+    const model = this.model;
+    if (!model) return false;
+    const entity = model.entities[iri];
+    if (!entity) return false;
+    const filters = this.state.filters || {};
+    if (filters.kinds && filters.kinds[entity.kind] === false) return false;
+    if (!filters.focus) return true;
+    const selection = this.state.selection || [];
+    if (!selection.length) return true;
+    if (selection.includes(iri)) return true;
+    const neighbours = this.neighbourhood(selection);
+    return neighbours.has(iri);
+  }
+
+  neighbourhood(selection) {
+    const model = this.model;
+    const result = new Set();
+    if (!model) return result;
+    for (const iri of selection) {
+      const entity = model.entities[iri];
+      if (!entity) continue;
+      for (const target of [...(entity.sub || []), ...(entity.domain || []), ...(entity.range || []), ...(entity.same || [])]) result.add(target);
+      for (const relation of model.relations || []) {
+        if (relation.s === iri) result.add(relation.o);
+        if (relation.o === iri) result.add(relation.s);
+      }
+      for (const other of Object.values(model.entities)) {
+        if ((other.sub || []).includes(iri) || (other.same || []).includes(iri)) result.add(other.iri);
+      }
+    }
+    for (const iri of selection) result.delete(iri);
+    return result;
+  }
+
   currentLayout() {
     const model = this.model;
     if (!model) return { positions: {}, nodes: [], edges: [], hidden: 0 };
@@ -395,6 +432,7 @@ export class App {
     const layout = layoutModel(model, {
       width: Math.max(640, rect.width || 1000), height: Math.max(420, rect.height || 640),
       maxNodes: this.state.maxNodes || 2000, clock: () => performance.now(), budgetMs: 400,
+      allow: (iri) => this.allowedNode(iri),
     });
     this.state.diag.layout = Math.round(performance.now() - started);
     this.layoutCache = { key, layout };

@@ -154,6 +154,16 @@ export const SCREENS = {
           <button data-act="wb.fit" title="${esc(app.t("wb.fit"))}" aria-label="${esc(app.t("wb.fit"))}">⤢</button>
           <button data-act="wb.lasso" class="${app.state.lasso ? "on" : ""}" title="${esc(app.t("wb.lasso"))}" aria-label="${esc(app.t("wb.lasso"))}">◌</button>
           <button data-act="wb.add_menu" title="${esc(app.t("action.add"))}" aria-label="${esc(app.t("action.add"))}">＋</button>
+          <details id="filters"><summary>${esc(app.t("wb.filters"))}</summary>
+            <div class="fbox">
+              ${KIND_ORDER.map((kind) => `<label class="chk"><input type="checkbox" data-act="wb.filter" data-kind="${kind}" ${app.state.filters && app.state.filters.kinds && app.state.filters.kinds[kind] === false ? "" : "checked"}> ${esc(app.t("kind." + kind))}</label>`).join("")}
+              <label class="chk"><input type="checkbox" data-act="wb.focus" ${app.state.filters && app.state.filters.focus ? "checked" : ""}> ${esc(app.t("wb.focus"))}</label>
+              <div class="row" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+                <button data-act="wb.neighbors">${esc(app.t("wb.neighbors"))}</button>
+                <button data-act="wb.delete_selection" class="danger">${esc(app.t("wb.delete_selection"))}</button>
+              </div>
+            </div>
+          </details>
         </div>
         <div style="flex:1;position:relative;min-height:0" id="wb-stage">${body}</div>
       </div>`;

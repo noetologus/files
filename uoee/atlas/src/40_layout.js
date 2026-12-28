@@ -29,7 +29,8 @@ export function layoutModel(model, options) {
   const iterations = opts.iterations || 220;
   const seed = opts.seed || hash32(Object.keys(model.entities || {}).join("|"));
   const started = opts.clock ? opts.clock() : 0;
-  const all = Object.keys(model.entities || {}).sort();
+  const allowed = typeof opts.allow === "function" ? opts.allow : () => true;
+  const all = Object.keys(model.entities || {}).sort().filter((iri) => allowed(iri));
   const nodes = all.slice(0, maxNodes);
   const index = new Map(nodes.map((iri, position) => [iri, position]));
   const random = rng(seed || 1);

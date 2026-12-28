@@ -1,0 +1,208 @@
+{
+ "schema": "uoee.atlas.gate/2.0",
+ "at": "2026-12-28T21:37:25+00:00",
+ "build": {
+  "bytes": 2415577,
+  "sha256": "2f08ef228b757d730ff1e0c57fe0534a8d520636ae1c7afdb5a518db1cfe813f"
+ },
+ "checks": [
+  {
+   "name": "загрузка: непустая среда за бюджет",
+   "ok": true,
+   "detail": "boot 47 ms, библиотека 20 пакетов",
+   "ms": 5.4
+  },
+  {
+   "name": "офлайн: загрузка из file://",
+   "ok": true,
+   "detail": "file:// работает без сервера",
+   "ms": 1370.4
+  },
+  {
+   "name": "экраны: все рендерятся без сырых ключей",
+   "ok": true,
+   "detail": "11 экранов без сырых ключей и мёртвых действий",
+   "ms": 1450.9
+  },
+  {
+   "name": "граф: узлы, рёбра, площадь холста",
+   "ok": true,
+   "detail": "100 узлов, 159 рёбер, холст 60.7%, раскладка 41 ms",
+   "ms": 1889.7
+  },
+  {
+   "name": "правка: инлайн и Ctrl+Z",
+   "ok": true,
+   "detail": "правка и отмена: «»",
+   "ms": 1391.0
+  },
+  {
+   "name": "удаление с отменой через toast",
+   "ok": true,
+   "detail": "100 → 99 → 100",
+   "ms": 989.8
+  },
+  {
+   "name": "персистентность: экран, вид, тема после перезагрузки",
+   "ok": true,
+   "detail": "восстановлено: тема, модель, вид k=1.02, 8 ms",
+   "ms": 2629.3
+  },
+  {
+   "name": "палитра команд",
+   "ok": true,
+   "detail": "Ctrl+K → библиотека",
+   "ms": 939.7
+  },
+  {
+   "name": "лассо",
+   "ok": true,
+   "detail": "выбрано 90 узлов",
+   "ms": 1370.6
+  },
+  {
+   "name": "усечение вида: панель и «показать все»",
+   "ok": true,
+   "detail": "2000 из 9274 → 9274 из 9274",
+   "ms": 13676.9
+  },
+  {
+   "name": "поиск: индекс на большой модели",
+   "ok": true,
+   "detail": "индекс 9274 терминов, p95 7.9 ms, попаданий 20",
+   "ms": 1013.1
+  },
+  {
+   "name": "темы: контраст ≥ 4.5:1 в пяти темах",
+   "ok": true,
+   "detail": "dawn: 15.89; paper: 14.81; day: 14.88; dark: 16.58; contrast: 21 (минимум 14.67)",
+   "ms": 57.8
+  },
+  {
+   "name": "цели нажатия ≥ 32 px",
+   "ok": true,
+   "detail": "все цели ≥ 32 px",
+   "ms": 15.5
+  },
+  {
+   "name": "доступность: роли, фокус, aria-live",
+   "ok": true,
+   "detail": "role=application, tabindex, aria-live, подписи у иконок",
+   "ms": 2.8
+  },
+  {
+   "name": "экспорт: round-trip и скачивание",
+   "ok": true,
+   "detail": "round-trip чистый, файл пример_-библиотека.ttl (2349444 B)",
+   "ms": 1391.2
+  },
+  {
+   "name": "валидация: нарушения и переход",
+   "ok": true,
+   "detail": "7592 нарушений, переход к элементу работает",
+   "ms": 2685.5
+  },
+  {
+   "name": "самопроверка среды в браузере",
+   "ok": true,
+   "detail": "9 самопроверок в браузере",
+   "ms": 529.5
+  },
+  {
+   "name": "клавиатура",
+   "ok": true,
+   "detail": "? → справка, 0 → вписать",
+   "ms": 1646.3
+  },
+  {
+   "name": "библиотека: установка пакета кликом",
+   "ok": true,
+   "detail": "0 → 77 терминов",
+   "ms": 2714.7
+  },
+  {
+   "name": "виды: дерево, таблица, матрица, двойной, граф",
+   "ok": true,
+   "detail": "tree: 640 симв., table: 5029 симв., matrix: 1400 симв., dual: 5201 симв., graph: 171 симв.",
+   "ms": 2226.6
+  },
+  {
+   "name": "паспорт: десять групп",
+   "ok": true,
+   "detail": "10 групп паспорта с содержимым",
+   "ms": 1155.0
+  },
+  {
+   "name": "извлечение терминов и принятие",
+   "ok": true,
+   "detail": "найдено 0, кандидатов 3, принято в модель",
+   "ms": 1504.7
+  },
+  {
+   "name": "сопоставление моделей и эквивалентность",
+   "ok": true,
+   "detail": "80 пар, эквивалентность записана в модель",
+   "ms": 2311.4
+  },
+  {
+   "name": "дифф снапшотов",
+   "ok": true,
+   "detail": "изменено 1, добавлено 0, удалено 0",
+   "ms": 2648.4
+  },
+  {
+   "name": "фильтры вида и фокус на выделении",
+   "ok": true,
+   "detail": "95 узлов → фильтр индивидов 94 → фокус 1",
+   "ms": 3279.5
+  },
+  {
+   "name": "групповое удаление и отмена",
+   "ok": false,
+   "detail": "TimeoutError: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-act=\\\"wb.neighbors\\\"]\")\n    - locator resolved to <button data-act=\"wb.neighbors\">Выделить соседей</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    58 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n",
+   "ms": 30951.4,
+   "trace": "Traceback (most recent call last):\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 42, in check\n    detail = fn()\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 573, in c_bulk_delete\n    page.click('[data-act=\"wb.neighbors\"]')\n    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nplaywright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"[data-act=\\\"wb.neighbors\\\"]\")\n    - locator resolved to <button data-act=\"wb.neighbors\">Выделить соседей</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    58 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n\n"
+  },
+  {
+   "name": "бюджет подписей графа",
+   "ok": true,
+   "detail": "95 подписей при 95 узлах (бюджет 120)",
+   "ms": 970.7
+  },
+  {
+   "name": "цели нажатия на узком экране ≥ 44 px",
+   "ok": false,
+   "detail": "AssertionError: цели меньше 44 px на 800 px: [{'act': 'bottom.tab', 'w': 111, 'h': 32}, {'act': 'bottom.tab', 'w': 92, 'h': 32}, {'act': 'bottom.tab', 'w': 85, 'h': 32}, {'act': 'bottom.tab', 'w': 70, 'h': 32}, {'act': 'bottom.tab', 'w': 60, 'h': 32}]",
+   "ms": 1370.2,
+   "trace": "Traceback (most recent call last):\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 42, in check\n    detail = fn()\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 615, in c_mobile_targets\n    assert not small, f\"цели меньше 44 px на 800 px: {small}\"\n           ^^^^^^^^^\nAssertionError: цели меньше 44 px на 800 px: [{'act': 'bottom.tab', 'w': 111, 'h': 32}, {'act': 'bottom.tab', 'w': 92, 'h': 32}, {'act': 'bottom.tab', 'w': 85, 'h': 32}, {'act': 'bottom.tab', 'w': 70, 'h': 32}, {'act': 'bottom.tab', 'w': 60, 'h': 32}]\n"
+  },
+  {
+   "name": "консоль без ошибок",
+   "ok": true,
+   "detail": "ошибок консоли нет",
+   "ms": 0.0
+  }
+ ],
+ "passed": 27,
+ "failed": 2,
+ "budget": {
+  "boot": 2000,
+  "hydrate": 2000,
+  "layout": 400,
+  "frame": 16,
+  "search": 120
+ },
+ "measured": {
+  "boot": 47,
+  "hydrate": 8,
+  "share": 60.7,
+  "layout": 41,
+  "frame": 0.7,
+  "search": 7.9
+ },
+ "unverified": [
+  "совместимость с Firefox/Safari не измерялась (гейт использует chromium)",
+  "мобильные жесты (pinch) не измерялись",
+  "печать в PDF не проверялась"
+ ]
+}

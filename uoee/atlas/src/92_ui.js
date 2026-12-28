@@ -358,6 +358,35 @@ ACTS["wb.search"] = function (event, element) {
   const hits = searchIndex(this.currentIndex(), this.state.wbQuery, 1);
   if (hits.length && this.graph) { this.graph.centerOn(hits[0].iri); this.graph.setSelection([hits[0].iri]); }
 };
+ACTS["wb.filter"] = function (event, element) {
+  const kind = element.dataset.kind;
+  this.state.filters = this.state.filters || { kinds: {}, focus: false };
+  this.state.filters.kinds[kind] = element.checked;
+  this.layoutCache = { key: "", layout: null };
+  this.renderScreen();
+};
+ACTS["wb.focus"] = function (event, element) {
+  this.state.filters = this.state.filters || { kinds: {}, focus: false };
+  this.state.filters.focus = element.checked;
+  this.layoutCache = { key: "", layout: null };
+  this.renderScreen();
+};
+ACTS["wb.neighbors"] = function () {
+  if (!this.state.selection.length) { this.toast(this.t("wb.no_selection"), "warn"); return; }
+  const neighbours = this.neighbourhood(this.state.selection);
+  this.state.selection = [...this.state.selection, ...neighbours];
+  this.render();
+  this.toast(`${this.t("wb.hud_sel")}: ${this.state.selection.length}`, "info");
+};
+ACTS["wb.delete_selection"] = function () {
+  const selection = [...this.state.selection];
+  if (!selection.length) { this.toast(this.t("wb.no_selection"), "warn"); return; }
+  for (const iri of selection) this.runCommand(cmdRemoveEntity(iri));
+  this.state.selection = [];
+  this.state.ppOpen = false;
+  this.toast(`${this.t("toast.deleted")}: ${selection.length}`, "info", { action: this.t("toast.undo"), run: () => { for (let i = 0; i < selection.length; i += 1) this.store.undo(); } });
+  this.render();
+};
 ACTS["wb.fit"] = function () { if (this.graph) this.graph.fit(); };
 ACTS["wb.lasso"] = function () {
   this.state.lasso = !this.state.lasso;

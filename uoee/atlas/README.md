@@ -24,7 +24,7 @@ xdg-open dist/uoee-atlas.html        # или просто открыть фай
 ```bash
 node --test "tests/*.test.mjs"       # 43 юнит-теста, 120+ утверждений
 node tools/lint_atlas.mjs            # архитектура, реестр, i18n, размеры
-python3 tools/ux_gate.py             # 25 браузерных гейтов (chromium + Playwright)
+python3 tools/ux_gate.py             # 29 браузерных гейтов (chromium + Playwright)
 bash ci/gates.sh                     # всё вместе: L0–L7, отчёт ci/gates-*.json
 python3 tools/package_atlas.py       # release/uoee-atlas-2.0.0.zip
 ```
@@ -61,6 +61,8 @@ SKIP в провал.
 - Двойной щелчок по узлу — паспорт с инлайн-правкой метки; Enter применяет, Esc отменяет.
 - `Del` — удалить с toast «Отменить» (6 с).
 - Alt+протяжка — новая связь через редактор предиката.
+- Фильтры вида: скрыть вид целиком или включить фокус на выделении с соседями;
+  выделение соседей и групповое удаление с отменой.
 - `Ctrl+Z` / `Ctrl+Y` — отмена и повтор, `Ctrl+S` — снапшот, `?` — справка.
 
 ## Измерено гейтами (последний прогон)

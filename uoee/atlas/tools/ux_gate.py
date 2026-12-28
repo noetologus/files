@@ -197,7 +197,7 @@ def main() -> int:
             after = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
             assert after == before - 1, f"{before} → {after}"
             assert page.is_visible("#toasts .toast button"), "нет кнопки отмены в toast"
-            page.click("#toasts .toast button")
+            page.click("#toasts .toast:last-child button")
             page.wait_for_timeout(300)
             back = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
             assert back == before, f"отмена удаления: {back}"
@@ -544,6 +544,79 @@ def main() -> int:
             assert counts and counts["changed"] >= 1, f"изменений {counts}"
             return f"изменено {counts['changed']}, добавлено {counts['added']}, удалено {counts['removed']}"
         check("дифф снапшотов", c_diff)
+
+        def c_filters():
+            page.evaluate("() => { const app = window.__atlas; app.state.filters = {kinds: {}, focus: false}; app.state.maxNodes = 0; app.layoutCache = {key: '', layout: null}; app.go('workbench'); }")
+            page.wait_for_timeout(700)
+            before = page.evaluate("() => ({nodes: window.__atlas.currentLayout().nodes.length, individuals: Object.values(window.__atlas.model.entities).filter((e) => e.kind === 'individual').length})")
+            page.evaluate("() => { const app = window.__atlas; app.state.filters = {kinds: {individual: false}, focus: false}; app.layoutCache = {key: '', layout: null}; app.renderScreen(); }")
+            page.wait_for_timeout(700)
+            after = page.evaluate("() => window.__atlas.currentLayout().nodes.length")
+            assert after == before["nodes"] - before["individuals"], f"фильтр индивидов: {before} → {after}"
+            page.evaluate("() => { const app = window.__atlas; app.state.filters = {kinds: {}, focus: false}; app.layoutCache = {key: '', layout: null}; app.graph.setSelection([Object.keys(app.model.entities)[0]]); }")
+            page.wait_for_timeout(400)
+            page.evaluate("() => { const app = window.__atlas; app.state.filters = {kinds: {}, focus: true}; app.layoutCache = {key: '', layout: null}; app.renderScreen(); }")
+            page.wait_for_timeout(700)
+            focus = page.evaluate("() => window.__atlas.currentLayout().nodes.length")
+            assert focus < before["nodes"], "фокус не сузил вид"
+            page.evaluate("() => { const app = window.__atlas; app.state.filters = {kinds: {}, focus: false}; app.layoutCache = {key: '', layout: null}; app.renderScreen(); }")
+            page.wait_for_timeout(600)
+            return f"{before['nodes']} узлов → фильтр индивидов {after} → фокус {focus}"
+        check("фильтры вида и фокус на выделении", c_filters)
+
+        def c_bulk_delete():
+            page.evaluate("() => { const app = window.__atlas; app.go('workbench'); }")
+            page.wait_for_timeout(500)
+            before = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
+            page.evaluate("() => { const app = window.__atlas; app.graph.setSelection(Object.keys(app.model.entities).slice(0, 3)); app.state.ppOpen = false; app.render(); }")
+            page.wait_for_timeout(400)
+            page.evaluate("() => { const filters = document.getElementById('filters'); if (filters) filters.open = true; }")
+            page.wait_for_timeout(150)
+            page.click('[data-act="wb.neighbors"]')
+            page.wait_for_timeout(500)
+            selected = page.evaluate("() => window.__atlas.state.selection.length")
+            assert selected >= 3, f"выделено {selected}"
+            page.evaluate("() => { const filters = document.getElementById('filters'); if (filters) filters.open = true; }")
+            page.wait_for_timeout(200)
+            page.click('[data-act="wb.delete_selection"]')
+            page.wait_for_timeout(600)
+            after = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
+            assert after == before - selected, f"удалено {before - after} из {selected}"
+            page.click("#toasts .toast:last-child button")
+            page.wait_for_timeout(800)
+            back = page.evaluate("() => Object.keys(window.__atlas.model.entities).length")
+            assert back == before, f"отмена вернула {back} из {before}"
+            return f"{before} → {after} → {back} (выделено {selected})"
+        check("групповое удаление и отмена", c_bulk_delete)
+
+        def c_labels_budget():
+            page.evaluate("() => { const app = window.__atlas; app.state.maxNodes = 0; app.layoutCache = {key: '', layout: null}; app.go('workbench'); }")
+            page.wait_for_timeout(900)
+            labels = page.evaluate("() => window.__atlas.state.diag.labels")
+            nodes = page.evaluate("() => window.__atlas.currentLayout().nodes.length")
+            assert labels is not None, "число подписей не измерено"
+            assert labels <= 121, f"подписей {labels} при {nodes} узлах — бюджет 120"
+            return f"{labels} подписей при {nodes} узлах (бюджет 120)"
+        check("бюджет подписей графа", c_labels_budget)
+
+        def c_mobile_targets():
+            mobile = context.new_page()
+            mobile.set_viewport_size({"width": 800, "height": 900})
+            mobile.goto(url, wait_until="load")
+            mobile.wait_for_timeout(1200)
+            small = mobile.evaluate("""() => {
+              const bad = [];
+              for (const element of document.querySelectorAll('#top button, #screen button, #bottom button')) {
+                const rect = element.getBoundingClientRect();
+                if (!rect.width || !rect.height) continue;
+                if (rect.height < 43 || rect.width < 43) bad.push({act: element.dataset.act, w: Math.round(rect.width), h: Math.round(rect.height)});
+              }
+              return bad.slice(0, 5);
+            }""")
+            mobile.close()
+            assert not small, f"цели меньше 44 px на 800 px: {small}"
+            return "на 800 px все цели ≥ 44 px"
+        check("цели нажатия на узком экране ≥ 44 px", c_mobile_targets)
 
         def c_errors():
             serious = [item for item in errors_seen if item["type"] in ("error", "pageerror")]
