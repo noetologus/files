@@ -215,6 +215,9 @@ py_gate "package manifest + coverage"  tools/package.py --check
 py_gate "archive completeness"         tools/archive-check.py
 py_gate "deploy tree links"           tools/deploy-site.py --check dist
 node_gate "deploy-check"             deploy-check.js
+# v32.4 R-1.2b: the deployed stand is the built tree byte for byte (root<->dist
+# manifest parity + deploy-check --live against artifacts/live-target.json).
+node_gate "live-parity"              live-parity.js
 py_gate "deploy tree fresh"           tools/deploy-fresh-check.py
 py_gate "embed bundle freshness" tools/build-embed.py --check
 

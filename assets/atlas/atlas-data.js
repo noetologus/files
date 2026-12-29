@@ -277,7 +277,7 @@
   (function walk(node, parent) {
     byId[node.id] = node;
     if (parent) parents[node.id] = parent;
-    if (node.type === "node" || node.type === "asset") nodes.push(node);
+    if (["node","asset"].includes(node.type)) nodes.push(node);
     (node.children || []).forEach(function (child) { walk(child, node); });
   })(tree, null);
 

@@ -105,7 +105,7 @@
   }
   function isDashscopeHost(value) {
     var h = hostOf(value);
-    return h === "dashscope-intl.aliyuncs.com" || h === "dashscope.aliyuncs.com";
+    return ["dashscope-intl.aliyuncs.com","dashscope.aliyuncs.com"].includes(h);
   }
   function str(v) { return String(v == null ? "" : v).trim(); }
   function num(v) { return typeof v === "number" && isFinite(v); }
@@ -134,8 +134,8 @@
     if (p && p.id === "deepseek" && /^https?:\/\/api\.deepseek\.com$/i.test(u)) u += "/v1";
     if (p && p.id === "openrouter" && /^https?:\/\/openrouter\.ai$/i.test(u)) u += "/api/v1";
     if (p && p.id === "gemini" && /^https?:\/\/generativelanguage\.googleapis\.com$/i.test(u)) u += "/v1beta";
-    if (p && (p.id === "qwen" || p.id === "qwen-token-plan") && /^https?:\/\/(dashscope-intl\.aliyuncs\.com|dashscope\.aliyuncs\.com|token-plan\.maas\.qwencloudapi\.com|token-plan\.maas\.qwencodeapi\.com)$/i.test(u)) u += "/compatible-mode/v1";
-    if (p && (p.id === "qwen" || p.id === "qwen-token-plan")) u = canonicalTokenPlan(u);
+    if (p && (["qwen","qwen-token-plan"].includes(p.id)) && /^https?:\/\/(dashscope-intl\.aliyuncs\.com|dashscope\.aliyuncs\.com|token-plan\.maas\.qwencloudapi\.com|token-plan\.maas\.qwencodeapi\.com)$/i.test(u)) u += "/compatible-mode/v1";
+    if (p && (["qwen","qwen-token-plan"].includes(p.id))) u = canonicalTokenPlan(u);
     return u;
   }
   function normalizeConfig(input) {
@@ -665,7 +665,7 @@
         hint: "The relay refused that host. Pass X-LLM-Target only for an allowlisted provider, or start the relay with RELAY_TARGET set to the Token Plan base." };
     }
     var text = str(message).toLowerCase();
-    if (status === 401 || status === 403) {
+    if ([401,403].includes(status)) {
       reason = "auth";
       hint = "Check the API key for this provider. A key saved for another provider returns 401 here.";
     } else if (status === 404) {
@@ -680,7 +680,7 @@
     } else if (status >= 500) {
       reason = "provider";
       hint = "The provider is failing; retry or switch provider.";
-    } else if (status === 400 || status === 422) {
+    } else if ([400,422].includes(status)) {
       if (/response_format|json_object|json mode/.test(text)) {
         reason = "json-mode";
         hint = "This endpoint rejects response_format; retry with prompt-only JSON.";
@@ -736,7 +736,7 @@
      once with that field removed is cheaper than asking the user to become an
      expert in every gateway's dialect. */
   function fallbackOptions(opts, error) {
-    if (!error || error.code !== "LLM-HTTP" || (error.status !== 400 && error.status !== 422)) return null;
+    if (!error || error.code !== "LLM-HTTP" || (![400,422].includes(error.status))) return null;
     var next = Object.assign({}, opts);
     if (error.reason === "json-mode") next.jsonMode = "prompt";
     else if (error.reason === "tokens-field") next.maxTokensField = opts.maxTokensField === "max_completion_tokens" ? "max_tokens" : "max_completion_tokens";
@@ -904,7 +904,7 @@
            the header. Probe that before reporting a network failure. */
         return listModels(c, { fetch: opts.fetch, timeoutMs: 10000 }).then(function (models) {
           var error = ping.error;
-          if (models && (models.status === 401 || models.status === 403)) {
+          if (models && ([401,403].includes(models.status))) {
             error = httpError(models.status, "", c);
             error.message = "The key was rejected by the provider's /models endpoint (the chat error is hidden by CORS).";
             error.hint = "Check the API key for this provider. A key saved for another provider returns 401 here.";
@@ -1022,7 +1022,7 @@
     var out = [];
     asArray(norm && norm.problems).forEach(function (p) { out.push({ code: p.code, construct: p.message, why: "schema" }); });
     asArray(norm && norm.diagnostics).forEach(function (d) {
-      if (d.code === "LLM-EVIDENCE" || d.code === "LLM-SORT") out.push({ code: d.code, construct: d.construct || "", why: d.message });
+      if (["LLM-EVIDENCE","LLM-SORT"].includes(d.code)) out.push({ code: d.code, construct: d.construct || "", why: d.message });
     });
     asArray(bank && bank.diagnostics).forEach(function (d) {
       if (d.dropped || d.code === "LLM-SYNTAX-REJECTED" || d.code === "LLM-DIM-MISMATCH") out.push({ code: d.code, construct: d.message, why: "bank gate" });

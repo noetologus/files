@@ -353,7 +353,7 @@
     var n = 0;
     (links || []).forEach(function (l) {
       if (!l) return;
-      var extra = Object.keys(l).filter(function (k) { return k !== "s" && k !== "t"; });
+      var extra = Object.keys(l).filter(function (k) { return !["s","t"].includes(k); });
       if (extra.length && /rel|type|kind|role|edge|link|weight|flow/i.test(extra.join(" "))) n++;
     });
     return n;

@@ -282,7 +282,7 @@
     Object.keys(analysis.bank.symbols).forEach(function (k) {
       var s = analysis.bank.symbols[k];
       if (k === x || k === y) return;
-      if (s.role !== "parameter" && s.role !== "independent") return;
+      if (!["parameter","independent"].includes(s.role)) return;
       params[k] = {
         label: s.label || k, min: s.min, max: s.max, step: s.step,
         value: s.value, unit: s.unit || "", group: s.source === "atlas" ? "Atlas" : "Bank", priority: 0.7

@@ -148,7 +148,7 @@
 
     var loadIds = [], elecHpIds = [], heatLoadIds = [], windIds = [], solarIds = [], battIds = [], gasIds = [], interIds = [], lineIds = [];
     model.components.forEach(function (c) {
-      if (c.type === "Wind" || c.type === "Solar") {
+      if (["Wind","Solar"].includes(c.type)) {
         var id = S(c, "p"), pmax = S(c, "p_max"), cf = S(c, "cf"), ds = String(c.params.dataset || "");
         addEq({ id: "eq_" + id, lhs: id, rhs: ds ? pmax + "*interp(\"" + ds + "\",t)" : pmax + "*" + cf, kind: "constitutive", origin: "component", provenance: prov("ontology", "constitutive", c.type + "." + c.id), assumptions: ds ? ["dataset:" + ds] : ["constant capacity factor"] });
         if (c.type === "Wind") windIds.push(id); else solarIds.push(id);

@@ -36,7 +36,7 @@
     Object.keys(bank.symbols || {}).forEach(function (k) {
       var s = bank.symbols[k];
       if (!s || s.given === true) return;
-      if (s.role === "parameter" || s.role === "unknown") out.push(k);
+      if (["parameter","unknown"].includes(s.role)) out.push(k);
     });
     return uniq(out);
   }
@@ -226,7 +226,7 @@
         if (!opts.values) {
           Object.keys(bank.symbols || {}).forEach(function (k) {
             var sy = bank.symbols[k];
-            if (sy && (sy.role === "parameter" || sy.role === "independent") && sy.value != null && isFinite(Number(sy.value))) operating[k] = Number(sy.value);
+            if (sy && (["parameter","independent"].includes(sy.role)) && sy.value != null && isFinite(Number(sy.value))) operating[k] = Number(sy.value);
           });
         }
         var sol = U.Propagation.run(bank, { values: operating, maxRounds: opts.maxRounds });

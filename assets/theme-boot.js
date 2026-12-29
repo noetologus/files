@@ -18,6 +18,6 @@
   }
   var root = document.documentElement;
   root.setAttribute("data-theme", saved);
-  root.setAttribute("data-theme-mode", saved === "paper" || saved === "arctic" || saved === "sand" || saved === "lilac" ? "light" : "dark");
+  root.setAttribute("data-theme-mode", ["paper","arctic","sand","lilac"].includes(saved) ? "light" : "dark");
   root.style.colorScheme = root.getAttribute("data-theme-mode");
 })();

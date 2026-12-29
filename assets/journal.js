@@ -202,7 +202,7 @@
       return d;
     }
 
-    if (op.op === "set" || op.op === "refine" || op.op === "calibrate") {
+    if (["set","refine","calibrate"].includes(op.op)) {
       var targets = op.op === "calibrate" ? (Array.isArray(op.targets) ? op.targets : [target]) : [target];
       targets.forEach(function (t) {
         var q = parseTarget(t);
@@ -224,7 +224,7 @@
             return;
           }
           record("comp:" + q.id + (q.param ? ".param:" + q.param : ""), fidelity, evidence);
-        } else if (q.kind === "eq" || q.kind === "obj" || q.kind === "decl") {
+        } else if (["eq","obj","decl"].includes(q.kind)) {
           var f = findFragmentAny(state, q.id);
           if (!f) { miss(); return; }
           if (typeof val === "string") {
@@ -431,7 +431,7 @@
        `remove` of a typo silently succeeds as a no-op and the journal records a
        change that never happened. Only kinds with a known resolver are checked, so
        an op against an opaque target keeps its old behaviour. */
-    if (op.op === "set" || op.op === "remove" || op.op === "refine" || op.op === "calibrate") {
+    if (["set","remove","refine","calibrate"].includes(op.op)) {
       var ref = parseTarget(op.target);
       if (ref) {
         var present =
@@ -477,7 +477,7 @@
     if (op.op === "layer" && ["create", "confirm", "rename", "archive"].indexOf(op.action) < 0) {
       d.push({ severity: "error", code: "IMPORT-INVALID", construct: op.action, why: "unknown layer action", unlock: "use create/confirm/rename/archive" });
     }
-    if ((op.op === "refine" || op.op === "calibrate") && (op.fidelity === "L2" || op.fidelity === "L3" || op.op === "calibrate")) {
+    if ((["refine","calibrate"].includes(op.op)) && (op.fidelity === "L2" || op.fidelity === "L3" || op.op === "calibrate")) {
       if (!op.evidence && !op.fitReport && !op.datasetHash) d.push({ severity: "error", code: "FIT-QUALITY", construct: op.target || "calibrate", why: "L2/L3 needs evidence", unlock: "attach a dataset or fit report" });
     }
     return d;

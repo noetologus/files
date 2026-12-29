@@ -2,16 +2,9 @@
   "schema": "u3ve.complexity/1.1",
   "maxComplexity": 15,
   "maxLines": 80,
-  "count": 403,
+  "count": 400,
   "vendorSkipped": 3,
   "top": [
-    {
-      "file": "assets/synth/problem.js",
-      "line": 580,
-      "name": "(anonymous)",
-      "complexity": 94,
-      "lines": 175
-    },
     {
       "file": "assets/engine/runtime-sim.js",
       "line": 213,
@@ -27,13 +20,6 @@
       "lines": 113
     },
     {
-      "file": "assets/ingest/ingest-latex.js",
-      "line": 369,
-      "name": "(anonymous)",
-      "complexity": 75,
-      "lines": 138
-    },
-    {
       "file": "assets/domain/ladder.js",
       "line": 15,
       "name": "evaluate",
@@ -44,22 +30,22 @@
       "file": "assets/mathesis/mathesis.js",
       "line": 166,
       "name": "assess",
-      "complexity": 75,
+      "complexity": 74,
       "lines": 53
-    },
-    {
-      "file": "assets/solver/solver-core.js",
-      "line": 1563,
-      "name": "certificate",
-      "complexity": 73,
-      "lines": 92
     },
     {
       "file": "assets/synth/unify.js",
       "line": 838,
       "name": "buildSystem",
-      "complexity": 72,
+      "complexity": 71,
       "lines": 125
+    },
+    {
+      "file": "assets/solver/solver-core.js",
+      "line": 1563,
+      "name": "certificate",
+      "complexity": 71,
+      "lines": 92
     },
     {
       "file": "assets/render/axis-basis.js",
@@ -69,11 +55,25 @@
       "lines": 56
     },
     {
+      "file": "assets/synth/problem.js",
+      "line": 580,
+      "name": "(anonymous)",
+      "complexity": 69,
+      "lines": 175
+    },
+    {
       "file": "assets/mathesis/llm-client.js",
       "line": 1436,
       "name": "artifactsFor",
       "complexity": 68,
       "lines": 71
+    },
+    {
+      "file": "assets/ingest/ingest-latex.js",
+      "line": 369,
+      "name": "(anonymous)",
+      "complexity": 66,
+      "lines": 138
     },
     {
       "file": "assets/synth/graph.js",
@@ -104,13 +104,6 @@
       "lines": 144
     },
     {
-      "file": "assets/engine/analysis.js",
-      "line": 200,
-      "name": "analyze",
-      "complexity": 60,
-      "lines": 94
-    },
-    {
       "file": "assets/solver/solver-ui.js",
       "line": 633,
       "name": "drawChart",
@@ -118,25 +111,18 @@
       "lines": 44
     },
     {
-      "file": "assets/journal.js",
-      "line": 417,
-      "name": "validateOp",
+      "file": "assets/engine/analysis.js",
+      "line": 200,
+      "name": "analyze",
       "complexity": 59,
-      "lines": 54
+      "lines": 94
     },
     {
       "file": "assets/journal.js",
       "line": 167,
       "name": "applyOp",
-      "complexity": 58,
+      "complexity": 56,
       "lines": 89
-    },
-    {
-      "file": "assets/atlas/atlas-synth.js",
-      "line": 190,
-      "name": "texCommand",
-      "complexity": 57,
-      "lines": 71
     },
     {
       "file": "assets/solver/solver-core.js",
@@ -151,6 +137,13 @@
       "name": "renderStage",
       "complexity": 55,
       "lines": 91
+    },
+    {
+      "file": "assets/journal.js",
+      "line": 417,
+      "name": "validateOp",
+      "complexity": 55,
+      "lines": 54
     },
     {
       "file": "assets/presentation.js",
@@ -176,6 +169,13 @@
     {
       "file": "assets/data/core.js",
       "line": 256,
+      "name": "fromSeriesObject",
+      "complexity": 52,
+      "lines": 29
+    },
+    {
+      "file": "assets/integration/u3ve-embed.js",
+      "line": 842,
       "name": "fromSeriesObject",
       "complexity": 52,
       "lines": 29

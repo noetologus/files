@@ -66,7 +66,7 @@
     var symbols = (system && system.symbols) || {};
     Object.keys(symbols).forEach(function (name) {
       var s = symbols[name] || {};
-      if (s.role === "constant" || s.role === "parameter") scope[name] = num(s.value);
+      if (["constant","parameter"].includes(s.role)) scope[name] = num(s.value);
     });
     arr(system && system.states).forEach(function (st) {
       var override = opts.state && opts.state[st.id];

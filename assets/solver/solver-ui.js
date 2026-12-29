@@ -578,7 +578,7 @@
     var tabs = [];
     if (result.trace && result.trace.length) tabs.push(["convergence", "Convergence"]);
     if (result.equationResiduals && result.equationResiduals.length) tabs.push(["residuals", "Residuals"]);
-    if (result.mode === "solve" || result.mode === "analyze") {
+    if (["solve","analyze"].includes(result.mode)) {
       if ((result.roots || (result.solution && result.solution.roots) || []).length) tabs.push(["roots", "Root map"]);
       if ((result.sensitivity || []).length) tabs.push(["sensitivity", "Sensitivity"]);
     }

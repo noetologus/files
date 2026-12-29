@@ -31,7 +31,7 @@
       if (t === "boolean") return v ? "true" : "false";
       if (t === "number") return numberText(v);
       if (t === "string") return JSON.stringify(v);
-      if (t === "undefined" || t === "function" || t === "symbol") return undefined;
+      if (["undefined","function","symbol"].includes(t)) return undefined;
       if (t !== "object") throw new TypeError("hash: unsupported " + t);
       if (seen.indexOf(v) >= 0) throw new TypeError("hash: circular reference");
       if (typeof v.toJSON === "function") return walk(v.toJSON());

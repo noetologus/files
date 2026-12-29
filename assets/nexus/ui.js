@@ -488,7 +488,7 @@
        re-checked when data arrives" — a deferred check is NOT a mismatch. Counting it as
        an issue made a clean model look broken. */
     var issues = state.system.diagnostics.filter(function (d) {
-      return (d.code === "unit.mismatch" || d.code === "unit.unknown" || d.code === "expr.unknown") && d.severity !== "info";
+      return (["unit.mismatch","unit.unknown","expr.unknown"].includes(d.code)) && d.severity !== "info";
     });
     var deferred = state.system.diagnostics.filter(function (d) { return d.code === "unit.unknown" && d.severity === "info"; });
     var symbols = Object.keys(state.system.symbols).filter(function (id) { return state.system.symbols[id].unit; }).slice(0, 80).map(function (id) {

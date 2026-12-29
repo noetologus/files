@@ -906,7 +906,7 @@
     var links = (payload && payload.links) || [], typed = 0;
     links.forEach(function (l) {
       if (!l) return;
-      var ks = Object.keys(l).filter(function (k) { return k !== "s" && k !== "t"; });
+      var ks = Object.keys(l).filter(function (k) { return !["s","t"].includes(k); });
       if (ks.some(function (k) { return /rel|type|kind|role|edge|link|weight|flow/i.test(k); })) typed++;
     });
     return typed;

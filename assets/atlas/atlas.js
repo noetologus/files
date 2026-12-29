@@ -38,7 +38,7 @@
   };
 
   function childrenOf(node) { return node.children || []; }
-  function isModelNode(node) { return node.type === "node" || node.type === "asset"; }
+  function isModelNode(node) { return ["node","asset"].includes(node.type); }
   function modelNode(node) { return (D.modelNodes.filter(function (m) { return m.id === node.modelNode; })[0]) || { label: node.modelNode || "model", accent: "#5ef2ff" }; }
   function nodeMatches(node, q) {
     if (!q) return true;

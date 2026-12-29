@@ -11,7 +11,7 @@
     var out = [];
     Object.keys(system.symbols).forEach(function (id) {
       var s = system.symbols[id];
-      if (s.role === "parameter" || s.role === "input" || s.role === "time" || s.role === "constant") return;
+      if (["parameter","input","time","constant"].includes(s.role)) return;
       if (s.role === "state") return; // states are known from integration
       out.push(id);
     });

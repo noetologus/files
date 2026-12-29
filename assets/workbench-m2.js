@@ -196,7 +196,7 @@
     var type = component && component.type;
     var means = datasetMeans(ir);
     return String(rhs == null ? "" : rhs).replace(/interp\s*\(\s*["']([^"']+)["']\s*,\s*[^)]+\)/g, function (match, dataset) {
-      if ((type === "Wind" || type === "Solar") && sym.component) {
+      if ((["Wind","Solar"].includes(type)) && sym.component) {
         var cf = sym.component + "_cf";
         if (symbols[cf]) {
           fallbacks.push({ dataset: dataset, equation: lhs, replacement: cf, reason: "capacity-factor fallback" });
@@ -278,7 +278,7 @@
       if (p && typeof p.value === "number") frags.push({ kind: "parameter", lhs: k, rhs: String(p.value) });
     });
     Object.keys(exprs).forEach(function (k) {
-      if (k === "constraint" || k === "objective") return;
+      if (["constraint","objective"].includes(k)) return;
       var rhs = String(exprs[k]).replace(/\bt\b/g, "tau");
       frags.push({ kind: "equation", lhs: k, rhs: rhs });
     });

@@ -50,7 +50,7 @@
     if (model.ingest.confidence != null && model.ingest.confidence < 0.8) model.ingest.needsReview = true;
     model.ingest.diagnostics = (model.ingest.diagnostics || []).concat(diags.filter(function (d) { return d.severity === "error"; }));
     model.ingest.assumptions = diags.filter(function (d) {
-      return d.code === "param.inferred" || d.code === "domain.inferred";
+      return ["param.inferred","domain.inferred"].includes(d.code);
     }).map(function (d) { return d.message; });
     if (U.Analysis) {
       try {

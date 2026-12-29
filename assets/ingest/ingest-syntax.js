@@ -113,7 +113,7 @@
       var m = /^\\([A-Za-z]+|.)/.exec(s.slice(i));
       if (!m) { i++; continue; }
       var name = m[1], next = i + m[0].length;
-      if (name === "frac" || name === "dfrac" || name === "tfrac") {
+      if (["frac","dfrac","tfrac"].includes(name)) {
         var a = readGroup(s, next), b = readGroup(s, a.end);
         var an = latexToText(a.value).replace(/\s+/g, ""), bn = latexToText(b.value).replace(/\s+/g, "");
         if (/^d[A-Za-z_]\w*$/.test(an) && /^d[A-Za-z_]\w*$/.test(bn)) out += wordBoundary(out) + an + "/" + bn;
@@ -132,22 +132,22 @@
         i = tg.end; continue;
       }
       if (["left", "right", "big", "Big", "bigg", "Bigg"].indexOf(name) >= 0) { i = next; continue; }
-      if (name === "cdot" || name === "times" || name === "ast") { out += "*"; i = next; continue; }
+      if (["cdot","times","ast"].includes(name)) { out += "*"; i = next; continue; }
       if (name === "div") { out += "/"; i = next; continue; }
-      if (name === "le" || name === "leq") { out += "<="; i = next; continue; }
-      if (name === "ge" || name === "geq") { out += ">="; i = next; continue; }
-      if (name === "neq" || name === "ne") { out += "!="; i = next; continue; }
-      if (name === "approx" || name === "simeq") { out += "="; i = next; continue; }
+      if (["le","leq"].includes(name)) { out += "<="; i = next; continue; }
+      if (["ge","geq"].includes(name)) { out += ">="; i = next; continue; }
+      if (["neq","ne"].includes(name)) { out += "!="; i = next; continue; }
+      if (["approx","simeq"].includes(name)) { out += "="; i = next; continue; }
       if (GREEK_CMD[name]) { out += wordBoundary(out) + GREEK_CMD[name]; i = next; continue; }
       if (name === "infty") { out += "1e9"; i = next; continue; }
       if (name === "partial") { out += "d"; i = next; continue; }
       if (name === "dot") {
         var dg = readGroup(s, next); out += wordBoundary(out) + "d" + latexToText(dg.value).replace(/\s+/g, "") + "/dt"; i = dg.end; continue;
       }
-      if (name === "hat" || name === "bar" || name === "vec" || name === "overline" || name === "underline") {
+      if (["hat","bar","vec","overline","underline"].includes(name)) {
         var dg2 = readGroup(s, next); out += latexToText(dg2.value); i = dg2.end; continue;
       }
-      if (name === "begin" || name === "end") {
+      if (["begin","end"].includes(name)) {
         var eg = readGroup(s, next); i = eg.end; continue;
       }
       if (LATEX_FUNCS[name]) { out += wordBoundary(out) + LATEX_FUNCS[name]; i = next; continue; }
@@ -254,7 +254,7 @@
   }
 
   function valueLike(t) {
-    return t && (t.t === "num" || t.t === "id" || (t.t === "op" && (t.v === ")" || t.v === "]")));
+    return t && (t.t === "num" || t.t === "id" || (t.t === "op" && ([")","]"].includes(t.v))));
   }
   function startsValue(t) {
     return t && (t.t === "num" || t.t === "id" || (t.t === "op" && t.v === "("));

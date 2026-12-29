@@ -4,7 +4,7 @@
    adapter and keeps WASM off the main thread. */
 "use strict";
 
-importScripts("../expr.js?v=34b3fd80d1", "../synth/linalg.js?v=d73b93f89c", "../synth/bank.js?v=d808344479");
+importScripts("../expr.js?v=0715a1c62d", "../synth/linalg.js?v=d73b93f89c", "../synth/bank.js?v=84e9621328");
 
 var adapter = null;
 var engineId = null;

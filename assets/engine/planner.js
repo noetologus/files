@@ -144,7 +144,7 @@
       confidence: Math.max(0.3, Math.min(0.99, confidence)),
       explanation: explanation,
       layout: primary.type.indexOf("3d") >= 0 || ["mesh3d", "trajectory3d", "isosurface3d", "landscape3d", "vector3d", "density3d"].indexOf(primary.type) >= 0 ? "stage-left" : "stage-full",
-      camera: primary.type === "line" || primary.type === "stacked" || primary.type === "radar" ? null : { autoRotate: true, yaw: -0.6, pitch: 0.95 },
+      camera: ["line","stacked","radar"].includes(primary.type) ? null : { autoRotate: true, yaw: -0.6, pitch: 0.95 },
       performance: { mode: "immediate", budgetMs: 60 }
     };
   }

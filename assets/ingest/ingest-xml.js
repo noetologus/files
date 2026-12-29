@@ -116,7 +116,7 @@
     if (op === "apply") return contentApply(kids[0]);
     var mapped = CONTENT_OPS[op];
     if (!mapped) {
-      if (op === "ci" || op === "cn") return mathmlToExpr(kids[0]);
+      if (["ci","cn"].includes(op)) return mathmlToExpr(kids[0]);
       return mathmlToExpr(kids[0]);
     }
     var vals = args.map(mathmlToExpr).filter(function (x) { return x !== ""; });
@@ -126,7 +126,7 @@
     if (["sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "ln", "log", "abs", "floor", "ceil", "sqrt", "cbrt"].indexOf(mapped) >= 0) {
       return mapped + "(" + vals.join(", ") + ")";
     }
-    if (op === "min" || op === "max") return mapped + "(" + vals.join(", ") + ")";
+    if (["min","max"].includes(op)) return mapped + "(" + vals.join(", ") + ")";
     return "(" + vals.join(" " + mapped + " ") + ")";
   }
 
@@ -135,13 +135,12 @@
     if (node.tag === "#text") return node.text.trim();
     var tag = node.local;
     var kids = childNodes(node);
-    if (tag === "math" || tag === "mrow" || tag === "mstyle" || tag === "mpadded" ||
-        tag === "mphantom" || tag === "menclose" || tag === "mtd" || tag === "mtr") {
+    if (["math","mrow","mstyle","mpadded","mphantom","menclose","mtd","mtr"].includes(tag)) {
       return kids.map(mathmlToExpr).join(" ").replace(/\s+/g, " ").trim();
     }
     if (tag === "semantics") return mathmlToExpr(kids[0]);
-    if (tag === "annotation" || tag === "annotation-xml") return "";
-    if (tag === "mi" || tag === "mn" || tag === "mo" || tag === "mtext" || tag === "ci" || tag === "cn" || tag === "csymbol") {
+    if (["annotation","annotation-xml"].includes(tag)) return "";
+    if (["mi","mn","mo","mtext","ci","cn","csymbol"].includes(tag)) {
       return textOf(node).trim();
     }
     if (tag === "mfrac") return "((" + mathmlToExpr(kids[0]) + ")/(" + mathmlToExpr(kids[1]) + "))";

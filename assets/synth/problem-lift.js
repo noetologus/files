@@ -171,7 +171,7 @@
       var a = at[k];
       if (!a) return;
       if (a.k === "sum") sums.push({ key: k, index: str(a.index), lo: rfText(a.lo), hi: rfText(a.hi), body: rfText(a.body), bodyRf: a.body });
-      else if (a.k !== "var" && a.k !== "const" && a.k !== "nconst") other.push({ key: k, kind: str(a.k), src: str(a.src || a.name || k) });
+      else if (!["var","const","nconst"].includes(a.k)) other.push({ key: k, kind: str(a.k), src: str(a.src || a.name || k) });
     });
     return { sums: sums, other: other };
   }
@@ -465,7 +465,7 @@
         if (sp) { buf += " "; i += sp[0].length; continue; }
         var sep = /^\\quad\b|^\\qquad\b/.exec(t.slice(i));
         if (sep) { if (buf.trim()) out.push(buf); buf = ""; i += sep[0].length; continue; }
-        if (c === "," || c === ";") { if (buf.trim()) out.push(buf); buf = ""; i++; continue; }
+        if ([",",";"].includes(c)) { if (buf.trim()) out.push(buf); buf = ""; i++; continue; }
         if (c === "&") { if (buf.trim()) out.push(buf); buf = ""; i++; continue; }
       }
       buf += c; i++;
@@ -679,7 +679,7 @@ var pt = norm(piece).replace(/^(?:\\\s|~|,)+/g, "").replace(/(?:\\\s|~|,)+$/g, "
       else if (row.kind === "fragment") fragments++;
       else if (row.kind === "index-sum") indexSums++;
       else if (row.kind === "nonlinear") nonlinear++;
-      else if (row.kind === "identity" || row.kind === "parameter-bound") parameterOnly++;
+      else if (["identity","parameter-bound"].includes(row.kind)) parameterOnly++;
       rows.push(row);
     });
     /* The binder names the decision conceptually (`\min_{\Delta P^g}` reads as "DeltaPg") but the engine
@@ -981,7 +981,7 @@ var pt = norm(piece).replace(/^(?:\\\s|~|,)+/g, "").replace(/(?:\\\s|~|,)+$/g, "
         A.push(v.map(function (x) { return -x; })); lh.push(k); rowMeta.push({ record: r.record, op: "=", side: "at-least" });
         return;
       }
-      if (r.op === ">=" || r.op === ">") { A.push(v.map(function (x) { return -x; })); lh.push(k); }
+      if ([">=",">"].includes(r.op)) { A.push(v.map(function (x) { return -x; })); lh.push(k); }
       else { A.push(v); lh.push(-k); }
       rowMeta.push({ record: r.record, op: r.op, side: "single" });
     });

@@ -8,7 +8,7 @@
   var U = global.U3VE = global.U3VE || {};
 
   function signOf(rel) {
-    if (rel.mechanism === "definition" || rel.mechanism === "composition") return 0;
+    if (["definition","composition"].includes(rel.mechanism)) return 0;
     if (rel.mechanism === "constraint") return -1;
     if (rel.polarity > 0) return 1;
     if (rel.polarity < 0) return -1;
@@ -100,7 +100,7 @@
       return {
         id: id, label: cls.label, type: cls.type, role: roleOf(cls),
         in: incoming[id], out: outgoing[id],
-        score: outgoing[id] * 2 - incoming[id] + (cls.type === "Goal" || cls.type === "Constraint" ? 2 : 0),
+        score: outgoing[id] * 2 - incoming[id] + (["Goal","Constraint"].includes(cls.type) ? 2 : 0),
         reason: cls.type === "Stock" ? "stock: accumulation and inertia"
           : cls.type === "Flow" ? "flow: rate lever"
           : cls.type === "Constraint" ? "rule/constraint: changes the feasible set"

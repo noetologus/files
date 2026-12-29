@@ -203,7 +203,7 @@
       return { error: "Unknown family '" + m.family + "'. Supported: " + known.join(", ") + ", sim, data." };
     }
     if (!m.exprs && m.expression) {
-      var key = m.family === "implicit2d" || m.family === "implicit3d" ? "F" : m.family === "ode" ? "dx" : m.family === "map" ? "map" : m.family === "optimization" ? "f" : "z";
+      var key = ["implicit2d","implicit3d"].includes(m.family) ? "F" : m.family === "ode" ? "dx" : m.family === "map" ? "map" : m.family === "optimization" ? "f" : "z";
       m.exprs = {}; m.exprs[key] = m.expression;
     }
     if (!m.exprs && !m.data) return { error: "ModelSpec needs 'exprs' (or 'expression') or 'data'." };
@@ -290,7 +290,7 @@
     model = {
       id: "custom-" + Date.now().toString(36), custom: true, version: "1.0", family: f,
       title: v.title || "Composed " + f, description: "Composed in the U3VE model composer.",
-      formulaText: f === "explicit" ? "z = " + v.z : f === "parametric" ? "parametric surface" : f === "implicit2d" || f === "implicit3d" ? "F = 0" : f === "vector" ? "F(x,y)" : f === "ode" ? "ODE system" : f === "optimization" ? "min f" : "iterative map",
+      formulaText: f === "explicit" ? "z = " + v.z : f === "parametric" ? "parametric surface" : ["implicit2d","implicit3d"].includes(f) ? "F = 0" : f === "vector" ? "F(x,y)" : f === "ode" ? "ODE system" : f === "optimization" ? "min f" : "iterative map",
       exprs: exprs, domain: domain, params: params, sources: ["Composed in U3VE"]
     };
     if (f === "ode") model.state = exprs.dz ? ["x", "y", "z"] : ["x", "y"];
@@ -312,7 +312,7 @@
     var head = '<div class="ingest-summary"><b>' + esc(r.format || "unknown") + '</b> · confidence ' + Math.round((r.confidence || 0) * 100) + '% · ' + (r.stats ? r.stats.equations + " equations · " + r.stats.params + " declared params" : "") + '</div>';
     var list = (r.candidates || []).map(function (c, i) {
       var ing = c.ingest || {}, an = ing.analysis || {};
-      var warns = (ing.diagnostics || []).filter(function (d) { return d.severity === "warn" || d.severity === "error"; }).length;
+      var warns = (ing.diagnostics || []).filter(function (d) { return ["warn","error"].includes(d.severity); }).length;
       return '<button class="ingest-candidate ' + (i === selected ? "active" : "") + '" data-ingest-candidate="' + i + '">' +
         '<span class="ic-title">' + esc(c.title || c.id) + '</span>' +
         '<span class="ic-meta">' + esc(an.familyLabel || c.family || "model") + ' · ' + Math.round((ing.confidence || 0) * 100) + '%' + (warns ? " · " + warns + " note(s)" : "") + '</span>' +

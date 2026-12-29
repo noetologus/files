@@ -134,7 +134,7 @@
         dimensionless_declared: declared,
         locator: { span: [start, start + String(name).length], sourceId: "text" }
       };
-      if (extra) Object.keys(extra).forEach(function (k) { if (k !== "role" && k !== "dimensionless_declared") q[k] = extra[k]; });
+      if (extra) Object.keys(extra).forEach(function (k) { if (!["role","dimensionless_declared"].includes(k)) q[k] = extra[k]; });
       push(list, q); return q;
     }
     var m;

@@ -522,7 +522,7 @@
       addSymbol(c.to, { role: "output", value: null, unit: clsTo && clsTo.unit || "", label: clsTo && clsTo.label || c.to, given: false, range: false });
       c.symbols.forEach(function (s) { addSymbol(s.id, s); });
     });
-    var hasFlow = candidates.some(function (c) { return c.mechanism === "negative-influence" || c.mechanism === "positive-influence" || c.mechanism === "composition"; });
+    var hasFlow = candidates.some(function (c) { return ["negative-influence","positive-influence","composition"].includes(c.mechanism); });
     if (hasFlow) addSymbol("t", { role: "independent", value: 12, min: 0, max: 24, unit: "", label: "time", given: false });
     Object.keys(bankSymbols).forEach(function (id) {
       var s = bankSymbols[id];

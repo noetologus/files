@@ -61,7 +61,7 @@
            called the symbol an output (e.g. demand). Keeping the output role
            makes Synthesis treat the value as an open unknown and report an
            implicit system with more unknowns than equations. */
-        if (s.role === "output" || s.role === "unknown") s.role = "constant";
+        if (["output","unknown"].includes(s.role)) s.role = "constant";
         if (isFinite(Number(s.min))) s.min = Math.min(Number(s.min), p.value);
         if (isFinite(Number(s.max))) s.max = Math.max(Number(s.max), p.value);
         if (p.unit) {
@@ -185,7 +185,7 @@
     var solValues = !!(solution && solution.ok && (solution.values_count != null ? solution.values_count : Object.keys(solution.values || {}).length) > 0);
     /* "resolved-but-infeasible" and "resolved-with-conflict" both start with "resolved" and both must
        NOT open a gate: the first breaks a stated limit, the second disagrees with its own numbers. */
-    var solClean = solValues && (solVerdict === "resolved" || solVerdict === "resolved-and-tested");
+    var solClean = solValues && (["resolved","resolved-and-tested"].includes(solVerdict));
     var solTested = !!(solution && (solution.tested > 0 || solution.bounds_checked > 0));
     var solConflict = !!(solution && (solution.conflicts || []).length);
     var gates = [
@@ -431,8 +431,8 @@
         s.domain = [s.min, s.max];
         return;
       }
-      if (s.role === "output" || s.role === "unknown") s.role = "parameter";
-      if (s.role !== "parameter" && s.role !== "unknown") return;
+      if (["output","unknown"].includes(s.role)) s.role = "parameter";
+      if (!["parameter","unknown"].includes(s.role)) return;
       var id = String(k), min, max, value;
       if (/^gain_/.test(id)) { min = 0.1; max = 2.0; value = 1; }
       else if (/^offset_/.test(id)) { min = 0; max = 5; value = 0; }
@@ -606,7 +606,7 @@
       var s = symbols[k] || {};
       if (s.role === "constant" && finite(s.value) != null) { lines.push(k + unitTag(k) + " = " + s.value); return; }
       if (s.range === false) return;
-      if ((s.role === "independent" || s.role === "parameter") && typeof s.min === "number" && typeof s.max === "number" && isFinite(s.min) && isFinite(s.max)) {
+      if ((["independent","parameter"].includes(s.role)) && typeof s.min === "number" && typeof s.max === "number" && isFinite(s.min) && isFinite(s.max)) {
         lines.push(k + unitTag(k) + " in [" + s.min + ", " + s.max + "]");
       }
     });

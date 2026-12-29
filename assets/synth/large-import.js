@@ -22,7 +22,7 @@
   }
   function reviver(key, value) {
     /* A model file is untrusted input. Never let a JSON key replace a prototype. */
-    if (key === "__proto__" || key === "constructor" || key === "prototype") return undefined;
+    if (["__proto__","constructor","prototype"].includes(key)) return undefined;
     return value;
   }
   function parseJson(text) { return JSON.parse(text, reviver); }
@@ -243,8 +243,8 @@
           inString = true; str = ""; strLen = 0; strTrunc = false;
           continue;
         }
-        if (ch === "{" || ch === "[") depth++;
-        else if (ch === "}" || ch === "]") depth--;
+        if (["{","["].includes(ch)) depth++;
+        else if (["}","]"].includes(ch)) depth--;
       }
       if (capture) {
         capture.parts.push(text.slice(capStart));

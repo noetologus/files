@@ -44,9 +44,9 @@
 
   function sourceRank(src) {
     if (src === "given") return PRIORITY.given;
-    if (src === "dataset" || src === "series") return PRIORITY.dataset;
+    if (["dataset","series"].includes(src)) return PRIORITY.dataset;
     if (src === "constant") return PRIORITY.constant;
-    if (src === "derived" || src === "equation") return PRIORITY.derived;
+    if (["derived","equation"].includes(src)) return PRIORITY.derived;
     return PRIORITY.estimated;
   }
 
@@ -128,7 +128,7 @@
       if (rhsHas(known, rhs)) return null;
       return evaluate(name, rhs, known, eq);
     }
-    if (eq.kind === "constraint" || eq.kind === "inequality") return null;
+    if (["constraint","inequality"].includes(eq.kind)) return null;
     /* lhs may itself be an expression containing name (e.g. `2*x = 6`): refused, not inverted.
        Isolation would need the symbolic solver and would silently pick a branch for x². */
     if (lhs && lhsVarsHasName(lhs, name) && !isPlainName(lhs, name)) return null;
@@ -222,8 +222,8 @@
     return !!eq && (eq.kind === "constraint" || eq.kind === "inequality" || ORDER[opOf(eq)] === 1);
   }
   function boundHolds(op, lv, rv) {
-    if (op === "<=" || op === "<") return lv <= rv;
-    if (op === ">=" || op === ">") return lv >= rv;
+    if (["<=","<"].includes(op)) return lv <= rv;
+    if ([">=",">"].includes(op)) return lv >= rv;
     return lv === rv;
   }
   /* A bound is never inverted for a value: solving "x <= c" for x has no unique answer, and inventing

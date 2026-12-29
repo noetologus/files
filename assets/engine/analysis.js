@@ -226,7 +226,7 @@
       var d = domain[s] || { min: -5, max: 5 };
       return {
         id: s, symbol: s, name: s, dataType: "scalar",
-        roles: [s === "t" ? "time_variable" : (s === "x" || s === "y" || s === "z" ? "spatial_coordinate" : "independent_variable")],
+        roles: [s === "t" ? "time_variable" : (["x","y","z"].includes(s) ? "spatial_coordinate" : "independent_variable")],
         domain: d, min: d.min, max: d.max, step: (d.max - d.min) / 100,
         unit: (model.units && model.units[s]) || "", editable: false, observable: true,
         source: "atlas", group: "Domain"
@@ -278,7 +278,7 @@
     });
 
     // sensitivity from the primary expression
-    var primary = exprList.filter(function (e) { return e.id === "z" || e.id === "f" || e.id === "F" || e.id === "pdf" || e.id === "map"; })[0] || exprList[0];
+    var primary = exprList.filter(function (e) { return ["z","f","F","pdf","map"].includes(e.id); })[0] || exprList[0];
     if (family === "sim") {
       var simOut = (model.sim && model.sim.holo && model.sim.holo.output) || (model.presentation && model.presentation.metric);
       primary = exprList.filter(function (e) { return e.id === simOut; })[0] || exprList[0];
@@ -293,7 +293,7 @@
     var outputs = [];
     if (family === "explicit") outputs.push({ id: "z", name: "z", roles: ["output"] });
     if (family === "parametric") ["x", "y", "z"].forEach(function (s) { if (exprs[s]) outputs.push({ id: s, name: s, roles: ["output"] }); });
-    if (family === "implicit2d" || family === "implicit3d") outputs.push({ id: "F", name: "F", roles: ["output"] });
+    if (["implicit2d","implicit3d"].includes(family)) outputs.push({ id: "F", name: "F", roles: ["output"] });
     if (family === "vector") ["fx", "fy"].forEach(function (s) { if (exprs[s]) outputs.push({ id: s, name: s, roles: ["output"] }); });
     if (family === "ode") stateNames.forEach(function (s) { outputs.push({ id: s, name: s, roles: ["state_variable", "output"] }); });
     if (family === "map") outputs.push({ id: "x", name: "x", roles: ["state_variable", "output"] });

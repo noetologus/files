@@ -67,7 +67,7 @@
       var s = system.symbols[id] || {};
       var status = "matched";
       if (structure.unmatchedVariables && structure.unmatchedVariables.indexOf(id) >= 0) status = "under";
-      if (s.role === "parameter" || s.role === "input" || s.role === "time" || s.role === "constant") status = "known";
+      if (["parameter","input","time","constant"].includes(s.role)) status = "known";
       var incident = edges.filter(function (e) { return e[1] === nodeId("sym", id); }).map(function (e) { return eqIndex[e[0].slice(3)]; }).filter(function (n) { return n != null; });
       var column = incident.length ? Math.min.apply(null, incident.map(function (n) { return eqs[n] ? (eqBlock[eqs[n].id] == null ? arr(structure.blocks).length : eqBlock[eqs[n].id]) : 0; })) : arr(structure.blocks).length;
       var originRow = origin["comp:" + (s.component || "") + ".param:" + (s.quantity || "")] || null;

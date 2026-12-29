@@ -29,7 +29,7 @@
       return String(node.name) + "(" + (node.args || []).map(serialize).join(",") + ")";
     }
     if (t === "un") return "(" + String(node.op) + serialize(node.a) + ")";
-    if (t === "bin" || t === "cmp" || t === "logic") {
+    if (["bin","cmp","logic"].includes(t)) {
       return "(" + serialize(node.a) + String(node.op) + serialize(node.b) + ")";
     }
     throw new TypeError("ast: unknown node " + t);

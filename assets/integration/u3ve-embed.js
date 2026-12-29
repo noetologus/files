@@ -254,7 +254,7 @@
         if (!this._ctrl || oldValue === value) return;
         if (name === "node") this._ctrl.setNode(value);
         else if (name === "model") this._ctrl.setModel(value);
-        else if (name === "tree-node" || name === "context") {
+        else if (["tree-node","context"].includes(name)) {
           this._ctrl.setContext(this.getAttribute("context") || "", this.getAttribute("tree-node") || "");
         } else if (name === "locale" && value) {
           this._ctrl.setLocale(value);
@@ -900,7 +900,7 @@
       cols.forEach(function (c, i) {
         if (!ds.fields[i]) return;
         if (c.unit) ds.fields[i].unit = O().normalizeUnit(c.unit);
-        if (c.datatype) ds.fields[i].type = c.datatype === "number" || c.datatype === "integer" ? "number" : c.datatype;
+        if (c.datatype) ds.fields[i].type = ["number","integer"].includes(c.datatype) ? "number" : c.datatype;
         if (c.titles) ds.fields[i].label = c.titles;
       });
       return ds;
@@ -1725,7 +1725,7 @@
     var base = timeBase(ds);
     var mode = mapping.timeMode || (analysis && analysis.family === "sim" ? "hours" : "native");
     if (mode === "native") return function (x) { return x; };
-    if (mode === "hours" || mode === "relative") return function (x) { return base == null ? x : (x - base) / 3600000; };
+    if (["hours","relative"].includes(mode)) return function (x) { return base == null ? x : (x - base) / 3600000; };
     if (mode === "seconds") return function (x) { return base == null ? x : (x - base) / 1000; };
     if (mode === "index") return function (x, i) { return i; };
     return function (x) { return x; };
@@ -1746,7 +1746,7 @@
     var src = seriesOf(ds, mapping.series);
     var unit = unitOf(src);
     var targetUnit = unit;
-    var candidates = views.filter(function (v) { return v.type === "line" || v.type === "stacked"; });
+    var candidates = views.filter(function (v) { return ["line","stacked"].includes(v.type); });
     var view = null;
     for (var i = 0; i < candidates.length; i++) {
       var target = targetSeries(candidates[i], mapping);

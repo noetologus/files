@@ -332,7 +332,7 @@
     var known = Object.create(null);
     Object.keys(bank.symbols).forEach(function (k) {
       var s = bank.symbols[k];
-      if (s.role === "independent" || s.role === "parameter" || s.role === "constant") known[k] = 1;
+      if (["independent","parameter","constant"].includes(s.role)) known[k] = 1;
     });
     var eqs = bank.equations.map(function (e) {
       var l = global.Expr.tryCompile(e.lhs), r = global.Expr.tryCompile(e.rhs);
@@ -383,7 +383,7 @@
     var axes = [];
     Object.keys(bank.symbols).forEach(function (k) {
       var s = bank.symbols[k];
-      if ((s.role === "independent" || s.role === "parameter") && isNum(s.min) && isNum(s.max) && s.max > s.min) axes.push(k);
+      if ((["independent","parameter"].includes(s.role)) && isNum(s.min) && isNum(s.max) && s.max > s.min) axes.push(k);
     });
     var projections = projectionList(bank, { axes: axes, outputs: outputs });
     var suggested = {
@@ -410,7 +410,7 @@
   function projectionList(bank, opts) {
     opts = opts || {};
     var axes = opts.axes || Object.keys(bank.symbols).filter(function (k) {
-      var s = bank.symbols[k]; return (s.role === "independent" || s.role === "parameter") && s.max > s.min;
+      var s = bank.symbols[k]; return (["independent","parameter"].includes(s.role)) && s.max > s.min;
     });
     var outputs = opts.outputs || Object.keys(bank.symbols).filter(function (k) { return bank.symbols[k].role === "output"; });
     var views = opts.views || ["surface3d", "contour", "heatmap", "line", "parallel"];

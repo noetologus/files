@@ -314,7 +314,7 @@
       cols.forEach(function (c, i) {
         if (!ds.fields[i]) return;
         if (c.unit) ds.fields[i].unit = O().normalizeUnit(c.unit);
-        if (c.datatype) ds.fields[i].type = c.datatype === "number" || c.datatype === "integer" ? "number" : c.datatype;
+        if (c.datatype) ds.fields[i].type = ["number","integer"].includes(c.datatype) ? "number" : c.datatype;
         if (c.titles) ds.fields[i].label = c.titles;
       });
       return ds;

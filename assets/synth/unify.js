@@ -271,7 +271,7 @@
       return line;
     }
     var value = null;
-    if (rels.length === 1 && (rels[0].op === "=" || rels[0].op === "==")) {
+    if (rels.length === 1 && (["=","=="].includes(rels[0].op))) {
       /* имена берём регуляркой, а не namesOf: `D = 10` — значение, а namesOf отбрасывает
          одиночную букву как индекс. Число обязано быть одиночным идентификатором с другой
          стороны, иначе это уравнение, а не объявление. */
@@ -895,7 +895,7 @@
         res = pack([["status", "not-compiled"], ["infeasible_reason", cut("solveProblem threw: " + str(e && e.message), 160)]]);
       }
     }
-    var solved = !!(res && (res.status === "optimal" || res.status === "optimal-under-reading"));
+    var solved = !!(res && (["optimal","optimal-under-reading"].includes(res.status)));
     /* корзина назначается ОДИН раз: строка, общая для min и max, принадлежит первой
        системе, а её участие во второй видно в shared_systems. Если в одной из систем
        строка решена — она в rows_read: покрытие считает строки, а не попытки. */

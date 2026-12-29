@@ -311,7 +311,7 @@
          symbol is not a weak candidate, it is the wrong quantity: the panel then
          asked the reader to confirm seventeen bindings for one row. Dimension
          compatibility decides, and a discrete symbol takes no continuous row. */
-      if (symKind === "binary" || symKind === "integer") return;
+      if (["binary","integer"].includes(symKind)) return;
       if (symUnit && d.unit && !unitFits(d.unit, symUnit)) return;
       var score = 0, why = [];
       if (d.symbol && String(d.symbol) === String(sym)) { score += 6; why.push("declared symbol"); }

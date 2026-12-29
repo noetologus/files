@@ -27,7 +27,7 @@
     renderer: function (type) { return byId[type] ? byId[type].renderer : "canvas"; },
     label: function (type) { return byId[type] ? byId[type].label : type; },
     forFamily: function (family) {
-      if (family === "sim" || family === "data") return ["line", "stacked", "radar", "bar", "scatter", "heatmap", "histogram"];
+      if (["sim","data"].includes(family)) return ["line", "stacked", "radar", "bar", "scatter", "heatmap", "histogram"];
       if (family === "synthesis") return ["line", "heatmap", "parallel"];
       return ["line", "scatter", "histogram", "heatmap"];
     }

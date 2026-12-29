@@ -160,7 +160,7 @@
     indexSetRefusals(ir).forEach(function (r) { refusals.push(r); });
     timeGridRefusals(mat).forEach(function (r) { refusals.push(r); });
     var assemblyIr = JSON.parse(JSON.stringify(ir));
-    assemblyIr.fragments = (assemblyIr.fragments || []).filter(function (f) { return f.kind !== "objective" && f.kind !== "declaration"; });
+    assemblyIr.fragments = (assemblyIr.fragments || []).filter(function (f) { return !["objective","declaration"].includes(f.kind); });
     var system = U.NexusAssembler ? U.NexusAssembler.assemble(assemblyIr) : null;
     if (!system) {
       refusals.push(refusal("SCHEMA-VERSION", "ir", "Nexus assembler is not loaded", "load assets/nexus/assembler.js"));

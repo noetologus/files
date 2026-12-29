@@ -49,7 +49,7 @@
     var filter = (opts && opts.filter) || "all";
     var favSet = opts && opts._favSet;
     if (filter === "sim" && model.family !== "sim") return false;
-    if (filter === "math" && (model.family === "sim" || model.family === "data")) return false;
+    if (filter === "math" && (["sim","data"].includes(model.family))) return false;
     if (filter === "fav" && (!favSet || !favSet[model.id])) return false;
     return matches(model, opts && opts.query);
   }

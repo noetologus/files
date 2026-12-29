@@ -60,7 +60,7 @@
     var scope = Object.create(null);
     Object.keys(system.symbols).forEach(function (id) {
       var s = system.symbols[id];
-      if (s.role === "parameter" || s.role === "constant") {
+      if (["parameter","constant"].includes(s.role)) {
         scope[id] = isNum(s.value) ? s.value : 0;
       } else if (s.role === "time") {
         scope[id] = t;
@@ -152,11 +152,11 @@
     Object.keys(system.symbols).forEach(function (id) {
       var s = system.symbols[id];
       if (s.role === "state" && values[id] == null) values[id] = isNum(s.initial) ? s.initial : (isNum(s.value) ? s.value : 0);
-      if (s.role === "algebraic" || s.role === "output") values[id] = isNum(s.value) ? s.value : 0;
+      if (["algebraic","output"].includes(s.role)) values[id] = isNum(s.value) ? s.value : 0;
     });
     var ids = Object.keys(system.symbols).filter(function (id) {
       var r = system.symbols[id].role;
-      return r === "algebraic" || r === "output";
+      return ["algebraic","output"].includes(r);
     });
     // Algebraic initialization: derivative equations are excluded; states are fixed.
     var full = compiled.eqs;
@@ -212,7 +212,7 @@
     var rows = [], series = {}, maxResidual = init.residual, totalIterations = init.iterations || 0;
     var ids = Object.keys(system.symbols).filter(function (id) {
       var r = system.symbols[id].role;
-      return r === "state" || r === "algebraic" || r === "output";
+      return ["state","algebraic","output"].includes(r);
     });
     var maxSteps = Math.max(1, Math.ceil((t1 - t0) / dt));
     if (maxSteps > MAX_STEPS) {

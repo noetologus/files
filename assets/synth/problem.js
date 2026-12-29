@@ -303,7 +303,7 @@
     this.inScript = true;
     while (guard++ < 6) {
       var c = this.s.charAt(this.i);
-      if (c !== "_" && c !== "^") break;
+      if (!["_","^"].includes(c)) break;
       var save = this.i; this.i++;
       var raw = this.argument();
       if (raw === "") { this.i = save; break; }
@@ -359,7 +359,7 @@
         var cm = cmdAt(s, this.i);
         if (cm) {
           var nm = cm.name;
-          if (nm === "quad" || nm === "qquad") break;
+          if (["quad","qquad"].includes(nm)) break;
           if (TEXTISH(nm)) {
             var save = this.i; this.i += cm.len;
             var g = this.argument(); this.i = save;
@@ -368,7 +368,7 @@
           if (RELATION[nm] || MULOP[nm] || nm === "in") break;
         }
       }
-      if (c === "," || c === ";" || c === "=" || c === "<" || c === ">" || c === "&") break;
+      if ([",",";","=","<",">","&"].includes(c)) break;
       var piece = this.step();
       if (piece === null) break;
       out = joinMul(out, piece);
@@ -390,7 +390,7 @@
       return txt ? "(" + txt + ")" : "";
     }
     if (c === "}") { this.i++; return ""; }
-    if (c === "(" || c === "[") {
+    if (["(","["].includes(c)) {
       var close = c === "(" ? ")" : "]";
       var d = 0, j = this.i;
       this.depth++;
@@ -423,12 +423,12 @@
       if (m) { this.i += m[0].length; return m[0]; }
       this.i++; return "";
     }
-    if (c === "+" || c === "-" || c === "*" || c === "/" || c === "^") { this.i++; return c; }
+    if (["+","-","*","/","^"].includes(c)) { this.i++; return c; }
     if (c === "·") { this.i++; return "*"; }
     if (c === "≤") { this.i++; return "<="; }
     if (c === "≥") { this.i++; return ">="; }
     if (c === "∑") { this.i++; return this.aggregate("sum"); }
-    if (c === "_" || c === "^") { this.i++; return ""; }
+    if (["_","^"].includes(c)) { this.i++; return ""; }
     this.flag("dropped-char", c, "a character with no meaning in this algebra was dropped from the row");
     this.i++;
     return "";
@@ -450,8 +450,8 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
         if (cm) { j += cm.len - 1; continue; }
         continue;
       }
-      if (ch === "(" || ch === "[" || ch === "{") depth++;
-      else if (ch === ")" || ch === "]" || ch === "}") depth--;
+      if (["(","[","{"].includes(ch)) depth++;
+      else if ([")","]","}"].includes(ch)) depth--;
       else if (ch === "|" && depth === 0) { end = j; closeLen = 1; break; }
     }
     if (end < 0) {
@@ -585,9 +585,9 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
       /* escaped punctuation is notation, not a lost symbol: `\ ` is a space, `\|` a norm bar,
          `\[` `\]` literal delimiters around an argument that is carried anyway. Reading `\ ` as a
          loss is part of what made an objective come out `0*(…)`. */
-      if (n === " " || n === "," || n === ";" || n === ":" || n === "!" || n === "_" || n === "^") return " ";
-      if (n === "|" || n === "\\|") return this.normBody(n === "\\|");
-      if (n === "[" || n === "]" || n === "(" || n === ")" || n === "{" || n === "}" || n === ".") return "";
+      if ([" ",",",";",":","!","_","^"].includes(n)) return " ";
+      if (["|","\\|"].includes(n)) return this.normBody(n === "\\|");
+      if (["[","]","(",")","{","}","."].includes(n)) return "";
       this.flag("dropped-char", cm.raw, "an escaped character this algebra has no token for: its content is lost, not re-presented");
       return "";
     }
@@ -605,19 +605,19 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
      may be multiplied into the expression, and neither is dropped. */
     if (/^(?:min|max|sup|inf)$/.test(n)) return this.pointwise(n);
     if (GREEK[n]) return this.named(this.greek(GREEK[n]));
-    if (n === "|" || n === "\\\\|") return this.normBody(n === "\\|");
+    if (["|","\\\\|"].includes(n)) return this.normBody(n === "\\|");
     /* LaTeX distinguishes the two: `\lvert x \rvert` is |x| (a scalar absolute value) and
        `\lVert x \rVert` is ‖x‖ (a vector/matrix norm). Mapping both to one atom would turn an
        exactly linearizable row into a refused one. `\Vert`/`\vert` are the plain-text spellings of
        the same pair. */
     if (/^(?:lvert|rvert|vert)$/.test(n)) return this.normBody(n === "vert");
     if (/^(?:lVert|rVert|Vert)$/.test(n)) return this.normBody(true);
-    if (n === "mid" || n === "parallel") return "|";
-    if (n === "mathstrut" || n === "mathnormal") return "";
+    if (["mid","parallel"].includes(n)) return "|";
+    if (["mathstrut","mathnormal"].includes(n)) return "";
     if (RELATION[n]) { this.skipSpace(); return " " + RELATION[n] + " "; }
     if (MULOP[n]) return " " + MULOP[n] + " ";
     if (n === "div") return "/";
-    if (n === "pm" || n === "mp") return "+";
+    if (["pm","mp"].includes(n)) return "+";
     if (/^(?:cdots|ldots|dots|vdots|ddots)$/.test(n)) {
       this.flag("ellipsis", n, "an ellipsis stands for an unlisted number of terms: the row is a pattern, not a finite relation, so it is not counted as read");
       return "";
@@ -664,20 +664,20 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
       this.i = save;
       return "";
     }
-    if (n === "left" || n === "right" || n === "middle") {
+    if (["left","right","middle"].includes(n)) {
       this.skipSpace();
       var dc = this.s.charAt(this.i);
       var delim = dc;
       if (dc === "\\") { var cmg = cmdAt(this.s, this.i); delim = cmg ? cmg.name : ""; if (cmg) this.i += cmg.len; }
       else if (dc) this.i++;
-      if (delim === "|" || delim === "\\|") return this.normBody(delim === "\\|");
+      if (["|","\\|"].includes(delim)) return this.normBody(delim === "\\|");
       /* `\left[` `\right]` are sizing delimiters around a group this reader already carries: they hold
          no symbol, so dropping them is not a loss and must not inflate dropped_atoms */
       return "";
     }
     if (SKIP[n]) return "";
-    if (n === "quad" || n === "qquad") return " ; ";
-    if (n === "hspace" || n === "hfill" || n === "kern") { this.argument(); return " "; }
+    if (["quad","qquad"].includes(n)) return " ; ";
+    if (["hspace","hfill","kern"].includes(n)) { this.argument(); return " "; }
     if (TEXTISH(n)) {
       var g = this.argument();
       var t = norm(g);
@@ -736,7 +736,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
       var br = this.argument();
       return "sqrt(" + this.sub(br).run(null) + ")";
     }
-    if (n === "top" || n === "transpose" || n === "dagger") {
+    if (["top","transpose","dagger"].includes(n)) {
       this.flag("transpose", "\\" + n, "a transposed product (cᵀx): projecting it onto scalar decisions needs the entries of both vectors, which the statement does not give, so no coefficient was invented for it");
       return "";
     }
@@ -760,7 +760,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
     if (cm && cm.name === "left") this.i += cm.len;
     this.skipSpace();
     var c = this.s.charAt(this.i);
-    if (c === "[" || c === "(") {
+    if (["[","("].includes(c)) {
       var close = c === "[" ? "]" : ")";
       var d = 0, j = this.i;
       for (; j < this.s.length; j++) {
@@ -775,7 +775,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
         if (cmr && /^(?:right|middle)$/.test(cmr.name)) {
           this.i += cmr.len; this.skipSpace();
           var rc = this.s.charAt(this.i), rcm = cmdAt(this.s, this.i);
-          if (rc === "]" || rc === ")") this.i++;
+          if (["]",")"].includes(rc)) this.i++;
           else if (rcm && /^(?:[\]\)]|rangle|greater|rsquare|brack)$/.test(rcm.name)) this.i += rcm.len;
           else if (rcm && rcm.name.length === 1) this.i += rcm.len;
         }
@@ -840,12 +840,12 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
       this.flag("empty-operand", "\\" + name + (sub ? "_" + sub : ""), "an indexed operator with no readable summand: the row states nothing about what is being added");
       return "";
     }
-    if (set.kind === "unbounded" || set.kind === "opaque" || set.kind === "upper-only") {
+    if (["unbounded","opaque","upper-only"].includes(set.kind)) {
       this.flag("index-set", "\\" + name + (sub ? "_" + sub : "") + (sup ? "^" + sup : ""), "the " + name + " has no readable index set (" + (set.needs || "bounds missing") + "). It is kept as ONE atom over the names in its body instead of being expanded over a bound this compiler would have to invent: the shipped reader turns every such sum into 0…24, which optimises over a cardinality nobody wrote");
     }
     var agg = AGGREGATE[name] || "sum";
     if (agg === "prod") return "prod(" + (set.index || "?") + ", " + (set.lo || "UNSET") + ", " + (set.hi || "UNSET") + ", " + body + ")";
-    if (agg === "integral" || agg === "limit") {
+    if (["integral","limit"].includes(agg)) {
       this.flag(agg, "\\" + name, "a " + agg + " is carried as an atom; nothing here integrates or takes limits, so the row it lives in is not a numeric constraint");
       return agg + "(" + (set.index || "?") + ", " + body + ")";
     }
@@ -888,13 +888,13 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
     while (this.i < this.s.length) {
       var c = this.s.charAt(this.i);
       if (stop && c === stop) break;
-      if (c === "," || c === ";" || c === "&") {
+      if ([",",";","&"].includes(c)) {
         this.i++;
         if (this.keepCommas) { out = out ? out + ", " : out; continue; }
         out = out ? out + " ; " : out;
         continue;
       }
-      if (c === "=" || c === "<" || c === ">") { out = (out ? out + " " : "") + this.relation() + " "; continue; }
+      if (["=","<",">"].includes(c)) { out = (out ? out + " " : "") + this.relation() + " "; continue; }
       /* A space in TeX math mode is typography, not structure: it is skipped, and whether a bracket
          after a name means application or multiplication is decided by the NAME (see joinMul). */
       var gap = false;
@@ -939,7 +939,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
       if (c === "\\") {
         var cm = cmdAt(s, i);
         if (!cm) { buf += c; i++; continue; }
-        if (bd === 0 && pd === 0 && (cm.name === "quad" || cm.name === "qquad")) {
+        if (bd === 0 && pd === 0 && (["quad","qquad"].includes(cm.name))) {
           if (norm(buf)) out.push(norm(buf));
           buf = ""; i += cm.len; continue;
         }
@@ -953,9 +953,9 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
       }
       if (c === "{") bd++;
       else if (c === "}") bd = Math.max(0, bd - 1);
-      else if (c === "(" || c === "[") pd++;
-      else if (c === ")" || c === "]") pd = Math.max(0, pd - 1);
-      if (bd === 0 && pd === 0 && (c === "," || c === ";" || c === "&")) {
+      else if (["(","["].includes(c)) pd++;
+      else if ([")","]"].includes(c)) pd = Math.max(0, pd - 1);
+      if (bd === 0 && pd === 0 && ([",",";","&"].includes(c))) {
         if (norm(buf)) out.push(norm(buf));
         buf = ""; i++; continue;
       }
@@ -1048,7 +1048,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
       if (c === "\\" && /[A-Za-z]/.test(t.charAt(i + 1) || "")) { buf += c + t.charAt(i + 1); i += 2; continue; }
       if (c === "{") depth++;
       else if (c === "}") depth = Math.max(0, depth - 1);
-      if (depth === 0 && (c === "," || c === ";")) { arr.push(buf); buf = ""; i++; continue; }
+      if (depth === 0 && ([",",";"].includes(c))) { arr.push(buf); buf = ""; i++; continue; }
       if (depth === 0 && /^\band\b/i.test(t.slice(i))) { arr.push(buf); buf = ""; i += 3; continue; }
       buf += c; i++;
     }
@@ -1123,8 +1123,8 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
     var out = [], buf = "", depth = 0, i = 0, s = str(text);
     while (i < s.length) {
       var c = s.charAt(i);
-      if (c === "(" || c === "[") depth++;
-      else if (c === ")" || c === "]") depth = Math.max(0, depth - 1);
+      if (["(","["].includes(c)) depth++;
+      else if ([")","]"].includes(c)) depth = Math.max(0, depth - 1);
       if (depth === 0 && c === sep) { out.push(buf); buf = ""; i++; continue; }
       buf += c; i++;
     }
@@ -1138,13 +1138,13 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
     var s = str(text), out = [], depth = 0, i = 0;
     while (i < s.length) {
       var c = s.charAt(i);
-      if (c === "(" || c === "[") { depth++; i++; continue; }
-      if (c === ")" || c === "]") { depth = Math.max(0, depth - 1); i++; continue; }
+      if (["(","["].includes(c)) { depth++; i++; continue; }
+      if ([")","]"].includes(c)) { depth = Math.max(0, depth - 1); i++; continue; }
       if (depth) { i++; continue; }
       if (c === "!" && s.charAt(i + 1) === "=") { out.push({ at: i, len: 2, op: "!=" }); i += 2; continue; }
-      if (c === "<" || c === ">" || c === "=") {
+      if (["<",">","="].includes(c)) {
         var two = s.slice(i, i + 2);
-        if (two === "<=" || two === ">=" || two === "==") { out.push({ at: i, len: 2, op: two === "==" ? "=" : two }); i += 2; continue; }
+        if (["<=",">=","=="].includes(two)) { out.push({ at: i, len: 2, op: two === "==" ? "=" : two }); i += 2; continue; }
         if (two === "<>") { out.push({ at: i, len: 2, op: "in" }); i += 2; continue; }
         out.push({ at: i, len: 1, op: c }); i++; continue;
       }
@@ -1161,9 +1161,9 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
     function push() { if (norm(buf)) out.push({ sign: sign, text: norm(buf) }); buf = ""; }
     while (i < s.length) {
       var c = s.charAt(i);
-      if (c === "(" || c === "[") depth++;
-      else if (c === ")" || c === "]") depth = Math.max(0, depth - 1);
-      if (depth === 0 && (c === "+" || c === "-") && i > 0 && /[0-9A-Za-z_)]/.test(s.charAt(i - 1))) {
+      if (["(","["].includes(c)) depth++;
+      else if ([")","]"].includes(c)) depth = Math.max(0, depth - 1);
+      if (depth === 0 && (["+","-"].includes(c)) && i > 0 && /[0-9A-Za-z_)]/.test(s.charAt(i - 1))) {
         push(); sign = c; i++; continue;
       }
       buf += c; i++;
@@ -1198,7 +1198,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
     var bareL = isIdent(lhs) && decisionHit(decisions, lhs);
     var bareR = isIdent(rhs) && decisionHit(decisions, rhs);
     var numeric = /(^|[^0-9])0([^0-9]|$)/.test(lhs) || /(^|[^0-9])0([^0-9]|$)/.test(rhs);
-    if (op === "=" || op === "==") {
+    if (["=","=="].includes(op)) {
       if (/\bsum\(/.test(text)) return "balance";
       return "linkage";
     }
@@ -1210,7 +1210,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
     /* `0 <= u <= 5` bounds u whether or not the binder declared u as a decision: a numeric clamp on a
        bare quantity is a bound, and labelling it `linkage` would hide a whole class of limits in the
        graph under the same tile as a coupling equation. */
-    if (op === "<=" || op === "<" || op === ">=" || op === ">") {
+    if (["<=","<",">=",">"].includes(op)) {
       if ((isIdent(lhs) || isIdent(rhs)) && (isNum(Number(lhs)) || isNum(Number(rhs)))) return "bounds";
     }
     if (/\bnorm\(|\bsum\(/.test(text) || BOUND_SUFFIX.test(lhs) || BOUND_SUFFIX.test(rhs)) return "capacity";
@@ -1648,8 +1648,8 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
     (spec.constraints || []).forEach(function (c) {
       if (c.pattern) { out.push(c); return; }
       var op = c.op, lhs = c.lhs, rhs = c.rhs;
-      if (op === ">=" || op === ">") { var t = lhs; lhs = rhs; rhs = t; op = "<="; }   /* L >= |E| is |E| <= L */
-      if (op !== "<=" && op !== "<") { out.push(c); return; }
+      if ([">=",">"].includes(op)) { var t = lhs; lhs = rhs; rhs = t; op = "<="; }   /* L >= |E| is |E| <= L */
+      if (!["<=","<"].includes(op)) { out.push(c); return; }
       var inner = absInner(lhs);
       if (inner == null || absInner(rhs) != null || lhs.indexOf("abs(") >= 0 && inner !== absInner(lhs)) { out.push(c); return; }
       if (rhs.indexOf("abs(") >= 0) { out.push(c); return; }
@@ -1765,7 +1765,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
     for (k in at) {
       var a = at[k];
       if (!a) continue;
-      if (a.k === "var" || a.k === "const" || a.k === "nconst") continue;
+      if (["var","const","nconst"].includes(a.k)) continue;
       if (kind ? a.k === kind : a.k !== "sum") out.push({ key: k, kind: a.k, index: a.index });
       else if (kind === "sum" && a.k === "sum") out.push({ key: k, kind: a.k, index: a.index });
     }
@@ -1791,7 +1791,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
       if (!read.length) return { kind: "MILP", note: "declared discrete, and no continuous row survived to say otherwise" };
       return { kind: "MILP", note: flags.discrete.length + " decision(s) declared on {0,1}: a branch-and-bound engine is not shipped, so the LP relaxation is not reported as the answer" };
     }
-    var nonlinear = constraints.filter(function (c) { return c.cause === "quadratic" || c.cause === "nonlinear-atom"; });
+    var nonlinear = constraints.filter(function (c) { return ["quadratic","nonlinear-atom"].includes(c.cause); });
     var indexSums = constraints.filter(function (c) { return c.cause === "index-sum"; });
     if (!read.length) {
       return { kind: "unknown", note: "none of the " + constraints.length + " row(s) survived the read: " +
@@ -2204,10 +2204,10 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
       var lo, hi;
       if (isNum(Number(c.rhs)) && /^[0-9.+-]+$/.test(str(c.rhs))) {
         var v = Number(c.rhs);
-        if (c.op === "<=" || c.op === "<") hi = v; else if (c.op === ">=" || c.op === ">") lo = v;
+        if (["<=","<"].includes(c.op)) hi = v; else if ([">=",">"].includes(c.op)) lo = v;
       } else if (isNum(Number(c.lhs)) && /^[0-9.+-]+$/.test(str(c.lhs))) {
         var v2 = Number(c.lhs);
-        if (c.op === "<=" || c.op === "<") lo = v2; else if (c.op === ">=" || c.op === ">") hi = v2;
+        if (["<=","<"].includes(c.op)) lo = v2; else if ([">=",">"].includes(c.op)) hi = v2;
       }
       /* граница ПРИНАДЛЕЖИТ СЛОТУ, а не семейству. Строка `x_1 \le 9` ограничивает
          первую колонку; прежний запись в dec.lower/upper распространяла её на ВСЕ слоты
@@ -2235,7 +2235,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
       causes[c.cause || "unreadable"] = (causes[c.cause || "unreadable"] || 0) + 1;
     });
     var eligible = readCount - inertRead;
-    var discrete = spec.decisions.filter(function (d) { return d.domain === "binary" || d.domain === "integer"; });
+    var discrete = spec.decisions.filter(function (d) { return ["binary","integer"].includes(d.domain); });
     var quadratic = !!causes.quadratic;
     var hasAtom = !!causes["nonlinear-atom"];
     var indexLeft = !!causes["index-sum"];
@@ -2247,7 +2247,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
        readable statement but not an optimisation problem over x — calling it LP would promise a feasible
        set that the statement never wrote. */
     else if (!eligible) kind = "unknown";
-    else if (spec.kind === "stochastic-LP" || spec.kind === "dynamic-LP") kind = spec.kind;
+    else if (["stochastic-LP","dynamic-LP"].includes(spec.kind)) kind = spec.kind;
     else kind = "LP";
     spec.kind = kind;
     /* A snapshot of the integrity findings at read time. solveProblem refuses a row it cannot bind
@@ -2525,7 +2525,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
         maxIterations: opts.maxIterations, __component: 1,
         __affine: c.rows, __objForm: { ok: true, coefs: own, squares: Object.create(null),
           constant: 0, unexact: 0 } });
-      var good = r.status === "optimal" || r.status === "optimal-under-reading";
+      var good = ["optimal","optimal-under-reading"].includes(r.status);
       out.decomposition.per_component.push({ index: c.index + 1, columns: c.slots.length,
         rows_used: r.rows_used, status: r.status, objective: r.objective,
         reason: good ? "" : cut(str(r.infeasible_reason || r.status), 110),
@@ -2549,7 +2549,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
         live.length + " не решается: " + str(failed.infeasible_reason || failed.status) +
         " — в системе с независимыми частями отказ одной компоненты отказывает всей задаче";
       out.decomposition.failed = out.decomposition.per_component.filter(function (x) {
-        return x.status !== "optimal" && x.status !== "optimal-under-reading"; });
+        return !["optimal","optimal-under-reading"].includes(x.status); });
       return out;
     }
     var unread = spec.constraints.filter(function (cc) { return !cc.read; }).length;
@@ -2582,7 +2582,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
     if (!spec.decisions.length) return refusal("no decision was named");
     if (!U.SynthOptimize || !U.SynthOptimize.linprog) return refusal("U.SynthOptimize is not loaded: the compiler does not ship a solver of its own");
     /* discrete: the shipped engines are an LP and a box-QP; a branch-and-bound is not */
-    var disc = spec.decisions.filter(function (d) { return d.domain === "binary" || d.domain === "integer"; });
+    var disc = spec.decisions.filter(function (d) { return ["binary","integer"].includes(d.domain); });
     if (disc.length) return refusal("MILP: decisions " + disc.map(function (d) { return d.name; }).join(", ") +
       " are declared discrete and the stand ships no branch-and-bound engine; the LP relaxation would answer a different question than the one the atlas asked");
     var read = (opts.__affine ? opts.__affine.map(function (i) { return i.row; })
@@ -3004,10 +3004,10 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
       sortedKeys(f.coefs).forEach(function (s) { coefs[s] = f.coefs[s]; off += (shift[s] ? f.coefs[s] * shift[s] : 0); });
       var rhs = f.rhs - off;
       var v = rowVec(coefs);
-      if (f.op === "=" || f.op === "==") { A.push(v); b.push(rhs); rowIds.push(item.row.id + "="); A.push(v.map(function (x) { return -x; })); b.push(-rhs); rowIds.push(item.row.id + "≈"); return; }
-      if (f.op === ">=" || f.op === ">") { A.push(v.map(function (x) { return -x; })); b.push(-rhs); }
+      if (["=","=="].includes(f.op)) { A.push(v); b.push(rhs); rowIds.push(item.row.id + "="); A.push(v.map(function (x) { return -x; })); b.push(-rhs); rowIds.push(item.row.id + "≈"); return; }
+      if ([">=",">"].includes(f.op)) { A.push(v.map(function (x) { return -x; })); b.push(-rhs); }
       else { A.push(v); b.push(rhs); }
-      rowIds.push(item.row.id + (f.op === "<" || f.op === ">" ? "!" : ""));
+      rowIds.push(item.row.id + (["<",">"].includes(f.op) ? "!" : ""));
     });
     /* finite windows become rows: x <= u  ->  y <= u - lo.
        НО только когда кап НЕ стоит самой строкой постановки. Числовая граница сюда
@@ -3071,14 +3071,14 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
        comes back -5.999999985 — a shadow price that looks measured but is rounding noise. */
     var step = 1e-4, base = baseValue;
     active.slice(0, 8).forEach(function (item, i) {
-      var tail = item.form.op === "<" || item.form.op === ">" ? "!"
+      var tail = ["<",">"].includes(item.form.op) ? "!"
         : (item.form.op === "==" ? "≈" : item.form.op === "=" ? "=" : "");
       /* An equality is carried as TWO table rows — `v·x <= rhs` and its negation `-v·x <= -rhs`.
          Perturbing one of them alone leaves the other holding the old value, so the feasible set does
          not move at all and the finite difference comes back 0, which would have been printed as "the
          marginal value of serving this load is zero". Both halves shift, with opposite signs, so the
          statement row moves by exactly `step` as a constraint rather than as a pair of boxes. */
-      var equal = item.form.op === "=" || item.form.op === "==";
+      var equal = ["=","=="].includes(item.form.op);
       var hits = [], taken = Object.create(null);
       plan.rows.forEach(function (rid, ix) {
         if (rid === item.row.id + tail) { if (!taken[ix]) { hits.push({ i: ix, neg: false }); taken[ix] = 1; } return; }
@@ -3089,7 +3089,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
       if (!hits.length) { out[item.row.id] = null; return; }
       var A2 = plan.A.map(function (r) { return r.slice(); });
       var b2 = plan.b.slice();
-      var sign = (item.form.op === ">=" || item.form.op === ">") ? -1 : 1;
+      var sign = ([">=",">"].includes(item.form.op)) ? -1 : 1;
       hits.forEach(function (h) { b2[h.i] += (h.neg ? -sign : sign) * step; });
       var res = safeCall(function () { return U.SynthOptimize.linprog({ c: plan.c, A: A2, b: b2 }); });
       if (!res || !res.ok) { out[item.row.id] = null; return; }
@@ -3109,7 +3109,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
     };
     var box = affine.filter(function (item) {
       var ks = sortedKeys(item.form.coefs);
-      return ks.length === 1 && (item.form.op === "<=" || item.form.op === ">=");
+      return ks.length === 1 && (["<=",">="].includes(item.form.op));
     });
     if (box.length !== affine.length) {
       return refusal("QP with " + (affine.length - box.length) + " non-box row(s): the shipped engine is a BOX-QP, so a row coupling two decisions cannot be sent to it without deleting a constraint the author wrote");
@@ -3493,7 +3493,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
           "the row expands into one constraint per index value and the feasible set gets its true dimension");
         return;
       }
-      if (c.cause === "nonlinear-atom" || c.cause === "quadratic") {
+      if (["nonlinear-atom","quadratic"].includes(c.cause)) {
         ask(c.id, "structure", c.why, "the row becomes affine (or a genuine quadratic the box engine can carry)");
         return;
       }
@@ -3734,7 +3734,7 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
       readRows += f.read * f.rows; refusedRows += f.refused * f.rows;   // carriers × rows
       if (f.kind !== "unknown") solved++;
       if (f.bound) withValues += f.rows;
-      if (f.status === "optimal" || f.status === "infeasible" || f.status === "unbounded") decided += f.rows;
+      if (["optimal","infeasible","unbounded"].includes(f.status)) decided += f.rows;
     });
     return {
       schema: "u3ve.problem.corpus/1.2", forms: forms,

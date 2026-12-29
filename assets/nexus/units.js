@@ -311,7 +311,7 @@
     if (!l.ok) return l;
     if (!r.ok) return r;
     if (!l.dim || !r.dim) return { ok: true, dim: null, known: false };
-    if (node.op === "+" || node.op === "-") return dimAddSub(node.op, l, r);
+    if (["+","-"].includes(node.op)) return dimAddSub(node.op, l, r);
     if (PRODUCT_OPS[node.op]) return dimMulDiv(node.op, l, r);
     if (node.op === "^") return dimPow(l, r);
     if (node.op === "%") return dimModulo(l, r);
@@ -380,8 +380,8 @@
     var bad = args.filter(function (x) { return !x.ok; })[0];
     if (bad) return bad;
     if (PURE.indexOf(name) >= 0) return dimCallPure(name, args);
-    if (name === "sqrt" || name === "cbrt") return { ok: true, dim: scaleDim(args[0].dim, name === "sqrt" ? 0.5 : 1 / 3) };
-    if (name === "if" || name === "select") return dimCallIf(args);
+    if (["sqrt","cbrt"].includes(name)) return { ok: true, dim: scaleDim(args[0].dim, name === "sqrt" ? 0.5 : 1 / 3) };
+    if (["if","select"].includes(name)) return dimCallIf(args);
     var unknownArg = args.filter(function (x) { return !x.dim; })[0];
     if (unknownArg) return { ok: true, dim: null, known: false };
     if (SAME.indexOf(name) >= 0) return dimCallSame(name, args);
@@ -415,7 +415,7 @@
       return { ok: true, dim: a.dim, unit: a.unit, factor: a.factor, scales: a.scales };
     }
     if (node.t === "bin") return dimOfBin(node, ctx);
-    if (node.t === "cmp" || node.t === "logic") return { ok: true, dim: dim({}) };
+    if (["cmp","logic"].includes(node.t)) return { ok: true, dim: dim({}) };
     if (node.t === "call") return dimCall(node, ctx);
     return { ok: false, reason: "unsupported AST node " + node.t };
   }

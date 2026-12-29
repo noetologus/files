@@ -275,7 +275,7 @@
     var constants = analysis.bank.symbols;
     Object.keys(constants).forEach(function (k) {
       var s = constants[k];
-      if (sc[k] == null && (s.role === "constant" || s.role === "parameter" || s.role === "independent") && fin(s.value)) sc[k] = s.value;
+      if (sc[k] == null && (["constant","parameter","independent"].includes(s.role)) && fin(s.value)) sc[k] = s.value;
     });
     var ex = evalExplicit(analysis, sc);
     var im = solveImplicit(analysis, sc, opts);

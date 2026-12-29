@@ -91,7 +91,7 @@
   function parseExpr(expr) {
     var s = normalizeUnit(expr);
     if (!s) return dim(ZERO);
-    if (s === "1" || s === "-") return dim(ZERO);
+    if (["1","-"].includes(s)) return dim(ZERO);
     var parts = s.split("/");
     var result = dim(ZERO);
     for (var p = 0; p < parts.length; p++) {

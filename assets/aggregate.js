@@ -246,7 +246,7 @@
     var comps = (system && system.componentMap) || {};
     Object.keys(comps).forEach(function (id) {
       var c = comps[id].component;
-      if (!c || (c.type !== "Bus" && c.type !== "HeatBus" && c.type !== "FuelBus")) return;
+      if (!c || (!["Bus","HeatBus","FuelBus"].includes(c.type))) return;
       rows.push({ bus: id, kind: "sum", note: "bus sums every connected flow with its port sign" });
     });
     arr(system && system.equations).forEach(function (e) {

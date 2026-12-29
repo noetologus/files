@@ -7,7 +7,7 @@
   var U = global.U3VE = global.U3VE || {};
 
   function targetOf(e) {
-    if (e.kind === "connection" || e.kind === "reference" || e.kind === "balance") return "";
+    if (["connection","reference","balance"].includes(e.kind)) return "";
     var lhs = String(e.lhs || "").trim();
     return /^[A-Za-z_]\w*$/.test(lhs) ? lhs : "";
   }

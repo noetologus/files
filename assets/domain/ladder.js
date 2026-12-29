@@ -32,7 +32,7 @@
     var termList = arr(terms.terms);
     var kinds = {}; termList.forEach(function (t) { if (t && t.pos) kinds[t.pos] = 1; });
     var kindCount = ["noun", "verb", "adj", "adv"].filter(function (k) { return kinds[k] || (k === "adj" && kinds.adjective) || (k === "adv" && kinds.adverb); }).length;
-    var modelTerms = termList.filter(function (t) { return t && (t.pos === "noun" || t.pos === "verb" || t.pos === "adjective" || t.pos === "adverb"); });
+    var modelTerms = termList.filter(function (t) { return t && (["noun","verb","adjective","adverb"].includes(t.pos)); });
     levels.push({
       level: 1, label: LABELS[1],
       score: clip(ratio(modelTerms.length, 30) * (0.4 + 0.15 * kindCount)),

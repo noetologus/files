@@ -584,7 +584,7 @@
           var w = toRf(args[0], flag);
           return w ? rfAtom({ k: "call", name: n, args: [w] }) : null;
         }
-        if ((n === "sum" || n === "prod") && args.length === 4) return binderRf(ast, flag);
+        if ((["sum","prod"].includes(n)) && args.length === 4) return binderRf(ast, flag);
         return opaque(ast, flag);
       }
       default: return null;                              /* cmp / logic: no algebraic value */
@@ -668,7 +668,7 @@
   }
   function astText(ast) {
     if (!ast) return "?";
-    function w(n) { return (n && (n.t === "bin" || n.t === "cmp" || n.t === "logic")) ? "(" + astText(n) + ")" : astText(n); }
+    function w(n) { return (n && (["bin","cmp","logic"].includes(n.t))) ? "(" + astText(n) + ")" : astText(n); }
     switch (ast.t) {
       case "num": return String(ast.v);
       case "str": return JSON.stringify(ast.v);

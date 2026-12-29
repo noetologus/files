@@ -81,16 +81,16 @@
     var out = [], i = 0, n = src.length;
     while (i < n) {
       var c = src.charAt(i);
-      if (c === " " || c === "\n" || c === "\t" || c === "\r" || c === "$") { i++; continue; }
+      if ([" ","\n","\t","\r","$"].includes(c)) { i++; continue; }
       if (c === "\\") {
         var m = /^\\([A-Za-z]+|.)/.exec(src.slice(i));
         if (!m) { i++; continue; }
-        if (m[1] === "%" || m[1] === "^") { out.push({ k: m[1] === "%" ? "pct" : "deg", v: m[1] }); i += m[0].length; continue; }
+        if (["%","^"].includes(m[1])) { out.push({ k: m[1] === "%" ? "pct" : "deg", v: m[1] }); i += m[0].length; continue; }
         out.push({ k: "cmd", v: m[1] });
         i += m[0].length;
         continue;
       }
-      if (c === "{" || c === "}" || c === "_" || c === "^" || c === "&" || c === "~") { out.push({ k: c, v: c }); i++; continue; }
+      if (["{","}","_","^","&","~"].includes(c)) { out.push({ k: c, v: c }); i++; continue; }
       if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(src.charAt(i + 1) || ""))) {
         var j = i;
         while (j < n && /[0-9.]/.test(src.charAt(j))) j++;
@@ -100,9 +100,9 @@
       if (/[A-Za-z]/.test(c)) { out.push({ k: "letter", v: c }); i++; continue; }
       if (c === "<" && src.charAt(i + 1) === "=") { out.push({ k: "rel", v: "<=" }); i += 2; continue; }
       if (c === ">" && src.charAt(i + 1) === "=") { out.push({ k: "rel", v: ">=" }); i += 2; continue; }
-      if (c === "<" || c === ">" || c === "=") { out.push({ k: "rel", v: c }); i++; continue; }
+      if (["<",">","="].includes(c)) { out.push({ k: "rel", v: c }); i++; continue; }
       if ("+-*/(),".indexOf(c) >= 0) { out.push({ k: "op", v: c }); i++; continue; }
-      if (c === "[" || c === "]") { out.push({ k: "brk", v: c }); i++; continue; }
+      if (["[","]"].includes(c)) { out.push({ k: "brk", v: c }); i++; continue; }
       if (c === "|") { out.push({ k: "bar", v: c }); i++; continue; }
       if (c === "%") { out.push({ k: "pct", v: c }); i++; continue; }
       if (c === "\\" && src.slice(i, i + 2) === "\\%") { out.push({ k: "pct", v: "%" }); i += 2; continue; }
@@ -153,7 +153,7 @@
     var rd = new Reader(toks), out = "";
     while (!rd.atEnd()) {
       var t = rd.take();
-      if (t.k === "num" || t.k === "letter") { out += t.v; continue; }
+      if (["num","letter"].includes(t.k)) { out += t.v; continue; }
       if (t.k === "cmd") {
         var nm = t.v;
         if (SKIP[nm]) { out += " "; continue; }
@@ -164,8 +164,8 @@
         out += nm;
         continue;
       }
-      if (t.k === "rel" || t.k === "op" || t.k === "bar" || t.k === "brk") { out += t.v; continue; }
-      if (t.k === "_" || t.k === "^" || t.k === "&") { out += " "; continue; }
+      if (["rel","op","bar","brk"].includes(t.k)) { out += t.v; continue; }
+      if (["_","^","&"].includes(t.k)) { out += " "; continue; }
     }
     return out.replace(/\s+/g, " ").trim();
   }
@@ -215,7 +215,7 @@
     if (first) out.push(first);
     while (!this.rd.atEnd()) {
       var t = this.rd.peek();
-      if (stopKind === "eof" && (t.k === "}" || t.k === "&")) break;
+      if (stopKind === "eof" && (["}","&"].includes(t.k))) break;
       if (t.k === "rel") {
         this.rd.take();
         out.push({ n: "rel", r: t.v });
@@ -243,14 +243,14 @@
         continue;
       }
       if (t.k === "cmd" && (t.v === ROWSEP || t.v === "end")) break;
-      if (t.k === "op" && (t.v === "+" || t.v === "-")) {
+      if (t.k === "op" && (["+","-"].includes(t.v))) {
         this.rd.take();
         var rhs = this.mulPhase();
         if (!rhs) continue;
         out.push({ n: "add", op: t.v, a: rhs });
         continue;
       }
-      if (t.k === "cmd" && (t.v === "cdot" || t.v === "times")) {
+      if (t.k === "cmd" && (["cdot","times"].includes(t.v))) {
         this.rd.take();
         var cont = this.mulPhase();
         if (cont) out.push({ n: "mul", a: cont });
@@ -266,13 +266,13 @@
     var guard = 0;
     while (guard++ < 300) {
       var t = this.rd.peek();
-      if (t.k === "eof" || t.k === "}" || t.k === "&" || t.k === "rel") break;
+      if (["eof","}","&","rel"].includes(t.k)) break;
       if (t.k === "cmd" && (REL[t.v] || t.v === ROWSEP || t.v === "end" || t.v === "begin")) break;
       if (t.k === "cmd" && ARROW[t.v]) break;
-      if (t.k === "op" && (t.v === ")" || t.v === "," || t.v === "+" || t.v === "-")) break;
-      if (t.k === "cmd" && (t.v === "quad" || t.v === "qquad")) { this.rd.take(); break; }
+      if (t.k === "op" && ([")",",","+","-"].includes(t.v))) break;
+      if (t.k === "cmd" && (["quad","qquad"].includes(t.v))) { this.rd.take(); break; }
       if (t.k === "cmd" && (t.v === "text" || NAMEWRAP[t.v]) && this.looksLikeProse()) break;
-      if (t.k === "op" && (t.v === "*" || t.v === "/")) {
+      if (t.k === "op" && (["*","/"].includes(t.v))) {
         this.rd.take();
         var r = this.unaryPhase();
         if (!r) break;
@@ -413,7 +413,7 @@
     if (t.k === "op" && t.v === ",") { rd.take(); return null; }
     if (t.k === "junk") { rd.take(); ctx.say("latex.char_dropped", "unparsed character '" + t.v + "'"); return null; }
 
-    if (t.k === "_" || t.k === "^") {
+    if (["_","^"].includes(t.k)) {
       rd.take(); grabGroup(rd);
       ctx.say("latex.stray_script", "sub/superscript without a base was ignored");
       return null;
@@ -423,16 +423,16 @@
       var name = t.v;
       rd.take();
       if (SKIP[name]) return null;
-      if (name === "quad" || name === "qquad") return { n: "cut" };
+      if (["quad","qquad"].includes(name)) return { n: "cut" };
       if (name === "%" ) { rd.take(); return { n: "frac2", a: { n: "num", v: "1" }, b: { n: "num", v: "100" } }; }
-      if (name === "frac" || name === "dfrac" || name === "tfrac" || name === "cfrac") {
+      if (["frac","dfrac","tfrac","cfrac"].includes(name)) {
         return { n: "frac2", a: this.subExpr(grabGroup(rd)), b: this.subExpr(grabGroup(rd)) };
       }
       if (name === "sqrt") {
         if (rd.peek().k === "brk" && rd.peek().v === "[") { grabGroup(rd); ctx.say("latex.root_degree", "n-th root taken as a square root"); }
         return { n: "app", f: "sqrt", args: [this.subExpr(grabGroup(rd))] };
       }
-      if (name === "text" || name === "mbox") return this.textAtom(grabGroup(rd));
+      if (["text","mbox"].includes(name)) return this.textAtom(grabGroup(rd));
       if (NAMEWRAP[name]) {
         var wtoks = grabGroup(rd);
         var wtxt = texInner(wtoks);
@@ -449,7 +449,7 @@
         var dn = sanitize(texInner(grabGroup(rd)));
         return { n: "sym", v: (dn || "x") + "_" + DECOR[name] };
       }
-      if (name === "dot" || name === "ddot") {
+      if (["dot","ddot"].includes(name)) {
         var dv = sanitize(texInner(grabGroup(rd)));
         ctx.derivatives.push(dv);
         ctx.need("derivative");
@@ -464,7 +464,7 @@
         return { n: "sym", v: "d_" + (pv || "x") };
       }
       if (name === "infty") return { n: "num", v: "1e9" };
-      if (name === "cdot" || name === "times") {
+      if (["cdot","times"].includes(name)) {
         var nc = this.unaryPhase();
         if (!nc) return null;
         nc.explicitMul = true;
@@ -474,7 +474,7 @@
       if (REL[name]) return { n: "rel", r: REL[name] };
       if (BIGOP[name]) return this.bigop(BIGOP[name]);
       if (FUNC[name]) {
-        if (name === "min" || name === "max") {
+        if (["min","max"].includes(name)) {
           var binder = null, body = null;
           if (rd.peek().k === "_") { rd.take(); binder = texInner(grabGroup(rd)); }
           body = this.argOperand();
@@ -533,7 +533,7 @@
     var rd = this.rd;
     for (var guard = 0; guard < 6; guard++) {
       var nx = rd.peek();
-      if (nx.k !== "_" && nx.k !== "^") break;
+      if (!["_","^"].includes(nx.k)) break;
       rd.take();
       var label = texInner(grabGroup(rd));
       if (!label) continue;
@@ -580,8 +580,8 @@
       var t = rd.peek();
       if (t.k === "_") { rd.take(); lo = grabGroup(rd); continue; }
       if (t.k === "^") { rd.take(); hi = grabGroup(rd); continue; }
-      if (t.k === "cmd" && (t.v === "limits" || t.v === "nolimits")) { rd.take(); continue; }
-      if (t.k === "cmd" && (t.v === "quad" || t.v === "qquad")) { rd.take(); continue; }
+      if (t.k === "cmd" && (["limits","nolimits"].includes(t.v))) { rd.take(); continue; }
+      if (t.k === "cmd" && (["quad","qquad"].includes(t.v))) { rd.take(); continue; }
       if (t.k === "op" && t.v === ",") { rd.take(); continue; }
       break;
     }
@@ -599,7 +599,7 @@
     var bodyNodes = this.sumBody();
     var body = chainOf2(bodyNodes, ctx);
 
-    if (fn === "integral" || fn === "limit") {
+    if (["integral","limit"].includes(fn)) {
       ctx.need(fn === "integral" ? "quadrature" : "discrete_limit");
       ctx.say("latex." + fn, fn === "integral" ? "integral over '" + idx + "' is not taken analytically — needs a numeric channel" : "limit: needs a limit transition, not a scalar");
       return { n: "app", f: fn, args: [{ n: "sym", v: idx }, { n: "lit", v: loExpr || "0" }, { n: "lit", v: hiTxt || "1" }, body] };
@@ -623,10 +623,10 @@
     var items = [];
     while (!this.rd.atEnd()) {
       var t = this.rd.peek();
-      if (t.k === "rel" || t.k === "}" || t.k === "&") break;
+      if (["rel","}","&"].includes(t.k)) break;
       if (t.k === "cmd" && (REL[t.v] || t.v === "quad" || t.v === "qquad" || t.v === "end" || t.v === ROWSEP)) break;
       if (t.k === "cmd" && (t.v === "text") && this.looksLikeProse()) break;
-      if (t.k === "op" && (t.v === "+" || t.v === "-")) {
+      if (t.k === "op" && (["+","-"].includes(t.v))) {
         this.rd.take();
         var s2 = this.mulPhase();
         if (s2) items.push({ n: "add", op: t.v, a: s2 });
@@ -749,7 +749,7 @@
       var x = this.rd.t[i];
       if (x.k === "{") depth++;
       else if (x.k === "}") { depth--; if (!depth) { i++; break; } }
-      if (depth >= 1 && (x.k === "letter" || x.k === "num")) txt += x.v;
+      if (depth >= 1 && (["letter","num"].includes(x.k))) txt += x.v;
     }
     return txt.length > 3 && !/^[A-Za-z][A-Za-z0-9]*$/.test(txt);
   };
@@ -798,7 +798,7 @@
       }
       case "div": return "/" + (emit(node.b, ctx) || "1");
       case "app": {
-        if (node.f === "integral" || node.f === "limit" || node.f === "arg") {
+        if (["integral","limit","arg"].includes(node.f)) {
           ctx.need(node.f === "integral" ? "quadrature" : node.f);
           return node.f + "(" + node.args.map(function (a) { return emit(a, ctx); }).join(",") + ")";
         }
@@ -840,8 +840,8 @@
       if (p === "" || p == null) return;
       if (!out) { out = p; return; }
       var c0 = p.charAt(0);
-      if (c0 === "*" || c0 === "/") { out += p; return; }
-      if (c0 === "+" || c0 === "-") { out += " " + p; return; }
+      if (["*","/"].includes(c0)) { out += p; return; }
+      if (["+","-"].includes(c0)) { out += " " + p; return; }
       if (needsStar(out, p)) out += "*";
       out += p;
     });
@@ -856,8 +856,8 @@
       if (x && x.n === "rel") { out = out.replace(/\s*$/, "") + " " + p.trim() + " "; return; }
       if (!out) { out = p; return; }
       var c0 = p.charAt(0);
-      if (c0 === "+" || c0 === "-") { out += " " + p; return; }
-      if (c0 === "*" || c0 === "/") { out += p; return; }
+      if (["+","-"].includes(c0)) { out += " " + p; return; }
+      if (["*","/"].includes(c0)) { out += p; return; }
       if (needsStar(out, p)) out += "*";
       out += p;
     });
@@ -983,11 +983,11 @@
         if (tk.k === "cmd" && ARROW[tk.v]) {
           parser.rd.take();
           ctx.arrows.push(tk.v);
-          if (tk.v === "in" || tk.v === "mid" || tk.v === "colon") { parser.rd.take(); grabGroup(parser.rd); }
+          if (["in","mid","colon"].includes(tk.v)) { parser.rd.take(); grabGroup(parser.rd); }
           nodes.push({ n: "sep" });
           continue;
         }
-        if (tk.k === "cmd" && (tk.v === "quad" || tk.v === "qquad" || tk.v === ";" || tk.v === "&&")) { parser.rd.take(); nodes.push({ n: "sep" }); continue; }
+        if (tk.k === "cmd" && (["quad","qquad",";","&&"].includes(tk.v))) { parser.rd.take(); nodes.push({ n: "sep" }); continue; }
         parser.rd.take();
       }
     } catch (err) {
@@ -1047,13 +1047,13 @@
       e.diagnostics = dedupeDiag(e.diagnostics.concat([{ code: "expr.compile", message: "Expr: " + String(!l.ok ? l.error : r.error).slice(0, 90) }]));
       return e;
     }
-    if (/integral\(|\[\[|\blimit\(|\barg\(/.test(e.lhs + e.rhs) || e.requirements.some(function (k) { return k === "quadrature" || k === "matrix" || k === "argmin_semantics" || k === "argmax_semantics" || k === "discrete_limit"; })) {
+    if (/integral\(|\[\[|\blimit\(|\barg\(/.test(e.lhs + e.rhs) || e.requirements.some(function (k) { return ["quadrature","matrix","argmin_semantics","argmax_semantics","discrete_limit"].includes(k); })) {
       e.status = "display-only";
       e.diagnostics = dedupeDiag(e.diagnostics.concat([{ code: "expr.structural", message: "construct outside the solver scalar grammar - it displays but does not solve" }]));
       return e;
     }
     var hasBound = false;
-    [l, r].forEach(function (c) { (E.funcsOf(c.ast) || []).forEach(function (f) { if (f === "sum" || f === "prod") hasBound = true; }); });
+    [l, r].forEach(function (c) { (E.funcsOf(c.ast) || []).forEach(function (f) { if (["sum","prod"].includes(f)) hasBound = true; }); });
     e.status = hasBound ? "computable-with-data" : "embedded";
     return e;
   }
@@ -1096,7 +1096,7 @@
 
   function toBankFragments(tex) {
     return equations(tex).filter(function (e) {
-      return e.status === "embedded" || e.status === "computable-with-data";
+      return ["embedded","computable-with-data"].includes(e.status);
     }).map(function (e) {
       return {
         kind: e.kind === "constraint" ? "constraint" : "equation",

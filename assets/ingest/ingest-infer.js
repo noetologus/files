@@ -206,11 +206,11 @@
   function baseConfidence(doc) {
     var f = doc.format;
     if (f === "json") return 0.97;
-    if (f === "csv" || f === "tsv") return 0.96;
-    if (f === "mathml" || f === "sbml" || f === "cellml") return 0.9;
+    if (["csv","tsv"].includes(f)) return 0.96;
+    if (["mathml","sbml","cellml"].includes(f)) return 0.9;
     if (f === "modelica") return 0.82;
     if (f === "latex") return 0.84;
-    if (f === "python" || f === "matlab" || f === "mathematica") return 0.78;
+    if (["python","matlab","mathematica"].includes(f)) return 0.78;
     return 0.72;
   }
 
@@ -251,9 +251,9 @@
     var out = [];
     usable.forEach(function (e, index) {
       var lhsName = e.meta.name || "z";
-      if (lhsName === "t" || lhsName === "u" || lhsName === "v" || lhsName === "n") return;
+      if (["t","u","v","n"].includes(lhsName)) return;
       var rhsVars = vars(e.rhs);
-      var hasXY = rhsVars.some(function (v) { return v === "x" || v === "y"; });
+      var hasXY = rhsVars.some(function (v) { return ["x","y"].includes(v); });
       if (!hasXY && rhsVars.indexOf("t") >= 0) return;
       var title = (doc.meta.title || "Imported surface") + (usable.length > 1 ? " · " + lhsName : "");
       var model = buildBase(doc, "explicit", title, diags, baseConfidence(doc));

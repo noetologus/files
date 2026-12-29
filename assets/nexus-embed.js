@@ -372,7 +372,7 @@
     state.container.appendChild(board);
     state.container.appendChild(buildActions());
     board.addEventListener("keydown", function (ev) {
-      if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); removeSelected(); }
+      if (["Delete","Backspace"].includes(ev.key)) { ev.preventDefault(); removeSelected(); }
       else if (ev.key === "Escape") { state.pending = null; state.selected = null; render(); }
     });
     board.addEventListener("wheel", function (ev) {

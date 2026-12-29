@@ -488,7 +488,7 @@
     m.exprs = m.exprs || {};
     if (m.formula && !m.exprs.z && !m.exprs.f && !m.exprs.F) {
       if (m.family === "optimization") m.exprs.f = m.formula;
-      else if (m.family === "implicit2d" || m.family === "implicit3d") m.exprs.F = m.formula;
+      else if (["implicit2d","implicit3d"].includes(m.family)) m.exprs.F = m.formula;
       else m.exprs.z = m.formula;
     }
     if (m.family === "data") m.data = normalizeData(m.data);

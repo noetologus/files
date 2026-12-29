@@ -146,7 +146,7 @@
     }).join("");
     var circles = nodes.map(function (id) {
       var c = r.phases.collect.ontology.classes[id] || {};
-      var cls = c.type === "Goal" ? "goal" : c.type === "Constraint" ? "constraint" : (c.type === "Flow" || c.type === "Quantity") ? "flow" : "";
+      var cls = c.type === "Goal" ? "goal" : c.type === "Constraint" ? "constraint" : (["Flow","Quantity"].includes(c.type)) ? "flow" : "";
       var p = pos[id];
       var label = (c.label || id).slice(0, 18);
       return '<circle class="node ' + cls + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="11"><title>' + esc(c.label || id) + " · " + esc(c.type || "Entity") + '</title></circle>'
@@ -454,7 +454,7 @@
       var out = U.Mathesis.toSynthesis(state.report);
       if (!out.ok) {
         var fallback = U.Mathesis.toBank(state.report);
-        if ((out.code === "H-11" || out.code === "H-05") && fallback) {
+        if ((["H-11","H-05"].includes(out.code)) && fallback) {
           download("mathesis-model.json", JSON.stringify(fallback, null, 2));
           toast("The transfer channel refused the envelope; a compact model file was downloaded — import it in Synthesis");
           return;

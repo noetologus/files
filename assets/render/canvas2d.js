@@ -51,7 +51,7 @@
     ctx.textAlign = "left";
   }
   function boundsOf(view) {
-    if (view.type === "contour" || view.type === "heatmap") {
+    if (["contour","heatmap"].includes(view.type)) {
       if (typeof view.xs[0] === "string") return { x: [0, view.xs.length], y: [0, view.ys.length] };
       return { x: [view.xs[0], view.xs[view.xs.length - 1]], y: [view.ys[0], view.ys[view.ys.length - 1]] };
     }

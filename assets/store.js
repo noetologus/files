@@ -80,7 +80,7 @@
     if (!isObj(value)) return value;
     var out = {};
     Object.keys(value).forEach(function (k) {
-      if (k === "__proto__" || k === "constructor") return;
+      if (["__proto__","constructor"].includes(k)) return;
       out[k] = sanitizeImport(value[k], depth + 1);
     });
     return out;

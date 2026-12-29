@@ -65,7 +65,7 @@
       id: name, name: name, label: name, role: role || "unknown",
       value: isNum(v) ? v : (isNum(lo) && isNum(hi) ? (lo + hi) / 2 : 0),
       given: isNum(v), min: lo, max: hi, step: NaN, unit: unit || "",
-      kind: kind || "continuous", integer: kind === "integer" || kind === "binary",
+      kind: kind || "continuous", integer: ["integer","binary"].includes(kind),
       source: "solver", node: "", tags: [], description: "", domain: null,
       range: true, locator: null, basis: "", lawType: ""
     };
@@ -78,7 +78,7 @@
     if (isNum(min)) s.min = min;
     if (isNum(max)) s.max = max;
     if (unit) s.unit = unit;
-    if (kind) { s.kind = kind; s.integer = kind === "integer" || kind === "binary"; }
+    if (kind) { s.kind = kind; s.integer = ["integer","binary"].includes(kind); }
     return s;
   }
 
@@ -197,7 +197,7 @@
         var boundLhs = clean(m[1]), boundRhs = clean(m[3]), boundOp = m[2];
         if (/^[A-Za-z_]\w*$/.test(boundLhs) && isNum(num(boundRhs, NaN))) {
           var bd = bounds[boundLhs] = bounds[boundLhs] || { min: NaN, max: NaN };
-          if (boundOp === ">=" || boundOp === ">") bd.min = num(boundRhs, NaN);
+          if ([">=",">"].includes(boundOp)) bd.min = num(boundRhs, NaN);
           else bd.max = num(boundRhs, NaN);
           return;
         }
@@ -308,7 +308,7 @@
       var s = bank.symbols[k];
       if (isNum(s.value)) scope[k] = s.value;
       else if (isNum(s.min) && isNum(s.max)) scope[k] = (s.min + s.max) / 2;
-      else if (s.role === "parameter" || s.role === "constant") scope[k] = 0;
+      else if (["parameter","constant"].includes(s.role)) scope[k] = 0;
     });
     return scope;
   }
@@ -316,7 +316,7 @@
     return names.map(function (k) {
       var s = bank.symbols[k] || {};
       // An output's finite placeholder is a serialization value, never a bound.
-      if (s.role === "output" || s.role === "unknown") return { lo: -Infinity, hi: Infinity };
+      if (["output","unknown"].includes(s.role)) return { lo: -Infinity, hi: Infinity };
       return { lo: isNum(s.min) ? s.min : -Infinity, hi: isNum(s.max) ? s.max : Infinity };
     });
   }
@@ -758,7 +758,7 @@
     opts = opts || {};
     var bank = problem.bank, diagnostics = [];
     var names = Object.keys(bank.symbols).filter(function (k) {
-      var s = bank.symbols[k]; return (s.role === "independent" || s.role === "parameter") && s.role !== "constant";
+      var s = bank.symbols[k]; return (["independent","parameter"].includes(s.role)) && s.role !== "constant";
     });
     if (!names.length) names = Object.keys(bank.symbols).filter(function (k) { return bank.symbols[k].role !== "output"; });
     if (!names.length) return {
@@ -783,7 +783,7 @@
       schema: SOLUTION_SCHEMA, mode: "optimize", ok: false, status: "unsupported",
       diagnostics: [{ severity: "error", code: "optimize.mip", message: "Integer/binary decisions need the HiGHS engine: " + integer.join(", ") + ". Select Engine → HiGHS." }]
     };
-    var strict = (bank.constraints || []).filter(function (c) { return c.op === "<" || c.op === ">"; });
+    var strict = (bank.constraints || []).filter(function (c) { return ["<",">"].includes(c.op); });
     if (strict.length) return {
       schema: SOLUTION_SCHEMA, mode: "optimize", ok: false, status: "unsupported_strict_inequality",
       diagnostics: [{ severity: "error", code: "E-STRICT", message: "Strict inequality is not supported by the selected method: " + strict[0].id }]
@@ -1458,7 +1458,7 @@
         Object.keys(previous).forEach(function (k) {
           var sym2 = copy.symbols[k];
           if (!sym2 || k === varName || !isNum(previous[k])) return;
-          if (sym2.role === "output" || sym2.role === "parameter" || sym2.role === "constant") return;
+          if (["output","parameter","constant"].includes(sym2.role)) return;
           sym2.value = previous[k];
         });
       }
@@ -1575,7 +1575,7 @@
     if (eq.length) {
       eq.forEach(function (r) { if (isNum(r.residual)) maxEq = Math.max(maxEq, Math.abs(r.residual)); });
       check("equation-residuals", maxEq <= 1e-6, "max |lhs-rhs| = " + maxEq.toExponential(2));
-    } else if (result.mode === "solve" || result.mode === "analyze") {
+    } else if (["solve","analyze"].includes(result.mode)) {
       check("equation-residuals", isNum(base.residual) ? base.residual <= 1e-6 : false, "reported residual " + fmtNum(base.residual));
     }
     var cons = base.constraints || result.constraints || [];
@@ -1652,7 +1652,7 @@
         partial ? "warn" : "error");
     }
     var roots = base.roots || result.roots || [];
-    if (result.mode === "solve" || result.mode === "analyze") {
+    if (["solve","analyze"].includes(result.mode)) {
       check("uniqueness", roots.length <= 1, roots.length + " distinct root(s)", roots.length > 1 ? "warn" : "error");
       if (result.mode === "analyze" && result.metrics) {
         check("identifiability", result.metrics.identifiable !== false, "rank " + result.metrics.rank + " / " + result.metrics.variables, "warn");
@@ -1758,7 +1758,7 @@
     var requested = opts.engine && opts.engine !== "builtin";
     if (requested && problem.mode === "optimize" && U.SolverEngines) {
       return U.SolverEngines.solve(problem, opts).then(function (result) {
-        if (result && (result.status === "unsupported" || result.status === "unavailable") && opts.enginePolicy !== "require") {
+        if (result && (["unsupported","unavailable"].includes(result.status)) && opts.enginePolicy !== "require") {
           var fallback = run(problem, Object.assign({}, opts, { engine: "builtin" }));
           fallback.engine = Object.assign({}, fallback.engine || {}, { fallbackFrom: (result.engine && result.engine.id) || "highs" });
           fallback.diagnostics = (fallback.diagnostics || []).concat([{ severity: "warn", code: "engine.fallback", message: "HiGHS returned " + result.status + "; the built-in solver was used instead." }]);

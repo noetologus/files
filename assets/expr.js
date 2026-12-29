@@ -53,7 +53,7 @@
         tokens.push({ t: "num", v: num, pos: i });
         i = j; continue;
       }
-      if (c === '"' || c === "'") {
+      if (["\"","'"].includes(c)) {
         var quote = c, m = i + 1, out = "";
         while (m < n && src[m] !== quote) {
           if (src[m] === "\\" && m + 1 < n) { out += src[m + 1]; m += 2; }

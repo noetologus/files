@@ -72,10 +72,10 @@
     if (tag === "f") {
       var num = childBy(node, ["num"]), den = childBy(node, ["den"]);
       if (num && den) { out.push("((" + collect(num) + ")/(" + collect(den) + "))"); return out; }
-    } else if (tag === "sSup" || tag === "sup") {
+    } else if (["sSup","sup"].includes(tag)) {
       var base = childBy(node, ["e", "base"]), sup = childBy(node, ["sup"]);
       if (base && sup) { out.push("(" + collect(base) + ")^(" + collect(sup) + ")"); return out; }
-    } else if (tag === "sSub" || tag === "sub") {
+    } else if (["sSub","sub"].includes(tag)) {
       var sbase = childBy(node, ["e", "base"]), sub = childBy(node, ["sub"]);
       if (sbase && sub) { out.push(collect(sbase) + "_" + collect(sub)); return out; }
     } else if (tag === "sSubSup") {
@@ -108,9 +108,9 @@
         return out;
       }
     }
-    if (tag === "t" || tag === "delText") out.push(node.text || "");
+    if (["t","delText"].includes(tag)) out.push(node.text || "");
     else if (tag === "tab") out.push("\t");
-    else if (tag === "br" || tag === "cr") out.push("\n");
+    else if (["br","cr"].includes(tag)) out.push("\n");
     else if (tag === "p") {
       var before = out.length;
       (node.children || []).forEach(function (c) { flatten(c, out); });

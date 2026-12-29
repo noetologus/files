@@ -201,7 +201,7 @@
     for (var i = vi - 1; i >= 0; i--) {
       var k = tags[i].kind;
       if (k === "preposition") break;
-      if (k === "noun" || k === "adjective") out.unshift(i);
+      if (["noun","adjective"].includes(k)) out.unshift(i);
       else if (k === "adverb") continue;
       else break;
     }
@@ -212,7 +212,7 @@
     for (var j = vi + 1; j < tags.length; j++) {
       var k = tags[j].kind;
       if (k === "preposition") break;
-      if (k === "noun" || k === "adjective") out.push(j);
+      if (["noun","adjective"].includes(k)) out.push(j);
       else if (k === "adverb") continue;
       else break;
     }
@@ -448,7 +448,7 @@
           qualities: uniq(attrs), circumstances: uniq(advs),
           sentence: sent.id, evidence: sent.text.slice(0, 240), confidence: 0.62
         };
-        if (rel.mechanism === "definition" || rel.mechanism === "composition") rel.confidence = 0.74;
+        if (["definition","composition"].includes(rel.mechanism)) rel.confidence = 0.74;
         if (!subj || !obj) rel.confidence = Math.min(rel.confidence, 0.42);
         /* "Газ увеличивает газа" is a morphological echo, not a causal claim.
            The same root on both sides of one verb becomes x = f(..., x) in the

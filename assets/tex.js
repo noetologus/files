@@ -64,10 +64,10 @@
   var PREC = { logic: 1, cmp: 1, add: 2, mul: 3, un: 4, pow: 5, atom: 6, call: 6 };
 
   function precOf(node) {
-    if (node.t === "bin") return (node.op === "+" || node.op === "-") ? 2 : 3;
+    if (node.t === "bin") return (["+","-"].includes(node.op)) ? 2 : 3;
     if (node.t === "un") return 4;
-    if (node.t === "cmp" || node.t === "logic") return 1;
-    if (node.t === "num" || node.t === "str" || node.t === "var") return 6;
+    if (["cmp","logic"].includes(node.t)) return 1;
+    if (["num","str","var"].includes(node.t)) return 6;
     if (node.t === "call") return 6;
     return 6;
   }
@@ -143,7 +143,7 @@
         if (node.op === "/") return "\\frac{" + print(node.a) + "}{" + print(node.b) + "}";
         if (node.op === "^") return wrap(print(node.a), node.a, 5) + "^{" + print(node.b) + "}";
         if (node.op === "%") return print(node.a) + " \\bmod " + print(node.b);
-        if (node.op === "+" || node.op === "-") {
+        if (["+","-"].includes(node.op)) {
           return wrap(print(node.a), node.a, 2) + " " + node.op + " " + wrap(print(node.b), node.b, 2);
         }
         return print(node.a) + " " + node.op + " " + print(node.b);

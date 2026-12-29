@@ -105,7 +105,7 @@
     var problems = [], rewritten = [];
     if (!answer || typeof answer !== "object" || Array.isArray(answer)) return invalid([{ path: "", why: "answer is not an object" }]);
     Object.keys(answer).forEach(function (k) {
-      if (k !== "schema" && k !== "taskId" && k !== "findings" && k !== "notes") {
+      if (!["schema","taskId","findings","notes"].includes(k)) {
         problems.push({ path: k, why: "unknown top-level key" });
       }
     });

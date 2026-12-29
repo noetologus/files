@@ -98,7 +98,7 @@
     if (rec.worker) return rec.ready;
     rec.status = "loading";
     rec.error = null;
-    var worker = new Worker(absolute("assets/engines/engine-worker.js?v=7dd49a87ab"), { name: "u3ve-engine-" + id });
+    var worker = new Worker(absolute("assets/engines/engine-worker.js?v=0f8ae02f02"), { name: "u3ve-engine-" + id });
     rec.worker = worker;
     rec.ready = new Promise(function (resolve, reject) {
       var timer = setTimeout(function () {
@@ -305,7 +305,7 @@
       }, opts.timeoutMs || (opts.timeLimitMs ? opts.timeLimitMs + 15000 : 120000));
     } catch (err) {
       if (opts.allowMainThread === false) throw err;
-      if (err && (err.code === "engine.protocol" || err.code === "engine.cancelled")) throw err;
+      if (err && (["engine.protocol","engine.cancelled"].includes(err.code))) throw err;
       return solveMainThread(id, problem, opts);
     }
   }

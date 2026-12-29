@@ -52,10 +52,10 @@
         if (a.op === "<" && b.op === ">=" && bv >= av) { bad = true; why = "no value is both < " + av + " and >= " + bv; }
         if (a.op === ">=" && b.op === "<" && av >= bv) { bad = true; why = "no value is both >= " + av + " and < " + bv; }
         if (a.op === "==" && b.op === "==" && Math.abs(av - bv) > 1e-12) { bad = true; why = "two different equalities"; }
-        if (a.op === "==" && (b.op === "<=" || b.op === "<") && av > bv) { bad = true; why = "equality violates upper bound"; }
-        if (a.op === "==" && (b.op === ">=" || b.op === ">") && av < bv) { bad = true; why = "equality violates lower bound"; }
-        if (b.op === "==" && (a.op === "<=" || a.op === "<") && bv > av) { bad = true; why = "equality violates upper bound"; }
-        if (b.op === "==" && (a.op === ">=" || a.op === ">") && bv < av) { bad = true; why = "equality violates lower bound"; }
+        if (a.op === "==" && (["<=","<"].includes(b.op)) && av > bv) { bad = true; why = "equality violates upper bound"; }
+        if (a.op === "==" && ([">=",">"].includes(b.op)) && av < bv) { bad = true; why = "equality violates lower bound"; }
+        if (b.op === "==" && (["<=","<"].includes(a.op)) && bv > av) { bad = true; why = "equality violates upper bound"; }
+        if (b.op === "==" && ([">=",">"].includes(a.op)) && bv < av) { bad = true; why = "equality violates lower bound"; }
         if (bad) out.conflicts.push({ code: "conflict.bounds", severity: "error", lhs: a.lhs, equations: [a.id, b.id], provenance: [prov(a), prov(b)], message: "constraints '" + a.id + "' and '" + b.id + "' contradict: " + why });
       }
     });

@@ -250,7 +250,7 @@
         if (!this._ctrl || oldValue === value) return;
         if (name === "node") this._ctrl.setNode(value);
         else if (name === "model") this._ctrl.setModel(value);
-        else if (name === "tree-node" || name === "context") {
+        else if (["tree-node","context"].includes(name)) {
           this._ctrl.setContext(this.getAttribute("context") || "", this.getAttribute("tree-node") || "");
         } else if (name === "locale" && value) {
           this._ctrl.setLocale(value);

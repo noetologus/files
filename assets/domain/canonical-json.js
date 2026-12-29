@@ -19,7 +19,7 @@
         return String(v);
       }
       if (t === "string") return JSON.stringify(v);
-      if (t === "undefined" || t === "function" || t === "symbol") return undefined;
+      if (["undefined","function","symbol"].includes(t)) return undefined;
       if (t !== "object") throw new TypeError("canonical-json: unsupported " + t);
       if (seen.indexOf(v) >= 0) throw new TypeError("canonical-json: circular reference");
       if (typeof v.toJSON === "function") return walk(v.toJSON());

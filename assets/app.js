@@ -755,7 +755,7 @@
       State.result = result;
       State.validation = U.Validation.validate(model, State.analysis, State.params, result);
       renderIndicators(); renderStage(); renderViews(); renderPlanSummary(); renderBasisPanel();
-      if (State.tab === "spec" || State.tab === "validation") renderTab();
+      if (["spec","validation"].includes(State.tab)) renderTab();
       updateHUD(); renderHeader();
       postToHost("u3ve:state", statePayload());
     } catch (e) {
@@ -770,7 +770,7 @@
   function scheduleCompute() {
     clearTimeout(State.timer);
     var f = State.analysis && State.analysis.family;
-    var delay = (f === "implicit3d" || f === "ode" || f === "map") ? 140 : 45;
+    var delay = (["implicit3d","ode","map"].includes(f)) ? 140 : 45;
     State.timer = setTimeout(compute, delay);
   }
 
@@ -1715,7 +1715,7 @@
       }
       var tag = (e.target.tagName || "").toLowerCase();
       var typing = tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable;
-      if ((e.key === "f" || e.key === "F") && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if ((["f","F"].includes(e.key)) && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
         e.preventDefault(); toggleFocus();
       }
     });

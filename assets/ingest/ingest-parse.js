@@ -17,14 +17,14 @@
     if (ext === "json") return "json";
     if (ext === "csv") return "csv";
     if (ext === "tsv") return "tsv";
-    if (ext === "mathml" || ext === "mml") return "mathml";
+    if (["mathml","mml"].includes(ext)) return "mathml";
     if (ext === "sbml") return "sbml";
     if (ext === "cellml") return "cellml";
     if (ext === "mo") return "modelica";
     if (ext === "py") return "python";
     if (ext === "m") return "matlab";
-    if (ext === "tex" || ext === "latex") return "latex";
-    if (ext === "nb" || ext === "wl" || ext === "wls") return "mathematica";
+    if (["tex","latex"].includes(ext)) return "latex";
+    if (["nb","wl","wls"].includes(ext)) return "mathematica";
     if (ext === "docx") return "docx";
     if (ext === "pdf" || /^%PDF/.test(s)) return "pdf";
     if (/^[\[{]/.test(s)) {
@@ -403,7 +403,7 @@
     var chunks = [];
     (nb.cells || []).forEach(function (cell) {
       var src = Array.isArray(cell.source) ? cell.source.join("") : String(cell.source || "");
-      if (cell.cell_type === "code" || cell.cell_type === "markdown") chunks.push(src);
+      if (["code","markdown"].includes(cell.cell_type)) chunks.push(src);
     });
     var doc = parseTextDocument(S.pythonToText(chunks.join("\n")), { format: "ipynb" });
     doc.meta = doc.meta || {};
@@ -416,13 +416,13 @@
     text = String(text == null ? "" : text).replace(/^\uFEFF/, "");
     var format = opts.format || detectFormat(text, opts.name, opts.mime);
     if (format === "json") return parseJSON(text, opts);
-    if (format === "csv" || format === "tsv") {
+    if (["csv","tsv"].includes(format)) {
       if (format === "tsv") opts.delimiter = "\t";
       return parseCSV(text, opts);
     }
     if (format === "ipynb") return parseIPYNB(text, opts);
     if (format === "modelica") return parseModelica(text, opts);
-    if (format === "plain" || format === "latex") {
+    if (["plain","latex"].includes(format)) {
       var mx = parseMatrixText(text);
       if (mx) return { format: format, equations: [], candidates: [{ id: "matrix", family: "matrix", matrix: mx, title: opts.title || "Imported matrix" }], meta: { title: opts.title || "Imported matrix" }, warnings: [] };
     }

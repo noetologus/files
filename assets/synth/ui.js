@@ -139,7 +139,7 @@
     if (drop) {
       drop.addEventListener("click", pickLargeFile);
       drop.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickLargeFile(); }
+        if (["Enter"," "].includes(e.key)) { e.preventDefault(); pickLargeFile(); }
       });
       ["dragenter", "dragover"].forEach(function (t) {
         drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); });
@@ -174,7 +174,7 @@
          intermediate/output is defined by its equation; emitting a range for
          it makes Synthesis hold a constant and derive the same symbol, which
          is the solution.conflict the exporter must never create. */
-      if (s.range !== false && (s.role === "independent" || s.role === "parameter")) {
+      if (s.range !== false && (["independent","parameter"].includes(s.role))) {
         lines.push(k + (s.unit ? " [" + s.unit + "]" : "") + " in [" + s.min + ", " + s.max + "]");
       } else if (s.role === "constant") {
         lines.push(k + " = " + s.value);
@@ -212,7 +212,7 @@
       if (/\\[a-zA-Z]/.test(line) || /[⟹→⇒↔]/.test(line)) {
         var eqs = U.IngestLatex.equations(line);
         var usable = U.IngestLatex.toBankFragments(line);
-        var dropped = eqs.filter(function (e) { return e.status === "display-only" || e.status === "rejected"; });
+        var dropped = eqs.filter(function (e) { return ["display-only","rejected"].includes(e.status); });
         dropped.forEach(function (e) { notes.push({ severity: "warn", code: "latex." + e.status, message: (e.diagnostics[0] || {}).message || "display only", line: i + 1 }); });
         if (!usable.length && !dropped.length) plain.push(line);
         frags = frags.concat(usable.map(function (f) { return Object.assign({ line: i + 1 }, f); }));
@@ -483,7 +483,7 @@
     var v = p.views[0];
     if (view === "line2d") v = p.views[2] || v;
     else if (view === "parallel") v = p.views[3] || v;
-    else if (view === "heatmap2d" || view === "surface3d") v = p.views[0];
+    else if (["heatmap2d","surface3d"].includes(view)) v = p.views[0];
     U.Charts.render(host, v);
   }
 

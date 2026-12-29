@@ -76,8 +76,8 @@
     var parts = [], buf = "", depth = 0, i, c;
     for (i = 0; i < s.length; i++) {
       c = s[i];
-      if (c === "{" || c === "(" || c === "[") depth++;
-      if (c === "}" || c === ")" || c === "]") depth--;
+      if (["{","(","["].includes(c)) depth++;
+      if (["}",")","]"].includes(c)) depth--;
       if (c === "," && depth === 0 && buf.indexOf("=") >= 0) { parts.push(buf); buf = ""; continue; }
       if (c === "@" && s[i + 1] === "S" && s[i + 2] === "@") { parts.push(buf); buf = ""; i += 2; continue; }
       buf += c;
@@ -193,9 +193,9 @@
     if (!/[A-Za-z]/.test(c)) {
       r.i++;
       if (c === "%") { st.flags.percent = 1; return ""; }
-      if (c === "," || c === ";" || c === ":" || c === "!" || c === " ") return " ";
-      if (c === "\\" || c === "}") return " ";
-      if (c === "{" || c === "#" || c === "$" || c === "_") return " ";
+      if ([",",";",":","!"," "].includes(c)) return " ";
+      if (["\\","}"].includes(c)) return " ";
+      if (["{","#","$","_"].includes(c)) return " ";
       if (c === "|") return norm(st, "toggle");
       st.flags.unknown = 1;
       return " ";
@@ -203,14 +203,14 @@
     var name = "";
     while (!r.eof() && /[A-Za-z]/.test(r.ch())) { name += r.ch(); r.i++; }
     if (DROP[name]) return " ";
-    if (name === "frac" || name === "dfrac" || name === "tfrac" || name === "cfrac") {
+    if (["frac","dfrac","tfrac","cfrac"].includes(name)) {
       return "((" + texArg(r, st) + ")/(" + texArg(r, st) + "))";
     }
     if (name === "sqrt") return "sqrt(" + texArg(r, st) + ")";
     if (STYLE[name]) { st.flags.text = 1; return " " + texArg(r, st); }
     if (ALPHABET[name]) { st.flags.alphabet = 1; return " " + texArg(r, st); }
     if (ACCENT[name]) {
-      if (name === "dot" || name === "ddot") st.flags.differential = 1;
+      if (["dot","ddot"].includes(name)) st.flags.differential = 1;
       else st.flags.accent = 1;
       return " " + texArg(r, st);
     }
@@ -226,14 +226,14 @@
     }
     if (DERIV[name]) { st.flags.differential = 1; return " d"; }
     if (NORMS[name]) {
-      if (name === "mid" || name === "parallel") { st.flags.set = 1; return " "; }
-      return norm(st, /l[A-Z]?/.test(name[0]) ? "open" : name === "vert" || name === "Vert" ? "toggle" : "close");
+      if (["mid","parallel"].includes(name)) { st.flags.set = 1; return " "; }
+      return norm(st, /l[A-Z]?/.test(name[0]) ? "open" : ["vert","Vert"].includes(name) ? "toggle" : "close");
     }
     if (LOGIC[name]) {
       st.flags.logic = 1;
-      return name === "neg" || name === "lnot" ? " ! " : name === "vee" || name === "lor" ? " || " : " && ";
+      return ["neg","lnot"].includes(name) ? " ! " : ["vee","lor"].includes(name) ? " || " : " && ";
     }
-    if (name === "begin" || name === "end") {
+    if (["begin","end"].includes(name)) {
       var env = "";
       r.ws();
       if (r.ch() === "{") env = texGroup(r, st);
@@ -241,7 +241,7 @@
       if (/matrix|pmatrix|bmatrix|vmatrix|Vmatrix|array|cases|aligned|align|split/.test(env)) st.flags.matrix = 1;
       return " ";
     }
-    if (name === "Re" || name === "Im") { st.flags.unknown = 1; return " "; }
+    if (["Re","Im"].includes(name)) { st.flags.unknown = 1; return " "; }
     if (REL[name]) {
       if (REL_APPROX[name]) st.flags.approximation = 1;
       st.relation = REL[name];
@@ -344,8 +344,8 @@
     var parts = [], buf = "", depth = 0, i, c;
     for (i = 0; i < s.length; i++) {
       c = s[i];
-      if (c === "(" || c === "[" || c === "{") depth++;
-      else if (c === ")" || c === "]" || c === "}") depth--;
+      if (["(","[","{"].includes(c)) depth++;
+      else if ([")","]","}"].includes(c)) depth--;
       if (depth <= 0 && c === sep) { parts.push(buf); buf = ""; continue; }
       buf += c;
     }
@@ -714,7 +714,7 @@
         };
         var v = classifyVerdict(eq);
         var kind = str(eq.kind);
-        if (kind !== "constraint" && kind !== "objective") kind = "equation";
+        if (!["constraint","objective"].includes(kind)) kind = "equation";
         var target = isIdentifier(eq.lhs) ? str(eq.lhs).trim() : "";
         /* "=" is a plain assignment, not a bound: the live ingestor reports op="="
            on ordinary equations, so constraint-ness must come from an order

@@ -187,7 +187,7 @@
     }
     relations.forEach(function (r) {
       var a = classes[r.from].label, b = classes[r.to].label;
-      if (r.mechanism === "positive-influence" || r.mechanism === "negative-influence" || r.mechanism === "association") cq("How does " + a + " affect " + b + "?", "influence", [r.from, r.to], r.id);
+      if (["positive-influence","negative-influence","association"].includes(r.mechanism)) cq("How does " + a + " affect " + b + "?", "influence", [r.from, r.to], r.id);
       else if (r.mechanism === "composition") cq("Which parts make up " + a + "?", "composition", [r.from, r.to], r.id);
       else if (r.mechanism === "constraint") cq("What does " + a + " constrain, and by how much?", "constraint", [r.from, r.to], r.id);
       else if (r.mechanism === "definition") cq("What is " + a + "?", "definition", [r.from, r.to], r.id);

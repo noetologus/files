@@ -515,7 +515,7 @@
     var found = false;
     (function walk(n) {
       if (!n || typeof n !== "object" || found) return;
-      if (n.t === "call" && (n.name === "sum" || n.name === "prod")) found = true;
+      if (n.t === "call" && (["sum","prod"].includes(n.name))) found = true;
       Object.keys(n).forEach(function (k) { var c = n[k]; if (Array.isArray(c)) c.forEach(walk); else if (c && typeof c === "object") walk(c); });
     })(ast);
     return found;

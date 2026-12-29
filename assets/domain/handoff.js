@@ -75,8 +75,8 @@
     if (value === null) return null;
     var t = typeof value;
     if (t === "number") return isFinite(value) ? value : null;
-    if (t === "string" || t === "boolean") return value;
-    if (t === "undefined" || t === "function" || t === "symbol") return undefined;
+    if (["string","boolean"].includes(t)) return value;
+    if (["undefined","function","symbol"].includes(t)) return undefined;
     if (t !== "object") return value;
     if (seen.indexOf(value) >= 0) throw new TypeError("handoff: circular payload");
     seen.push(value);

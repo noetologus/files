@@ -335,7 +335,7 @@
   function paramNames(bank) {
     return Object.keys(bank.symbols || {}).filter(function (k) {
       var r = (bank.symbols[k] || {}).role;
-      return r === "parameter" || r === "fit" || r === "unknown";
+      return ["parameter","fit","unknown"].includes(r);
     }).sort(cmpText);
   }
   /* What the model claims, as expressions in the parameters.
@@ -412,7 +412,7 @@
     if (remaining.length) {
       var observables = Object.keys(bank.symbols || {}).filter(function (k) {
         var r = (bank.symbols[k] || {}).role;
-        return r === "output" || r === "observed";
+        return ["output","observed"].includes(r);
       }).sort(cmpText);
       var vary = Object.keys(bank.symbols || {}).filter(function (k) {
         return (bank.symbols[k] || {}).role === "independent";
