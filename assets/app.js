@@ -51,9 +51,29 @@
     catalog: loadCatalogState(),
     sim: { playing: false, cursor: 0, speed: 1, loop: true, active: {}, sweep: null, dir: 1, phase: 0, motion: {}, surfaceParam: null, compareBaseline: true, basis: null, grid: { nx: 33, ny: 11, chart: 121 } },
     simTimer: null, presentation: null, presentationOverride: null,
-    holoStyle: { gridDensity: 72, gridOpacity: 0.22, surfaceOpacity: 0.82 }
+    holoStyle: { gridDensity: 72, gridOpacity: 0.22, surfaceOpacity: 0.82 },
+    workbenchModels: []
   };
 
+  /* v32.6 §1: the Workbench mirrors its sealed model-spec under
+     u3ve.workbench.stand.<id> and u3ve.workbench.stand.latest. The one-shot
+     `u3ve.handoff.spec` is gone after the first read, and a new tab or F5 would
+     otherwise fall back to the default daily scenario. The latest mirror is
+     read as a fallback; a ?model= query names its exact key. */
+  function latestStandMirror() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var id = q.get("model") || "";
+      if (id) {
+        var exact = localStorage.getItem("u3ve.workbench.stand." + id);
+        if (exact) return exact;
+      }
+      /* a stale mirror must not override a default or Mathesis page: only an
+         explicit ?from=workbench without a matching key falls back to latest */
+      if (q.get("from") !== "workbench") return null;
+      return localStorage.getItem("u3ve.workbench.stand.latest");
+    } catch (e) { return null; }
+  }
   function loadCustom() {
     var arr = loadJSON(LS_CUSTOM, []);
     arr.forEach(function (m) {
@@ -65,22 +85,35 @@
     });
     try {
       var specRaw = localStorage.getItem("u3ve.handoff.spec");
+      if (!specRaw) specRaw = latestStandMirror();
       if (specRaw && U.Handoff && U.BrowserClock) {
         var spec = U.Handoff.read(specRaw, U.BrowserClock.now());
-        if (spec.ok && spec.payload && spec.payload.id && !U.Catalog.byId[spec.payload.id]) {
-          var adopted = U.Catalog.normalize ? U.Catalog.normalize(spec.payload) : spec.payload;
-          adopted.custom = true; adopted.transient = true; adopted._compiled = null;
+        if (spec.ok && spec.payload && spec.payload.id) {
           // The origin is what the envelope says, not what this page used to assume:
           // a workbench handoff must not be relabelled as a Mathesis one.
           var originPage = (spec.envelope && spec.envelope.origin && spec.envelope.origin.page) || "mathesis";
-          adopted.provenance = Object.assign({}, adopted.provenance, { sourcePage: originPage, handoffId: spec.envelope.envelopeId });
-          U.Catalog.register(adopted);
+          var known = U.Catalog.byId[spec.payload.id];
+          if (!known) {
+            var adopted = U.Catalog.normalize ? U.Catalog.normalize(spec.payload) : spec.payload;
+            adopted.custom = true; adopted.transient = true; adopted._compiled = null;
+            adopted.provenance = Object.assign({}, adopted.provenance, { sourcePage: originPage, handoffId: spec.envelope.envelopeId });
+            U.Catalog.register(adopted);
+            known = adopted;
+          }
           localStorage.removeItem("u3ve.handoff.spec");
+          /* v32.6 §1: the Workbench model stays known after a reload (the mirror
+             or the catalog already holds it): remember it and mark the badge. */
+          if (originPage === "workbench" && State.workbenchModels.indexOf(known.id) < 0) State.workbenchModels.unshift(known.id);
+          if (originPage === "workbench") saveJSON("u3ve.workbench.model", known.id);
           var badge = document.getElementById("ix-adopt");
           if (badge) {
-            var src = adopted.provenance && adopted.provenance.sourcePage === "workbench" ? "Workbench" : "Mathesis";
+            var src = originPage === "workbench" ? "Workbench" : "Mathesis";
             badge.hidden = false;
-            badge.textContent = "from " + src + " · " + adopted.id;
+            badge.textContent = "from " + src + " · " + known.id;
+            if (originPage === "workbench") {
+              badge.setAttribute("data-action", "context-model");
+              badge.title = "Return to the active Workbench model";
+            }
           }
         } else if (!spec.ok) {
           localStorage.removeItem("u3ve.handoff.spec");
@@ -88,6 +121,8 @@
         }
       }
     } catch (e) { if (U.HandoffPanel) U.HandoffPanel.log("H-10", { channel: "localStorage" }); }
+    var lastWb = loadJSON("u3ve.workbench.model", "");
+    if (lastWb && U.Catalog.byId[lastWb] && State.workbenchModels.indexOf(lastWb) < 0) State.workbenchModels.unshift(lastWb);
     var pending = loadJSON("u3ve.synth.pending", null);
     if (pending && pending.id && pending.synth && !U.Catalog.byId[pending.id]) {
       pending = U.Catalog.normalize ? U.Catalog.normalize(pending) : pending;
@@ -410,9 +445,16 @@
       var path = (n.path || []).join(" / ");
       return '<option value="atlas:' + esc(n.id) + '"' + (State.treeNode === n.id ? " selected" : "") + ">" + esc(n.label) + (path ? " · " + esc(path) : "") + "</option>";
     }).join("");
+    /* v32.6 §1.3: a model adopted from the Workbench is listed as its own source
+       so it can be returned to after the ?model= link is gone. */
+    var wbOpts = State.workbenchModels.map(function (mid) {
+      var wm = U.Catalog.byId[mid];
+      return wm ? '<option value="wb:' + esc(mid) + '"' + (State.modelId === mid ? " selected" : "") + ">" + esc(wm.title) + "</option>" : "";
+    }).join("");
     var source = '<div class="node-source"><label for="node-source">' + esc(T("node.source")) + '</label><select id="node-source" data-node-source="1">' +
       '<optgroup label="' + esc(T("node.base")) + '">' + baseOpts + '</optgroup>' +
-      (atlasOpts ? '<optgroup label="' + esc(T("node.atlas")) + '">' + atlasOpts + '</optgroup>' : '') + '</select></div>';
+      (atlasOpts ? '<optgroup label="' + esc(T("node.atlas")) + '">' + atlasOpts + '</optgroup>' : '') +
+      (wbOpts ? '<optgroup label="Workbench">' + wbOpts + '</optgroup>' : '') + '</select></div>';
     var opts = models.map(function (m) { return '<option value="' + esc(m.id) + '"' + (m.id === State.modelId ? " selected" : "") + ">" + esc(m.title) + "</option>"; }).join("");
     var context = State.treeNode && U.AtlasData && U.AtlasData.byId[State.treeNode] ? U.AtlasData.byId[State.treeNode].label : "";
     $("#nodebar").innerHTML = source + '<div class="node-tabs">' + chips + '</div>' +
@@ -701,6 +743,13 @@
     saveCatalogState();
   }
 
+  /* v32.6 §2.3: a Workbench projection of a user layer asks for the wire grid
+     so the curvature of the response surface is visible at once. */
+  function applyPresentationWire(model) {
+    if (!model.presentation || !model.presentation.wire || State.mode === "wire") return;
+    State.mode = "wire";
+    $$("#stage-controls [data-mode]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-mode") === "wire"); });
+  }
   /* ---------------- selection / compute ---------------- */
   function selectModel(id, opts) {
     opts = opts || {};
@@ -715,6 +764,7 @@
     State.analysis.parameters.forEach(function (p) { State.params[p.id] = p.value; });
     State.compareA = null; State.compareB = null;
     initSim(model);
+    applyPresentationWire(model);
     pushRecent(id);
     updateStatus(); renderNodes(); renderHeader(); renderCatalog(); renderControls(); renderSimPanel(); compute(); renderTab();
     if (!opts.silent) {
@@ -784,7 +834,9 @@
       '<span class="chip">' + esc(node ? node.short : "lab") + "</span>",
       '<span class="chip">' + esc(a.family) + "</span>",
       '<span class="chip">' + esc(m.id) + "</span>",
-      State.context ? '<span class="chip active">' + esc(State.context) + "</span>" : "",
+      State.context ? (State.workbenchModels.length
+        ? '<button class="chip active" type="button" data-action="context-model" title="Return to the Workbench model">' + esc(State.context) + "</button>"
+        : '<span class="chip active">' + esc(State.context) + "</span>") : "",
       State.dataStatus && State.dataStatus.provider ? '<span class="chip active">' + esc(State.dataStatus.provider) + " · " + esc(State.dataStatus.mode || "data") + (State.dataStatus.quality != null ? " · Q" + esc(State.dataStatus.quality) : "") + "</span>" : "",
       State.stream ? '<span class="chip ' + (State.stream.state === "live" ? "active" : "") + '">' + esc(State.stream.transport) + " · " + esc(State.stream.state) + "</span>" : "",
       '<span class="chip">' + esc(T("meta.confidence")) + ' ' + Math.round(a.confidence * 100) + "%</span>",
@@ -902,6 +954,13 @@
     if (meta.computeMs != null) parts.push(meta.computeMs + " ms");
     $("#stage-hud").innerHTML = parts.map(function (p) { return "<span>" + esc(p) + "</span>"; }).join("");
   }
+  /* v32.6 §1.3: the context badge in the stage caption is a button when a
+     Workbench model is adopted — a click returns to it. */
+  function kickerContext(pres) {
+    var text = esc(pres.context || State.analysis.familyLabel);
+    if (!State.workbenchModels.length) return text;
+    return '<button type="button" class="hc-ctx" data-action="context-model" title="Return to the Workbench model">' + text + "</button>";
+  }
   function renderStage() {
     var r = State.result; if (!r) return;
     var c3 = $("#scene3d"), hc = $("#holo3d"), c2 = $("#scene2d"), ch = $("#stage-chart"), empty = $("#stage-empty"), ctrls = $("#stage-controls");
@@ -931,7 +990,7 @@
       if (pres && r.scene) {
         hCap.style.display = "block";
         hCap.title = pres.caption + " " + pres.analysis;
-        hCap.innerHTML = '<div class="hc-kicker">' + esc(holo ? T("stage.hologram") : T("stage.scene")) + ' · ' + esc(pres.context || State.analysis.familyLabel) + '</div>' +
+        hCap.innerHTML = '<div class="hc-kicker">' + esc(holo ? T("stage.hologram") : T("stage.scene")) + ' · ' + kickerContext(pres) + '</div>' +
           '<h2>' + esc(pres.title) + '</h2>' +
           '<p class="hc-caption">' + esc(pres.caption) + '</p>' +
           '<p class="hc-analysis">' + esc(pres.analysis) + '</p>' +
@@ -1099,6 +1158,7 @@
     if (!t || t.hasAttribute("data-act")) return;
     var act = t.getAttribute("data-action");
     var table = {
+      "context-model": function () { if (State.workbenchModels[0]) selectModel(State.workbenchModels[0]); },
       "compose-model": function () { if (U.Composer) U.Composer.open(); },
       "open-workbench": openWorkbench,
       "support-matrix": function () { if (U.Composer) U.Composer.support(); },
@@ -1267,7 +1327,7 @@
     return {
       schema: "u3ve.stand.audit/1.0",
       generatedAt: new Date().toISOString(),
-      product: "U3VE v32.5",
+      product: "U3VE v32.6",
       model: { id: (m && m.id) || State.modelId, title: modelLabel(m), family: State.analysis ? State.analysis.family : null },
       params: clone(State.params),
       indicators: State.result ? State.result.indicators : [],
@@ -1314,7 +1374,7 @@
       panels: (r ? r.views : []).map(function (x) { return { id: x.id, title: x.title, type: x.type }; }),
       animations: [{ type: "auto-rotate", enabled: State.autoRotate }],
       performance: r ? r.meta : {}, validation: v ? { score: v.score, status: v.status, checks: v.checks } : null,
-      provenance: { generatedBy: "U3VE v32.5", runtime: "u3ve/32.5", timestamp: new Date().toISOString() }
+      provenance: { generatedBy: "U3VE v32.6", runtime: "u3ve/32.6", timestamp: new Date().toISOString() }
     };
   }
 
@@ -1514,6 +1574,7 @@
       if (src) {
         var v = src.value || "";
         if (v.indexOf("atlas:") === 0) selectAtlasNode(v.slice(6));
+        else if (v.indexOf("wb:") === 0) selectModel(v.slice(3), { keepNode: false });
         else if (v.indexOf("base:") === 0) selectNode(v.slice(5));
         return;
       }
@@ -2007,9 +2068,16 @@
     try { State.holo3d = window.Holo3D ? new Holo3D($("#holo3d"), { auto: true }) : null; }
     catch (e) { State.holo3d = null; if (window.console) console.error("HOLO INIT", e); }
     bindGlobal(); applyCardState(); updateStatus(); renderCatalog(); renderNodes();
+    /* v32.6 §1.2: `?from=workbench&model=<id>` must activate that model — its
+       own node may differ from the default one, so the node follows the model. */
+    var routed = route.model && U.Catalog.byId[route.model] ? route.model : null;
+    if (routed && U.Nodes && U.Nodes.nodeOf) {
+      var routedNode = U.Nodes.nodeOf(routed);
+      if (routedNode && U.Nodes.byId[routedNode]) State.nodeId = routedNode;
+    }
     var models = nodeModels(State.nodeId);
     var node = U.Nodes && U.Nodes.byId[State.nodeId];
-    var id = route.model && U.Catalog.byId[route.model] ? route.model : ((node && node.defaultModel) || (models[0] && models[0].id));
+    var id = routed || ((node && node.defaultModel) || (models[0] && models[0].id));
     $("#btn-auto").classList.add("active");
     $$("#stage-controls [data-mode]").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-mode") === "solid"); });
     State.treeNode = route.treeNode || "";
@@ -2017,7 +2085,7 @@
     var routeAtlas = State.treeNode && U.AtlasImport ? U.AtlasImport.byId(State.treeNode) : null;
     State.context = route.context || (routeAtlas ? routeAtlas.label : "");
     postToHost("u3ve:ready", {
-      version: "32.5", schemaVersion: "13.0", locale: State.locale,
+      version: "32.6", schemaVersion: "13.0", locale: State.locale,
       context: State.context, treeNode: State.treeNode, node: State.nodeId,
       nodes: U.Nodes ? U.Nodes.list.map(function (n) {
         var list = nodeModels(n.id);

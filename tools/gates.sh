@@ -55,6 +55,8 @@ node_gate "v32-refs"        ../tests/test_v32_refs.mjs
 node_gate "v32-tabs"        ../tests/test_v32_tabs.mjs
 # v32.5: JSON repair, bracket units + SI gate, solver return, CIM, page contracts
 node_gate "v32.5-contracts"  ../tests/test_v325_contracts.mjs
+# v32.6: [unit] in expressions, stand handoff mirror, unique Z labels, wire
+node_gate "v32.6-contracts"  ../tests/test_v326_contracts.mjs
 node_gate "complexity-ratchet" complexity.js --ratchet
 node_gate "complexity-owned"  complexity-ratchet.js
 node_gate "dist-parity"       dist-parity.js

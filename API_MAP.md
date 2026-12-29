@@ -104,7 +104,7 @@ _none_
 | `setDataWindow` | function(1) · function setDataWindow(opts) { |
 | `setLocale` | function(2) · function setLocale(locale, opts) { |
 | `startSim` | function(0) · function startSim() { |
-| `state` | object{36} |
+| `state` | object{37} |
 | `statePayload` | function(0) · function statePayload() { |
 | `stopSim` | function(0) · function stopSim() { |
 | `toast` | function(1) · function toast(msg) { var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast... |
@@ -1720,8 +1720,8 @@ _no enumerable exports_
 
 | export | signature |
 |---|---|
-| `full` | string "32.5.0" |
-| `text` | string "32.5" |
+| `full` | string "32.6.0" |
+| `text` | string "32.6" |
 
 ## `U.Validation`
 

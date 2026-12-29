@@ -323,9 +323,16 @@
   }
 
   var cache = new Map();
+  /* v32.6 §2.1: an engineer writes `... + 12 * sin(0.35 * x) * cos(0.35 * y) [MW]`.
+     The bracketed unit is notation, not syntax; drop a bracket annotation that
+     carries a letter (MW, degC, EUR/h, tCO2/h) before tokenizing. A bracket
+     with only numbers (`a[1]`) is left alone, so a real syntax error stays one. */
+  var UNIT_BRACKET = /\s*\[([^\]\d\s]*[A-Za-z\u00b0\u20ac$%][^\]]*)\]/g;
+  function stripUnitAnnotations(src) { return String(src).replace(UNIT_BRACKET, ""); }
   function parse(src) {
     if (!src || !String(src).trim()) throw new Error("Empty expression");
-    return new Parser(tokenize(String(src)), String(src)).parse();
+    var clean = stripUnitAnnotations(src);
+    return new Parser(tokenize(clean), clean).parse();
   }
   function compile(src) {
     if (cache.has(src)) return cache.get(src);
@@ -374,6 +381,7 @@
 
   global.Expr = {
     compile: compile, tryCompile: tryCompile, parse: parse, evaluate: evaluate,
+    stripUnitAnnotations: stripUnitAnnotations,
     varsOf: varsOf, funcsOf: funcsOf, isKnownFunction: isKnownFunction,
     CONSTS: CONSTS, FUNCS: FUNCS
   };

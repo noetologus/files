@@ -13,7 +13,7 @@
 (function (root) {
 "use strict";
 var U = root.U3VE = root.U3VE || {};
-U.VERSION = { text: "32.5", full: "32.5.0" };
+U.VERSION = { text: "32.6", full: "32.6.0" };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script>
@@ -417,6 +417,8 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.4vw,46px);lin
 .model-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .chip{border:1px solid var(--line);background:var(--button-bg);color:var(--muted);font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:3px}
 .chip.active{color:var(--cyan);border-color:var(--line2);background:rgba(var(--accent-rgb),.08)}
+.hc-ctx{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.hc-ctx:hover{color:var(--cyan)}
 .workspace-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 .studio-grid{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:14px;align-items:start}
 .stage-col{min-width:0;display:flex;flex-direction:column;gap:12px}
@@ -2763,9 +2765,12 @@ if (node.b) walk(node.b, fn);
 if (node.args) node.args.forEach(function (x) { walk(x, fn); });
 }
 var cache = new Map();
+var UNIT_BRACKET = /\s*\[([^\]\d\s]*[A-Za-z\u00b0\u20ac$%][^\]]*)\]/g;
+function stripUnitAnnotations(src) { return String(src).replace(UNIT_BRACKET, ""); }
 function parse(src) {
 if (!src || !String(src).trim()) throw new Error("Empty expression");
-return new Parser(tokenize(String(src)), String(src)).parse();
+var clean = stripUnitAnnotations(src);
+return new Parser(tokenize(clean), clean).parse();
 }
 function compile(src) {
 if (cache.has(src)) return cache.get(src);
@@ -2813,6 +2818,7 @@ catch (e) { return { ok: false, fn: null, ast: null, error: e.message }; }
 function isKnownFunction(name) { return !!FUNCS[name]; }
 global.Expr = {
 compile: compile, tryCompile: tryCompile, parse: parse, evaluate: evaluate,
+stripUnitAnnotations: stripUnitAnnotations,
 varsOf: varsOf, funcsOf: funcsOf, isKnownFunction: isKnownFunction,
 CONSTS: CONSTS, FUNCS: FUNCS
 };

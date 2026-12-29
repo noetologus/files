@@ -50,7 +50,9 @@ for (const f of walk(path.join(ROOT, "assets"), [])) {
 
 const EXEMPT = {
   import: "file input handled by onImport",
-  "file-input": "hidden input adapter"
+  "file-input": "hidden input adapter",
+  // v32.6: a textarea cannot have a click branch; its handler is the input event
+  "synthesis-input": "textarea handled by the input event"
 };
 const dead = [...declared].filter((a) => !handled.has(a) && !EXEMPT[a]);
 check("actions-declared", declared.size > 10, `${declared.size} actions`);

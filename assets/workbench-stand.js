@@ -81,6 +81,8 @@
     });
     var names = Object.keys(exprs).filter(function (n) { return freeSymbols(exprs[n], symbols).length >= 0; });
     if (names.length < 3) return null;
+    var params = paramsOf(symbols);
+    var firstParam = Object.keys(params)[0] || null;
 
     var meta = bank.meta || {};
     var t0 = Number(meta.time && meta.time.t0) || 0;
@@ -91,6 +93,12 @@
       var s = symbols[name] || {};
       return { id: name, label: s.label || name, unit: s.unit || "", color: SERIES_COLORS[i % SERIES_COLORS.length] };
     });
+    /* v32.6 §2.3: a user layer (L1+) with a nonlinear expression means the
+       engineer wants to SEE the response surface. Pick the last user symbol as
+       the default Z and ask for the wire grid so the curvature is visible. */
+    var users = (meta.userSymbols || []).filter(function (n) { return chosen.indexOf(n) >= 0; });
+    var target = users.length ? users[users.length - 1] : null;
+    var nonlinear = target && /[\^]|sin|cos|exp|sqrt|\*\s*\(/.test(String(exprs[target] || ""));
     return {
       schema: "u3ve.stand.model/1.0",
       id: idOf(opts.title),
@@ -101,7 +109,7 @@
       formulaText: chosen.map(function (n) { return n + "(t)"; }).join(" · "),
       exprs: exprs,
       domain: { t: [t0, t1] },
-      params: paramsOf(symbols),
+      params: params,
       sim: {
         duration: t1 - t0, steps: 121, cursor: Math.round((t1 - t0) / 2),
         series: series,
@@ -111,6 +119,7 @@
       fixtures: [
         { label: "load ≥ 0", expr: exprs.load_p || chosen[0], vars: { t: t0 }, mode: "min", expected: 0, tolerance: 1e-6 }
       ],
+      presentation: target ? { metric: target, wire: nonlinear !== false, param: firstParam } : undefined,
       custom: true,
       transient: true,
       version: "32.0",

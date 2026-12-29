@@ -637,6 +637,7 @@
       });
     }
     function ensureJsonRepair() { return loadScriptOnce("assets/json-repair.js", function () { return !!U.sanitizeAndRepairJson; }); }
+    function ensureSolverHandoff() { return loadScriptOnce("assets/solver/solver-handoff.js", function () { return !!U.SolverHandoff; }); }
     function ensureNexusCim() { return loadScriptOnce("assets/nexus-cim.js", function () { return !!U.NexusCim; }); }
 
     /* Load the BYOK client on demand; resolve with the module or an error string. */
@@ -1615,7 +1616,12 @@
 
     function openSolver() {
       if (!S.gate || !S.gate.system) { status("no compiled system for the solver", true); return; }
-      if (!U.SolverHandoff) { status("solver handoff module is not loaded", true); return; }
+      ensureSolverHandoff().then(function (ok) {
+        if (!ok || !U.SolverHandoff) { status("solver handoff module could not be loaded", true); return; }
+        offerSolverHandoff();
+      });
+    }
+    function offerSolverHandoff() {
       var bank = U.WorkbenchM2.bankFromGate(S.gate);
       var text = U.SolverHandoff.fromBank(bank);
       if (!text) { status("the compiled model has no solver text", true); return; }
@@ -1651,11 +1657,25 @@
         var channel = U.TransferLocal.create({ storage: global.localStorage, key: "u3ve.handoff.spec", clock: U.BrowserClock });
         var offered = channel.offer(sealed.envelope);
         if (!offered.ok) { status("stand handoff refused · " + (offered.code || "offer"), true); return; }
+        /* v32.6 §1: a mirror key survives the one-shot slot being consumed, so the
+           stand finds the model in a new tab, after F5 and after ?locale=. */
+        mirrorStandHandoff(sealed.envelope, spec.id);
       }
       var url = "index.html?from=workbench&model=" + encodeURIComponent(spec.id) +
         "&context=" + encodeURIComponent(S.project.title) + "&v=" + Date.now();
       global.open(url, "_blank");
       status("stand opened · " + Object.keys(spec.exprs).length + " series from " + S.project.title);
+    }
+
+    /* v32.6 §1.1: the sealed model-spec under a per-model and a latest key.
+       The stand reads them when the one-shot slot is gone (new tab, reload). */
+    function mirrorStandHandoff(env, id) {
+      try {
+        var raw = JSON.stringify(env);
+        global.localStorage.setItem("u3ve.workbench.stand." + id, raw);
+        global.localStorage.setItem("u3ve.workbench.stand.latest", raw);
+        return true;
+      } catch (e) { return false; }
     }
 
     /* v32.5 §4.3: the engineering dossier as a preview with three actions. */

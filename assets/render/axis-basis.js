@@ -22,9 +22,18 @@
 
   function simOutputs(model, analysis) {
     var defs = (model && model.sim && model.sim.series) || [];
-    if (defs.length) return defs.map(function (d) { return { id: d.id, label: d.label || d.id, unit: d.unit || "" }; });
-    var ids = Object.keys((model && model.exprs) || {});
-    return ids.map(function (id) { return { id: id, label: id, unit: "" }; });
+    var list = defs.length
+      ? defs.map(function (d) { return { id: d.id, label: d.label || d.id, unit: d.unit || "" }; })
+      : Object.keys((model && model.exprs) || {}).map(function (id) { return { id: id, label: id, unit: "" }; });
+    /* v32.6 §2.2: a Workbench projection names several curves "P" — the axis
+       list showed "P · MW" three times with no way to tell them apart. A label
+       that repeats in the list is qualified with its own variable id. */
+    var counts = {};
+    list.forEach(function (o) { var k = String(o.label).toLowerCase(); counts[k] = (counts[k] || 0) + 1; });
+    return list.map(function (o) {
+      var dup = counts[String(o.label).toLowerCase()] > 1;
+      return dup ? { id: o.id, label: o.id, unit: o.unit } : o;
+    });
   }
 
   function info(analysis, result, model) {

@@ -98,7 +98,7 @@
     if (rec.worker) return rec.ready;
     rec.status = "loading";
     rec.error = null;
-    var worker = new Worker(absolute("assets/engines/engine-worker.js?v=544cdffe03"), { name: "u3ve-engine-" + id });
+    var worker = new Worker(absolute("assets/engines/engine-worker.js?v=2fbc0c4604"), { name: "u3ve-engine-" + id });
     rec.worker = worker;
     rec.ready = new Promise(function (resolve, reject) {
       var timer = setTimeout(function () {

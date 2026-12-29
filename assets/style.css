@@ -336,6 +336,8 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,3.4vw,46px);lin
 .model-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .chip{border:1px solid var(--line);background:var(--button-bg);color:var(--muted);font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:3px}
 .chip.active{color:var(--cyan);border-color:var(--line2);background:rgba(var(--accent-rgb),.08)}
+.hc-ctx{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.hc-ctx:hover{color:var(--cyan)}
 .workspace-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 
 /* studio */

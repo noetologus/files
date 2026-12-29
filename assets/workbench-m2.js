@@ -36,6 +36,12 @@
       found.push({ all: all, term: term, unit: u.trim(), index: at });
       return all;
     });
+    /* v32.6: trailing [unit] after a closed subexpression (no bare symbol) */
+    var tail = /\s*\[([^\]]+)\]\s*$/.exec(out);
+    if (tail && !found.length) {
+      if (!unit) unit = tail[1].trim();
+      return { rhs: out.slice(0, tail.index).trim(), unit: unit, literalUnits: [] };
+    }
     if (!found.length) return { rhs: out.trim(), unit: unit, literalUnits: [] };
     /* One bracketed unit at the end of the expression names the unit of the
        definition (`P_total = P_a + P_b [MW]`, `T = 25 [degC]`). Two or more
@@ -255,10 +261,13 @@
     var states = arr(system.states).map(function (s) { return Object.assign({}, s); });
     var byDerivative = {};
     states.forEach(function (s) { byDerivative[s.derivative] = s; });
-    var symbols = {};
+    var symbols = {}, userSymbols = [];
     Object.keys(system.symbols || {}).forEach(function (k) {
       var s = system.symbols[k] || {};
-      symbols[k] = { role: s.role, unit: s.unit, value: s.value, min: s.min, max: s.max, kind: s.kind, label: s.label };
+      symbols[k] = { role: s.role, unit: s.unit, value: s.value, min: s.min, max: s.max, kind: s.kind, label: s.label,
+        source: s.source || "" };
+      /* v32.6 §2.3: user-layer (L1+) symbols are what the engineer just typed */
+      if (s.source === "user" || s.component === "user") userSymbols.push(k);
     });
     var fallbacks = [];
     var equations = arr(system.equations).map(function (e) {
@@ -284,7 +293,7 @@
       objectiveSense: "min",
       interface: arr(gate.materialized && gate.materialized.interface),
       ode: mode === "simulate" ? { states: states } : null,
-      meta: { source: "workbench", stateHash: gate.stateHash || null, mode: mode,
+      meta: { source: "workbench", stateHash: gate.stateHash || null, mode: mode, userSymbols: userSymbols,
         time: { t0: Number(options.t0 || 0), t1: Number(options.t1 || 0), dt: Number(options.dt || 1) },
         interpFallbacks: fallbacks,
         ports: arr(gate.materialized && gate.materialized.interface).map(function (p) { return { id: p.id, unit: p.unit, role: p.role, mapsTo: p.mapsTo }; }) }

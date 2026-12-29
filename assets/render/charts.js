@@ -122,7 +122,9 @@
     var every = Math.max(1, Math.ceil(data.length / 12));
     data.forEach(function (v, i) {
       if (!isFinite(v)) return;
-      var hgt = v / max * plotH, x = pad.l + i * bw + bw * 0.15, y = H - pad.b - hgt;
+      /* v32.6: a negative value made height negative and the browser dropped the
+         rect with "attribute height: A negative value is not valid". Clamp to 0. */
+      var hgt = Math.max(0, v / max * plotH), x = pad.l + i * bw + bw * 0.15, y = H - pad.b - hgt;
       var color = safeColor(series[0] && series[0].color, "#5ef2ff");
       s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + (bw * 0.7).toFixed(1) + '" height="' + hgt.toFixed(1) + '" fill="' + color + '" opacity=".72"/>';
       if (i % every === 0) s += '<text x="' + (x + bw * 0.35).toFixed(1) + '" y="' + (H - pad.b + 13) + '" text-anchor="middle" class="chart-tick">' + esc(labels[i] != null ? labels[i] : i) + "</text>";
@@ -226,7 +228,7 @@
           Math.round(cLow[1] + (cHigh[1] - cLow[1]) * t) + "," +
           Math.round(cLow[2] + (cHigh[2] - cLow[2]) * t) + ")";
         s += '<rect x="' + (pad.l + ci * cw).toFixed(1) + '" y="' + (pad.t + ri * ch).toFixed(1) +
-          '" width="' + (cw + 0.4).toFixed(1) + '" height="' + (ch + 0.4).toFixed(1) + '" fill="' + col + '"/>';
+          '" width="' + Math.max(0, cw + 0.4).toFixed(1) + '" height="' + Math.max(0, ch + 0.4).toFixed(1) + '" fill="' + col + '"/>';
       });
       s += '<text x="' + (pad.l - 7) + '" y="' + (pad.t + ri * ch + ch * 0.6).toFixed(1) + '" text-anchor="end" class="chart-tick">' + esc(rows[ri]) + "</text>";
     });
@@ -249,7 +251,7 @@
     var s = openSvg(view);
     s += axes(W, H, pad, 0, bins.length, 0, max, view.xLabel, view.yLabel);
     bins.forEach(function (b, i) {
-      var h = (b.count || 0) / max * plotH;
+      var h = Math.max(0, (b.count || 0) / max * plotH);
       s += '<rect x="' + (pad.l + i * bw + bw * 0.12).toFixed(1) + '" y="' + (H - pad.b - h).toFixed(1) +
         '" width="' + (bw * 0.76).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + (view.color || "#5ef2ff") + '" opacity=".62"/>';
       if (i % Math.max(1, Math.ceil(bins.length / 8)) === 0) {

@@ -35,7 +35,7 @@
     },
     {
       "file": "assets/render/axis-basis.js",
-      "line": 30,
+      "line": 39,
       "name": "info",
       "complexity": 70,
       "lines": 56
@@ -118,18 +118,18 @@
       "lines": 155
     },
     {
-      "file": "assets/app.js",
-      "line": 905,
-      "name": "renderStage",
-      "complexity": 55,
-      "lines": 91
-    },
-    {
       "file": "assets/journal.js",
       "line": 417,
       "name": "validateOp",
       "complexity": 55,
       "lines": 54
+    },
+    {
+      "file": "assets/app.js",
+      "line": 964,
+      "name": "renderStage",
+      "complexity": 54,
+      "lines": 91
     },
     {
       "file": "assets/presentation.js",
