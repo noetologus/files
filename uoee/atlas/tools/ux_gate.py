@@ -877,6 +877,201 @@ ex:подписан a owl:ObjectProperty ; rdfs:label "подписан"@ru ; rd
         page.evaluate("() => { window.__atlas.state.theme = 'contrast'; window.__atlas.state.viewMode = 'graph'; window.__atlas.applyTheme(); window.__atlas.go('workbench'); }")
         page.wait_for_timeout(400)
         page.screenshot(path=str(shots / "workbench-contrast.png"))
+
+        def c_know_open():
+            page.evaluate("window.__atlas.go('know')")
+            page.wait_for_timeout(800)
+            state = page.evaluate("""() => ({
+              rows: document.querySelectorAll('#know-tree .know-row').length,
+              parse: window.__atlas.state.diag.know,
+              title: (document.querySelector('#know-title') || {}).textContent || '',
+              tree: !!document.querySelector('#know-tree[role="tree"]'),
+              items: document.querySelectorAll('#know-tree [role="treeitem"]').length,
+              nodes: window.__atlas.knowledge().nodes.length,
+              quiz: window.__atlas.knowledge().quiz.length,
+            })""")
+            assert state["nodes"] >= 35782, f"узлов {state['nodes']}"
+            assert state["quiz"] >= 2330, f"вопросов {state['quiz']}"
+            assert state["rows"] >= 5, f"строк {state['rows']}"
+            assert state["parse"] <= 2500, f"разбор {state['parse']} ms"
+            assert state["tree"] and state["items"] >= 5, "нет ARIA-ролей дерева"
+            measurements["know_parse"] = state["parse"]
+            measurements["know_rows"] = state["rows"]
+            return f"{state['nodes']} узлов, {state['quiz']} вопросов, разбор {state['parse']} ms, строк {state['rows']}"
+        check("атлас знаний: дерево, роли, разбор данных", c_know_open)
+
+        def c_know_expand():
+            before = page.evaluate("() => document.querySelectorAll('#know-tree .know-row').length")
+            page.evaluate("""() => {
+              const caret = [...document.querySelectorAll('#know-tree .know-caret')].find((node) => node.textContent.trim() === '▸');
+              if (!caret) throw new Error('нет свёрнутой ветки');
+              caret.click();
+            }""")
+            page.wait_for_timeout(250)
+            after = page.evaluate("() => document.querySelectorAll('#know-tree .know-row').length")
+            assert after > before, f"строк было {before}, стало {after}"
+            page.evaluate("() => window.__atlas.state.knowLimit = 300")
+            return f"раскрытие ветки: {before} → {after} строк"
+        check("атлас знаний: раскрытие ветки", c_know_expand)
+
+        def c_know_search():
+            page.fill('[data-act="know.search"]', "закалк")
+            page.wait_for_timeout(500)
+            result = page.evaluate("""() => ({
+              rows: document.querySelectorAll('#know-tree .know-row').length,
+              first: (document.querySelector('#know-tree .know-row .know-label') || {}).textContent || '',
+              focus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.act : '',
+            })""")
+            assert result["rows"] >= 1, "поиск ничего не нашёл"
+            assert "закал" in result["first"].lower(), result["first"]
+            assert result["focus"] == "know.search", f"фокус потерян: {result['focus']}"
+            return f"найдено {result['rows']}, первый: {result['first'][:40]}"
+        check("атлас знаний: поиск по меткам", c_know_search)
+
+        def c_know_card():
+            page.click("#know-tree .know-row")
+            page.wait_for_timeout(250)
+            card = page.evaluate("""() => ({
+              title: (document.querySelector('#know-title') || {}).textContent || '',
+              crumbs: document.querySelectorAll('#know-crumbs .crumb').length,
+              meta: document.querySelectorAll('.know-meta .pill').length,
+              sections: document.querySelectorAll('.know-card h4').length,
+              node: (document.querySelector('.know-card') || {}).dataset?.node || '',
+            })""")
+            assert card["title"].strip(), "карточка без заголовка"
+            assert card["crumbs"] >= 2, f"крошек {card['crumbs']}"
+            assert card["node"], "карточка без id узла"
+            return f"карточка «{card['title'][:40]}», крошек {card['crumbs']}, секций {card['sections']}"
+        check("атлас знаний: карточка узла", c_know_card)
+
+        def c_know_quiz():
+            page.evaluate("window.__atlas.go('know')")
+            page.wait_for_timeout(200)
+            page.click('[data-act="know.quiz.next"]')
+            page.wait_for_timeout(300)
+            item = page.evaluate("""() => {
+              const app = window.__atlas;
+              const kb = app.knowledge();
+              const current = kb.quiz.find((q) => q.id === app.state.quiz.id);
+              return { id: current.id, kind: current.kind, answer: current.answer, options: (current.options || []).length };
+            }""")
+            assert item["kind"] == "choice" and item["options"] >= 2, item
+            page.evaluate("""(answer) => {
+              const button = [...document.querySelectorAll('[data-act="know.quiz.answer"]')].find((node) => node.dataset.value === answer);
+              if (!button) throw new Error('нет варианта ответа');
+              button.click();
+            }""", item["answer"])
+            page.wait_for_timeout(300)
+            feedback = page.evaluate("() => (document.querySelector('.quiz-feedback') || {}).className || ''")
+            assert "ok" in feedback, f"ответ не принят: {feedback}"
+            page.wait_for_timeout(700)
+            page.reload(wait_until="load")
+            page.wait_for_function("() => window.__atlasReady", timeout=60000)
+            page.wait_for_timeout(600)
+            persisted = page.evaluate("() => Object.keys((window.__atlas.state.quiz || {}).done || {}).length")
+            assert persisted >= 1, "прогресс квиза не пережил перезагрузку"
+            return f"вопрос {item['id']}, ответ принят, прогресс сохранён: {persisted}"
+        check("атлас знаний: квиз и сохранение прогресса", c_know_quiz)
+
+        def c_know_perf():
+            result = page.evaluate("""() => {
+              const kb = window.__atlas.knowledge();
+              const queries = ['закал', 'стекло', 'печь', 'риск', 'деньги', 'оборона', 'метрика', 'закон', 'том', 'срез'];
+              const times = [];
+              for (let round = 0; round < 5; round += 1) {
+                for (const query of queries) {
+                  const started = performance.now();
+                  window.__know.knowSearch(kb, query, 50);
+                  times.push(performance.now() - started);
+                }
+              }
+              times.sort((a, b) => a - b);
+              const p95 = times[Math.floor(times.length * 0.95)];
+              const started = performance.now();
+              window.__know.knowRows(kb, { expanded: new Set([kb.root.id]), autoDepth: 2, limit: 400 });
+              const rowsMs = performance.now() - started;
+              return { p95: Math.round(p95 * 10) / 10, rowsMs: Math.round(rowsMs * 10) / 10, n: times.length };
+            }""")
+            assert result["p95"] <= 50, f"поиск p95 {result['p95']} ms"
+            assert result["rowsMs"] <= 200, f"дерево {result['rowsMs']} ms"
+            measurements["know_search_p95"] = result["p95"]
+            measurements["know_rows_ms"] = result["rowsMs"]
+            return f"поиск p95 {result['p95']} ms, дерево {result['rowsMs']} ms ({result['n']} замеров)"
+        check("атлас знаний: бюджеты поиска и дерева", c_know_perf)
+
+        def c_sources():
+            page.evaluate("""() => { window.__atlas.state.libraryTab = 'sources'; window.__atlas.go('library'); }""")
+            page.wait_for_timeout(300)
+            counts = page.evaluate("""() => ({
+              cards: document.querySelectorAll('.grid .card').length,
+              files: document.querySelectorAll('[data-act="sources.download"]').length,
+              open: document.querySelectorAll('[data-act="sources.open"]').length,
+            })""")
+            assert counts["cards"] >= 21, f"источников {counts['cards']}"
+            assert counts["files"] >= 34, f"файлов {counts['files']}"
+            page.evaluate("""() => {
+              const button = [...document.querySelectorAll('[data-act="sources.open"]')].find((node) => /turtle|ttl|ntriples|jsonld/i.test(node.parentElement.textContent));
+              if (!button) throw new Error('нет разбираемого файла');
+              button.click();
+            }""")
+            page.wait_for_timeout(500)
+            imported = page.evaluate("() => ({ screen: window.__atlas.state.screen, triples: (window.__atlas.state.lastImport || {}).triples || 0 })")
+            assert imported["screen"] == "import", imported
+            assert imported["triples"] > 0, f"триплетов {imported['triples']}"
+            return f"{counts['cards']} источников, {counts['files']} файлов, разобрано {imported['triples']} триплетов"
+        check("источники: вкладка и разбор файла", c_sources)
+
+        def c_sources_format():
+            page.evaluate("""() => { window.__atlas.state.libraryTab = 'sources'; window.__atlas.go('library'); }""")
+            page.wait_for_timeout(300)
+            page.evaluate("""() => {
+              const button = [...document.querySelectorAll('[data-act="sources.open"]')].find((node) => /csv|dtdl|jsonschema|rdfxml|owl2fs/i.test(node.parentElement.textContent));
+              if (!button) throw new Error('нет неразбираемого файла');
+              button.click();
+            }""")
+            page.wait_for_timeout(300)
+            error = page.evaluate("() => window.__atlas.state.lastSourceError || null")
+            assert error and error.get("code") == "E-FORMAT", error
+            return f"формат {error['fmt']} отклонён кодом E-FORMAT"
+        check("источники: явная ошибка формата", c_sources_format)
+
+        def c_registry():
+            page.evaluate("window.__atlas.go('registry')")
+            page.wait_for_timeout(300)
+            counts = page.evaluate("""() => ({
+              rows: document.querySelectorAll('.grid table tbody tr').length,
+              items: window.__atlas.registry().items.length,
+              clauses: document.querySelectorAll('[data-act="registry.filter"][data-field="clause"] option').length,
+            })""")
+            assert counts["items"] >= 697, counts
+            assert counts["rows"] >= 200, f"строк {counts['rows']}"
+            page.select_option('[data-act="registry.filter"][data-field="clause"]', "11.2")
+            page.wait_for_timeout(300)
+            filtered = page.evaluate("() => document.querySelectorAll('.grid table')[1].querySelectorAll('tbody tr').length")
+            assert filtered >= 90, f"по пункту 11.2 строк {filtered}"
+            page.evaluate("() => { window.__atlas.state.regClause = ''; window.__atlas.go('registry'); }")
+            return f"{counts['items']} находок, по пункту 11.2 — {filtered}"
+        check("реестр: таблица, фильтр по пункту ТЗ", c_registry)
+
+        def c_know_offline():
+            offline = context.new_page()
+            offline_errors = []
+            offline.on("pageerror", lambda error: offline_errors.append(str(error)))
+            offline.goto(BUILD.as_uri(), wait_until="load")
+            offline.wait_for_function("() => window.__atlasReady", timeout=60000)
+            offline.evaluate("window.__atlas.go('know')")
+            offline.wait_for_timeout(900)
+            state = offline.evaluate("""() => ({
+              rows: document.querySelectorAll('#know-tree .know-row').length,
+              nodes: window.__atlas.knowledge() ? window.__atlas.knowledge().nodes.length : 0,
+              title: (document.querySelector('#know-title') || {}).textContent || '',
+            })""")
+            offline.close()
+            assert not offline_errors, offline_errors[:2]
+            assert state["nodes"] >= 35782 and state["rows"] >= 5, state
+            return f"file://: {state['nodes']} узлов, строк {state['rows']}"
+        check("атлас знаний: работает из file:// без сети", c_know_offline)
+
         browser.close()
 
     server.shutdown()

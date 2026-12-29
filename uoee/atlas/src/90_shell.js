@@ -15,6 +15,7 @@ import { buildIndex, extractTerms, searchIndex, searchLibrary } from "./75_searc
 import { toCsv, toJsonLd, toNTriples, toTurtle, fromTriples, parseRdf } from "./20_rdf.js";
 import { DICT, HELP, LANGS, THEMES, TOUR, missingKeys, t } from "./80_i18n.js";
 import { SCREENS, passportHtml } from "./85_screens.js";
+import { buildKnow } from "./86_knowledge.js";
 
 const tFn = t;
 const STORAGE_KEY = "uoee-atlas-2.0";
@@ -118,13 +119,44 @@ export class App {
       bottomTab: "diag", bottomCollapsed: false, libraryQuery: "", wbQuery: "", helpQuery: "",
       importText: "", lastImport: null, valGroup: "all", expFormat: "turtle", expPreview: "",
       roundtrip: null, mapping: null, mapThreshold: 0.5, extraction: null, exText: "",
-      tourStep: null, diag: { boot: null, hydrate: null, layout: null, frame: null, search: null },
+      tourStep: null, diag: { boot: null, hydrate: null, layout: null, frame: null, search: null, know: null },
+      knowId: null, knowExpanded: [], knowQuery: "", knowType: "", knowGroup: "", knowLimit: 300,
+      quizOpen: false, quiz: { id: null, answer: "", feedback: "", done: {} },
+      libraryTab: "packs", srcQuery: "",
+      regQuery: "", regClause: "", regModel: "", regLimit: 200,
     };
     this.layoutCache = { key: "", layout: null };
     this.debounceTimer = null;
   }
 
   t(key, params) { return tFn(key, this.lang, params); }
+
+  /** Данные атласа знаний читаются из inline-JSON при первом обращении. */
+  knowledge() {
+    if (this._know !== undefined) return this._know;
+    const host = document.getElementById("know-data");
+    if (!host) { this._know = null; return null; }
+    const started = performance.now();
+    try {
+      this._know = buildKnow(JSON.parse(host.textContent || "{}"));
+    } catch (error) {
+      this._know = null;
+      this.toast(String(error && error.message ? error.message : error), "warn");
+    }
+    this.state.diag.know = Math.round(performance.now() - started);
+    if (this._know && (!this.state.knowExpanded || !this.state.knowExpanded.length)) {
+      this.state.knowExpanded = [this._know.root.id];
+    }
+    return this._know;
+  }
+
+  sources() {
+    return window.__SOURCES || { sources: [] };
+  }
+
+  registry() {
+    return window.__REGISTRY || { items: [] };
+  }
 
   get model() {
     return this.models.find((model) => model.id === this.state.modelId) || null;

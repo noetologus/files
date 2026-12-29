@@ -1,0 +1,338 @@
+{
+ "schema": "uoee.atlas.gate/2.0",
+ "at": "2026-12-29T02:43:11+00:00",
+ "build": {
+  "bytes": 14614949,
+  "sha256": "c575804a6f184fdfe33dfc19c7896b8c8096f8bfbafe1941d15b34bad654ef92"
+ },
+ "checks": [
+  {
+   "name": "загрузка: непустая среда за бюджет",
+   "ok": true,
+   "detail": "boot 37 ms, библиотека 20 пакетов",
+   "ms": 5.7
+  },
+  {
+   "name": "офлайн: загрузка из file://",
+   "ok": true,
+   "detail": "file:// работает без сервера",
+   "ms": 1616.7
+  },
+  {
+   "name": "экраны: все рендерятся без сырых ключей",
+   "ok": true,
+   "detail": "11 экранов без сырых ключей и мёртвых действий",
+   "ms": 1487.2
+  },
+  {
+   "name": "граф: узлы, рёбра, площадь холста",
+   "ok": true,
+   "detail": "135 узлов, 194 рёбер, холст 64.6%, раскладка 48 ms",
+   "ms": 1894.7
+  },
+  {
+   "name": "правка: инлайн и Ctrl+Z",
+   "ok": true,
+   "detail": "правка и отмена: «»",
+   "ms": 1385.9
+  },
+  {
+   "name": "удаление с отменой через toast",
+   "ok": true,
+   "detail": "135 → 134 → 135",
+   "ms": 993.8
+  },
+  {
+   "name": "персистентность: экран, вид, тема после перезагрузки",
+   "ok": true,
+   "detail": "восстановлено: тема, модель, вид k=1.05, 11 ms",
+   "ms": 2907.0
+  },
+  {
+   "name": "палитра команд",
+   "ok": true,
+   "detail": "Ctrl+K → библиотека",
+   "ms": 937.2
+  },
+  {
+   "name": "лассо",
+   "ok": true,
+   "detail": "выбрано 118 узлов",
+   "ms": 1401.1
+  },
+  {
+   "name": "усечение вида: панель и «показать все»",
+   "ok": true,
+   "detail": "2000 из 9274 → 9274 из 9274",
+   "ms": 13662.5
+  },
+  {
+   "name": "поиск: индекс на большой модели",
+   "ok": true,
+   "detail": "индекс 9274 терминов, p95 9.9 ms, попаданий 20",
+   "ms": 1080.5
+  },
+  {
+   "name": "темы: контраст ≥ 4.5:1 в пяти темах",
+   "ok": true,
+   "detail": "dawn: 15.89; paper: 14.81; day: 14.88; dark: 16.58; contrast: 21 (минимум 14.67)",
+   "ms": 54.3
+  },
+  {
+   "name": "цели нажатия ≥ 32 px",
+   "ok": true,
+   "detail": "все цели ≥ 32 px",
+   "ms": 16.9
+  },
+  {
+   "name": "доступность: роли, фокус, aria-live",
+   "ok": true,
+   "detail": "role=application, tabindex, aria-live, подписи у иконок",
+   "ms": 4.5
+  },
+  {
+   "name": "экспорт: round-trip и скачивание",
+   "ok": true,
+   "detail": "round-trip чистый, файл пример_-библиотека.ttl (2349724 B)",
+   "ms": 1417.1
+  },
+  {
+   "name": "валидация: нарушения и переход",
+   "ok": true,
+   "detail": "7593 нарушений, переход к элементу работает",
+   "ms": 2804.6
+  },
+  {
+   "name": "самопроверка среды в браузере",
+   "ok": true,
+   "detail": "9 самопроверок в браузере",
+   "ms": 515.9
+  },
+  {
+   "name": "клавиатура",
+   "ok": true,
+   "detail": "? → справка, 0 → вписать",
+   "ms": 1650.4
+  },
+  {
+   "name": "библиотека: установка пакета кликом",
+   "ok": true,
+   "detail": "0 → 77 терминов",
+   "ms": 2761.1
+  },
+  {
+   "name": "виды: дерево, таблица, матрица, двойной, граф",
+   "ok": true,
+   "detail": "tree: 640 симв., table: 5029 симв., matrix: 1400 симв., dual: 5201 симв., graph: 171 симв.",
+   "ms": 2230.7
+  },
+  {
+   "name": "паспорт: десять групп",
+   "ok": true,
+   "detail": "10 групп паспорта с содержимым",
+   "ms": 1160.9
+  },
+  {
+   "name": "извлечение терминов и принятие",
+   "ok": true,
+   "detail": "найдено 0, кандидатов 3, принято в модель",
+   "ms": 1522.5
+  },
+  {
+   "name": "сопоставление моделей и эквивалентность",
+   "ok": true,
+   "detail": "80 пар, эквивалентность записана в модель",
+   "ms": 2288.6
+  },
+  {
+   "name": "дифф снапшотов",
+   "ok": true,
+   "detail": "изменено 1, добавлено 0, удалено 0",
+   "ms": 2660.5
+  },
+  {
+   "name": "фильтры вида и фокус на выделении",
+   "ok": true,
+   "detail": "95 узлов → фильтр индивидов 94 → фокус 1",
+   "ms": 3336.1
+  },
+  {
+   "name": "групповое удаление и отмена",
+   "ok": true,
+   "detail": "95 → 91 → 95 (выделено 4)",
+   "ms": 3674.6
+  },
+  {
+   "name": "бюджет подписей графа",
+   "ok": true,
+   "detail": "95 подписей при 95 узлах (бюджет 120)",
+   "ms": 948.0
+  },
+  {
+   "name": "цели нажатия на узком экране ≥ 44 px",
+   "ok": true,
+   "detail": "на 800 px все цели ≥ 44 px",
+   "ms": 1667.3
+  },
+  {
+   "name": "язык: переключение ru/en без сырых ключей",
+   "ok": true,
+   "detail": "«UOEE\n›\nРабочая область\n›\nPROV-O (W3C Provenance Ontology)» → «UOEE\n›\nWorkbench\n›\nPROV-O (W3C Provenance Ontology)»",
+   "ms": 1529.1
+  },
+  {
+   "name": "деградация на девяти тысячах узлов",
+   "ok": true,
+   "detail": "9269 узлов: кадр 13.7 мс, подписей 120",
+   "ms": 14336.1
+  },
+  {
+   "name": "шапка: ни одна кнопка не обрезана",
+   "ok": true,
+   "detail": "шапка целиком видна на 1440, 1024 и 800 px; до 900 px переносится",
+   "ms": 4750.5
+  },
+  {
+   "name": "создание класса через диалог и отмена",
+   "ok": true,
+   "detail": "9269 → 9270 → 9269 с отменой",
+   "ms": 4245.2
+  },
+  {
+   "name": "переключение моделей из обзора",
+   "ok": true,
+   "detail": "2 моделей, переключение на 95 узлов",
+   "ms": 2637.6
+  },
+  {
+   "name": "импорт: пример и отчёт о потерях",
+   "ok": true,
+   "detail": "пример импортирован: 7 терминов, отчёт есть",
+   "ms": 1661.7
+  },
+  {
+   "name": "экспорт: все шесть форматов",
+   "ok": true,
+   "detail": "turtle: 835, nt: 2644, jsonld: 3313, csv: 245, md: 264, project: 4471",
+   "ms": 1939.9
+  },
+  {
+   "name": "паспорт: правка текста",
+   "ok": true,
+   "detail": "комментарий записан и отменён",
+   "ms": 1710.6
+  },
+  {
+   "name": "первый запуск: демо-модель и библиотека",
+   "ok": true,
+   "detail": "демо: 40 терминов, 20 пакетов, старт на обзоре",
+   "ms": 1834.9
+  },
+  {
+   "name": "склонения чисел в KPI",
+   "ok": true,
+   "detail": "3 МОДЕЛИ; 7 ЭЛЕМЕНТОВ; 0 СВЯЗЕЙ",
+   "ms": 415.4
+  },
+  {
+   "name": "импорт из файла .ttl",
+   "ok": true,
+   "detail": "файл .ttl: 9 триплета, 3 термина",
+   "ms": 1335.4
+  },
+  {
+   "name": "консоль без ошибок",
+   "ok": true,
+   "detail": "ошибок консоли нет",
+   "ms": 0.0
+  },
+  {
+   "name": "атлас знаний: дерево, роли, разбор данных",
+   "ok": true,
+   "detail": "35782 узлов, 2330 вопросов, разбор 124 ms, строк 6",
+   "ms": 941.2
+  },
+  {
+   "name": "атлас знаний: раскрытие ветки",
+   "ok": false,
+   "detail": "AssertionError: строк было 6, стало 6",
+   "ms": 263.6,
+   "trace": "Traceback (most recent call last):\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 42, in check\n    detail = fn()\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 912, in c_know_expand\n    assert after > before, f\"строк было {before}, стало {after}\"\n           ^^^^^^^^^^^^^^\nAssertionError: строк было 6, стало 6\n"
+  },
+  {
+   "name": "атлас знаний: поиск по меткам",
+   "ok": true,
+   "detail": "найдено 5, первый: Время нагрева стекла в печи закалки…",
+   "ms": 534.7
+  },
+  {
+   "name": "атлас знаний: карточка узла",
+   "ok": true,
+   "detail": "карточка «Время нагрева стекла в печи закалки…», крошек 10, секций 0",
+   "ms": 292.3
+  },
+  {
+   "name": "атлас знаний: квиз и сохранение прогресса",
+   "ok": true,
+   "detail": "вопрос Q0001, ответ принят, прогресс сохранён: 1",
+   "ms": 2684.6
+  },
+  {
+   "name": "атлас знаний: бюджеты поиска и дерева",
+   "ok": false,
+   "detail": "Error: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'knowSearch')\n    at eval (eval at evaluate (:377:30), <anonymous>:8:33)\n    at UtilityScript.evaluate (<anonymous>:384:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)",
+   "ms": 5.1,
+   "trace": "Traceback (most recent call last):\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 42, in check\n    detail = fn()\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 977, in c_know_perf\n    result = page.evaluate(\"\"\"() => {\n      const kb = window.__atlas.knowledge();\n    ...<14 lines>...\n      return { p95: Math.round(p95 * 10) / 10, rowsMs: Math.round(rowsMs * 10) / 10, n: times.length };\n    }\"\"\")\nplaywright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'knowSearch')\n    at eval (eval at evaluate (:377:30), <anonymous>:8:33)\n    at UtilityScript.evaluate (<anonymous>:384:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:47)\n"
+  },
+  {
+   "name": "источники: вкладка и разбор файла",
+   "ok": true,
+   "detail": "21 источников, 34 файлов, разобрано 60 триплетов",
+   "ms": 824.3
+  },
+  {
+   "name": "источники: явная ошибка формата",
+   "ok": true,
+   "detail": "формат owl2fs отклонён кодом E-FORMAT",
+   "ms": 610.3
+  },
+  {
+   "name": "реестр: таблица, фильтр по пункту ТЗ",
+   "ok": true,
+   "detail": "697 находок, по пункту 11.2 — 92",
+   "ms": 647.2
+  },
+  {
+   "name": "атлас знаний: работает из file:// без сети",
+   "ok": true,
+   "detail": "file://: 35782 узлов, строк 6",
+   "ms": 1514.6
+  }
+ ],
+ "passed": 48,
+ "failed": 2,
+ "budget": {
+  "boot": 2000,
+  "hydrate": 2000,
+  "layout": 400,
+  "frame": 16,
+  "search": 120
+ },
+ "measured": {
+  "boot": 37,
+  "hydrate": 11,
+  "share": 64.6,
+  "layout": 48,
+  "frame": 0.9,
+  "search": 9.9,
+  "draw9000": 13.7,
+  "nodes9000": 9269,
+  "know_parse": 124,
+  "know_rows": 6
+ },
+ "unverified": [
+  "совместимость с Firefox/Safari не измерялась (гейт использует chromium)",
+  "мобильные жесты (pinch) не измерялись",
+  "печать в PDF не проверялась"
+ ]
+}

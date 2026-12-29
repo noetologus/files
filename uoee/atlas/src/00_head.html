@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UOEE Atlas · среда онтологического инжиниринга</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2317b8a6'/%3E%3C/svg%3E">
-<meta name="description" content="UOEE Atlas v2.0: статическая среда онтологического инжиниринга — библиотека стандартов, граф, паспорт, валидация, дифф, экспорт. Работает без сервера и сети.">
+<meta name="description" content="UOEE Atlas v3.0: статическая среда онтологического инжиниринга — библиотека стандартов, атлас знаний на 35 782 узла, контрольные вопросы, источники в исходных форматах, реестр находок, граф, паспорт, валидация, дифф, экспорт. Работает без сервера и сети.">
 <style>
 :root{
   --r-sm:6px; --r-md:12px; --r-lg:18px; --fs:14px;
@@ -244,6 +244,60 @@ tr:hover td{background:var(--card)}
   #passport{right:0;width:min(340px,92vw);min-width:0}
   button,#bottom .tabs button{min-height:44px;min-width:44px}
 }
+
+/* ---- Атлас знаний, реестр, источники (3.0) ---- */
+.tabs2{display:flex;gap:6px;margin:0 0 10px}
+.tabs2 button{background:var(--panel2);border:1px solid var(--line);color:var(--txt2)}
+.tabs2 button.on{background:var(--accent);color:#08131a;border-color:var(--accent)}
+.know-wrap{display:grid;grid-template-columns:380px 1fr;gap:10px;height:100%;min-height:0;padding:10px}
+.know-side{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.know-tools{padding:8px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.know-tools input{width:100%}
+.know-filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.know-filters select{max-width:190px}
+.know-tree{overflow:auto;flex:1;min-height:0;padding:4px 0}
+.know-row{display:flex;align-items:center;gap:6px;height:26px;padding-right:8px;cursor:pointer;font-size:13px;color:var(--txt2);border-left:2px solid transparent}
+.know-row:hover{background:var(--card);color:var(--txt)}
+.know-row.sel{background:var(--card);color:var(--txt);border-left-color:var(--accent)}
+.know-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.know-caret{width:18px;height:18px;padding:0;background:transparent;border:0;color:var(--txt3);font-size:11px;line-height:1}
+.know-caret.ghost{display:inline-block}
+.know-badge{font:600 10px/1 ui-monospace,monospace;padding:2px 4px;border-radius:4px;background:rgba(120,84,220,.22);color:var(--txt2)}
+.know-badge[data-type="M"],.know-badge[data-type="U"],.know-badge[data-type="I"]{background:rgba(242,182,76,.22)}
+.know-badge[data-type="H"],.know-badge[data-type="Z"]{background:rgba(106,169,245,.22)}
+.know-badge[data-type="K"]{background:rgba(240,104,141,.25)}
+.know-label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.know-kids{font-size:10px;color:var(--txt3)}
+.know-path{display:none}
+.know-count{padding:6px 8px;border-top:1px solid var(--line);font-size:11px;color:var(--txt3)}
+.know-main{overflow:auto;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-md);padding:12px}
+.know-card h3{margin:6px 0 8px}
+.know-card h4{margin:14px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--txt3)}
+.know-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.know-body{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;margin:8px 0;max-height:320px;overflow:auto;line-height:1.5}
+.know-body table{width:100%;border-collapse:collapse;font-size:12px}
+.know-body td,.know-body th{border:1px solid var(--line);padding:4px 6px}
+.know-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.know-list li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.linkbtn{background:transparent;border:0;color:var(--link,var(--accent));cursor:pointer;padding:0;font-size:13px;text-align:left}
+.linkbtn:hover{text-decoration:underline}
+.pill.cooc{opacity:.7;border-style:dashed}
+.know-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.know-quiz-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.progbar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin:8px 0 12px}
+.progbar i{display:block;height:100%;background:var(--accent)}
+.quiz-options{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.quiz-option{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
+.quiz-option.ok{border-color:var(--ok,#4fd79a);background:rgba(79,215,154,.14)}
+.quiz-option.bad{border-color:var(--bad,#f0688d);background:rgba(240,104,141,.14)}
+.quiz-option.picked{border-color:var(--accent)}
+.quiz-feedback{margin-top:8px;padding:8px;border-radius:var(--r-sm);border:1px solid var(--line)}
+.quiz-feedback.ok{border-color:var(--ok,#4fd79a)}
+.quiz-feedback.bad{border-color:var(--bad,#f0688d)}
+.quiz-q{font-size:14px}
+.know-meta-block{margin:8px 0}
+.know-stats{margin-top:2px}
+@media (max-width:1100px){.know-wrap{grid-template-columns:1fr}.know-side{max-height:46vh}}
 </style>
 </head>
 <body>
@@ -253,6 +307,8 @@ tr:hover td{background:var(--card)}
     <button data-act="nav.catalog" title="Каталог (Ctrl+B)">☰ <span>Каталог</span></button>
     <input id="global-search" data-act="search.global" placeholder="Поиск по модели и библиотеке… (Ctrl+F)" aria-label="Глобальный поиск">
     <span class="grow"></span>
+    <button data-act="nav.know" title="Атлас знаний (Ctrl+Shift+K)" aria-label="Атлас знаний">❖</button>
+    <button data-act="nav.registry" title="Реестр находок" aria-label="Реестр находок">☷</button>
     <button data-act="nav.palette" title="Палитра команд (Ctrl+K)">⌘ <span>Палитра</span></button>
     <button data-act="nav.import" title="Импорт источника">⬇ <span>Импорт</span></button>
     <button data-act="model.snapshot" title="Снапшот (Ctrl+S)">◉ <span>Снапшот</span></button>

@@ -1,5 +1,5 @@
 /* UOEE Atlas v2.0 — ядро: константы, утилиты, коды ошибок. Без DOM. */
-export const VERSION = "2.0.0";
+export const VERSION = "3.0.0";
 export const SCHEMA = "uoee.atlas/2.0";
 
 export const KINDS = ["class", "objectProperty", "datatypeProperty", "annotationProperty",

@@ -7,8 +7,12 @@ import { extractTerms, searchIndex, searchLibrary } from "./75_search.js";
 import { diffModels, integrationScore } from "./70_diff.js";
 import { validate } from "./60_validate.js";
 import { TOUR, THEMES } from "./80_i18n.js";
+import { SCREENS } from "./85_screens.js";
+import { KNOW_ACTS, SCREENS_KNOW } from "./87_know.js";
 
 const ACTS = {};
+Object.assign(SCREENS, SCREENS_KNOW);
+Object.assign(ACTS, KNOW_ACTS);
 
 App.prototype.acts = ACTS;
 
@@ -245,6 +249,8 @@ ACTS["nav.catalog"] = function () { document.getElementById("catalog").classList
 ACTS["nav.palette"] = function () { this.openPalette(); };
 ACTS["nav.import"] = function () { this.go("import"); };
 ACTS["nav.library"] = function () { this.go("library"); };
+ACTS["nav.know"] = function () { this.go("know"); };
+ACTS["nav.registry"] = function () { this.go("registry"); };
 ACTS["nav.help"] = function () { this.go("help"); };
 ACTS["nav.settings"] = function () { this.go("settings"); };
 ACTS["nav.passport"] = function () {

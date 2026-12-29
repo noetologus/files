@@ -15,12 +15,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = ROOT / "release"
-VERSION = "2.0.0"
+VERSION = "3.0.0"
 ARCHIVE = RELEASE / f"uoee-atlas-{VERSION}.zip"
 MANIFEST = RELEASE / f"uoee-atlas-{VERSION}.manifest.json"
 
 INCLUDE_DIRS = ["src", "tools", "tests", "docs", "data"]
-INCLUDE_FILES = ["package.json", "README.md", "ci/gates.sh"]
+INCLUDE_FILES = ["package.json", "README.md", "ci/gates.sh", ".gitignore"]
 # скриншоты и latest.json пересоздаются гейтами — в архив входят, но не в хеши
 VOLATILE = ("ci/screens/", "ci/latest.json")
 
@@ -58,14 +58,17 @@ def build() -> tuple[dict, str]:
     required = [
         "README.md", "src/00_head.html", "src/30_model.js", "src/85_screens.js", "src/92_ui.js",
         "dist/uoee-atlas.html", "data/library.json", "tools/build_atlas.py", "tools/ux_gate.py",
-        "tests/core.test.mjs", "ci/gates.sh", "docs/TZ_ATLAS_V2.md",
+        "tests/core.test.mjs", "tests/knowledge.test.mjs", "ci/gates.sh",
+        "docs/TZ_ATLAS_V2.md", "docs/TZ_V3.md", "docs/AUDIT_BASE.md", "docs/DECISIONS_V3.md",
+        "data/knowledge.json", "data/sources.json", "data/registry.json",
+        "tools/check_data.py", "tools/import_knowledge.py", "tools/import_sources.py",
     ]
     missing = [name for name in required if name not in entries]
     if missing:
         raise SystemExit(f"в архив не попадут обязательные файлы: {missing}")
     build_manifest = json.loads((ROOT / "dist" / "manifest.json").read_text(encoding="utf-8"))
     manifest = {
-        "schema": "uoee.atlas.package/2.0",
+        "schema": "uoee.atlas.package/3.0",
         "version": VERSION,
         "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "files": len(entries),

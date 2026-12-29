@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Гейты UOEE Atlas v2.0: L0 сборка, L1 линтеры, L2 юнит, L3–L6 браузер, L7 упаковка.
+# Гейты UOEE Atlas v3.0: G1 данные, L0 сборка, L1 линтеры, L2 юнит, L3–L6 браузер, L7 упаковка.
 #   bash ci/gates.sh            # прогон
 #   bash ci/gates.sh --fast     # без браузерных гейтов (L3–L6 = SKIP)
 #   STRICT=1 bash ci/gates.sh   # SKIP считается провалом
@@ -30,6 +30,13 @@ run() { # имя, команда
   echo "=== $name"
   if "$@"; then record "$name" pass "ok"; else record "$name" fail "$*"; fi
 }
+
+echo "=== G1 данные"
+if $PYTHON tools/check_data.py --json ci/data.json; then
+  record "G1 данные" pass "$($PYTHON -c "import json;f=json.load(open('ci/data.json'))['facts'];print(f\"{f['knowledge']['nodes']} узлов, {f['knowledge']['quiz']} вопросов, {f['sources']['files']} файлов, {f['registry']['items']} находок\")")"
+else
+  record "G1 данные" fail "см. вывод check_data"
+fi
 
 echo "=== L0 сборка и свежесть"
 if ! $PYTHON tools/distill_library.py --check; then record "L0 библиотека" fail "distill --check"; fi

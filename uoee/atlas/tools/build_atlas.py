@@ -22,6 +22,7 @@ MANIFEST = DIST / "manifest.json"
 MODULES = [
     "10_core.js", "20_rdf.js", "30_model.js", "40_layout.js", "50_graph.js",
     "60_validate.js", "70_diff.js", "75_search.js", "80_i18n.js", "85_screens.js",
+    "86_knowledge.js", "87_know.js",
     "90_shell.js", "92_ui.js", "94_selfcheck.js", "99_boot.js",
 ]
 
@@ -41,6 +42,16 @@ def read(name: str) -> str:
     return (SRC / name).read_text(encoding="utf-8")
 
 
+def json_payload(name: str) -> str:
+    path = DATA / name
+    if not path.is_file():
+        raise SystemExit(f"нет data/{name} — запустите tools/import_*.py")
+    text = path.read_text(encoding="utf-8")
+    if "</script" in text or "<!--" in text:
+        raise SystemExit(f"небезопасная последовательность в data/{name}")
+    return text
+
+
 def library_payload() -> str:
     path = DATA / "library.json"
     if not path.is_file():
@@ -55,7 +66,15 @@ def build() -> tuple[str, dict]:
     bundle = library_payload()
     modules = {name: strip_module(read(name)) for name in MODULES}
     script = "\n".join(f"/* ---- {name} ---- */\n{body}" for name, body in modules.items())
-    inline = f"<script>window.__LIBRARY={bundle};</script>\n<script>\n{script}\n</script>\n</body>\n</html>\n"
+    know = json_payload("knowledge.json")
+    extra = json_payload("sources.json")
+    reg = json_payload("registry.json")
+    inline = (
+        f"<script>window.__LIBRARY={bundle};</script>\n"
+        f"<script>window.__SOURCES={extra};window.__REGISTRY={reg};</script>\n"
+        f"<script type=\"application/json\" id=\"know-data\">{know}</script>\n"
+        f"<script>\n{script}\n</script>\n</body>\n</html>\n"
+    )
     html = head + inline
     for marker in ("</script", "<!--"):
         for name, body in modules.items():
@@ -68,9 +87,10 @@ def build() -> tuple[str, dict]:
     for path in sorted(SRC.iterdir()):
         if path.is_file():
             sources[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
-    sources["data/library.json"] = hashlib.sha256((DATA / "library.json").read_bytes()).hexdigest()
+    for name in ("library.json", "knowledge.json", "sources.json", "registry.json"):
+        sources[f"data/{name}"] = hashlib.sha256((DATA / name).read_bytes()).hexdigest()
     manifest = {
-        "schema": "uoee.atlas.build/2.0",
+        "schema": "uoee.atlas.build/3.0",
         "output": "uoee-atlas.html",
         "bytes": len(html.encode("utf-8")),
         "sha256": hashlib.sha256(html.encode("utf-8")).hexdigest(),

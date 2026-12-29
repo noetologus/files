@@ -51,7 +51,11 @@ for (const name of files) {
 }
 const actsHandled = new Set();
 for (const name of files) {
-  for (const match of code[name].matchAll(/ACTS\["([a-z0-9._]+)"\]\s*=/g)) actsHandled.add(match[1]);
+  for (const match of code[name].matchAll(/\w*ACTS\["([a-z0-9._]+)"\]\s*=/g)) actsHandled.add(match[1]);
+  const blocks = /(?:export\s+const\s+\w*ACTS\s*=\s*\{|Object\.assign\(\s*\w*ACTS\s*,\s*\{)([\s\S]*?)\n\}\)?;/g;
+  for (const block of code[name].matchAll(blocks)) {
+    for (const entry of block[1].matchAll(/^\s*"?([a-z0-9._]+)"?\s*\(/gm)) actsHandled.add(entry[1]);
+  }
 }
 for (const act of actsDeclared) if (!actsHandled.has(act)) fail("реестр", `действие без обработчика: ${act}`);
 stats.acts = actsDeclared.size;
@@ -74,12 +78,12 @@ for (const key of usedKeys) {
 stats.i18nKeys = ru.size;
 stats.i18nUsed = usedKeys.size;
 
-const screens = ["home", "library", "import", "workbench", "extraction", "mapping", "validation", "diff", "export", "settings", "help"];
+const screens = ["home", "library", "import", "workbench", "extraction", "mapping", "validation", "diff", "export", "settings", "help", "know", "registry"];
 for (const screen of screens) {
   if (!ru.has(`screen.${screen}`)) fail("i18n", `нет названия экрана ${screen}`);
   if (!HELP.some((topic) => topic.screen === screen)) fail("справка", `нет темы справки для экрана ${screen}`);
 }
-if (HELP.length < 22) fail("справка", `тем справки ${HELP.length} < 22`);
+if (HELP.length < 25) fail("справка", `тем справки ${HELP.length} < 25`);
 for (const topic of HELP) {
   if (!topic.ru.title || !topic.ru.body || !topic.en.title || !topic.en.body) fail("справка", `${topic.id}: неполный текст`);
 }
@@ -91,14 +95,20 @@ let buildBytes = 0;
 try {
   const html = readFileSync(buildPath, "utf-8");
   buildBytes = Buffer.byteLength(html);
-  if ((html.match(/<\/script/gi) || []).length !== 2) fail("сборка", "ожидались ровно два блока script");
+  const scripts = (html.match(/<\/script/gi) || []).length;
+  if (scripts !== 4) fail("сборка", `блоков script ${scripts}, ожидалось 4 (библиотека, источники, данные атласа, код)`);
+  if ((html.match(/<script type="application\/json" id="know-data">/g) || []).length !== 1) {
+    fail("сборка", "нет ровно одного JSON-блока данных атласа");
+  }
+  if (/<script[^>]+src=/.test(html)) fail("сборка", "внешний script нарушает офлайн");
   if (!html.includes("window.__LIBRARY=")) fail("сборка", "библиотека не встроена — сборка не офлайн");
+  if (!html.includes("u3ve.knowledge/1.0")) fail("сборка", "атлас знаний не встроен");
   if (!html.includes("uoee-atlas")) fail("сборка", "нет метки продукта");
 } catch (error) {
   fail("сборка", "нет dist/uoee-atlas.html — запустите tools/build_atlas.py");
 }
 stats.buildBytes = buildBytes;
-if (buildBytes > 6 * 1024 * 1024) fail("размер", `сборка ${(buildBytes / 1e6).toFixed(2)} МБ > 6 МБ`);
+if (buildBytes > 16 * 1024 * 1024) fail("размер", `сборка ${(buildBytes / 1e6).toFixed(2)} МБ > 16 МБ`);
 
 const report = {
   schema: "uoee.atlas.lint/2.0",

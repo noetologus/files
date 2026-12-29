@@ -6,6 +6,7 @@ import { validate, lossReport } from "./60_validate.js";
 import { diffModels, integrationScore } from "./70_diff.js";
 import { buildIndex, extractTerms, searchIndex, searchLibrary } from "./75_search.js";
 import { THEMES } from "./80_i18n.js";
+import { sourcesPanel } from "./87_know.js";
 
 const KIND_ORDER = ["class", "objectProperty", "datatypeProperty", "annotationProperty", "individual", "datatype"];
 
@@ -75,6 +76,9 @@ export const SCREENS = {
   library: {
     title: "screen.library",
     render(app) {
+      const tab = app.state.libraryTab || "packs";
+      const tabs = `<div class="tabs2"><button class="${tab === "packs" ? "on" : ""}" data-act="library.tab" data-tab="packs">${esc(app.t("library.tab.packs"))}</button><button class="${tab === "sources" ? "on" : ""}" data-act="library.tab" data-tab="sources">${esc(app.t("library.tab.sources"))}</button></div>`;
+      if (tab === "sources") return `<div class="wrap">${tabs}${sourcesPanel(app)}</div>`;
       const query = app.state.libraryQuery || "";
       const results = searchLibrary(app.library, query, app.lang, 40);
       const cards = results.map(({ pack, termHits, examples }) => `
@@ -89,7 +93,7 @@ export const SCREENS = {
             <a href="${esc(pack.homepage)}" target="_blank" rel="noopener" class="pill">${esc(pack.homepage.replace(/^https?:\/\//, ""))}</a>
           </div>
         </div>`).join("");
-      return `<div class="wrap">
+      return `<div class="wrap">${tabs}
         <div class="card"><h3>${esc(app.t("library.title"))}</h3><p>${esc(app.t("library.intro"))}</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input data-act="library.search" value="${esc(query)}" placeholder="${esc(app.t("library.search_ph"))}" aria-label="${esc(app.t("library.search_ph"))}" style="min-width:280px">

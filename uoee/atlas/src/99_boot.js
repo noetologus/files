@@ -5,6 +5,7 @@ import { searchIndex, buildIndex } from "./75_search.js";
 import { nodesInPolygon, nodesInFrame } from "./40_layout.js";
 import { validate } from "./60_validate.js";
 import { DICT } from "./80_i18n.js";
+import { knowSearch, knowRows, knowStats, quizAnswerIsRight } from "./86_knowledge.js";
 
 App.prototype.SCREENS = SCREENS;
 
@@ -33,6 +34,7 @@ function boot() {
   window.__i18n = DICT;
   window.__nodesInPolygon = nodesInPolygon;
   window.__nodesInFrame = nodesInFrame;
+  window.__know = { knowSearch, knowRows, knowStats, quizAnswerIsRight };
   const app = new App(document);
   window.__atlasBootError = null;
   app.boot().then((instance) => {

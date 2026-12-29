@@ -1,11 +1,13 @@
 {
   "name": "uoee-atlas",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "private": true,
   "scripts": {
     "test": "node --test tests/",
     "lint": "node tools/lint_atlas.mjs",
-    "gate": "bash ci/gates.sh"
+    "gate": "bash ci/gates.sh",
+    "data": "python3 tools/check_data.py",
+    "import": "python3 tools/import_knowledge.py && python3 tools/import_sources.py"
   }
 }
