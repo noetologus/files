@@ -431,8 +431,11 @@
     deepStatus("deep · " + cfg.name + " · " + (route ? route.label : "direct") + " · local frontier " + (before ? "L" + before.level : "—") +
       (gate ? " · asking for L" + gate.level + " " + gate.label : "") + " · waiting for the draft", "busy");
     status("request sent · " + cfg.name + " · " + (route ? route.label : "direct") + (gate ? " · focus L" + gate.level : ""), "busy");
-    LLM.runTask(cfg, { text: text, context: ctx, focusLevel: focus, timeoutMs: 120000,
-      at: new Date().toISOString(), stamp: String(Date.now()) }).then(function (res) {
+    /* v32.5 §3.2: a long task (> 1000 chars) is staged L0–L3 → L4–L6 → L7–L9
+       with maxOutputTokens >= 8192 instead of one shot that the token limit cuts. */
+    var run = (LLM.runAuto || LLM.runTask)(cfg, { text: text, context: ctx, focusLevel: focus, timeoutMs: 180000,
+      at: new Date().toISOString(), stamp: String(Date.now()) });
+    run.then(function (res) {
       if (button) button.disabled = false;
       if (!res.ok) {
         status((res.error.code || "error") + " · " + (res.error.message || "") + (res.error.hint ? " · " + res.error.hint : ""), "error");

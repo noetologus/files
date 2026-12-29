@@ -648,7 +648,7 @@
       if (U.MathesisLLM) return Promise.resolve(U.MathesisLLM);
       return new Promise(function (resolve) {
         var s = doc.createElement("script");
-        s.src = "assets/mathesis/llm-client.js?v=eaa37f1a35";
+        s.src = "assets/mathesis/llm-client.js?v=eff36d80fe";
         s.onload = function () { resolve(U.MathesisLLM || null); };
         s.onerror = function () { resolve(null); };
         doc.head.appendChild(s);

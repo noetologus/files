@@ -1094,6 +1094,65 @@
     });
   }
 
+  /* v32.5 §3.2: a long task (> 1000 chars or a multi-node energy system) is
+     generated in three stages instead of one shot: L0–L3 lexicon/ontology,
+     L4–L6 graph/equations, L7–L9 validation/twin. Each stage asks the same
+     envelope with its own focus level, and the payloads merge by key exactly as
+     chunked answers do — so nothing already said is asked twice and the output
+     token limit no longer cuts a whole answer in half. */
+  var STAGES = [
+    { from: 0, to: 3, label: "L0–L3 lexicon and ontology" },
+    { from: 4, to: 6, label: "L4–L6 graph and equations" },
+    { from: 7, to: 9, label: "L7–L9 validation and digital twin" }
+  ];
+  function runStaged(cfg, opts) {
+    opts = opts || {};
+    var c = normalizeConfig(cfg);
+    var clock = opts.clock || { now: function () { return Date.now(); } };
+    var started = clock.now();
+    var text = str(opts.text);
+    var ctx = opts.context || {};
+    var maxTokens = Math.max(8192, Number(opts.maxTokens) || c.maxTokens || 8192);
+    var payloads = [], usages = [], raw = [], attempts = 0, firstError = null, stages = [];
+    var chain = Promise.resolve();
+    STAGES.forEach(function (stage) {
+      chain = chain.then(function () {
+        attempts++;
+        var focus = stage.from;
+        return send(c, {
+          text: text, context: Object.assign({}, ctx, { focusLevel: focus, stage: stage.label }), json: true,
+          maxTokens: maxTokens, timeoutMs: opts.timeoutMs || 180000,
+          fetch: opts.fetch, clock: clock, jsonMode: opts.jsonMode || c.jsonMode
+        }).then(function (res) {
+          if (!res.ok) { firstError = firstError || res.error; stages.push({ stage: stage.label, ok: false }); return null; }
+          usages.push(res.usage || null);
+          raw.push(res.text);
+          var parsed = parseJson(res.text);
+          if (!parsed.ok) { firstError = firstError || { code: "LLM-SHAPE", message: parsed.error }; stages.push({ stage: stage.label, ok: false }); return null; }
+          stages.push({ stage: stage.label, ok: true, repaired: parsed.value && parsed.value._repaired === true });
+          return parsed.value;
+        });
+      }).then(function (payload) { if (payload) payloads.push(payload); });
+    });
+    return chain.then(function () {
+      if (!payloads.length) return { ok: false, error: firstError || { code: "LLM-SHAPE", message: "The model returned no JSON." }, attempts: attempts, stages: stages, latencyMs: clock.now() - started };
+      var payload = mergePayloads(payloads);
+      var norm = normalizePayload(payload, { text: text });
+      var bank = toBank(norm.payload, { provider: c.provider, model: c.model, at: opts.at || "", stamp: opts.stamp || String(started) });
+      return { ok: true, payload: norm.payload, norm: norm, bank: bank, raw: raw, usage: usages[0] || null,
+        attempts: attempts, stages: stages, staged: true, maxTokens: maxTokens, latencyMs: clock.now() - started,
+        diagnostics: (norm.diagnostics || []).concat(bank.diagnostics || []),
+        repaired: stages.some(function (st) { return st.repaired; }) };
+    });
+  }
+  /* The entry point the UI calls: one shot for a short task, three stages for a
+     long one (the TZ names 1000 characters as the threshold). */
+  function runAuto(cfg, opts) {
+    var text = str(opts && opts.text);
+    var long = text.length > 1000;
+    return long ? runStaged(cfg, opts) : runTask(cfg, opts);
+  }
+
   function finiteOrNull(v) {
     var n = typeof v === "number" ? v : (str(v) === "" ? NaN : Number(v));
     return isFinite(n) ? n : null;
@@ -1686,6 +1745,6 @@
     isTokenPlanHost: isTokenPlanHost, canonicalTokenPlan: canonicalTokenPlan,
     routeOf: routeOf, relayProbe: relayProbe, relayHint: relayHint,
     estimateTokens: estimateTokens, contextWindow: contextWindow, chunkText: chunkText,
-    mergePayloads: mergePayloads, runTask: runTask
+    mergePayloads: mergePayloads, runTask: runTask, runStaged: runStaged, runAuto: runAuto, STAGES: STAGES
   };
 })(typeof window !== "undefined" ? window : globalThis);
