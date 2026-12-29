@@ -1,0 +1,9 @@
+@prefix : <http://example.org/mixed#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+:Asset a owl:Class ; rdfs:label "Актив"@ru .
+:Unit a owl:Class ; rdfs:subClassOf :Asset ; rdfs:label "Агрегат"@ru .
+:ownedBy a owl:ObjectProperty ; rdfs:domain :Asset ; rdfs:range :Unit .
+:U1 a :Unit ; rdfs:label "Агрегат-1"@ru ; :capacity 12.5 .
+:capacity a owl:DatatypeProperty ; rdfs:range xsd:decimal .

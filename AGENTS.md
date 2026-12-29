@@ -210,3 +210,38 @@ network at runtime. Three pages share one runtime:
   parses production JS with Acorn and refuses fixture IDs/acceptance values.
 - Commands: `npm run test:all`, `npm run lint`, `npm run gate:fast`,
   `npm run gate:all`, `npm run quality`. Delivery archives are `v26`.
+
+## UOEE (ТЗ-115) — продукт в `uoee/`
+- Источники: `ТЗ115.docx` + `дополнение к ТЗ-115.docx` (часть C: §25 русский
+  интерфейс, §26 справка, гейты L10/L11), `UOEE_registry.json`.
+- Запуск: `cd uoee && .venv/bin/python -m uvicorn backend.api.app:app`; гейты:
+  `bash ci/gates.sh --ms M8` (13 гейтов, ~13 мин, браузерным нужен Playwright).
+- Продукт = FastAPI (`backend/`) + статический интерфейс (`frontend/static/`),
+  контракты интерфейса в `contracts/*.json`, инструменты проверок в `tools/`.
+- Библиотека онтологий: каталог `uoee/ontology-pack/catalog.json` (25 пакетов,
+  sha256 у каждого), сервис `backend/services/ontology_packs.py`, маршруты
+  `backend/api/routes_packs.py`, экран `frontend/static/screens-d.js`,
+  CLI `tools/ontology_pack.py` (`check` входит в G0). Расширенные онтологии
+  (OBI, ENVO, DOID, GO, ChEBI) в поставку не входят — их скачивают по запросу
+  или берут из `uoee-ontologies-extended-*.zip`.
+- Версия продукта — только в `uoee/version.json` (`product_version()`);
+  после правки API пересобирать `tools/dump_openapi.py` (гейт G11).
+- Тесты: `pytest tests -q` (392); перф-бюджеты §15.2 в `tests/perf/`.
+
+## UOEE Atlas (v2.0) — `uoee/atlas/`
+- Вторая редакция: один файл `dist/uoee-atlas.html` (2,4 МБ), работает из
+  `file://` без сети; серверная редакция `uoee/` остаётся для многопользовательских
+  сценариев.
+- Ядро `src/10_core … 80_i18n` без DOM/сети/часов; DOM только в `src/50_graph`,
+  `85_screens`, `90_shell`, `92_ui`. Сборка склеивает ES-модули в один `<script>`.
+- Библиотека: `data/library.json` — дистиллят `uoee/ontology-pack`
+  (`tools/distill_library.py`), 20 пакетов, 9 287 терминов. `--check` входит в L0.
+- Гейты: `bash ci/gates.sh` (L0 сборка, L1 линтеры, L2 юнит, L3–L6 браузер,
+  L7 упаковка), отчёт `ci/gates-*.json`. `--fast` пропускает браузер (SKIP),
+  `STRICT=1` делает SKIP провалом. Браузерным нужен Playwright и chromium.
+- Тесты: `node --test "tests/*.test.mjs"` (43); `python3 tools/ux_gate.py` (29
+  живых проверок и скриншоты в `ci/screens/`).
+- Поставка: `python3 tools/package_atlas.py` → `release/uoee-atlas-2.0.0.zip`
+  (сборка, исходники, тесты, гейты, README, скриншоты). `--check` — свежесть.
+- `uoee/atlas/dist/`, `release/` и `ci/screens/` — генерируемые артефакты;
+  в git они не входят, в архив поставки входят.

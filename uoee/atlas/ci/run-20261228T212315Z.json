@@ -1,0 +1,155 @@
+{
+ "schema": "uoee.atlas.gate/2.0",
+ "at": "2026-12-28T21:23:15+00:00",
+ "build": {
+  "bytes": 2408575,
+  "sha256": "7f62393f9a2a36369c6284de823f3dcc81868191364407be26d80b16089863c9"
+ },
+ "checks": [
+  {
+   "name": "загрузка: непустая среда за бюджет",
+   "ok": true,
+   "detail": "boot 51 ms, библиотека 20 пакетов",
+   "ms": 5.3
+  },
+  {
+   "name": "офлайн: загрузка из file://",
+   "ok": true,
+   "detail": "file:// работает без сервера",
+   "ms": 1372.5
+  },
+  {
+   "name": "экраны: все рендерятся без сырых ключей",
+   "ok": false,
+   "detail": "AssertionError: library: сырые ключи i18n ['schema.org']",
+   "ms": 284.0,
+   "trace": "Traceback (most recent call last):\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 42, in check\n    detail = fn()\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 129, in c_screens\n    assert not raw, f\"{screen}: сырые ключи i18n {raw}\"\n           ^^^^^^^\nAssertionError: library: сырые ключи i18n ['schema.org']\n"
+  },
+  {
+   "name": "граф: узлы, рёбра, площадь холста",
+   "ok": true,
+   "detail": "100 узлов, 159 рёбер, холст 62.2%, раскладка 51 ms",
+   "ms": 1909.4
+  },
+  {
+   "name": "правка: инлайн и Ctrl+Z",
+   "ok": true,
+   "detail": "правка и отмена: «None»",
+   "ms": 1390.0
+  },
+  {
+   "name": "удаление с отменой через toast",
+   "ok": true,
+   "detail": "100 → 99 → 100",
+   "ms": 958.8
+  },
+  {
+   "name": "персистентность: экран, вид, тема после перезагрузки",
+   "ok": true,
+   "detail": "восстановлено: тема, модель, вид k=1.03, 10 ms",
+   "ms": 2639.0
+  },
+  {
+   "name": "палитра команд",
+   "ok": true,
+   "detail": "Ctrl+K → библиотека",
+   "ms": 936.9
+  },
+  {
+   "name": "лассо",
+   "ok": true,
+   "detail": "выбрано 1 узлов",
+   "ms": 1366.2
+  },
+  {
+   "name": "усечение вида: панель и «показать все»",
+   "ok": true,
+   "detail": "2000 из 9274 → 9274 из 9274",
+   "ms": 13578.2
+  },
+  {
+   "name": "поиск: индекс на большой модели",
+   "ok": true,
+   "detail": "индекс 9274 терминов, p95 6.6 ms, попаданий 20",
+   "ms": 996.2
+  },
+  {
+   "name": "темы: контраст ≥ 4.5:1 в пяти темах",
+   "ok": true,
+   "detail": "dawn: 15.89; paper: 14.81; day: 14.88; dark: 16.58; contrast: 21 (минимум 14.67)",
+   "ms": 58.4
+  },
+  {
+   "name": "цели нажатия ≥ 32 px",
+   "ok": false,
+   "detail": "AssertionError: цели меньше 32 px: [{'act': 'bottom.tab', 'w': 111, 'h': 26}, {'act': 'bottom.tab', 'w': 92, 'h': 26}, {'act': 'bottom.tab', 'w': 85, 'h': 26}, {'act': 'bottom.tab', 'w': 70, 'h': 26}, {'act': 'bottom.tab', 'w': 60, 'h': 26}, {'act': 'bottom.toggle', 'w': 32, 'h': 26}]",
+   "ms": 17.7,
+   "trace": "Traceback (most recent call last):\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 42, in check\n    detail = fn()\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 334, in c_targets\n    assert not sizes, f\"цели меньше 32 px: {sizes}\"\n           ^^^^^^^^^\nAssertionError: цели меньше 32 px: [{'act': 'bottom.tab', 'w': 111, 'h': 26}, {'act': 'bottom.tab', 'w': 92, 'h': 26}, {'act': 'bottom.tab', 'w': 85, 'h': 26}, {'act': 'bottom.tab', 'w': 70, 'h': 26}, {'act': 'bottom.tab', 'w': 60, 'h': 26}, {'act': 'bottom.toggle', 'w': 32, 'h': 26}]\n"
+  },
+  {
+   "name": "доступность: роли, фокус, aria-live",
+   "ok": true,
+   "detail": "role=application, tabindex, aria-live, подписи у иконок",
+   "ms": 1.5
+  },
+  {
+   "name": "экспорт: round-trip и скачивание",
+   "ok": true,
+   "detail": "round-trip чистый, файл пример_-библиотека.ttl (2354693 B)",
+   "ms": 1408.7
+  },
+  {
+   "name": "валидация: нарушения и переход",
+   "ok": true,
+   "detail": "7592 нарушений, переход к элементу работает",
+   "ms": 2572.7
+  },
+  {
+   "name": "самопроверка среды в браузере",
+   "ok": true,
+   "detail": "9 самопроверок в браузере",
+   "ms": 525.0
+  },
+  {
+   "name": "клавиатура",
+   "ok": true,
+   "detail": "? → справка, 0 → вписать",
+   "ms": 1667.7
+  },
+  {
+   "name": "библиотека: установка пакета кликом",
+   "ok": false,
+   "detail": "AssertionError: установка не добавила терминов: 9274 → 9274",
+   "ms": 3142.4,
+   "trace": "Traceback (most recent call last):\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 42, in check\n    detail = fn()\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 422, in c_library_click\n    assert after > before, f\"установка не добавила терминов: {before} → {after}\"\n           ^^^^^^^^^^^^^^\nAssertionError: установка не добавила терминов: 9274 → 9274\n"
+  },
+  {
+   "name": "консоль без ошибок",
+   "ok": true,
+   "detail": "ошибок консоли нет",
+   "ms": 0.0
+  }
+ ],
+ "passed": 17,
+ "failed": 3,
+ "budget": {
+  "boot": 2000,
+  "hydrate": 2000,
+  "layout": 400,
+  "frame": 16,
+  "search": 120
+ },
+ "measured": {
+  "boot": 51,
+  "hydrate": 10,
+  "share": 62.2,
+  "layout": 51,
+  "frame": 0.5,
+  "search": 6.6
+ },
+ "unverified": [
+  "совместимость с Firefox/Safari не измерялась (гейт использует chromium)",
+  "мобильные жесты (pinch) не измерялись",
+  "печать в PDF не проверялась"
+ ]
+}

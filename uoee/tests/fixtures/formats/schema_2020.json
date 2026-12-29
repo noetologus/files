@@ -1,0 +1,100 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://example.org/equipment.schema.json",
+ "title": "Оборудование",
+ "type": "object",
+ "required": [
+  "id",
+  "kind"
+ ],
+ "$defs": {
+  "Identifier": {
+   "type": "string",
+   "pattern": "^[A-Z]{2}-[0-9]+$"
+  },
+  "Transformer": {
+   "type": "object",
+   "title": "Трансформатор",
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/Identifier"
+    },
+    "rating": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "rating"
+   ]
+  },
+  "Substation": {
+   "type": "object",
+   "title": "Подстанция",
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/Identifier"
+    }
+   }
+  }
+ },
+ "properties": {
+  "id": {
+   "$ref": "#/$defs/Identifier"
+  },
+  "kind": {
+   "enum": [
+    "transformer",
+    "substation",
+    "line"
+   ]
+  },
+  "child": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/Transformer"
+    },
+    {
+     "$ref": "#/$defs/Substation"
+    }
+   ]
+  },
+  "tags": {
+   "anyOf": [
+    {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    {
+     "type": "string"
+    }
+   ]
+  },
+  "meta": {
+   "allOf": [
+    {
+     "type": "object"
+    },
+    {
+     "required": [
+      "source"
+     ]
+    }
+   ]
+  }
+ },
+ "patternProperties": {
+  "^x-": {
+   "type": "string"
+  }
+ },
+ "dependentSchemas": {
+  "rating": {
+   "required": [
+    "id"
+   ]
+  }
+ },
+ "unevaluatedProperties": false
+}

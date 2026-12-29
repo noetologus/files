@@ -1,0 +1,345 @@
+{
+ "version": "1.0",
+ "comment": "Исполняемые примеры справки §26.5. Каждый пример прогоняется в изолированной песочнице на вендоренных фикстурах; расхождение с ожиданием делает гейт красным, поэтому справка не может устареть.",
+ "fixtures": {
+  "turtle_grid": {
+   "filename": "grid.ttl",
+   "media_type": "text/turtle",
+   "body": "@prefix ex: <http://example.org/grid#> .\n@prefix owl: <http://www.w3.org/2002/07/owl#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\nex:Asset a owl:Class ; rdfs:label \"Актив\"@ru ; rdfs:comment \"Верхний класс сети\"@ru .\nex:Unit a owl:Class ; rdfs:subClassOf ex:Asset ; rdfs:label \"Агрегат\"@ru .\nex:Transformer a owl:Class ; rdfs:subClassOf ex:Unit ; rdfs:label \"Трансформатор\"@ru .\nex:Substation a owl:Class ; rdfs:subClassOf ex:Unit ; rdfs:label \"Подстанция\"@ru .\nex:Transformer owl:disjointWith ex:Substation .\nex:partOf a owl:ObjectProperty ; rdfs:domain ex:Unit ; rdfs:range ex:Asset ; rdfs:label \"входит в\"@ru .\nex:hasRating a owl:DatatypeProperty ; rdfs:domain ex:Transformer ; rdfs:range xsd:decimal .\nex:T1 a ex:Transformer ; ex:hasRating 25.5 ; rdfs:label \"Т-1\"@ru .\n"
+  },
+  "turtle_grid_v2": {
+   "filename": "grid_v2.ttl",
+   "media_type": "text/turtle",
+   "body": "@prefix ex: <http://example.org/grid#> .\n@prefix owl: <http://www.w3.org/2002/07/owl#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\nex:Asset a owl:Class ; rdfs:label \"Актив\"@ru ; rdfs:comment \"Верхний класс сети\"@ru .\nex:Unit a owl:Class ; rdfs:subClassOf ex:Asset ; rdfs:label \"Агрегат\"@ru .\nex:Transformer a owl:Class ; rdfs:subClassOf ex:Unit ; rdfs:label \"Трансформатор\"@ru .\nex:Substation a owl:Class ; rdfs:subClassOf ex:Unit ; rdfs:label \"Подстанция\"@ru .\nex:Feeder a owl:Class ; rdfs:subClassOf ex:Unit ; rdfs:label \"Фидер\"@ru .\nex:Transformer owl:disjointWith ex:Substation .\nex:partOf a owl:ObjectProperty ; rdfs:domain ex:Unit ; rdfs:range ex:Asset ; rdfs:label \"входит в\"@ru .\nex:hasRating a owl:DatatypeProperty ; rdfs:domain ex:Transformer ; rdfs:range xsd:decimal .\nex:T1 a ex:Transformer ; ex:hasRating 25.5 ; rdfs:label \"Т-1\"@ru .\n"
+  },
+  "ofn_grid": {
+   "filename": "grid.ofn",
+   "media_type": "text/owl-functional",
+   "body": "Prefix(:=<http://example.org/ofn#>)\nPrefix(owl:=<http://www.w3.org/2002/07/owl#>)\nPrefix(rdfs:=<http://www.w3.org/2000/01/rdf-schema#>)\nOntology(<http://example.org/ofn>\n Declaration(Class(:Asset))\n Declaration(Class(:Unit))\n Declaration(Class(:Transformer))\n Declaration(ObjectProperty(:partOf))\n SubClassOf(:Unit :Asset)\n SubClassOf(:Transformer :Unit)\n ObjectPropertyDomain(:partOf :Unit)\n ObjectPropertyRange(:partOf :Asset)\n ClassAssertion(:Transformer :T1)\n AnnotationAssertion(rdfs:label :Asset \"Актив\"@ru)\n)\n"
+  }
+ },
+ "examples": [
+  {
+   "id": "ex.import_turtle",
+   "topic": "import",
+   "title_ru": "Импорт Turtle и счётчики",
+   "title_en": "Import Turtle and counters",
+   "steps": [
+    {
+     "action": "import",
+     "fixture": "turtle_grid"
+    }
+   ],
+   "expect": [
+    {
+     "path": "import.counters.elements",
+     "op": "gte",
+     "value": 10
+    },
+    {
+     "path": "import.counters.edges",
+     "op": "gte",
+     "value": 3
+    },
+    {
+     "path": "import.report.status",
+     "op": "eq",
+     "value": "ok"
+    },
+    {
+     "path": "import.revision_id",
+     "op": "nonempty"
+    }
+   ]
+  },
+  {
+   "id": "ex.import_ofn",
+   "topic": "import",
+   "title_ru": "Импорт OWL Functional Syntax",
+   "title_en": "Import OWL Functional Syntax",
+   "steps": [
+    {
+     "action": "import",
+     "fixture": "ofn_grid"
+    }
+   ],
+   "expect": [
+    {
+     "path": "import.counters.elements",
+     "op": "gte",
+     "value": 5
+    },
+    {
+     "path": "import.counters.unknown_constructs",
+     "op": "eq",
+     "value": 0
+    }
+   ]
+  },
+  {
+   "id": "ex.import_idempotent",
+   "topic": "import",
+   "title_ru": "Повторный импорт не плодит объекты",
+   "title_en": "Repeated import keeps object count",
+   "steps": [
+    {
+     "action": "import",
+     "fixture": "turtle_grid"
+    },
+    {
+     "action": "import",
+     "fixture": "turtle_grid"
+    }
+   ],
+   "expect": [
+    {
+     "path": "import.second.reused",
+     "op": "eq",
+     "value": true
+    },
+    {
+     "path": "import.second.counters.elements",
+     "op": "eq_path",
+     "value": "import.counters.elements"
+    }
+   ]
+  },
+  {
+   "id": "ex.profile_owl",
+   "topic": "validation",
+   "title_ru": "Профиль онтологии: классы, глубина, профиль OWL",
+   "title_en": "Ontology profile: classes, depth, OWL profile",
+   "steps": [
+    {
+     "action": "import",
+     "fixture": "turtle_grid"
+    },
+    {
+     "action": "profile"
+    }
+   ],
+   "expect": [
+    {
+     "path": "profile.counts.classes",
+     "op": "eq",
+     "value": 4
+    },
+    {
+     "path": "profile.hierarchy.max_depth",
+     "op": "eq",
+     "value": 2
+    },
+    {
+     "path": "profile.expressivity.profile",
+     "op": "in",
+     "value": [
+      "owl2.el",
+      "owl2.rl",
+      "owl2.dl"
+     ]
+    },
+    {
+     "path": "profile.score.value",
+     "op": "gte",
+     "value": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ex.validate_structural",
+   "topic": "validation",
+   "title_ru": "Структурная валидация находит висячую ссылку",
+   "title_en": "Structural validation finds a dangling reference",
+   "steps": [
+    {
+     "action": "import",
+     "fixture": "turtle_grid"
+    },
+    {
+     "action": "validate",
+     "level": "L3"
+    }
+   ],
+   "expect": [
+    {
+     "path": "validation.level",
+     "op": "eq",
+     "value": "L3"
+    },
+    {
+     "path": "validation.status",
+     "op": "nonempty"
+    },
+    {
+     "path": "validation.mechanisms",
+     "op": "contains",
+     "value": "structural"
+    }
+   ]
+  },
+  {
+   "id": "ex.extract_subclasses",
+   "topic": "extraction",
+   "title_ru": "Извлечение подклассов с сохранением иерархии",
+   "title_en": "Extract subclasses keeping the hierarchy",
+   "steps": [
+    {
+     "action": "import",
+     "fixture": "turtle_grid"
+    },
+    {
+     "action": "extract",
+     "seed": "descendants",
+     "params": {
+      "uid": "http://example.org/grid#Unit"
+     },
+     "closure": [
+      "C_parent",
+      "C_relation"
+     ]
+    }
+   ],
+   "expect": [
+    {
+     "path": "extraction.module_size",
+     "op": "gte",
+     "value": 3
+    },
+    {
+     "path": "extraction.guarantee",
+     "op": "nonempty"
+    },
+    {
+     "path": "extraction.impact.autonomous_usable",
+     "op": "eq",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": "ex.matching_two_models",
+   "topic": "matching",
+   "title_ru": "Сопоставление двух версий модели",
+   "title_en": "Match two model versions",
+   "steps": [
+    {
+     "action": "import",
+     "fixture": "turtle_grid"
+    },
+    {
+     "action": "import",
+     "fixture": "turtle_grid_v2"
+    },
+    {
+     "action": "matching",
+     "threshold": 0.8
+    }
+   ],
+   "expect": [
+    {
+     "path": "matching.candidates",
+     "op": "len_gte",
+     "value": 3
+    },
+    {
+     "path": "matching.mapping_table",
+     "op": "nonempty"
+    }
+   ]
+  },
+  {
+   "id": "ex.compose_union",
+   "topic": "composition",
+   "title_ru": "Композиция объединением с конфликтами",
+   "title_en": "Union composition with conflicts",
+   "steps": [
+    {
+     "action": "import",
+     "fixture": "turtle_grid"
+    },
+    {
+     "action": "import",
+     "fixture": "turtle_grid_v2"
+    },
+    {
+     "action": "compose",
+     "mode": "union"
+    }
+   ],
+   "expect": [
+    {
+     "path": "composition.mode",
+     "op": "eq",
+     "value": "union"
+    },
+    {
+     "path": "composition.objects",
+     "op": "gte",
+     "value": 10
+    }
+   ]
+  },
+  {
+   "id": "ex.diff_versions",
+   "topic": "diff",
+   "title_ru": "Сравнение версий находит добавленный класс",
+   "title_en": "Version diff finds the added class",
+   "steps": [
+    {
+     "action": "import",
+     "fixture": "turtle_grid"
+    },
+    {
+     "action": "import",
+     "fixture": "turtle_grid_v2"
+    },
+    {
+     "action": "diff"
+    }
+   ],
+   "expect": [
+    {
+     "path": "diff.summary.added",
+     "op": "gte",
+     "value": 1
+    },
+    {
+     "path": "diff.changes",
+     "op": "nonempty"
+    }
+   ]
+  },
+  {
+   "id": "ex.export_turtle",
+   "topic": "export",
+   "title_ru": "Экспорт Turtle с проверкой round-trip",
+   "title_en": "Export Turtle with round-trip check",
+   "steps": [
+    {
+     "action": "import",
+     "fixture": "turtle_grid"
+    },
+    {
+     "action": "export",
+     "format": "rdf.turtle"
+    }
+   ],
+   "expect": [
+    {
+     "path": "export.format_id",
+     "op": "eq",
+     "value": "rdf.turtle"
+    },
+    {
+     "path": "export.sha256",
+     "op": "nonempty"
+    },
+    {
+     "path": "export.roundtrip_isomorphic",
+     "op": "eq",
+     "value": true
+    }
+   ]
+  }
+ ]
+}

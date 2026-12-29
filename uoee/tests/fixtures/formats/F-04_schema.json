@@ -1,0 +1,59 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://example.org/energy.schema.json",
+ "title": "Оборудование",
+ "type": "object",
+ "required": [
+  "id",
+  "kind"
+ ],
+ "$defs": {
+  "Transformer": {
+   "type": "object",
+   "title": "Трансформатор",
+   "properties": {
+    "rating": {
+     "type": "number"
+    },
+    "id": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "rating"
+   ]
+  },
+  "Substation": {
+   "type": "object",
+   "title": "Подстанция",
+   "properties": {
+    "id": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "kind": {
+   "type": "string"
+  },
+  "child": {
+   "$ref": "#/$defs/Transformer"
+  }
+ },
+ "patternProperties": {
+  "^x-": {
+   "type": "string"
+  }
+ },
+ "dependentSchemas": {
+  "rating": {
+   "required": [
+    "id"
+   ]
+  }
+ }
+}

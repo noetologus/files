@@ -1,0 +1,71 @@
+{
+ "profile": "uoee.custom",
+ "namespace": "urn:uoee:acceptance",
+ "elements": [
+  {
+   "id": "urn:uoee:acceptance:Equipment",
+   "type": "Class",
+   "label": "Оборудование"
+  },
+  {
+   "id": "urn:uoee:acceptance:Alarm",
+   "type": "Event",
+   "label": "Тревога",
+   "trigger": "temperature > 80",
+   "outputs": [
+    "urn:uoee:acceptance:AlarmLog"
+   ]
+  },
+  {
+   "id": "urn:uoee:acceptance:Cooling",
+   "type": "Process",
+   "label": "Охлаждение",
+   "inputs": [
+    "urn:uoee:acceptance:Temperature"
+   ],
+   "outputs": [
+    "urn:uoee:acceptance:Status"
+   ]
+  },
+  {
+   "id": "urn:uoee:acceptance:Idle",
+   "type": "State",
+   "label": "Простой"
+  },
+  {
+   "id": "urn:uoee:acceptance:Reset",
+   "type": "Action",
+   "label": "Сброс"
+  },
+  {
+   "id": "urn:uoee:acceptance:Reading",
+   "type": "Function",
+   "label": "Показание"
+  },
+  {
+   "id": "urn:uoee:acceptance:Binding",
+   "type": "DataBinding",
+   "label": "Привязка",
+   "binding": {
+    "field": "temperature",
+    "unit": "C"
+   }
+  }
+ ],
+ "relations": [
+  {
+   "src": "urn:uoee:acceptance:Alarm",
+   "dst": "urn:uoee:acceptance:Equipment",
+   "kind": "semantic_relation",
+   "predicate": "triggered_by",
+   "label": "срабатывает по"
+  },
+  {
+   "src": "urn:uoee:acceptance:Cooling",
+   "dst": "urn:uoee:acceptance:Equipment",
+   "kind": "hierarchy",
+   "predicate": "part_of",
+   "label": "часть"
+  }
+ ]
+}

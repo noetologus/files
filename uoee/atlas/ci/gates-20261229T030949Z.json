@@ -1,0 +1,22 @@
+{
+  "schema": "uoee.atlas.gates/2.0",
+  "at": "20261229T030949Z",
+  "strict": 0,
+  "failed": 0,
+  "gates": [
+    {"gate": "G1 данные", "status": "pass", "detail": "35782 узлов, 2330 вопросов, 34 файлов, 697 находок"},
+    {"gate": "L0 сборка и свежесть", "status": "pass", "detail": "библиотека и dist совпадают с исходниками"},
+    {"gate": "L1 линтеры", "status": "pass", "detail": "ok"},
+    {"gate": "L2 юнит-тесты", "status": "pass", "detail": "ℹ tests 53 ℹ pass 53 ℹ fail 0 "},
+    {"gate": "L3 браузер: базовый", "status": "pass", "detail": "итог: 52/52"},
+    {"gate": "L4 браузер: взаимодействия", "status": "pass", "detail": "итог: 52/52"},
+    {"gate": "L5 UX: контраст, цели, площадь", "status": "pass", "detail": "итог: 52/52"},
+    {"gate": "L6 производительность", "status": "pass", "detail": "итог: 52/52"},
+    {"gate": "L7 упаковка", "status": "pass", "detail": "архив свежий: uoee-atlas-3.0.0.zip · 55 файлов"}
+  ],
+  "unverified": [
+    "Firefox и Safari не измерялись: браузерный гейт использует chromium",
+    "мобильные жесты и печать PDF вне гейтов",
+    "IndexedDB в приватном режиме не измерялась: используется fallback в память"
+  ]
+}

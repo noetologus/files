@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--- UOEE F-01: полный OWL-фрагмент в RDF/XML (импорт, ограничения, утверждения) -->
+<rdf:RDF xml:base="http://example.org/energy"
+    xmlns="http://example.org/energy#"
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#">
+  <owl:Ontology rdf:about="http://example.org/energy">
+    <rdfs:label xml:lang="ru">Энергетика</rdfs:label>
+    <owl:imports rdf:resource="http://example.org/units"/>
+    <owl:versionInfo>1.0</owl:versionInfo>
+  </owl:Ontology>
+
+  <owl:Class rdf:about="#Equipment">
+    <rdfs:label xml:lang="ru">Оборудование</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="#Transformer">
+    <rdfs:subClassOf rdf:resource="#Equipment"/>
+    <rdfs:label xml:lang="ru">Трансформатор</rdfs:label>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="#hasRating"/>
+        <owl:someValuesFrom rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="#Substation">
+    <rdfs:subClassOf rdf:resource="#Equipment"/>
+    <rdfs:label xml:lang="ru">Подстанция</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="#Winding">
+    <rdfs:subClassOf rdf:resource="#Transformer"/>
+    <rdfs:label xml:lang="ru">Обмотка</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="#Line">
+    <rdfs:subClassOf rdf:resource="#Equipment"/>
+    <rdfs:label xml:lang="ru">Линия</rdfs:label>
+  </owl:Class>
+
+  <rdf:Description>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+    <owl:members rdf:parseType="Collection">
+      <rdf:Description rdf:about="#Transformer"/>
+      <rdf:Description rdf:about="#Substation"/>
+    </owl:members>
+  </rdf:Description>
+
+  <owl:ObjectProperty rdf:about="#partOf">
+    <rdfs:domain rdf:resource="#Equipment"/>
+    <rdfs:range rdf:resource="#Substation"/>
+    <rdfs:label xml:lang="ru">входит в</rdfs:label>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#feeds">
+    <rdfs:domain rdf:resource="#Line"/>
+    <rdfs:range rdf:resource="#Substation"/>
+    <owl:inverseOf rdf:resource="#fedBy"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/>
+  </owl:ObjectProperty>
+  <owl:ObjectProperty rdf:about="#fedBy"/>
+  <owl:DatatypeProperty rdf:about="#hasRating">
+    <rdfs:domain rdf:resource="#Transformer"/>
+    <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  </owl:DatatypeProperty>
+  <owl:AnnotationProperty rdf:about="#note"/>
+
+  <owl:NamedIndividual rdf:about="#T1">
+    <rdf:type rdf:resource="#Transformer"/>
+    <hasRating rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">25.5</hasRating>
+    <rdfs:label xml:lang="ru">Т-1</rdfs:label>
+    <note xml:lang="ru">введён в 2019</note>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#S1">
+    <rdf:type rdf:resource="#Substation"/>
+    <rdfs:label xml:lang="ru">ПС-1</rdfs:label>
+  </owl:NamedIndividual>
+  <owl:NamedIndividual rdf:about="#T1_partOf_S1">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#NegativePropertyAssertion"/>
+    <owl:sourceIndividual rdf:resource="#T1"/>
+    <owl:assertionProperty rdf:resource="#partOf"/>
+    <owl:targetIndividual rdf:resource="#S1"/>
+  </owl:NamedIndividual>
+</rdf:RDF>

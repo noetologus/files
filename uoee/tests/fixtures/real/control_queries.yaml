@@ -1,0 +1,167 @@
+# F-14 §21.1: контрольные запросы для A–J и QueryEquivalence
+version: 1
+queries:
+  - id: q01
+    label: "классы"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://www.w3.org/2002/07/owl#Class> } ORDER BY ?s"
+  - id: q02
+    label: "подклассы"
+    language: sparql
+    body: "SELECT ?s ?o WHERE { ?s <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?o } ORDER BY ?s"
+  - id: q03
+    label: "объектные свойства"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://www.w3.org/2002/07/owl#ObjectProperty> } ORDER BY ?s"
+  - id: q04
+    label: "свойства данных"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://www.w3.org/2002/07/owl#DatatypeProperty> } ORDER BY ?s"
+  - id: q05
+    label: "аннотационные свойства"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://www.w3.org/2002/07/owl#AnnotationProperty> } ORDER BY ?s"
+  - id: q06
+    label: "индивиды"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://www.w3.org/2002/07/owl#NamedIndividual> } ORDER BY ?s"
+  - id: q07
+    label: "домены"
+    language: sparql
+    body: "SELECT ?s ?o WHERE { ?s <http://www.w3.org/2000/01/rdf-schema#domain> ?o } ORDER BY ?s"
+  - id: q08
+    label: "диапазоны"
+    language: sparql
+    body: "SELECT ?s ?o WHERE { ?s <http://www.w3.org/2000/01/rdf-schema#range> ?o } ORDER BY ?s"
+  - id: q09
+    label: "метки"
+    language: sparql
+    body: "SELECT ?s ?l WHERE { ?s <http://www.w3.org/2000/01/rdf-schema#label> ?l } ORDER BY ?s"
+  - id: q10
+    label: "онтологии"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://www.w3.org/2002/07/owl#Ontology> } ORDER BY ?s"
+  - id: q11
+    label: "импорты"
+    language: sparql
+    body: "SELECT ?s ?o WHERE { ?s <http://www.w3.org/2002/07/owl#imports> ?o } ORDER BY ?s"
+  - id: q12
+    label: "дизъюнктность"
+    language: sparql
+    body: "SELECT ?s ?o WHERE { ?s <http://www.w3.org/2002/07/owl#disjointWith> ?o } ORDER BY ?s"
+  - id: q13
+    label: "обратные свойства"
+    language: sparql
+    body: "SELECT ?s ?o WHERE { ?s <http://www.w3.org/2002/07/owl#inverseOf> ?o } ORDER BY ?s"
+  - id: q14
+    label: "транзитивные свойства"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://www.w3.org/2002/07/owl#TransitiveProperty> } ORDER BY ?s"
+  - id: q15
+    label: "ограничения"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://www.w3.org/2002/07/owl#Restriction> } ORDER BY ?s"
+  - id: q16
+    label: "комментарии"
+    language: sparql
+    body: "SELECT ?s ?c WHERE { ?s <http://www.w3.org/2000/01/rdf-schema#comment> ?c } ORDER BY ?s"
+  - id: q17
+    label: "классы с подклассами"
+    language: sparql
+    body: "SELECT ?o WHERE { ?s <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?o } ORDER BY ?o"
+  - id: q18
+    label: "корневые классы"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://www.w3.org/2002/07/owl#Class> FILTER NOT EXISTS { ?s <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?p } } ORDER BY ?s"
+  - id: q19
+    label: "счёт классов"
+    language: sparql
+    body: "SELECT (COUNT(?s) AS ?n) WHERE { ?s a <http://www.w3.org/2002/07/owl#Class> }"
+  - id: q20
+    label: "счёт свойств"
+    language: sparql
+    body: "SELECT (COUNT(?s) AS ?n) WHERE { ?s a <http://www.w3.org/2002/07/owl#ObjectProperty> }"
+  - id: q21
+    label: "счёт индивидов"
+    language: sparql
+    body: "SELECT (COUNT(?s) AS ?n) WHERE { ?s a <http://www.w3.org/2002/07/owl#NamedIndividual> }"
+  - id: q22
+    label: "есть ли класс Оборудование"
+    language: sparql
+    body: "ASK { <http://example.org/energy#Equipment> a <http://www.w3.org/2002/07/owl#Class> }"
+  - id: q23
+    label: "есть ли импорт units"
+    language: sparql
+    body: "ASK { ?o <http://www.w3.org/2002/07/owl#imports> <http://example.org/units> }"
+  - id: q24
+    label: "есть ли Т-1"
+    language: sparql
+    body: "ASK { <http://example.org/energy#T1> a <http://example.org/energy#Transformer> }"
+  - id: q25
+    label: "пустой результат"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://example.org/nothing#Missing> }"
+  - id: q26
+    label: "мощности"
+    language: sparql
+    body: "SELECT ?s ?v WHERE { ?s <http://example.org/energy#hasRating> ?v } ORDER BY ?s"
+  - id: q27
+    label: "линии"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://example.org/energy#Line> } ORDER BY ?s"
+  - id: q28
+    label: "обмотки"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://example.org/energy#Winding> } ORDER BY ?s"
+  - id: q29
+    label: "подстанции"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://example.org/energy#Substation> } ORDER BY ?s"
+  - id: q30
+    label: "трансформаторы"
+    language: sparql
+    body: "SELECT ?s WHERE { ?s a <http://example.org/energy#Transformer> } ORDER BY ?s"
+  - id: q31
+    label: "отношение partOf"
+    language: sparql
+    body: "SELECT ?s ?o WHERE { ?s <http://example.org/energy#partOf> ?o } ORDER BY ?s"
+  - id: q32
+    label: "отношение feeds"
+    language: sparql
+    body: "SELECT ?s ?o WHERE { ?s <http://example.org/energy#feeds> ?o } ORDER BY ?s"
+  - id: q33
+    label: "все предикаты"
+    language: sparql
+    body: "SELECT DISTINCT ?p WHERE { ?s ?p ?o } ORDER BY ?p"
+  - id: q34
+    label: "все классы-объекты"
+    language: sparql
+    body: "SELECT DISTINCT ?o WHERE { ?s a ?o } ORDER BY ?o"
+  - id: q35
+    label: "метки на русском"
+    language: sparql
+    body: "SELECT ?s ?l WHERE { ?s <http://www.w3.org/2000/01/rdf-schema#label> ?l FILTER(LANG(?l) = \"ru\") } ORDER BY ?s"
+  - id: q36
+    label: "счёт троек"
+    language: sparql
+    body: "SELECT (COUNT(*) AS ?n) WHERE { ?s ?p ?o }"
+  - id: q37
+    label: "счёт меток"
+    language: sparql
+    body: "SELECT (COUNT(?l) AS ?n) WHERE { ?s <http://www.w3.org/2000/01/rdf-schema#label> ?l }"
+  - id: q38
+    label: "есть ли подстанция"
+    language: sparql
+    body: "ASK { <http://example.org/energy#S1> a <http://example.org/energy#Substation> }"
+  - id: q39
+    label: "есть ли мощность у Т-1"
+    language: sparql
+    body: "ASK { <http://example.org/energy#T1> <http://example.org/energy#hasRating> ?v }"
+  - id: q40
+    label: "есть ли обратное свойство"
+    language: sparql
+    body: "ASK { <http://example.org/energy#feeds> <http://www.w3.org/2002/07/owl#inverseOf> ?o }"
+  - id: q41
+    label: "глубина иерархии"
+    language: sparql
+    body: "SELECT ?s ?p WHERE { ?s <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?p FILTER(?s != ?p) } ORDER BY ?s"

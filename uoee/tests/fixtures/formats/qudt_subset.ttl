@@ -1,0 +1,12 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+unit:M a owl:Class .
+unit:FT a owl:Class ; rdfs:subClassOf unit:M .
+unit:KiloM a owl:Class ; rdfs:subClassOf unit:M .
+quantitykind:Length a owl:Class ; rdfs:label "Длина"@ru .
+unit:M rdfs:label "метр"@ru ; qudt:hasQuantityKind quantitykind:Length .
+unit:FT rdfs:label "фут"@ru ; qudt:conversionMultiplier 0.3048 .
+unit:KiloM rdfs:label "километр"@ru ; qudt:conversionMultiplier 1000 .

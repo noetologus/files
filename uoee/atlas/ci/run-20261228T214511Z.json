@@ -1,0 +1,222 @@
+{
+ "schema": "uoee.atlas.gate/2.0",
+ "at": "2026-12-28T21:45:11+00:00",
+ "build": {
+  "bytes": 2415598,
+  "sha256": "a013de0a614ed5cb5b3ab76feb4d6fc17e8bb150580c7d83d6d3431f26243136"
+ },
+ "checks": [
+  {
+   "name": "загрузка: непустая среда за бюджет",
+   "ok": true,
+   "detail": "boot 36 ms, библиотека 20 пакетов",
+   "ms": 5.5
+  },
+  {
+   "name": "офлайн: загрузка из file://",
+   "ok": true,
+   "detail": "file:// работает без сервера",
+   "ms": 1368.0
+  },
+  {
+   "name": "экраны: все рендерятся без сырых ключей",
+   "ok": true,
+   "detail": "11 экранов без сырых ключей и мёртвых действий",
+   "ms": 1457.3
+  },
+  {
+   "name": "граф: узлы, рёбра, площадь холста",
+   "ok": true,
+   "detail": "100 узлов, 159 рёбер, холст 60.7%, раскладка 43 ms",
+   "ms": 1891.3
+  },
+  {
+   "name": "правка: инлайн и Ctrl+Z",
+   "ok": true,
+   "detail": "правка и отмена: «»",
+   "ms": 1389.3
+  },
+  {
+   "name": "удаление с отменой через toast",
+   "ok": true,
+   "detail": "100 → 99 → 100",
+   "ms": 968.3
+  },
+  {
+   "name": "персистентность: экран, вид, тема после перезагрузки",
+   "ok": true,
+   "detail": "восстановлено: тема, модель, вид k=1.02, 13 ms",
+   "ms": 2637.4
+  },
+  {
+   "name": "палитра команд",
+   "ok": true,
+   "detail": "Ctrl+K → библиотека",
+   "ms": 933.3
+  },
+  {
+   "name": "лассо",
+   "ok": true,
+   "detail": "выбрано 90 узлов",
+   "ms": 1366.1
+  },
+  {
+   "name": "усечение вида: панель и «показать все»",
+   "ok": true,
+   "detail": "2000 из 9274 → 9274 из 9274",
+   "ms": 13718.9
+  },
+  {
+   "name": "поиск: индекс на большой модели",
+   "ok": true,
+   "detail": "индекс 9274 терминов, p95 7.8 ms, попаданий 20",
+   "ms": 1022.7
+  },
+  {
+   "name": "темы: контраст ≥ 4.5:1 в пяти темах",
+   "ok": true,
+   "detail": "dawn: 15.89; paper: 14.81; day: 14.88; dark: 16.58; contrast: 21 (минимум 14.67)",
+   "ms": 59.3
+  },
+  {
+   "name": "цели нажатия ≥ 32 px",
+   "ok": true,
+   "detail": "все цели ≥ 32 px",
+   "ms": 21.3
+  },
+  {
+   "name": "доступность: роли, фокус, aria-live",
+   "ok": true,
+   "detail": "role=application, tabindex, aria-live, подписи у иконок",
+   "ms": 1.9
+  },
+  {
+   "name": "экспорт: round-trip и скачивание",
+   "ok": true,
+   "detail": "round-trip чистый, файл пример_-библиотека.ttl (2349444 B)",
+   "ms": 1426.5
+  },
+  {
+   "name": "валидация: нарушения и переход",
+   "ok": true,
+   "detail": "7592 нарушений, переход к элементу работает",
+   "ms": 2688.9
+  },
+  {
+   "name": "самопроверка среды в браузере",
+   "ok": true,
+   "detail": "9 самопроверок в браузере",
+   "ms": 516.0
+  },
+  {
+   "name": "клавиатура",
+   "ok": true,
+   "detail": "? → справка, 0 → вписать",
+   "ms": 1654.8
+  },
+  {
+   "name": "библиотека: установка пакета кликом",
+   "ok": true,
+   "detail": "0 → 77 терминов",
+   "ms": 2715.8
+  },
+  {
+   "name": "виды: дерево, таблица, матрица, двойной, граф",
+   "ok": true,
+   "detail": "tree: 640 симв., table: 5029 симв., matrix: 1400 симв., dual: 5201 симв., graph: 171 симв.",
+   "ms": 2230.3
+  },
+  {
+   "name": "паспорт: десять групп",
+   "ok": true,
+   "detail": "10 групп паспорта с содержимым",
+   "ms": 1154.6
+  },
+  {
+   "name": "извлечение терминов и принятие",
+   "ok": true,
+   "detail": "найдено 0, кандидатов 3, принято в модель",
+   "ms": 1506.0
+  },
+  {
+   "name": "сопоставление моделей и эквивалентность",
+   "ok": true,
+   "detail": "80 пар, эквивалентность записана в модель",
+   "ms": 2277.1
+  },
+  {
+   "name": "дифф снапшотов",
+   "ok": true,
+   "detail": "изменено 1, добавлено 0, удалено 0",
+   "ms": 2652.9
+  },
+  {
+   "name": "фильтры вида и фокус на выделении",
+   "ok": true,
+   "detail": "95 узлов → фильтр индивидов 94 → фокус 1",
+   "ms": 3281.5
+  },
+  {
+   "name": "групповое удаление и отмена",
+   "ok": true,
+   "detail": "95 → 91 → 95 (выделено 4)",
+   "ms": 3649.8
+  },
+  {
+   "name": "бюджет подписей графа",
+   "ok": true,
+   "detail": "95 подписей при 95 узлах (бюджет 120)",
+   "ms": 944.8
+  },
+  {
+   "name": "цели нажатия на узком экране ≥ 44 px",
+   "ok": true,
+   "detail": "на 800 px все цели ≥ 44 px",
+   "ms": 1402.7
+  },
+  {
+   "name": "язык: переключение ru/en без сырых ключей",
+   "ok": false,
+   "detail": "TimeoutError: Page.inner_text: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#screen h2\")\n",
+   "ms": 30324.0,
+   "trace": "Traceback (most recent call last):\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 42, in check\n    detail = fn()\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 624, in c_language\n    before = page.inner_text(\"#screen h2\")\nplaywright._impl._errors.TimeoutError: Page.inner_text: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#screen h2\")\n\n"
+  },
+  {
+   "name": "деградация на девяти тысячах узлов",
+   "ok": false,
+   "detail": "AssertionError: узлов 2000",
+   "ms": 12614.2,
+   "trace": "Traceback (most recent call last):\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 42, in check\n    detail = fn()\n  File \"/workspace/project/files/uoee/atlas/tools/ux_gate.py\", line 667, in c_degradation\n    assert info[\"nodes\"] >= 9000, f\"узлов {info['nodes']}\"\n           ^^^^^^^^^^^^^^^^^^^^^\nAssertionError: узлов 2000\n"
+  },
+  {
+   "name": "консоль без ошибок",
+   "ok": true,
+   "detail": "ошибок консоли нет",
+   "ms": 0.0
+  }
+ ],
+ "passed": 29,
+ "failed": 2,
+ "budget": {
+  "boot": 2000,
+  "hydrate": 2000,
+  "layout": 400,
+  "frame": 16,
+  "search": 120
+ },
+ "measured": {
+  "boot": 36,
+  "hydrate": 13,
+  "share": 60.7,
+  "layout": 43,
+  "frame": 0.9,
+  "search": 7.8,
+  "draw9000": 2.6,
+  "nodes9000": 2000
+ },
+ "unverified": [
+  "совместимость с Firefox/Safari не измерялась (гейт использует chromium)",
+  "мобильные жесты (pinch) не измерялись",
+  "печать в PDF не проверялась"
+ ]
+}

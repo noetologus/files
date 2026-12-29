@@ -1,0 +1,76 @@
+{
+ "profile": "uoee.custom",
+ "namespace": "urn:uoee:demo",
+ "elements": [
+  {
+   "id": "urn:uoee:demo:Equipment",
+   "type": "Class",
+   "label": "Оборудование"
+  },
+  {
+   "id": "urn:uoee:demo:Alarm",
+   "type": "Event",
+   "label": "Тревога",
+   "trigger": "temperature > 80",
+   "outputs": [
+    "urn:uoee:demo:AlarmLog"
+   ]
+  },
+  {
+   "id": "urn:uoee:demo:Cooling",
+   "type": "Process",
+   "label": "Охлаждение",
+   "inputs": [
+    "urn:uoee:demo:Temperature"
+   ],
+   "outputs": [
+    "urn:uoee:demo:Status"
+   ]
+  },
+  {
+   "id": "urn:uoee:demo:Idle",
+   "type": "State",
+   "label": "Простой"
+  },
+  {
+   "id": "urn:uoee:demo:Reset",
+   "type": "Action",
+   "label": "Сброс"
+  },
+  {
+   "id": "urn:uoee:demo:Reading",
+   "type": "Function",
+   "label": "Показание"
+  },
+  {
+   "id": "urn:uoee:demo:Binding",
+   "type": "DataBinding",
+   "label": "Привязка",
+   "binding": {
+    "field": "temperature",
+    "unit": "C"
+   }
+  },
+  {
+   "id": "urn:uoee:demo:Unknown",
+   "type": "Something",
+   "label": "Неизвестное"
+  }
+ ],
+ "relations": [
+  {
+   "src": "urn:uoee:demo:Alarm",
+   "dst": "urn:uoee:demo:Equipment",
+   "kind": "semantic_relation",
+   "predicate": "triggered_by",
+   "label": "срабатывает по"
+  },
+  {
+   "src": "urn:uoee:demo:Cooling",
+   "dst": "urn:uoee:demo:Equipment",
+   "kind": "hierarchy",
+   "predicate": "part_of",
+   "label": "часть"
+  }
+ ]
+}

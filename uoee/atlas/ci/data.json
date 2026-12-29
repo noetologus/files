@@ -1,0 +1,26 @@
+{
+ "schema": "uoee.atlas.data/1.0",
+ "ok": true,
+ "facts": {
+  "library": {
+   "packs": 20,
+   "terms": 9287
+  },
+  "knowledge": {
+   "nodes": 35782,
+   "links": 8352,
+   "quiz": 2330,
+   "lex": 1500
+  },
+  "sources": {
+   "sources": 21,
+   "files": 34,
+   "formats": 11
+  },
+  "registry": {
+   "items": 697,
+   "clauses": 74
+  }
+ },
+ "problems": []
+}

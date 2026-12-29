@@ -1,0 +1,17 @@
+@prefix : <http://example.org/energy#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/energy> a owl:Ontology ; rdfs:label "Энергетика"@ru .
+
+:Equipment a owl:Class ; rdfs:label "Оборудование"@ru .
+:Transformer a owl:Class ; rdfs:subClassOf :Equipment ; rdfs:label "Трансформатор"@ru .
+:Substation a owl:Class ; rdfs:subClassOf :Equipment ; rdfs:label "Подстанция"@ru .
+:Line a owl:Class ; rdfs:subClassOf :Equipment ; rdfs:label "Линия"@ru .
+:Transformer owl:disjointWith :Substation .
+:partOf a owl:ObjectProperty ; rdfs:domain :Equipment ; rdfs:range :Substation ;
+    rdfs:label "входит в"@ru .
+:hasRating a owl:DatatypeProperty ; rdfs:domain :Transformer ; rdfs:range xsd:decimal .
+:T1 a :Transformer ; :hasRating 25.5 ; rdfs:label "Т-1"@ru .
+:S1 a :Substation ; rdfs:label "ПС-1"@ru .

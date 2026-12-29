@@ -1,0 +1,42 @@
+@prefix : <http://example.org/deep#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+:C0 a owl:Class ; rdfs:label "Уровень 0"@ru .
+:C1 a owl:Class ; rdfs:label "Уровень 1"@ru .
+:C1 rdfs:subClassOf :C0 .
+:C2 a owl:Class ; rdfs:label "Уровень 2"@ru .
+:C2 rdfs:subClassOf :C1 .
+:C3 a owl:Class ; rdfs:label "Уровень 3"@ru .
+:C3 rdfs:subClassOf :C2 .
+:C4 a owl:Class ; rdfs:label "Уровень 4"@ru .
+:C4 rdfs:subClassOf :C3 .
+:C5 a owl:Class ; rdfs:label "Уровень 5"@ru .
+:C5 rdfs:subClassOf :C4 .
+:C6 a owl:Class ; rdfs:label "Уровень 6"@ru .
+:C6 rdfs:subClassOf :C5 .
+:C7 a owl:Class ; rdfs:label "Уровень 7"@ru .
+:C7 rdfs:subClassOf :C6 .
+:C8 a owl:Class ; rdfs:label "Уровень 8"@ru .
+:C8 rdfs:subClassOf :C7 .
+:C9 a owl:Class ; rdfs:label "Уровень 9"@ru .
+:C9 rdfs:subClassOf :C8 .
+:C10 a owl:Class ; rdfs:label "Уровень 10"@ru .
+:C10 rdfs:subClassOf :C9 .
+:C11 a owl:Class ; rdfs:label "Уровень 11"@ru .
+:C11 rdfs:subClassOf :C10 .
+:C12 a owl:Class ; rdfs:label "Уровень 12"@ru .
+:C12 rdfs:subClassOf :C11 .
+:C13 a owl:Class ; rdfs:label "Уровень 13"@ru .
+:C13 rdfs:subClassOf :C12 .
+:C14 a owl:Class ; rdfs:label "Уровень 14"@ru .
+:C14 rdfs:subClassOf :C13 .
+:C15 a owl:Class ; rdfs:label "Уровень 15"@ru .
+:C15 rdfs:subClassOf :C14 .
+:C16 a owl:Class ; rdfs:label "Уровень 16"@ru .
+:C16 rdfs:subClassOf :C15 .
+:C17 a owl:Class ; rdfs:label "Уровень 17"@ru .
+:C17 rdfs:subClassOf :C16 .
+:C18 a owl:Class ; rdfs:label "Уровень 18"@ru .
+:C18 rdfs:subClassOf :C17 .
+:C19 a owl:Class ; rdfs:label "Уровень 19"@ru .
+:C19 rdfs:subClassOf :C18 .

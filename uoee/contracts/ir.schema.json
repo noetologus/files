@@ -1,0 +1,1141 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://uoee.local/contracts/ir.schema.json",
+ "title": "UOEE Canonical IR v1 — каноническое промежуточное представление",
+ "description": "Единственный контракт обмена между адаптерами, ядром, API и фикстурами. 32 типа, 24 поля, 10 классов рёбер. Диагностика — на русском (message_ru).",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "ir_version",
+  "revision_id",
+  "objects",
+  "edges"
+ ],
+ "properties": {
+  "ir_version": {
+   "const": "1.0"
+  },
+  "revision_id": {
+   "$ref": "#/$defs/Uuid"
+  },
+  "content_hash": {
+   "$ref": "#/$defs/Sha256"
+  },
+  "objects": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/IRObject"
+   }
+  },
+  "edges": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/IREdge"
+   }
+  }
+ },
+ "$defs": {
+  "Uuid": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+  },
+  "Sha256": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "ObjRef": {
+   "type": "string",
+   "pattern": "^obj://[A-Za-z0-9._/-]+$"
+  },
+  "Iso8601": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "SemanticProfile": {
+   "enum": [
+    "owl2.dl",
+    "owl2.rl",
+    "rdf.rdfs",
+    "shacl",
+    "dtdl.v3",
+    "jsonschema.2020-12",
+    "csv.tabular",
+    "xlsx.tabular",
+    "cim.iec61970",
+    "integract.v9",
+    "uoee.custom"
+   ]
+  },
+  "CanonicalType": {
+   "enum": [
+    "Model",
+    "Namespace",
+    "Module",
+    "ImportDependency",
+    "Class",
+    "Individual",
+    "Concept",
+    "ObjectProperty",
+    "DataProperty",
+    "AnnotationProperty",
+    "Relation",
+    "Statement",
+    "Axiom",
+    "Constraint",
+    "Rule",
+    "Shape",
+    "AnnotationAssertion",
+    "Event",
+    "Process",
+    "State",
+    "Function",
+    "Action",
+    "DataBinding",
+    "Mapping",
+    "Evidence",
+    "ProvenanceRecord",
+    "Diagnostic",
+    "ValidationRun",
+    "ChangeSet",
+    "Operation",
+    "Test",
+    "ControlQuery"
+   ]
+  },
+  "EdgeKind": {
+   "enum": [
+    "hierarchy",
+    "inheritance",
+    "semantic_relation",
+    "logical_assertion",
+    "external_ref",
+    "dependency",
+    "constraint",
+    "mapping",
+    "provenance",
+    "temporal"
+   ]
+  },
+  "IRObject": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "internal_uid",
+    "content_hash",
+    "source_model_id",
+    "source_revision_id",
+    "native_id",
+    "native_type",
+    "canonical_type",
+    "semantic_profile",
+    "provenance_ref",
+    "validation_status",
+    "mapping_status",
+    "version",
+    "created_at",
+    "updated_at",
+    "signature",
+    "deps_hard",
+    "deps_soft",
+    "role_flags",
+    "payload"
+   ],
+   "properties": {
+    "internal_uid": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "content_hash": {
+     "$ref": "#/$defs/Sha256"
+    },
+    "source_model_id": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "source_revision_id": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "native_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "native_type": {
+     "type": "string",
+     "minLength": 1
+    },
+    "canonical_type": {
+     "$ref": "#/$defs/CanonicalType"
+    },
+    "namespace_id": {
+     "oneOf": [
+      {
+       "$ref": "#/$defs/Uuid"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "identity_key": {
+     "type": "string",
+     "minLength": 3
+    },
+    "preferred_label": {
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "alternative_labels": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "uniqueItems": true
+    },
+    "description": {
+     "oneOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "annotations": {
+     "type": "object"
+    },
+    "native_payload_ref": {
+     "oneOf": [
+      {
+       "$ref": "#/$defs/ObjRef"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "semantic_profile": {
+     "$ref": "#/$defs/SemanticProfile"
+    },
+    "provenance_ref": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "validation_status": {
+     "enum": [
+      "unknown",
+      "valid",
+      "warning",
+      "invalid"
+     ]
+    },
+    "mapping_status": {
+     "enum": [
+      "unmapped",
+      "candidate",
+      "mapped",
+      "conflicted"
+     ]
+    },
+    "version": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "created_at": {
+     "$ref": "#/$defs/Iso8601"
+    },
+    "updated_at": {
+     "$ref": "#/$defs/Iso8601"
+    },
+    "signature": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "uniqueItems": true
+    },
+    "deps_hard": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Uuid"
+     },
+     "uniqueItems": true
+    },
+    "deps_soft": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Uuid"
+     },
+     "uniqueItems": true
+    },
+    "role_flags": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "boundary",
+       "stub",
+       "deprecated",
+       "excluded",
+       "imported",
+       "inferred"
+      ]
+     },
+     "uniqueItems": true
+    },
+    "payload": {
+     "type": "object"
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "required": [
+       "canonical_type"
+      ],
+      "properties": {
+       "canonical_type": {
+        "const": "Axiom"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PayloadAxiom"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "canonical_type"
+      ],
+      "properties": {
+       "canonical_type": {
+        "const": "Mapping"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PayloadMapping"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "canonical_type"
+      ],
+      "properties": {
+       "canonical_type": {
+        "const": "AnnotationAssertion"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PayloadAnnotationAssertion"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "canonical_type"
+      ],
+      "properties": {
+       "canonical_type": {
+        "const": "Statement"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PayloadStatement"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "canonical_type"
+      ],
+      "properties": {
+       "canonical_type": {
+        "const": "ControlQuery"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PayloadControlQuery"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "canonical_type"
+      ],
+      "properties": {
+       "canonical_type": {
+        "const": "Test"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PayloadTest"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "canonical_type"
+      ],
+      "properties": {
+       "canonical_type": {
+        "const": "Class"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PayloadClass"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "canonical_type"
+      ],
+      "properties": {
+       "canonical_type": {
+        "enum": [
+         "ObjectProperty",
+         "DataProperty",
+         "AnnotationProperty"
+        ]
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PayloadProperty"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "canonical_type"
+      ],
+      "properties": {
+       "canonical_type": {
+        "const": "Relation"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PayloadRelation"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "canonical_type"
+      ],
+      "properties": {
+       "canonical_type": {
+        "const": "Module"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PayloadModule"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "canonical_type"
+      ],
+      "properties": {
+       "canonical_type": {
+        "const": "ImportDependency"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PayloadImportDependency"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "canonical_type"
+      ],
+      "properties": {
+       "canonical_type": {
+        "const": "Diagnostic"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PayloadDiagnostic"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "canonical_type"
+      ],
+      "properties": {
+       "canonical_type": {
+        "enum": [
+         "Event",
+         "Process",
+         "State",
+         "Function",
+         "Action",
+         "DataBinding"
+        ]
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PayloadBehavioral"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "role_flags"
+      ],
+      "properties": {
+       "role_flags": {
+        "contains": {
+         "const": "stub"
+        }
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "required": [
+         "stub_of"
+        ]
+       }
+      }
+     }
+    }
+   ]
+  },
+  "IREdge": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "edge_id",
+    "kind",
+    "src_uid",
+    "dst_uid",
+    "native_predicate",
+    "interpretation",
+    "provenance_ref",
+    "properties"
+   ],
+   "properties": {
+    "edge_id": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "kind": {
+     "$ref": "#/$defs/EdgeKind"
+    },
+    "src_uid": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "dst_uid": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "native_predicate": {
+     "type": "string"
+    },
+    "interpretation": {
+     "type": "string"
+    },
+    "provenance_ref": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "properties": {
+     "type": "object"
+    },
+    "weight": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "participants": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Uuid"
+     },
+     "minItems": 2
+    }
+   }
+  },
+  "PayloadAxiom": {
+   "type": "object",
+   "required": [
+    "axiom_type",
+    "terms",
+    "serialization"
+   ],
+   "properties": {
+    "axiom_type": {
+     "enum": [
+      "SubClassOf",
+      "EquivalentClasses",
+      "DisjointClasses",
+      "DisjointUnion",
+      "SubObjectPropertyOf",
+      "EquivalentObjectProperties",
+      "DisjointObjectProperties",
+      "InverseObjectProperties",
+      "ObjectPropertyDomain",
+      "ObjectPropertyRange",
+      "SubDataPropertyOf",
+      "DataPropertyDomain",
+      "DataPropertyRange",
+      "FunctionalObjectProperty",
+      "InverseFunctionalObjectProperty",
+      "TransitiveObjectProperty",
+      "SymmetricObjectProperty",
+      "AsymmetricObjectProperty",
+      "ReflexiveObjectProperty",
+      "IrreflexiveObjectProperty",
+      "ClassAssertion",
+      "ObjectPropertyAssertion",
+      "DataPropertyAssertion",
+      "NegativeObjectPropertyAssertion",
+      "NegativeDataPropertyAssertion",
+      "DatatypeDefinition",
+      "HasKey",
+      "Declaration",
+      "Restriction"
+     ]
+    },
+    "terms": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
+    },
+    "serialization": {
+     "type": "string",
+     "minLength": 1
+    },
+    "profile_supported": {
+     "type": "boolean"
+    },
+    "locality_checked": {
+     "type": "boolean"
+    }
+   }
+  },
+  "PayloadMapping": {
+   "type": "object",
+   "required": [
+    "mapping_type",
+    "src_uid",
+    "dst_uid",
+    "status",
+    "evidence"
+   ],
+   "properties": {
+    "mapping_type": {
+     "enum": [
+      "Equivalent",
+      "SubClassOf",
+      "SuperClassOf",
+      "Related",
+      "Disjoint",
+      "ExactMapping",
+      "TransformationMapping",
+      "ManualMapping",
+      "Unresolved"
+     ]
+    },
+    "src_uid": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "dst_uid": {
+     "$ref": "#/$defs/Uuid"
+    },
+    "status": {
+     "enum": [
+      "candidate",
+      "accepted",
+      "rejected",
+      "deferred"
+     ]
+    },
+    "confidence": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "evidence": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "signal",
+       "detail"
+      ],
+      "properties": {
+       "signal": {
+        "enum": [
+         "exact_iri",
+         "namespace_localname",
+         "label",
+         "synonym",
+         "definition",
+         "structural",
+         "logical",
+         "data"
+        ]
+       },
+       "detail": {
+        "type": "string"
+       },
+       "weight": {
+        "type": "number"
+       }
+      }
+     }
+    },
+    "counter_evidence": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    },
+    "algorithm": {
+     "type": "string"
+    },
+    "human_decision": {
+     "type": "string"
+    }
+   }
+  },
+  "PayloadAnnotationAssertion": {
+   "type": "object",
+   "required": [
+    "property_iri",
+    "target",
+    "value"
+   ],
+   "properties": {
+    "property_iri": {
+     "type": "string"
+    },
+    "target": {
+     "type": "string"
+    },
+    "value": {
+     "type": [
+      "string",
+      "number",
+      "boolean",
+      "object"
+     ]
+    },
+    "lang": {
+     "type": "string"
+    }
+   }
+  },
+  "PayloadStatement": {
+   "type": "object",
+   "required": [
+    "s",
+    "p",
+    "o"
+   ],
+   "properties": {
+    "s": {
+     "type": "string"
+    },
+    "p": {
+     "type": "string"
+    },
+    "o": {
+     "type": "string"
+    },
+    "o_kind": {
+     "enum": [
+      "iri",
+      "literal",
+      "bnode"
+     ]
+    },
+    "datatype": {
+     "type": "string"
+    },
+    "lang": {
+     "type": "string"
+    },
+    "graph": {
+     "type": "string"
+    }
+   }
+  },
+  "PayloadControlQuery": {
+   "type": "object",
+   "required": [
+    "language",
+    "body"
+   ],
+   "properties": {
+    "language": {
+     "enum": [
+      "sparql",
+      "sql",
+      "jsonpath",
+      "uoee.filter"
+     ]
+    },
+    "body": {
+     "type": "string",
+     "minLength": 1
+    },
+    "expected_bindings": {
+     "type": "object"
+    },
+    "signature": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "PayloadTest": {
+   "type": "object",
+   "required": [
+    "kind",
+    "input",
+    "expected"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "positive",
+      "negative",
+      "boundary",
+      "cardinality",
+      "type",
+      "relationship",
+      "inference",
+      "regression"
+     ]
+    },
+    "input": {
+     "type": "object"
+    },
+    "expected": {
+     "type": "object"
+    },
+    "actual": {
+     "type": "object"
+    },
+    "status": {
+     "enum": [
+      "not_run",
+      "passed",
+      "failed",
+      "error"
+     ]
+    }
+   }
+  },
+  "PayloadClass": {
+   "type": "object",
+   "required": [
+    "iri"
+   ],
+   "properties": {
+    "iri": {
+     "type": "string"
+    },
+    "deprecated": {
+     "type": "boolean"
+    },
+    "equivalent_to": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "disjoint_with": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "PayloadProperty": {
+   "type": "object",
+   "required": [
+    "iri",
+    "kind"
+   ],
+   "properties": {
+    "iri": {
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "object",
+      "data",
+      "annotation"
+     ]
+    },
+    "domain": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "range": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "characteristics": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "cardinality_min": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "cardinality_max": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0
+    }
+   }
+  },
+  "PayloadRelation": {
+   "type": "object",
+   "required": [
+    "relation_kind"
+   ],
+   "properties": {
+    "relation_kind": {
+     "type": "string",
+     "minLength": 1
+    },
+    "is_formal": {
+     "type": "boolean"
+    },
+    "directed": {
+     "type": "boolean"
+    },
+    "native_weight": {
+     "type": "number"
+    }
+   }
+  },
+  "PayloadModule": {
+   "type": "object",
+   "required": [
+    "manifest",
+    "guarantee_level",
+    "extraction_rules"
+   ],
+   "properties": {
+    "manifest": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Uuid"
+     }
+    },
+    "guarantee_level": {
+     "enum": [
+      "G0",
+      "G1",
+      "G2",
+      "G3"
+     ]
+    },
+    "extraction_rules": {
+     "type": "object"
+    },
+    "boundary_policies": {
+     "type": "object"
+    },
+    "downgraded_from": {
+     "enum": [
+      "G2",
+      "G3"
+     ]
+    }
+   }
+  },
+  "PayloadImportDependency": {
+   "type": "object",
+   "required": [
+    "target_iri",
+    "resolution"
+   ],
+   "properties": {
+    "target_iri": {
+     "type": "string"
+    },
+    "version": {
+     "type": "string"
+    },
+    "resolution": {
+     "enum": [
+      "resolved",
+      "local_copy",
+      "unresolved",
+      "blocked_by_policy"
+     ]
+    },
+    "sha256": {
+     "$ref": "#/$defs/Sha256"
+    },
+    "license": {
+     "type": "string"
+    }
+   }
+  },
+  "PayloadDiagnostic": {
+   "type": "object",
+   "required": [
+    "code",
+    "severity",
+    "message_ru"
+   ],
+   "properties": {
+    "code": {
+     "type": "string",
+     "pattern": "^UOEE-E[1-6][0-9]{3}$"
+    },
+    "severity": {
+     "enum": [
+      "info",
+      "warning",
+      "error",
+      "critical"
+     ]
+    },
+    "message_ru": {
+     "type": "string",
+     "minLength": 1
+    },
+    "element_refs": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Uuid"
+     }
+    },
+    "help_id": {
+     "type": "string"
+    }
+   }
+  },
+  "PayloadBehavioral": {
+   "type": "object",
+   "required": [
+    "behavior_kind"
+   ],
+   "properties": {
+    "behavior_kind": {
+     "enum": [
+      "event",
+      "process",
+      "state",
+      "function",
+      "action",
+      "data_binding"
+     ]
+    },
+    "inputs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "outputs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "trigger": {
+     "type": "string"
+    },
+    "binding": {
+     "type": "object"
+    },
+    "stub_of": {
+     "type": "string"
+    }
+   }
+  }
+ }
+}

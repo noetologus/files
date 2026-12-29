@@ -1,0 +1,53 @@
+{
+ "@context": "dtmi:dtdl:context;3",
+ "@id": "dtmi:com:example:Thermostat;1",
+ "@type": "Interface",
+ "displayName": "Термостат",
+ "contents": [
+  {
+   "@type": "Property",
+   "name": "temperature",
+   "schema": "double",
+   "displayName": "Температура"
+  },
+  {
+   "@type": "Telemetry",
+   "name": "humidity",
+   "schema": "double"
+  },
+  {
+   "@type": "Command",
+   "name": "reset",
+   "request": {
+    "name": "mode",
+    "schema": "string"
+   }
+  },
+  {
+   "@type": "Property",
+   "name": "mode",
+   "schema": {
+    "@type": "Enum",
+    "valueSchema": "string",
+    "enumValues": [
+     {
+      "name": "auto",
+      "enumValue": "auto"
+     },
+     {
+      "name": "manual",
+      "enumValue": "manual"
+     }
+    ]
+   }
+  },
+  {
+   "@type": "Relationship",
+   "name": "room",
+   "target": "dtmi:com:example:Room;1"
+  }
+ ],
+ "extends": [
+  "dtmi:com:example:Device;1"
+ ]
+}

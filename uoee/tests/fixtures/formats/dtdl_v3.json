@@ -1,0 +1,94 @@
+{
+ "@context": "dtmi:dtdl:context;3",
+ "@id": "dtmi:com:example:Boiler;1",
+ "@type": "Interface",
+ "displayName": "Котёл",
+ "extends": [
+  "dtmi:com:example:Device;1"
+ ],
+ "contents": [
+  {
+   "@type": "Property",
+   "name": "temperature",
+   "schema": "double",
+   "displayName": "Температура"
+  },
+  {
+   "@type": "Telemetry",
+   "name": "pressure",
+   "schema": "double"
+  },
+  {
+   "@type": "Command",
+   "name": "reset",
+   "request": {
+    "name": "mode",
+    "schema": "string"
+   },
+   "response": {
+    "name": "ok",
+    "schema": "boolean"
+   }
+  },
+  {
+   "@type": "Component",
+   "name": "burner",
+   "schema": "dtmi:com:example:Burner;1"
+  },
+  {
+   "@type": "Relationship",
+   "name": "room",
+   "target": "dtmi:com:example:Room;1"
+  },
+  {
+   "@type": "Property",
+   "name": "mode",
+   "schema": {
+    "@type": "Enum",
+    "valueSchema": "string",
+    "enumValues": [
+     {
+      "name": "auto",
+      "enumValue": "auto"
+     },
+     {
+      "name": "manual",
+      "enumValue": "manual"
+     }
+    ]
+   }
+  },
+  {
+   "@type": "Property",
+   "name": "settings",
+   "schema": {
+    "@type": "Object",
+    "fields": [
+     {
+      "name": "target",
+      "schema": "double"
+     },
+     {
+      "name": "hysteresis",
+      "schema": "double"
+     }
+    ]
+   }
+  },
+  {
+   "@type": "Property",
+   "name": "labels",
+   "schema": {
+    "@type": "Map",
+    "mapKey": {
+     "name": "locale",
+     "schema": "string"
+    },
+    "mapValue": {
+     "name": "text",
+     "schema": "string"
+    }
+   }
+  }
+ ]
+}

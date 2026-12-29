@@ -1,0 +1,26 @@
+{
+ "version": "1.0",
+ "comment": "Карта 20 горячих клавиш §25.4. Привязка по event.code, а не event.key: в раскладке ЙЦУКЕН физическая клавиша та же, поэтому Ctrl+Л (KeyK) открывает палитру. tools/gen_keymap.py собирает frontend/static/keymap.js и подсказки hotkey в help-manifest.",
+ "shortcuts": [
+  {"combo": "Ctrl+K", "code": "KeyK", "ctrl": true, "action": "palette.open", "label": "act.palette.open"},
+  {"combo": "Ctrl+Z", "code": "KeyZ", "ctrl": true, "action": "operation.undo", "label": "act.operation.undo"},
+  {"combo": "Ctrl+Shift+Z", "code": "KeyZ", "ctrl": true, "shift": true, "action": "operation.redo", "label": "act.operation.redo"},
+  {"combo": "Ctrl+S", "code": "KeyS", "ctrl": true, "action": "snapshot.create", "label": "act.snapshot.create"},
+  {"combo": "Ctrl+F", "code": "KeyF", "ctrl": true, "action": "search.focus", "label": "app.search"},
+  {"combo": "Ctrl+Enter", "code": "Enter", "ctrl": true, "action": "import.start", "label": "act.import.start"},
+  {"combo": "F1", "code": "F1", "action": "help.context", "label": "act.help.context"},
+  {"combo": "Esc", "code": "Escape", "action": "palette.close", "label": "app.close"},
+  {"combo": "Alt+←", "code": "ArrowLeft", "alt": true, "action": "history.back", "label": "app.back"},
+  {"combo": "Alt+→", "code": "ArrowRight", "alt": true, "action": "history.forward", "label": "app.forward"},
+  {"combo": "Space", "code": "Space", "action": "preview.run", "label": "act.preview.run"},
+  {"combo": "Ctrl+1", "code": "Digit1", "ctrl": true, "action": "screen.dashboard", "label": "nav.dashboard"},
+  {"combo": "Ctrl+2", "code": "Digit2", "ctrl": true, "action": "screen.catalog", "label": "nav.catalog"},
+  {"combo": "Ctrl+3", "code": "Digit3", "ctrl": true, "action": "screen.import", "label": "nav.import"},
+  {"combo": "Ctrl+4", "code": "Digit4", "ctrl": true, "action": "screen.graph", "label": "nav.graph"},
+  {"combo": "Ctrl+5", "code": "Digit5", "ctrl": true, "action": "screen.element", "label": "nav.element"},
+  {"combo": "Ctrl+6", "code": "Digit6", "ctrl": true, "action": "screen.extraction", "label": "nav.extraction"},
+  {"combo": "Ctrl+7", "code": "Digit7", "ctrl": true, "action": "screen.validation", "label": "nav.validation"},
+  {"combo": "Ctrl+8", "code": "Digit8", "ctrl": true, "action": "screen.matching", "label": "nav.matching"},
+  {"combo": "Ctrl+9", "code": "Digit9", "ctrl": true, "action": "screen.composition", "label": "nav.composition"}
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "version": "1.0",
+ "comment": "Элементы, состояния которых задаются данными времени выполнения, а не закрытым перечислением.",
+ "elements": {
+  "ui.shell.top.sel.workspace": {
+   "reason": "Список рабочих областей приходит из GET /api/v1/workspaces; ws_a/ws_b в реестре — примеры идентификаторов.",
+   "source": "/api/v1/workspaces"
+  },
+  "ui.diff.sel.left": {
+   "reason": "Сравниваются реальные ревизии модели; rev_a/rev_b в реестре — примеры.",
+   "source": "/api/v1/models/{model_id}/revisions"
+  },
+  "ui.diff.sel.right": {
+   "reason": "Сравниваются реальные ревизии модели; rev_a/rev_b в реестре — примеры.",
+   "source": "/api/v1/models/{model_id}/revisions"
+  }
+ }
+}

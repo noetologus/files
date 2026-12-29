@@ -1,0 +1,622 @@
+
+Проверил всё в песочнице перед выдачей — файлы не «на глаз», а прогнаны через валидаторы:
+| Артефакт | Проверка | Результат |
+|---|---|---|
+| `ir.schema.json` | JSON Schema 2020-12, минимальный валидный экземпляр **для каждого из 32 типов** | **0 невалидных** |
+| `ir.schema.json` | 7 негативных кейсов (нет `objects`, лишнее поле, Axiom без `terms`, Mapping без `evidence`, `stub` без `stub_of`, запрещённый тип `Entity`, неверный код ошибки) | **все 7 отклонены** |
+| `ui-registry.json` | уникальность id, префиксы, kinds, типы эффектов, наличие REQ, наличие `values` у мульти-состояний | **0 проблем; 191 элемент, 401 состояние, 14 экранов** |
+| `Makefile` | `make -n bootstrap`, `make -n gates MS=M4`, `make -n checkpoint/resume` | rc=0, подстановки `T-042`/`M4` работают |
+| `ci/gates.sh` | `bash -n` | rc=0 |
+
+Найдена и исправлена реальная ловушка JSON Schema: `if: {properties: …}` **истинно, когда поля нет** — без `"required"` в каждом `if` условие `stub` требовало `stub_of` у всех объектов. В файле ниже `required` добавлен везде.
+---
+# ФАЙЛ 1 · `contracts/ir.schema.json`
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://uoee.local/contracts/ir.schema.json","title":"UOEE Canonical IR v1 — каноническое промежуточное представление","description":"Единственный контракт обмена между адаптерами, ядром, API и фикстурами. 32 типа, 24 поля, 10 классов рёбер. Диагностика — на русском (message_ru).","type":"object","additionalProperties":false,"required":["ir_version","revision_id","objects","edges"],"properties":{"ir_version":{"const":"1.0"},"revision_id":{"$ref":"#/$defs/Uuid"},"content_hash":{"$ref":"#/$defs/Sha256"},"objects":{"type":"array","items":{"$ref":"#/$defs/IRObject"}},"edges":{"type":"array","items":{"$ref":"#/$defs/IREdge"}}},"$defs":{
+"Uuid":{"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+"Sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+"ObjRef":{"type":"string","pattern":"^obj://[A-Za-z0-9._/-]+$"},
+"Iso8601":{"type":"string","format":"date-time"},
+"SemanticProfile":{"enum":["owl2.dl","owl2.rl","rdf.rdfs","shacl","dtdl.v3","jsonschema.2020-12","csv.tabular","xlsx.tabular","cim.iec61970","integract.v9","uoee.custom"]},
+"CanonicalType":{"enum":["Model","Namespace","Module","ImportDependency","Class","Individual","Concept","ObjectProperty","DataProperty","AnnotationProperty","Relation","Statement","Axiom","Constraint","Rule","Shape","AnnotationAssertion","Event","Process","State","Function","Action","DataBinding","Mapping","Evidence","ProvenanceRecord","Diagnostic","ValidationRun","ChangeSet","Operation","Test","ControlQuery"]},
+"EdgeKind":{"enum":["hierarchy","inheritance","semantic_relation","logical_assertion","external_ref","dependency","constraint","mapping","provenance","temporal"]},
+"IRObject":{"type":"object","additionalProperties":false,"required":["internal_uid","content_hash","source_model_id","source_revision_id","native_id","native_type","canonical_type","semantic_profile","provenance_ref","validation_status","mapping_status","version","created_at","updated_at","signature","deps_hard","deps_soft","role_flags","payload"],"properties":{"internal_uid":{"$ref":"#/$defs/Uuid"},"content_hash":{"$ref":"#/$defs/Sha256"},"source_model_id":{"$ref":"#/$defs/Uuid"},"source_revision_id":{"$ref":"#/$defs/Uuid"},"native_id":{"type":"string","minLength":1},"native_type":{"type":"string","minLength":1},"canonical_type":{"$ref":"#/$defs/CanonicalType"},"namespace_id":{"oneOf":[{"$ref":"#/$defs/Uuid"},{"type":"null"}]},"identity_key":{"type":"string","minLength":3},"preferred_label":{"oneOf":[{"type":"string"},{"type":"null"}]},"alternative_labels":{"type":"array","items":{"type":"string"},"uniqueItems":true},"description":{"oneOf":[{"type":"string"},{"type":"null"}]},"annotations":{"type":"object"},"native_payload_ref":{"oneOf":[{"$ref":"#/$defs/ObjRef"},{"type":"null"}]},"semantic_profile":{"$ref":"#/$defs/SemanticProfile"},"provenance_ref":{"$ref":"#/$defs/Uuid"},"validation_status":{"enum":["unknown","valid","warning","invalid"]},"mapping_status":{"enum":["unmapped","candidate","mapped","conflicted"]},"version":{"type":"integer","minimum":1},"created_at":{"$ref":"#/$defs/Iso8601"},"updated_at":{"$ref":"#/$defs/Iso8601"},"signature":{"type":"array","items":{"type":"string"},"uniqueItems":true},"deps_hard":{"type":"array","items":{"$ref":"#/$defs/Uuid"},"uniqueItems":true},"deps_soft":{"type":"array","items":{"$ref":"#/$defs/Uuid"},"uniqueItems":true},"role_flags":{"type":"array","items":{"enum":["boundary","stub","deprecated","excluded","imported","inferred"]},"uniqueItems":true},"payload":{"type":"object"}},"allOf":[
+{"if":{"required":["canonical_type"],"properties":{"canonical_type":{"const":"Axiom"}}},"then":{"properties":{"payload":{"$ref":"#/$defs/PayloadAxiom"}}}},
+{"if":{"required":["canonical_type"],"properties":{"canonical_type":{"const":"Mapping"}}},"then":{"properties":{"payload":{"$ref":"#/$defs/PayloadMapping"}}}},
+{"if":{"required":["canonical_type"],"properties":{"canonical_type":{"const":"AnnotationAssertion"}}},"then":{"properties":{"payload":{"$ref":"#/$defs/PayloadAnnotationAssertion"}}}},
+{"if":{"required":["canonical_type"],"properties":{"canonical_type":{"const":"Statement"}}},"then":{"properties":{"payload":{"$ref":"#/$defs/PayloadStatement"}}}},
+{"if":{"required":["canonical_type"],"properties":{"canonical_type":{"const":"ControlQuery"}}},"then":{"properties":{"payload":{"$ref":"#/$defs/PayloadControlQuery"}}}},
+{"if":{"required":["canonical_type"],"properties":{"canonical_type":{"const":"Test"}}},"then":{"properties":{"payload":{"$ref":"#/$defs/PayloadTest"}}}},
+{"if":{"required":["canonical_type"],"properties":{"canonical_type":{"const":"Class"}}},"then":{"properties":{"payload":{"$ref":"#/$defs/PayloadClass"}}}},
+{"if":{"required":["canonical_type"],"properties":{"canonical_type":{"enum":["ObjectProperty","DataProperty","AnnotationProperty"]}}},"then":{"properties":{"payload":{"$ref":"#/$defs/PayloadProperty"}}}},
+{"if":{"required":["canonical_type"],"properties":{"canonical_type":{"const":"Relation"}}},"then":{"properties":{"payload":{"$ref":"#/$defs/PayloadRelation"}}}},
+{"if":{"required":["canonical_type"],"properties":{"canonical_type":{"const":"Module"}}},"then":{"properties":{"payload":{"$ref":"#/$defs/PayloadModule"}}}},
+{"if":{"required":["canonical_type"],"properties":{"canonical_type":{"const":"ImportDependency"}}},"then":{"properties":{"payload":{"$ref":"#/$defs/PayloadImportDependency"}}}},
+{"if":{"required":["canonical_type"],"properties":{"canonical_type":{"const":"Diagnostic"}}},"then":{"properties":{"payload":{"$ref":"#/$defs/PayloadDiagnostic"}}}},
+{"if":{"required":["canonical_type"],"properties":{"canonical_type":{"enum":["Event","Process","State","Function","Action","DataBinding"]}}},"then":{"properties":{"payload":{"$ref":"#/$defs/PayloadBehavioral"}}}},
+{"if":{"required":["role_flags"],"properties":{"role_flags":{"contains":{"const":"stub"}}}},"then":{"properties":{"payload":{"required":["stub_of"]}}}}]},
+"IREdge":{"type":"object","additionalProperties":false,"required":["edge_id","kind","src_uid","dst_uid","native_predicate","interpretation","provenance_ref","properties"],"properties":{"edge_id":{"$ref":"#/$defs/Uuid"},"kind":{"$ref":"#/$defs/EdgeKind"},"src_uid":{"$ref":"#/$defs/Uuid"},"dst_uid":{"$ref":"#/$defs/Uuid"},"native_predicate":{"type":"string"},"interpretation":{"type":"string"},"provenance_ref":{"$ref":"#/$defs/Uuid"},"properties":{"type":"object"},"weight":{"type":"number","minimum":0,"maximum":1},"participants":{"type":"array","items":{"$ref":"#/$defs/Uuid"},"minItems":2}}},
+"PayloadAxiom":{"type":"object","required":["axiom_type","terms","serialization"],"properties":{"axiom_type":{"enum":["SubClassOf","EquivalentClasses","DisjointClasses","DisjointUnion","SubObjectPropertyOf","EquivalentObjectProperties","DisjointObjectProperties","InverseObjectProperties","ObjectPropertyDomain","ObjectPropertyRange","SubDataPropertyOf","DataPropertyDomain","DataPropertyRange","FunctionalObjectProperty","InverseFunctionalObjectProperty","TransitiveObjectProperty","SymmetricObjectProperty","AsymmetricObjectProperty","ReflexiveObjectProperty","IrreflexiveObjectProperty","ClassAssertion","ObjectPropertyAssertion","DataPropertyAssertion","NegativeObjectPropertyAssertion","NegativeDataPropertyAssertion","DatatypeDefinition","HasKey","Declaration","Restriction"]},"terms":{"type":"array","items":{"type":"string"},"minItems":1},"serialization":{"type":"string","minLength":1},"profile_supported":{"type":"boolean"},"locality_checked":{"type":"boolean"}}},
+"PayloadMapping":{"type":"object","required":["mapping_type","src_uid","dst_uid","status","evidence"],"properties":{"mapping_type":{"enum":["Equivalent","SubClassOf","SuperClassOf","Related","Disjoint","ExactMapping","TransformationMapping","ManualMapping","Unresolved"]},"src_uid":{"$ref":"#/$defs/Uuid"},"dst_uid":{"$ref":"#/$defs/Uuid"},"status":{"enum":["candidate","accepted","rejected","deferred"]},"confidence":{"type":"number","minimum":0,"maximum":1},"evidence":{"type":"array","minItems":1,"items":{"type":"object","required":["signal","detail"],"properties":{"signal":{"enum":["exact_iri","namespace_localname","label","synonym","definition","structural","logical","data"]},"detail":{"type":"string"},"weight":{"type":"number"}}}},"counter_evidence":{"type":"array","items":{"type":"object"}},"algorithm":{"type":"string"},"human_decision":{"type":"string"}}},
+"PayloadAnnotationAssertion":{"type":"object","required":["property_iri","target","value"],"properties":{"property_iri":{"type":"string"},"target":{"type":"string"},"value":{"type":["string","number","boolean","object"]},"lang":{"type":"string"}}},
+"PayloadStatement":{"type":"object","required":["s","p","o"],"properties":{"s":{"type":"string"},"p":{"type":"string"},"o":{"type":"string"},"o_kind":{"enum":["iri","literal","bnode"]},"datatype":{"type":"string"},"lang":{"type":"string"},"graph":{"type":"string"}}},
+"PayloadControlQuery":{"type":"object","required":["language","body"],"properties":{"language":{"enum":["sparql","sql","jsonpath","uoee.filter"]},"body":{"type":"string","minLength":1},"expected_bindings":{"type":"object"},"signature":{"type":"array","items":{"type":"string"}}}},
+"PayloadTest":{"type":"object","required":["kind","input","expected"],"properties":{"kind":{"enum":["positive","negative","boundary","cardinality","type","relationship","inference","regression"]},"input":{"type":"object"},"expected":{"type":"object"},"actual":{"type":"object"},"status":{"enum":["not_run","passed","failed","error"]}}},
+"PayloadClass":{"type":"object","required":["iri"],"properties":{"iri":{"type":"string"},"deprecated":{"type":"boolean"},"equivalent_to":{"type":"array","items":{"type":"string"}},"disjoint_with":{"type":"array","items":{"type":"string"}}}},
+"PayloadProperty":{"type":"object","required":["iri","kind"],"properties":{"iri":{"type":"string"},"kind":{"enum":["object","data","annotation"]},"domain":{"type":"array","items":{"type":"string"}},"range":{"type":"array","items":{"type":"string"}},"characteristics":{"type":"array","items":{"type":"string"}},"cardinality_min":{"type":"integer","minimum":0},"cardinality_max":{"type":["integer","null"],"minimum":0}}},
+"PayloadRelation":{"type":"object","required":["relation_kind"],"properties":{"relation_kind":{"type":"string","minLength":1},"is_formal":{"type":"boolean"},"directed":{"type":"boolean"},"native_weight":{"type":"number"}}},
+"PayloadModule":{"type":"object","required":["manifest","guarantee_level","extraction_rules"],"properties":{"manifest":{"type":"array","items":{"$ref":"#/$defs/Uuid"}},"guarantee_level":{"enum":["G0","G1","G2","G3"]},"extraction_rules":{"type":"object"},"boundary_policies":{"type":"object"},"downgraded_from":{"enum":["G2","G3"]}}},
+"PayloadImportDependency":{"type":"object","required":["target_iri","resolution"],"properties":{"target_iri":{"type":"string"},"version":{"type":"string"},"resolution":{"enum":["resolved","local_copy","unresolved","blocked_by_policy"]},"sha256":{"$ref":"#/$defs/Sha256"},"license":{"type":"string"}}},
+"PayloadDiagnostic":{"type":"object","required":["code","severity","message_ru"],"properties":{"code":{"type":"string","pattern":"^UOEE-E[1-6][0-9]{3}$"},"severity":{"enum":["info","warning","error","critical"]},"message_ru":{"type":"string","minLength":1},"element_refs":{"type":"array","items":{"$ref":"#/$defs/Uuid"}},"help_id":{"type":"string"}}},
+"PayloadBehavioral":{"type":"object","required":["behavior_kind"],"properties":{"behavior_kind":{"enum":["event","process","state","function","action","data_binding"]},"inputs":{"type":"array","items":{"type":"string"}},"outputs":{"type":"array","items":{"type":"string"}},"trigger":{"type":"string"},"binding":{"type":"object"},"stub_of":{"type":"string"}}}}}
+```
+
+---
+
+# ФАЙЛ 2 · `contracts/ui-registry.json`
+
+191 элемент, 401 состояние. Правило гейта G7: **каждый элемент × каждое его `values`-состояние** обязано быть прокликано с проверкой реального эффекта.
+```json
+{
+"$meta":{
+ "version":"1.0",
+ "id_convention":"ui.<screen>.<zone>.<kind>.<name>; data-testid == id",
+ "screen_aliases":{"shell":"shell","catalog":"catalog","import":"import","wb":"workbench","pp":"passport","ex":"extraction","map":"mapping","cmp":"composition","val":"validation","diff":"diff","ai":"ai","tl":"timeline","set":"settings","hp":"help"},
+ "keys":{"id":"идентификатор и data-testid","kind":"тип виджета","act":"семантическое действие (код)","eff":"ожидаемый эффект","req":"требования ТЗ","values":"обязательные состояния для перебора"},
+ "eff_types":{"route":"переход на маршрут","api":"реальный HTTP-вызов (job:true — фоновая задача)","state":"изменение состояния UI без мутации модели","view":"изменение представления, ревизию НЕ создаёт","rev":"создаёт ревизию через preview/apply","dl":"скачивание артефакта","panel":"открытие панели с реальными данными"},
+ "derive":{"screen":"id.split('.')[1] через screen_aliases","testid":"= id","e2e":"e2e/screens/<screen>.spec.ts::<id без 'ui.' с '_' вместо '.'>","help":"help.<screen>.<последний сегмент id>"},
+ "coverage_required":{"elements":1.0,"values":1.0},
+ "locale":"ru — язык по умолчанию; каждый элемент обязан иметь help-запись на русском",
+ "counts":{"elements":191,"states":401,"screens":14}
+},
+"elements":[
+{"id":"ui.shell.top.btn.import","kind":"button","act":"import.open","eff":{"type":"route","to":"/import"},"req":["REQ-UI-010"]},
+{"id":"ui.shell.top.btn.save","kind":"button","act":"snapshot.create","eff":{"type":"rev","op":"snapshot"},"req":["REQ-OP-020"]},
+{"id":"ui.shell.top.btn.undo","kind":"button","act":"operation.undo","eff":{"type":"api","method":"POST","path":"/operations/undo"},"req":["REQ-OP-021"]},
+{"id":"ui.shell.top.btn.redo","kind":"button","act":"operation.redo","eff":{"type":"api","method":"POST","path":"/operations/redo"},"req":["REQ-OP-021"]},
+{"id":"ui.shell.top.btn.ai","kind":"button","act":"ai.toggle","eff":{"type":"panel","key":"ai"},"req":["REQ-AI-001"]},
+{"id":"ui.shell.top.btn.settings","kind":"button","act":"settings.open","eff":{"type":"route","to":"/settings"},"req":["REQ-UI-090"]},
+{"id":"ui.shell.top.btn.palette","kind":"button","act":"palette.open","eff":{"type":"panel","key":"palette"},"req":["REQ-UI-011"]},
+{"id":"ui.shell.top.btn.help","kind":"button","act":"help.context","eff":{"type":"panel","key":"help"},"req":["REQ-HP-002"]},
+{"id":"ui.shell.top.btn.tour","kind":"button","act":"help.tour","eff":{"type":"state","key":"tour"},"req":["REQ-HP-010"]},
+{"id":"ui.shell.top.sel.workspace","kind":"select","act":"workspace.switch","eff":{"type":"api","method":"PATCH","path":"/workspaces/{id}"},"req":["REQ-AR-001"],"values":["ws_a","ws_b"]},
+{"id":"ui.shell.top.sel.language","kind":"select","act":"locale.switch","eff":{"type":"state","key":"locale"},"req":["REQ-LN-001"],"values":["ru","en"]},
+{"id":"ui.shell.top.inp.search","kind":"input","act":"search.global","eff":{"type":"api","method":"GET","path":"/entities"},"req":["REQ-UI-012"]},
+{"id":"ui.shell.top.badge.structural","kind":"button","act":"validation.open.structural","eff":{"type":"panel","key":"validation"},"req":["REQ-VA-001"]},
+{"id":"ui.shell.top.badge.logical","kind":"button","act":"validation.open.logical","eff":{"type":"panel","key":"validation"},"req":["REQ-VA-001"]},
+{"id":"ui.shell.top.badge.constraint","kind":"button","act":"validation.open.constraint","eff":{"type":"panel","key":"validation"},"req":["REQ-VA-001"]},
+{"id":"ui.shell.top.badge.data","kind":"button","act":"validation.open.data","eff":{"type":"panel","key":"validation"},"req":["REQ-VA-001"]},
+{"id":"ui.catalog.btn.new_ws","kind":"button","act":"catalog.new_ws","eff":{"type":"api","method":"GET","path":"/models"},"req":["REQ-UI-020"]},
+{"id":"ui.catalog.btn.refresh","kind":"button","act":"catalog.refresh","eff":{"type":"api","method":"GET","path":"/models"},"req":["REQ-UI-020"]},
+{"id":"ui.catalog.btn.group","kind":"button","act":"catalog.group","eff":{"type":"api","method":"GET","path":"/models"},"req":["REQ-UI-020"]},
+{"id":"ui.catalog.btn.sort","kind":"button","act":"catalog.sort","eff":{"type":"api","method":"GET","path":"/models"},"req":["REQ-UI-020"]},
+{"id":"ui.catalog.btn.multi_select","kind":"button","act":"catalog.multi_select","eff":{"type":"api","method":"GET","path":"/models"},"req":["REQ-UI-020"]},
+{"id":"ui.catalog.btn.collapse_all","kind":"button","act":"catalog.collapse_all","eff":{"type":"api","method":"GET","path":"/models"},"req":["REQ-UI-020"]},
+{"id":"ui.catalog.inp.search","kind":"input","act":"catalog.search","eff":{"type":"api","method":"GET","path":"/models"},"req":["REQ-UI-021"]},
+{"id":"ui.catalog.inp.filter","kind":"input","act":"catalog.filter","eff":{"type":"state","key":"catalog_filter"},"req":["REQ-UI-021"]},
+{"id":"ui.catalog.tree.sections","kind":"tree","act":"catalog.section","eff":{"type":"state","key":"catalog_section"},"req":["REQ-UI-022"],"values":["sources","imported","revisions","native","modules","integrated","user","queries","views","favorites","recent","reports","ai"]},
+{"id":"ui.catalog.tree.node","kind":"treeitem","act":"catalog.open","eff":{"type":"route","to":"/workbench"},"req":["REQ-UI-023"]},
+{"id":"ui.catalog.menu.context","kind":"menu","act":"catalog.ctx","eff":{"type":"api","method":"POST","path":"/operations"},"req":["REQ-UI-024"],"values":["open","compare","rename","delete","export","duplicate","validate","diff","favorite","add_to_module"]},
+{"id":"ui.import.drop.zone","kind":"dropzone","act":"import.add","eff":{"type":"api","method":"POST","path":"/imports","job":true},"req":["REQ-IM-001"]},
+{"id":"ui.import.btn.add_files","kind":"button","act":"import.add_files","eff":{"type":"api","method":"POST","path":"/imports","job":true},"req":["REQ-IM-002"]},
+{"id":"ui.import.btn.add_folder","kind":"button","act":"import.add_folder","eff":{"type":"api","method":"POST","path":"/imports","job":true},"req":["REQ-IM-002"]},
+{"id":"ui.import.btn.add_url","kind":"button","act":"import.add_url","eff":{"type":"api","method":"POST","path":"/imports","job":true},"req":["REQ-IM-002"]},
+{"id":"ui.import.btn.add_git","kind":"button","act":"import.add_git","eff":{"type":"api","method":"POST","path":"/imports","job":true},"req":["REQ-IM-002"]},
+{"id":"ui.import.btn.add_sparql","kind":"button","act":"import.add_sparql","eff":{"type":"api","method":"POST","path":"/imports","job":true},"req":["REQ-IM-002"]},
+{"id":"ui.import.btn.next","kind":"button","act":"import.next","eff":{"type":"state","key":"wizard_step"},"req":["REQ-IM-003"]},
+{"id":"ui.import.btn.back","kind":"button","act":"import.back","eff":{"type":"state","key":"wizard_step"},"req":["REQ-IM-003"]},
+{"id":"ui.import.btn.cancel","kind":"button","act":"import.cancel","eff":{"type":"api","method":"POST","path":"/jobs/{id}/cancel"},"req":["REQ-IM-003"]},
+{"id":"ui.import.btn.start","kind":"button","act":"import.start","eff":{"type":"api","method":"POST","path":"/imports","job":true},"req":["REQ-IM-003"]},
+{"id":"ui.import.tab.steps","kind":"tablist","act":"import.step","eff":{"type":"state","key":"wizard_step"},"req":["REQ-IM-004"],"values":["1","2","3","4","5","6"]},
+{"id":"ui.import.sel.profile","kind":"select","act":"import.profile","eff":{"type":"state","key":"import_profile"},"req":["REQ-IM-005"],"values":["owl2.dl","dtdl.v3","jsonschema.2020-12","csv.tabular","cim.iec61970","integract.v9","uoee.custom"]},
+{"id":"ui.import.sel.format","kind":"select","act":"import.format","eff":{"type":"state","key":"import_format"},"req":["REQ-IM-006"],"values":["auto","rdf.xml","turtle","nt","nq","trig","jsonld","owl.ofn","json","zip"]},
+{"id":"ui.import.sel.model_kind","kind":"select","act":"import.kind","eff":{"type":"state","key":"model_kind"},"req":["REQ-IM-007"],"values":["ontology","schema","vocabulary","information_model","document","corpus"]},
+{"id":"ui.import.chk.options","kind":"checkgroup","act":"import.options","eff":{"type":"state","key":"import_options"},"req":["REQ-IM-008"],"values":["keep_originals","resolve_deps","extract_all","premap","loss_report"]},
+{"id":"ui.import.tbl.detected","kind":"table","act":"import.inspect","eff":{"type":"api","method":"GET","path":"/imports/{id}/inspect"},"req":["REQ-IM-009"]},
+{"id":"ui.import.panel.diagnostics","kind":"panel","act":"import.diagnostics","eff":{"type":"api","method":"GET","path":"/imports/{id}/diagnostics"},"req":["REQ-IM-010"]},
+{"id":"ui.import.btn.show_errors","kind":"button","act":"import.show_errors","eff":{"type":"panel","key":"diagnostics"},"req":["REQ-IM-011"]},
+{"id":"ui.import.btn.show_unknown","kind":"button","act":"import.show_unknown","eff":{"type":"panel","key":"diagnostics"},"req":["REQ-IM-011"]},
+{"id":"ui.import.btn.open_map","kind":"button","act":"import.open_map","eff":{"type":"panel","key":"diagnostics"},"req":["REQ-IM-011"]},
+{"id":"ui.import.btn.compare","kind":"button","act":"import.compare","eff":{"type":"panel","key":"diagnostics"},"req":["REQ-IM-011"]},
+{"id":"ui.import.btn.go_select","kind":"button","act":"import.go_select","eff":{"type":"panel","key":"diagnostics"},"req":["REQ-IM-011"]},
+{"id":"ui.wb.tab.views","kind":"tablist","act":"view.switch","eff":{"type":"view","key":"view"},"req":["REQ-UI-030"],"values":["graph","tree","table","matrix","dual","module","dependency","provenance","validation","mapping","diff"]},
+{"id":"ui.wb.tool.single","kind":"button","act":"selection.single","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.multi","kind":"button","act":"selection.multi","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.rect","kind":"button","act":"selection.rect","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.lasso","kind":"button","act":"selection.lasso","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.expand","kind":"button","act":"selection.expand","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.collapse","kind":"button","act":"selection.collapse","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.focus","kind":"button","act":"selection.focus","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.hide_unselected","kind":"button","act":"selection.hide_unselected","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.keep","kind":"button","act":"selection.keep","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.invert","kind":"button","act":"selection.invert","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.neighbors","kind":"button","act":"selection.neighbors","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.parent","kind":"button","act":"selection.parent","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.children","kind":"button","act":"selection.children","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.deps","kind":"button","act":"selection.deps","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.tool.component","kind":"button","act":"selection.component","eff":{"type":"state","key":"selection"},"req":["REQ-SE-001"]},
+{"id":"ui.wb.menu.select_by","kind":"menu","act":"selection.by","eff":{"type":"state","key":"selection"},"req":["REQ-SE-002"],"values":["by_type","by_namespace","by_relation","by_property","by_query","path","community"]},
+{"id":"ui.wb.act.copy_subgraph","kind":"button","act":"graph.copy_subgraph","eff":{"type":"state","key":"clipboard"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.act.paste_subgraph","kind":"button","act":"graph.paste_subgraph","eff":{"type":"rev","op":"edit.bulk"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.act.create_rel","kind":"button","act":"graph.create_rel","eff":{"type":"rev","op":"edit.relation"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.act.edit_rel","kind":"button","act":"graph.edit_rel","eff":{"type":"rev","op":"edit.relation"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.act.delete_rel","kind":"button","act":"graph.delete_rel","eff":{"type":"rev","op":"edit.delete"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.act.bulk_edit","kind":"button","act":"graph.bulk_edit","eff":{"type":"rev","op":"edit.bulk"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.act.bulk_tag","kind":"button","act":"graph.bulk_tag","eff":{"type":"rev","op":"edit.bulk"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.act.compare_nodes","kind":"button","act":"graph.compare_nodes","eff":{"type":"panel","key":"compare"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.act.pin","kind":"button","act":"graph.pin","eff":{"type":"state","key":"pinned"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.act.auto_layout","kind":"button","act":"graph.auto_layout","eff":{"type":"view","key":"layout"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.act.reset_layout","kind":"button","act":"graph.reset_layout","eff":{"type":"view","key":"layout"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.act.save_view","kind":"button","act":"graph.save_view","eff":{"type":"api","method":"POST","path":"/queries"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.act.extract_selection","kind":"button","act":"graph.extract_selection","eff":{"type":"rev","op":"extract"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.act.delete_selection","kind":"button","act":"graph.delete_selection","eff":{"type":"rev","op":"edit.delete"},"req":["REQ-UI-031"]},
+{"id":"ui.wb.btn.zoom_in","kind":"button","act":"zoom.in","eff":{"type":"view","key":"zoom"},"req":["REQ-UI-032"]},
+{"id":"ui.wb.btn.zoom_out","kind":"button","act":"zoom.out","eff":{"type":"view","key":"zoom"},"req":["REQ-UI-032"]},
+{"id":"ui.wb.btn.zoom_fit","kind":"button","act":"zoom.fit","eff":{"type":"view","key":"zoom"},"req":["REQ-UI-032"]},
+{"id":"ui.wb.sel.zoom_level","kind":"select","act":"zoom.level","eff":{"type":"view","key":"zoom"},"req":["REQ-UI-033"],"values":["global","domain","cluster","entity","property","axiom"]},
+{"id":"ui.wb.sel.lens","kind":"select","act":"lens.switch","eff":{"type":"view","key":"lens"},"req":["REQ-UI-034"],"values":["ontological","logical","data","dependency","provenance","temporal","integration","operational","mathematical"]},
+{"id":"ui.wb.sel.layout","kind":"select","act":"layout.switch","eff":{"type":"view","key":"layout"},"req":["REQ-UI-035"],"values":["hierarchical","radial","force","circular","grid","layered","clustered","dependency","timeline","manual"]},
+{"id":"ui.wb.canvas.minimap","kind":"canvas","act":"minimap.navigate","eff":{"type":"view","key":"viewport"},"req":["REQ-UI-036"]},
+{"id":"ui.wb.chk.effects_off","kind":"toggle","act":"effects.off","eff":{"type":"state","key":"effects"},"req":["REQ-UI-037"]},
+{"id":"ui.wb.chips.filter","kind":"chip","act":"filter.chip","eff":{"type":"view","key":"filter"},"req":["REQ-UI-038"]},
+{"id":"ui.wb.inp.search_within","kind":"input","act":"search.within","eff":{"type":"api","method":"GET","path":"/entities"},"req":["REQ-UI-039"]},
+{"id":"ui.pp.tab.blocks","kind":"tablist","act":"passport.tab","eff":{"type":"state","key":"passport_tab"},"req":["REQ-UI-040"],"values":["identity","definition","properties","relations","logic","dependencies","provenance","integration","validation","history"]},
+{"id":"ui.pp.btn.explain","kind":"button","act":"ai.explain","eff":{"type":"api","method":"POST","path":"/ai/tasks"},"req":["REQ-AI-010"]},
+{"id":"ui.pp.btn.find_similar","kind":"button","act":"ai.find_similar","eff":{"type":"api","method":"POST","path":"/ai/tasks"},"req":["REQ-AI-010"]},
+{"id":"ui.pp.btn.find_deps","kind":"button","act":"ai.find_deps","eff":{"type":"api","method":"POST","path":"/ai/tasks"},"req":["REQ-AI-010"]},
+{"id":"ui.pp.btn.suggest_rel","kind":"button","act":"ai.suggest_rel","eff":{"type":"api","method":"POST","path":"/ai/tasks"},"req":["REQ-AI-010"]},
+{"id":"ui.pp.btn.improve_def","kind":"button","act":"ai.improve_def","eff":{"type":"api","method":"POST","path":"/ai/tasks"},"req":["REQ-AI-010"]},
+{"id":"ui.pp.btn.find_dup","kind":"button","act":"ai.find_dup","eff":{"type":"api","method":"POST","path":"/ai/tasks"},"req":["REQ-AI-010"]},
+{"id":"ui.pp.btn.check_sem","kind":"button","act":"ai.check_sem","eff":{"type":"api","method":"POST","path":"/ai/tasks"},"req":["REQ-AI-010"]},
+{"id":"ui.pp.btn.find_other","kind":"button","act":"ai.find_other","eff":{"type":"api","method":"POST","path":"/ai/tasks"},"req":["REQ-AI-010"]},
+{"id":"ui.pp.btn.gen_tests","kind":"button","act":"ai.gen_tests","eff":{"type":"api","method":"POST","path":"/ai/tasks"},"req":["REQ-AI-010"]},
+{"id":"ui.pp.btn.gen_doc","kind":"button","act":"ai.gen_doc","eff":{"type":"api","method":"POST","path":"/ai/tasks"},"req":["REQ-AI-010"]},
+{"id":"ui.pp.btn.edit","kind":"button","act":"passport.edit","eff":{"type":"state","key":"editing"},"req":["REQ-UI-041"]},
+{"id":"ui.pp.btn.save","kind":"button","act":"passport.save","eff":{"type":"rev","op":"edit.bulk"},"req":["REQ-UI-041"]},
+{"id":"ui.pp.btn.cancel","kind":"button","act":"passport.cancel","eff":{"type":"state","key":"editing"},"req":["REQ-UI-041"]},
+{"id":"ui.pp.link.source_file","kind":"link","act":"provenance.source_file","eff":{"type":"panel","key":"provenance"},"req":["REQ-DF-010"]},
+{"id":"ui.pp.link.native_locator","kind":"link","act":"provenance.native_locator","eff":{"type":"panel","key":"provenance"},"req":["REQ-DF-010"]},
+{"id":"ui.pp.link.operation","kind":"link","act":"provenance.operation","eff":{"type":"panel","key":"provenance"},"req":["REQ-DF-010"]},
+{"id":"ui.ex.acc.panels","kind":"accordion","act":"extraction.panel","eff":{"type":"state","key":"ex_panel"},"req":["REQ-EX-001"],"values":["selected","required_deps","external_refs","excluded","logical_deps","imported","broken_refs","loss_risks"]},
+{"id":"ui.ex.sel.closure_preset","kind":"select","act":"extraction.preset","eff":{"type":"state","key":"closure"},"req":["REQ-EX-002"],"values":["exact","parent","descendant","relation","dependency","logical","import","extended","minimal","custom"]},
+{"id":"ui.ex.chk.closure_ops","kind":"checkgroup","act":"extraction.ops","eff":{"type":"state","key":"closure_ops"},"req":["REQ-EX-003"],"values":["C_exact","C_parent","C_descendant","C_relation","C_dependency","C_logical","C_import","C_custom"]},
+{"id":"ui.ex.sel.guarantee","kind":"select","act":"extraction.guarantee","eff":{"type":"state","key":"guarantee"},"req":["REQ-EX-004"],"values":["G0","G1","G2","G3"]},
+{"id":"ui.ex.sel.boundary_policy","kind":"select","act":"extraction.boundary","eff":{"type":"state","key":"boundary"},"req":["REQ-EX-005"],"values":["include","reference","stub","exclude","require_resolution"]},
+{"id":"ui.ex.inp.depth","kind":"input","act":"extraction.depth","eff":{"type":"state","key":"depth"},"req":["REQ-EX-006"]},
+{"id":"ui.ex.btn.preview","kind":"button","act":"extraction.preview","eff":{"type":"api","method":"POST","path":"/extractions/preview"},"req":["REQ-EX-007"]},
+{"id":"ui.ex.btn.apply","kind":"button","act":"extraction.apply","eff":{"type":"rev","op":"extract"},"req":["REQ-EX-007"]},
+{"id":"ui.ex.btn.cancel","kind":"button","act":"extraction.cancel","eff":{"type":"api","method":"POST","path":"/jobs/{id}/cancel"},"req":["REQ-EX-007"]},
+{"id":"ui.ex.btn.export_module","kind":"button","act":"extraction.export_module","eff":{"type":"dl","kind":"module"},"req":["REQ-EX-007"]},
+{"id":"ui.ex.btn.impact_report","kind":"button","act":"extraction.impact_report","eff":{"type":"panel","key":"impact"},"req":["REQ-EX-007"]},
+{"id":"ui.ex.menu.cluster","kind":"menu","act":"cluster.op","eff":{"type":"rev","op":"extract"},"req":["REQ-EX-008"],"values":["extract","hide","duplicate_to_branch","merge","keep","package","submodel","export_fragment","analyze_deps","ai_review"]},
+{"id":"ui.map.canvas.left","kind":"canvas","act":"mapping.left","eff":{"type":"view","key":"dual_left"},"req":["REQ-MA-001"]},
+{"id":"ui.map.canvas.right","kind":"canvas","act":"mapping.right","eff":{"type":"view","key":"dual_right"},"req":["REQ-MA-001"]},
+{"id":"ui.map.btn.run_cascade","kind":"button","act":"mapping.cascade","eff":{"type":"api","method":"POST","path":"/mappings/candidates","job":true},"req":["REQ-MA-002"]},
+{"id":"ui.map.menu.decision","kind":"menu","act":"mapping.decide","eff":{"type":"api","method":"POST","path":"/mappings/{id}/decision"},"req":["REQ-MA-003"],"values":["accept","reject","defer","split","merge","create_new","keep_a","keep_b","preserve_both"]},
+{"id":"ui.map.tbl.candidates","kind":"table","act":"mapping.select","eff":{"type":"state","key":"mapping_selection"},"req":["REQ-MA-004"]},
+{"id":"ui.map.sel.filter_type","kind":"select","act":"mapping.filter_type","eff":{"type":"view","key":"mapping_filter"},"req":["REQ-MA-005"],"values":["Equivalent","SubClassOf","SuperClassOf","Related","Disjoint","ExactMapping","TransformationMapping","ManualMapping","Unresolved"]},
+{"id":"ui.map.sel.filter_confidence","kind":"select","act":"mapping.filter_conf","eff":{"type":"view","key":"mapping_filter"},"req":["REQ-MA-005"],"values":["all","high","medium","low"]},
+{"id":"ui.map.link.visual_connect","kind":"link","act":"mapping.connect","eff":{"type":"api","method":"POST","path":"/mappings"},"req":["REQ-MA-006"]},
+{"id":"ui.map.btn.explain_candidate","kind":"button","act":"ai.explain_mapping","eff":{"type":"api","method":"POST","path":"/ai/tasks"},"req":["REQ-AI-011"]},
+{"id":"ui.cmp.sel.mode","kind":"select","act":"composition.mode","eff":{"type":"state","key":"cmp_mode"},"req":["REQ-CM-001"],"values":["linked","integrated","normalized_merge","custom_hybrid","overlay"]},
+{"id":"ui.cmp.btn.create_branch","kind":"button","act":"composition.create_branch","eff":{"type":"rev","op":"branch.create"},"req":["REQ-CM-002"]},
+{"id":"ui.cmp.btn.apply_mappings","kind":"button","act":"composition.apply_mappings","eff":{"type":"rev","op":"compose"},"req":["REQ-CM-002"]},
+{"id":"ui.cmp.btn.validate","kind":"button","act":"composition.validate","eff":{"type":"api","method":"POST","path":"/validations","job":true},"req":["REQ-CM-002"]},
+{"id":"ui.cmp.btn.diff","kind":"button","act":"composition.diff","eff":{"type":"api","method":"GET","path":"/diff"},"req":["REQ-CM-002"]},
+{"id":"ui.cmp.btn.publish","kind":"button","act":"composition.publish","eff":{"type":"rev","op":"compose"},"req":["REQ-CM-002"]},
+{"id":"ui.cmp.btn.discard","kind":"button","act":"composition.discard","eff":{"type":"rev","op":"rollback"},"req":["REQ-CM-002"]},
+{"id":"ui.cmp.tab.sandbox","kind":"tablist","act":"composition.artifact","eff":{"type":"state","key":"cmp_tab"},"req":["REQ-CM-003"],"values":["snapshot","mapping_set","transformations","result","loss","conflicts","reasoner","shacl","regression"]},
+{"id":"ui.cmp.btn.score_detail","kind":"button","act":"composition.score","eff":{"type":"panel","key":"score"},"req":["REQ-CM-004"]},
+{"id":"ui.val.btn.run_all","kind":"button","act":"validation.run_all","eff":{"type":"api","method":"POST","path":"/validations","job":true},"req":["REQ-VA-002"]},
+{"id":"ui.val.btn.run_level","kind":"button","act":"validation.run_level","eff":{"type":"api","method":"POST","path":"/validations","job":true},"req":["REQ-VA-002"]},
+{"id":"ui.val.btn.export_report","kind":"button","act":"validation.export_report","eff":{"type":"dl","kind":"validation"},"req":["REQ-VA-002"]},
+{"id":"ui.val.tab.labs","kind":"tablist","act":"validation.lab","eff":{"type":"state","key":"val_lab"},"req":["REQ-VA-003"],"values":["syntax","structure","logic","constraint","mapping","data","query","regression","performance","interop"]},
+{"id":"ui.val.tbl.findings","kind":"table","act":"validation.select","eff":{"type":"state","key":"val_selection"},"req":["REQ-VA-004"]},
+{"id":"ui.val.btn.goto_element","kind":"button","act":"validation.goto_element","eff":{"type":"route","to":"/workbench"},"req":["REQ-VA-005"]},
+{"id":"ui.val.btn.explain_error","kind":"button","act":"validation.explain_error","eff":{"type":"api","method":"POST","path":"/ai/tasks"},"req":["REQ-VA-005"]},
+{"id":"ui.val.btn.gen_tests","kind":"button","act":"validation.gen_tests","eff":{"type":"api","method":"POST","path":"/queries"},"req":["REQ-VA-005"]},
+{"id":"ui.val.btn.counterexample","kind":"button","act":"validation.counterexample","eff":{"type":"api","method":"POST","path":"/validations/counterexample"},"req":["REQ-VA-005"]},
+{"id":"ui.val.btn.mutation","kind":"button","act":"validation.mutation","eff":{"type":"api","method":"POST","path":"/validations/mutation","job":true},"req":["REQ-VA-005"]},
+{"id":"ui.val.link.profile","kind":"link","act":"validation.profile","eff":{"type":"panel","key":"capability"},"req":["REQ-VA-006"]},
+{"id":"ui.diff.sel.left","kind":"select","act":"diff.left","eff":{"type":"api","method":"GET","path":"/diff"},"req":["REQ-DF-001"],"values":["rev_a","rev_b"]},
+{"id":"ui.diff.sel.right","kind":"select","act":"diff.right","eff":{"type":"api","method":"GET","path":"/diff"},"req":["REQ-DF-001"],"values":["rev_a","rev_b"]},
+{"id":"ui.diff.tab.views","kind":"tablist","act":"diff.view","eff":{"type":"view","key":"diff_view"},"req":["REQ-DF-002"],"values":["graph","table","report"]},
+{"id":"ui.diff.sel.change_type","kind":"select","act":"diff.filter","eff":{"type":"view","key":"diff_filter"},"req":["REQ-DF-003"],"values":["added","removed","renamed","type_changed","property_changed","relation_changed","axiom_changed","constraint_changed","import_changed","namespace_changed","dependency_changed","consequence_delta"]},
+{"id":"ui.diff.btn.restore","kind":"button","act":"diff.restore","eff":{"type":"rev","op":"rollback"},"req":["REQ-DF-004"]},
+{"id":"ui.diff.btn.compare_branches","kind":"button","act":"diff.compare_branches","eff":{"type":"api","method":"GET","path":"/diff"},"req":["REQ-DF-004"]},
+{"id":"ui.diff.btn.export","kind":"button","act":"diff.export","eff":{"type":"dl","kind":"diff"},"req":["REQ-DF-004"]},
+{"id":"ui.ai.list.proposals","kind":"list","act":"ai.select","eff":{"type":"state","key":"ai_selection"},"req":["REQ-AI-002"]},
+{"id":"ui.ai.btn.approve","kind":"button","act":"ai.approve","eff":{"type":"api","method":"POST","path":"/ai/tasks/{id}/approve"},"req":["REQ-AI-003"]},
+{"id":"ui.ai.btn.reject","kind":"button","act":"ai.reject","eff":{"type":"api","method":"POST","path":"/ai/tasks/{id}/reject"},"req":["REQ-AI-003"]},
+{"id":"ui.ai.btn.explain","kind":"button","act":"ai.explain","eff":{"type":"panel","key":"ai_explain"},"req":["REQ-AI-003"]},
+{"id":"ui.ai.btn.rerun","kind":"button","act":"ai.rerun","eff":{"type":"api","method":"POST","path":"/ai/tasks"},"req":["REQ-AI-003"]},
+{"id":"ui.ai.row.ledger","kind":"table","act":"ai.ledger","eff":{"type":"api","method":"GET","path":"/ai/tasks"},"req":["REQ-AI-004"]},
+{"id":"ui.ai.sel.mode","kind":"select","act":"ai.mode","eff":{"type":"state","key":"ai_mode"},"req":["REQ-AI-005"],"values":["passive","advisory","autonomous"]},
+{"id":"ui.ai.link.engine","kind":"link","act":"ai.engine","eff":{"type":"panel","key":"capability"},"req":["REQ-AI-006"]},
+{"id":"ui.tl.row.operation","kind":"table","act":"operation.open","eff":{"type":"panel","key":"operation"},"req":["REQ-OP-001"]},
+{"id":"ui.tl.btn.undo","kind":"button","act":"operation.undo","eff":{"type":"api","method":"POST","path":"/operations/undo"},"req":["REQ-OP-002"]},
+{"id":"ui.tl.btn.redo","kind":"button","act":"operation.redo","eff":{"type":"api","method":"POST","path":"/operations/redo"},"req":["REQ-OP-002"]},
+{"id":"ui.tl.btn.rollback","kind":"button","act":"operation.rollback","eff":{"type":"rev","op":"rollback"},"req":["REQ-OP-002"]},
+{"id":"ui.tl.btn.snapshot","kind":"button","act":"operation.snapshot","eff":{"type":"rev","op":"snapshot"},"req":["REQ-OP-002"]},
+{"id":"ui.tl.btn.branch","kind":"button","act":"operation.branch","eff":{"type":"rev","op":"branch.create"},"req":["REQ-OP-002"]},
+{"id":"ui.tl.btn.restore","kind":"button","act":"operation.restore","eff":{"type":"rev","op":"rollback"},"req":["REQ-OP-002"]},
+{"id":"ui.tl.btn.job_cancel","kind":"button","act":"job.cancel","eff":{"type":"api","method":"POST","path":"/jobs/{id}/cancel"},"req":["REQ-AP-001"]},
+{"id":"ui.set.sel.theme","kind":"select","act":"settings.theme","eff":{"type":"state","key":"theme"},"req":["REQ-UI-091"],"values":["dark","dawn","paper","contrast"]},
+{"id":"ui.set.sel.mode","kind":"select","act":"settings.mode","eff":{"type":"state","key":"ui_mode"},"req":["REQ-UI-092"],"values":["compact","spatial"]},
+{"id":"ui.set.sel.language","kind":"select","act":"settings.language","eff":{"type":"state","key":"locale"},"req":["REQ-LN-002"],"values":["ru","en"]},
+{"id":"ui.set.inp.llm_key","kind":"input","act":"settings.llm","eff":{"type":"state","key":"llm_key"},"req":["REQ-AI-007"]},
+{"id":"ui.set.inp.allowlist","kind":"input","act":"settings.allowlist","eff":{"type":"state","key":"allowlist"},"req":["REQ-NF-001"]},
+{"id":"ui.set.chk.effects","kind":"toggle","act":"settings.effects","eff":{"type":"state","key":"effects"},"req":["REQ-UI-093"]},
+{"id":"ui.set.chk.telemetry","kind":"toggle","act":"settings.telemetry","eff":{"type":"state","key":"telemetry"},"req":["REQ-UI-093"]},
+{"id":"ui.set.chk.hints","kind":"toggle","act":"settings.hints","eff":{"type":"state","key":"hints"},"req":["REQ-HP-008"]},
+{"id":"ui.set.btn.save","kind":"button","act":"settings.save","eff":{"type":"state","key":"settings"},"req":["REQ-UI-094"]},
+{"id":"ui.set.btn.reset","kind":"button","act":"settings.reset","eff":{"type":"state","key":"settings"},"req":["REQ-UI-094"]},
+{"id":"ui.hp.inp.search","kind":"input","act":"help.search","eff":{"type":"api","method":"GET","path":"/help/search"},"req":["REQ-HP-001"]},
+{"id":"ui.hp.tree.sections","kind":"tree","act":"help.section","eff":{"type":"route","to":"/help"},"req":["REQ-HP-003"],"values":["quickstart","scenarios","operations","glossary","formats","validation","shortcuts","faq","limits"]},
+{"id":"ui.hp.btn.open_article","kind":"button","act":"help.article","eff":{"type":"route","to":"/help/{id}"},"req":["REQ-HP-004"]},
+{"id":"ui.hp.btn.start_tour","kind":"button","act":"help.tour","eff":{"type":"state","key":"tour"},"req":["REQ-HP-010"]},
+{"id":"ui.hp.btn.copy_example","kind":"button","act":"help.copy","eff":{"type":"state","key":"clipboard"},"req":["REQ-HP-005"]},
+{"id":"ui.hp.btn.run_example","kind":"button","act":"help.run_example","eff":{"type":"api","method":"POST","path":"/help/examples/{id}/run"},"req":["REQ-HP-006"]},
+{"id":"ui.hp.tab.quick","kind":"tablist","act":"help.quick","eff":{"type":"state","key":"help_tab"},"req":["REQ-HP-007"],"values":["glossary","faq","shortcuts"]},
+{"id":"ui.hp.chk.hints_toggle","kind":"toggle","act":"help.hints","eff":{"type":"state","key":"hints"},"req":["REQ-HP-008"]},
+{"id":"ui.hp.link.external_doc","kind":"link","act":"help.external","eff":{"type":"panel","key":"help"},"req":["REQ-HP-009"]},
+{"id":"ui.hp.btn.report_issue","kind":"button","act":"help.feedback","eff":{"type":"api","method":"POST","path":"/help/feedback"},"req":["REQ-HP-011"]}
+]}
+```
+---
+# ФАЙЛ 3 · `Makefile`
+> Рецепты — **табуляция**, не пробелы. Проверено `make -n`.
+
+```make
+SHELL := /bin/bash
+.SHELLFLAGS := -eu -o pipefail -c
+.DELETE_ON_ERROR:
+.DEFAULT_GOAL := help
+MS ?= M0
+PY ?= python3
+NPM ?= npm
+BACK := backend
+FRONT := frontend
+TS := $(shell date -u +%Y%m%dT%H%M%SZ)
+NEXT = $(shell python3 -c "import json;print(json.load(open('.agent/state.json'))['next'])")
+MS_STATE = $(shell python3 -c "import json;print(json.load(open('.agent/state.json'))['milestone'])")
+export UOEE_LOCALE := ru
+export PYTHONHASHSEED := 42
+
+.PHONY: help bootstrap dev run migrate seed fixtures test lint types arch sec perf semantic mutation ui i18n help-check traceability ui-registry anti-stub gates checkpoint bundle resume clean
+
+help: ## список целей
+	@grep -E '^[a-z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n",$$1,$$2}'
+
+bootstrap: ## зависимости, БД, хуки
+	$(PY) -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
+	cd $(FRONT) && $(NPM) ci
+	$(PY) -m pre_commit install
+	$(MAKE) migrate
+
+dev: ## backend + frontend в режиме разработки
+	docker compose up -d db store
+	. .venv/bin/activate && uvicorn backend.api.main:app --reload &
+	cd $(FRONT) && $(NPM) run dev
+
+run: ## production-запуск
+	docker compose up --build -d
+
+migrate: ## миграции + проверка дрейфа
+	. .venv/bin/activate && alembic upgrade head && alembic check
+
+seed: ## демонстрационный набор реальных моделей
+	. .venv/bin/activate && $(PY) -m backend.tools.seed_demo
+
+fixtures: ## детерминированные наборы 1k/10k/100k/1M
+	. .venv/bin/activate && $(PY) tools/gen_fixtures.py --seed 42 --sizes 1000,10000,100000,1000000
+
+test: ## T0–T4
+	. .venv/bin/activate && pytest tests/unit tests/contract tests/property tests/golden tests/integration --cov=$(BACK) --cov-branch --cov-report=xml
+	cd $(FRONT) && $(NPM) run test -- --coverage
+
+lint: ## L3+L5+L6
+	. .venv/bin/activate && ruff check . && ruff format --check . && radon cc -n B $(BACK) && interrogate -f 95 $(BACK)
+	cd $(FRONT) && $(NPM) run lint && npx knip
+
+types: ## L2
+	. .venv/bin/activate && mypy --strict $(BACK)
+	cd $(FRONT) && npx tsc --noEmit
+
+arch: ## L1
+	. .venv/bin/activate && lint-imports
+	cd $(FRONT) && npx depcruise --config .dependency-cruiser.js src
+
+sec: ## L4 + T8
+	. .venv/bin/activate && bandit -ll -r $(BACK) && semgrep --config semgrep --error && pip-audit
+	cd $(FRONT) && $(NPM) audit --audit-level=high
+	gitleaks detect --no-banner --redact
+	. .venv/bin/activate && pytest tests/security
+
+perf: ## T7 бюджеты
+	$(MAKE) fixtures
+	. .venv/bin/activate && pytest tests/perf --benchmark-json=ci/perf.json && $(PY) tools/perf_gate.py ci/perf.json docs/budgets.yaml
+
+semantic: ## T5 сохранность смысла + детерминизм
+	. .venv/bin/activate && pytest tests/semantic tests/migration && $(PY) tools/determinism_check.py
+
+mutation: ## T9 качество тестов
+	. .venv/bin/activate && $(PY) tools/mutation_gate.py --min-core 80 --min-rest 75
+	cd $(FRONT) && npx stryker run && $(PY) ../tools/mutation_gate.py --frontend --min 70
+
+ui: ## T6+L9 прокликивание 100% реестра и всех values
+	cd $(FRONT) && npx playwright test e2e/crawler.spec.ts e2e/screens e2e/a11y.spec.ts
+	$(PY) tools/ui_registry_check.py --coverage 1.0 --values-coverage 1.0
+
+i18n: ## L10 русская локализация
+	$(PY) tools/i18n_check.py --default ru --coverage 1.0 --no-hardcoded --cyrillic-hotkeys
+
+help-check: ## L11 справка и подсказки
+	$(PY) tools/help_check.py --ui-coverage 1.0 --errors-coverage 1.0 --examples-executed
+
+traceability: ## 697/697 + REQ
+	$(PY) tools/traceability.py --registry UOEE_registry.json --map docs/traceability.csv --require-all
+
+ui-registry: ## реестр == код
+	$(PY) tools/ui_registry_check.py --extract --diff contracts/ui-registry.json
+
+anti-stub: ## AST-01..AST-17
+	$(PY) tools/anti_stub.py $(BACK) $(FRONT)/src
+
+gates: ## все гейты вехи MS
+	bash ci/gates.sh --ms $(MS)
+
+g0: ; @bash ci/gates.sh --gate G0
+g1: ; @bash ci/gates.sh --gate G1
+g2: ; @bash ci/gates.sh --gate G2
+g3: ; @bash ci/gates.sh --gate G3
+g4: ; @bash ci/gates.sh --gate G4
+g5: ; @bash ci/gates.sh --gate G5
+g6: ; @bash ci/gates.sh --gate G6
+g7: ; @bash ci/gates.sh --gate G7
+g8: ; @bash ci/gates.sh --gate G8
+g9: ; @bash ci/gates.sh --gate G9
+g10: ; @bash ci/gates.sh --gate G10
+g11: ; @bash ci/gates.sh --gate G11
+g12: ; @bash ci/gates.sh --gate G12
+
+checkpoint: ## WIP-коммит + push (защита от падения песочницы)
+	git add -A
+	git commit -m "checkpoint($(NEXT)): partial [WIP-SAFE]" || true
+	git push -u origin HEAD
+
+bundle: ## автономная копия всей истории
+	mkdir -p .agent/checkpoints && git bundle create .agent/checkpoints/uoee-$(TS).bundle --all
+
+resume: ## восстановление после сбоя песочницы
+	cat .agent/state.json && $(MAKE) bootstrap && bash ci/gates.sh --ms $(MS_STATE)
+
+clean:
+	rm -rf .pytest_cache .mypy_cache coverage $(FRONT)/dist $(FRONT)/playwright-report
+```
+
+---
+
+# ФАЙЛ 4 · `ci/gates.sh`
+
+```bash
+#!/usr/bin/env bash
+# UOEE Gate Runner. Fail-closed: любой красный гейт => веха не закрыта.
+set -euo pipefail
+MS=""; ONE=""; ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; cd "$ROOT"
+while [[ $# -gt 0 ]]; do case "$1" in
+  --ms) MS="$2"; shift 2;; --gate) ONE="$2"; shift 2;;
+  *) echo "неизвестный аргумент: $1" >&2; exit 2;; esac; done
+STAMP="$(date -u +%Y%m%dT%H%M%SZ)"; OUT="ci/run-$STAMP.json"; LOGDIR="ci/logs/$STAMP"; mkdir -p "$LOGDIR"
+declare -A MATRIX=(
+ [M0]="G0 G1 G2 G3 G4" [M1]="G0 G1 G2 G3 G4 G5 G6 G7"
+ [M2]="G0 G1 G2 G3 G4 G5 G6 G7 G8 G10" [M3]="G0 G1 G2 G3 G4 G5 G6 G7 G8 G10"
+ [M4]="G0 G1 G2 G3 G4 G5 G6 G7 G8 G10 G11" [M5]="G0 G1 G2 G3 G4 G5 G6 G7 G8 G10 G11"
+ [M6]="G0 G1 G2 G3 G4 G5 G6 G7 G8 G10 G11" [M7]="G0 G1 G2 G3 G4 G5 G6 G7 G8 G9 G10 G11"
+ [M8]="G0 G1 G2 G3 G4 G5 G6 G7 G8 G9 G10 G11 G12")
+if [[ -n "$ONE" ]]; then LIST="$ONE"; else LIST="${MATRIX[${MS:-M0}]}"; fi
+run(){ case "$1" in
+ G0) make traceability ui-registry anti-stub i18n help-check && python3 tools/spec_conformance.py && git diff --quiet && git diff --cached --quiet;;
+ G1) make bootstrap && (cd frontend && npm run build) && make migrate;;
+ G2) make lint && python3 tools/thresholds_guard.py;;
+ G3) make types;;
+ G4) make arch;;
+ G5) make test && python3 tools/coverage_gate.py;;
+ G6) pytest tests/integration -k operations;;
+ G7) make ui;;
+ G8) make sec;;
+ G9) make perf;;
+ G10) make semantic;;
+ G11) make mutation;;
+ G12) python3 tools/dod_gate.py --require 36 && git log -1 --pretty=%H;;
+ *) echo "нет такого гейта: $1" >&2; return 2;; esac; }
+declare -a RESULTS=(); FAILED=0
+for g in $LIST; do
+  s=$(date +%s); log="$LOGDIR/$g.log"; st="GREEN"
+  echo "=== $g START ==="
+  if ! run "$g" >"$log" 2>&1; then st="RED"; FAILED=$((FAILED+1)); fi
+  d=$(( $(date +%s) - s ))
+  echo "=== $g $st (${d}s) ==="; [[ "$st" == "RED" ]] && tail -n 40 "$log"
+  RESULTS+=("{\"gate\":\"$g\",\"status\":\"$st\",\"seconds\":$d,\"log\":\"$log\"}")
+done
+printf '{"ts":"%s","milestone":"%s","failed":%d,"gates":[%s]}\n' \
+  "$STAMP" "${MS:-single}" "$FAILED" "$(IFS=,; echo "${RESULTS[*]}")" > "$OUT"
+python3 -c "import json,sys;json.load(open('$OUT'))"
+echo "отчёт: $OUT"
+if [[ "$FAILED" -gt 0 ]]; then echo "ГЕЙТЫ КРАСНЫЕ: $FAILED. Веха НЕ закрыта."; exit 1; fi
+echo "ВСЕ ГЕЙТЫ ЗЕЛЁНЫЕ"
+```
+---
+---
+# ЧАСТЬ C. ДОПОЛНЕНИЕ К ТЗ v1.1 — РУССКИЙ ЯЗЫК И СИСТЕМА ПОМОЩИ
+> Приоритет: **равен основному ТЗ**. При конфликте — побеждает это дополнение.
+> Новые решения: D-23…D-32. Новые области REQ: `LN` (локализация), `HP` (помощь).
+> DoD-30 → **DoD-36**. Линтеры L0–L9 → **L0–L11**. Экранов 13 → **14** (Help Center).
+## 25. Русский язык — язык продукта (REQ-LN-001…012)
+### 25.1 Принцип разделения языков
+| Слой | Язык | Правило |
+|---|---|---|
+| Интерфейс, справка, диагностика, отчёты, письма | **русский** | обязателен, приёмка только в `ru` |
+| Идентификаторы кода, API, БД, ключи i18n, IR-типы, коды ошибок | английский | **не переводить никогда** |
+| Доменные термины | RU + EN в скобках при первом появлении | «Класс (Class)», «Замыкание (Closure)» |
+| Вторая локаль `en` | поддерживается архитектурно | не блокирует релиз, но не должна ломать сборку |
+`ru` — локаль по умолчанию при первом запуске, без выбора пользователя. Определение по браузеру **не переопределяет** `ru`.
+### 25.2 Архитектура i18n
+```
+frontend/src/i18n/
+├─ index.ts                 # ICU MessageFormat, lazy-load по namespace
+├─ ru/{common,shell,catalog,import,workbench,passport,extraction,mapping,
+│      composition,validation,diff,ai,timeline,settings,help,errors,glossary,tour}.json
+└─ en/…                     # та же структура, ключ в ключ
+```
+- Формат сообщений — **ICU MessageFormat**: плюрализация ru (`one/few/many/other`), выбор по числу/полу/статусу. Пример:
+  `"extraction.preview.count": "{n, plural, one {# элемент} few {# элемента} many {# элементов} other {# элемента}}"`.
+- Числа — `Intl.NumberFormat('ru-RU')` (неразрывный пробел-разделитель, запятая-десятичная).
+- Даты — `Intl.DateTimeFormat('ru-RU', {dateStyle:'short', timeStyle:'short'})`, часовой пояс пользователя.
+- Сортировка — `Intl.Collator('ru', {sensitivity:'base', numeric:true})`; **ё сортируется как е**.
+- Загрузка: initial-бандл содержит только `common`+`shell`; остальные namespace — лениво.
+### 25.3 Запрет хардкода (машинная проверка)
+- ESLint `i18next/no-literal-string` (уровень error) для JSX и строк в `src/`.
+- Новый детектор **AST-17**: любая кириллица в `frontend/src/**` вне файлов `i18n/ru/**` → красный G0.
+- Backend: пользовательские сообщения **только** из `contracts/errors.yaml` → поле `message_ru`; детектор AST-18 ловит русские строки в Python вне каталога локалей.
+- Ключи i18n: `screen.zone.element[.state]`, плоские, без конкатенации в рантайме (динамические ключи запрещены — иначе coverage не посчитать).
+### 25.4 Горячие клавиши в русской раскладке (критично)
+Привязка **по `event.code`** (`KeyF`, `KeyR`, `KeyS`, `Digit1`), а не по `event.key`. Иначе в раскладке ЙЦУКЕН `f`→`а` и半数 шорткатов умрёт.
+Обязательные: `Ctrl+K` палитра, `F1` справка, `Esc` закрыть/снять выделение, `Ctrl+Z/Ctrl+Shift+Z` undo/redo, `Ctrl+S` снимок, `Ctrl+F` поиск, `Alt+←/→` история, `Space` предпросмотр операции.
+Тест `e2e/a11y.spec.ts::cyrillic_hotkeys`: переключить раскладку на `ru-RU`, прогнать **все 20** шорткатов, каждый обязан сработать.
+### 25.5 Поиск, понимающий русский
+- Нормализация: NFKC → casefold → `ё→е`, `й→и` (для поиска, не для отображения), схлопывание пробелов/дефисов.
+- PostgreSQL: `pg_trgm` + русский стеммер (`russian` config) для `preferred_label`, `description`, `alternative_labels`.
+- Транслитерация латиница↔кириллица: запрос `transformer` находит «Трансформатор», и наоборот.
+- Морфология: «трансформатор» → «Трансформаторы», «трансформатора».
+- Тест: 30 пар запрос/ожидание, включая смешанные RU/EN и опечатки (trigram ≥0.3).
+### 25.6 Единый глоссарий (обязателен, фиксируется в `contracts/glossary.json`)
+| EN | RU (единственный допустимый перевод) |
+|---|---|
+| Entity / Element | **элемент** (не «сущность», не «объект») |
+| Class | класс |
+| Individual | экземпляр |
+| Concept | концепт |
+| Property | свойство |
+| Relation | отношение |
+| Axiom | аксиома |
+| Constraint | ограничение |
+| Shape | форма валидации |
+| Mapping | соответствие |
+| Closure | замыкание |
+| Boundary Node | граничный узел |
+| Extraction | извлечение |
+| Composition | композиция |
+| Revision | ревизия |
+| Snapshot | снимок |
+| Provenance | происхождение |
+| Loss Report | отчёт о потерях |
+| Lens | линза |
+| Passport | паспорт |
+| Workspace | рабочее пространство |
+| Guarantee level | уровень сохранности |
+Линт: термин из UI, отсутствующий в глоссарии, или запрещённый синоним → красный G0.
+### 25.7 Длина строк и вёрстка
+RU в среднем на **15–25 %** длиннее EN. Обязательны:
+- тест переполнения: ни один элемент реестра не имеет `scrollWidth > clientWidth` при `ru`;
+- visual-regression снимки **в ru** для 14 экранов × 2 режима;
+- псевдолокаль `[!! … !!]` (+30 % длины) для поиска непрокрытых строк.
+### 25.8 Гейт L10 (`make i18n`, входит в G0)
+`coverage=1.0` (все ключи ru непустые) · `0 missing` · `0 orphan` · `0 hardcoded` · `0 overflow` · `cyrillic_hotkeys=20/20` · `glossary_violations=0`.
+
+---
+## 26. Система помощи: «сразу понятно, как работать» (REQ-HP-001…014)
+### 26.1 Восемь слоёв помощи — все обязательны
+| № | Слой | Что даёт | Триггер |
+|---|---|---|---|
+| 1 | **Тултип** | название, что произойдёт, шорткат, предупреждение о мутации | hover 400 мс / focus |
+| 2 | **Контекстная справка** | статья о текущем экране/элементе справа, без ухода с экрана | `F1` или кнопка «?» |
+| 3 | **Help Center** (14-й экран) | 9 разделов, поиск, примеры | `/help`, кнопка в шапке |
+| 4 | **Интерактивный тур** | 8 шагов первого сквозного цикла | первый запуск / кнопка «Тур» |
+| 5 | **Пустые состояния** | «Здесь пока пусто. Вот что сделать дальше» + одна целевая кнопка | 14 экранов |
+| 6 | **Тренер операций** | preview объясняет по-русски: что будет, что потеряется, как отменить | любой preview |
+| 7 | **Объяснитель ошибок** | статья на каждый код `UOEE-Exxxx` | клик по диагностике |
+| 8 | **Палитра «Как сделать…»** | поиск по намерению, а не по названию функции | `Ctrl+K`, ввод «как извлечь часть» |
+### 26.2 Контракт подсказки (`contracts/help-manifest.json`)
+Каждый из **191** элементов реестра обязан иметь запись:
+```json
+{"help_id":"help.extraction.apply",
+ "title_ru":"Применить извлечение",
+ "what_ru":"Создаёт самостоятельный модуль из выбранных элементов и их обязательных зависимостей.",
+ "how_ru":"Сначала нажмите «Предпросмотр», проверьте отчёт о потерях, затем применяйте.",
+ "hotkey":"Space — предпросмотр",
+ "effect_kind":"rev",
+ "warning_ru":"Создаёт новую ревизию. Отменяется через Ctrl+Z или «Откат» в журнале операций.",
+ "learn_more":"help.operations.extract",
+ "example_id":"ex.extract_transformers"}
+```
+Правило: `effect_kind ∈ {rev, api с мутацией}` ⇒ `warning_ru` **обязателен**. Отсутствие — красный G0.
+### 26.3 Help Center — 9 разделов (совпадают с `values` в реестре)
+`quickstart` (7 шагов до первого результата) · `scenarios` (12 сценариев FDE из S2, каждый — пошагово с кнопками-ссылками) · `operations` (11 операций конвейера) · `glossary` (60 терминов RU↔EN) · `formats` (что поддерживается честно, с capability-таблицей) · `validation` (что означает каждый уровень и каждая ошибка) · `shortcuts` (все 20, с указанием раскладки) · `faq` (≥30 вопросов) · `limits` (известные ограничения, профили reasoner, downgrade G2→G1).
+### 26.4 Тур (8 шагов)
+Импорт файла → каталог → граф → паспорт → выделение (лассо) → извлечение с замыканием → валидация (4 бейджа) → экспорт.
+Свойства: пропускаемый, возобновляемый, не блокирует работу, состояние в `localStorage` (разрешено — UI-настройка), кнопка «Показать на демо-данных» запускает безопасную песочницу.
+### 26.5 Проверяемая справка — ключевое решение (D-29)
+Примеры в статьях помечаются блоком ```` ```uoee-example id=ex.extract_transformers ```` и **исполняются как тесты**: `POST /help/examples/{id}/run` прогоняет пример в изолированной песочнице на вендоренных фикстурах и сверяет результат с ожидаемым.
+Следствие: **справка физически не может устареть** — при изменении поведения пример падает и гейт G0 краснеет. Это перенос принципа «никаких мёртвых кнопок» на документацию.
+### 26.6 Объяснитель ошибок
+Каждый код из `contracts/errors.yaml` (≥60) обязан иметь статью:
+`что случилось` / `почему это произошло` / `что делать (1–3 шага)` / `пример` / `связанные операции`.
+Диагностика в UI показывает: код + `message_ru` + кнопка «Почему?» → эта статья. Гейт: `errors_coverage = 1.0`.
+### 26.7 Тренер операций
+Любой preview обязан содержать три RU-блока: **«Что произойдёт»**, **«Что будет потеряно»** (из LossReport, с ссылками на элементы), **«Как отменить»**. Кнопка «Применить» неактивна, пока блоки не отрендерены — это проверяется E2E.
+### 26.8 Гейт L11 (`make help-check`, входит в G0)
+`ui_help_coverage = 191/191` · `errors_coverage = 60/60` · `operations_coverage = 11/11` · `ir_types_coverage = 32/32` · `examples_executed = 100 %` · `tour_steps = 8` · `empty_states = 14/14` · `glossary_terms ≥ 60`.
+
+---
+## 27. Новые задачи (добавить в backlog §23, исполнять в указанной вехе)
+| ID | Веха | Задача |
+|---|---|---|
+| T-123 | M0 | i18n-каркас: ICU, ru/en, lazy namespaces, `Intl`-хелперы |
+| T-124 | M0 | `contracts/glossary.json` (60 терминов) + линт-правило |
+| T-125 | M0 | `tools/i18n_check.py` + ESLint no-literal-string + AST-17/18 |
+| T-126 | M0 | `contracts/help-manifest.json` + `tools/help_check.py` |
+| T-127 | M0 | Help Center: маршрут, каркас, поиск, 9 разделов-заглушек с обязательным заполнением по вехам |
+| T-128 | M1 | Хоткеи по `event.code`, карта 20 шорткатов, тест кириллической раскладки |
+| T-129 | M1 | Тултипы для всех элементов M1 + warning для мутаций |
+| T-130 | M1 | Пустые состояния 14 экранов (текст + целевое действие) |
+| T-131 | M1 | RU-поиск: нормализация ё/й, транслит, pg_trgm + russian stemmer |
+| T-132 | M2 | Статьи: форматы, capability, уровни валидации; объяснитель первых 30 кодов |
+| T-133 | M2 | F1-панель контекстной справки + связка «диагностика → статья» |
+| T-134 | M3 | Статьи по всем адаптерам, «честный род модели», примеры импорта |
+| T-135 | M4 | Тренер операций: 3 RU-блока в каждом preview; статьи по 4 осям извлечения и G0–G3 |
+| T-136 | M4 | Исполняемые примеры справки (`/help/examples/{id}/run`) + 10 примеров |
+| T-137 | M5 | Статьи: сопоставление, 12 конфликтов, режимы композиции; примеры CIM+DTDL |
+| T-138 | M6 | Статьи: 8 AI-функций, режимы, ledger, «почему ИИ не применил сам» |
+| T-139 | M7 | Тур из 8 шагов на демо-данных; сценарии FDE 1–12 в справке |
+| T-140 | M7 | Псевдолокализация, тест переполнения, visual-regression в ru |
+| T-141 | M7 | Объяснитель всех ≥60 кодов ошибок; FAQ ≥30 |
+| T-142 | M8 | Полный прогон L10/L11, DoD-36, RU-экспорт отчётов (HTML/MD/PDF) |
+Правило прежнее: **каждая задача = код + тесты + справка + traceability + commit + push + зелёные гейты**.
+## 28. DoD-36 (к прежним 30 добавляются)
+31. `ru` — локаль по умолчанию, покрытие ключей 100 %, хардкода 0.
+32. Все 20 горячих клавиш работают в русской раскладке (тест).
+33. 191/191 элементов имеют тултип; у мутаций есть предупреждение.
+34. Help Center: 9 разделов заполнены, ≥60 терминов глоссария, ≥30 FAQ.
+35. 100 % кодов ошибок и 11 операций имеют статью «что делать».
+36. Все примеры справки исполняются и проходят; тур из 8 шагов проходим end-to-end.
+## 29. Дополнительные бюджеты
+| Метрика | Бюджет |
+|---|---|
+| Открытие F1-панели | ≤150 мс |
+| Поиск по справке p95 | ≤200 мс |
+| i18n-бандл на namespace (gzip) | ≤60 КБ |
+| Задержка тултипа | 400 мс (настраиваемо, отключаемо) |
+| Переполнение текста в `ru` | 0 элементов |
+## 30. Что загрузить агенту (порядок важен)
+1. **ТЗ v1.0** (Часть B прошлого сообщения) — единственный источник истины.
+2. **Это дополнение v1.1** — язык и справка, равный приоритет.
+3. `contracts/ir.schema.json` — файл 1.
+4. `contracts/ui-registry.json` — файл 2.
+5. `Makefile` + `ci/gates.sh` — файлы 3 и 4.
+6. `UOEE_registry.json` — для Traceability Gate (697/697).
+7. `index.2.html` (INTEGRACT v9) — UX-референс **и** обязательный фикстур Test J.
+
+`UOEE_master_spec.docx` **не загружать** (дефекты K-01…K-18).
+
+Первая команда агента: `make bootstrap && make gates MS=M0`. Дальше — цикл §0.2 без остановок до DoD-36.

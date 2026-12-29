@@ -1,0 +1,34 @@
+{
+ "queries": [
+  {
+   "id": "q01",
+   "label": "классы",
+   "language": "sparql",
+   "body": "SELECT ?s WHERE { ?s a <http://www.w3.org/2002/07/owl#Class> } ORDER BY ?s"
+  },
+  {
+   "id": "q02",
+   "label": "подклассы",
+   "language": "sparql",
+   "body": "SELECT ?s ?o WHERE { ?s <http://www.w3.org/2000/01/rdf-schema#subClassOf> ?o } ORDER BY ?s"
+  },
+  {
+   "id": "q03",
+   "label": "свойства",
+   "language": "sparql",
+   "body": "SELECT ?s WHERE { ?s a <http://www.w3.org/2002/07/owl#ObjectProperty> } ORDER BY ?s"
+  },
+  {
+   "id": "q04",
+   "label": "индивиды",
+   "language": "sparql",
+   "body": "SELECT ?s WHERE { ?s a ?c FILTER(?c = <http://example.org/energy#Transformer>) } ORDER BY ?s"
+  },
+  {
+   "id": "q05",
+   "label": "есть ли Т1",
+   "language": "sparql",
+   "body": "ASK { <http://example.org/energy#T1> a <http://example.org/energy#Transformer> }"
+  }
+ ]
+}
