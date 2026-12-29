@@ -1674,58 +1674,23 @@
       }).then(function () { status("declared " + name + " = " + num + (unit ? " " + unit : "")); });
     }
 
-    function onClick(ev) {
-      var t = ev.target.closest("[data-action]");
-      if (!t) return;
-      var action = t.getAttribute("data-action");
-      if (action === "tab") { setTab(t.getAttribute("data-tab")); return; }
-      if (action === "llm-test") { testLLM(t.getAttribute("data-llm-test")); return; }
-      if (action === "llm-setup") { openLLMSetup(); return; }
-      if (action === "llm-setup-save") { saveLLMSetup(); return; }
-      if (action === "llm-import") { importBindings(t); return; }
-      if (action === "llm-export") {
-        download("u3ve-llm-bindings.json", JSON.stringify(U.LLMConnections.exportDoc(global.localStorage), null, 2), "application/json");
-        return;
-      }
-      if (action === "quality-apply") { applyFinding(Number(t.getAttribute("data-finding"))); return; }
+    /* onClick group: report. Split out of the dispatcher so each function
+       stays under the 15-decision cap; the branch order is the original. */
+    function actionReport(action, t) {
       if (action === "commit") {
         commitProject();
-      } else if (action === "export") {
+      }
+      else if (action === "export") {
         exportProject();
-      } else if (action === "report") {
+      }
+      else if (action === "report") {
         download(S.project.id + ".report.md", U.Report.markdown(S.project, S.gate), "text/markdown");
         status("report ready");
-      } else if (action === "certificate") {
+      }
+      else if (action === "certificate") {
         download(S.project.id + ".certificate.json", U.Report.json(S.project, S.gate));
         status("certificate ready");
-      } else if (action === "atlas-open") { openModal(ui.atlas); renderAtlas(); }
-      else if (action === "close-atlas") { closeModal(); }
-      else if (action === "atlas-submit") { forkAtlasNode(); }
-      else if (action === "rename-project") { renameProject(); }
-      else if (action === "delete-project") { deleteProject(); }
-      else if (action === "open-solver") { openSolver(); }
-      else if (action === "open-stand") { openStand(); }
-      else if (action === "aggregate-open") { openModal(ui.agg); renderAggregate(); }
-      else if (action === "close-agg") { closeModal(); }
-      else if (action === "aggregate-submit") { compileAggregate(); }
-      else if (action === "agg-add-child") {
-        store().listProjects().then(function (projects) {
-          var available = projects.filter(function (x) { return x.id !== S.project.id; });
-          var used = {};
-          (S.aggRows || []).forEach(function (r) { used[r.id] = 1; });
-          var next = available.filter(function (x) { return !used[x.id]; })[0] || available[0];
-          if (!S.aggRows) S.aggRows = [];
-          S.aggRows.push({ id: next && next.id || "", alias: "p" + (S.aggRows.length + 1), checked: true });
-          renderAggregate();
-        });
       }
-      else if (action === "agg-remove") {
-        var ri = Number(t.getAttribute("data-agg-index"));
-        if (S.aggRows && isFinite(ri)) { S.aggRows.splice(ri, 1); renderAggregate(); }
-      }
-      else if (action === "llm-task") { S.llm = S.llm || {}; S.llm.draft = true; status("LLM task drafted for " + llmTask().taskId); render(); return; }
-      else if (action === "llm-validate") { validateLLMAnswer(); return; }
-      else if (action === "llm-confirm") { confirmLLM(); return; }
       else if (action === "adequacy-verify") {
         var cert = adequacyCertificate();
         if (!cert || !U.Adequacy) { status("no certificate to verify", true); return; }
@@ -1739,61 +1704,46 @@
           status(r.ok ? "pins verified · " + Object.keys(S.project.pins || {}).length + " child(ren)" : (r.diagnostics[0].code + " · " + r.diagnostics[0].why), !r.ok);
         });
       }
+      else return false;
+      return true;
+    }
+
+    /* onClick group: modal. Split out of the dispatcher so each function
+       stays under the 15-decision cap; the branch order is the original. */
+    function actionModal(action, t) {
+      if (action === "atlas-open") { openModal(ui.atlas); renderAtlas(); }
+      else if (action === "aggregate-open") { openModal(ui.agg); renderAggregate(); }
       else if (action === "fork-open") { openModal(ui.fork); renderFork(); }
-      else if (action === "close-fork") { closeModal(); }
-      else if (/^fork-(microgrid|blank|json)$/.test(action)) { doFork(action); }
       else if (action === "iface-open") { openModal(ui.iface); renderInterface(); }
-      else if (action === "close-iface") { closeModal(); }
-      else if (action === "iface-submit") { addInterface(); }
-      else if (action === "pin-a" || action === "pin-b") {
-        S.pins[action === "pin-a" ? "A" : "B"] = JSON.parse(JSON.stringify(S.project));
-        S.diffRows = null;
-        status("pin " + (action === "pin-a" ? "A" : "B") + " · " + (S.project.head.commit || "working copy"));
-      }
       else if (action === "diff-open") {
         if (S.pins.A && S.pins.B) S.diffRows = U.Journal.diff(S.pins.A, S.pins.B);
         openModal(ui.diff); renderDiff();
       }
-      else if (action === "close-diff") { closeModal(); }
-      else if (action === "cherry") {
-        var cherryId = t.getAttribute("data-layer");
-        var other = Object.keys(S.project.branches || {}).filter(function (b) { return b !== S.project.head.branch; })[0];
-        var from = global.prompt("Cherry-pick layer from branch", other || S.project.head.branch);
-        if (!from) return;
-        var picked = U.Journal.cherryPickLayer(S.project, from, cherryId, cherryId + "-copy");
-        if (!picked.op && picked.diagnostics && picked.diagnostics.length) { status(picked.diagnostics[0].code + " · " + picked.diagnostics[0].why, true); return; }
-        remember();
-        store().putProject(picked.project).then(function (p) { S.project = p; status("cherry-picked " + cherryId + " from " + from); return refresh(); });
-      }
+      else if (/^(atlas|aggregate|iface)-submit$/.test(action)) return modalSubmit(action);
+      else if (/^fork-(microgrid|blank|json)$/.test(action)) { doFork(action); }
+      else if (action === "close-atlas" || action === "close-agg" || action === "close-fork"
+        || action === "close-iface" || action === "close-diff") closeModal();
+      else return false;
+      return true;
+    }
+    function modalSubmit(action) {
+      if (action === "atlas-submit") forkAtlasNode();
+      else if (action === "aggregate-submit") compileAggregate();
+      else if (action === "iface-submit") addInterface();
+      return true;
+    }
+
+    function actionProject(action, t) {
+      if (action === "rename-project") { renameProject(); }
+      else if (action === "delete-project") { deleteProject(); }
+      else if (action === "open-solver") { openSolver(); }
+      else if (action === "open-stand") { openStand(); }
       else if (action === "new") {
         var snap = U.NexusPresets ? U.NexusPresets.get("microgrid") : U.NexusIR.empty({});
         uniqueProjectTitle("Microgrid " + new Date().toISOString().slice(0, 10)).then(function (title) {
           return store().forkFromAtlas({ snapshot: snap, title: title }, { title: title });
         }).then(function (p) { status("new firm node · " + p.title); return loadProject(p); });
-      } else if (action === "toggle") {
-        store().setLayerEnabled(S.project.id, t.getAttribute("data-layer"), t.checked).then(refresh);
-      } else if (action === "confirm") {
-        var lid = t.getAttribute("data-layer");
-        apply({ op: "layer", action: "confirm", layerId: lid, layer: lid, payload: { title: lid }, source: { module: "workbench", actor: "human" } });
-      } else if (action === "archive") {
-        var aid = t.getAttribute("data-layer");
-        apply({ op: "layer", action: "archive", layerId: aid, layer: aid, payload: { title: aid } });
-      } else if (action === "add-layer") { openModal(ui.add); renderAdd(); }
-      else if (action === "close-add") { closeModal(); }
-      else if (action === "add-submit") { addLayer(); }
-      else if (action === "add-component") { addComponent(); }
-      else if (action === "declare-missing") { declareMissing(t.getAttribute("data-var")); }
-      else if (action === "remove-connection") { onNexusEdit({ kind: "remove-connection", id: t.getAttribute("data-conn") }); }
-      else if (action === "zoom-in") { zoomAt(1.2, (S.view && S.view.vw || 900) / 2, (S.view && S.view.vh || 460) / 2); }
-      else if (action === "zoom-out") { zoomAt(1 / 1.2, (S.view && S.view.vw || 900) / 2, (S.view && S.view.vh || 460) / 2); }
-      else if (action === "zoom-reset") {
-        if (S.view) { S.view.scale = 1; S.view.x = (S.view.vw - (S.view.contentW || S.view.vw)) / 2; S.view.y = (S.view.vh - (S.view.contentH || S.view.vh)) / 2; applyView(); }
       }
-      else if (action === "zoom-fit") {
-        if (S.view) { var f = fitView(S.view.contentW, S.view.contentH, S.view.vw, S.view.vh); S.view = f; applyView(); }
-      }
-      else if (action === "select") { S.selected = t.getAttribute("data-target"); renderCanvas(); renderInspector(); }
-      else if (action === "edit-selected") { editSelected(); }
       else if (action === "verify-chain") {
         var v = U.Journal.verify(S.project);
         status(v.ok ? "chain verified · " + v.commits + " commit(s)" : v.problems[0].code + " · " + v.problems[0].construct, !v.ok);
@@ -1802,11 +1752,135 @@
         var name = global.prompt("Branch name", "scenario-" + (Object.keys(S.project.branches).length + 1));
         if (!name) return;
         store().createBranch(S.project.id, name, S.project.head.branch, S.project.journal.length).then(function (r) { S.project = r.project; return refresh(); });
-      } else if (action === "checkout") {
+      }
+      else if (action === "checkout") {
         var cid = t.getAttribute("data-commit");
         store().checkout(S.project.id, S.project.head.branch, cid).then(function (r) { S.project = r.project; return refresh(); });
       }
+      else return false;
+      return true;
     }
+
+    /* onClick group: layer. Split out of the dispatcher so each function
+       stays under the 15-decision cap; the branch order is the original. */
+    function actionLayer(action, t) {
+      if (action === "toggle") {
+        store().setLayerEnabled(S.project.id, t.getAttribute("data-layer"), t.checked).then(refresh);
+      }
+      else if (action === "confirm") {
+        var lid = t.getAttribute("data-layer");
+        apply({ op: "layer", action: "confirm", layerId: lid, layer: lid, payload: { title: lid }, source: { module: "workbench", actor: "human" } });
+      }
+      else if (action === "archive") {
+        var aid = t.getAttribute("data-layer");
+        apply({ op: "layer", action: "archive", layerId: aid, layer: aid, payload: { title: aid } });
+      }
+      else if (action === "add-layer") { openModal(ui.add); renderAdd(); }
+      else if (action === "close-add") { closeModal(); }
+      else if (action === "add-submit") { addLayer(); }
+      else if (action === "add-component") { addComponent(); }
+      else if (action === "declare-missing") { declareMissing(t.getAttribute("data-var")); }
+      else if (action === "remove-connection") { onNexusEdit({ kind: "remove-connection", id: t.getAttribute("data-conn") }); }
+      else if (action === "edit-selected") { editSelected(); }
+      else return false;
+      return true;
+    }
+
+    /* onClick group: aggregate + finding apply (part of the old nexus group). */
+    function actionAgg(action, t) {
+      if (action === "quality-apply") { applyFinding(Number(t.getAttribute("data-finding"))); return true; }
+      else if (action === "agg-add-child") {
+        store().listProjects().then(function (projects) {
+          var available = projects.filter(function (x) { return x.id !== S.project.id; });
+          var used = {};
+          (S.aggRows || []).forEach(function (r) { used[r.id] = 1; });
+          var next = available.filter(function (x) { return !used[x.id]; })[0] || available[0];
+          if (!S.aggRows) S.aggRows = [];
+          S.aggRows.push({ id: next && next.id || "", alias: "p" + (S.aggRows.length + 1), checked: true });
+          renderAggregate();
+        });
+        return true;
+      }
+      else if (action === "agg-remove") {
+        var ri = Number(t.getAttribute("data-agg-index"));
+        if (S.aggRows && isFinite(ri)) { S.aggRows.splice(ri, 1); renderAggregate(); }
+        return true;
+      }
+      return false;
+    }
+
+    /* onClick group: pins, cherry-pick, zoom and selection. */
+    function actionView(action, t) {
+      if (action === "pin-a" || action === "pin-b") return pinProject(action);
+      else if (action === "cherry") return cherryLayer(t);
+      else if (action === "zoom-in") { zoomCenter(1.2); return true; }
+      else if (action === "zoom-out") { zoomCenter(1 / 1.2); return true; }
+      else if (action === "zoom-reset") return zoomReset();
+      else if (action === "zoom-fit") return zoomFit();
+      else if (action === "select") { S.selected = t.getAttribute("data-target"); renderCanvas(); renderInspector(); return true; }
+      return false;
+    }
+
+    function cherryLayer(t) {
+      var cherryId = t.getAttribute("data-layer");
+      var other = Object.keys(S.project.branches || {}).filter(function (b) { return b !== S.project.head.branch; })[0];
+      var from = global.prompt("Cherry-pick layer from branch", other || S.project.head.branch);
+      if (!from) return true;
+      var picked = U.Journal.cherryPickLayer(S.project, from, cherryId, cherryId + "-copy");
+      if (!picked.op && picked.diagnostics && picked.diagnostics.length) { status(picked.diagnostics[0].code + " · " + picked.diagnostics[0].why, true); return true; }
+      remember();
+      store().putProject(picked.project).then(function (p) { S.project = p; status("cherry-picked " + cherryId + " from " + from); return refresh(); });
+      return true;
+    }
+    function pinProject(action) {
+      var slot = action === "pin-a" ? "A" : "B";
+      S.pins[slot] = JSON.parse(JSON.stringify(S.project));
+      S.diffRows = null;
+      status("pin " + slot + " · " + (S.project.head.commit || "working copy"));
+      return true;
+    }
+    function zoomCenter(k) { zoomAt(k, (S.view && S.view.vw || 900) / 2, (S.view && S.view.vh || 460) / 2); }
+    function zoomReset() {
+      if (S.view) { S.view.scale = 1; S.view.x = (S.view.vw - (S.view.contentW || S.view.vw)) / 2; S.view.y = (S.view.vh - (S.view.contentH || S.view.vh)) / 2; applyView(); }
+      return true;
+    }
+    function zoomFit() {
+      if (S.view) { var f = fitView(S.view.contentW, S.view.contentH, S.view.vw, S.view.vh); S.view = f; applyView(); }
+      return true;
+    }
+
+    /* onClick group: llm. Split out of the dispatcher so each function
+       stays under the 15-decision cap; the branch order is the original. */
+    function actionLlm(action, t) {
+      if (action === "llm-test") { testLLM(t.getAttribute("data-llm-test")); return; }
+      else if (action === "llm-setup") { openLLMSetup(); return; }
+      else if (action === "llm-setup-save") { saveLLMSetup(); return; }
+      else if (action === "llm-import") { importBindings(t); return; }
+      else if (action === "llm-export") {
+        download("u3ve-llm-bindings.json", JSON.stringify(U.LLMConnections.exportDoc(global.localStorage), null, 2), "application/json");
+        return;
+      }
+      else if (action === "llm-task") { S.llm = S.llm || {}; S.llm.draft = true; status("LLM task drafted for " + llmTask().taskId); render(); return; }
+      else if (action === "llm-validate") { validateLLMAnswer(); return; }
+      else if (action === "llm-confirm") { confirmLLM(); return; }
+      else return false;
+      return true;
+    }
+
+    function onClick(ev) {
+      var t = ev.target.closest("[data-action]");
+      if (!t) return;
+      var action = t.getAttribute("data-action");
+      if (action === "tab") { setTab(t.getAttribute("data-tab")); return; }
+      if (actionReport(action, t)) return;
+      if (actionModal(action, t)) return;
+      if (actionProject(action, t)) return;
+      if (actionLayer(action, t)) return;
+      if (actionAgg(action, t)) return;
+      if (actionView(action, t)) return;
+      if (actionLlm(action, t)) return;
+    }
+
     function onChange(ev) {
       var prm = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-nexus-param");
       if (prm) {

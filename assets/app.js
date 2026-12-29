@@ -1754,9 +1754,24 @@
       if (!expected || e.origin !== expected) return;
       var d = e.data || {}; if (!d.type) return;
       var p = d.payload || {};
-      if (d.type === "u3ve:applyConfig") applyConfig(p);
-      else if (d.type === "u3ve:setModels" && p.models) applyConfig({ models: p.models, modelsMode: p.mode, include: p.include });
-      else if (d.type === "u3ve:setRegistry" && p.nodes) {
+      if (msg1(d, p)) return;
+      if (msg2(d, p)) return;
+      if (msg3(d, p)) return;
+      if (msg4(d, p)) return;
+      if (msg5(d, p)) return;
+      if (msg6(d, p)) return;
+      if (msg7(d, p)) return;
+      if (msg8(d, p)) return;
+      if (msg9(d, p)) return;
+    });
+  }
+  function debounce(fn, ms) { var t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
+
+
+  function msg1(d, p) {
+    if (d.type === "u3ve:applyConfig") applyConfig(p);
+    else if (d.type === "u3ve:setModels" && p.models) applyConfig({ models: p.models, modelsMode: p.mode, include: p.include });
+    else if (d.type === "u3ve:setRegistry" && p.nodes) {
         U.Nodes.replace(p.nodes, { defaultNode: p.defaultNode });
         State.nodeId = U.Nodes.defaultNode; State.modelId = null;
         renderNodes(); renderCatalog();
@@ -1764,47 +1779,83 @@
         else { renderHeader(); renderSimPanel(); }
         postToHost("u3ve:ack", { registry: true, nodes: U.Nodes.list.length });
         postToHost("u3ve:state", statePayload());
-      } else if (d.type === "u3ve:setLocale") {
+      }
+    else if (d.type === "u3ve:setLocale") {
         setLocale(p.locale || p.lang || "en", { persist: false });
         postToHost("u3ve:ack", { locale: State.locale });
-      } else if (d.type === "u3ve:setBasis" && p.basis) {
+      }
+    else if (d.type === "u3ve:setBasis" && p.basis) {
         State.sim.basis = { x: p.basis.x, y: p.basis.y, z: p.basis.z };
         renderBasisPanel(); compute();
-      } else if (d.type === "u3ve:setGrid" && p.grid) {
+      }
+    else return false;
+    return true;
+  }
+
+  function msg2(d, p) {
+    if (d.type === "u3ve:setGrid" && p.grid) {
         Object.keys(State.sim.grid).forEach(function (k) { if (p.grid[k] != null) State.sim.grid[k] = p.grid[k]; });
         renderSimPanel(); compute();
-      } else if (d.type === "u3ve:setFocus") {
+      }
+    else if (d.type === "u3ve:setFocus") {
         toggleFocus(!!p.on);
         postToHost("u3ve:ack", { focus: document.body.classList.contains("stage-focus") });
-      } else if (d.type === "u3ve:setUi" && p.ui) {
+      }
+    else if (d.type === "u3ve:setUi" && p.ui) {
         Object.keys(State.ui).forEach(function (k) { if (p.ui[k] != null) State.ui[k] = !!p.ui[k]; });
         applyCardState(); postToHost("u3ve:ack", { ui: clone(State.ui) });
-      } else if (d.type === "u3ve:setFeatures") {
+      }
+    else if (d.type === "u3ve:setFeatures") {
         applyFeatures(p); renderTab(); postToHost("u3ve:ack", { features: true }); postToHost("u3ve:state", statePayload());
-      } else if (d.type === "u3ve:setTheme") {
+      }
+    else if (d.type === "u3ve:setTheme") {
         applyTheme(p); postToHost("u3ve:ack", { theme: true });
-      } else if (d.type === "u3ve:setBrand") {
+      }
+    else if (d.type === "u3ve:setBrand") {
         applyBrand(p); postToHost("u3ve:ack", { brand: true });
-      } else if (d.type === "u3ve:setStart") {
+      }
+    else if (d.type === "u3ve:setStart") {
         applyStart(p); postToHost("u3ve:state", statePayload());
-      } else if (d.type === "u3ve:setNode" && p.node) selectNode(p.node);
-      else if (d.type === "u3ve:setAtlasNode" && p.id) selectAtlasNode(p.id);
-      else if (d.type === "u3ve:setModel" && p.model) {
+      }
+    else if (d.type === "u3ve:setNode" && p.node) selectNode(p.node);
+    else return false;
+    return true;
+  }
+
+  function msg3(d, p) {
+    if (d.type === "u3ve:setAtlasNode" && p.id) selectAtlasNode(p.id);
+    else if (d.type === "u3ve:setModel" && p.model) {
         if (p.node && U.Nodes.byId[p.node]) State.nodeId = p.node;
         selectModel(p.model, { silent: true, keepNode: true });
-      } else if (d.type === "u3ve:setParams" && p.params) {
+      }
+    else if (d.type === "u3ve:setParams" && p.params) {
         Object.keys(p.params).forEach(function (k) { if (k in State.params) State.params[k] = p.params[k]; });
         syncControlValues(); compute();
-      } else if (d.type === "u3ve:setParam" && p.id && p.id in State.params) {
+      }
+    else if (d.type === "u3ve:setParam" && p.id && p.id in State.params) {
         State.params[p.id] = p.value; syncControlValues(); compute();
-      } else if (d.type === "u3ve:setMotion" && p.motion) {
+      }
+    else return false;
+    return true;
+  }
+
+  function msg4(d, p) {
+    if (d.type === "u3ve:setMotion" && p.motion) {
         Object.keys(p.motion).forEach(function (k) { if (k in State.params) State.sim.motion[k] = !!p.motion[k]; });
         renderControls(); renderSimPanel(); compute();
-      } else if (d.type === "u3ve:setSurfaceParam" && p.id && p.id in State.params) {
+      }
+    else if (d.type === "u3ve:setSurfaceParam" && p.id && p.id in State.params) {
         State.sim.surfaceParam = p.id; renderSimPanel(); compute();
-      } else if (d.type === "u3ve:setDriver" && p.id) {
+      }
+    else if (d.type === "u3ve:setDriver" && p.id) {
         State.sim.active[p.id] = !!p.active; renderSimPanel(); compute();
-      } else if (d.type === "u3ve:ingest") {
+      }
+    else return false;
+    return true;
+  }
+
+  function msg5(d, p) {
+    if (d.type === "u3ve:ingest") {
         try {
           if (!U.Ingest) throw new Error(T("app.ingestMissing"));
           var ing = U.Ingest.analyze(p.text || "", { name: p.name || "", title: p.title || "" });
@@ -1820,7 +1871,13 @@
           });
           if (p.create !== false && ingModels[0]) selectModel(ingModels[0].id, { silent: true, keepNode: true });
         } catch (err) { postToHost("u3ve:error", { message: T("app.ingestPrefix", { message: err.message }) }); }
-      } else if (d.type === "u3ve:loadModel" && p.model) {
+      }
+    else return false;
+    return true;
+  }
+
+  function msg6(d, p) {
+    if (d.type === "u3ve:loadModel" && p.model) {
         try {
           if (p.model.provenance) {
             var prov = p.model.provenance;
@@ -1838,42 +1895,69 @@
           postToHost("u3ve:state", statePayload());
           postToHost("u3ve:ack", { model: p.model.id, title: p.model.title });
         } catch (err) { postToHost("u3ve:error", { message: err.message }); toast(T("app.modelRejected", { message: err.message })); }
-      } else if (d.type === "u3ve:loadDataset") {
+      }
+    else if (d.type === "u3ve:loadDataset") {
         try { loadDataset(p.dataset || p, p); }
         catch (err) { postToHost("u3ve:error", { message: "Dataset: " + err.message }); }
-      } else if (d.type === "u3ve:updateDataset") {
+      }
+    else return false;
+    return true;
+  }
+
+  function msg7(d, p) {
+    if (d.type === "u3ve:updateDataset") {
         try { updateDatasetModel(p.dataset || p, p); postToHost("u3ve:ack", { dataset: State.dataset && State.dataset.id, updated: true }); }
         catch (err) { postToHost("u3ve:error", { message: "Dataset update: " + err.message }); }
-      } else if (d.type === "u3ve:bindDataset") {
+      }
+    else if (d.type === "u3ve:bindDataset") {
         try { bindDataset(p.dataset || p, p.mapping || p.bind, p); }
         catch (err) { postToHost("u3ve:error", { message: "Binding: " + err.message }); }
-      } else if (d.type === "u3ve:connectStream") {
+      }
+    else if (d.type === "u3ve:connectStream") {
         try { connectStream(p); }
         catch (err) { postToHost("u3ve:error", { message: "Stream: " + err.message }); }
-      } else if (d.type === "u3ve:disconnectStream") {
+      }
+    else if (d.type === "u3ve:disconnectStream") {
         disconnectStream();
-      } else if (d.type === "u3ve:setDataWindow") {
+      }
+    else return false;
+    return true;
+  }
+
+  function msg8(d, p) {
+    if (d.type === "u3ve:setDataWindow") {
         setDataWindow(p.window || p);
         postToHost("u3ve:ack", { dataWindow: State.dataWindow });
-      } else if (d.type === "u3ve:setAxisDomain") {
+      }
+    else if (d.type === "u3ve:setAxisDomain") {
         setAxisDomain(p.domain || p.axisDomain || p);
-      } else if (d.type === "u3ve:setContext") {
+      }
+    else if (d.type === "u3ve:setContext") {
         State.context = p.context || ""; State.treeNode = p.treeNode || ""; renderHeader(); renderStage(); postToHost("u3ve:state", statePayload());
-      } else if (d.type === "u3ve:setPresentation") {
+      }
+    else if (d.type === "u3ve:setPresentation") {
         State.presentationOverride = p.presentation || {};
         if (p.modelIds) State.presentationOverride.modelIds = p.modelIds;
         if (p.treeNode) State.treeNode = p.treeNode;
         renderStage(); postToHost("u3ve:state", statePayload());
-      } else if (d.type === "u3ve:setDataStatus") {
-        State.dataStatus = p; renderHeader(); postToHost("u3ve:state", statePayload());
-      } else if (d.type === "u3ve:requestState") {
-        postToHost("u3ve:state", statePayload());
-      } else if (d.type === "u3ve:play") startSim();
-      else if (d.type === "u3ve:pause") { stopSim(); syncSimControls(); }
-      else if (d.type === "u3ve:reset") resetSim();
-    });
+      }
+    else return false;
+    return true;
   }
-  function debounce(fn, ms) { var t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
+
+  function msg9(d, p) {
+    if (d.type === "u3ve:setDataStatus") {
+        State.dataStatus = p; renderHeader(); postToHost("u3ve:state", statePayload());
+      }
+    else if (d.type === "u3ve:requestState") {
+        postToHost("u3ve:state", statePayload());
+      }
+    else if (d.type === "u3ve:play") startSim();
+    else if (d.type === "u3ve:pause") { stopSim(); syncSimControls(); }
+    else if (d.type === "u3ve:reset") resetSim();
+    else return false;
+    return true;
+  }
 
   /* ---------------- init ---------------- */
   function init() {

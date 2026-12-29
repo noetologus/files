@@ -286,108 +286,137 @@
   }
   function unitDim(unit) { var p = parse(unit); return p.ok ? p.unit.dim : null; }
 
+  /* dimensionless-argument functions: sin/cos/... require a pure number */
+  var PURE = ["sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "ln", "log", "log10", "log2", "fract", "sign", "floor", "ceil", "round"];
+  /* functions whose arguments must all share one dimension */
+  var SAME = ["abs", "min", "max", "clamp", "lerp", "step", "smoothstep"];
+
+  function dimOfVar(node, ctx) {
+    if (ctx.symbols && ctx.symbols[node.name]) {
+      var u = ctx.symbols[node.name].unit;
+      if (!u) return { ok: true, dim: dim({}), known: false };
+      var p = parse(u);
+      if (!p.ok) return { ok: false, reason: "unknown unit '" + u + "' for " + node.name };
+      return { ok: true, dim: p.unit.dim, unit: u, factor: p.unit.factor };
+    }
+    if (ctx.consts && ctx.consts[node.name] != null) return { ok: true, dim: dim({}) };
+    return { ok: false, reason: "unknown symbol '" + node.name + "'" };
+  }
+
+  /* one map for the product/quotient operators: sign is the dimension power */
+  var PRODUCT_OPS = { "*": 1, "/": -1 };
+
+  function dimOfBin(node, ctx) {
+    var l = dimOf(node.a, ctx), r = dimOf(node.b, ctx);
+    if (!l.ok) return l;
+    if (!r.ok) return r;
+    if (!l.dim || !r.dim) return { ok: true, dim: null, known: false };
+    if (node.op === "+" || node.op === "-") return dimAddSub(node.op, l, r);
+    if (PRODUCT_OPS[node.op]) return dimMulDiv(node.op, l, r);
+    if (node.op === "^") return dimPow(l, r);
+    if (node.op === "%") return dimModulo(l, r);
+    return { ok: false, reason: "unsupported operator " + node.op };
+  }
+
+  function dimMulDiv(op, l, r) {
+    var sign = PRODUCT_OPS[op];
+    var unit = op === "*" ? (l.unit || r.unit) : l.unit;
+    var factor;
+    if (op === "*") factor = (isFinite(l.factor) ? l.factor : 1) * (isFinite(r.factor) ? r.factor : 1);
+    else factor = isFinite(l.factor) && isFinite(r.factor) ? l.factor / r.factor : null;
+    return { ok: true, dim: addDim(l.dim, r.dim, sign), unit: unit, factor: factor,
+      scales: (l.scales || r.scales) ? (l.scales || []).concat(r.scales || []) : null };
+  }
+  function dimPow(l, r) {
+    if (!r.constant || !dimensionless(r.dim)) return { ok: false, reason: "unit exponent must be a dimensionless constant" };
+    return { ok: true, dim: scaleDim(l.dim, r.constant) };
+  }
+  function dimModulo(l, r) {
+    if (!dimensionless(l.dim) || !dimensionless(r.dim)) return { ok: false, reason: "modulo requires dimensionless operands" };
+    return { ok: true, dim: dim({}) };
+  }
+
+  /* MW + kW is dimensionally legal and numerically wrong: the same dimension in
+     two scales adds raw numbers. Keep the conflict so the equation check can
+     refuse instead of printing "units consistent". */
+  function dimAddSub(op, l, r) {
+    if (!compatDim(l, r)) return { ok: false, reason: "dimension mismatch: " + dimText(l.dim) + " " + op + " " + dimText(r.dim) };
+    var carried = (l.scales || []).concat(r.scales || []);
+    if (l.unit && r.unit && l.unit !== r.unit && isFinite(l.factor) && isFinite(r.factor) && Math.abs(l.factor - r.factor) > 1e-12 * Math.max(Math.abs(l.factor), Math.abs(r.factor))) {
+      carried = carried.concat([{ left: l.unit, right: r.unit, factor: r.factor / l.factor }]);
+    }
+    return { ok: true, dim: l.dim, unit: l.unit || r.unit, factor: l.factor || r.factor, scales: carried.length ? carried : null };
+  }
+
+  function dimCallPure(name, args) {
+    if (args.length && !dimensionless(args[0].dim) && name !== "floor" && name !== "ceil" && name !== "round" && name !== "sign") {
+      return { ok: false, reason: name + " requires a dimensionless argument" };
+    }
+    return { ok: true, dim: dim({}) };
+  }
+
+  function dimCallSame(name, args) {
+    var base = args[0];
+    for (var b = 0; b < args.length; b++) { if (!args[b].zero) { base = args[b]; break; } }
+    for (var i = 0; i < args.length; i++) {
+      if (name === "lerp" && i === 2) { if (!dimensionless(args[i].dim)) return { ok: false, reason: "lerp t must be dimensionless" }; continue; }
+      if (!compatDim(args[i], base)) return { ok: false, reason: name + " arguments must share a dimension" };
+    }
+    return { ok: true, dim: base.dim };
+  }
+
+  function dimCallIf(args) {
+    if (args.length < 3) return { ok: false, reason: "if requires a condition and two branches" };
+    if (!args[1].dim || !args[2].dim) return { ok: true, dim: null, known: false };
+    if (!compatDim(args[1], args[2])) return { ok: false, reason: "if branches must share a dimension" };
+    var branch = args[1].zero && !args[2].zero ? args[2] : args[1];
+    return { ok: true, dim: branch.dim };
+  }
+
+  function dimCall(node, ctx) {
+    var name = node.name;
+    if (name === "interp") return { ok: true, dim: null, known: false };
+    var args = node.args.map(function (x) { return dimOf(x, ctx); });
+    var bad = args.filter(function (x) { return !x.ok; })[0];
+    if (bad) return bad;
+    if (PURE.indexOf(name) >= 0) return dimCallPure(name, args);
+    if (name === "sqrt" || name === "cbrt") return { ok: true, dim: scaleDim(args[0].dim, name === "sqrt" ? 0.5 : 1 / 3) };
+    if (name === "if" || name === "select") return dimCallIf(args);
+    var unknownArg = args.filter(function (x) { return !x.dim; })[0];
+    if (unknownArg) return { ok: true, dim: null, known: false };
+    if (SAME.indexOf(name) >= 0) return dimCallSame(name, args);
+    return dimCallNamed(name, args);
+  }
+  function dimCallNamed(name, args) {
+    if (name === "atan2") {
+      if (!sameDim(args[0].dim, args[1].dim)) return { ok: false, reason: "atan2 arguments must share a dimension" };
+      return { ok: true, dim: dim({}) };
+    }
+    if (name === "pow") {
+      if (!args[1].constant || !dimensionless(args[1].dim)) return { ok: false, reason: "pow exponent must be a dimensionless constant" };
+      return { ok: true, dim: scaleDim(args[0].dim, args[1].constant) };
+    }
+    if (name === "hypot") {
+      for (var j = 1; j < args.length; j++) if (!sameDim(args[j].dim, args[0].dim)) return { ok: false, reason: "hypot arguments must share a dimension" };
+      return { ok: true, dim: args[0].dim };
+    }
+    return { ok: true, dim: null, known: false };
+  }
+
   function dimOf(node, ctx) {
     ctx = ctx || {};
     if (!node) return { ok: false, reason: "empty expression" };
     if (node.t === "num") return { ok: true, dim: dim({}), constant: node.v, zero: node.v === 0 };
     if (node.t === "str") return { ok: false, reason: "string literal has no dimension" };
-    if (node.t === "var") {
-      if (ctx.symbols && ctx.symbols[node.name]) {
-        var u = ctx.symbols[node.name].unit;
-        if (!u) return { ok: true, dim: dim({}), known: false };
-        var p = parse(u);
-        if (!p.ok) return { ok: false, reason: "unknown unit '" + u + "' for " + node.name };
-        return { ok: true, dim: p.unit.dim, unit: u, factor: p.unit.factor };
-      }
-      if (ctx.consts && ctx.consts[node.name] != null) return { ok: true, dim: dim({}) };
-      return { ok: false, reason: "unknown symbol '" + node.name + "'" };
-    }
+    if (node.t === "var") return dimOfVar(node, ctx);
     if (node.t === "un") {
       var a = dimOf(node.a, ctx);
       if (!a.ok) return a;
       return { ok: true, dim: a.dim, unit: a.unit, factor: a.factor, scales: a.scales };
     }
-    if (node.t === "bin") {
-      var l = dimOf(node.a, ctx), r = dimOf(node.b, ctx);
-      if (!l.ok) return l;
-      if (!r.ok) return r;
-      if (!l.dim || !r.dim) return { ok: true, dim: null, known: false };
-      if (node.op === "+" || node.op === "-") {
-        if (!compatDim(l, r)) return { ok: false, reason: "dimension mismatch: " + dimText(l.dim) + " " + node.op + " " + dimText(r.dim) };
-        /* MW + kW is dimensionally legal and numerically wrong: the same
-           dimension in two scales adds raw numbers. Keep the conflict so the
-           equation check can refuse instead of printing "units consistent". */
-        var carried = (l.scales || []).concat(r.scales || []);
-        if (l.unit && r.unit && l.unit !== r.unit && isFinite(l.factor) && isFinite(r.factor) && Math.abs(l.factor - r.factor) > 1e-12 * Math.max(Math.abs(l.factor), Math.abs(r.factor))) {
-          carried = carried.concat([{ left: l.unit, right: r.unit, factor: r.factor / l.factor }]);
-        }
-        return { ok: true, dim: l.dim, unit: l.unit || r.unit, factor: l.factor || r.factor, scales: carried.length ? carried : null };
-      }
-      if (node.op === "*") return { ok: true, dim: addDim(l.dim, r.dim, 1),
-        unit: l.unit || r.unit, factor: (isFinite(l.factor) ? l.factor : 1) * (isFinite(r.factor) ? r.factor : 1),
-        scales: (l.scales || r.scales) ? (l.scales || []).concat(r.scales || []) : null };
-      if (node.op === "/") return { ok: true, dim: addDim(l.dim, r.dim, -1),
-        unit: l.unit, factor: isFinite(l.factor) && isFinite(r.factor) ? l.factor / r.factor : null,
-        scales: (l.scales || r.scales) ? (l.scales || []).concat(r.scales || []) : null };
-      if (node.op === "^") {
-        if (!r.constant || !dimensionless(r.dim)) return { ok: false, reason: "unit exponent must be a dimensionless constant" };
-        return { ok: true, dim: scaleDim(l.dim, r.constant) };
-      }
-      if (node.op === "%") {
-        if (!dimensionless(l.dim) || !dimensionless(r.dim)) return { ok: false, reason: "modulo requires dimensionless operands" };
-        return { ok: true, dim: dim({}) };
-      }
-      return { ok: false, reason: "unsupported operator " + node.op };
-    }
+    if (node.t === "bin") return dimOfBin(node, ctx);
     if (node.t === "cmp" || node.t === "logic") return { ok: true, dim: dim({}) };
-    if (node.t === "call") {
-      var name = node.name;
-      if (name === "interp") return { ok: true, dim: null, known: false };
-      var args = node.args.map(function (x) { return dimOf(x, ctx); });
-      var bad = args.filter(function (x) { return !x.ok; })[0];
-      if (bad) return bad;
-      if (["sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "ln", "log", "log10", "log2", "fract", "sign", "floor", "ceil", "round"].indexOf(name) >= 0) {
-        if (args.length && !dimensionless(args[0].dim) && name !== "floor" && name !== "ceil" && name !== "round" && name !== "sign") {
-          return { ok: false, reason: name + " requires a dimensionless argument" };
-        }
-        return { ok: true, dim: name === "sign" ? dim({}) : dim({}) };
-      }
-      if (name === "sqrt" || name === "cbrt") {
-        return { ok: true, dim: scaleDim(args[0].dim, name === "sqrt" ? 0.5 : 1 / 3) };
-      }
-      if (name === "if" || name === "select") {
-        if (args.length < 3) return { ok: false, reason: name + " requires a condition and two branches" };
-        if (!args[1].dim || !args[2].dim) return { ok: true, dim: null, known: false };
-        if (!compatDim(args[1], args[2])) return { ok: false, reason: "if branches must share a dimension" };
-        var branch = args[1].zero && !args[2].zero ? args[2] : args[1];
-        return { ok: true, dim: branch.dim };
-      }
-      var unknownArg = args.filter(function (x) { return !x.dim; })[0];
-      if (unknownArg) return { ok: true, dim: null, known: false };
-      if (name === "abs" || name === "min" || name === "max" || name === "clamp" || name === "lerp" || name === "step" || name === "smoothstep") {
-        var base = args[0];
-        for (var b = 0; b < args.length; b++) { if (!args[b].zero) { base = args[b]; break; } }
-        for (var i = 0; i < args.length; i++) {
-          if (name === "lerp" && i === 2) { if (!dimensionless(args[i].dim)) return { ok: false, reason: "lerp t must be dimensionless" }; continue; }
-          if (!compatDim(args[i], base)) return { ok: false, reason: name + " arguments must share a dimension" };
-        }
-        return { ok: true, dim: base.dim };
-      }
-      if (name === "atan2") {
-        if (!sameDim(args[0].dim, args[1].dim)) return { ok: false, reason: "atan2 arguments must share a dimension" };
-        return { ok: true, dim: dim({}) };
-      }
-      if (name === "pow") {
-        if (!args[1].constant || !dimensionless(args[1].dim)) return { ok: false, reason: "pow exponent must be a dimensionless constant" };
-        return { ok: true, dim: scaleDim(args[0].dim, args[1].constant) };
-      }
-      if (name === "hypot") {
-        for (var j = 1; j < args.length; j++) if (!sameDim(args[j].dim, args[0].dim)) return { ok: false, reason: "hypot arguments must share a dimension" };
-        return { ok: true, dim: args[0].dim };
-      }
-      if (name === "interp") return { ok: true, dim: null, known: false };
-      return { ok: true, dim: null, known: false };
-    }
+    if (node.t === "call") return dimCall(node, ctx);
     return { ok: false, reason: "unsupported AST node " + node.t };
   }
 

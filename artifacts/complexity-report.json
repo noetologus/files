@@ -2,36 +2,15 @@
   "schema": "u3ve.complexity/1.1",
   "maxComplexity": 15,
   "maxLines": 80,
-  "count": 405,
+  "count": 403,
   "vendorSkipped": 3,
   "top": [
-    {
-      "file": "assets/nexus/units.js",
-      "line": 289,
-      "name": "dimOf",
-      "complexity": 102,
-      "lines": 101
-    },
-    {
-      "file": "assets/app.js",
-      "line": 1750,
-      "name": "(anonymous)",
-      "complexity": 99,
-      "lines": 116
-    },
     {
       "file": "assets/synth/problem.js",
       "line": 580,
       "name": "(anonymous)",
       "complexity": 94,
       "lines": 175
-    },
-    {
-      "file": "assets/shell.js",
-      "line": 1677,
-      "name": "onClick",
-      "complexity": 94,
-      "lines": 113
     },
     {
       "file": "assets/engine/runtime-sim.js",
@@ -179,6 +158,27 @@
       "name": "resolve",
       "complexity": 54,
       "lines": 40
+    },
+    {
+      "file": "assets/synth/problem.js",
+      "line": 2573,
+      "name": "solveProblem",
+      "complexity": 53,
+      "lines": 174
+    },
+    {
+      "file": "assets/journal.js",
+      "line": 486,
+      "name": "append",
+      "complexity": 53,
+      "lines": 48
+    },
+    {
+      "file": "assets/data/core.js",
+      "line": 256,
+      "name": "fromSeriesObject",
+      "complexity": 52,
+      "lines": 29
     }
   ]
 }
