@@ -81,6 +81,9 @@
 .xr-under rect, .xr-under circle { stroke: #ffb15c; fill: rgba(255, 177, 92, .12); }
 .xr-known circle { fill: var(--line, #1d3a46); }
 .xr-node:focus rect, .xr-node:focus circle { stroke-width: 2; }
+.xr-node.xr-dim { opacity: .15; }
+.xr-node.xr-hit rect, .xr-node.xr-hit circle { stroke: #ffb15c; stroke-width: 2.5; }
+.wb-xray-search { margin-left: auto; min-width: 200px; padding: 3px 8px; }
 .wb-xray-legend { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; padding: 4px 6px; color: var(--muted, #7fa4b0); font-size: 10px; }
 .wb-xray-key { display: inline-flex; align-items: center; gap: 4px; }
 .wb-xray-key i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--cyan, #5ef2ff); display: inline-block; }

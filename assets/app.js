@@ -1703,6 +1703,16 @@
     $("#btn-export").addEventListener("click", function () { download("u3ve-scene-" + State.modelId + ".json", JSON.stringify(buildSpec(), null, 2)); });
     if ($("#btn-solver")) $("#btn-solver").addEventListener("click", openSolver);
     if ($("#btn-workbench")) $("#btn-workbench").addEventListener("click", openWorkbench);
+    /* v32.5 §5: locale-independent automation hooks (QA-HOOKS-01). The buttons
+       keep their ids and i18n labels; one delegated listener makes the
+       data-action attribute real instead of decoration. */
+    document.addEventListener("click", function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest("[data-action]") : null;
+      if (!t) return;
+      var act = t.getAttribute("data-action");
+      if (act === "compose-model") { if (U.Composer) U.Composer.open(); return; }
+      if (act === "open-workbench") { openWorkbench(); return; }
+    });
     if ($("#nav-solver")) $("#nav-solver").addEventListener("click", function (e) { e.preventDefault(); openSolver({ nav: true }); });
     $("#btn-compose").addEventListener("click", function () { if (U.Composer) U.Composer.open(); });
     $("#btn-support").addEventListener("click", function () { if (U.Composer) U.Composer.support(); });

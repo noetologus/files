@@ -140,6 +140,19 @@
     status(key ? "key loaded for this connection · " + LLM.maskKey(key) : "no key · offline only", key ? "ok" : "muted");
   }
 
+  /* v32.5 §3.2: on a public host a relay at http://localhost:8787 is a dead end
+     (it is the visitor's machine, not the server). Switch the route to a direct
+     call and say so before the request goes out. */
+  function isLocalHost(h) { return /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(String(h || "")); }
+  function guardLocalRelay(cfg) {
+    var loc = global.location || {};
+    var proxy = String(cfg && cfg.proxy || "").trim();
+    if (!proxy) return null;
+    var m = /^https?:\/\/([^/:]+)/i.exec(proxy);
+    if (!m || !isLocalHost(m[1]) || isLocalHost(loc.hostname)) return null;
+    cfg.proxy = "";
+    return "LLM-PROXY-LOCAL · " + proxy + " is this computer's relay, not the server's; switched to a direct call to " + (cfg.baseUrl || "the Base URL");
+  }
   function persist(skipKey) {
     var LLM = U.MathesisLLM, cfg = config();
     if (!cfg.name) cfg.name = LLM.connectionName(cfg);
@@ -149,6 +162,11 @@
     if (!skipKey) {
       cfg.keyRef = LLM.saveKey(LS, SS, cfg);
       LLM.saveConfig(LS, cfg);
+    }
+    var proxyNote = guardLocalRelay(cfg);
+    if (proxyNote) {
+      var proxyEl = $("#mg-llm-proxy"); if (proxyEl) proxyEl.value = "";
+      status(proxyNote, "warn");
     }
     var key = $("#mg-llm-key");
     if (key) key.placeholder = cfg.key ? LLM.maskKey(cfg.key) : "sk-… (kept in this tab only)";

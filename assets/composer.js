@@ -389,6 +389,20 @@
     var m = preview(); if (!m) { U.App.toast("Fix the expression first"); return; }
     U.App.addModel(m); U.App.selectModel(m.id); U.App.closeModal(); U.App.toast("Model composed and analysed");
   }
+  /* v32.5 §2.3: create the stand model AND open it in the Workbench in one move —
+     the fragments come from the composed model through WorkbenchM2. */
+  function createToWorkbench() {
+    var m = preview(); if (!m) { U.App.toast("Fix the expression first"); return; }
+    U.App.addModel(m);
+    var frags = (U.WorkbenchM2 && U.WorkbenchM2.fragmentsFromModel) ? U.WorkbenchM2.fragmentsFromModel(m) : [];
+    try {
+      localStorage.setItem("u3ve.workbench.seed", JSON.stringify({
+        schema: "u3ve.workbench-seed/1.0", source: "composer", at: Date.now(),
+        title: m.title || m.id, modelId: m.id, fragments: frags
+      }));
+    } catch (e) { U.App.toast("Could not store the seed: " + String(e && e.message || e)); return; }
+    location.href = "workbench.html?from=composer&seed=1";
+  }
 
   function render() {
     var c = U.App.state.composer;
@@ -398,7 +412,8 @@
       '<div class="family-tabs">' + tabs + "</div>" + fieldsHTML(c.family) +
       '<h4>Examples</h4><div class="example-chips">' + ex + "</div>" +
       '<h4>Analysis preview</h4><div class="compose-preview" id="compose-preview">Press “Analyze” to inspect the model before adding it.</div>' +
-      '<div class="compose-actions"><button class="btn ghost" data-act="compose-preview">Analyze</button><button class="btn primary" data-act="compose-create">Create stand</button></div>';
+      '<div class="compose-actions"><button class="btn ghost" data-act="compose-preview" data-action="compose-model">Analyze</button><button class="btn primary" data-act="compose-create">Create stand</button>'
+      + '<button class="btn ghost" data-act="compose-to-workbench" data-action="open-workbench" data-testid="open-workbench">Create & open in Workbench</button></div>';
     U.App.openModal("Compose a model", "U3VE · MODEL INGESTION", body);
     setTimeout(preview, 60);
   }
@@ -435,6 +450,7 @@
       if (!act) return;
       if (act.getAttribute("data-act") === "compose-preview") preview();
       if (act.getAttribute("data-act") === "compose-create") create();
+      if (act.getAttribute("data-act") === "compose-to-workbench") createToWorkbench();
     });
     body.addEventListener("change", function (e) {
       var ing = e.target.closest("[data-ingest-file]");

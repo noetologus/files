@@ -101,10 +101,10 @@
           <h2 id="nexus-topology-title">Model graph</h2>
         </div>
         <div class="nexus-toolbar-actions">
-          <button class="btn primary" id="nexus-solve">Solve DAE</button>
-          <button class="btn ghost" id="nexus-export">Export JSON</button>
+          <button class="btn primary" id="nexus-solve" data-action="solve-nexus" data-testid="solve-nexus">Solve DAE</button>
+          <button class="btn ghost" id="nexus-export" data-testid="export-nexus">Export JSON</button>
           <button class="btn ghost" id="nexus-delete">Delete selected</button>
-          <button class="btn ghost" id="nexus-tidy" title="Re-place nodes by dependency depth so nothing overlaps or hides">Tidy graph</button>
+          <button class="btn ghost" id="nexus-tidy" data-action="tidy-graph" data-testid="tidy-graph" title="Re-place nodes by dependency depth so nothing overlaps or hides">Tidy graph</button>
         </div>
       </div>
       <div class="nexus-canvas" id="nexus-canvas">
@@ -175,6 +175,7 @@
 <script src="assets/nexus/extract.js?v=dc2f5465f1"></script>
 <script src="assets/nexus/presets.js?v=b708c3429b"></script>
 <script src="assets/nexus/charts.js?v=595b9cc280"></script>
-<script src="assets/nexus/ui.js?v=6b8036807e"></script>
+<script src="assets/nexus-cim.js?v=929c95ffbd"></script>
+<script src="assets/nexus/ui.js?v=733a2014a9"></script>
 </body>
 </html>

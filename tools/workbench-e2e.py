@@ -245,10 +245,18 @@ def run() -> int:
             download = dl.value
             path = download.path()
             assert path and Path(path).stat().st_size > 100, "export is empty"
+            # v32.5 §4.3: Report opens a preview (Copy / Print / Download);
+            # the download is the explicit "Download .md" action inside it.
+            page.click('[data-action="report"]')
+            page.wait_for_selector(".wb-report-body", timeout=10000)
+            preview = page.text_content(".wb-report-body") or ""
+            assert preview.startswith("# ") and "stateHash:" in preview, "markdown report preview is incomplete"
             with page.expect_download() as md:
-                page.click('[data-action="report"]')
+                page.click('[data-action="download-report"]')
             report = Path(md.value.path()).read_text(encoding="utf-8")
             assert report.startswith("# ") and "stateHash:" in report, "markdown report is incomplete"
+            page.click('[data-action="close-report"]')
+            page.wait_for_timeout(200)
             with page.expect_download() as cert:
                 page.click('[data-action="certificate"]')
             certificate = Path(cert.value.path()).read_text(encoding="utf-8")

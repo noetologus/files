@@ -464,6 +464,20 @@
       }
       location.href = "synthesis.html?from=mathesis&v=225";
     });
+    /* v32.5 §2.2 (MATH-WB-01): the whole L0–L9 bank goes straight to the
+       Workbench as a new project (a local seed the Workbench consumes once). */
+    $("#mg-to-workbench").addEventListener("click", function () {
+      if (!state.report) { toast("Run first"); return; }
+      var bank = U.Mathesis.toBank ? U.Mathesis.toBank(state.report) : null;
+      if (!bank) { toast("The draft has no equation bank yet; run the analysis first."); return; }
+      try {
+        localStorage.setItem("u3ve.workbench.seed", JSON.stringify({
+          schema: "u3ve.workbench-seed/1.0", source: "mathesis", at: Date.now(),
+          title: state.report.title || bank.title || "Mathesis model", bank: bank
+        }));
+      } catch (e) { toast("Could not store the bank: " + String(e && e.message || e)); return; }
+      location.href = "workbench.html?from=mathesis&seed=1";
+    });
     $("#mg-to-stand").addEventListener("click", function () {
       if (!state.report) { toast("Run first"); return; }
       var model = U.Mathesis.toModelSpec(state.report);

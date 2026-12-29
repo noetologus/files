@@ -462,6 +462,17 @@
         var card = el("div", "wb-finding " + (c.status === "fail" ? "error" : c.status === "warn" ? "warn" : "info"));
         card.appendChild(el("strong", null, c.id));
         card.appendChild(el("p", "wb-note", c.detail));
+        /* v32.5 §4.2 (WB-QUAL-01): a balance that closes only through an
+           undefined slack term gets a one-click close: declare that term as an
+           input parameter (a journalled op). */
+        var free = c.evidence && Array.isArray(c.evidence.freeTerms) ? c.evidence.freeTerms : [];
+        if (/^ADEQ-CONSERVATION/.test(String(c.id)) && free.length) {
+          free.slice(0, 4).forEach(function (term) {
+            var b = el("button", "wb-btn", "→ Auto-close conservation balance (" + term + ")");
+            b.type = "button"; b.setAttribute("data-action", "conservation-close"); b.setAttribute("data-term", term);
+            card.appendChild(b);
+          });
+        }
         box.appendChild(card);
       });
       var b = el("button", "wb-btn", "Verify certificate");
@@ -544,16 +555,18 @@
       var answer = null;
       /* v32.5 §3.1: a pasted LLM answer arrives with fences/comments and is
          often cut at the token limit; repair before refusing it. */
-      if (U.sanitizeAndRepairJson && String(raw).trim()) {
-        try { answer = U.sanitizeAndRepairJson(raw); } catch (e) { answer = null; }
-      } else {
-        try { answer = JSON.parse(raw); } catch (e) { answer = null; }
-      }
-      if (!answer) { status("LQ-SCHEMA · the answer is not JSON", true); return; }
-      S.llm.result = U.LLMQuality.pipeline(answer, S.project, { taskId: task.taskId });
-      var r = S.llm.result;
-      status(r.ok ? "LQ-SANDBOX · " + r.sandbox.applied.length + " op(s) proven in the sandbox" : "LQ-REFUSED · " + r.code, !r.ok);
-      render();
+      ensureJsonRepair().then(function (ok) {
+        if (ok && U.sanitizeAndRepairJson && String(raw).trim()) {
+          try { answer = U.sanitizeAndRepairJson(raw); } catch (e) { answer = null; }
+        } else {
+          try { answer = JSON.parse(raw); } catch (e) { answer = null; }
+        }
+        if (!answer) { status("LQ-SCHEMA · the answer is not JSON", true); return; }
+        S.llm.result = U.LLMQuality.pipeline(answer, S.project, { taskId: task.taskId });
+        var r = S.llm.result;
+        status(r.ok ? "LQ-SANDBOX · " + r.sandbox.applied.length + " op(s) proven in the sandbox" : "LQ-REFUSED · " + r.code, !r.ok);
+        render();
+      });
     }
 
     function confirmLLM() {
@@ -591,8 +604,8 @@
       reader.onload = function () {
         var parsed;
         try {
-          parsed = U.sanitizeAndRepairJson ? U.sanitizeAndRepairJson(String(reader.result))
-            : JSON.parse(String(reader.result));
+          parsed = (U.sanitizeAndRepairJson || (ensureJsonRepair(), null))
+            ? U.sanitizeAndRepairJson(String(reader.result)) : JSON.parse(String(reader.result));
         } catch (e) { llmStatus("import: not JSON"); return; }
         var result = U.LLMConnections.importDoc(parsed, global.localStorage);
         llmStatus(result.ok ? "imported " + result.applied.join(", ") : "import refused: " + result.code);
@@ -615,6 +628,20 @@
         .then(function (res) { llmStatus(moduleId + ": " + (res && res.ok ? "ok" : ((res && res.code) || "failed"))); },
               function (err) { llmStatus(moduleId + ": " + (err && err.message ? err.message : "failed")); });
     }
+
+    /* v32.5: two small modules load on their gesture, not on first paint. */
+    function loadScriptOnce(url, probe) {
+      if (probe()) return Promise.resolve(true);
+      return new Promise(function (resolve) {
+        var s = doc.createElement("script");
+        s.src = url;
+        s.onload = function () { resolve(!!probe()); };
+        s.onerror = function () { resolve(false); };
+        doc.head.appendChild(s);
+      });
+    }
+    function ensureJsonRepair() { return loadScriptOnce("assets/json-repair.js", function () { return !!U.sanitizeAndRepairJson; }); }
+    function ensureNexusCim() { return loadScriptOnce("assets/nexus-cim.js", function () { return !!U.NexusCim; }); }
 
     /* Load the BYOK client on demand; resolve with the module or an error string. */
     function loadLLMClient() {
@@ -924,6 +951,29 @@
       ui.xray.addEventListener("pointercancel", function () { S.drag = null; });
     }
 
+    /* One X-RAY node: eq = rounded label, symbol = dot + label; a search hit is
+       emphasised and a miss is dimmed (v32.5 §4.3). */
+    function xrayNode(n, pt, q) {
+      var hay = (String(n.key || "") + " " + String(n.label || "") + " " + (n.target || "")).toLowerCase();
+      var miss = q && hay.indexOf(q) < 0;
+      var g = svgEl("g", { "class": "xr-node xr-" + n.kind + " xr-" + (n.status || "matched") + (miss ? " xr-dim" : (q ? " xr-hit" : "")), "data-action": "select", "data-target": n.target || (n.kind === "eq" ? "eq:" + n.key : "sym:" + n.key) });
+      g.setAttribute("tabindex", "0");
+      if (n.kind === "eq") {
+        g.appendChild(svgEl("rect", { x: pt.x - 58, y: pt.y - 8, width: 116, height: 16, rx: 3 }));
+        var t = svgEl("text", { x: pt.x - 52, y: pt.y + 4, "class": "xr-label" });
+        t.textContent = String(n.label).slice(0, 22);
+        g.appendChild(t);
+      } else {
+        g.appendChild(svgEl("circle", { cx: pt.x, cy: pt.y, r: 5 }));
+        var t2 = svgEl("text", { x: pt.x + 9, y: pt.y + 4, "class": "xr-label" });
+        t2.textContent = String(n.label || n.key).slice(0, 18);
+        g.appendChild(t2);
+      }
+      var title = svgEl("title", {});
+      title.textContent = n.kind + " · " + n.key + (n.unit ? " [" + n.unit + "]" : "") + " · " + n.status;
+      g.appendChild(title);
+      return g;
+    }
     function renderXray() {
       if (!ui.xray) return;
       clear(ui.xray);
@@ -943,31 +993,14 @@
       ui.world = world;
       svg.appendChild(world);
       var pos = U.Xray.positions(layout);
+      var searchQ = String(S.xraySearch || "").trim().toLowerCase();
       layout.edges.forEach(function (e) {
         var a = pos[e[0]], b = pos[e[1]];
         if (!a || !b) return;
         world.appendChild(svgEl("line", { x1: a.x + 58, y1: a.y, x2: b.x - 6, y2: b.y, "class": "xr-edge" }));
       });
-      layout.nodes.forEach(function (n) {
-        var pt = pos[n.id];
-        var g = svgEl("g", { "class": "xr-node xr-" + n.kind + " xr-" + (n.status || "matched"), "data-action": "select", "data-target": n.target || (n.kind === "eq" ? "eq:" + n.key : "sym:" + n.key) });
-        g.setAttribute("tabindex", "0");
-        if (n.kind === "eq") {
-          g.appendChild(svgEl("rect", { x: pt.x - 58, y: pt.y - 8, width: 116, height: 16, rx: 3 }));
-          var t = svgEl("text", { x: pt.x - 52, y: pt.y + 4, "class": "xr-label" });
-          t.textContent = String(n.label).slice(0, 22);
-          g.appendChild(t);
-        } else {
-          g.appendChild(svgEl("circle", { cx: pt.x, cy: pt.y, r: 5 }));
-          var t2 = svgEl("text", { x: pt.x + 9, y: pt.y + 4, "class": "xr-label" });
-          t2.textContent = String(n.label || n.key).slice(0, 18);
-          g.appendChild(t2);
-        }
-        var title = svgEl("title", {});
-        title.textContent = n.kind + " · " + n.key + (n.unit ? " [" + n.unit + "]" : "") + " · " + n.status;
-        g.appendChild(title);
-        world.appendChild(g);
-      });
+      var q = String(S.xraySearch || "").trim().toLowerCase();
+      layout.nodes.forEach(function (n) { world.appendChild(xrayNode(n, pos[n.id], q)); });
       ui.xray.appendChild(svg);
       var tools = el("div", "wb-xray-tools");
       [["zoom-in", "+", "Zoom in"], ["zoom-out", "−", "Zoom out"], ["zoom-reset", "100%", "Reset zoom"], ["zoom-fit", "Fit to screen", "Fit to screen"]].forEach(function (x) {
@@ -999,6 +1032,15 @@
       var addComp = el("button", "wb-btn", "+ Component"); addComp.type = "button"; addComp.setAttribute("data-action", "add-component");
       h.appendChild(addComp);
       ui.canvas.appendChild(h);
+      /* v32.5 §4.3 (WB-XRAY-01): quick search over the graph for large models.
+         Typing filters the visible nodes and centres the first match. */
+      var search = doc.createElement("input");
+      search.type = "search"; search.id = "wb-xray-search"; search.className = "wb-xray-search";
+      search.setAttribute("aria-label", "Search X-RAY nodes, variables, equations");
+      search.setAttribute("placeholder", "Search nodes, variables, equations…");
+      search.value = S.xraySearch || "";
+      search.addEventListener("input", function () { S.xraySearch = search.value; renderXray(); });
+      h.appendChild(search);
       ui.xray = el("div", "wb-xray"); ui.xray.setAttribute("aria-label", "X-RAY graph"); ui.canvas.appendChild(ui.xray);
       var m = S.gate.materialized;
       var stats = el("div", "wb-stats");
@@ -1729,6 +1771,25 @@
       }).catch(function (e) { status(e.message, true); });
     }
 
+    /* v32.5 §4.2: one click declares the slack term of a balance as an input
+       parameter (default 0), with a parameter and a definition fragment so the
+       gate stops reporting an undefined term. */
+    function closeConservationTerm(term) {
+      if (!term) return;
+      var layer = activeLayer();
+      var sym = S.gate && S.gate.system && S.gate.system.symbols && S.gate.system.symbols[term];
+      var unit = sym && sym.unit || "";
+      var param = "decl_" + String(term).replace(/[^A-Za-z0-9_]/g, "_");
+      var stamp = U.Hash.sha256Hex("close-" + term).slice(0, 12);
+      var source = { module: "workbench", actor: "human" };
+      apply({ op: "add", kind: "fragment", layer: layer,
+        payload: { id: "close-p-" + stamp, kind: "parameter", lhs: param, rhs: "0", unit: unit, label: term + " slack" },
+        source: source }).then(function () {
+        return apply({ op: "add", kind: "fragment", layer: layer,
+          payload: { id: "close-e-" + stamp, kind: "definition", lhs: term, rhs: param, unit: unit },
+          source: source });
+      }).then(function () { status("balance closed · " + term + " = 0 (parameter " + param + ")"); });
+    }
     function declareMissing(name) {
       if (!name) return;
       var value = global.prompt("Declare " + name + " as an external input (a number)", "1");
@@ -1770,10 +1831,12 @@
         openReportModal();
       }
       else if (action === "export-cim") {
-        if (!U.NexusCim) { status("CIM exporter is not loaded", true); return true; }
-        download(S.project.id + ".cim.jsonld", U.NexusCim.toText(S.gate.materialized.ir, {
-          projectId: S.project.id, title: S.project.title }), "application/ld+json");
-        status("CIM JSON-LD exported · " + (S.gate.materialized.ir.components || []).length + " nodes");
+        ensureNexusCim().then(function (ok) {
+          if (!ok || !U.NexusCim) { status("CIM exporter could not be loaded", true); return; }
+          download(S.project.id + ".cim.jsonld", U.NexusCim.toText(S.gate.materialized.ir, {
+            projectId: S.project.id, title: S.project.title }), "application/ld+json");
+          status("CIM JSON-LD exported · " + (S.gate.materialized.ir.components || []).length + " nodes");
+        });
         return true;
       }
       else if (action === "certificate") {
@@ -1869,6 +1932,7 @@
       else if (action === "add-submit") { addLayer(); }
       else if (action === "add-component") { addComponent(); }
       else if (action === "declare-missing") { declareMissing(t.getAttribute("data-var")); }
+      else if (action === "conservation-close") { closeConservationTerm(t.getAttribute("data-term")); }
       else if (action === "remove-connection") { onNexusEdit({ kind: "remove-connection", id: t.getAttribute("data-conn") }); }
       else if (action === "edit-selected") { editSelected(); }
       else return false;
@@ -2055,6 +2119,10 @@
         });
       }
       var frags = Array.isArray(seed.fragments) ? seed.fragments : [];
+      /* v32.5 §2.2: a Mathesis/Synthesis bank seed carries the whole bank */
+      if (!frags.length && seed.bank && U.WorkbenchM2 && U.WorkbenchM2.fragmentsFromBank) {
+        frags = U.WorkbenchM2.fragmentsFromBank(seed.bank);
+      }
       if (!frags.length) return Promise.resolve(null);
       return uniqueProjectTitle(title).then(function (t) {
         return store().createProject({ title: t, snapshot: U.NexusIR ? U.NexusIR.empty({ title: t }) : undefined });

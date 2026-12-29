@@ -291,6 +291,28 @@
     };
   }
 
+  /* v32.5 §2.2: a Synthesis/Mathesis bank becomes workbench fragments: every
+     equation row is an equation, a parameter/constant row with a finite value is
+     a parameter fragment (so the assembler knows it is given, not unknown). */
+  function fragmentsFromBank(bank) {
+    var out = [];
+    if (!bank) return out;
+    var eqs = arr(bank.equations);
+    eqs.forEach(function (e, i) {
+      if (!e || !e.lhs || !e.rhs) return;
+      out.push({ kind: e.kind === "constraint" ? "constraint" : "equation", lhs: String(e.lhs), rhs: String(e.rhs),
+        unit: e.unit || "", id: "bank-" + i + "-" + String(e.lhs).replace(/[^A-Za-z0-9_]/g, "_") });
+    });
+    var syms = bank.symbols || {};
+    Object.keys(syms).forEach(function (k) {
+      var s = syms[k] || {};
+      if (!(s.role === "parameter" || s.role === "constant")) return;
+      if (s.value == null || !isFinite(Number(s.value))) return;
+      out.push({ kind: "parameter", lhs: k, rhs: String(s.value), unit: s.unit || "" });
+    });
+    return out;
+  }
+
   /* v32.4 §3.1: a stand model becomes workbench content. The stand writes
      expressions over the cursor `t` and free symbols (`pi`); the workbench
      assembler has a `t` of hours and no constants, so the model is rewritten
@@ -323,6 +345,6 @@
     layerBadge: layerBadge, modeForGate: modeForGate, datasetMeans: datasetMeans,
     atlasNodes: atlasNodes, atlasSnapshot: atlasSnapshot, atlasTitle: atlasTitle,
     componentTemplate: componentTemplate, aggregateObjective: aggregateObjective, bankFromGate: bankFromGate,
-    fragmentsFromModel: fragmentsFromModel, extractBracketUnits: extractBracketUnits
+    fragmentsFromModel: fragmentsFromModel, fragmentsFromBank: fragmentsFromBank, extractBracketUnits: extractBracketUnits
   };
 })(typeof window !== "undefined" ? window : globalThis);

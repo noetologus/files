@@ -68,6 +68,14 @@
     });
     var wb = $("#nexus-workbench");
     if (wb) wb.addEventListener("click", sendToWorkbench);
+    /* v32.5 §5: data-action hooks that the delegated shell/crawl can see */
+    document.addEventListener("click", function (ev) {
+      var ta = ev.target && ev.target.closest ? ev.target.closest("[data-action]") : null;
+      if (!ta) return;
+      var act = ta.getAttribute("data-action");
+      if (act === "solve-nexus") { var b = $("#nexus-solve"); if (b) b.click(); return; }
+      if (act === "tidy-graph") { var c = $("#nexus-tidy"); if (c) c.click(); return; }
+    });
     $("#nexus-export").addEventListener("click", exportJSON);
     $("#nexus-delete").addEventListener("click", deleteSelected);
     var tidy = $("#nexus-tidy");

@@ -28,6 +28,22 @@ for (const m of shell.matchAll(/action === '([a-z0-9-]+)'/g)) handled.add(m[1]);
 // change-driven controls (checkboxes, file inputs) are handled in onChange/onImport
 for (const m of shell.matchAll(/getAttribute\("data-action"\) === "([a-z0-9-]+)"/g)) handled.add(m[1]);
 
+// v32.5: other page scripts delegate by data-action too (app.js, nexus/ui.js,
+// composer.js). A branch that compares the attribute value to the action name
+// is the handler: scan every asset script for `action|act === "name"`.
+function walk(dir, out) {
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, ent.name);
+    if (ent.isDirectory()) { if (ent.name !== "vendor" && ent.name !== "engines") walk(p, out); }
+    else if (ent.isFile() && ent.name.endsWith(".js")) out.push(p);
+  }
+  return out;
+}
+for (const f of walk(path.join(ROOT, "assets"), [])) {
+  const src = fs.readFileSync(f, "utf8");
+  for (const m of src.matchAll(/\b(?:action|act)\s*===\s*"([a-z0-9-]+)"/g)) handled.add(m[1]);
+}
+
 const EXEMPT = {
   import: "file input handled by onImport",
   "file-input": "hidden input adapter"
