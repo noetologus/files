@@ -83,7 +83,10 @@
         lhs: lhs, rhs: rhs, unit: f.unit || "", quantity: f.quantity || "",
         validity: f.validity || "", assumptions: Array.isArray(f.assumptions) ? f.assumptions.slice() : [],
         enabled: f.enabled !== false, provenance: f.provenance || prov("user", "fragment", f.name || "fragment"),
-        confidence: f.confidence == null ? 1 : f.confidence, tags: f.tags || []
+        confidence: f.confidence == null ? 1 : f.confidence, tags: f.tags || [],
+        /* v32.5 §4.1: literal bracket units (`100 [MW] + 25 [degC]`) must survive
+           normalization so the gate can refuse a mixed-dimension sum. */
+        literalUnits: Array.isArray(f.literalUnits) ? f.literalUnits.slice() : []
       });
     });
     (Array.isArray(input.datasets) ? input.datasets : []).slice(0, MAX_DATASETS).forEach(function (d) {

@@ -6,7 +6,7 @@
   var U = global.U3VE = global.U3VE || {};
 
   var SEVERITY = {
-    "UNIT-CONFLICT": "BLOCK", "UNIT-SCALE-MISMATCH": "BLOCK",
+    "UNIT-CONFLICT": "BLOCK", "UNIT-MISMATCH": "BLOCK", "UNIT-SCALE-MISMATCH": "BLOCK",
     "SYMBOL-CONFLICT": "BLOCK", "TARGET-NOT-FOUND": "BLOCK",
     "DOMAIN-MISMATCH": "BLOCK", "CONNECTION-NO-BUS": "BLOCK",
     "DANGLING-CONNECTION": "WARN", "ALGEBRAIC-CYCLE": "BLOCK",
@@ -42,10 +42,32 @@
     return refusal(pair[0], d.equation || d.component || d.dataset || d.code, d.message || d.reason || d.code, pair[1], { diagnostic: d });
   }
 
+  /* v32.5 §4.1: a literal may carry its own unit (`100 [MW]`). A sum of
+     literals with incompatible units is a UNIT-MISMATCH regardless of any
+     declared unit of the definition. Returns the first conflict, or null. */
+  function literalUnitConflict(lits) {
+    var list = Array.isArray(lits) ? lits : [];
+    if (list.length < 2 || !U.NexusUnits) return null;
+    var first = null;
+    for (var i = 0; i < list.length; i++) {
+      var u = String(list[i].unit || "").trim();
+      if (!u) continue;
+      if (!first) { first = list[i]; continue; }
+      if (String(first.unit).trim() === u) continue;
+      var ok = U.NexusUnits.compatible(first.unit, u);
+      if (!ok) return refusal("UNIT-MISMATCH", first.term + "[" + first.unit + "] + " + list[i].term + "[" + u + "]",
+        "a sum of literals must share one dimension: [" + first.unit + "] and [" + u + "] do not", "use one unit across the sum or split the terms",
+        { equation: "" });
+    }
+    return null;
+  }
+
   function unitsAudit(system) {
     var out = [];
     if (!U.NexusUnits || !system || !system.equations) return out;
     system.equations.forEach(function (e) {
+      var clash = literalUnitConflict(e.literalUnits);
+      if (clash) { out.push(Object.assign({}, clash, { construct: e.id, equation: e.id })); return; }
       var literalValue = /^[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?$/.test(String(e.rhs).trim());
       if (literalValue && e.unit) return;
       var r = U.NexusUnits.checkEquation(e.lhs, e.rhs, system.symbols);

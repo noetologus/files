@@ -26,6 +26,32 @@
     return m[2] + " = " + left;
   }
 
+  /* Take every [unit] out of an expression: the trailing one is the unit of the
+     definition unless a unit is already declared on the left; a unit right
+     after a number or a symbol is a literal annotation. Returns the pure rhs. */
+  function extractBracketUnits(rhs, declaredUnit) {
+    var out = String(rhs), unit = String(declaredUnit || "");
+    var found = [];
+    out.replace(/\b([A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?)\s*\[([^\]]+)\]/g, function (all, term, u, at) {
+      found.push({ all: all, term: term, unit: u.trim(), index: at });
+      return all;
+    });
+    if (!found.length) return { rhs: out.trim(), unit: unit, literalUnits: [] };
+    /* One bracketed unit at the end of the expression names the unit of the
+       definition (`P_total = P_a + P_b [MW]`, `T = 25 [degC]`). Two or more
+       annotate the literals (`100 [MW] + 25 [degC]`): they must agree. */
+    var literals = [], end = out.length;
+    var last = found[found.length - 1];
+    if (found.length === 1 && (last.index + last.all.length) >= end - 1) {
+      if (!unit) unit = last.unit;
+    } else {
+      found.forEach(function (f) { literals.push({ term: f.term, unit: f.unit }); });
+    }
+    literals.forEach(function (f) {});
+    out = out.replace(/\b([A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?)\s*\[([^\]]+)\]/g, function (all, term) { return term; });
+    return { rhs: out.trim(), unit: unit, literalUnits: literals };
+  }
+
   function parseFragments(text, layerId, start) {
     var fragments = [], errors = [];
     String(text == null ? "" : text).split(/\r?\n/).forEach(function (raw, i) {
@@ -46,7 +72,14 @@
         errors.push({ line: i + 1, text: line, code: "IMPORT-INVALID", why: "left side must be a simple symbol (optionally [unit]) and right side must be non-empty" });
         return;
       }
-      fragments.push({ id: "eq-" + layerId + "-" + ((start || 0) + fragments.length + 1), kind: "equation", lhs: lhs, rhs: rhs, unit: unit });
+      /* v32.5 §4.1: bracket units [MW] are part of the engineering notation, not
+         a JSON array: `x = a + b [MW]` names the unit of the definition,
+         `100 [MW] + 25 [degC]` annotates each literal. Both are lifted into
+         `unit` / `literalUnits` and the expression itself is left pure, so the
+         safe parser never sees a '['. */
+      var extracted = extractBracketUnits(rhs, unit);
+      fragments.push({ id: "eq-" + layerId + "-" + ((start || 0) + fragments.length + 1), kind: "equation",
+        lhs: lhs, rhs: extracted.rhs, unit: extracted.unit, literalUnits: extracted.literalUnits });
     });
     return { fragments: fragments, errors: errors };
   }
@@ -290,6 +323,6 @@
     layerBadge: layerBadge, modeForGate: modeForGate, datasetMeans: datasetMeans,
     atlasNodes: atlasNodes, atlasSnapshot: atlasSnapshot, atlasTitle: atlasTitle,
     componentTemplate: componentTemplate, aggregateObjective: aggregateObjective, bankFromGate: bankFromGate,
-    fragmentsFromModel: fragmentsFromModel
+    fragmentsFromModel: fragmentsFromModel, extractBracketUnits: extractBracketUnits
   };
 })(typeof window !== "undefined" ? window : globalThis);

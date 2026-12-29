@@ -285,7 +285,8 @@
         return;
       }
       if (/^[A-Za-z_]\w*$/.test(lhs) && !sys.symbols[lhs]) addSym(lhs, { role: "algebraic", unit: f.unit, quantity: f.quantity, label: lhs, component: "user", source: f.provenance.source || "user" });
-      addEq({ id: f.id, lhs: lhs, rhs: rhs, kind: f.kind || "constitutive", origin: "user", unit: f.unit, provenance: f.provenance, validity: f.validity, assumptions: f.assumptions, userFragment: true });
+      addEq({ id: f.id, lhs: lhs, rhs: rhs, kind: f.kind || "constitutive", origin: "user", unit: f.unit,
+        literalUnits: f.literalUnits || [], provenance: f.provenance, validity: f.validity, assumptions: f.assumptions, userFragment: true });
     });
 
     function addConstraint(id, lhs, op, rhs, provenance, message) {
