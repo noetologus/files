@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-29T16:13:16.580626+00:00",
+ "at": "2026-12-29T16:16:57.305578+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -60,7 +60,7 @@
    "gate": "complexity-owned",
    "status": "PASS",
    "rc": 0,
-   "detail": "COMPLEXITY RATCHET PASSED · owned 400 ≤ baseline 400 (vendor skipped 3, changed files 23, new debt 0)"
+   "detail": "COMPLEXITY RATCHET PASSED · owned 400 ≤ baseline 400 (vendor skipped 3, changed files 28, new debt 0)"
   },
   {
    "gate": "dist-parity",
@@ -114,7 +114,7 @@
    "gate": "v32-cal",
    "status": "PASS",
    "rc": 0,
-   "detail": "8 passed in 0.35s"
+   "detail": "8 passed in 0.38s"
   },
   {
    "gate": "dead-button",
@@ -228,7 +228,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 212 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 214 ms"
   },
   {
    "gate": "audit-static",
@@ -580,9 +580,9 @@
   },
   {
    "gate": "live-parity",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "LIVE PARITY FAILED · 12 problem(s) against https://math-stand13.emd.energy"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "LIVE PARITY PASSED · https://math-stand13.emd.energy · root↔dist manifest identical · DEPLOY CHECK PASSED · 430 local references, 17 page(s), manifest complete, live parity"
   },
   {
    "gate": "deploy tree fresh",
@@ -603,6 +603,6 @@
    "detail": "--fast given, 21 gates not run"
   }
  ],
- "failed": 1,
+ "failed": 0,
  "skipped": 1
 }
