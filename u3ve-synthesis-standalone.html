@@ -280,7 +280,7 @@ saved = light ? "paper" : "midnight";
 }
 var root = document.documentElement;
 root.setAttribute("data-theme", saved);
-root.setAttribute("data-theme-mode", saved === "paper" || saved === "arctic" || saved === "sand" || saved === "lilac" ? "light" : "dark");
+root.setAttribute("data-theme-mode", ["paper","arctic","sand","lilac"].includes(saved) ? "light" : "dark");
 root.style.colorScheme = root.getAttribute("data-theme-mode");
 })();
 </script>
@@ -2730,10 +2730,10 @@ COP: "\\mathrm{COP}", DSR: "\\mathrm{DSR}", STEP: "\\mathrm{STEP}"
 };
 var PREC = { logic: 1, cmp: 1, add: 2, mul: 3, un: 4, pow: 5, atom: 6, call: 6 };
 function precOf(node) {
-if (node.t === "bin") return (node.op === "+" || node.op === "-") ? 2 : 3;
+if (node.t === "bin") return (["+","-"].includes(node.op)) ? 2 : 3;
 if (node.t === "un") return 4;
-if (node.t === "cmp" || node.t === "logic") return 1;
-if (node.t === "num" || node.t === "str" || node.t === "var") return 6;
+if (["cmp","logic"].includes(node.t)) return 1;
+if (["num","str","var"].includes(node.t)) return 6;
 if (node.t === "call") return 6;
 return 6;
 }
@@ -2800,7 +2800,7 @@ return lhs + join + rhs;
 if (node.op === "/") return "\\frac{" + print(node.a) + "}{" + print(node.b) + "}";
 if (node.op === "^") return wrap(print(node.a), node.a, 5) + "^{" + print(node.b) + "}";
 if (node.op === "%") return print(node.a) + " \\bmod " + print(node.b);
-if (node.op === "+" || node.op === "-") {
+if (["+","-"].includes(node.op)) {
 return wrap(print(node.a), node.a, 2) + " " + node.op + " " + wrap(print(node.b), node.b, 2);
 }
 return print(node.a) + " " + node.op + " " + print(node.b);
@@ -3062,7 +3062,7 @@ if (!isFinite(num)) throw new Error("Bad number at " + i + ": " + src.slice(i, j
 tokens.push({ t: "num", v: num, pos: i });
 i = j; continue;
 }
-if (c === '"' || c === "'") {
+if (["\"","'"].includes(c)) {
 var quote = c, m = i + 1, out = "";
 while (m < n && src[m] !== quote) {
 if (src[m] === "\\" && m + 1 < n) { out += src[m + 1]; m += 2; }
@@ -3172,6 +3172,77 @@ return inner;
 throw new Error("Unexpected token '" + (t.v == null ? t.t : t.v) + "' at " + t.pos);
 };
 function truthy(v) { return v !== 0 && v !== false && v != null && !Number.isNaN(v); }
+function evalBinder(node, scope) {
+var bounds = binderBounds(node, scope);
+if (!bounds) return NaN;
+var lo = bounds.lo, hi = bounds.hi, name = bounds.name, step = bounds.step, count = bounds.count;
+var seriesKeys = binderSeriesKeys(scope, name);
+var inherited = scope.__seriesOf || null;
+var bodyVars = varsOf(node.args[3]);
+var lateKeys = binderLateKeys(inherited, name, seriesKeys, bodyVars);
+if (!seriesKeys.length && !lateKeys.length && bodyVars.indexOf(name) < 0) {
+var constVal = evaluate(node.args[3], scope);
+return node.name === "sum" ? constVal * count : Math.pow(constVal, count);
+}
+var pool = seriesKeys.concat(lateKeys);
+var src = binderSeriesSrc(scope, inherited, seriesKeys, lateKeys);
+var acc = node.name === "sum" ? 0 : 1;
+for (var k = lo; step > 0 ? k <= hi : k >= hi; k += step) {
+var inner = binderInnerScope(scope, inherited, name, k, pool, src);
+var val = evaluate(node.args[3], inner);
+if (node.name === "sum") acc += val; else acc *= val;
+}
+return acc;
+}
+function binderBounds(node, scope) {
+var idx = node.args && node.args[0];
+if (!idx || idx.t !== "var") throw new Error("'" + node.name + "' needs an index variable as first argument");
+if (!node.args || node.args.length !== 4) throw new Error("'" + node.name + "' needs (i, lo, hi, body)");
+var lo = Math.round(evaluate(node.args[1], scope)), hi = Math.round(evaluate(node.args[2], scope));
+if (!isFinite(lo) || !isFinite(hi)) return null;
+var count = Math.abs(hi - lo) + 1;
+if (count > MAX_RANGE) throw new Error("'" + node.name + "' range too large: " + count);
+return { lo: lo, hi: hi, name: idx.name, step: lo <= hi ? 1 : -1, count: count };
+}
+function binderSeriesKeys(scope, name) {
+var keys = [];
+for (var sk in scope) {
+var sv = scope[sk];
+if (sv && sv.__series && (sv.index == null || sv.index === name)) keys.push(sk);
+}
+return keys;
+}
+function binderLateKeys(inherited, name, seriesKeys, bodyVars) {
+if (!inherited) return [];
+var late = [];
+for (var ik in inherited) {
+var ie = inherited[ik];
+if (ie && (ie.index == null || ie.index === name) && seriesKeys.indexOf(ik) < 0) late.push(ik);
+}
+return late.filter(function (kk) { return bodyVars.indexOf(kk) >= 0; });
+}
+function binderSeriesSrc(scope, inherited, seriesKeys, lateKeys) {
+var src = Object.create(null);
+seriesKeys.forEach(function (kk) { src[kk] = scope[kk]; });
+lateKeys.forEach(function (kk) { if (!src[kk] || !src[kk].__series) src[kk] = (inherited || {})[kk]; });
+return src;
+}
+function binderInnerScope(scope, inherited, name, k, pool, src) {
+var inner = Object.create(null);
+for (var key in scope) if (!scope[key] || !scope[key].__series) inner[key] = scope[key];
+var carry = Object.create(null);
+if (inherited) for (var iq in inherited) carry[iq] = inherited[iq];
+inner.__seriesOf = carry;
+inner[name] = k;
+for (var q = 0; q < pool.length; q++) {
+var entry = src[pool[q]];
+if (!entry) continue;
+var pos = k - (entry.start || 0);
+inner[pool[q]] = pos >= 0 && pos < entry.values.length ? entry.values[pos] : (entry.missing == null ? 0 : entry.missing);
+carry[pool[q]] = entry;
+}
+return inner;
+}
 function evaluate(node, scope) {
 switch (node.t) {
 case "num": return node.v;
@@ -3208,58 +3279,7 @@ var l = evaluate(node.a, scope), r = evaluate(node.b, scope);
 return node.op === "&&" ? (truthy(l) && truthy(r) ? 1 : 0) : (truthy(l) || truthy(r) ? 1 : 0);
 }
 case "call": {
-if (BINDER[node.name]) {
-var idx = node.args && node.args[0];
-if (!idx || idx.t !== "var") throw new Error("'" + node.name + "' needs an index variable as first argument");
-if (!node.args || node.args.length !== 4) throw new Error("'" + node.name + "' needs (i, lo, hi, body)");
-var lo = Math.round(evaluate(node.args[1], scope)), hi = Math.round(evaluate(node.args[2], scope));
-if (!isFinite(lo) || !isFinite(hi)) return NaN;
-var steps = Math.abs(hi - lo) + 1;
-if (steps > MAX_RANGE) throw new Error("'" + node.name + "' range too large: " + steps);
-var name = idx.name, step = lo <= hi ? 1 : -1, count = Math.abs(hi - lo) + 1;
-var seriesKeys = [];
-for (var sk in scope) {
-var sv = scope[sk];
-if (sv && sv.__series && (sv.index == null || sv.index === name)) seriesKeys.push(sk);
-}
-var inherited = scope.__seriesOf || null;
-var bodyVars = varsOf(node.args[3]);
-var lateKeys = [];
-if (inherited) {
-for (var ik in inherited) {
-var ie = inherited[ik];
-if (ie && (ie.index == null || ie.index === name) && seriesKeys.indexOf(ik) < 0) lateKeys.push(ik);
-}
-lateKeys = lateKeys.filter(function (kk) { return bodyVars.indexOf(kk) >= 0; });
-}
-if (!seriesKeys.length && !lateKeys.length && bodyVars.indexOf(name) < 0) {
-var constVal = evaluate(node.args[3], scope);
-return node.name === "sum" ? constVal * count : Math.pow(constVal, count);
-}
-var pool = seriesKeys.concat(lateKeys);
-var src = Object.create(null);
-seriesKeys.forEach(function (kk) { src[kk] = scope[kk]; });
-lateKeys.forEach(function (kk) { if (!src[kk] || !src[kk].__series) src[kk] = (inherited || {})[kk]; });
-var acc = node.name === "sum" ? 0 : 1;
-for (var k = lo; step > 0 ? k <= hi : k >= hi; k += step) {
-var inner = Object.create(null);
-for (var key in scope) if (!scope[key] || !scope[key].__series) inner[key] = scope[key];
-var carry = Object.create(null);
-if (inherited) for (var iq in inherited) carry[iq] = inherited[iq];
-inner.__seriesOf = carry;
-inner[name] = k;
-for (var q = 0; q < pool.length; q++) {
-var entry = src[pool[q]];
-if (!entry) continue;
-var pos = k - (entry.start || 0);
-inner[pool[q]] = pos >= 0 && pos < entry.values.length ? entry.values[pos] : (entry.missing == null ? 0 : entry.missing);
-carry[pool[q]] = entry;
-}
-var val = evaluate(node.args[3], inner);
-if (node.name === "sum") acc += val; else acc *= val;
-}
-return acc;
-}
+if (BINDER[node.name]) return evalBinder(node, scope);
 var fn = FUNCS[node.name];
 if (!fn) throw new Error("Unknown function '" + node.name + "'");
 if (LAZY[node.name]) {
@@ -3474,7 +3494,7 @@ warnings: warnings.concat(analysis.warnings || []),
 confidence: Math.max(0.3, Math.min(0.99, confidence)),
 explanation: explanation,
 layout: primary.type.indexOf("3d") >= 0 || ["mesh3d", "trajectory3d", "isosurface3d", "landscape3d", "vector3d", "density3d"].indexOf(primary.type) >= 0 ? "stage-left" : "stage-full",
-camera: primary.type === "line" || primary.type === "stacked" || primary.type === "radar" ? null : { autoRotate: true, yaw: -0.6, pitch: 0.95 },
+camera: ["line","stacked","radar"].includes(primary.type) ? null : { autoRotate: true, yaw: -0.6, pitch: 0.95 },
 performance: { mode: "immediate", budgetMs: 60 }
 };
 }
@@ -3689,7 +3709,7 @@ var independents = independentsNames.map(function (s) {
 var d = domain[s] || { min: -5, max: 5 };
 return {
 id: s, symbol: s, name: s, dataType: "scalar",
-roles: [s === "t" ? "time_variable" : (s === "x" || s === "y" || s === "z" ? "spatial_coordinate" : "independent_variable")],
+roles: [s === "t" ? "time_variable" : (["x","y","z"].includes(s) ? "spatial_coordinate" : "independent_variable")],
 domain: d, min: d.min, max: d.max, step: (d.max - d.min) / 100,
 unit: (model.units && model.units[s]) || "", editable: false, observable: true,
 source: "atlas", group: "Domain"
@@ -3733,7 +3753,7 @@ hintPriority: hint.priority, inferred: !hint.label && hint.min == null,
 controlType: dataType === "integer" ? "integer" : dataType === "categorical" ? "select" : dataType === "boolean" ? "toggle" : (hint.scale === "log" ? "slider-log" : "slider")
 };
 });
-var primary = exprList.filter(function (e) { return e.id === "z" || e.id === "f" || e.id === "F" || e.id === "pdf" || e.id === "map"; })[0] || exprList[0];
+var primary = exprList.filter(function (e) { return ["z","f","F","pdf","map"].includes(e.id); })[0] || exprList[0];
 if (family === "sim") {
 var simOut = (model.sim && model.sim.holo && model.sim.holo.output) || (model.presentation && model.presentation.metric);
 primary = exprList.filter(function (e) { return e.id === simOut; })[0] || exprList[0];
@@ -3746,7 +3766,7 @@ params.forEach(function (p) { p.priority = p.hintPriority != null ? p.hintPriori
 var outputs = [];
 if (family === "explicit") outputs.push({ id: "z", name: "z", roles: ["output"] });
 if (family === "parametric") ["x", "y", "z"].forEach(function (s) { if (exprs[s]) outputs.push({ id: s, name: s, roles: ["output"] }); });
-if (family === "implicit2d" || family === "implicit3d") outputs.push({ id: "F", name: "F", roles: ["output"] });
+if (["implicit2d","implicit3d"].includes(family)) outputs.push({ id: "F", name: "F", roles: ["output"] });
 if (family === "vector") ["fx", "fy"].forEach(function (s) { if (exprs[s]) outputs.push({ id: s, name: s, roles: ["output"] }); });
 if (family === "ode") stateNames.forEach(function (s) { outputs.push({ id: s, name: s, roles: ["state_variable", "output"] }); });
 if (family === "map") outputs.push({ id: "x", name: "x", roles: ["state_variable", "output"] });
@@ -4769,6 +4789,22 @@ if (good) ok++;
 }
 return { ratio: ok / n, n: n };
 }
+function sampleFailed(s) {
+var a = s.actual, e = s.expected, tol = s.tolerance || 1e-6;
+if (s.mode === "max") return !(a <= e + tol);
+if (s.mode === "min") return !(a >= e - tol);
+return Math.abs((a || 0) - (e || 0)) > tol;
+}
+var SCENE_PRIMARY = ["surface3d", "mesh3d", "curve3d", "isosurface3d", "trajectory3d", "landscape3d", "vector3d", "density3d"];
+var PRIMARY_VIEW = { phase2d: "phase", density2d: "line", scatter2d: "scatter", bifurcation2d: "bifurcation", transform2d: "transform", graph2d: "graph" };
+function primarySatisfied(primary, result) {
+if (!primary) return false;
+var views = result.views || [];
+if (result.scene && SCENE_PRIMARY.indexOf(primary) >= 0) return true;
+if (views.some(function (v) { return v.type === primary || primary.indexOf(v.type) >= 0; })) return true;
+var want = PRIMARY_VIEW[primary];
+return !!(want && views.some(function (v) { return v.type === want; }));
+}
 function validate(model, analysis, params, result) {
 var checks = [];
 function add(id, label, status, detail) { checks.push({ id: id, label: label, status: status, detail: detail }); }
@@ -4783,26 +4819,11 @@ add("ranges", "Control ranges valid", badRange.length ? "fail" : "pass", badRang
 var fs = finiteSampling(model, analysis, params);
 if (fs.ratio == null) add("finite", "Finite numeric samples", "pass", "Not applicable: this family is data-driven or iterative, so scalar expression sampling is skipped.");
 else add("finite", "Finite numeric samples", fs.ratio > 0.98 ? "pass" : fs.ratio > 0.8 ? "warn" : "fail", (fs.ratio * 100).toFixed(1) + "% of " + fs.n + " random domain samples were finite.");
-var sampleFails = (result.samples || []).filter(function (s) {
-var a = s.actual, e = s.expected, tol = s.tolerance || 1e-6;
-if (s.mode === "max") return !(a <= e + tol);
-if (s.mode === "min") return !(a >= e - tol);
-return Math.abs((a || 0) - (e || 0)) > tol;
-});
+var sampleFails = (result.samples || []).filter(sampleFailed);
 add("golden", "Reference / consistency samples", sampleFails.length ? "fail" : "pass", sampleFails.length ? sampleFails.map(function (s) { return s.label + " (expected " + (s.mode === "max" ? "≤ " : s.mode === "min" ? "≥ " : "") + s.expected + ", got " + (s.actual && s.actual.toFixed ? s.actual.toFixed(4) : s.actual) + ")"; }).join("; ") : ((result.samples || []).length ? (result.samples.length + " reference checks passed.") : "No reference checks were declared for this model."));
 var plan = analysis.plan || {};
 var primary = plan.primary ? plan.primary.type : null;
-var hasPrimary = false;
-if (primary) {
-if (result.scene && ["surface3d", "mesh3d", "curve3d", "isosurface3d", "trajectory3d", "landscape3d", "vector3d", "density3d"].indexOf(primary) >= 0) hasPrimary = true;
-if ((result.views || []).some(function (v) { return v.type === primary || primary.indexOf(v.type) >= 0; })) hasPrimary = true;
-if (primary === "phase2d" && (result.views || []).some(function (v) { return v.type === "phase"; })) hasPrimary = true;
-if (primary === "density2d" && (result.views || []).some(function (v) { return v.type === "line"; })) hasPrimary = true;
-if (primary === "scatter2d" && (result.views || []).some(function (v) { return v.type === "scatter"; })) hasPrimary = true;
-if (primary === "bifurcation2d" && (result.views || []).some(function (v) { return v.type === "bifurcation"; })) hasPrimary = true;
-if (primary === "transform2d" && (result.views || []).some(function (v) { return v.type === "transform"; })) hasPrimary = true;
-if (primary === "graph2d" && (result.views || []).some(function (v) { return v.type === "graph"; })) hasPrimary = true;
-}
+var hasPrimary = primarySatisfied(primary, result);
 add("plan", "Visualization plan is satisfied", hasPrimary ? "pass" : "warn", hasPrimary ? "Primary adapter '" + primary + "' produced an output." : "Primary adapter '" + primary + "' did not produce a directly matching output; check the plan mapping.");
 var noUnits = analysis.parameters.filter(function (p) { return !p.unit; });
 add("units", "Units declared", "pass", noUnits.length ? (noUnits.length + " parameter(s) are dimensionless or have no declared unit. Full dimensional analysis is not claimed.") : "Every parameter declares a unit.");
@@ -5293,7 +5314,7 @@ if (p && p.id) acc[p.id] = p; return acc;
 m.exprs = m.exprs || {};
 if (m.formula && !m.exprs.z && !m.exprs.f && !m.exprs.F) {
 if (m.family === "optimization") m.exprs.f = m.formula;
-else if (m.family === "implicit2d" || m.family === "implicit3d") m.exprs.F = m.formula;
+else if (["implicit2d","implicit3d"].includes(m.family)) m.exprs.F = m.formula;
 else m.exprs.z = m.formula;
 }
 if (m.family === "data") m.data = normalizeData(m.data);
@@ -6005,7 +6026,7 @@ var byId = {}, nodes = [], parents = {};
 (function walk(node, parent) {
 byId[node.id] = node;
 if (parent) parents[node.id] = parent;
-if (node.type === "node" || node.type === "asset") nodes.push(node);
+if (["node","asset"].includes(node.type)) nodes.push(node);
 (node.children || []).forEach(function (child) { walk(child, node); });
 })(tree, null);
 function pathOf(id) {
@@ -6336,7 +6357,7 @@ if (view.yLabel) { ctx.save(); ctx.translate(10, 14); ctx.fillText(view.yLabel, 
 ctx.textAlign = "left";
 }
 function boundsOf(view) {
-if (view.type === "contour" || view.type === "heatmap") {
+if (["contour","heatmap"].includes(view.type)) {
 if (typeof view.xs[0] === "string") return { x: [0, view.xs.length], y: [0, view.ys.length] };
 return { x: [view.xs[0], view.xs[view.xs.length - 1]], y: [view.ys[0], view.ys[view.ys.length - 1]] };
 }
@@ -6862,7 +6883,7 @@ supports: function (type) { return !!byId[type]; },
 renderer: function (type) { return byId[type] ? byId[type].renderer : "canvas"; },
 label: function (type) { return byId[type] ? byId[type].label : type; },
 forFamily: function (family) {
-if (family === "sim" || family === "data") return ["line", "stacked", "radar", "bar", "scatter", "heatmap", "histogram"];
+if (["sim","data"].includes(family)) return ["line", "stacked", "radar", "bar", "scatter", "heatmap", "histogram"];
 if (family === "synthesis") return ["line", "heatmap", "parallel"];
 return ["line", "scatter", "histogram", "heatmap"];
 }
@@ -7156,7 +7177,7 @@ var compiled = Object.create(null);
 var known = Object.create(null);
 Object.keys(bank.symbols).forEach(function (k) {
 var s = bank.symbols[k];
-if (s.role === "independent" || s.role === "parameter" || s.role === "constant") known[k] = 1;
+if (["independent","parameter","constant"].includes(s.role)) known[k] = 1;
 });
 var eqs = bank.equations.map(function (e) {
 var l = global.Expr.tryCompile(e.lhs), r = global.Expr.tryCompile(e.rhs);
@@ -7207,7 +7228,7 @@ Object.keys(bank.symbols).forEach(function (k) { if (bank.symbols[k].role === "o
 var axes = [];
 Object.keys(bank.symbols).forEach(function (k) {
 var s = bank.symbols[k];
-if ((s.role === "independent" || s.role === "parameter") && isNum(s.min) && isNum(s.max) && s.max > s.min) axes.push(k);
+if ((["independent","parameter"].includes(s.role)) && isNum(s.min) && isNum(s.max) && s.max > s.min) axes.push(k);
 });
 var projections = projectionList(bank, { axes: axes, outputs: outputs });
 var suggested = {
@@ -7233,7 +7254,7 @@ counts: { symbols: Object.keys(bank.symbols).length, equations: eqs.length, expl
 function projectionList(bank, opts) {
 opts = opts || {};
 var axes = opts.axes || Object.keys(bank.symbols).filter(function (k) {
-var s = bank.symbols[k]; return (s.role === "independent" || s.role === "parameter") && s.max > s.min;
+var s = bank.symbols[k]; return (["independent","parameter"].includes(s.role)) && s.max > s.min;
 });
 var outputs = opts.outputs || Object.keys(bank.symbols).filter(function (k) { return bank.symbols[k].role === "output"; });
 var views = opts.views || ["surface3d", "contour", "heatmap", "line", "parallel"];
@@ -7538,7 +7559,7 @@ var sc = Object.assign({}, scope || {});
 var constants = analysis.bank.symbols;
 Object.keys(constants).forEach(function (k) {
 var s = constants[k];
-if (sc[k] == null && (s.role === "constant" || s.role === "parameter" || s.role === "independent") && fin(s.value)) sc[k] = s.value;
+if (sc[k] == null && (["constant","parameter","independent"].includes(s.role)) && fin(s.value)) sc[k] = s.value;
 });
 var ex = evalExplicit(analysis, sc);
 var im = solveImplicit(analysis, sc, opts);
@@ -7835,7 +7856,7 @@ var params = {};
 Object.keys(analysis.bank.symbols).forEach(function (k) {
 var s = analysis.bank.symbols[k];
 if (k === x || k === y) return;
-if (s.role !== "parameter" && s.role !== "independent") return;
+if (!["parameter","independent"].includes(s.role)) return;
 params[k] = {
 label: s.label || k, min: s.min, max: s.max, step: s.step,
 value: s.value, unit: s.unit || "", group: s.source === "atlas" ? "Atlas" : "Bank", priority: 0.7
@@ -8141,16 +8162,16 @@ function tokenize(src) {
 var out = [], i = 0, n = src.length;
 while (i < n) {
 var c = src.charAt(i);
-if (c === " " || c === "\n" || c === "\t" || c === "\r" || c === "$") { i++; continue; }
+if ([" ","\n","\t","\r","$"].includes(c)) { i++; continue; }
 if (c === "\\") {
 var m = /^\\([A-Za-z]+|.)/.exec(src.slice(i));
 if (!m) { i++; continue; }
-if (m[1] === "%" || m[1] === "^") { out.push({ k: m[1] === "%" ? "pct" : "deg", v: m[1] }); i += m[0].length; continue; }
+if (["%","^"].includes(m[1])) { out.push({ k: m[1] === "%" ? "pct" : "deg", v: m[1] }); i += m[0].length; continue; }
 out.push({ k: "cmd", v: m[1] });
 i += m[0].length;
 continue;
 }
-if (c === "{" || c === "}" || c === "_" || c === "^" || c === "&" || c === "~") { out.push({ k: c, v: c }); i++; continue; }
+if (["{","}","_","^","&","~"].includes(c)) { out.push({ k: c, v: c }); i++; continue; }
 if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(src.charAt(i + 1) || ""))) {
 var j = i;
 while (j < n && /[0-9.]/.test(src.charAt(j))) j++;
@@ -8160,9 +8181,9 @@ i = j; continue;
 if (/[A-Za-z]/.test(c)) { out.push({ k: "letter", v: c }); i++; continue; }
 if (c === "<" && src.charAt(i + 1) === "=") { out.push({ k: "rel", v: "<=" }); i += 2; continue; }
 if (c === ">" && src.charAt(i + 1) === "=") { out.push({ k: "rel", v: ">=" }); i += 2; continue; }
-if (c === "<" || c === ">" || c === "=") { out.push({ k: "rel", v: c }); i++; continue; }
+if (["<",">","="].includes(c)) { out.push({ k: "rel", v: c }); i++; continue; }
 if ("+-*/(),".indexOf(c) >= 0) { out.push({ k: "op", v: c }); i++; continue; }
-if (c === "[" || c === "]") { out.push({ k: "brk", v: c }); i++; continue; }
+if (["[","]"].includes(c)) { out.push({ k: "brk", v: c }); i++; continue; }
 if (c === "|") { out.push({ k: "bar", v: c }); i++; continue; }
 if (c === "%") { out.push({ k: "pct", v: c }); i++; continue; }
 if (c === "\\" && src.slice(i, i + 2) === "\\%") { out.push({ k: "pct", v: "%" }); i += 2; continue; }
@@ -8208,7 +8229,7 @@ function texInner(toks) {
 var rd = new Reader(toks), out = "";
 while (!rd.atEnd()) {
 var t = rd.take();
-if (t.k === "num" || t.k === "letter") { out += t.v; continue; }
+if (["num","letter"].includes(t.k)) { out += t.v; continue; }
 if (t.k === "cmd") {
 var nm = t.v;
 if (SKIP[nm]) { out += " "; continue; }
@@ -8219,8 +8240,8 @@ if (NAMEWRAP[nm] || SETWRAP[nm] || DECOR[nm]) { out += texInner(grabGroup(rd)); 
 out += nm;
 continue;
 }
-if (t.k === "rel" || t.k === "op" || t.k === "bar" || t.k === "brk") { out += t.v; continue; }
-if (t.k === "_" || t.k === "^" || t.k === "&") { out += " "; continue; }
+if (["rel","op","bar","brk"].includes(t.k)) { out += t.v; continue; }
+if (["_","^","&"].includes(t.k)) { out += " "; continue; }
 }
 return out.replace(/\s+/g, " ").trim();
 }
@@ -8261,7 +8282,7 @@ var first = this.mulPhase();
 if (first) out.push(first);
 while (!this.rd.atEnd()) {
 var t = this.rd.peek();
-if (stopKind === "eof" && (t.k === "}" || t.k === "&")) break;
+if (stopKind === "eof" && (["}","&"].includes(t.k))) break;
 if (t.k === "rel") {
 this.rd.take();
 out.push({ n: "rel", r: t.v });
@@ -8289,14 +8310,14 @@ out.push({ n: "sep" });
 continue;
 }
 if (t.k === "cmd" && (t.v === ROWSEP || t.v === "end")) break;
-if (t.k === "op" && (t.v === "+" || t.v === "-")) {
+if (t.k === "op" && (["+","-"].includes(t.v))) {
 this.rd.take();
 var rhs = this.mulPhase();
 if (!rhs) continue;
 out.push({ n: "add", op: t.v, a: rhs });
 continue;
 }
-if (t.k === "cmd" && (t.v === "cdot" || t.v === "times")) {
+if (t.k === "cmd" && (["cdot","times"].includes(t.v))) {
 this.rd.take();
 var cont = this.mulPhase();
 if (cont) out.push({ n: "mul", a: cont });
@@ -8311,13 +8332,13 @@ var items = [];
 var guard = 0;
 while (guard++ < 300) {
 var t = this.rd.peek();
-if (t.k === "eof" || t.k === "}" || t.k === "&" || t.k === "rel") break;
+if (["eof","}","&","rel"].includes(t.k)) break;
 if (t.k === "cmd" && (REL[t.v] || t.v === ROWSEP || t.v === "end" || t.v === "begin")) break;
 if (t.k === "cmd" && ARROW[t.v]) break;
-if (t.k === "op" && (t.v === ")" || t.v === "," || t.v === "+" || t.v === "-")) break;
-if (t.k === "cmd" && (t.v === "quad" || t.v === "qquad")) { this.rd.take(); break; }
+if (t.k === "op" && ([")",",","+","-"].includes(t.v))) break;
+if (t.k === "cmd" && (["quad","qquad"].includes(t.v))) { this.rd.take(); break; }
 if (t.k === "cmd" && (t.v === "text" || NAMEWRAP[t.v]) && this.looksLikeProse()) break;
-if (t.k === "op" && (t.v === "*" || t.v === "/")) {
+if (t.k === "op" && (["*","/"].includes(t.v))) {
 this.rd.take();
 var r = this.unaryPhase();
 if (!r) break;
@@ -8443,7 +8464,7 @@ return { n: "app", f: "abs", args: [chainOf2(abs, ctx)] };
 }
 if (t.k === "op" && t.v === ",") { rd.take(); return null; }
 if (t.k === "junk") { rd.take(); ctx.say("latex.char_dropped", "unparsed character '" + t.v + "'"); return null; }
-if (t.k === "_" || t.k === "^") {
+if (["_","^"].includes(t.k)) {
 rd.take(); grabGroup(rd);
 ctx.say("latex.stray_script", "sub/superscript without a base was ignored");
 return null;
@@ -8452,16 +8473,16 @@ if (t.k === "cmd") {
 var name = t.v;
 rd.take();
 if (SKIP[name]) return null;
-if (name === "quad" || name === "qquad") return { n: "cut" };
+if (["quad","qquad"].includes(name)) return { n: "cut" };
 if (name === "%" ) { rd.take(); return { n: "frac2", a: { n: "num", v: "1" }, b: { n: "num", v: "100" } }; }
-if (name === "frac" || name === "dfrac" || name === "tfrac" || name === "cfrac") {
+if (["frac","dfrac","tfrac","cfrac"].includes(name)) {
 return { n: "frac2", a: this.subExpr(grabGroup(rd)), b: this.subExpr(grabGroup(rd)) };
 }
 if (name === "sqrt") {
 if (rd.peek().k === "brk" && rd.peek().v === "[") { grabGroup(rd); ctx.say("latex.root_degree", "n-th root taken as a square root"); }
 return { n: "app", f: "sqrt", args: [this.subExpr(grabGroup(rd))] };
 }
-if (name === "text" || name === "mbox") return this.textAtom(grabGroup(rd));
+if (["text","mbox"].includes(name)) return this.textAtom(grabGroup(rd));
 if (NAMEWRAP[name]) {
 var wtoks = grabGroup(rd);
 var wtxt = texInner(wtoks);
@@ -8478,7 +8499,7 @@ if (DECOR[name]) {
 var dn = sanitize(texInner(grabGroup(rd)));
 return { n: "sym", v: (dn || "x") + "_" + DECOR[name] };
 }
-if (name === "dot" || name === "ddot") {
+if (["dot","ddot"].includes(name)) {
 var dv = sanitize(texInner(grabGroup(rd)));
 ctx.derivatives.push(dv);
 ctx.need("derivative");
@@ -8493,7 +8514,7 @@ ctx.say("latex.derivative", "partial by '" + pv + "' needs the DAE/ODE channel o
 return { n: "sym", v: "d_" + (pv || "x") };
 }
 if (name === "infty") return { n: "num", v: "1e9" };
-if (name === "cdot" || name === "times") {
+if (["cdot","times"].includes(name)) {
 var nc = this.unaryPhase();
 if (!nc) return null;
 nc.explicitMul = true;
@@ -8503,7 +8524,7 @@ if (name === "div") { var nd = this.unaryPhase(); return nd ? { n: "div", b: nd 
 if (REL[name]) return { n: "rel", r: REL[name] };
 if (BIGOP[name]) return this.bigop(BIGOP[name]);
 if (FUNC[name]) {
-if (name === "min" || name === "max") {
+if (["min","max"].includes(name)) {
 var binder = null, body = null;
 if (rd.peek().k === "_") { rd.take(); binder = texInner(grabGroup(rd)); }
 body = this.argOperand();
@@ -8560,7 +8581,7 @@ P.prototype.withScripts = function (node) {
 var rd = this.rd;
 for (var guard = 0; guard < 6; guard++) {
 var nx = rd.peek();
-if (nx.k !== "_" && nx.k !== "^") break;
+if (!["_","^"].includes(nx.k)) break;
 rd.take();
 var label = texInner(grabGroup(rd));
 if (!label) continue;
@@ -8599,8 +8620,8 @@ for (var g = 0; g < 6; g++) {
 var t = rd.peek();
 if (t.k === "_") { rd.take(); lo = grabGroup(rd); continue; }
 if (t.k === "^") { rd.take(); hi = grabGroup(rd); continue; }
-if (t.k === "cmd" && (t.v === "limits" || t.v === "nolimits")) { rd.take(); continue; }
-if (t.k === "cmd" && (t.v === "quad" || t.v === "qquad")) { rd.take(); continue; }
+if (t.k === "cmd" && (["limits","nolimits"].includes(t.v))) { rd.take(); continue; }
+if (t.k === "cmd" && (["quad","qquad"].includes(t.v))) { rd.take(); continue; }
 if (t.k === "op" && t.v === ",") { rd.take(); continue; }
 break;
 }
@@ -8616,7 +8637,7 @@ else if (/^[A-Za-z]$/.test(loTxt)) { idx = loTxt; }
 if (!idx) { idx = "i"; if (loTxt) ctx.say("latex.sum_index", "sum index not recognised from '" + loTxt.slice(0, 20) + "', used '" + idx + "'"); }
 var bodyNodes = this.sumBody();
 var body = chainOf2(bodyNodes, ctx);
-if (fn === "integral" || fn === "limit") {
+if (["integral","limit"].includes(fn)) {
 ctx.need(fn === "integral" ? "quadrature" : "discrete_limit");
 ctx.say("latex." + fn, fn === "integral" ? "integral over '" + idx + "' is not taken analytically — needs a numeric channel" : "limit: needs a limit transition, not a scalar");
 return { n: "app", f: fn, args: [{ n: "sym", v: idx }, { n: "lit", v: loExpr || "0" }, { n: "lit", v: hiTxt || "1" }, body] };
@@ -8639,10 +8660,10 @@ P.prototype.sumBody = function () {
 var items = [];
 while (!this.rd.atEnd()) {
 var t = this.rd.peek();
-if (t.k === "rel" || t.k === "}" || t.k === "&") break;
+if (["rel","}","&"].includes(t.k)) break;
 if (t.k === "cmd" && (REL[t.v] || t.v === "quad" || t.v === "qquad" || t.v === "end" || t.v === ROWSEP)) break;
 if (t.k === "cmd" && (t.v === "text") && this.looksLikeProse()) break;
-if (t.k === "op" && (t.v === "+" || t.v === "-")) {
+if (t.k === "op" && (["+","-"].includes(t.v))) {
 this.rd.take();
 var s2 = this.mulPhase();
 if (s2) items.push({ n: "add", op: t.v, a: s2 });
@@ -8758,7 +8779,7 @@ for (; i < this.rd.n; i++) {
 var x = this.rd.t[i];
 if (x.k === "{") depth++;
 else if (x.k === "}") { depth--; if (!depth) { i++; break; } }
-if (depth >= 1 && (x.k === "letter" || x.k === "num")) txt += x.v;
+if (depth >= 1 && (["letter","num"].includes(x.k))) txt += x.v;
 }
 return txt.length > 3 && !/^[A-Za-z][A-Za-z0-9]*$/.test(txt);
 };
@@ -8805,7 +8826,7 @@ return "((" + na + ")/(" + nb + "))";
 }
 case "div": return "/" + (emit(node.b, ctx) || "1");
 case "app": {
-if (node.f === "integral" || node.f === "limit" || node.f === "arg") {
+if (["integral","limit","arg"].includes(node.f)) {
 ctx.need(node.f === "integral" ? "quadrature" : node.f);
 return node.f + "(" + node.args.map(function (a) { return emit(a, ctx); }).join(",") + ")";
 }
@@ -8847,8 +8868,8 @@ var p = emit(x, ctx);
 if (p === "" || p == null) return;
 if (!out) { out = p; return; }
 var c0 = p.charAt(0);
-if (c0 === "*" || c0 === "/") { out += p; return; }
-if (c0 === "+" || c0 === "-") { out += " " + p; return; }
+if (["*","/"].includes(c0)) { out += p; return; }
+if (["+","-"].includes(c0)) { out += " " + p; return; }
 if (needsStar(out, p)) out += "*";
 out += p;
 });
@@ -8863,8 +8884,8 @@ if (p === "") return;
 if (x && x.n === "rel") { out = out.replace(/\s*$/, "") + " " + p.trim() + " "; return; }
 if (!out) { out = p; return; }
 var c0 = p.charAt(0);
-if (c0 === "+" || c0 === "-") { out += " " + p; return; }
-if (c0 === "*" || c0 === "/") { out += p; return; }
+if (["+","-"].includes(c0)) { out += " " + p; return; }
+if (["*","/"].includes(c0)) { out += p; return; }
 if (needsStar(out, p)) out += "*";
 out += p;
 });
@@ -8972,11 +8993,11 @@ if (tk.k === "op" && tk.v === ",") { parser.rd.take(); nodes.push({ n: "sep" });
 if (tk.k === "cmd" && ARROW[tk.v]) {
 parser.rd.take();
 ctx.arrows.push(tk.v);
-if (tk.v === "in" || tk.v === "mid" || tk.v === "colon") { parser.rd.take(); grabGroup(parser.rd); }
+if (["in","mid","colon"].includes(tk.v)) { parser.rd.take(); grabGroup(parser.rd); }
 nodes.push({ n: "sep" });
 continue;
 }
-if (tk.k === "cmd" && (tk.v === "quad" || tk.v === "qquad" || tk.v === ";" || tk.v === "&&")) { parser.rd.take(); nodes.push({ n: "sep" }); continue; }
+if (tk.k === "cmd" && (["quad","qquad",";","&&"].includes(tk.v))) { parser.rd.take(); nodes.push({ n: "sep" }); continue; }
 parser.rd.take();
 }
 } catch (err) {
@@ -9032,13 +9053,13 @@ e.status = "display-only";
 e.diagnostics = dedupeDiag(e.diagnostics.concat([{ code: "expr.compile", message: "Expr: " + String(!l.ok ? l.error : r.error).slice(0, 90) }]));
 return e;
 }
-if (/integral\(|\[\[|\blimit\(|\barg\(/.test(e.lhs + e.rhs) || e.requirements.some(function (k) { return k === "quadrature" || k === "matrix" || k === "argmin_semantics" || k === "argmax_semantics" || k === "discrete_limit"; })) {
+if (/integral\(|\[\[|\blimit\(|\barg\(/.test(e.lhs + e.rhs) || e.requirements.some(function (k) { return ["quadrature","matrix","argmin_semantics","argmax_semantics","discrete_limit"].includes(k); })) {
 e.status = "display-only";
 e.diagnostics = dedupeDiag(e.diagnostics.concat([{ code: "expr.structural", message: "construct outside the solver scalar grammar - it displays but does not solve" }]));
 return e;
 }
 var hasBound = false;
-[l, r].forEach(function (c) { (E.funcsOf(c.ast) || []).forEach(function (f) { if (f === "sum" || f === "prod") hasBound = true; }); });
+[l, r].forEach(function (c) { (E.funcsOf(c.ast) || []).forEach(function (f) { if (["sum","prod"].includes(f)) hasBound = true; }); });
 e.status = hasBound ? "computable-with-data" : "embedded";
 return e;
 }
@@ -9078,7 +9099,7 @@ return out;
 }
 function toBankFragments(tex) {
 return equations(tex).filter(function (e) {
-return e.status === "embedded" || e.status === "computable-with-data";
+return ["embedded","computable-with-data"].includes(e.status);
 }).map(function (e) {
 return {
 kind: e.kind === "constraint" ? "constraint" : "equation",
@@ -9356,7 +9377,7 @@ var lb = base.toLowerCase(), out = [];
 var symUnit = opts.units && opts.units[sym] || "";
 var symKind = opts.kinds && opts.kinds[sym] || "";
 (cat || []).forEach(function (d) {
-if (symKind === "binary" || symKind === "integer") return;
+if (["binary","integer"].includes(symKind)) return;
 if (symUnit && d.unit && !unitFits(d.unit, symUnit)) return;
 var score = 0, why = [];
 if (d.symbol && String(d.symbol) === String(sym)) { score += 6; why.push("declared symbol"); }
@@ -9950,7 +9971,7 @@ if (DERIV[n] && args.length === 1) {
 var w = toRf(args[0], flag);
 return w ? rfAtom({ k: "call", name: n, args: [w] }) : null;
 }
-if ((n === "sum" || n === "prod") && args.length === 4) return binderRf(ast, flag);
+if ((["sum","prod"].includes(n)) && args.length === 4) return binderRf(ast, flag);
 return opaque(ast, flag);
 }
 default: return null;                              /* cmp / logic: no algebraic value */
@@ -10024,7 +10045,7 @@ return out;
 }
 function astText(ast) {
 if (!ast) return "?";
-function w(n) { return (n && (n.t === "bin" || n.t === "cmp" || n.t === "logic")) ? "(" + astText(n) + ")" : astText(n); }
+function w(n) { return (n && (["bin","cmp","logic"].includes(n.t))) ? "(" + astText(n) + ")" : astText(n); }
 switch (ast.t) {
 case "num": return String(ast.v);
 case "str": return JSON.stringify(ast.v);
@@ -10686,7 +10707,7 @@ function hasAggregator(ast) {
 var found = false;
 (function walk(n) {
 if (!n || typeof n !== "object" || found) return;
-if (n.t === "call" && (n.name === "sum" || n.name === "prod")) found = true;
+if (n.t === "call" && (["sum","prod"].includes(n.name))) found = true;
 Object.keys(n).forEach(function (k) { var c = n[k]; if (Array.isArray(c)) c.forEach(walk); else if (c && typeof c === "object") walk(c); });
 })(ast);
 return found;
@@ -11372,7 +11393,7 @@ return { symmetries: all, inconclusive: skipped.length };
 function paramNames(bank) {
 return Object.keys(bank.symbols || {}).filter(function (k) {
 var r = (bank.symbols[k] || {}).role;
-return r === "parameter" || r === "fit" || r === "unknown";
+return ["parameter","fit","unknown"].includes(r);
 }).sort(cmpText);
 }
 function observableTexts(bank) {
@@ -11426,7 +11447,7 @@ var need = null;
 if (remaining.length) {
 var observables = Object.keys(bank.symbols || {}).filter(function (k) {
 var r = (bank.symbols[k] || {}).role;
-return r === "output" || r === "observed";
+return ["output","observed"].includes(r);
 }).sort(cmpText);
 var vary = Object.keys(bank.symbols || {}).filter(function (k) {
 return (bank.symbols[k] || {}).role === "independent";
@@ -12741,9 +12762,9 @@ function fin(v) { return typeof v === "number" && isFinite(v); }
 function cmpText(a, b) { a = String(a); b = String(b); return a < b ? -1 : a > b ? 1 : 0; }
 function sourceRank(src) {
 if (src === "given") return PRIORITY.given;
-if (src === "dataset" || src === "series") return PRIORITY.dataset;
+if (["dataset","series"].includes(src)) return PRIORITY.dataset;
 if (src === "constant") return PRIORITY.constant;
-if (src === "derived" || src === "equation") return PRIORITY.derived;
+if (["derived","equation"].includes(src)) return PRIORITY.derived;
 return PRIORITY.estimated;
 }
 function seed(bank, opts) {
@@ -12810,7 +12831,7 @@ if (eq.kind === "assignment" && eq.target === name) {
 if (rhsHas(known, rhs)) return null;
 return evaluate(name, rhs, known, eq);
 }
-if (eq.kind === "constraint" || eq.kind === "inequality") return null;
+if (["constraint","inequality"].includes(eq.kind)) return null;
 if (lhs && lhsVarsHasName(lhs, name) && !isPlainName(lhs, name)) return null;
 if (!isPlainName(lhs, name)) return null;
 if (rhsHas(known, rhs)) return null;
@@ -12882,8 +12903,8 @@ function isBound(eq) {
 return !!eq && (eq.kind === "constraint" || eq.kind === "inequality" || ORDER[opOf(eq)] === 1);
 }
 function boundHolds(op, lv, rv) {
-if (op === "<=" || op === "<") return lv <= rv;
-if (op === ">=" || op === ">") return lv >= rv;
+if (["<=","<"].includes(op)) return lv <= rv;
+if ([">=",">"].includes(op)) return lv >= rv;
 return lv === rv;
 }
 function scope_put(scope, v, value) { scope[v] = value; }
@@ -13039,7 +13060,7 @@ var out = [];
 Object.keys(bank.symbols || {}).forEach(function (k) {
 var s = bank.symbols[k];
 if (!s || s.given === true) return;
-if (s.role === "parameter" || s.role === "unknown") out.push(k);
+if (["parameter","unknown"].includes(s.role)) out.push(k);
 });
 return uniq(out);
 }
@@ -13188,7 +13209,7 @@ var operating = Object.assign({}, opts.values || {});
 if (!opts.values) {
 Object.keys(bank.symbols || {}).forEach(function (k) {
 var sy = bank.symbols[k];
-if (sy && (sy.role === "parameter" || sy.role === "independent") && sy.value != null && isFinite(Number(sy.value))) operating[k] = Number(sy.value);
+if (sy && (["parameter","independent"].includes(sy.role)) && sy.value != null && isFinite(Number(sy.value))) operating[k] = Number(sy.value);
 });
 }
 var sol = U.Propagation.run(bank, { values: operating, maxRounds: opts.maxRounds });
@@ -14173,12 +14194,9 @@ if (b && b.zero && dimensionless(bd)) return true;
 return false;
 }
 function unitDim(unit) { var p = parse(unit); return p.ok ? p.unit.dim : null; }
-function dimOf(node, ctx) {
-ctx = ctx || {};
-if (!node) return { ok: false, reason: "empty expression" };
-if (node.t === "num") return { ok: true, dim: dim({}), constant: node.v, zero: node.v === 0 };
-if (node.t === "str") return { ok: false, reason: "string literal has no dimension" };
-if (node.t === "var") {
+var PURE = ["sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "ln", "log", "log10", "log2", "fract", "sign", "floor", "ceil", "round"];
+var SAME = ["abs", "min", "max", "clamp", "lerp", "step", "smoothstep"];
+function dimOfVar(node, ctx) {
 if (ctx.symbols && ctx.symbols[node.name]) {
 var u = ctx.symbols[node.name].unit;
 if (!u) return { ok: true, dim: dim({}), known: false };
@@ -14189,66 +14207,50 @@ return { ok: true, dim: p.unit.dim, unit: u, factor: p.unit.factor };
 if (ctx.consts && ctx.consts[node.name] != null) return { ok: true, dim: dim({}) };
 return { ok: false, reason: "unknown symbol '" + node.name + "'" };
 }
-if (node.t === "un") {
-var a = dimOf(node.a, ctx);
-if (!a.ok) return a;
-return { ok: true, dim: a.dim, unit: a.unit, factor: a.factor, scales: a.scales };
-}
-if (node.t === "bin") {
+var PRODUCT_OPS = { "*": 1, "/": -1 };
+function dimOfBin(node, ctx) {
 var l = dimOf(node.a, ctx), r = dimOf(node.b, ctx);
 if (!l.ok) return l;
 if (!r.ok) return r;
 if (!l.dim || !r.dim) return { ok: true, dim: null, known: false };
-if (node.op === "+" || node.op === "-") {
-if (!compatDim(l, r)) return { ok: false, reason: "dimension mismatch: " + dimText(l.dim) + " " + node.op + " " + dimText(r.dim) };
+if (["+","-"].includes(node.op)) return dimAddSub(node.op, l, r);
+if (PRODUCT_OPS[node.op]) return dimMulDiv(node.op, l, r);
+if (node.op === "^") return dimPow(l, r);
+if (node.op === "%") return dimModulo(l, r);
+return { ok: false, reason: "unsupported operator " + node.op };
+}
+function dimMulDiv(op, l, r) {
+var sign = PRODUCT_OPS[op];
+var unit = op === "*" ? (l.unit || r.unit) : l.unit;
+var factor;
+if (op === "*") factor = (isFinite(l.factor) ? l.factor : 1) * (isFinite(r.factor) ? r.factor : 1);
+else factor = isFinite(l.factor) && isFinite(r.factor) ? l.factor / r.factor : null;
+return { ok: true, dim: addDim(l.dim, r.dim, sign), unit: unit, factor: factor,
+scales: (l.scales || r.scales) ? (l.scales || []).concat(r.scales || []) : null };
+}
+function dimPow(l, r) {
+if (!r.constant || !dimensionless(r.dim)) return { ok: false, reason: "unit exponent must be a dimensionless constant" };
+return { ok: true, dim: scaleDim(l.dim, r.constant) };
+}
+function dimModulo(l, r) {
+if (!dimensionless(l.dim) || !dimensionless(r.dim)) return { ok: false, reason: "modulo requires dimensionless operands" };
+return { ok: true, dim: dim({}) };
+}
+function dimAddSub(op, l, r) {
+if (!compatDim(l, r)) return { ok: false, reason: "dimension mismatch: " + dimText(l.dim) + " " + op + " " + dimText(r.dim) };
 var carried = (l.scales || []).concat(r.scales || []);
 if (l.unit && r.unit && l.unit !== r.unit && isFinite(l.factor) && isFinite(r.factor) && Math.abs(l.factor - r.factor) > 1e-12 * Math.max(Math.abs(l.factor), Math.abs(r.factor))) {
 carried = carried.concat([{ left: l.unit, right: r.unit, factor: r.factor / l.factor }]);
 }
 return { ok: true, dim: l.dim, unit: l.unit || r.unit, factor: l.factor || r.factor, scales: carried.length ? carried : null };
 }
-if (node.op === "*") return { ok: true, dim: addDim(l.dim, r.dim, 1),
-unit: l.unit || r.unit, factor: (isFinite(l.factor) ? l.factor : 1) * (isFinite(r.factor) ? r.factor : 1),
-scales: (l.scales || r.scales) ? (l.scales || []).concat(r.scales || []) : null };
-if (node.op === "/") return { ok: true, dim: addDim(l.dim, r.dim, -1),
-unit: l.unit, factor: isFinite(l.factor) && isFinite(r.factor) ? l.factor / r.factor : null,
-scales: (l.scales || r.scales) ? (l.scales || []).concat(r.scales || []) : null };
-if (node.op === "^") {
-if (!r.constant || !dimensionless(r.dim)) return { ok: false, reason: "unit exponent must be a dimensionless constant" };
-return { ok: true, dim: scaleDim(l.dim, r.constant) };
-}
-if (node.op === "%") {
-if (!dimensionless(l.dim) || !dimensionless(r.dim)) return { ok: false, reason: "modulo requires dimensionless operands" };
-return { ok: true, dim: dim({}) };
-}
-return { ok: false, reason: "unsupported operator " + node.op };
-}
-if (node.t === "cmp" || node.t === "logic") return { ok: true, dim: dim({}) };
-if (node.t === "call") {
-var name = node.name;
-if (name === "interp") return { ok: true, dim: null, known: false };
-var args = node.args.map(function (x) { return dimOf(x, ctx); });
-var bad = args.filter(function (x) { return !x.ok; })[0];
-if (bad) return bad;
-if (["sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "ln", "log", "log10", "log2", "fract", "sign", "floor", "ceil", "round"].indexOf(name) >= 0) {
+function dimCallPure(name, args) {
 if (args.length && !dimensionless(args[0].dim) && name !== "floor" && name !== "ceil" && name !== "round" && name !== "sign") {
 return { ok: false, reason: name + " requires a dimensionless argument" };
 }
-return { ok: true, dim: name === "sign" ? dim({}) : dim({}) };
+return { ok: true, dim: dim({}) };
 }
-if (name === "sqrt" || name === "cbrt") {
-return { ok: true, dim: scaleDim(args[0].dim, name === "sqrt" ? 0.5 : 1 / 3) };
-}
-if (name === "if" || name === "select") {
-if (args.length < 3) return { ok: false, reason: name + " requires a condition and two branches" };
-if (!args[1].dim || !args[2].dim) return { ok: true, dim: null, known: false };
-if (!compatDim(args[1], args[2])) return { ok: false, reason: "if branches must share a dimension" };
-var branch = args[1].zero && !args[2].zero ? args[2] : args[1];
-return { ok: true, dim: branch.dim };
-}
-var unknownArg = args.filter(function (x) { return !x.dim; })[0];
-if (unknownArg) return { ok: true, dim: null, known: false };
-if (name === "abs" || name === "min" || name === "max" || name === "clamp" || name === "lerp" || name === "step" || name === "smoothstep") {
+function dimCallSame(name, args) {
 var base = args[0];
 for (var b = 0; b < args.length; b++) { if (!args[b].zero) { base = args[b]; break; } }
 for (var i = 0; i < args.length; i++) {
@@ -14257,6 +14259,28 @@ if (!compatDim(args[i], base)) return { ok: false, reason: name + " arguments mu
 }
 return { ok: true, dim: base.dim };
 }
+function dimCallIf(args) {
+if (args.length < 3) return { ok: false, reason: "if requires a condition and two branches" };
+if (!args[1].dim || !args[2].dim) return { ok: true, dim: null, known: false };
+if (!compatDim(args[1], args[2])) return { ok: false, reason: "if branches must share a dimension" };
+var branch = args[1].zero && !args[2].zero ? args[2] : args[1];
+return { ok: true, dim: branch.dim };
+}
+function dimCall(node, ctx) {
+var name = node.name;
+if (name === "interp") return { ok: true, dim: null, known: false };
+var args = node.args.map(function (x) { return dimOf(x, ctx); });
+var bad = args.filter(function (x) { return !x.ok; })[0];
+if (bad) return bad;
+if (PURE.indexOf(name) >= 0) return dimCallPure(name, args);
+if (["sqrt","cbrt"].includes(name)) return { ok: true, dim: scaleDim(args[0].dim, name === "sqrt" ? 0.5 : 1 / 3) };
+if (["if","select"].includes(name)) return dimCallIf(args);
+var unknownArg = args.filter(function (x) { return !x.dim; })[0];
+if (unknownArg) return { ok: true, dim: null, known: false };
+if (SAME.indexOf(name) >= 0) return dimCallSame(name, args);
+return dimCallNamed(name, args);
+}
+function dimCallNamed(name, args) {
 if (name === "atan2") {
 if (!sameDim(args[0].dim, args[1].dim)) return { ok: false, reason: "atan2 arguments must share a dimension" };
 return { ok: true, dim: dim({}) };
@@ -14269,9 +14293,22 @@ if (name === "hypot") {
 for (var j = 1; j < args.length; j++) if (!sameDim(args[j].dim, args[0].dim)) return { ok: false, reason: "hypot arguments must share a dimension" };
 return { ok: true, dim: args[0].dim };
 }
-if (name === "interp") return { ok: true, dim: null, known: false };
 return { ok: true, dim: null, known: false };
 }
+function dimOf(node, ctx) {
+ctx = ctx || {};
+if (!node) return { ok: false, reason: "empty expression" };
+if (node.t === "num") return { ok: true, dim: dim({}), constant: node.v, zero: node.v === 0 };
+if (node.t === "str") return { ok: false, reason: "string literal has no dimension" };
+if (node.t === "var") return dimOfVar(node, ctx);
+if (node.t === "un") {
+var a = dimOf(node.a, ctx);
+if (!a.ok) return a;
+return { ok: true, dim: a.dim, unit: a.unit, factor: a.factor, scales: a.scales };
+}
+if (node.t === "bin") return dimOfBin(node, ctx);
+if (["cmp","logic"].includes(node.t)) return { ok: true, dim: dim({}) };
+if (node.t === "call") return dimCall(node, ctx);
 return { ok: false, reason: "unsupported AST node " + node.t };
 }
 function checkExpression(src, symbols) {
@@ -14434,10 +14471,10 @@ if (a.op === ">=" && b.op === "<=" && av > bv) { bad = true; why = "[" + av + ",
 if (a.op === "<" && b.op === ">=" && bv >= av) { bad = true; why = "no value is both < " + av + " and >= " + bv; }
 if (a.op === ">=" && b.op === "<" && av >= bv) { bad = true; why = "no value is both >= " + av + " and < " + bv; }
 if (a.op === "==" && b.op === "==" && Math.abs(av - bv) > 1e-12) { bad = true; why = "two different equalities"; }
-if (a.op === "==" && (b.op === "<=" || b.op === "<") && av > bv) { bad = true; why = "equality violates upper bound"; }
-if (a.op === "==" && (b.op === ">=" || b.op === ">") && av < bv) { bad = true; why = "equality violates lower bound"; }
-if (b.op === "==" && (a.op === "<=" || a.op === "<") && bv > av) { bad = true; why = "equality violates upper bound"; }
-if (b.op === "==" && (a.op === ">=" || a.op === ">") && bv < av) { bad = true; why = "equality violates lower bound"; }
+if (a.op === "==" && (["<=","<"].includes(b.op)) && av > bv) { bad = true; why = "equality violates upper bound"; }
+if (a.op === "==" && ([">=",">"].includes(b.op)) && av < bv) { bad = true; why = "equality violates lower bound"; }
+if (b.op === "==" && (["<=","<"].includes(a.op)) && bv > av) { bad = true; why = "equality violates upper bound"; }
+if (b.op === "==" && ([">=",">"].includes(a.op)) && bv < av) { bad = true; why = "equality violates lower bound"; }
 if (bad) out.conflicts.push({ code: "conflict.bounds", severity: "error", lhs: a.lhs, equations: [a.id, b.id], provenance: [prov(a), prov(b)], message: "constraints '" + a.id + "' and '" + b.id + "' contradict: " + why });
 }
 });
@@ -14740,7 +14777,7 @@ var got = null, guard = 0, was = this.inScript;
 this.inScript = true;
 while (guard++ < 6) {
 var c = this.s.charAt(this.i);
-if (c !== "_" && c !== "^") break;
+if (!["_","^"].includes(c)) break;
 var save = this.i; this.i++;
 var raw = this.argument();
 if (raw === "") { this.i = save; break; }
@@ -14781,7 +14818,7 @@ if (c === "\\") {
 var cm = cmdAt(s, this.i);
 if (cm) {
 var nm = cm.name;
-if (nm === "quad" || nm === "qquad") break;
+if (["quad","qquad"].includes(nm)) break;
 if (TEXTISH(nm)) {
 var save = this.i; this.i += cm.len;
 var g = this.argument(); this.i = save;
@@ -14790,7 +14827,7 @@ if (ST_RE.test(g) || /^(?:st|s\.t\.)$/i.test(norm(g))) break;
 if (RELATION[nm] || MULOP[nm] || nm === "in") break;
 }
 }
-if (c === "," || c === ";" || c === "=" || c === "<" || c === ">" || c === "&") break;
+if ([",",";","=","<",">","&"].includes(c)) break;
 var piece = this.step();
 if (piece === null) break;
 out = joinMul(out, piece);
@@ -14810,7 +14847,7 @@ var txt = this.sub(inner).run(null);
 return txt ? "(" + txt + ")" : "";
 }
 if (c === "}") { this.i++; return ""; }
-if (c === "(" || c === "[") {
+if (["(","["].includes(c)) {
 var close = c === "(" ? ")" : "]";
 var d = 0, j = this.i;
 this.depth++;
@@ -14843,12 +14880,12 @@ var m = /^[0-9]+(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?/.exec(s.slice(this.i));
 if (m) { this.i += m[0].length; return m[0]; }
 this.i++; return "";
 }
-if (c === "+" || c === "-" || c === "*" || c === "/" || c === "^") { this.i++; return c; }
+if (["+","-","*","/","^"].includes(c)) { this.i++; return c; }
 if (c === "·") { this.i++; return "*"; }
 if (c === "≤") { this.i++; return "<="; }
 if (c === "≥") { this.i++; return ">="; }
 if (c === "∑") { this.i++; return this.aggregate("sum"); }
-if (c === "_" || c === "^") { this.i++; return ""; }
+if (["_","^"].includes(c)) { this.i++; return ""; }
 this.flag("dropped-char", c, "a character with no meaning in this algebra was dropped from the row");
 this.i++;
 return "";
@@ -14868,8 +14905,8 @@ vert` the absolute-value one */ if (/^(?:\||\\|)$/.test(cm.name) && cm.name !== 
 if (cm) { j += cm.len - 1; continue; }
 continue;
 }
-if (ch === "(" || ch === "[" || ch === "{") depth++;
-else if (ch === ")" || ch === "]" || ch === "}") depth--;
+if (["(","[","{"].includes(ch)) depth++;
+else if ([")","]","}"].includes(ch)) depth--;
 else if (ch === "|" && depth === 0) { end = j; closeLen = 1; break; }
 }
 if (end < 0) {
@@ -14970,9 +15007,9 @@ return out;
 Reader.prototype.command = function (cm) {
 var n = cm.name;
 if (!/^[A-Za-z]+$/.test(n)) {
-if (n === " " || n === "," || n === ";" || n === ":" || n === "!" || n === "_" || n === "^") return " ";
-if (n === "|" || n === "\\|") return this.normBody(n === "\\|");
-if (n === "[" || n === "]" || n === "(" || n === ")" || n === "{" || n === "}" || n === ".") return "";
+if ([" ",",",";",":","!","_","^"].includes(n)) return " ";
+if (["|","\\|"].includes(n)) return this.normBody(n === "\\|");
+if (["[","]","(",")","{","}","."].includes(n)) return "";
 this.flag("dropped-char", cm.raw, "an escaped character this algebra has no token for: its content is lost, not re-presented");
 return "";
 }
@@ -14987,15 +15024,15 @@ return "";
 }
 if (/^(?:min|max|sup|inf)$/.test(n)) return this.pointwise(n);
 if (GREEK[n]) return this.named(this.greek(GREEK[n]));
-if (n === "|" || n === "\\\\|") return this.normBody(n === "\\|");
+if (["|","\\\\|"].includes(n)) return this.normBody(n === "\\|");
 if (/^(?:lvert|rvert|vert)$/.test(n)) return this.normBody(n === "vert");
 if (/^(?:lVert|rVert|Vert)$/.test(n)) return this.normBody(true);
-if (n === "mid" || n === "parallel") return "|";
-if (n === "mathstrut" || n === "mathnormal") return "";
+if (["mid","parallel"].includes(n)) return "|";
+if (["mathstrut","mathnormal"].includes(n)) return "";
 if (RELATION[n]) { this.skipSpace(); return " " + RELATION[n] + " "; }
 if (MULOP[n]) return " " + MULOP[n] + " ";
 if (n === "div") return "/";
-if (n === "pm" || n === "mp") return "+";
+if (["pm","mp"].includes(n)) return "+";
 if (/^(?:cdots|ldots|dots|vdots|ddots)$/.test(n)) {
 this.flag("ellipsis", n, "an ellipsis stands for an unlisted number of terms: the row is a pattern, not a finite relation, so it is not counted as read");
 return "";
@@ -15039,18 +15076,18 @@ return this.normBody(/^(?:Vert|vert|lVert|rVert|\\|)$/.test(cg.name));
 this.i = save;
 return "";
 }
-if (n === "left" || n === "right" || n === "middle") {
+if (["left","right","middle"].includes(n)) {
 this.skipSpace();
 var dc = this.s.charAt(this.i);
 var delim = dc;
 if (dc === "\\") { var cmg = cmdAt(this.s, this.i); delim = cmg ? cmg.name : ""; if (cmg) this.i += cmg.len; }
 else if (dc) this.i++;
-if (delim === "|" || delim === "\\|") return this.normBody(delim === "\\|");
+if (["|","\\|"].includes(delim)) return this.normBody(delim === "\\|");
 return "";
 }
 if (SKIP[n]) return "";
-if (n === "quad" || n === "qquad") return " ; ";
-if (n === "hspace" || n === "hfill" || n === "kern") { this.argument(); return " "; }
+if (["quad","qquad"].includes(n)) return " ; ";
+if (["hspace","hfill","kern"].includes(n)) { this.argument(); return " "; }
 if (TEXTISH(n)) {
 var g = this.argument();
 var t = norm(g);
@@ -15102,7 +15139,7 @@ if (n === "sqrt") {
 var br = this.argument();
 return "sqrt(" + this.sub(br).run(null) + ")";
 }
-if (n === "top" || n === "transpose" || n === "dagger") {
+if (["top","transpose","dagger"].includes(n)) {
 this.flag("transpose", "\\" + n, "a transposed product (cᵀx): projecting it onto scalar decisions needs the entries of both vectors, which the statement does not give, so no coefficient was invented for it");
 return "";
 }
@@ -15125,7 +15162,7 @@ var cm = cmdAt(this.s, this.i);
 if (cm && cm.name === "left") this.i += cm.len;
 this.skipSpace();
 var c = this.s.charAt(this.i);
-if (c === "[" || c === "(") {
+if (["[","("].includes(c)) {
 var close = c === "[" ? "]" : ")";
 var d = 0, j = this.i;
 for (; j < this.s.length; j++) {
@@ -15140,7 +15177,7 @@ var cmr = cmdAt(this.s, this.i);
 if (cmr && /^(?:right|middle)$/.test(cmr.name)) {
 this.i += cmr.len; this.skipSpace();
 var rc = this.s.charAt(this.i), rcm = cmdAt(this.s, this.i);
-if (rc === "]" || rc === ")") this.i++;
+if (["]",")"].includes(rc)) this.i++;
 else if (rcm && /^(?:[\]\)]|rangle|greater|rsquare|brack)$/.test(rcm.name)) this.i += rcm.len;
 else if (rcm && rcm.name.length === 1) this.i += rcm.len;
 }
@@ -15190,12 +15227,12 @@ if (!body) {
 this.flag("empty-operand", "\\" + name + (sub ? "_" + sub : ""), "an indexed operator with no readable summand: the row states nothing about what is being added");
 return "";
 }
-if (set.kind === "unbounded" || set.kind === "opaque" || set.kind === "upper-only") {
+if (["unbounded","opaque","upper-only"].includes(set.kind)) {
 this.flag("index-set", "\\" + name + (sub ? "_" + sub : "") + (sup ? "^" + sup : ""), "the " + name + " has no readable index set (" + (set.needs || "bounds missing") + "). It is kept as ONE atom over the names in its body instead of being expanded over a bound this compiler would have to invent: the shipped reader turns every such sum into 0…24, which optimises over a cardinality nobody wrote");
 }
 var agg = AGGREGATE[name] || "sum";
 if (agg === "prod") return "prod(" + (set.index || "?") + ", " + (set.lo || "UNSET") + ", " + (set.hi || "UNSET") + ", " + body + ")";
-if (agg === "integral" || agg === "limit") {
+if (["integral","limit"].includes(agg)) {
 this.flag(agg, "\\" + name, "a " + agg + " is carried as an atom; nothing here integrates or takes limits, so the row it lives in is not a numeric constraint");
 return agg + "(" + (set.index || "?") + ", " + body + ")";
 }
@@ -15237,13 +15274,13 @@ var out = "";
 while (this.i < this.s.length) {
 var c = this.s.charAt(this.i);
 if (stop && c === stop) break;
-if (c === "," || c === ";" || c === "&") {
+if ([",",";","&"].includes(c)) {
 this.i++;
 if (this.keepCommas) { out = out ? out + ", " : out; continue; }
 out = out ? out + " ; " : out;
 continue;
 }
-if (c === "=" || c === "<" || c === ">") { out = (out ? out + " " : "") + this.relation() + " "; continue; }
+if (["=","<",">"].includes(c)) { out = (out ? out + " " : "") + this.relation() + " "; continue; }
 var gap = false;
 while (/\s/.test(this.s.charAt(this.i))) { this.i++; gap = true; }
 if (this.i >= this.s.length) break;
@@ -15279,7 +15316,7 @@ var c = s.charAt(i);
 if (c === "\\") {
 var cm = cmdAt(s, i);
 if (!cm) { buf += c; i++; continue; }
-if (bd === 0 && pd === 0 && (cm.name === "quad" || cm.name === "qquad")) {
+if (bd === 0 && pd === 0 && (["quad","qquad"].includes(cm.name))) {
 if (norm(buf)) out.push(norm(buf));
 buf = ""; i += cm.len; continue;
 }
@@ -15289,9 +15326,9 @@ buf += cm.raw; i += cm.len; continue;
 }
 if (c === "{") bd++;
 else if (c === "}") bd = Math.max(0, bd - 1);
-else if (c === "(" || c === "[") pd++;
-else if (c === ")" || c === "]") pd = Math.max(0, pd - 1);
-if (bd === 0 && pd === 0 && (c === "," || c === ";" || c === "&")) {
+else if (["(","["].includes(c)) pd++;
+else if ([")","]"].includes(c)) pd = Math.max(0, pd - 1);
+if (bd === 0 && pd === 0 && ([",",";","&"].includes(c))) {
 if (norm(buf)) out.push(norm(buf));
 buf = ""; i++; continue;
 }
@@ -15357,7 +15394,7 @@ var c = t.charAt(i);
 if (c === "\\" && /[A-Za-z]/.test(t.charAt(i + 1) || "")) { buf += c + t.charAt(i + 1); i += 2; continue; }
 if (c === "{") depth++;
 else if (c === "}") depth = Math.max(0, depth - 1);
-if (depth === 0 && (c === "," || c === ";")) { arr.push(buf); buf = ""; i++; continue; }
+if (depth === 0 && ([",",";"].includes(c))) { arr.push(buf); buf = ""; i++; continue; }
 if (depth === 0 && /^\band\b/i.test(t.slice(i))) { arr.push(buf); buf = ""; i += 3; continue; }
 buf += c; i++;
 }
@@ -15414,8 +15451,8 @@ function splitOn(text, sep) {
 var out = [], buf = "", depth = 0, i = 0, s = str(text);
 while (i < s.length) {
 var c = s.charAt(i);
-if (c === "(" || c === "[") depth++;
-else if (c === ")" || c === "]") depth = Math.max(0, depth - 1);
+if (["(","["].includes(c)) depth++;
+else if ([")","]"].includes(c)) depth = Math.max(0, depth - 1);
 if (depth === 0 && c === sep) { out.push(buf); buf = ""; i++; continue; }
 buf += c; i++;
 }
@@ -15426,13 +15463,13 @@ function relationsOf(text) {
 var s = str(text), out = [], depth = 0, i = 0;
 while (i < s.length) {
 var c = s.charAt(i);
-if (c === "(" || c === "[") { depth++; i++; continue; }
-if (c === ")" || c === "]") { depth = Math.max(0, depth - 1); i++; continue; }
+if (["(","["].includes(c)) { depth++; i++; continue; }
+if ([")","]"].includes(c)) { depth = Math.max(0, depth - 1); i++; continue; }
 if (depth) { i++; continue; }
 if (c === "!" && s.charAt(i + 1) === "=") { out.push({ at: i, len: 2, op: "!=" }); i += 2; continue; }
-if (c === "<" || c === ">" || c === "=") {
+if (["<",">","="].includes(c)) {
 var two = s.slice(i, i + 2);
-if (two === "<=" || two === ">=" || two === "==") { out.push({ at: i, len: 2, op: two === "==" ? "=" : two }); i += 2; continue; }
+if (["<=",">=","=="].includes(two)) { out.push({ at: i, len: 2, op: two === "==" ? "=" : two }); i += 2; continue; }
 if (two === "<>") { out.push({ at: i, len: 2, op: "in" }); i += 2; continue; }
 out.push({ at: i, len: 1, op: c }); i++; continue;
 }
@@ -15448,9 +15485,9 @@ var s = str(text), out = [], buf = "", depth = 0, sign = "+", i = 0;
 function push() { if (norm(buf)) out.push({ sign: sign, text: norm(buf) }); buf = ""; }
 while (i < s.length) {
 var c = s.charAt(i);
-if (c === "(" || c === "[") depth++;
-else if (c === ")" || c === "]") depth = Math.max(0, depth - 1);
-if (depth === 0 && (c === "+" || c === "-") && i > 0 && /[0-9A-Za-z_)]/.test(s.charAt(i - 1))) {
+if (["(","["].includes(c)) depth++;
+else if ([")","]"].includes(c)) depth = Math.max(0, depth - 1);
+if (depth === 0 && (["+","-"].includes(c)) && i > 0 && /[0-9A-Za-z_)]/.test(s.charAt(i - 1))) {
 push(); sign = c; i++; continue;
 }
 buf += c; i++;
@@ -15475,7 +15512,7 @@ var text = lhs + " " + rhs;
 var bareL = isIdent(lhs) && decisionHit(decisions, lhs);
 var bareR = isIdent(rhs) && decisionHit(decisions, rhs);
 var numeric = /(^|[^0-9])0([^0-9]|$)/.test(lhs) || /(^|[^0-9])0([^0-9]|$)/.test(rhs);
-if (op === "=" || op === "==") {
+if (["=","=="].includes(op)) {
 if (/\bsum\(/.test(text)) return "balance";
 return "linkage";
 }
@@ -15484,7 +15521,7 @@ var other = bareL ? rhs : lhs;
 if (BOUND_SUFFIX.test(other) || isNum(Number(other))) return "bounds";
 return "capacity";
 }
-if (op === "<=" || op === "<" || op === ">=" || op === ">") {
+if (["<=","<",">=",">"].includes(op)) {
 if ((isIdent(lhs) || isIdent(rhs)) && (isNum(Number(lhs)) || isNum(Number(rhs)))) return "bounds";
 }
 if (/\bnorm\(|\bsum\(/.test(text) || BOUND_SUFFIX.test(lhs) || BOUND_SUFFIX.test(rhs)) return "capacity";
@@ -15802,8 +15839,8 @@ var out = [], split = 0;
 (spec.constraints || []).forEach(function (c) {
 if (c.pattern) { out.push(c); return; }
 var op = c.op, lhs = c.lhs, rhs = c.rhs;
-if (op === ">=" || op === ">") { var t = lhs; lhs = rhs; rhs = t; op = "<="; }   /* L >= |E| is |E| <= L */
-if (op !== "<=" && op !== "<") { out.push(c); return; }
+if ([">=",">"].includes(op)) { var t = lhs; lhs = rhs; rhs = t; op = "<="; }   /* L >= |E| is |E| <= L */
+if (!["<=","<"].includes(op)) { out.push(c); return; }
 var inner = absInner(lhs);
 if (inner == null || absInner(rhs) != null || lhs.indexOf("abs(") >= 0 && inner !== absInner(lhs)) { out.push(c); return; }
 if (rhs.indexOf("abs(") >= 0) { out.push(c); return; }
@@ -15907,7 +15944,7 @@ var out = [], at = (rf && rf.atoms) || {}, k;
 for (k in at) {
 var a = at[k];
 if (!a) continue;
-if (a.k === "var" || a.k === "const" || a.k === "nconst") continue;
+if (["var","const","nconst"].includes(a.k)) continue;
 if (kind ? a.k === kind : a.k !== "sum") out.push({ key: k, kind: a.k, index: a.index });
 else if (kind === "sum" && a.k === "sum") out.push({ key: k, kind: a.k, index: a.index });
 }
@@ -15924,7 +15961,7 @@ if (flags.discrete.length) {
 if (!read.length) return { kind: "MILP", note: "declared discrete, and no continuous row survived to say otherwise" };
 return { kind: "MILP", note: flags.discrete.length + " decision(s) declared on {0,1}: a branch-and-bound engine is not shipped, so the LP relaxation is not reported as the answer" };
 }
-var nonlinear = constraints.filter(function (c) { return c.cause === "quadratic" || c.cause === "nonlinear-atom"; });
+var nonlinear = constraints.filter(function (c) { return ["quadratic","nonlinear-atom"].includes(c.cause); });
 var indexSums = constraints.filter(function (c) { return c.cause === "index-sum"; });
 if (!read.length) {
 return { kind: "unknown", note: "none of the " + constraints.length + " row(s) survived the read: " +
@@ -16216,10 +16253,10 @@ if (slotsHit.length !== 1) return;
 var lo, hi;
 if (isNum(Number(c.rhs)) && /^[0-9.+-]+$/.test(str(c.rhs))) {
 var v = Number(c.rhs);
-if (c.op === "<=" || c.op === "<") hi = v; else if (c.op === ">=" || c.op === ">") lo = v;
+if (["<=","<"].includes(c.op)) hi = v; else if ([">=",">"].includes(c.op)) lo = v;
 } else if (isNum(Number(c.lhs)) && /^[0-9.+-]+$/.test(str(c.lhs))) {
 var v2 = Number(c.lhs);
-if (c.op === "<=" || c.op === "<") lo = v2; else if (c.op === ">=" || c.op === ">") hi = v2;
+if (["<=","<"].includes(c.op)) lo = v2; else if ([">=",">"].includes(c.op)) hi = v2;
 }
 var sb = dec.slot_bounds || (dec.slot_bounds = Object.create(null));
 var one = sb[slotsHit[0]] || (sb[slotsHit[0]] = { lower: null, upper: null });
@@ -16241,7 +16278,7 @@ if (c.read) { readCount++; if (c.inert) inertRead++; return; }
 causes[c.cause || "unreadable"] = (causes[c.cause || "unreadable"] || 0) + 1;
 });
 var eligible = readCount - inertRead;
-var discrete = spec.decisions.filter(function (d) { return d.domain === "binary" || d.domain === "integer"; });
+var discrete = spec.decisions.filter(function (d) { return ["binary","integer"].includes(d.domain); });
 var quadratic = !!causes.quadratic;
 var hasAtom = !!causes["nonlinear-atom"];
 var indexLeft = !!causes["index-sum"];
@@ -16250,7 +16287,7 @@ if (!spec.decisions.length) kind = "unknown";
 else if (discrete.length) kind = "MILP";
 else if (quadratic || (hasAtom && /norm|pw/.test(sortedKeys(causes).join()))) kind = "QP";
 else if (!eligible) kind = "unknown";
-else if (spec.kind === "stochastic-LP" || spec.kind === "dynamic-LP") kind = spec.kind;
+else if (["stochastic-LP","dynamic-LP"].includes(spec.kind)) kind = spec.kind;
 else kind = "LP";
 spec.kind = kind;
 spec.integrity.compiled_unresolved = spec.integrity.unresolved.length;
@@ -16466,7 +16503,7 @@ var r = solveProblem(sub, { values: values, indexSets: opts.indexSets,
 maxIterations: opts.maxIterations, __component: 1,
 __affine: c.rows, __objForm: { ok: true, coefs: own, squares: Object.create(null),
 constant: 0, unexact: 0 } });
-var good = r.status === "optimal" || r.status === "optimal-under-reading";
+var good = ["optimal","optimal-under-reading"].includes(r.status);
 out.decomposition.per_component.push({ index: c.index + 1, columns: c.slots.length,
 rows_used: r.rows_used, status: r.status, objective: r.objective,
 reason: good ? "" : cut(str(r.infeasible_reason || r.status), 110),
@@ -16490,7 +16527,7 @@ out.infeasible_reason = "компонента " + (fr.length ? fr[0].index : 1) 
 live.length + " не решается: " + str(failed.infeasible_reason || failed.status) +
 " — в системе с независимыми частями отказ одной компоненты отказывает всей задаче";
 out.decomposition.failed = out.decomposition.per_component.filter(function (x) {
-return x.status !== "optimal" && x.status !== "optimal-under-reading"; });
+return !["optimal","optimal-under-reading"].includes(x.status); });
 return out;
 }
 var unread = spec.constraints.filter(function (cc) { return !cc.read; }).length;
@@ -16514,7 +16551,7 @@ if (spec.kind === "unknown") return refusal("the statement did not compile to a 
 uniq((spec.integrity.unresolved || []).map(function (u) { return u.cause; })).join(", "));
 if (!spec.decisions.length) return refusal("no decision was named");
 if (!U.SynthOptimize || !U.SynthOptimize.linprog) return refusal("U.SynthOptimize is not loaded: the compiler does not ship a solver of its own");
-var disc = spec.decisions.filter(function (d) { return d.domain === "binary" || d.domain === "integer"; });
+var disc = spec.decisions.filter(function (d) { return ["binary","integer"].includes(d.domain); });
 if (disc.length) return refusal("MILP: decisions " + disc.map(function (d) { return d.name; }).join(", ") +
 " are declared discrete and the stand ships no branch-and-bound engine; the LP relaxation would answer a different question than the one the atlas asked");
 var read = (opts.__affine ? opts.__affine.map(function (i) { return i.row; })
@@ -16827,10 +16864,10 @@ var coefs = {};
 sortedKeys(f.coefs).forEach(function (s) { coefs[s] = f.coefs[s]; off += (shift[s] ? f.coefs[s] * shift[s] : 0); });
 var rhs = f.rhs - off;
 var v = rowVec(coefs);
-if (f.op === "=" || f.op === "==") { A.push(v); b.push(rhs); rowIds.push(item.row.id + "="); A.push(v.map(function (x) { return -x; })); b.push(-rhs); rowIds.push(item.row.id + "≈"); return; }
-if (f.op === ">=" || f.op === ">") { A.push(v.map(function (x) { return -x; })); b.push(-rhs); }
+if (["=","=="].includes(f.op)) { A.push(v); b.push(rhs); rowIds.push(item.row.id + "="); A.push(v.map(function (x) { return -x; })); b.push(-rhs); rowIds.push(item.row.id + "≈"); return; }
+if ([">=",">"].includes(f.op)) { A.push(v.map(function (x) { return -x; })); b.push(-rhs); }
 else { A.push(v); b.push(rhs); }
-rowIds.push(item.row.id + (f.op === "<" || f.op === ">" ? "!" : ""));
+rowIds.push(item.row.id + (["<",">"].includes(f.op) ? "!" : ""));
 });
 var liveRow = Object.create(null);
 affine.forEach(function (item) { liveRow[item.row.id] = 1; });
@@ -16879,9 +16916,9 @@ return Math.abs(lhs - f.rhs) < 1e-9;
 if (!active.length) return out;
 var step = 1e-4, base = baseValue;
 active.slice(0, 8).forEach(function (item, i) {
-var tail = item.form.op === "<" || item.form.op === ">" ? "!"
+var tail = ["<",">"].includes(item.form.op) ? "!"
 : (item.form.op === "==" ? "≈" : item.form.op === "=" ? "=" : "");
-var equal = item.form.op === "=" || item.form.op === "==";
+var equal = ["=","=="].includes(item.form.op);
 var hits = [], taken = Object.create(null);
 plan.rows.forEach(function (rid, ix) {
 if (rid === item.row.id + tail) { if (!taken[ix]) { hits.push({ i: ix, neg: false }); taken[ix] = 1; } return; }
@@ -16892,7 +16929,7 @@ else if (rid === item.row.id + "≈") { if (!taken[ix]) { hits.push({ i: ix, neg
 if (!hits.length) { out[item.row.id] = null; return; }
 var A2 = plan.A.map(function (r) { return r.slice(); });
 var b2 = plan.b.slice();
-var sign = (item.form.op === ">=" || item.form.op === ">") ? -1 : 1;
+var sign = ([">=",">"].includes(item.form.op)) ? -1 : 1;
 hits.forEach(function (h) { b2[h.i] += (h.neg ? -sign : sign) * step; });
 var res = safeCall(function () { return U.SynthOptimize.linprog({ c: plan.c, A: A2, b: b2 }); });
 if (!res || !res.ok) { out[item.row.id] = null; return; }
@@ -16909,7 +16946,7 @@ infeasible_reason: why, detail: null };
 };
 var box = affine.filter(function (item) {
 var ks = sortedKeys(item.form.coefs);
-return ks.length === 1 && (item.form.op === "<=" || item.form.op === ">=");
+return ks.length === 1 && (["<=",">="].includes(item.form.op));
 });
 if (box.length !== affine.length) {
 return refusal("QP with " + (affine.length - box.length) + " non-box row(s): the shipped engine is a BOX-QP, so a row coupling two decisions cannot be sent to it without deleting a constraint the author wrote");
@@ -17206,7 +17243,7 @@ ask((c.sum_indices || []).join(",") || c.id, "index-set", c.why,
 "the row expands into one constraint per index value and the feasible set gets its true dimension");
 return;
 }
-if (c.cause === "nonlinear-atom" || c.cause === "quadratic") {
+if (["nonlinear-atom","quadratic"].includes(c.cause)) {
 ask(c.id, "structure", c.why, "the row becomes affine (or a genuine quadratic the box engine can carry)");
 return;
 }
@@ -17394,7 +17431,7 @@ kinds[f.kind] = (kinds[f.kind] || 0) + 1;
 readRows += f.read * f.rows; refusedRows += f.refused * f.rows;   // carriers × rows
 if (f.kind !== "unknown") solved++;
 if (f.bound) withValues += f.rows;
-if (f.status === "optimal" || f.status === "infeasible" || f.status === "unbounded") decided += f.rows;
+if (["optimal","infeasible","unbounded"].includes(f.status)) decided += f.rows;
 });
 return {
 schema: "u3ve.problem.corpus/1.2", forms: forms,
@@ -18663,8 +18700,8 @@ var s = str(tex).replace(/\\qquad|\\quad/g, "@S@").replace(/\\\\/g, "@S@");
 var parts = [], buf = "", depth = 0, i, c;
 for (i = 0; i < s.length; i++) {
 c = s[i];
-if (c === "{" || c === "(" || c === "[") depth++;
-if (c === "}" || c === ")" || c === "]") depth--;
+if (["{","(","["].includes(c)) depth++;
+if (["}",")","]"].includes(c)) depth--;
 if (c === "," && depth === 0 && buf.indexOf("=") >= 0) { parts.push(buf); buf = ""; continue; }
 if (c === "@" && s[i + 1] === "S" && s[i + 2] === "@") { parts.push(buf); buf = ""; i += 2; continue; }
 buf += c;
@@ -18774,9 +18811,9 @@ var c = r.ch();
 if (!/[A-Za-z]/.test(c)) {
 r.i++;
 if (c === "%") { st.flags.percent = 1; return ""; }
-if (c === "," || c === ";" || c === ":" || c === "!" || c === " ") return " ";
-if (c === "\\" || c === "}") return " ";
-if (c === "{" || c === "#" || c === "$" || c === "_") return " ";
+if ([",",";",":","!"," "].includes(c)) return " ";
+if (["\\","}"].includes(c)) return " ";
+if (["{","#","$","_"].includes(c)) return " ";
 if (c === "|") return norm(st, "toggle");
 st.flags.unknown = 1;
 return " ";
@@ -18784,14 +18821,14 @@ return " ";
 var name = "";
 while (!r.eof() && /[A-Za-z]/.test(r.ch())) { name += r.ch(); r.i++; }
 if (DROP[name]) return " ";
-if (name === "frac" || name === "dfrac" || name === "tfrac" || name === "cfrac") {
+if (["frac","dfrac","tfrac","cfrac"].includes(name)) {
 return "((" + texArg(r, st) + ")/(" + texArg(r, st) + "))";
 }
 if (name === "sqrt") return "sqrt(" + texArg(r, st) + ")";
 if (STYLE[name]) { st.flags.text = 1; return " " + texArg(r, st); }
 if (ALPHABET[name]) { st.flags.alphabet = 1; return " " + texArg(r, st); }
 if (ACCENT[name]) {
-if (name === "dot" || name === "ddot") st.flags.differential = 1;
+if (["dot","ddot"].includes(name)) st.flags.differential = 1;
 else st.flags.accent = 1;
 return " " + texArg(r, st);
 }
@@ -18807,14 +18844,14 @@ return name === "cup" ? " + " : name === "cap" ? " * " : " " + name + " ";
 }
 if (DERIV[name]) { st.flags.differential = 1; return " d"; }
 if (NORMS[name]) {
-if (name === "mid" || name === "parallel") { st.flags.set = 1; return " "; }
-return norm(st, /l[A-Z]?/.test(name[0]) ? "open" : name === "vert" || name === "Vert" ? "toggle" : "close");
+if (["mid","parallel"].includes(name)) { st.flags.set = 1; return " "; }
+return norm(st, /l[A-Z]?/.test(name[0]) ? "open" : ["vert","Vert"].includes(name) ? "toggle" : "close");
 }
 if (LOGIC[name]) {
 st.flags.logic = 1;
-return name === "neg" || name === "lnot" ? " ! " : name === "vee" || name === "lor" ? " || " : " && ";
+return ["neg","lnot"].includes(name) ? " ! " : ["vee","lor"].includes(name) ? " || " : " && ";
 }
-if (name === "begin" || name === "end") {
+if (["begin","end"].includes(name)) {
 var env = "";
 r.ws();
 if (r.ch() === "{") env = texGroup(r, st);
@@ -18822,7 +18859,7 @@ st.flags.env = 1;
 if (/matrix|pmatrix|bmatrix|vmatrix|Vmatrix|array|cases|aligned|align|split/.test(env)) st.flags.matrix = 1;
 return " ";
 }
-if (name === "Re" || name === "Im") { st.flags.unknown = 1; return " "; }
+if (["Re","Im"].includes(name)) { st.flags.unknown = 1; return " "; }
 if (REL[name]) {
 if (REL_APPROX[name]) st.flags.approximation = 1;
 st.relation = REL[name];
@@ -18914,8 +18951,8 @@ function splitTop(s, sep) {
 var parts = [], buf = "", depth = 0, i, c;
 for (i = 0; i < s.length; i++) {
 c = s[i];
-if (c === "(" || c === "[" || c === "{") depth++;
-else if (c === ")" || c === "]" || c === "}") depth--;
+if (["(","[","{"].includes(c)) depth++;
+else if ([")","]","}"].includes(c)) depth--;
 if (depth <= 0 && c === sep) { parts.push(buf); buf = ""; continue; }
 buf += c;
 }
@@ -19209,7 +19246,7 @@ title: str(item.title), tag: str(item.tag), path: path.join("/"), branch: branch
 };
 var v = classifyVerdict(eq);
 var kind = str(eq.kind);
-if (kind !== "constraint" && kind !== "objective") kind = "equation";
+if (!["constraint","objective"].includes(kind)) kind = "equation";
 var target = isIdentifier(eq.lhs) ? str(eq.lhs).trim() : "";
 var op = str(eq.op || "").trim();
 var bounded = kind === "constraint" || ORDER_OP[op] === 1;
@@ -20370,7 +20407,7 @@ function typedLinks(payload) {
 var links = (payload && payload.links) || [], typed = 0;
 links.forEach(function (l) {
 if (!l) return;
-var ks = Object.keys(l).filter(function (k) { return k !== "s" && k !== "t"; });
+var ks = Object.keys(l).filter(function (k) { return !["s","t"].includes(k); });
 if (ks.some(function (k) { return /rel|type|kind|role|edge|link|weight|flow/i.test(k); })) typed++;
 });
 return typed;
@@ -20589,7 +20626,7 @@ line.why = tex
 return line;
 }
 var value = null;
-if (rels.length === 1 && (rels[0].op === "=" || rels[0].op === "==")) {
+if (rels.length === 1 && (["=","=="].includes(rels[0].op))) {
 var ln = /^[A-Za-z][A-Za-z0-9_]*$/.exec(ws(rels[0].lhs));
 var rn = /^[A-Za-z][A-Za-z0-9_]*$/.exec(ws(rels[0].rhs));
 if (ln && isNumeric(rels[0].rhs)) value = pack([["name", ln[0]], ["value", Number(rels[0].rhs)]]);
@@ -21101,7 +21138,7 @@ res = solve1(P, spec, { values: bind.values, indexSets: sets });
 res = pack([["status", "not-compiled"], ["infeasible_reason", cut("solveProblem threw: " + str(e && e.message), 160)]]);
 }
 }
-var solved = !!(res && (res.status === "optimal" || res.status === "optimal-under-reading"));
+var solved = !!(res && (["optimal","optimal-under-reading"].includes(res.status)));
 mine.forEach(function (l) {
 if (!l.basket) { l.basket = "system"; l.system = id; l.solved = solved; return; }
 if (l.basket === "system") {
@@ -21727,7 +21764,7 @@ Object.keys(at).forEach(function (k) {
 var a = at[k];
 if (!a) return;
 if (a.k === "sum") sums.push({ key: k, index: str(a.index), lo: rfText(a.lo), hi: rfText(a.hi), body: rfText(a.body), bodyRf: a.body });
-else if (a.k !== "var" && a.k !== "const" && a.k !== "nconst") other.push({ key: k, kind: str(a.k), src: str(a.src || a.name || k) });
+else if (!["var","const","nconst"].includes(a.k)) other.push({ key: k, kind: str(a.k), src: str(a.src || a.name || k) });
 });
 return { sums: sums, other: other };
 }
@@ -21944,7 +21981,7 @@ var sp = /^\\[,;!:]/.exec(t.slice(i));
 if (sp) { buf += " "; i += sp[0].length; continue; }
 var sep = /^\\quad\b|^\\qquad\b/.exec(t.slice(i));
 if (sep) { if (buf.trim()) out.push(buf); buf = ""; i += sep[0].length; continue; }
-if (c === "," || c === ";") { if (buf.trim()) out.push(buf); buf = ""; i++; continue; }
+if ([",",";"].includes(c)) { if (buf.trim()) out.push(buf); buf = ""; i++; continue; }
 if (c === "&") { if (buf.trim()) out.push(buf); buf = ""; i++; continue; }
 }
 buf += c; i++;
@@ -22109,7 +22146,7 @@ if (row.kind === "unresolved") unresolved++;
 else if (row.kind === "fragment") fragments++;
 else if (row.kind === "index-sum") indexSums++;
 else if (row.kind === "nonlinear") nonlinear++;
-else if (row.kind === "identity" || row.kind === "parameter-bound") parameterOnly++;
+else if (["identity","parameter-bound"].includes(row.kind)) parameterOnly++;
 rows.push(row);
 });
 var slots = Object.create(null);
@@ -22351,7 +22388,7 @@ A.push(v); lh.push(-k); rowMeta.push({ record: r.record, op: "=", side: "at-most
 A.push(v.map(function (x) { return -x; })); lh.push(k); rowMeta.push({ record: r.record, op: "=", side: "at-least" });
 return;
 }
-if (r.op === ">=" || r.op === ">") { A.push(v.map(function (x) { return -x; })); lh.push(k); }
+if ([">=",">"].includes(r.op)) { A.push(v.map(function (x) { return -x; })); lh.push(k); }
 else { A.push(v); lh.push(-k); }
 rowMeta.push({ record: r.record, op: r.op, side: "single" });
 });
@@ -22429,7 +22466,7 @@ if (!isFiniteNumber(v)) throw new TypeError("canonical-json: non-finite number")
 return String(v);
 }
 if (t === "string") return JSON.stringify(v);
-if (t === "undefined" || t === "function" || t === "symbol") return undefined;
+if (["undefined","function","symbol"].includes(t)) return undefined;
 if (t !== "object") throw new TypeError("canonical-json: unsupported " + t);
 if (seen.indexOf(v) >= 0) throw new TypeError("canonical-json: circular reference");
 if (typeof v.toJSON === "function") return walk(v.toJSON());
@@ -22573,8 +22610,8 @@ seen = seen || [];
 if (value === null) return null;
 var t = typeof value;
 if (t === "number") return isFinite(value) ? value : null;
-if (t === "string" || t === "boolean") return value;
-if (t === "undefined" || t === "function" || t === "symbol") return undefined;
+if (["string","boolean"].includes(t)) return value;
+if (["undefined","function","symbol"].includes(t)) return undefined;
 if (t !== "object") return value;
 if (seen.indexOf(value) >= 0) throw new TypeError("handoff: circular payload");
 seen.push(value);
@@ -23124,7 +23161,7 @@ function fail(code, message, detail) {
 return { ok: false, code: code || "H-08", message: message || "The file could not be read.", detail: detail || null };
 }
 function reviver(key, value) {
-if (key === "__proto__" || key === "constructor" || key === "prototype") return undefined;
+if (["__proto__","constructor","prototype"].includes(key)) return undefined;
 return value;
 }
 function parseJson(text) { return JSON.parse(text, reviver); }
@@ -23333,8 +23370,8 @@ if (ch === '"') {
 inString = true; str = ""; strLen = 0; strTrunc = false;
 continue;
 }
-if (ch === "{" || ch === "[") depth++;
-else if (ch === "}" || ch === "]") depth--;
+if (["{","["].includes(ch)) depth++;
+else if (["}","]"].includes(ch)) depth--;
 }
 if (capture) {
 capture.parts.push(text.slice(capStart));
@@ -24060,7 +24097,7 @@ if (fileBtn) fileBtn.addEventListener("click", pickLargeFile);
 if (drop) {
 drop.addEventListener("click", pickLargeFile);
 drop.addEventListener("keydown", function (e) {
-if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickLargeFile(); }
+if (["Enter"," "].includes(e.key)) { e.preventDefault(); pickLargeFile(); }
 });
 ["dragenter", "dragover"].forEach(function (t) {
 drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); });
@@ -24090,7 +24127,7 @@ function bankToText(bank) {
 var lines = [];
 Object.keys(bank.symbols).forEach(function (k) {
 var s = bank.symbols[k];
-if (s.range !== false && (s.role === "independent" || s.role === "parameter")) {
+if (s.range !== false && (["independent","parameter"].includes(s.role))) {
 lines.push(k + (s.unit ? " [" + s.unit + "]" : "") + " in [" + s.min + ", " + s.max + "]");
 } else if (s.role === "constant") {
 lines.push(k + " = " + s.value);
@@ -24125,7 +24162,7 @@ lines.forEach(function (line, i) {
 if (/\\[a-zA-Z]/.test(line) || /[⟹→⇒↔]/.test(line)) {
 var eqs = U.IngestLatex.equations(line);
 var usable = U.IngestLatex.toBankFragments(line);
-var dropped = eqs.filter(function (e) { return e.status === "display-only" || e.status === "rejected"; });
+var dropped = eqs.filter(function (e) { return ["display-only","rejected"].includes(e.status); });
 dropped.forEach(function (e) { notes.push({ severity: "warn", code: "latex." + e.status, message: (e.diagnostics[0] || {}).message || "display only", line: i + 1 }); });
 if (!usable.length && !dropped.length) plain.push(line);
 frags = frags.concat(usable.map(function (f) { return Object.assign({ line: i + 1 }, f); }));
@@ -24375,7 +24412,7 @@ return;
 var v = p.views[0];
 if (view === "line2d") v = p.views[2] || v;
 else if (view === "parallel") v = p.views[3] || v;
-else if (view === "heatmap2d" || view === "surface3d") v = p.views[0];
+else if (["heatmap2d","surface3d"].includes(view)) v = p.views[0];
 U.Charts.render(host, v);
 }
 function renderBlockMap(a) {
@@ -25767,7 +25804,7 @@ function typedLinks(links) {
 var n = 0;
 (links || []).forEach(function (l) {
 if (!l) return;
-var extra = Object.keys(l).filter(function (k) { return k !== "s" && k !== "t"; });
+var extra = Object.keys(l).filter(function (k) { return !["s","t"].includes(k); });
 if (extra.length && /rel|type|kind|role|edge|link|weight|flow/i.test(extra.join(" "))) n++;
 });
 return n;

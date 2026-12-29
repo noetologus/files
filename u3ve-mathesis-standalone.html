@@ -112,7 +112,7 @@ saved = light ? "paper" : "midnight";
 }
 var root = document.documentElement;
 root.setAttribute("data-theme", saved);
-root.setAttribute("data-theme-mode", saved === "paper" || saved === "arctic" || saved === "sand" || saved === "lilac" ? "light" : "dark");
+root.setAttribute("data-theme-mode", ["paper","arctic","sand","lilac"].includes(saved) ? "light" : "dark");
 root.style.colorScheme = root.getAttribute("data-theme-mode");
 })();
 </script>
@@ -2191,10 +2191,10 @@ COP: "\\mathrm{COP}", DSR: "\\mathrm{DSR}", STEP: "\\mathrm{STEP}"
 };
 var PREC = { logic: 1, cmp: 1, add: 2, mul: 3, un: 4, pow: 5, atom: 6, call: 6 };
 function precOf(node) {
-if (node.t === "bin") return (node.op === "+" || node.op === "-") ? 2 : 3;
+if (node.t === "bin") return (["+","-"].includes(node.op)) ? 2 : 3;
 if (node.t === "un") return 4;
-if (node.t === "cmp" || node.t === "logic") return 1;
-if (node.t === "num" || node.t === "str" || node.t === "var") return 6;
+if (["cmp","logic"].includes(node.t)) return 1;
+if (["num","str","var"].includes(node.t)) return 6;
 if (node.t === "call") return 6;
 return 6;
 }
@@ -2261,7 +2261,7 @@ return lhs + join + rhs;
 if (node.op === "/") return "\\frac{" + print(node.a) + "}{" + print(node.b) + "}";
 if (node.op === "^") return wrap(print(node.a), node.a, 5) + "^{" + print(node.b) + "}";
 if (node.op === "%") return print(node.a) + " \\bmod " + print(node.b);
-if (node.op === "+" || node.op === "-") {
+if (["+","-"].includes(node.op)) {
 return wrap(print(node.a), node.a, 2) + " " + node.op + " " + wrap(print(node.b), node.b, 2);
 }
 return print(node.a) + " " + node.op + " " + print(node.b);
@@ -2523,7 +2523,7 @@ if (!isFinite(num)) throw new Error("Bad number at " + i + ": " + src.slice(i, j
 tokens.push({ t: "num", v: num, pos: i });
 i = j; continue;
 }
-if (c === '"' || c === "'") {
+if (["\"","'"].includes(c)) {
 var quote = c, m = i + 1, out = "";
 while (m < n && src[m] !== quote) {
 if (src[m] === "\\" && m + 1 < n) { out += src[m + 1]; m += 2; }
@@ -2633,6 +2633,77 @@ return inner;
 throw new Error("Unexpected token '" + (t.v == null ? t.t : t.v) + "' at " + t.pos);
 };
 function truthy(v) { return v !== 0 && v !== false && v != null && !Number.isNaN(v); }
+function evalBinder(node, scope) {
+var bounds = binderBounds(node, scope);
+if (!bounds) return NaN;
+var lo = bounds.lo, hi = bounds.hi, name = bounds.name, step = bounds.step, count = bounds.count;
+var seriesKeys = binderSeriesKeys(scope, name);
+var inherited = scope.__seriesOf || null;
+var bodyVars = varsOf(node.args[3]);
+var lateKeys = binderLateKeys(inherited, name, seriesKeys, bodyVars);
+if (!seriesKeys.length && !lateKeys.length && bodyVars.indexOf(name) < 0) {
+var constVal = evaluate(node.args[3], scope);
+return node.name === "sum" ? constVal * count : Math.pow(constVal, count);
+}
+var pool = seriesKeys.concat(lateKeys);
+var src = binderSeriesSrc(scope, inherited, seriesKeys, lateKeys);
+var acc = node.name === "sum" ? 0 : 1;
+for (var k = lo; step > 0 ? k <= hi : k >= hi; k += step) {
+var inner = binderInnerScope(scope, inherited, name, k, pool, src);
+var val = evaluate(node.args[3], inner);
+if (node.name === "sum") acc += val; else acc *= val;
+}
+return acc;
+}
+function binderBounds(node, scope) {
+var idx = node.args && node.args[0];
+if (!idx || idx.t !== "var") throw new Error("'" + node.name + "' needs an index variable as first argument");
+if (!node.args || node.args.length !== 4) throw new Error("'" + node.name + "' needs (i, lo, hi, body)");
+var lo = Math.round(evaluate(node.args[1], scope)), hi = Math.round(evaluate(node.args[2], scope));
+if (!isFinite(lo) || !isFinite(hi)) return null;
+var count = Math.abs(hi - lo) + 1;
+if (count > MAX_RANGE) throw new Error("'" + node.name + "' range too large: " + count);
+return { lo: lo, hi: hi, name: idx.name, step: lo <= hi ? 1 : -1, count: count };
+}
+function binderSeriesKeys(scope, name) {
+var keys = [];
+for (var sk in scope) {
+var sv = scope[sk];
+if (sv && sv.__series && (sv.index == null || sv.index === name)) keys.push(sk);
+}
+return keys;
+}
+function binderLateKeys(inherited, name, seriesKeys, bodyVars) {
+if (!inherited) return [];
+var late = [];
+for (var ik in inherited) {
+var ie = inherited[ik];
+if (ie && (ie.index == null || ie.index === name) && seriesKeys.indexOf(ik) < 0) late.push(ik);
+}
+return late.filter(function (kk) { return bodyVars.indexOf(kk) >= 0; });
+}
+function binderSeriesSrc(scope, inherited, seriesKeys, lateKeys) {
+var src = Object.create(null);
+seriesKeys.forEach(function (kk) { src[kk] = scope[kk]; });
+lateKeys.forEach(function (kk) { if (!src[kk] || !src[kk].__series) src[kk] = (inherited || {})[kk]; });
+return src;
+}
+function binderInnerScope(scope, inherited, name, k, pool, src) {
+var inner = Object.create(null);
+for (var key in scope) if (!scope[key] || !scope[key].__series) inner[key] = scope[key];
+var carry = Object.create(null);
+if (inherited) for (var iq in inherited) carry[iq] = inherited[iq];
+inner.__seriesOf = carry;
+inner[name] = k;
+for (var q = 0; q < pool.length; q++) {
+var entry = src[pool[q]];
+if (!entry) continue;
+var pos = k - (entry.start || 0);
+inner[pool[q]] = pos >= 0 && pos < entry.values.length ? entry.values[pos] : (entry.missing == null ? 0 : entry.missing);
+carry[pool[q]] = entry;
+}
+return inner;
+}
 function evaluate(node, scope) {
 switch (node.t) {
 case "num": return node.v;
@@ -2669,58 +2740,7 @@ var l = evaluate(node.a, scope), r = evaluate(node.b, scope);
 return node.op === "&&" ? (truthy(l) && truthy(r) ? 1 : 0) : (truthy(l) || truthy(r) ? 1 : 0);
 }
 case "call": {
-if (BINDER[node.name]) {
-var idx = node.args && node.args[0];
-if (!idx || idx.t !== "var") throw new Error("'" + node.name + "' needs an index variable as first argument");
-if (!node.args || node.args.length !== 4) throw new Error("'" + node.name + "' needs (i, lo, hi, body)");
-var lo = Math.round(evaluate(node.args[1], scope)), hi = Math.round(evaluate(node.args[2], scope));
-if (!isFinite(lo) || !isFinite(hi)) return NaN;
-var steps = Math.abs(hi - lo) + 1;
-if (steps > MAX_RANGE) throw new Error("'" + node.name + "' range too large: " + steps);
-var name = idx.name, step = lo <= hi ? 1 : -1, count = Math.abs(hi - lo) + 1;
-var seriesKeys = [];
-for (var sk in scope) {
-var sv = scope[sk];
-if (sv && sv.__series && (sv.index == null || sv.index === name)) seriesKeys.push(sk);
-}
-var inherited = scope.__seriesOf || null;
-var bodyVars = varsOf(node.args[3]);
-var lateKeys = [];
-if (inherited) {
-for (var ik in inherited) {
-var ie = inherited[ik];
-if (ie && (ie.index == null || ie.index === name) && seriesKeys.indexOf(ik) < 0) lateKeys.push(ik);
-}
-lateKeys = lateKeys.filter(function (kk) { return bodyVars.indexOf(kk) >= 0; });
-}
-if (!seriesKeys.length && !lateKeys.length && bodyVars.indexOf(name) < 0) {
-var constVal = evaluate(node.args[3], scope);
-return node.name === "sum" ? constVal * count : Math.pow(constVal, count);
-}
-var pool = seriesKeys.concat(lateKeys);
-var src = Object.create(null);
-seriesKeys.forEach(function (kk) { src[kk] = scope[kk]; });
-lateKeys.forEach(function (kk) { if (!src[kk] || !src[kk].__series) src[kk] = (inherited || {})[kk]; });
-var acc = node.name === "sum" ? 0 : 1;
-for (var k = lo; step > 0 ? k <= hi : k >= hi; k += step) {
-var inner = Object.create(null);
-for (var key in scope) if (!scope[key] || !scope[key].__series) inner[key] = scope[key];
-var carry = Object.create(null);
-if (inherited) for (var iq in inherited) carry[iq] = inherited[iq];
-inner.__seriesOf = carry;
-inner[name] = k;
-for (var q = 0; q < pool.length; q++) {
-var entry = src[pool[q]];
-if (!entry) continue;
-var pos = k - (entry.start || 0);
-inner[pool[q]] = pos >= 0 && pos < entry.values.length ? entry.values[pos] : (entry.missing == null ? 0 : entry.missing);
-carry[pool[q]] = entry;
-}
-var val = evaluate(node.args[3], inner);
-if (node.name === "sum") acc += val; else acc *= val;
-}
-return acc;
-}
+if (BINDER[node.name]) return evalBinder(node, scope);
 var fn = FUNCS[node.name];
 if (!fn) throw new Error("Unknown function '" + node.name + "'");
 if (LAZY[node.name]) {
@@ -3047,12 +3067,9 @@ if (b && b.zero && dimensionless(bd)) return true;
 return false;
 }
 function unitDim(unit) { var p = parse(unit); return p.ok ? p.unit.dim : null; }
-function dimOf(node, ctx) {
-ctx = ctx || {};
-if (!node) return { ok: false, reason: "empty expression" };
-if (node.t === "num") return { ok: true, dim: dim({}), constant: node.v, zero: node.v === 0 };
-if (node.t === "str") return { ok: false, reason: "string literal has no dimension" };
-if (node.t === "var") {
+var PURE = ["sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "ln", "log", "log10", "log2", "fract", "sign", "floor", "ceil", "round"];
+var SAME = ["abs", "min", "max", "clamp", "lerp", "step", "smoothstep"];
+function dimOfVar(node, ctx) {
 if (ctx.symbols && ctx.symbols[node.name]) {
 var u = ctx.symbols[node.name].unit;
 if (!u) return { ok: true, dim: dim({}), known: false };
@@ -3063,66 +3080,50 @@ return { ok: true, dim: p.unit.dim, unit: u, factor: p.unit.factor };
 if (ctx.consts && ctx.consts[node.name] != null) return { ok: true, dim: dim({}) };
 return { ok: false, reason: "unknown symbol '" + node.name + "'" };
 }
-if (node.t === "un") {
-var a = dimOf(node.a, ctx);
-if (!a.ok) return a;
-return { ok: true, dim: a.dim, unit: a.unit, factor: a.factor, scales: a.scales };
-}
-if (node.t === "bin") {
+var PRODUCT_OPS = { "*": 1, "/": -1 };
+function dimOfBin(node, ctx) {
 var l = dimOf(node.a, ctx), r = dimOf(node.b, ctx);
 if (!l.ok) return l;
 if (!r.ok) return r;
 if (!l.dim || !r.dim) return { ok: true, dim: null, known: false };
-if (node.op === "+" || node.op === "-") {
-if (!compatDim(l, r)) return { ok: false, reason: "dimension mismatch: " + dimText(l.dim) + " " + node.op + " " + dimText(r.dim) };
+if (["+","-"].includes(node.op)) return dimAddSub(node.op, l, r);
+if (PRODUCT_OPS[node.op]) return dimMulDiv(node.op, l, r);
+if (node.op === "^") return dimPow(l, r);
+if (node.op === "%") return dimModulo(l, r);
+return { ok: false, reason: "unsupported operator " + node.op };
+}
+function dimMulDiv(op, l, r) {
+var sign = PRODUCT_OPS[op];
+var unit = op === "*" ? (l.unit || r.unit) : l.unit;
+var factor;
+if (op === "*") factor = (isFinite(l.factor) ? l.factor : 1) * (isFinite(r.factor) ? r.factor : 1);
+else factor = isFinite(l.factor) && isFinite(r.factor) ? l.factor / r.factor : null;
+return { ok: true, dim: addDim(l.dim, r.dim, sign), unit: unit, factor: factor,
+scales: (l.scales || r.scales) ? (l.scales || []).concat(r.scales || []) : null };
+}
+function dimPow(l, r) {
+if (!r.constant || !dimensionless(r.dim)) return { ok: false, reason: "unit exponent must be a dimensionless constant" };
+return { ok: true, dim: scaleDim(l.dim, r.constant) };
+}
+function dimModulo(l, r) {
+if (!dimensionless(l.dim) || !dimensionless(r.dim)) return { ok: false, reason: "modulo requires dimensionless operands" };
+return { ok: true, dim: dim({}) };
+}
+function dimAddSub(op, l, r) {
+if (!compatDim(l, r)) return { ok: false, reason: "dimension mismatch: " + dimText(l.dim) + " " + op + " " + dimText(r.dim) };
 var carried = (l.scales || []).concat(r.scales || []);
 if (l.unit && r.unit && l.unit !== r.unit && isFinite(l.factor) && isFinite(r.factor) && Math.abs(l.factor - r.factor) > 1e-12 * Math.max(Math.abs(l.factor), Math.abs(r.factor))) {
 carried = carried.concat([{ left: l.unit, right: r.unit, factor: r.factor / l.factor }]);
 }
 return { ok: true, dim: l.dim, unit: l.unit || r.unit, factor: l.factor || r.factor, scales: carried.length ? carried : null };
 }
-if (node.op === "*") return { ok: true, dim: addDim(l.dim, r.dim, 1),
-unit: l.unit || r.unit, factor: (isFinite(l.factor) ? l.factor : 1) * (isFinite(r.factor) ? r.factor : 1),
-scales: (l.scales || r.scales) ? (l.scales || []).concat(r.scales || []) : null };
-if (node.op === "/") return { ok: true, dim: addDim(l.dim, r.dim, -1),
-unit: l.unit, factor: isFinite(l.factor) && isFinite(r.factor) ? l.factor / r.factor : null,
-scales: (l.scales || r.scales) ? (l.scales || []).concat(r.scales || []) : null };
-if (node.op === "^") {
-if (!r.constant || !dimensionless(r.dim)) return { ok: false, reason: "unit exponent must be a dimensionless constant" };
-return { ok: true, dim: scaleDim(l.dim, r.constant) };
-}
-if (node.op === "%") {
-if (!dimensionless(l.dim) || !dimensionless(r.dim)) return { ok: false, reason: "modulo requires dimensionless operands" };
-return { ok: true, dim: dim({}) };
-}
-return { ok: false, reason: "unsupported operator " + node.op };
-}
-if (node.t === "cmp" || node.t === "logic") return { ok: true, dim: dim({}) };
-if (node.t === "call") {
-var name = node.name;
-if (name === "interp") return { ok: true, dim: null, known: false };
-var args = node.args.map(function (x) { return dimOf(x, ctx); });
-var bad = args.filter(function (x) { return !x.ok; })[0];
-if (bad) return bad;
-if (["sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "ln", "log", "log10", "log2", "fract", "sign", "floor", "ceil", "round"].indexOf(name) >= 0) {
+function dimCallPure(name, args) {
 if (args.length && !dimensionless(args[0].dim) && name !== "floor" && name !== "ceil" && name !== "round" && name !== "sign") {
 return { ok: false, reason: name + " requires a dimensionless argument" };
 }
-return { ok: true, dim: name === "sign" ? dim({}) : dim({}) };
+return { ok: true, dim: dim({}) };
 }
-if (name === "sqrt" || name === "cbrt") {
-return { ok: true, dim: scaleDim(args[0].dim, name === "sqrt" ? 0.5 : 1 / 3) };
-}
-if (name === "if" || name === "select") {
-if (args.length < 3) return { ok: false, reason: name + " requires a condition and two branches" };
-if (!args[1].dim || !args[2].dim) return { ok: true, dim: null, known: false };
-if (!compatDim(args[1], args[2])) return { ok: false, reason: "if branches must share a dimension" };
-var branch = args[1].zero && !args[2].zero ? args[2] : args[1];
-return { ok: true, dim: branch.dim };
-}
-var unknownArg = args.filter(function (x) { return !x.dim; })[0];
-if (unknownArg) return { ok: true, dim: null, known: false };
-if (name === "abs" || name === "min" || name === "max" || name === "clamp" || name === "lerp" || name === "step" || name === "smoothstep") {
+function dimCallSame(name, args) {
 var base = args[0];
 for (var b = 0; b < args.length; b++) { if (!args[b].zero) { base = args[b]; break; } }
 for (var i = 0; i < args.length; i++) {
@@ -3131,6 +3132,28 @@ if (!compatDim(args[i], base)) return { ok: false, reason: name + " arguments mu
 }
 return { ok: true, dim: base.dim };
 }
+function dimCallIf(args) {
+if (args.length < 3) return { ok: false, reason: "if requires a condition and two branches" };
+if (!args[1].dim || !args[2].dim) return { ok: true, dim: null, known: false };
+if (!compatDim(args[1], args[2])) return { ok: false, reason: "if branches must share a dimension" };
+var branch = args[1].zero && !args[2].zero ? args[2] : args[1];
+return { ok: true, dim: branch.dim };
+}
+function dimCall(node, ctx) {
+var name = node.name;
+if (name === "interp") return { ok: true, dim: null, known: false };
+var args = node.args.map(function (x) { return dimOf(x, ctx); });
+var bad = args.filter(function (x) { return !x.ok; })[0];
+if (bad) return bad;
+if (PURE.indexOf(name) >= 0) return dimCallPure(name, args);
+if (["sqrt","cbrt"].includes(name)) return { ok: true, dim: scaleDim(args[0].dim, name === "sqrt" ? 0.5 : 1 / 3) };
+if (["if","select"].includes(name)) return dimCallIf(args);
+var unknownArg = args.filter(function (x) { return !x.dim; })[0];
+if (unknownArg) return { ok: true, dim: null, known: false };
+if (SAME.indexOf(name) >= 0) return dimCallSame(name, args);
+return dimCallNamed(name, args);
+}
+function dimCallNamed(name, args) {
 if (name === "atan2") {
 if (!sameDim(args[0].dim, args[1].dim)) return { ok: false, reason: "atan2 arguments must share a dimension" };
 return { ok: true, dim: dim({}) };
@@ -3143,9 +3166,22 @@ if (name === "hypot") {
 for (var j = 1; j < args.length; j++) if (!sameDim(args[j].dim, args[0].dim)) return { ok: false, reason: "hypot arguments must share a dimension" };
 return { ok: true, dim: args[0].dim };
 }
-if (name === "interp") return { ok: true, dim: null, known: false };
 return { ok: true, dim: null, known: false };
 }
+function dimOf(node, ctx) {
+ctx = ctx || {};
+if (!node) return { ok: false, reason: "empty expression" };
+if (node.t === "num") return { ok: true, dim: dim({}), constant: node.v, zero: node.v === 0 };
+if (node.t === "str") return { ok: false, reason: "string literal has no dimension" };
+if (node.t === "var") return dimOfVar(node, ctx);
+if (node.t === "un") {
+var a = dimOf(node.a, ctx);
+if (!a.ok) return a;
+return { ok: true, dim: a.dim, unit: a.unit, factor: a.factor, scales: a.scales };
+}
+if (node.t === "bin") return dimOfBin(node, ctx);
+if (["cmp","logic"].includes(node.t)) return { ok: true, dim: dim({}) };
+if (node.t === "call") return dimCall(node, ctx);
 return { ok: false, reason: "unsupported AST node " + node.t };
 }
 function checkExpression(src, symbols) {
@@ -3474,7 +3510,7 @@ var compiled = Object.create(null);
 var known = Object.create(null);
 Object.keys(bank.symbols).forEach(function (k) {
 var s = bank.symbols[k];
-if (s.role === "independent" || s.role === "parameter" || s.role === "constant") known[k] = 1;
+if (["independent","parameter","constant"].includes(s.role)) known[k] = 1;
 });
 var eqs = bank.equations.map(function (e) {
 var l = global.Expr.tryCompile(e.lhs), r = global.Expr.tryCompile(e.rhs);
@@ -3525,7 +3561,7 @@ Object.keys(bank.symbols).forEach(function (k) { if (bank.symbols[k].role === "o
 var axes = [];
 Object.keys(bank.symbols).forEach(function (k) {
 var s = bank.symbols[k];
-if ((s.role === "independent" || s.role === "parameter") && isNum(s.min) && isNum(s.max) && s.max > s.min) axes.push(k);
+if ((["independent","parameter"].includes(s.role)) && isNum(s.min) && isNum(s.max) && s.max > s.min) axes.push(k);
 });
 var projections = projectionList(bank, { axes: axes, outputs: outputs });
 var suggested = {
@@ -3551,7 +3587,7 @@ counts: { symbols: Object.keys(bank.symbols).length, equations: eqs.length, expl
 function projectionList(bank, opts) {
 opts = opts || {};
 var axes = opts.axes || Object.keys(bank.symbols).filter(function (k) {
-var s = bank.symbols[k]; return (s.role === "independent" || s.role === "parameter") && s.max > s.min;
+var s = bank.symbols[k]; return (["independent","parameter"].includes(s.role)) && s.max > s.min;
 });
 var outputs = opts.outputs || Object.keys(bank.symbols).filter(function (k) { return bank.symbols[k].role === "output"; });
 var views = opts.views || ["surface3d", "contour", "heatmap", "line", "parallel"];
@@ -3856,7 +3892,7 @@ var sc = Object.assign({}, scope || {});
 var constants = analysis.bank.symbols;
 Object.keys(constants).forEach(function (k) {
 var s = constants[k];
-if (sc[k] == null && (s.role === "constant" || s.role === "parameter" || s.role === "independent") && fin(s.value)) sc[k] = s.value;
+if (sc[k] == null && (["constant","parameter","independent"].includes(s.role)) && fin(s.value)) sc[k] = s.value;
 });
 var ex = evalExplicit(analysis, sc);
 var im = solveImplicit(analysis, sc, opts);
@@ -4153,7 +4189,7 @@ var params = {};
 Object.keys(analysis.bank.symbols).forEach(function (k) {
 var s = analysis.bank.symbols[k];
 if (k === x || k === y) return;
-if (s.role !== "parameter" && s.role !== "independent") return;
+if (!["parameter","independent"].includes(s.role)) return;
 params[k] = {
 label: s.label || k, min: s.min, max: s.max, step: s.step,
 value: s.value, unit: s.unit || "", group: s.source === "atlas" ? "Atlas" : "Bank", priority: 0.7
@@ -4498,7 +4534,7 @@ var lb = base.toLowerCase(), out = [];
 var symUnit = opts.units && opts.units[sym] || "";
 var symKind = opts.kinds && opts.kinds[sym] || "";
 (cat || []).forEach(function (d) {
-if (symKind === "binary" || symKind === "integer") return;
+if (["binary","integer"].includes(symKind)) return;
 if (symUnit && d.unit && !unitFits(d.unit, symUnit)) return;
 var score = 0, why = [];
 if (d.symbol && String(d.symbol) === String(sym)) { score += 6; why.push("declared symbol"); }
@@ -5092,7 +5128,7 @@ if (DERIV[n] && args.length === 1) {
 var w = toRf(args[0], flag);
 return w ? rfAtom({ k: "call", name: n, args: [w] }) : null;
 }
-if ((n === "sum" || n === "prod") && args.length === 4) return binderRf(ast, flag);
+if ((["sum","prod"].includes(n)) && args.length === 4) return binderRf(ast, flag);
 return opaque(ast, flag);
 }
 default: return null;                              /* cmp / logic: no algebraic value */
@@ -5166,7 +5202,7 @@ return out;
 }
 function astText(ast) {
 if (!ast) return "?";
-function w(n) { return (n && (n.t === "bin" || n.t === "cmp" || n.t === "logic")) ? "(" + astText(n) + ")" : astText(n); }
+function w(n) { return (n && (["bin","cmp","logic"].includes(n.t))) ? "(" + astText(n) + ")" : astText(n); }
 switch (ast.t) {
 case "num": return String(ast.v);
 case "str": return JSON.stringify(ast.v);
@@ -5828,7 +5864,7 @@ function hasAggregator(ast) {
 var found = false;
 (function walk(n) {
 if (!n || typeof n !== "object" || found) return;
-if (n.t === "call" && (n.name === "sum" || n.name === "prod")) found = true;
+if (n.t === "call" && (["sum","prod"].includes(n.name))) found = true;
 Object.keys(n).forEach(function (k) { var c = n[k]; if (Array.isArray(c)) c.forEach(walk); else if (c && typeof c === "object") walk(c); });
 })(ast);
 return found;
@@ -6514,7 +6550,7 @@ return { symmetries: all, inconclusive: skipped.length };
 function paramNames(bank) {
 return Object.keys(bank.symbols || {}).filter(function (k) {
 var r = (bank.symbols[k] || {}).role;
-return r === "parameter" || r === "fit" || r === "unknown";
+return ["parameter","fit","unknown"].includes(r);
 }).sort(cmpText);
 }
 function observableTexts(bank) {
@@ -6568,7 +6604,7 @@ var need = null;
 if (remaining.length) {
 var observables = Object.keys(bank.symbols || {}).filter(function (k) {
 var r = (bank.symbols[k] || {}).role;
-return r === "output" || r === "observed";
+return ["output","observed"].includes(r);
 }).sort(cmpText);
 var vary = Object.keys(bank.symbols || {}).filter(function (k) {
 return (bank.symbols[k] || {}).role === "independent";
@@ -6765,9 +6801,9 @@ function fin(v) { return typeof v === "number" && isFinite(v); }
 function cmpText(a, b) { a = String(a); b = String(b); return a < b ? -1 : a > b ? 1 : 0; }
 function sourceRank(src) {
 if (src === "given") return PRIORITY.given;
-if (src === "dataset" || src === "series") return PRIORITY.dataset;
+if (["dataset","series"].includes(src)) return PRIORITY.dataset;
 if (src === "constant") return PRIORITY.constant;
-if (src === "derived" || src === "equation") return PRIORITY.derived;
+if (["derived","equation"].includes(src)) return PRIORITY.derived;
 return PRIORITY.estimated;
 }
 function seed(bank, opts) {
@@ -6834,7 +6870,7 @@ if (eq.kind === "assignment" && eq.target === name) {
 if (rhsHas(known, rhs)) return null;
 return evaluate(name, rhs, known, eq);
 }
-if (eq.kind === "constraint" || eq.kind === "inequality") return null;
+if (["constraint","inequality"].includes(eq.kind)) return null;
 if (lhs && lhsVarsHasName(lhs, name) && !isPlainName(lhs, name)) return null;
 if (!isPlainName(lhs, name)) return null;
 if (rhsHas(known, rhs)) return null;
@@ -6906,8 +6942,8 @@ function isBound(eq) {
 return !!eq && (eq.kind === "constraint" || eq.kind === "inequality" || ORDER[opOf(eq)] === 1);
 }
 function boundHolds(op, lv, rv) {
-if (op === "<=" || op === "<") return lv <= rv;
-if (op === ">=" || op === ">") return lv >= rv;
+if (["<=","<"].includes(op)) return lv <= rv;
+if ([">=",">"].includes(op)) return lv >= rv;
 return lv === rv;
 }
 function scope_put(scope, v, value) { scope[v] = value; }
@@ -7063,7 +7099,7 @@ var out = [];
 Object.keys(bank.symbols || {}).forEach(function (k) {
 var s = bank.symbols[k];
 if (!s || s.given === true) return;
-if (s.role === "parameter" || s.role === "unknown") out.push(k);
+if (["parameter","unknown"].includes(s.role)) out.push(k);
 });
 return uniq(out);
 }
@@ -7212,7 +7248,7 @@ var operating = Object.assign({}, opts.values || {});
 if (!opts.values) {
 Object.keys(bank.symbols || {}).forEach(function (k) {
 var sy = bank.symbols[k];
-if (sy && (sy.role === "parameter" || sy.role === "independent") && sy.value != null && isFinite(Number(sy.value))) operating[k] = Number(sy.value);
+if (sy && (["parameter","independent"].includes(sy.role)) && sy.value != null && isFinite(Number(sy.value))) operating[k] = Number(sy.value);
 });
 }
 var sol = U.Propagation.run(bank, { values: operating, maxRounds: opts.maxRounds });
@@ -7444,10 +7480,10 @@ if (a.op === ">=" && b.op === "<=" && av > bv) { bad = true; why = "[" + av + ",
 if (a.op === "<" && b.op === ">=" && bv >= av) { bad = true; why = "no value is both < " + av + " and >= " + bv; }
 if (a.op === ">=" && b.op === "<" && av >= bv) { bad = true; why = "no value is both >= " + av + " and < " + bv; }
 if (a.op === "==" && b.op === "==" && Math.abs(av - bv) > 1e-12) { bad = true; why = "two different equalities"; }
-if (a.op === "==" && (b.op === "<=" || b.op === "<") && av > bv) { bad = true; why = "equality violates upper bound"; }
-if (a.op === "==" && (b.op === ">=" || b.op === ">") && av < bv) { bad = true; why = "equality violates lower bound"; }
-if (b.op === "==" && (a.op === "<=" || a.op === "<") && bv > av) { bad = true; why = "equality violates upper bound"; }
-if (b.op === "==" && (a.op === ">=" || a.op === ">") && bv < av) { bad = true; why = "equality violates lower bound"; }
+if (a.op === "==" && (["<=","<"].includes(b.op)) && av > bv) { bad = true; why = "equality violates upper bound"; }
+if (a.op === "==" && ([">=",">"].includes(b.op)) && av < bv) { bad = true; why = "equality violates lower bound"; }
+if (b.op === "==" && (["<=","<"].includes(a.op)) && bv > av) { bad = true; why = "equality violates upper bound"; }
+if (b.op === "==" && ([">=",">"].includes(a.op)) && bv < av) { bad = true; why = "equality violates lower bound"; }
 if (bad) out.conflicts.push({ code: "conflict.bounds", severity: "error", lhs: a.lhs, equations: [a.id, b.id], provenance: [prov(a), prov(b)], message: "constraints '" + a.id + "' and '" + b.id + "' contradict: " + why });
 }
 });
@@ -8336,7 +8372,7 @@ var out = [];
 for (var i = vi - 1; i >= 0; i--) {
 var k = tags[i].kind;
 if (k === "preposition") break;
-if (k === "noun" || k === "adjective") out.unshift(i);
+if (["noun","adjective"].includes(k)) out.unshift(i);
 else if (k === "adverb") continue;
 else break;
 }
@@ -8347,7 +8383,7 @@ var out = [];
 for (var j = vi + 1; j < tags.length; j++) {
 var k = tags[j].kind;
 if (k === "preposition") break;
-if (k === "noun" || k === "adjective") out.push(j);
+if (["noun","adjective"].includes(k)) out.push(j);
 else if (k === "adverb") continue;
 else break;
 }
@@ -8543,7 +8579,7 @@ polarity: polarity(verb.w), mechanism: mechanism(verb.w),
 qualities: uniq(attrs), circumstances: uniq(advs),
 sentence: sent.id, evidence: sent.text.slice(0, 240), confidence: 0.62
 };
-if (rel.mechanism === "definition" || rel.mechanism === "composition") rel.confidence = 0.74;
+if (["definition","composition"].includes(rel.mechanism)) rel.confidence = 0.74;
 if (!subj || !obj) rel.confidence = Math.min(rel.confidence, 0.42);
 if (subj && obj && (subj.id === obj.id || sameRoot(subj.label, obj.label)) && !RECURRENT.test(sent.text)) {
 diagnostics.push({
@@ -8779,7 +8815,7 @@ cqs.push({ id: "cq" + (cqs.length + 1), question: question, kind: kind, entities
 }
 relations.forEach(function (r) {
 var a = classes[r.from].label, b = classes[r.to].label;
-if (r.mechanism === "positive-influence" || r.mechanism === "negative-influence" || r.mechanism === "association") cq("How does " + a + " affect " + b + "?", "influence", [r.from, r.to], r.id);
+if (["positive-influence","negative-influence","association"].includes(r.mechanism)) cq("How does " + a + " affect " + b + "?", "influence", [r.from, r.to], r.id);
 else if (r.mechanism === "composition") cq("Which parts make up " + a + "?", "composition", [r.from, r.to], r.id);
 else if (r.mechanism === "constraint") cq("What does " + a + " constrain, and by how much?", "constraint", [r.from, r.to], r.id);
 else if (r.mechanism === "definition") cq("What is " + a + "?", "definition", [r.from, r.to], r.id);
@@ -8948,7 +8984,7 @@ U.MathesisGraph = { build: build, toDot: toDot, version: "u3ve.structuregraph/1.
 "use strict";
 var U = global.U3VE = global.U3VE || {};
 function signOf(rel) {
-if (rel.mechanism === "definition" || rel.mechanism === "composition") return 0;
+if (["definition","composition"].includes(rel.mechanism)) return 0;
 if (rel.mechanism === "constraint") return -1;
 if (rel.polarity > 0) return 1;
 if (rel.polarity < 0) return -1;
@@ -9034,7 +9070,7 @@ var cls = classes[id];
 return {
 id: id, label: cls.label, type: cls.type, role: roleOf(cls),
 in: incoming[id], out: outgoing[id],
-score: outgoing[id] * 2 - incoming[id] + (cls.type === "Goal" || cls.type === "Constraint" ? 2 : 0),
+score: outgoing[id] * 2 - incoming[id] + (["Goal","Constraint"].includes(cls.type) ? 2 : 0),
 reason: cls.type === "Stock" ? "stock: accumulation and inertia"
 : cls.type === "Flow" ? "flow: rate lever"
 : cls.type === "Constraint" ? "rule/constraint: changes the feasible set"
@@ -9524,7 +9560,7 @@ addSymbol(c.from, sourceIsDefined
 addSymbol(c.to, { role: "output", value: null, unit: clsTo && clsTo.unit || "", label: clsTo && clsTo.label || c.to, given: false, range: false });
 c.symbols.forEach(function (s) { addSymbol(s.id, s); });
 });
-var hasFlow = candidates.some(function (c) { return c.mechanism === "negative-influence" || c.mechanism === "positive-influence" || c.mechanism === "composition"; });
+var hasFlow = candidates.some(function (c) { return ["negative-influence","positive-influence","composition"].includes(c.mechanism); });
 if (hasFlow) addSymbol("t", { role: "independent", value: 12, min: 0, max: 24, unit: "", label: "time", given: false });
 Object.keys(bankSymbols).forEach(function (id) {
 var s = bankSymbols[id];
@@ -9715,7 +9751,7 @@ if (!isFiniteNumber(v)) throw new TypeError("canonical-json: non-finite number")
 return String(v);
 }
 if (t === "string") return JSON.stringify(v);
-if (t === "undefined" || t === "function" || t === "symbol") return undefined;
+if (["undefined","function","symbol"].includes(t)) return undefined;
 if (t !== "object") throw new TypeError("canonical-json: unsupported " + t);
 if (seen.indexOf(v) >= 0) throw new TypeError("canonical-json: circular reference");
 if (typeof v.toJSON === "function") return walk(v.toJSON());
@@ -9859,8 +9895,8 @@ seen = seen || [];
 if (value === null) return null;
 var t = typeof value;
 if (t === "number") return isFinite(value) ? value : null;
-if (t === "string" || t === "boolean") return value;
-if (t === "undefined" || t === "function" || t === "symbol") return undefined;
+if (["string","boolean"].includes(t)) return value;
+if (["undefined","function","symbol"].includes(t)) return undefined;
 if (t !== "object") return value;
 if (seen.indexOf(value) >= 0) throw new TypeError("handoff: circular payload");
 seen.push(value);
@@ -10143,7 +10179,7 @@ return null;
 function parseExpr(expr) {
 var s = normalizeUnit(expr);
 if (!s) return dim(ZERO);
-if (s === "1" || s === "-") return dim(ZERO);
+if (["1","-"].includes(s)) return dim(ZERO);
 var parts = s.split("/");
 var result = dim(ZERO);
 for (var p = 0; p < parts.length; p++) {
@@ -10360,7 +10396,7 @@ action: "collect documents/tables; give every fact a source and a span"
 var termList = arr(terms.terms);
 var kinds = {}; termList.forEach(function (t) { if (t && t.pos) kinds[t.pos] = 1; });
 var kindCount = ["noun", "verb", "adj", "adv"].filter(function (k) { return kinds[k] || (k === "adj" && kinds.adjective) || (k === "adv" && kinds.adverb); }).length;
-var modelTerms = termList.filter(function (t) { return t && (t.pos === "noun" || t.pos === "verb" || t.pos === "adjective" || t.pos === "adverb"); });
+var modelTerms = termList.filter(function (t) { return t && (["noun","verb","adjective","adverb"].includes(t.pos)); });
 levels.push({
 level: 1, label: LABELS[1],
 score: clip(ratio(modelTerms.length, 30) * (0.4 + 0.15 * kindCount)),
@@ -10989,7 +11025,7 @@ unit_known: hasUnit && !!dim,
 dimensionless_declared: declared,
 locator: { span: [start, start + String(name).length], sourceId: "text" }
 };
-if (extra) Object.keys(extra).forEach(function (k) { if (k !== "role" && k !== "dimensionless_declared") q[k] = extra[k]; });
+if (extra) Object.keys(extra).forEach(function (k) { if (!["role","dimensionless_declared"].includes(k)) q[k] = extra[k]; });
 push(list, q); return q;
 }
 var m;
@@ -11798,7 +11834,7 @@ var s = bank.symbols[id];
 s.value = p.value;
 s.given = true;
 s.source = "measurement";
-if (s.role === "output" || s.role === "unknown") s.role = "constant";
+if (["output","unknown"].includes(s.role)) s.role = "constant";
 if (isFinite(Number(s.min))) s.min = Math.min(Number(s.min), p.value);
 if (isFinite(Number(s.max))) s.max = Math.max(Number(s.max), p.value);
 if (p.unit) {
@@ -11902,9 +11938,11 @@ var idStatus = identStatus(ident);
 var solution = solutionOf(kernel);
 var solVerdict = String((solution && solution.verdict) || "");
 var solValues = !!(solution && solution.ok && (solution.values_count != null ? solution.values_count : Object.keys(solution.values || {}).length) > 0);
-var solClean = solValues && (solVerdict === "resolved" || solVerdict === "resolved-and-tested");
+var solClean = solValues && (["resolved","resolved-and-tested"].includes(solVerdict));
 var solTested = !!(solution && (solution.tested > 0 || solution.bounds_checked > 0));
 var solConflict = !!(solution && (solution.conflicts || []).length);
+var twinReady = determined && data && !!(units && units.ok) && !!(conflicts && conflicts.ok)
+&& !solConflict && (idStatus === "identified" || (idStatus === "no-parameters" && solTested && solClean));
 var gates = [
 { level: 0, id: "narrative", label: "Narrative", ok: layerCount(lexicon, "sentences") > 0, detail: layerCount(lexicon, "sentences") + " sentence(s)" },
 { level: 1, id: "lexicon", label: "Lexicon + hypergraph", ok: terms >= 3 && relations >= 1, detail: terms + " terms, " + relations + " relations" },
@@ -11913,8 +11951,8 @@ var gates = [
 ? layerCount(causal, "edges") + " edges, " + layerCount(causal, "loops") + " loop(s)"
 : (causal && causal.error ? String(causal.error) : "no causal edges") },
 { level: 4, id: "model", label: "Candidate model", ok: eqCount >= 1 && !!analysis && !!analysis.ok, detail: eqCount + " equation(s), " + layerCount(equations, "symbols") + " symbol(s)" },
-{ level: 5, id: "twin", label: "Calibrated twin", ok: determined && data && !!(units && units.ok) && !!(conflicts && conflicts.ok) && !solConflict && (idStatus === "identified" || (idStatus === "no-parameters" && solTested && solClean)), detail: twinDetail(determined, data, idStatus, idRanked.length, solTested, solClean) },
-{ level: 6, id: "decision", label: "Decision twin", ok: determined && data && !!(units && units.ok) && !!(conflicts && conflicts.ok) && !solConflict && (idStatus === "identified" || (idStatus === "no-parameters" && solTested && solClean)) && goals + constraints > 0 && layerCount(reasoning, "moves") > 0 && solClean, detail: decisionDetail(goals + constraints, solClean, solConflict, solution) }
+{ level: 5, id: "twin", label: "Calibrated twin", ok: twinReady, detail: twinDetail(determined, data, idStatus, idRanked.length, solTested, solClean) },
+{ level: 6, id: "decision", label: "Decision twin", ok: twinReady && goals + constraints > 0 && layerCount(reasoning, "moves") > 0 && solClean, detail: decisionDetail(goals + constraints, solClean, solConflict, solution) }
 ];
 var level = 0;
 for (var i = 0; i < gates.length; i++) {
@@ -12111,8 +12149,8 @@ s.step = Math.max((s.max - s.min) / 100, 0.001);
 s.domain = [s.min, s.max];
 return;
 }
-if (s.role === "output" || s.role === "unknown") s.role = "parameter";
-if (s.role !== "parameter" && s.role !== "unknown") return;
+if (["output","unknown"].includes(s.role)) s.role = "parameter";
+if (!["parameter","unknown"].includes(s.role)) return;
 var id = String(k), min, max, value;
 if (/^gain_/.test(id)) { min = 0.1; max = 2.0; value = 1; }
 else if (/^offset_/.test(id)) { min = 0; max = 5; value = 0; }
@@ -12264,7 +12302,7 @@ Object.keys(symbols).forEach(function (k) {
 var s = symbols[k] || {};
 if (s.role === "constant" && finite(s.value) != null) { lines.push(k + unitTag(k) + " = " + s.value); return; }
 if (s.range === false) return;
-if ((s.role === "independent" || s.role === "parameter") && typeof s.min === "number" && typeof s.max === "number" && isFinite(s.min) && isFinite(s.max)) {
+if ((["independent","parameter"].includes(s.role)) && typeof s.min === "number" && typeof s.max === "number" && isFinite(s.min) && isFinite(s.max)) {
 lines.push(k + unitTag(k) + " in [" + s.min + ", " + s.max + "]");
 }
 });
@@ -12469,7 +12507,7 @@ return '<line class="edge ' + (s < 0 ? "neg" : "") + '" x1="' + pos[e.from].x.to
 }).join("");
 var circles = nodes.map(function (id) {
 var c = r.phases.collect.ontology.classes[id] || {};
-var cls = c.type === "Goal" ? "goal" : c.type === "Constraint" ? "constraint" : (c.type === "Flow" || c.type === "Quantity") ? "flow" : "";
+var cls = c.type === "Goal" ? "goal" : c.type === "Constraint" ? "constraint" : (["Flow","Quantity"].includes(c.type)) ? "flow" : "";
 var p = pos[id];
 var label = (c.label || id).slice(0, 18);
 return '<circle class="node ' + cls + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="11"><title>' + esc(c.label || id) + " · " + esc(c.type || "Entity") + '</title></circle>'
@@ -12759,7 +12797,7 @@ return;
 var out = U.Mathesis.toSynthesis(state.report);
 if (!out.ok) {
 var fallback = U.Mathesis.toBank(state.report);
-if ((out.code === "H-11" || out.code === "H-05") && fallback) {
+if ((["H-11","H-05"].includes(out.code)) && fallback) {
 download("mathesis-model.json", JSON.stringify(fallback, null, 2));
 toast("The transfer channel refused the envelope; a compact model file was downloaded — import it in Synthesis");
 return;
@@ -12895,7 +12933,7 @@ return u.replace(/token-plan\.maas\.qwencodeapi\.com/i, TOKEN_PLAN_HOST);
 }
 function isDashscopeHost(value) {
 var h = hostOf(value);
-return h === "dashscope-intl.aliyuncs.com" || h === "dashscope.aliyuncs.com";
+return ["dashscope-intl.aliyuncs.com","dashscope.aliyuncs.com"].includes(h);
 }
 function str(v) { return String(v == null ? "" : v).trim(); }
 function num(v) { return typeof v === "number" && isFinite(v); }
@@ -12920,8 +12958,8 @@ if (p && p.id === "anthropic" && /^https?:\/\/api\.anthropic\.com$/i.test(u)) u 
 if (p && p.id === "deepseek" && /^https?:\/\/api\.deepseek\.com$/i.test(u)) u += "/v1";
 if (p && p.id === "openrouter" && /^https?:\/\/openrouter\.ai$/i.test(u)) u += "/api/v1";
 if (p && p.id === "gemini" && /^https?:\/\/generativelanguage\.googleapis\.com$/i.test(u)) u += "/v1beta";
-if (p && (p.id === "qwen" || p.id === "qwen-token-plan") && /^https?:\/\/(dashscope-intl\.aliyuncs\.com|dashscope\.aliyuncs\.com|token-plan\.maas\.qwencloudapi\.com|token-plan\.maas\.qwencodeapi\.com)$/i.test(u)) u += "/compatible-mode/v1";
-if (p && (p.id === "qwen" || p.id === "qwen-token-plan")) u = canonicalTokenPlan(u);
+if (p && (["qwen","qwen-token-plan"].includes(p.id)) && /^https?:\/\/(dashscope-intl\.aliyuncs\.com|dashscope\.aliyuncs\.com|token-plan\.maas\.qwencloudapi\.com|token-plan\.maas\.qwencodeapi\.com)$/i.test(u)) u += "/compatible-mode/v1";
+if (p && (["qwen","qwen-token-plan"].includes(p.id))) u = canonicalTokenPlan(u);
 return u;
 }
 function normalizeConfig(input) {
@@ -13385,7 +13423,7 @@ return { code: "LLM-RELAY-HOST", status: status, message: message, reason: "rela
 hint: "The relay refused that host. Pass X-LLM-Target only for an allowlisted provider, or start the relay with RELAY_TARGET set to the Token Plan base." };
 }
 var text = str(message).toLowerCase();
-if (status === 401 || status === 403) {
+if ([401,403].includes(status)) {
 reason = "auth";
 hint = "Check the API key for this provider. A key saved for another provider returns 401 here.";
 } else if (status === 404) {
@@ -13400,7 +13438,7 @@ hint = "Rate limit or quota. Wait, or pick another model.";
 } else if (status >= 500) {
 reason = "provider";
 hint = "The provider is failing; retry or switch provider.";
-} else if (status === 400 || status === 422) {
+} else if ([400,422].includes(status)) {
 if (/response_format|json_object|json mode/.test(text)) {
 reason = "json-mode";
 hint = "This endpoint rejects response_format; retry with prompt-only JSON.";
@@ -13451,7 +13489,7 @@ return { code: "LLM-NETWORK", message: message, hint: "CORS, an unreachable host
 return { code: "LLM-NETWORK", message: message, hint: "The browser refused the request: CORS, an unreachable host, or an offline page." };
 }
 function fallbackOptions(opts, error) {
-if (!error || error.code !== "LLM-HTTP" || (error.status !== 400 && error.status !== 422)) return null;
+if (!error || error.code !== "LLM-HTTP" || (![400,422].includes(error.status))) return null;
 var next = Object.assign({}, opts);
 if (error.reason === "json-mode") next.jsonMode = "prompt";
 else if (error.reason === "tokens-field") next.maxTokensField = opts.maxTokensField === "max_completion_tokens" ? "max_tokens" : "max_completion_tokens";
@@ -13602,7 +13640,7 @@ steps.push({ id: "chat", ok: !!ping.ok, latencyMs: ping.latencyMs, error: ping.e
 if (!ping.ok) {
 return listModels(c, { fetch: opts.fetch, timeoutMs: 10000 }).then(function (models) {
 var error = ping.error;
-if (models && (models.status === 401 || models.status === 403)) {
+if (models && ([401,403].includes(models.status))) {
 error = httpError(models.status, "", c);
 error.message = "The key was rejected by the provider's /models endpoint (the chat error is hidden by CORS).";
 error.hint = "Check the API key for this provider. A key saved for another provider returns 401 here.";
@@ -13713,7 +13751,7 @@ function collectRejects(norm, bank) {
 var out = [];
 asArray(norm && norm.problems).forEach(function (p) { out.push({ code: p.code, construct: p.message, why: "schema" }); });
 asArray(norm && norm.diagnostics).forEach(function (d) {
-if (d.code === "LLM-EVIDENCE" || d.code === "LLM-SORT") out.push({ code: d.code, construct: d.construct || "", why: d.message });
+if (["LLM-EVIDENCE","LLM-SORT"].includes(d.code)) out.push({ code: d.code, construct: d.construct || "", why: d.message });
 });
 asArray(bank && bank.diagnostics).forEach(function (d) {
 if (d.dropped || d.code === "LLM-SYNTAX-REJECTED" || d.code === "LLM-DIM-MISMATCH") out.push({ code: d.code, construct: d.message, why: "bank gate" });

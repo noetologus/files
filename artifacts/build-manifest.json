@@ -536,7 +536,7 @@
     {
       "path": "assets-manifest.json",
       "size": 61381,
-      "sha256": "c8d535ec529c811c05def08a58c16e4e0554f898a4fc45d0dbcd4545c1008ed9"
+      "sha256": "b9b4b9588e7671c9bf4937ae3483989f82b0286eff858db994b491c44c5125dd"
     },
     {
       "path": "assets/adapters/clipboard.js",
@@ -1941,7 +1941,7 @@
     {
       "path": "deploy-manifest.json",
       "size": 29767,
-      "sha256": "fe95d03c65a7c4f32287abeec19e5f42b81686785b64b29e51cac0763a8d98d8"
+      "sha256": "3910690896971a28d24ce8f2555b6adc06484948724c0e14d319d236d5476c43"
     },
     {
       "path": "deploy/Dockerfile.api",
@@ -2170,8 +2170,8 @@
     },
     {
       "path": "requirements.v32.json",
-      "size": 10963,
-      "sha256": "4320c4333c7dff53c44ef2f4687d9a32e7ce9bf706a3356321a9efe6cb6add78"
+      "size": 10763,
+      "sha256": "99fbe90c67f3297067d1d7ba8e2a3948d7eb587e86fd6d96161e2caa781c8c7c"
     },
     {
       "path": "research/SYNTH_V15_LITERATURE.md",
@@ -4120,13 +4120,13 @@
     },
     {
       "path": "u3ve-mathesis-standalone.html",
-      "size": 2082498,
-      "sha256": "0f5c8b80521caf62c49bf4ecd9e9b1cde1d6fda756d7722f3da6bbc52bbbaedf"
+      "size": 2083169,
+      "sha256": "811847b02175f49905416b1f0d643988c1e510614468de22409b2668b91bd2b8"
     },
     {
       "path": "u3ve-nexus-standalone.html",
-      "size": 1602237,
-      "sha256": "1eb172e31d73531384e6b2251a23e05d9d56d8dc899b99e437364cb4976f068f"
+      "size": 1603340,
+      "sha256": "1fe1af6efa2a6b567a244153991e224af2fef35ce2acd041d39eccd73a413243"
     },
     {
       "path": "u3ve-solver-plus-standalone.html",
@@ -4135,18 +4135,18 @@
     },
     {
       "path": "u3ve-solver-standalone.html",
-      "size": 1042493,
-      "sha256": "769a0baf96656768bbf1c7c225fe0564eb649edcd4ebc33edd377f7522783808"
+      "size": 1043083,
+      "sha256": "17ebd4cb52a3f4a40f0dcceeed7a2e24612a5fc12693599113f439213e166bbc"
     },
     {
       "path": "u3ve-standalone.html",
-      "size": 3555478,
-      "sha256": "27038fef7a273beca042d1ef4106b66e49accff6fdda44f2c132fc12a5749de7"
+      "size": 3554841,
+      "sha256": "349b26e9340e0037d631f1294a00685571fbf172a09fa8f196be9abcebb8d96f"
     },
     {
       "path": "u3ve-synthesis-standalone.html",
-      "size": 4275994,
-      "sha256": "25198b938f71740d3a3cfdb963db7599ee314c51f7b62abba1fae84e71fd86f7"
+      "size": 4275452,
+      "sha256": "b0c90af9cc38e576cfde329f823fefedbbc7dcc668b9928b642770e5dbe5c1f2"
     },
     {
       "path": "universal-demo.html",
@@ -4191,6 +4191,6 @@
   ],
   "counts": {
     "files": 837,
-    "bytes": 42747303
+    "bytes": 42748288
   }
 }
