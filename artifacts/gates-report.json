@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-29T13:13:25.918717+00:00",
+ "at": "2026-12-29T16:13:16.580626+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -45,6 +45,12 @@
    "detail": "PASS test_v32_tabs · 0 failure(s)"
   },
   {
+   "gate": "v32.5-contracts",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "V32.5 CONTRACTS PASSED"
+  },
+  {
    "gate": "complexity-ratchet",
    "status": "PASS",
    "rc": 0,
@@ -54,13 +60,13 @@
    "gate": "complexity-owned",
    "status": "PASS",
    "rc": 0,
-   "detail": "COMPLEXITY RATCHET PASSED · owned 400 ≤ baseline 400 (vendor skipped 3, changed files 4, new debt 0)"
+   "detail": "COMPLEXITY RATCHET PASSED · owned 400 ≤ baseline 400 (vendor skipped 3, changed files 23, new debt 0)"
   },
   {
    "gate": "dist-parity",
    "status": "PASS",
    "rc": 0,
-   "detail": "DIST PARITY PASSED · 12 named modules, 344 referenced assets, fresh build identical · dist manifest 20ddf85254e8"
+   "detail": "DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 6a042b34db6a"
   },
   {
    "gate": "error-codes",
@@ -72,13 +78,13 @@
    "gate": "uncovered-module",
    "status": "PASS",
    "rc": 0,
-   "detail": "UNCOVERED MODULE GATE PASSED · 173/173 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/semantic.js"
+   "detail": "UNCOVERED MODULE GATE PASSED · 176/176 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/migrate.js, assets/reactive.js, assets/semantic.js"
   },
   {
    "gate": "perf-budget",
    "status": "PASS",
    "rc": 0,
-   "detail": "PERF BUDGET GATE PASSED · 17 pages within ceiling · heaviest synthesis.html 3650.3 KiB raw / 915.0 KiB gzip"
+   "detail": "PERF BUDGET GATE PASSED · 17 pages within ceiling · heaviest synthesis.html 3652.2 KiB raw / 915.4 KiB gzip"
   },
   {
    "gate": "v32-llm-bindings",
@@ -108,7 +114,7 @@
    "gate": "v32-cal",
    "status": "PASS",
    "rc": 0,
-   "detail": "8 passed in 0.36s"
+   "detail": "8 passed in 0.35s"
   },
   {
    "gate": "dead-button",
@@ -144,7 +150,7 @@
    "gate": "version-parity",
    "status": "PASS",
    "rc": 0,
-   "detail": "VERSION PARITY PASSED · 32.4.0 (release v32)"
+   "detail": "VERSION PARITY PASSED · 32.5.0 (release v32)"
   },
   {
    "gate": "coverage",
@@ -156,7 +162,7 @@
    "gate": "build-manifest",
    "status": "PASS",
    "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 837 files · 32.4.0"
+   "detail": "BUILD MANIFEST CHECK PASSED · 843 files · 32.5.0"
   },
   {
    "gate": "lint",
@@ -222,7 +228,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 211 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 212 ms"
   },
   {
    "gate": "audit-static",
@@ -234,13 +240,13 @@
    "gate": "interface",
    "status": "PASS",
    "rc": 0,
-   "detail": "INTERFACE CHECK PASSED · 15 pages, 282 anchors/aria/label refs, tag stacks balanced"
+   "detail": "INTERFACE CHECK PASSED · 15 pages, 284 anchors/aria/label refs, tag stacks balanced"
   },
   {
    "gate": "asset-versions",
    "status": "PASS",
    "rc": 0,
-   "detail": "ASSET VERSION CHECK PASSED · 207 files carry a content-hash ?v="
+   "detail": "ASSET VERSION CHECK PASSED · 210 files carry a content-hash ?v="
   },
   {
    "gate": "security",
@@ -426,7 +432,7 @@
    "gate": "api-map",
    "status": "PASS",
    "rc": 0,
-   "detail": "API_MAP CHECK PASSED · 127 namespaces · 0 load error(s)"
+   "detail": "API_MAP CHECK PASSED · 130 namespaces · 0 load error(s)"
   },
   {
    "gate": "wb-store",
@@ -522,37 +528,37 @@
    "gate": "standalone fresh (index)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-standalone.html is fresh (3471.5 KiB)"
+   "detail": "[OK] u3ve-standalone.html is fresh (3479.7 KiB)"
   },
   {
    "gate": "standalone fresh (synthesis)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-synthesis-standalone.html is fresh (4175.2 KiB)"
+   "detail": "[OK] u3ve-synthesis-standalone.html is fresh (4177.5 KiB)"
   },
   {
    "gate": "standalone fresh (nexus)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-nexus-standalone.html is fresh (1565.8 KiB)"
+   "detail": "[OK] u3ve-nexus-standalone.html is fresh (1568.8 KiB)"
   },
   {
    "gate": "standalone fresh (solver)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-solver-standalone.html is fresh (1018.6 KiB)"
+   "detail": "[OK] u3ve-solver-standalone.html is fresh (1023.5 KiB)"
   },
   {
    "gate": "standalone fresh (solver plus)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-solver-plus-standalone.html is fresh (6621.6 KiB)"
+   "detail": "[OK] u3ve-solver-plus-standalone.html is fresh (6626.5 KiB)"
   },
   {
    "gate": "package manifest + coverage",
    "status": "PASS",
    "rc": 0,
-   "detail": "PACKAGE CHECK PASSED · 176 js modules with sha256, 5 artifacts fresh"
+   "detail": "PACKAGE CHECK PASSED · 179 js modules with sha256, 5 artifacts fresh"
   },
   {
    "gate": "archive completeness",
@@ -570,19 +576,19 @@
    "gate": "deploy-check",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEPLOY CHECK PASSED · 428 local references, 17 page(s), manifest complete"
+   "detail": "DEPLOY CHECK PASSED · 430 local references, 17 page(s), manifest complete"
   },
   {
    "gate": "live-parity",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "LIVE PARITY PASSED · https://math-stand13.emd.energy · root↔dist manifest identical · DEPLOY CHECK PASSED · 428 local references, 17 page(s), manifest complete, live parity"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "LIVE PARITY FAILED · 12 problem(s) against https://math-stand13.emd.energy"
   },
   {
    "gate": "deploy tree fresh",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEPLOY FRESHNESS PASSED · 292 files match a fresh build"
+   "detail": "DEPLOY FRESHNESS PASSED · 295 files match a fresh build"
   },
   {
    "gate": "embed bundle freshness",
@@ -591,132 +597,12 @@
    "detail": "[OK] u3ve-embed.js is fresh (127934 bytes)"
   },
   {
-   "gate": "e2e",
-   "status": "PASS",
+   "gate": "browser gates",
+   "status": "SKIP",
    "rc": 0,
-   "detail": "E2E PASSED: v11 themes, focus, basis, grid, 29 locales, persistence, Atlas, bridge and universal config"
-  },
-  {
-   "gate": "deep-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DEEP E2E PASSED: 10 pages, critical flows, mobile, no-JS, storage corruption, no console/page errors"
-  },
-  {
-   "gate": "ingest-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "INGEST E2E PASSED · LaTeX/DOCX/CSV + bridge (45 -> 48 models)"
-  },
-  {
-   "gate": "ui-audit",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "UI AUDIT PASSED · 66 controls exercised, 0 page errors, modal focus, tabs and mobile catalog"
-  },
-  {
-   "gate": "ui-theme-audit",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "UI THEME AUDIT PASSED · 10 themes, persistence, URL selection, Atlas, type floor"
-  },
-  {
-   "gate": "data-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DATA E2E PASSED: upload, units, quality, real axis, Atlas and live window"
-  },
-  {
-   "gate": "synthesis-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "SYNTHESIS E2E PASSED: studio, projection matrix, fragment parse, LaTeX channel, diagnosis, Atlas wiring, kernel + atlas-system panels and main-stand handoff"
-  },
-  {
-   "gate": "nexus-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "NEXUS E2E PASSED: graph, DAE, units, structure, provenance, sensitivity and text extraction"
-  },
-  {
-   "gate": "scroll-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "SCROLL/TEX E2E PASSED · studios × modes × viewports + standalone artifacts"
-  },
-  {
-   "gate": "solver-plus-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "SOLVER PLUS E2E PASSED · embedded HiGHS LP + MIP + equality, no engine requests"
-  },
-  {
-   "gate": "handoff-nav-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "handoff-nav-e2e: 8 checks, 0 failed"
-  },
-  {
-   "gate": "engine-serve-check",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "engine-serve: 2 hosts, HiGHS loaded and solved on both"
-  },
-  {
-   "gate": "theme-consistency",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "THEME CONSISTENCY PASSED · 15 pages, selector + CSS variable + persistence"
-  },
-  {
-   "gate": "llm-panel-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "53/53 checks passed"
-  },
-  {
-   "gate": "llm-relay-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "25/25 checks passed"
-  },
-  {
-   "gate": "workbench-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality"
-  },
-  {
-   "gate": "workbench-dialogs-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "WORKBENCH DIALOGS E2E PASSED · 7 checks (rename and delete act on the store)"
-  },
-  {
-   "gate": "workbench-v324-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "WORKBENCH V32.4 E2E PASSED · 33 checks: tabs, ports, drag, tidy, params, cascade, projects, seeds"
-  },
-  {
-   "gate": "studio-handoff-e2e",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task"
-  },
-  {
-   "gate": "dead-node-crawl",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 191 states, 3704 controls discovered, actionable 681/681 (100.0%)"
-  },
-  {
-   "gate": "pre-release",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PRE-RELEASE CHECK PASSED"
+   "detail": "--fast given, 21 gates not run"
   }
  ],
- "failed": 0,
- "skipped": 0
+ "failed": 1,
+ "skipped": 1
 }

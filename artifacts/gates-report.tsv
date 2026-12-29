@@ -1,4 +1,4 @@
-lint-all	FAIL	1	LINT REPORT · 10 checks, 1 blocking failure(s) · artifacts/lint-report.json
+lint-all	PASS	0	LINT REPORT · 10 checks, 0 blocking failure(s) · artifacts/lint-report.json
 v31-constructor	PASS	0	PASS test_v31_constructor · 0 failure(s)
 v32-semantic	PASS	0	PASS test_v32_semantic · 0 failure(s)
 v32-adequacy	PASS	0	PASS test_v32_adequacy · 0 failure(s)
@@ -8,7 +8,7 @@ v32-tabs	PASS	0	PASS test_v32_tabs · 0 failure(s)
 v32.5-contracts	PASS	0	V32.5 CONTRACTS PASSED
 complexity-ratchet	PASS	0	COMPLEXITY REPORT · 400 warning(s) · artifacts/complexity-report.json
 complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 400 ≤ baseline 400 (vendor skipped 3, changed files 23, new debt 0)
-dist-parity	FAIL	1	DIST PARITY FAILED · 6 problem(s) · dist manifest 20ddf85254e8
+dist-parity	PASS	0	DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 6a042b34db6a
 error-codes	PASS	0	ERROR CODE GATE PASSED · 15 codes documented and raised · no gaps in H-01…H-15 · test sentinels outside the vocabulary: H-99
 uncovered-module	PASS	0	UNCOVERED MODULE GATE PASSED · 176/176 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/migrate.js, assets/reactive.js, assets/semantic.js
 perf-budget	PASS	0	PERF BUDGET GATE PASSED · 17 pages within ceiling · heaviest synthesis.html 3652.2 KiB raw / 915.4 KiB gzip
@@ -16,15 +16,15 @@ v32-llm-bindings	PASS	0	PASS test_v32_llm_bindings · 0 failure(s)
 semantic-purity	PASS	0	SEMANTIC PURITY PASSED · CAL gates are pure
 cal-coverage	PASS	0	CAL COVERAGE PASSED · every CAL gate is tested and fixtured
 component-coverage	PASS	0	COMPONENT COVERAGE PASSED · 13 ontology types placed/materialized, isolated detection on 13/13 · artifacts/component-coverage.json
-v32-cal	PASS	0	8 passed in 0.39s
+v32-cal	PASS	0	8 passed in 0.35s
 dead-button	PASS	0	DEAD BUTTON PASSED · every declared action has a handler
 adapter-contract	PASS	0	17/17 checks passed
 ssot	PASS	0	SSOT CHECK PASSED · journal is the only writer
 tab-integrity	PASS	0	TAB INTEGRITY PASSED
 op-coverage	PASS	0	OP COVERAGE PASSED · every op kind has UI and test
-version-parity	PASS	0	VERSION PARITY PASSED · 32.4.0 (release v32)
+version-parity	PASS	0	VERSION PARITY PASSED · 32.5.0 (release v32)
 coverage	PASS	0	COVERAGE GATE PASSED · artifacts/coverage.json
-build-manifest	FAIL	1	BUILD MANIFEST CHECK FAILED · 31 problem(s)
+build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 843 files · 32.5.0
 lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
 v21-tests	PASS	0	125 passed, 0 failed
 module-coverage	PASS	0	PASS · module coverage test · 10 uncovered modules exercised
@@ -35,11 +35,11 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 211 ms
-audit-static	FAIL	1	STATIC AUDIT FAILED · 1 high-confidence defect(s)
-interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 283 anchors/aria/label refs, tag stacks balanced
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 212 ms
+audit-static	PASS	0	STATIC AUDIT PASSED · 101 warning(s) recorded for the audit
+interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 284 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 210 files carry a content-hash ?v=
-security	FAIL	1	SECURITY CHECK FAILED
+security	PASS	0	SECURITY CHECK PASSED · 0 reviewable warning(s)
 smoke	PASS	0	ALL CHECKS PASSED
 sim	PASS	0	SIM CHECK PASSED · 6 sim models
 universal	PASS	0	UNIVERSAL CHECK PASSED · 20 checks
@@ -69,7 +69,7 @@ index-sets	PASS	0	INDEX SETS CHECK PASSED · 9 checks
 index-sets-measure	PASS	0	INDEX SETS MEASURE OK · 8 forms, yield reported not promised
 problem	PASS	0	PROBLEM CHECK PASSED · 51 checks
 unify	PASS	0	UNIFY CHECK PASSED · 12 checks, 0 failed
-api-map	FAIL	1	API_MAP STALE · /root/projects/workbench/API_MAP.md differs from a fresh scan; run node tools/api-map.js
+api-map	PASS	0	API_MAP CHECK PASSED · 130 namespaces · 0 load error(s)
 wb-store	PASS	0	23/23 checks passed
 wb-journal	PASS	0	18/18 checks passed
 wb-refine	PASS	0	7/7 checks passed
@@ -85,35 +85,16 @@ v301-hardening	PASS	0	V30.1 HARDENING · 11 checks passed
 llm-qwen	PASS	0	V30.1 QWEN · 20/20 checks passed
 llm-relay	PASS	0	V30.1 RELAY · 6/6 checks passed
 llm-handoff-v304	PASS	0	V30.4 HANDOFF LLM · 35/35 checks passed
-standalone fresh (index)	FAIL	3	        rebuild with: python3 tools/build-standalone.py
-standalone fresh (synthesis)	FAIL	3	        rebuild with: python3 tools/build-synthesis-standalone.py
-standalone fresh (nexus)	FAIL	3	        rebuild with: python3 tools/build-nexus-standalone.py
-standalone fresh (solver)	FAIL	3	        rebuild with: python3 tools/build-solver-standalone.py
-standalone fresh (solver plus)	FAIL	3	        rebuild with: python3 tools/build-solver-plus-standalone.py
-package manifest + coverage	FAIL	1	PACKAGE CHECK FAILED · 17 problem(s)
+standalone fresh (index)	PASS	0	[OK] u3ve-standalone.html is fresh (3479.7 KiB)
+standalone fresh (synthesis)	PASS	0	[OK] u3ve-synthesis-standalone.html is fresh (4177.5 KiB)
+standalone fresh (nexus)	PASS	0	[OK] u3ve-nexus-standalone.html is fresh (1568.8 KiB)
+standalone fresh (solver)	PASS	0	[OK] u3ve-solver-standalone.html is fresh (1023.5 KiB)
+standalone fresh (solver plus)	PASS	0	[OK] u3ve-solver-plus-standalone.html is fresh (6626.5 KiB)
+package manifest + coverage	PASS	0	PACKAGE CHECK PASSED · 179 js modules with sha256, 5 artifacts fresh
 archive completeness	PASS	0	ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete
 deploy tree links	PASS	0	DEPLOY CHECK PASSED
-deploy-check	PASS	0	DEPLOY CHECK PASSED · 428 local references, 17 page(s), manifest complete
-live-parity	PASS	0	LIVE PARITY PASSED · https://math-stand13.emd.energy · root↔dist manifest identical · DEPLOY CHECK PASSED · 428 local references, 17 page(s), manifest complete, live parity
-deploy tree fresh	FAIL	1	DEPLOY FRESHNESS FAILED · missing 3, extra 0, stale 22
+deploy-check	PASS	0	DEPLOY CHECK PASSED · 430 local references, 17 page(s), manifest complete
+live-parity	FAIL	1	LIVE PARITY FAILED · 12 problem(s) against https://math-stand13.emd.energy
+deploy tree fresh	PASS	0	DEPLOY FRESHNESS PASSED · 295 files match a fresh build
 embed bundle freshness	PASS	0	[OK] u3ve-embed.js is fresh (127934 bytes)
-e2e	PASS	0	E2E PASSED: v11 themes, focus, basis, grid, 29 locales, persistence, Atlas, bridge and universal config
-deep-e2e	PASS	0	DEEP E2E PASSED: 10 pages, critical flows, mobile, no-JS, storage corruption, no console/page errors
-ingest-e2e	PASS	0	INGEST E2E PASSED · LaTeX/DOCX/CSV + bridge (45 -> 48 models)
-ui-audit	PASS	0	UI AUDIT PASSED · 66 controls exercised, 0 page errors, modal focus, tabs and mobile catalog
-ui-theme-audit	PASS	0	UI THEME AUDIT PASSED · 10 themes, persistence, URL selection, Atlas, type floor
-data-e2e	PASS	0	DATA E2E PASSED: upload, units, quality, real axis, Atlas and live window
-synthesis-e2e	PASS	0	SYNTHESIS E2E PASSED: studio, projection matrix, fragment parse, LaTeX channel, diagnosis, Atlas wiring, kernel + atlas-system panels and main-stand handoff
-nexus-e2e	PASS	0	NEXUS E2E PASSED: graph, DAE, units, structure, provenance, sensitivity and text extraction
-scroll-e2e	PASS	0	SCROLL/TEX E2E PASSED · studios × modes × viewports + standalone artifacts
-solver-plus-e2e	PASS	0	SOLVER PLUS E2E PASSED · embedded HiGHS LP + MIP + equality, no engine requests
-handoff-nav-e2e	PASS	0	handoff-nav-e2e: 8 checks, 0 failed
-engine-serve-check	PASS	0	engine-serve: 2 hosts, HiGHS loaded and solved on both
-theme-consistency	PASS	0	THEME CONSISTENCY PASSED · 15 pages, selector + CSS variable + persistence
-llm-panel-e2e	PASS	0	53/53 checks passed
-llm-relay-e2e	PASS	0	25/25 checks passed
-workbench-e2e	PASS	0	PASS workbench-e2e · add/commit/reload/toggle/export/xray/aggregate/fork/pin/diff/interface/tabs/nexus/quality
-workbench-dialogs-e2e	PASS	0	WORKBENCH DIALOGS E2E PASSED · 7 checks (rename and delete act on the store)
-workbench-v324-e2e	PASS	0	WORKBENCH V32.4 E2E PASSED · 33 checks: tabs, ports, drag, tidy, params, cascade, projects, seeds
-workbench-v325-e2e	PASS	0	WORKBENCH V32.5 E2E PASSED · 19 checks: drag 1:1, labels, highlight, search, SI, repair, hooks
-studio-handoff-e2e	PASS	0	STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task
+browser gates	SKIP	0	--fast given, 21 gates not run
