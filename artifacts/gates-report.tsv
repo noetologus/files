@@ -5,12 +5,12 @@ v32-adequacy	PASS	0	PASS test_v32_adequacy · 0 failure(s)
 v32-llm-quality	PASS	0	PASS test_v32_llm_quality · 0 failure(s)
 v32-refs	PASS	0	PASS test_v32_refs · 0 failure(s)
 v32-tabs	PASS	0	PASS test_v32_tabs · 0 failure(s)
-complexity-ratchet	PASS	0	COMPLEXITY REPORT · 762 warning(s) · artifacts/complexity-report.json
-complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 762 ≤ baseline 765 (vendor skipped 3, changed files 199, new debt 0)
-dist-parity	PASS	0	DIST PARITY PASSED · 12 named modules, 344 referenced assets, fresh build identical · dist manifest fe95d03c65a7
+complexity-ratchet	PASS	0	COMPLEXITY REPORT · 400 warning(s) · artifacts/complexity-report.json
+complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 400 ≤ baseline 400 (vendor skipped 3, changed files 4, new debt 0)
+dist-parity	PASS	0	DIST PARITY PASSED · 12 named modules, 344 referenced assets, fresh build identical · dist manifest 391069089697
 error-codes	PASS	0	ERROR CODE GATE PASSED · 15 codes documented and raised · no gaps in H-01…H-15 · test sentinels outside the vocabulary: H-99
 uncovered-module	PASS	0	UNCOVERED MODULE GATE PASSED · 173/173 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/semantic.js
-perf-budget	PASS	0	PERF BUDGET GATE PASSED · 17 pages within ceiling · heaviest synthesis.html 3650.3 KiB raw / 913.8 KiB gzip
+perf-budget	PASS	0	PERF BUDGET GATE PASSED · 17 pages within ceiling · heaviest synthesis.html 3650.3 KiB raw / 915.0 KiB gzip
 v32-llm-bindings	PASS	0	PASS test_v32_llm_bindings · 0 failure(s)
 semantic-purity	PASS	0	SEMANTIC PURITY PASSED · CAL gates are pure
 cal-coverage	PASS	0	CAL COVERAGE PASSED · every CAL gate is tested and fixtured
@@ -23,7 +23,7 @@ tab-integrity	PASS	0	TAB INTEGRITY PASSED
 op-coverage	PASS	0	OP COVERAGE PASSED · every op kind has UI and test
 version-parity	PASS	0	VERSION PARITY PASSED · 32.4.0 (release v32)
 coverage	PASS	0	COVERAGE GATE PASSED · artifacts/coverage.json
-build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 836 files · 32.4.0
+build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 837 files · 32.4.0
 lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
 v21-tests	PASS	0	125 passed, 0 failed
 module-coverage	PASS	0	PASS · module coverage test · 10 uncovered modules exercised
@@ -34,8 +34,8 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 221 ms
-audit-static	PASS	0	STATIC AUDIT PASSED · 99 warning(s) recorded for the audit
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 217 ms
+audit-static	FAIL	1	STATIC AUDIT FAILED · 1 high-confidence defect(s)
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 282 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 207 files carry a content-hash ?v=
 security	PASS	0	SECURITY CHECK PASSED · 0 reviewable warning(s)
@@ -84,15 +84,16 @@ v301-hardening	PASS	0	V30.1 HARDENING · 11 checks passed
 llm-qwen	PASS	0	V30.1 QWEN · 20/20 checks passed
 llm-relay	PASS	0	V30.1 RELAY · 6/6 checks passed
 llm-handoff-v304	PASS	0	V30.4 HANDOFF LLM · 35/35 checks passed
-standalone fresh (index)	PASS	0	[OK] u3ve-standalone.html is fresh (3472.1 KiB)
-standalone fresh (synthesis)	PASS	0	[OK] u3ve-synthesis-standalone.html is fresh (4175.8 KiB)
-standalone fresh (nexus)	PASS	0	[OK] u3ve-nexus-standalone.html is fresh (1564.7 KiB)
-standalone fresh (solver)	PASS	0	[OK] u3ve-solver-standalone.html is fresh (1018.1 KiB)
-standalone fresh (solver plus)	PASS	0	[OK] u3ve-solver-plus-standalone.html is fresh (6621.0 KiB)
-package manifest + coverage	PASS	0	PACKAGE CHECK PASSED · 176 js modules with sha256, 5 artifacts fresh
+standalone fresh (index)	PASS	0	[OK] u3ve-standalone.html is fresh (3471.5 KiB)
+standalone fresh (synthesis)	PASS	0	[OK] u3ve-synthesis-standalone.html is fresh (4175.2 KiB)
+standalone fresh (nexus)	PASS	0	[OK] u3ve-nexus-standalone.html is fresh (1565.8 KiB)
+standalone fresh (solver)	PASS	0	[OK] u3ve-solver-standalone.html is fresh (1018.6 KiB)
+standalone fresh (solver plus)	FAIL	3	        rebuild with: python3 tools/build-solver-plus-standalone.py
+package manifest + coverage	FAIL	1	PACKAGE CHECK FAILED · 2 problem(s)
 archive completeness	PASS	0	ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete
 deploy tree links	PASS	0	DEPLOY CHECK PASSED
 deploy-check	PASS	0	DEPLOY CHECK PASSED · 428 local references, 17 page(s), manifest complete
+live-parity	FAIL	1	LIVE PARITY FAILED · 12 problem(s) against https://math-stand13.emd.energy
 deploy tree fresh	PASS	0	DEPLOY FRESHNESS PASSED · 292 files match a fresh build
-embed bundle freshness	PASS	0	[OK] u3ve-embed.js is fresh (127958 bytes)
+embed bundle freshness	PASS	0	[OK] u3ve-embed.js is fresh (127934 bytes)
 browser gates	SKIP	0	--fast given, 20 gates not run

@@ -1941,7 +1941,7 @@
     {
       "path": "deploy-manifest.json",
       "size": 29767,
-      "sha256": "3910690896971a28d24ce8f2555b6adc06484948724c0e14d319d236d5476c43"
+      "sha256": "20ddf85254e8ea9fe8314278b73a51970250576aa403c43967511c051903eb56"
     },
     {
       "path": "deploy/Dockerfile.api",
@@ -4130,8 +4130,8 @@
     },
     {
       "path": "u3ve-solver-plus-standalone.html",
-      "size": 6779942,
-      "sha256": "27783defe9113b804a8e0b8b5ea0c45408ac9cf036c896be6751a60c0e27da12"
+      "size": 6780532,
+      "sha256": "571a04778cbb29d9d407a0374914db1882f85a1a8cbe0cd28c8f975f9dd41f98"
     },
     {
       "path": "u3ve-solver-standalone.html",
@@ -4191,6 +4191,6 @@
   ],
   "counts": {
     "files": 837,
-    "bytes": 42748288
+    "bytes": 42748878
   }
 }

@@ -2,7 +2,7 @@
  "schema": "u3ve.deploy/1.1",
  "tree": "dist",
  "files": 292,
- "bytes": 33604507,
+ "bytes": 33605097,
  "sha256": {
   "AUDIT_V12.md": "0181df19eb804f4a75894e0989bbacd7047f883c7757f0534b94e9ba16612c05",
   "ENTSOE.md": "f22d21881e4fdfd5fc9c802bcb47e6a784e26aa453c5335b4ea4e34b623509aa",
@@ -290,7 +290,7 @@
   "synthesis.html": "a4d80d34532dfa627c8b4ddd209f1088b20e67410e5920ef24535e65f5f804f5",
   "u3ve-mathesis-standalone.html": "811847b02175f49905416b1f0d643988c1e510614468de22409b2668b91bd2b8",
   "u3ve-nexus-standalone.html": "1fe1af6efa2a6b567a244153991e224af2fef35ce2acd041d39eccd73a413243",
-  "u3ve-solver-plus-standalone.html": "01fa3ae1ac2c752694daefba715671664483831e0a6fd003e4cbee78da6f8428",
+  "u3ve-solver-plus-standalone.html": "d4d2e4df00e220cfdcdaff11d3c045d788519ff9f1cf877a75bea9f16dc22ad7",
   "u3ve-solver-standalone.html": "17ebd4cb52a3f4a40f0dcceeed7a2e24612a5fc12693599113f439213e166bbc",
   "u3ve-standalone.html": "349b26e9340e0037d631f1294a00685571fbf172a09fa8f196be9abcebb8d96f",
   "u3ve-synthesis-standalone.html": "c8fe3a192299b3cdbb6a50c50de641464f215cd7ec21454ab60088fca45577b9",
