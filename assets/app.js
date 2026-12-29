@@ -1091,6 +1091,27 @@
      use); the Workbench reads it once, builds a project from its fragments
      and clears the seed. The stand is navigation-first, so a failed write
      still opens the page. */
+  /* The delegated data-action dispatcher: a table, so the hook map stays a
+     list of pairs and not a chain of branches. Buttons that also carry data-act
+     are owned by their own module (composer.js) and are skipped here. */
+  function onDataAction(ev) {
+    var t = ev.target && ev.target.closest ? ev.target.closest("[data-action]") : null;
+    if (!t || t.hasAttribute("data-act")) return;
+    var act = t.getAttribute("data-action");
+    var table = {
+      "compose-model": function () { if (U.Composer) U.Composer.open(); },
+      "open-workbench": openWorkbench,
+      "support-matrix": function () { if (U.Composer) U.Composer.support(); },
+      "architecture": function () { if (U.Composer) U.Composer.architecture(); },
+      "open-solver": null, "open-synthesis": null, "open-mathesis": null,
+      "open-nexus": null, "open-atlas": null, "open-workbench-nav": null
+    };
+    if (!(act in table)) return;
+    if (table[act]) { table[act](); return; }
+    /* nav links: navigate natively; the branch only makes the hook clickable */
+    var href = t.getAttribute("href");
+    if (href) global.location.href = href;
+  }
   function openWorkbench() {
     var m = currentModel();
     if (!m) { toast("No model is selected."); return; }
@@ -1706,13 +1727,7 @@
     /* v32.5 §5: locale-independent automation hooks (QA-HOOKS-01). The buttons
        keep their ids and i18n labels; one delegated listener makes the
        data-action attribute real instead of decoration. */
-    document.addEventListener("click", function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest("[data-action]") : null;
-      if (!t) return;
-      var act = t.getAttribute("data-action");
-      if (act === "compose-model") { if (U.Composer) U.Composer.open(); return; }
-      if (act === "open-workbench") { openWorkbench(); return; }
-    });
+    document.addEventListener("click", onDataAction);
     if ($("#nav-solver")) $("#nav-solver").addEventListener("click", function (e) { e.preventDefault(); openSolver({ nav: true }); });
     $("#btn-compose").addEventListener("click", function () { if (U.Composer) U.Composer.open(); });
     $("#btn-support").addEventListener("click", function () { if (U.Composer) U.Composer.support(); });

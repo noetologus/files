@@ -303,6 +303,21 @@
     return { model: model };
   }
 
+  /* v32.5 §2.3: a multi-line system is reported as a structured list — the
+     equations it was split into, the variables and the parameters. The preview
+     used to give counts only, which hid a wrong split. */
+  function ingestListsHTML(model) {
+    if (!model) return "";
+    var eqs = Object.keys(model.exprs || {}).map(function (k) { return k + " = " + model.exprs[k]; });
+    var vars = Array.isArray(model.state) ? model.state : [];
+    var params = Object.keys(model.params || {});
+    function list(title, items) {
+      if (!items.length) return "";
+      return '<div class="ingest-list-block"><b>' + esc(title) + " (" + items.length + ")</b><ul>" +
+        items.slice(0, 12).map(function (x) { return "<li>" + esc(String(x)) + "</li>"; }).join("") + "</ul></div>";
+    }
+    return list("Equations", eqs) + list("Variables", vars) + list("Parameters", params);
+  }
   function ingestDiagnosticsHTML(r) {
     var list = (r.diagnostics || []).slice(0, 8);
     if (!list.length) return "";
@@ -363,7 +378,7 @@
     box.innerHTML = '<span class="ok">Detected ' + esc(a.familyLabel) + '</span> · ' + a.independents.length + " independent variable(s) · " + a.parameters.length + " parameter(s)<br>" +
       'Parameters: ' + esc(ps) + '<br>Plan: <b style="color:var(--ink)">' + esc(a.plan.primary.title) + "</b> (" + esc(a.plan.primary.type) + ") · confidence " + Math.round(a.confidence * 100) + "%" +
       ((a.warnings || []).length ? '<br><span style="color:var(--amber)">' + esc(a.warnings[0]) + "</span>" : "") +
-      ingestDiagnosticsHTML(r);
+      ingestListsHTML(m) + ingestDiagnosticsHTML(r);
     U.App.state.composer.previewModel = m;
     renderIngestCandidates(r);
     return m;

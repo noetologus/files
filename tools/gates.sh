@@ -30,7 +30,7 @@ E2E_RUN=0
 E2E_SKIP=0
 E2E_FAIL=0
 
-E2E_GATES=(e2e deep-e2e ingest-e2e ui-audit ui-theme-audit data-e2e synthesis-e2e nexus-e2e scroll-e2e solver-plus-e2e handoff-nav-e2e engine-serve-check theme-consistency llm-panel-e2e llm-relay-e2e workbench-e2e workbench-dialogs-e2e workbench-v324-e2e studio-handoff-e2e dead-node-crawl)
+E2E_GATES=(e2e deep-e2e ingest-e2e ui-audit ui-theme-audit data-e2e synthesis-e2e nexus-e2e scroll-e2e solver-plus-e2e handoff-nav-e2e engine-serve-check theme-consistency llm-panel-e2e llm-relay-e2e workbench-e2e workbench-dialogs-e2e workbench-v324-e2e workbench-v325-e2e studio-handoff-e2e dead-node-crawl)
 
 skip_e2e() {  # skip_e2e <reason> [count]
   local count="${2:-${#E2E_GATES[@]}}"
@@ -53,6 +53,8 @@ node_gate "v32-adequacy"    ../tests/test_v32_adequacy.mjs
 node_gate "v32-llm-quality" ../tests/test_v32_llm_quality.mjs
 node_gate "v32-refs"        ../tests/test_v32_refs.mjs
 node_gate "v32-tabs"        ../tests/test_v32_tabs.mjs
+# v32.5: JSON repair, bracket units + SI gate, solver return, CIM, page contracts
+node_gate "v32.5-contracts"  ../tests/test_v325_contracts.mjs
 node_gate "complexity-ratchet" complexity.js --ratchet
 node_gate "complexity-owned"  complexity-ratchet.js
 node_gate "dist-parity"       dist-parity.js

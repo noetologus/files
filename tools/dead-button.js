@@ -42,6 +42,10 @@ function walk(dir, out) {
 for (const f of walk(path.join(ROOT, "assets"), [])) {
   const src = fs.readFileSync(f, "utf8");
   for (const m of src.matchAll(/\b(?:action|act)\s*===\s*"([a-z0-9-]+)"/g)) handled.add(m[1]);
+  // a dispatcher table: var table = { "name": fn, ... } — the keys are actions
+  for (const block of src.matchAll(/var\s+table\s*=\s*\{([\s\S]*?)\};/g)) {
+    for (const m of block[1].matchAll(/"([a-z0-9-]+)"\s*:/g)) handled.add(m[1]);
+  }
 }
 
 const EXEMPT = {
