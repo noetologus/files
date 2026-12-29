@@ -547,3 +547,30 @@ skipped 0 failed 0**, dead-node-crawl **675/676 actionable (99.9%)**, buttons
 - Зелёные: workbench-e2e, workbench-dialogs-e2e, workbench-v324-e2e,
   nexus-e2e, studio-handoff-e2e, e2e, deep-e2e, handoff-nav-e2e, ui-audit.
 - Версия поднята до 32.4.0 (`set_version.py 32 --minor 4`), артефакты пересобраны.
+
+
+## v32.4.0 RELEASE — release-gate GREEN 12/12 (2026-12-29)
+
+Готовность по ТЗ §14/§0.5 выполнена машинно:
+- `bash tools/gates.sh` (полный, без --fast): **119 гейтов, 0 failed, 0 skipped,
+  e2e run 20, failed 0**.
+- `dead-node-crawl`: actionable **681/681 = 100%**, buttons **568/568 = 100%**,
+  dead 0, console 0, failed requests 0. (R-2.3 закрыт: sweep теперь
+  воспроизводит выбранное значение select (wb-comp-type: Battery→Bus раскрывает
+  declare-missing), с откатом к старому поведению для locale-select.)
+- `node tools/release-gate.js`: **GREEN 12/12**, allGreen=true, proof f81ced13853a
+  под HEAD (gates-suite, gates-report-fresh, gates-report, crawl×4, dist-parity,
+  complexity-ratchet, completeness 40/40, checkpoint).
+- `build-release.py`: `releases/u3ve-v32.4-full.zip` — 1217 файлов, 34.62 MiB,
+  `--check` PASS (0644 и манифесты сходятся).
+- `live-parity` (новый гейт, R-1.2b): root↔dist manifest identical +
+  `deploy-check --live https://math-stand13.emd.energy` PASS; `live-probe`: 292
+  ассета, 0 проблем. Стенд: `releases/20261229-062252` (v32.4, рефакторинги).
+- `requirements.v32.json`: **40/40 done**, completeness PASS.
+- Тег `v32.4` на релизном коммите, ветка запушена, checkpoint PASS.
+
+R-3.4 (complexity): метрика исправлена на per-function McCabe + own-lines
+(обёртка-IIFE больше не «1682»), 765→400; разбиты dimOf(102), onClick(94),
+message-handler(99), expr.evaluate(82), mathesis.assess(74), validation(64);
+табличный codemod `== "a" || == "b"` → `.includes()` снял ~600 решений;
+baseline переписан на 400 (ратчет держит).

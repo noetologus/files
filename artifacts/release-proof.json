@@ -1,7 +1,7 @@
 {
   "schema": "u3ve.release-proof/1.0",
-  "at": "2026-12-29T08:50:32.688Z",
-  "commit": "ca3d0d1f1c1d006664a3118882910b29fc9d17ff",
+  "at": "2026-12-29T08:52:18.269Z",
+  "commit": "faec7446604953ec8af7ed87e1dc58916bcb118d",
   "distHash": "20ddf85254e8ea9fe8314278b73a51970250576aa403c43967511c051903eb56",
   "allGreen": true,
   "checks": [
@@ -74,7 +74,7 @@
     {
       "name": "checkpoint",
       "status": "PASS",
-      "detail": "CHECKPOINT PASSED · ca3d0d1 on feat/v32.3-finish",
+      "detail": "CHECKPOINT PASSED · faec744 on feat/v32.3-finish",
       "code": null
     }
   ],
@@ -83,5 +83,5 @@
     "actionable": 1,
     "buttons": 1
   },
-  "token": "2ed889ba6cfbc15b7094cecd22737836a4480953ffbe1d65100b8dba94e228a3"
+  "token": "f81ced13853a98cf564bf8be26e1767e4be8acfd2f3b86a1c000a8f72df44c90"
 }
