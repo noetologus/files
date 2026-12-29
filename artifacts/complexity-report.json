@@ -83,13 +83,6 @@
       "lines": 59
     },
     {
-      "file": "assets/engine/validation.js",
-      "line": 34,
-      "name": "validate",
-      "complexity": 64,
-      "lines": 46
-    },
-    {
       "file": "assets/synth/diagnose.js",
       "line": 91,
       "name": "report",
@@ -179,6 +172,13 @@
       "name": "(anonymous)",
       "complexity": 51,
       "lines": 95
+    },
+    {
+      "file": "assets/synth/large-import.js",
+      "line": 327,
+      "name": "read",
+      "complexity": 50,
+      "lines": 87
     }
   ]
 }

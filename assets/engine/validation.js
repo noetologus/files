@@ -31,6 +31,26 @@
     return { ratio: ok / n, n: n };
   }
 
+  /* A reference sample fails when the claim is outside its tolerance; max/min
+     samples are one-sided. */
+  function sampleFailed(s) {
+    var a = s.actual, e = s.expected, tol = s.tolerance || 1e-6;
+    if (s.mode === "max") return !(a <= e + tol);
+    if (s.mode === "min") return !(a >= e - tol);
+    return Math.abs((a || 0) - (e || 0)) > tol;
+  }
+  var SCENE_PRIMARY = ["surface3d", "mesh3d", "curve3d", "isosurface3d", "trajectory3d", "landscape3d", "vector3d", "density3d"];
+  var PRIMARY_VIEW = { phase2d: "phase", density2d: "line", scatter2d: "scatter", bifurcation2d: "bifurcation", transform2d: "transform", graph2d: "graph" };
+  /* Did the plan's primary adapter actually produce an output? */
+  function primarySatisfied(primary, result) {
+    if (!primary) return false;
+    var views = result.views || [];
+    if (result.scene && SCENE_PRIMARY.indexOf(primary) >= 0) return true;
+    if (views.some(function (v) { return v.type === primary || primary.indexOf(v.type) >= 0; })) return true;
+    var want = PRIMARY_VIEW[primary];
+    return !!(want && views.some(function (v) { return v.type === want; }));
+  }
+
   function validate(model, analysis, params, result) {
     var checks = [];
     function add(id, label, status, detail) { checks.push({ id: id, label: label, status: status, detail: detail }); }
@@ -50,27 +70,12 @@
     if (fs.ratio == null) add("finite", "Finite numeric samples", "pass", "Not applicable: this family is data-driven or iterative, so scalar expression sampling is skipped.");
     else add("finite", "Finite numeric samples", fs.ratio > 0.98 ? "pass" : fs.ratio > 0.8 ? "warn" : "fail", (fs.ratio * 100).toFixed(1) + "% of " + fs.n + " random domain samples were finite.");
 
-    var sampleFails = (result.samples || []).filter(function (s) {
-      var a = s.actual, e = s.expected, tol = s.tolerance || 1e-6;
-      if (s.mode === "max") return !(a <= e + tol);
-      if (s.mode === "min") return !(a >= e - tol);
-      return Math.abs((a || 0) - (e || 0)) > tol;
-    });
+    var sampleFails = (result.samples || []).filter(sampleFailed);
     add("golden", "Reference / consistency samples", sampleFails.length ? "fail" : "pass", sampleFails.length ? sampleFails.map(function (s) { return s.label + " (expected " + (s.mode === "max" ? "≤ " : s.mode === "min" ? "≥ " : "") + s.expected + ", got " + (s.actual && s.actual.toFixed ? s.actual.toFixed(4) : s.actual) + ")"; }).join("; ") : ((result.samples || []).length ? (result.samples.length + " reference checks passed.") : "No reference checks were declared for this model."));
 
     var plan = analysis.plan || {};
     var primary = plan.primary ? plan.primary.type : null;
-    var hasPrimary = false;
-    if (primary) {
-      if (result.scene && ["surface3d", "mesh3d", "curve3d", "isosurface3d", "trajectory3d", "landscape3d", "vector3d", "density3d"].indexOf(primary) >= 0) hasPrimary = true;
-      if ((result.views || []).some(function (v) { return v.type === primary || primary.indexOf(v.type) >= 0; })) hasPrimary = true;
-      if (primary === "phase2d" && (result.views || []).some(function (v) { return v.type === "phase"; })) hasPrimary = true;
-      if (primary === "density2d" && (result.views || []).some(function (v) { return v.type === "line"; })) hasPrimary = true;
-      if (primary === "scatter2d" && (result.views || []).some(function (v) { return v.type === "scatter"; })) hasPrimary = true;
-      if (primary === "bifurcation2d" && (result.views || []).some(function (v) { return v.type === "bifurcation"; })) hasPrimary = true;
-      if (primary === "transform2d" && (result.views || []).some(function (v) { return v.type === "transform"; })) hasPrimary = true;
-      if (primary === "graph2d" && (result.views || []).some(function (v) { return v.type === "graph"; })) hasPrimary = true;
-    }
+    var hasPrimary = primarySatisfied(primary, result);
     add("plan", "Visualization plan is satisfied", hasPrimary ? "pass" : "warn", hasPrimary ? "Primary adapter '" + primary + "' produced an output." : "Primary adapter '" + primary + "' did not produce a directly matching output; check the plan mapping.");
 
     var noUnits = analysis.parameters.filter(function (p) { return !p.unit; });

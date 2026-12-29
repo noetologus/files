@@ -770,8 +770,8 @@
     },
     {
       "path": "assets/engine/validation.js",
-      "size": 7415,
-      "sha256": "61efe3b660952c537f505e6a7c56de28bb244aa880cb93accbc5eaf428baa91b"
+      "size": 7230,
+      "sha256": "44b3e5e7ec43142851c1500a03055f7bd319db45096e8e2626642c5007507bd0"
     },
     {
       "path": "assets/engines/engine-registry.js",
@@ -2026,7 +2026,7 @@
     {
       "path": "index.html",
       "size": 16814,
-      "sha256": "f7e1f56e555b6d684b2e40fe2ddee4b7c18ae23b5d0fd96bf2a39cd438ea2f03"
+      "sha256": "5b41fb7bb8782c2b9f2a045784d8800e3467de2f6711b9305c81f3a605397c15"
     },
     {
       "path": "integration-demo.html",
@@ -2886,7 +2886,7 @@
     {
       "path": "synthesis.html",
       "size": 28661,
-      "sha256": "7c7cd610b2c5b906890a59d0d1350355678ca01ed08635c1883aac6c1233760d"
+      "sha256": "f54fcafd51303d246ea075345c894a3ad200ffc6cce033bc079c54f9f09b0228"
     },
     {
       "path": "tests/adversarial/test_v28_adversarial.py",
@@ -4191,6 +4191,6 @@
   ],
   "counts": {
     "files": 837,
-    "bytes": 42747488
+    "bytes": 42747303
   }
 }
