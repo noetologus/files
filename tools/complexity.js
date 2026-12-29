@@ -23,15 +23,38 @@ function walk(dir, out) {
   }
   return out;
 }
+/* McCabe cyclomatic complexity of ONE function: decision points in its own
+   body. A nested function is a separate function with its own number — counting
+   its branches in the parent made every file-spanning IIFE a "function" of
+   complexity 1682 (assets/synth/problem.js: 4110 lines) and hid the real
+   offenders behind a wrapper that has no logic of its own (own complexity 2). */
 function complexity(fn) {
   let n = 1;
-  (function visit(node) {
+  (function visit(node, isRoot) {
     if (!node || typeof node !== "object") return;
+    if (!isRoot && (node.type === "FunctionDeclaration" || node.type === "FunctionExpression" || node.type === "ArrowFunctionExpression")) return;
     if (["IfStatement", "ForStatement", "ForInStatement", "ForOfStatement", "WhileStatement", "DoWhileStatement", "CatchClause", "ConditionalExpression", "LogicalExpression"].indexOf(node.type) >= 0) n++;
     if (node.type === "SwitchCase" && node.test) n++;
+    for (const k of Object.keys(node)) { if (k === "loc" || k === "range") continue; const v = node[k]; if (Array.isArray(v)) v.forEach((x) => visit(x, false)); else visit(v, false); }
+  })(fn.body, true);
+  return n;
+}
+/* Lines a function owns: its span minus the spans of nested functions. A
+   wrapper whose body is a list of inner functions is not a 4000-line function. */
+function ownLines(fn) {
+  if (!fn.loc) return 0;
+  const nested = [];
+  (function visit(node) {
+    if (!node || typeof node !== "object") return;
+    if (node !== fn && (node.type === "FunctionDeclaration" || node.type === "FunctionExpression" || node.type === "ArrowFunctionExpression")) {
+      if (node.loc) nested.push([node.loc.start.line, node.loc.end.line]);
+      return;
+    }
     for (const k of Object.keys(node)) { if (k === "loc" || k === "range") continue; const v = node[k]; if (Array.isArray(v)) v.forEach(visit); else visit(v); }
   })(fn.body);
-  return n;
+  let covered = 0;
+  for (const [a, b] of nested) covered += Math.max(0, b - a + 1);
+  return Math.max(0, (fn.loc.end.line - fn.loc.start.line + 1) - covered);
 }
 let vendorSkipped = 0;
 walk(path.join(ROOT, "assets"), []).forEach((file) => {
@@ -43,7 +66,7 @@ walk(path.join(ROOT, "assets"), []).forEach((file) => {
     if (!node || typeof node !== "object") return;
     if (node.type === "FunctionDeclaration" || node.type === "FunctionExpression" || node.type === "ArrowFunctionExpression") {
       const c = complexity(node);
-      const lines = node.loc ? node.loc.end.line - node.loc.start.line + 1 : 0;
+      const lines = ownLines(node);
       if (c > MAX_COMPLEX || lines > MAX_LINES) {
         const name = node.id && node.id.name || "(anonymous)";
         const entry = { file: path.relative(ROOT, file), line: node.loc ? node.loc.start.line : 0,

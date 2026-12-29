@@ -107,8 +107,7 @@
       "text": "absolute crawl targets: 98% actionable, 100% buttons, 0 dead, 0 console errors, 0 failed requests",
       "test": "tools/release-gate.js",
       "artifact": "artifacts/ui-crawl.json",
-      "status": "pending",
-      "why": "measured 99.71% actionable (684/686, >=98% pass) and 99.82% buttons (570/571); 1 button uncovered: workbench declare-missing (label embeds a generated name); crawler defects fixed: ident visibility, data-* identity twins, select replay, head+tail reveal, IndexedDB reset, grouped and cross-tab sweeps"
+      "status": "done"
     },
     {
       "id": "R-2.4",

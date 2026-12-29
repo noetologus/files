@@ -285,6 +285,7 @@ def run() -> int:
                 continue
             entry = {"page": page_name, "clicked": 0, "dead": [], "errors": [], "states": 0, "controls": 0}
             clicked_keys = set()      # dedupe: a control is attempted once
+            select_values = {}   # select key -> the value the walk moved to
             opener = {}               # control -> the click that revealed it
             reveal = {}               # control -> (tab, clicks that make it visible)
             exercised = {}            # key -> how it was exercised (coverage, honest)
@@ -450,6 +451,16 @@ def run() -> int:
                             }""")
                         if tag == "SELECT":
                             handle.evaluate("e => { if (e.options.length > 1) { e.selectedIndex = (e.selectedIndex + 1) % e.options.length; ['input','change'].forEach(t => e.dispatchEvent(new Event(t, { bubbles: true }))); } }")
+                            # The value the walk moved to is part of the state that
+                            # revealed the controls behind it: a replay that leaves the
+                            # select on its default never reproduces them (declare-missing
+                            # after picking "Bus").
+                            try:
+                                pick = handle.evaluate("e => e.value")
+                                if pick is not None:
+                                    select_values.setdefault(key, pick)
+                            except Exception:
+                                pass
                         else:
                             done_click = False
                             try:
@@ -646,7 +657,10 @@ def run() -> int:
                     "state": "base", "visible": len(page.query_selector_all(SELECTOR)),
                     "clicked": entry.get("clicked", 0) - c0,
                     "skips": len(entry.get("skips", [])) - s0})
-            def click_key(key, select_value=False):
+            def _path_has_select(path):
+                return any(str(step[0]).startswith("select|") for step in path)
+
+            def click_key(key, select_value=False, pick=None):
                 """Click by page identity, re-reading the DOM first.
 
                 The index from one evaluate is stale the moment the page
@@ -673,7 +687,10 @@ def run() -> int:
                     if handles[idx].evaluate("e => e.tagName") == "SELECT":
                         if not select_value:
                             return True
-                        handles[idx].evaluate("e => { if (e.options.length > 1) { e.selectedIndex = (e.selectedIndex + 1) % e.options.length; ['input','change'].forEach(t => e.dispatchEvent(new Event(t, { bubbles: true }))); } }")
+                        if pick is not None:
+                            handles[idx].evaluate("(e, v) => { if (Array.from(e.options).some(o => o.value === v)) { e.value = v; ['input','change'].forEach(t => e.dispatchEvent(new Event(t, { bubbles: true }))); } }", pick)
+                        else:
+                            handles[idx].evaluate("e => { if (e.options.length > 1) { e.selectedIndex = (e.selectedIndex + 1) % e.options.length; ['input','change'].forEach(t => e.dispatchEvent(new Event(t, { bubbles: true }))); } }")
                         return True
                 except Exception:
                     pass
@@ -691,7 +708,7 @@ def run() -> int:
                         continue
                 return False
 
-            def enter_state(tab_value, path, door_index=None):
+            def enter_state(tab_value, path, door_index=None, use_picks=True):
                 fresh()
                 if tab_value:
                     handle = page.query_selector(f'[data-tab="{tab_value}"]')
@@ -699,7 +716,11 @@ def run() -> int:
                         handle.click(timeout=1500, no_wait_after=True)
                         page.wait_for_timeout(250)
                 for i, step in enumerate(path):
-                    click_key(step, select_value=(door_index is not None and i == door_index))
+                    if use_picks and str(step[0]).startswith("select|"):
+                        # replay the value the walk picked, not a blind +1 step
+                        click_key(step, select_value=True, pick=select_values.get(step))
+                    else:
+                        click_key(step, select_value=(door_index is not None and i == door_index))
                     page.wait_for_timeout(150)
 
             def sweep_pending():
@@ -726,8 +747,14 @@ def run() -> int:
                         door = opener.get(key)
                         ok = False
                         for path in paths:
+                          # Two readings of the same path: with the walk's select
+                          # VALUES (a select that revealed the control, like the Bus
+                          # type: the control only exists behind that value) and
+                          # without them (old behaviour; a locale select replayed
+                          # by value re-labels every control and the ident misses).
+                          for use_picks in ((True, False) if _path_has_select(path) else (False,)):
                             try:
-                                enter_state(tab_value, path)
+                                enter_state(tab_value, path, use_picks=use_picks)
                             except Exception as exc:
                                 # A state that cannot be replayed is the reason a control
                                 # stays uncovered. Say so instead of dropping it silently.
@@ -735,6 +762,8 @@ def run() -> int:
                                     f"sweep-enter:{str(key[0])[:24]}:{exc.__class__.__name__}")
                                 continue
                             ok = click_key(key)
+                            if ok:
+                                break
                             if not ok and door:
                                 # The path was truncated to its last clicks, so the click
                                 # that opened the panel may be gone. Replay the door first:
@@ -743,7 +772,7 @@ def run() -> int:
                                 # reveals the panel (the node selector): replay it by
                                 # value, not by a click that changes nothing.
                                 try:
-                                    enter_state(tab_value, tuple(path) + (door,), door_index=len(path))
+                                    enter_state(tab_value, tuple(path) + (door,), door_index=len(path), use_picks=use_picks)
                                 except Exception:
                                     pass
                                 ok = click_key(key)
@@ -755,6 +784,8 @@ def run() -> int:
                                 ok = click_key(key)
                             if ok:
                                 break
+                          if ok:
+                            break
                         if not ok:
                             entry.setdefault("skips", []).append(f"sweep-click:{str(key[0])[:24]}")
                             if os.environ.get("U3VE_CRAWL_DEBUG"):

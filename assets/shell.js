@@ -153,7 +153,10 @@
       var head = el("header", "wb-head");
       var brand = el("div", "wb-brand");
       brand.appendChild(el("strong", null, "U3VE · WORKBENCH"));
-      brand.appendChild(el("span", "wb-version", "v30 · M3"));
+      /* The wordmark is the runtime version, not a hand-typed release label:
+         the old literal stayed "v30 · M3" through five releases because it was
+         not a carrier anyone swept. */
+      brand.appendChild(el("span", "wb-version", "v" + ((U.VERSION && U.VERSION.text) || "—")));
       head.appendChild(brand);
 
       var themeWrap = el("label", "wb-field");

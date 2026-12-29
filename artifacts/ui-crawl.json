@@ -3,10 +3,10 @@
   "pages": [
     {
       "page": "workbench.html",
-      "clicked": 165,
+      "clicked": 166,
       "dead": [],
       "errors": [],
-      "states": 6,
+      "states": 7,
       "controls": 903,
       "suspect": [
         {
@@ -480,21 +480,15 @@
           "skips": 0
         }
       ],
-      "skips": [
-        "sweep-click:button|declare-missing|D",
-        "sweep-click:button|declare-missing|D"
-      ],
-      "swept": 0,
+      "swept": 1,
       "sweptGrouped": 0,
       "sweptCrossTab": 0,
       "actionableTotal": 151,
-      "actionableClicked": 150,
-      "coverage": 0.9934,
-      "uncovered": [
-        "declare-missing"
-      ],
+      "actionableClicked": 151,
+      "coverage": 1.0,
+      "uncovered": [],
       "buttonsTotal": 81,
-      "buttonsClicked": 80
+      "buttonsClicked": 81
     },
     {
       "page": "index.html",
@@ -884,58 +878,69 @@
     "mathesis.html:tab:overview:btn ghost"
   ],
   "optionalBackend": [
-    "mathesis.html:http://127.0.0.1:59389/api/health"
+    "mathesis.html:http://127.0.0.1:52713/api/health"
   ],
   "transientRequests": [
-    "workbench.html:http://127.0.0.1:59389/assets/data/core.js?v=d92d664f43",
-    "workbench.html:http://127.0.0.1:59389/assets/scroll-mode.js?v=31602a7387",
-    "workbench.html:http://127.0.0.1:59389/assets/engines/engine-registry.js?v=f124a3e8d3",
-    "index.html:http://127.0.0.1:59389/assets/synth/conflicts.js?v=42bcab8022",
-    "index.html:http://127.0.0.1:59389/solver.html?from=stand",
-    "index.html:http://127.0.0.1:59389/assets/nexus/conflicts.js?v=faca28e87c",
-    "solver.html:http://127.0.0.1:59389/assets/data/binding.js?v=f4938ae30b",
+    "workbench.html:http://127.0.0.1:52713/assets/vendor/fonts/a3a592574e5a.woff2",
+    "workbench.html:http://127.0.0.1:52713/assets/vendor/fonts/05103e2a779c.woff2",
+    "workbench.html:http://127.0.0.1:52713/assets/vendor/fonts/c6ab97fead73.woff2",
+    "workbench.html:http://127.0.0.1:52713/assets/theme.js?v=5ce43b12d7",
+    "workbench.html:http://127.0.0.1:52713/assets/tex.js?v=e14d3e5b6a",
+    "workbench.html:http://127.0.0.1:52713/assets/synth/bindings.js?v=dc3a603268",
+    "workbench.html:http://127.0.0.1:52713/assets/domain/handoff.js?v=459e51ca6f",
+    "index.html:http://127.0.0.1:52713/assets/atlas.css?v=31761a9316",
+    "index.html:http://127.0.0.1:52713/assets/workbench.css?v=0a0574572d",
+    "index.html:http://127.0.0.1:52713/assets/hash.js?v=0e16d15ab8",
+    "index.html:http://127.0.0.1:52713/assets/solver/solver.css?v=45a8a763e0",
+    "index.html:http://127.0.0.1:52713/assets/tabs.css?v=812a60c07a",
+    "index.html:http://127.0.0.1:52713/assets/lib/graph.js?v=8a1962d9e2",
+    "solver.html:http://127.0.0.1:52713/assets/engine/runtime.js?v=f016c85bd2",
     "solver.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
     "solver.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
     "solver.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
-    "nexus.html:http://127.0.0.1:59389/assets/data/binding.js?v=f4938ae30b",
-    "nexus.html:http://127.0.0.1:59389/assets/models/catalog.js?v=ae505a8f53",
-    "nexus.html:http://127.0.0.1:59389/assets/solver/solver-handoff.js?v=bab073acba",
-    "nexus.html:http://127.0.0.1:59389/assets/synth/ident.js?v=79b68a3ff4",
-    "nexus.html:http://127.0.0.1:59389/assets/migrate.js?v=2a00a3142d",
+    "solver.html:http://127.0.0.1:52713/assets/render/canvas2d.js?v=8c988bdf7d",
+    "solver.html:http://127.0.0.1:52713/assets/synth/exact.js?v=f7835eadf7",
+    "solver.html:http://127.0.0.1:52713/assets/aggregate.js?v=da9f7b692b",
+    "solver.html:http://127.0.0.1:52713/assets/domain/dm.js?v=467e019aad",
+    "nexus.html:http://127.0.0.1:52713/assets/data/streams.js?v=e11b89007e",
+    "nexus.html:http://127.0.0.1:52713/assets/solver/solver-ui.js?v=4ecf8e2300",
+    "nexus.html:http://127.0.0.1:52713/assets/mathesis/lexicon.js?v=40965d561a",
     "nexus.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
     "nexus.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
     "nexus.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
-    "mathesis.html:http://127.0.0.1:59389/assets/data/streams.js?v=e11b89007e",
-    "mathesis.html:http://127.0.0.1:59389/assets/journal.js?v=cd9f273caf",
-    "mathesis.html:http://127.0.0.1:59389/assets/atlas.css?v=31761a9316",
-    "mathesis.html:DEEP PARSE \u00b7 SERVER:404:http://127.0.0.1:59389/api/health",
-    "mathesis.html:http://127.0.0.1:59389/assets/render/chart-basis.js?v=f6357c387e",
-    "synthesis.html:http://127.0.0.1:59389/assets/models/presentation.js?v=9b70089524",
-    "synthesis.html:http://127.0.0.1:59389/assets/solver/solver-ui.js?v=4ecf8e2300",
-    "synthesis.html:http://127.0.0.1:59389/assets/mathesis/graph.js?v=12c89bbc5f",
-    "synthesis.html:http://127.0.0.1:59389/assets/nexus/assembler.js?v=b6df1cc3be",
-    "synthesis.html:http://127.0.0.1:59389/assets/domain/qualia.js?v=2d50c077da",
-    "synthesis.html:http://127.0.0.1:59389/assets/vendor/three.min.js?v=170c6789f4",
-    "synthesis.html:http://127.0.0.1:59389/assets/vendor/three.min.js?v=170c6789f4",
-    "synthesis.html:http://127.0.0.1:59389/assets/understanding/pipeline.js?v=7fa2480efb"
+    "nexus.html:http://127.0.0.1:52713/assets/data/entsoe.js?v=ee0a9ba4be",
+    "mathesis.html:http://127.0.0.1:52713/assets/engine/planner.js?v=c011c72be8",
+    "mathesis.html:http://127.0.0.1:52713/assets/models/energy.js?v=45b0fc936f",
+    "mathesis.html:http://127.0.0.1:52713/assets/nexus/presets.js?v=b708c3429b",
+    "mathesis.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+    "mathesis.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
+    "mathesis.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+    "mathesis.html:DEEP PARSE \u00b7 SERVER:404:http://127.0.0.1:52713/api/health",
+    "synthesis.html:http://127.0.0.1:52713/assets/atlas/atlas-import.js?v=27a9900a73",
+    "synthesis.html:https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2",
+    "synthesis.html:https://fonts.gstatic.com/s/instrumentserif/v5/jizBRFtNs2ka5fXjeivQ4LroWlx-6zUTjg.woff2",
+    "synthesis.html:https://fonts.gstatic.com/s/archivo/v25/k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI.woff2",
+    "synthesis.html:http://127.0.0.1:52713/assets/ui/a11y.js?v=2c467f6569",
+    "synthesis.html:http://127.0.0.1:52713/assets/gates.js?v=9824948c48",
+    "synthesis.html:http://127.0.0.1:52713/assets/render/axis-basis.js?v=f550755d6b",
+    "synthesis.html:http://127.0.0.1:52713/assets/ingest/ingest.js?v=8c709ddfb8",
+    "synthesis.html:http://127.0.0.1:52713/assets/mathesis/llm-client.js?v=02760438c8"
   ],
-  "states": 190,
+  "states": 191,
   "controls": 3704,
   "shallow": [],
   "buttons": {
     "total": 568,
-    "clicked": 567,
-    "coverage": 0.9982,
+    "clicked": 568,
+    "coverage": 1.0,
     "min": 1.0
   },
   "actionable": {
     "total": 681,
-    "clicked": 680,
-    "coverage": 0.9985,
+    "clicked": 681,
+    "coverage": 1.0,
     "min": 0.98,
-    "uncovered": [
-      "workbench.html:declare-missing"
-    ]
+    "uncovered": []
   },
   "coverageTarget": 0.98,
   "regressed": [],
