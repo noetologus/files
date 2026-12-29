@@ -1,8 +1,8 @@
 {
   "schema": "u3ve.release-proof/1.0",
-  "at": "2026-12-29T02:33:39.562Z",
-  "commit": "808dbf5c77e3ffaf6ed9724f8855fbce4ddf4e47",
-  "distHash": "fe95d03c65a7c4f32287abeec19e5f42b81686785b64b29e51cac0763a8d98d8",
+  "at": "2026-12-29T07:37:31.835Z",
+  "commit": "e847467ebc9e7f0ebf65d805536126e40707e550",
+  "distHash": "20ddf85254e8ea9fe8314278b73a51970250576aa403c43967511c051903eb56",
   "allGreen": false,
   "checks": [
     {
@@ -13,15 +13,15 @@
     },
     {
       "name": "gates-report-fresh",
-      "status": "PASS",
-      "detail": "report 2026-12-28T21:52:10.432589+00:00 vs newest source 2026-12-28T21:49:22.046Z",
-      "code": null
+      "status": "FAIL",
+      "detail": "report 2026-12-29T07:28:47.341712+00:00 vs newest source 2026-12-29T07:37:16.876Z",
+      "code": "RELEASE-RED-GATE"
     },
     {
       "name": "gates-report",
-      "status": "FAIL",
-      "detail": "failed: browser gates",
-      "code": "RELEASE-RED-GATE"
+      "status": "PASS",
+      "detail": "119 gates, 0 failed, 0 skipped",
+      "code": null
     },
     {
       "name": "crawl-pages-complete",
@@ -37,9 +37,9 @@
     },
     {
       "name": "crawl-buttons-target",
-      "status": "FAIL",
-      "detail": "99.8% of 568 buttons, 1 unexercised (target 100%)",
-      "code": "CRAWL-UNCOVERED-BUTTON"
+      "status": "PASS",
+      "detail": "100.0% of 568 buttons, 0 unexercised (target 100%)",
+      "code": null
     },
     {
       "name": "crawl-live-nodes",
@@ -56,36 +56,34 @@
     {
       "name": "dist-parity",
       "status": "PASS",
-      "detail": "DIST PARITY PASSED · 12 named modules, 344 referenced assets, fresh build identical · dist manifest fe95d03c65a7",
+      "detail": "DIST PARITY PASSED · 12 named modules, 344 referenced assets, fresh build identical · dist manifest 20ddf85254e8",
       "code": null
     },
     {
       "name": "complexity-ratchet",
       "status": "PASS",
-      "detail": "COMPLEXITY RATCHET PASSED · owned 762 ≤ baseline 765 (vendor skipped 3, changed files 199, new debt 0)",
+      "detail": "COMPLEXITY RATCHET PASSED · owned 400 ≤ baseline 400 (vendor skipped 3, changed files 4, new debt 0)",
       "code": null
     },
     {
       "name": "completeness",
-      "status": "FAIL",
-      "detail": "COMPLETENESS GATE FAILED · 35/40 closed (87.5%), 5 open",
-      "code": "COMPLETENESS-UNTRACED"
+      "status": "PASS",
+      "detail": "COMPLETENESS GATE PASSED · 40/40 requirements traced and closed",
+      "code": null
     },
     {
       "name": "checkpoint",
       "status": "PASS",
-      "detail": "CHECKPOINT PASSED · 808dbf5 on feat/v32.3-finish",
+      "detail": "CHECKPOINT PASSED · e847467 on feat/v32.3-finish",
       "code": null
     }
   ],
   "failed": [
-    "gates-report",
-    "crawl-buttons-target",
-    "completeness"
+    "gates-report-fresh"
   ],
   "crawl": {
     "actionable": 0.9985,
-    "buttons": 0.9982
+    "buttons": 1
   },
-  "token": "2ee0089ca7eda5ba47595a90449ba159c3e79e12914d342811c95cfb636473db"
+  "token": "c05ec5cbfb77ba58a877effb1eaac4245ee16ed2c44783bb665a56c8d640ae0c"
 }
