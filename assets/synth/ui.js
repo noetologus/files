@@ -608,6 +608,37 @@
     }
     $("#synth-preset").addEventListener("change", function (e) { loadPreset(e.target.value, state.node); });
     $("#synth-node").addEventListener("change", function (e) { state.node = e.target.value; loadPreset("atlas-energy", state.node); });
+    /* v32.5 SYNTH-TEX-01: the LaTeX (v14) channel — TeX -> IngestLatex -> bank.
+       Each line is a formula; the reported status names coverage and rejects. */
+    var texParse = $("#synth-tex-parse");
+    if (texParse) texParse.addEventListener("click", function () {
+      var box = $("#synth-tex"), statusEl = $("#synth-tex-status");
+      var raw = box ? box.value : "";
+      if (!raw.trim()) { if (statusEl) statusEl.textContent = "Paste a LaTeX formula first."; return; }
+      if (!U.IngestLatex) { if (statusEl) statusEl.textContent = "The LaTeX ingest module is not loaded."; return; }
+      var frags = [], dropped = [];
+      String(raw).split(/\r?\n/).forEach(function (line) {
+        if (!line.trim()) return;
+        frags = frags.concat(U.IngestLatex.toBankFragments(line));
+        U.IngestLatex.equations(line).forEach(function (e) {
+          if (["display-only", "rejected"].indexOf(e.status) >= 0) dropped.push(line.trim().slice(0, 30));
+        });
+      });
+      if (!frags.length) {
+        if (statusEl) statusEl.textContent = "No computable LaTeX formula (" + dropped.length + " dropped).";
+        return;
+      }
+      var bank = U.SynthesisBank.fromText("", { title: "LaTeX channel" });
+      bank = U.SynthesisBank.normalize({
+        schema: U.SynthesisBank.SCHEMA, title: bank.title,
+        symbols: bank.symbols || {}, equations: (bank.equations || []).concat(frags.filter(function (f) { return f.kind !== "constraint"; })),
+        constraints: (bank.constraints || []).concat(frags.filter(function (f) { return f.kind === "constraint"; })),
+        datasets: bank.datasets || [], provenance: { channel: "latex", fragments: frags.length }
+      });
+      loadBank(bank);
+      if (statusEl) statusEl.textContent = "LaTeX → bank · " + frags.length + " formula(s)" + (dropped.length ? " · " + dropped.length + " dropped" : "");
+      toast("LaTeX channel: " + frags.length + " formula(s) into the bank");
+    });
     $("#synth-parse").addEventListener("click", function () {
       try {
         var bank = parseTextarea($("#synth-text").value);

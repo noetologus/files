@@ -78,6 +78,15 @@
     </div>
     <label class="synth-label" for="synth-text">Fragments</label>
     <textarea id="synth-text" class="synth-text" spellcheck="false" maxlength="200000" aria-label="Equation bank fragments"></textarea>
+    <!-- v32.5 §SYNTH-TEX-01: a dedicated LaTeX (v14) input channel: TeX goes through
+         U.IngestLatex and lands in the bank as fragments (\eta, subscripts, sums). -->
+    <label class="synth-label" for="synth-tex">LaTeX formulas (v14 channel)</label>
+    <textarea id="synth-tex" class="synth-text synth-tex" spellcheck="false" maxlength="200000"
+      aria-label="LaTeX formulas" placeholder="\\eta = 0.92&#10;P_{total} = P_{a} + P_{b}"></textarea>
+    <div class="synth-actions">
+      <button class="btn ghost" id="synth-tex-parse" type="button">Parse LaTeX into bank</button>
+      <span class="synth-note" id="synth-tex-status" aria-live="polite"></span>
+    </div>
     <div class="synth-actions">
       <button class="btn primary" id="synth-parse">Parse bank</button>
       <button class="btn ghost" id="synth-reset">Load preset</button>
@@ -413,7 +422,7 @@
 <script src="assets/ui/handoff-panel.js?v=3d768d0310"></script>
 <script src="assets/solver/solver-handoff.js?v=bab073acba"></script>
 <script src="assets/tabs.js?v=44ea6a5be3"></script>
-<script src="assets/synth/ui.js?v=67e96c34ce"></script>
+<script src="assets/synth/ui.js?v=fe341e4d99"></script>
 <script src="assets/synth/kernel-ui.js?v=a727f3b39b"></script>
 <script src="assets/synth/atlas-system-ui.js?v=a52101930b"></script>
 <script src="assets/gaps/census.js?v=e96c3412e6"></script>
