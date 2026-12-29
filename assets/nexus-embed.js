@@ -1,25 +1,35 @@
-/* Mountable Nexus editor (v31 §3.1; v32.4 interactive engine).
+/* Mountable Nexus editor (v31 §3.1; v32.4 interactive engine; v32.5 industrial).
 
    Renders a materialized Nexus model into any container and reports edits. It
    never touches the journal: every gesture becomes an editEvent, the shell maps
    it through U.NexusEditMap and appends the op. That keeps the adapter contract
    testable and stops a UI gesture from mutating the IR directly.
 
-   v32.4: the canvas is an editor, not a picture. A node drags by its header
-   (travel under 3px is a select, never a `move` op), ports connect with two
-   clicks and a rubber-band line, a rejected connection shows its reason, edges
-   select and can be removed, Delete removes the selection, removing a component
-   emits its connection removals first (no dangling line is left behind), and
-   Tidy / zoom sit on the panel. */
+   v32.5:
+   - drag is 1:1 with the cursor at any zoom: the offset is taken from the
+     START position of the box, never from the already-moved one (that made the
+     node run ahead of the pointer by a growing factor);
+   - a light engineering canvas with a grid; white cards with a domain-coloured
+     header, the type, 1–2 engineering parameters with units;
+   - ports are coloured, labelled (.nx-port-label), inputs on the left edge,
+     outputs/bidirectional on the right, 24 px apart; the card grows with them;
+   - clicking a port arms it (pulsing ring + rubber band to the cursor), marks
+     every valid target port (green, larger) and dims the incompatible ones;
+   - edges are cubic Béziers in the domain colour with an arrow head and a
+     hover title; the Netcongestie overlay colours them by load fraction. */
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
   var doc = global.document;
   var NS = "http://www.w3.org/2000/svg";
-  var DRAG_PX = 3, NODE_W = 150, NODE_H = 62;
+  var DRAG_PX = 3, NODE_W = 190, NODE_H = 62;
+  var HEAD_H = 22, PORT_STEP = 24, PARAM_LINE = 13, PAD_TOP = 4;
   var VIEW_W = 820, VIEW_H = 460;
-  var state = { container: null, opts: null, model: null, pending: null, selected: null,
-    mounted: false, view: { x: 0, y: 0, w: VIEW_W, h: VIEW_H }, drag: null, note: null };
+  var DOMAIN_COLOR = { electrical: "#2563eb", heat: "#ea580c", fuel: "#d97706", gas: "#d97706", signal: "#7c3aed", storage: "#059669" };
+  var DOMAIN_SHORT = { electrical: "elec", heat: "heat", fuel: "fuel", signal: "signal" };
+  var state = { container: null, opts: null, model: null, pending: null, selected: null, suppressClick: false,
+    mounted: false, view: { x: 0, y: 0, w: VIEW_W, h: VIEW_H }, drag: null, note: null,
+    boxes: {}, lines: [], suppressClick: false };
 
   function svg(tag, attrs) {
     var n = doc.createElementNS(NS, tag);
@@ -37,6 +47,7 @@
     var p = (state.opts.presentation || {})[id];
     return p ? { x: p.x, y: p.y } : null;
   }
+  /* client pixels -> SVG viewBox units, 1:1 at any zoom */
   function boardPoint(board, ev) {
     var m = board.getScreenCTM && board.getScreenCTM();
     if (m && m.inverse) {
@@ -45,20 +56,18 @@
       var u = pt.matrixTransform(m.inverse());
       return { x: u.x, y: u.y };
     }
-    var r = board.getBoundingClientRect(), k = VIEW_W / (r.width || 1);
-    return { x: (ev.clientX - r.left) * k, y: (ev.clientY - r.top) * k };
+    var r = board.getBoundingClientRect(), k = state.view.w / (r.width || 1);
+    return { x: state.view.x + (ev.clientX - r.left) * k, y: state.view.y + (ev.clientY - r.top) * k };
   }
   function componentBox(c, i) {
     var p = pos(c.id);
-    return { x: p ? p.x : 40 + (i % 4) * 190, y: p ? p.y : 40 + Math.floor(i / 4) * 130 };
+    return { x: p ? p.x : 40 + (i % 4) * 210, y: p ? p.y : 40 + Math.floor(i / 4) * 150 };
   }
   function readOnly() { return !!(state.opts && state.opts.readOnly); }
   function emit(event) {
     if (readOnly()) { note("read-only view: edits are disabled here", true); return; }
     if (state.opts.onEdit) state.opts.onEdit(event);
   }
-  /* The note is state, not a DOM write: render() rebuilds the header, and a
-     message written into the old node vanished on the very next render. */
   function note(text, bad) {
     state.note = { text: String(text == null ? "" : text), bad: !!bad };
     var n = state.container && state.container.querySelector(".nx-embed-note");
@@ -78,14 +87,53 @@
   function portOf(c, portId) {
     return U.NexusOntology && c && U.NexusOntology.portOf ? U.NexusOntology.portOf(c, portId) : null;
   }
+  function domainColor(domain) { return DOMAIN_COLOR[domain] || "#2563eb"; }
+
+  /* The 1–2 parameters the card shows: number first, with its unit. */
+  function cardParams(c) {
+    var type = (U.NexusOntology && U.NexusOntology.types && U.NexusOntology.types[c.type]) || { params: {} };
+    var out = [];
+    Object.keys(type.params || {}).forEach(function (k) {
+      if (out.length >= 2) return;
+      var prm = type.params[k], v = c.params ? c.params[k] : null;
+      if (v == null || v === "" || prm.unit === "text") return;
+      var unit = prm.unit && prm.unit !== "p.u." ? " " + prm.unit : "";
+      out.push(String(prm.label || k).slice(0, 14) + ": " + String(v).slice(0, 8) + unit);
+    });
+    return out;
+  }
+  /* Card geometry: height grows with the port rows and the parameter lines. */
+  function nodeLayout(c, i) {
+    var box = componentBox(c, i);
+    var ports = U.NexusOntology ? U.NexusOntology.portsOf(c) : [];
+    var left = [], right = [];
+    ports.forEach(function (p) {
+      var side = (p.sign < 0 && p.kind !== "bus") ? "left" : "right";
+      (side === "left" ? left : right).push(p);
+    });
+    var params = cardParams(c);
+    var top = HEAD_H + 10 + params.length * PARAM_LINE;
+    var rows = Math.max(left.length, right.length, 1);
+    var h = top + rows * PORT_STEP + PAD_TOP;
+    var slot = {};
+    left.forEach(function (p, k) { slot[p.id] = { side: "left", cx: 6, cy: top + k * PORT_STEP + 8 }; });
+    right.forEach(function (p, k) { slot[p.id] = { side: "right", cx: NODE_W - 6, cy: top + k * PORT_STEP + 8 }; });
+    return { x: box.x, y: box.y, w: NODE_W, h: h, params: params, ports: ports, slot: slot };
+  }
+  function portPoint(cid, portId) {
+    var lay = state.layouts && state.layouts[cid];
+    if (!lay) return null;
+    var s = lay.slot[portId];
+    return s ? { x: lay.x + s.cx, y: lay.y + s.cy } : null;
+  }
   function fitView() {
     var model = state.model || { components: [] };
-    var boxes = (model.components || []).map(function (c, i) { return componentBox(c, i); });
-    if (!boxes.length) { state.view = { x: 0, y: 0, w: VIEW_W, h: VIEW_H }; return; }
-    var minX = Math.min.apply(null, boxes.map(function (b) { return b.x; }));
-    var minY = Math.min.apply(null, boxes.map(function (b) { return b.y; }));
-    var maxX = Math.max.apply(null, boxes.map(function (b) { return b.x + NODE_W; }));
-    var maxY = Math.max.apply(null, boxes.map(function (b) { return b.y + NODE_H + 16; }));
+    var lays = (model.components || []).map(function (c, i) { return nodeLayout(c, i); });
+    if (!lays.length) { state.view = { x: 0, y: 0, w: VIEW_W, h: VIEW_H }; return; }
+    var minX = Math.min.apply(null, lays.map(function (b) { return b.x; }));
+    var minY = Math.min.apply(null, lays.map(function (b) { return b.y; }));
+    var maxX = Math.max.apply(null, lays.map(function (b) { return b.x + b.w; }));
+    var maxY = Math.max.apply(null, lays.map(function (b) { return b.y + b.h; }));
     var pad = 30;
     state.view = { x: Math.max(0, minX - pad), y: Math.max(0, minY - pad),
       w: Math.max(200, maxX - minX + pad * 2), h: Math.max(160, maxY - minY + pad * 2) };
@@ -118,14 +166,14 @@
   function layerMoves(comps, depth) {
     var layers = {}, moves = [];
     comps.forEach(function (c) { var d = depth[c.id] || 0; (layers[d] = layers[d] || []).push(c); });
-    var rows = Math.max(1, Math.floor((VIEW_H - 20) / (NODE_H + 24)));
+    var rows = Math.max(1, Math.floor((VIEW_H - 20) / (NODE_H + 40)));
     var col = 0;
     Object.keys(layers).map(Number).sort(function (a, b) { return a - b; }).forEach(function (d, li) {
       if (li > 0) col++;
       layers[d].forEach(function (c, i) {
         if (i > 0 && i % rows === 0) col++;
-        moves.push({ id: c.id, x: Math.round(20 + col * (NODE_W + 40)),
-          y: Math.round(20 + (i % rows) * (NODE_H + 24)) });
+        moves.push({ id: c.id, x: Math.round(20 + col * (NODE_W + 50)),
+          y: Math.round(20 + (i % rows) * (NODE_H + 60)) });
       });
     });
     return moves;
@@ -175,7 +223,7 @@
     }
     if (!state.pending) {
       state.pending = { component: c.id, port: p.id };
-      note("port " + c.id + "." + p.id + " selected — click a matching port (same domain)");
+      note(portHint(c, p));
       render(); return;
     }
     var from = state.pending;
@@ -186,45 +234,68 @@
     note("connected " + from.component + "." + from.port + " → " + c.id + "." + p.id);
     render();
   }
+  function portHint(c, p) {
+    var dom = DOMAIN_SHORT[p.domain] || p.domain;
+    return "port " + c.id + "." + p.id + " (" + dom + ") selected — click a highlighted compatible port";
+  }
   function validateConnection(from, to) {
     if (!U.NexusEditMap || typeof U.NexusEditMap.validate !== "function") return null;
     var diags = U.NexusEditMap.validate(state.model, { kind: "add-connection", from: from, to: to }) || [];
     for (var i = 0; i < diags.length; i++) if (diags[i].severity === "error") return diags[i];
     return null;
   }
+  /* A port is a valid target when U.NexusEditMap.validate accepts the pair. */
   function compatible(c, p) {
     if (!state.pending) return false;
     if (state.pending.component === c.id && state.pending.port === p.id) return true;
-    var a = portOf(state.model.components.filter(function (x) { return x.id === state.pending.component; })[0], state.pending.port);
-    return !!(a && a.domain === p.domain);
+    return !validateConnection(state.pending, { component: c.id, port: p.id });
   }
-  function portCircle(c, p, g, pi) {
+  function portClass(p, pending, ok) {
+    var blocked = state.pending && !ok && !pending;
+    return "nx-port nx-domain-" + p.domain + (pending ? " pend" : "") + (ok && !pending ? " compat" : "") + (blocked ? " blocked" : "");
+  }
+  function portLabel(p, g, s, pending, ok) {
+    var blocked = state.pending && !ok && !pending;
+    var short = DOMAIN_SHORT[p.domain] || p.domain;
+    var lab = svg("text", { x: s.side === "left" ? s.cx + 12 : s.cx - 12, y: s.cy + 3,
+      "text-anchor": s.side === "left" ? "start" : "end",
+      class: "nx-port-label" + (pending ? " pend" : "") + (blocked ? " blocked" : "") });
+    lab.textContent = (p.label || p.id) + " (" + short + ")";
+    g.appendChild(lab);
+  }
+  function portElement(c, p, g, lay) {
+    var s = lay.slot[p.id];
+    if (!s) return;
     var pending = state.pending && state.pending.component === c.id && state.pending.port === p.id;
     var ok = compatible(c, p);
-    var cls = "nx-port" + (pending ? " pend" : "") + (ok && !pending ? " compat" : "");
-    var port = svg("circle", { cx: 14 + pi * 24, cy: 48, r: 6, class: cls, "data-comp": c.id, "data-port": p.id });
+    var port = svg("circle", { cx: s.cx, cy: s.cy, r: (pending || (ok && !pending)) ? 7 : 5,
+      class: portClass(p, pending, ok), "data-comp": c.id, "data-port": p.id });
     port.appendChild(svg("title")).textContent = p.id + " · " + p.domain + "/" + p.kind + (p.unit ? " · " + p.unit : "");
     port.addEventListener("click", function (ev) { portClick(ev, c, p); });
     g.appendChild(port);
+    portLabel(p, g, s, pending, ok);
   }
-  function attachDrag(g, c, box, board) {
+  function attachDrag(g, c, lay, board) {
     var drag = null;
     g.addEventListener("pointerdown", function (ev) {
       if (readOnly()) return;
       if (ev.button != null && ev.button !== 0) return;
       if (ev.target && ev.target.closest && ev.target.closest(".nx-port")) return;
       var pt = boardPoint(board, ev);
-      drag = { x: pt.x, y: pt.y, moved: false };
+      /* Remember the START of the box: computing the offset from the live
+         box made every step add the whole travel again (the node ran ahead of
+         the cursor 2.5–5x and the look was a jump). */
+      drag = { px: pt.x, py: pt.y, bx: lay.x, by: lay.y, moved: false };
       try { g.setPointerCapture(ev.pointerId); } catch (e) { /* no capture */ }
     });
     g.addEventListener("pointermove", function (ev) {
       if (!drag) return;
       var pt = boardPoint(board, ev);
-      if (!drag.moved && Math.abs(pt.x - drag.x) + Math.abs(pt.y - drag.y) < DRAG_PX) return;
+      if (!drag.moved && Math.abs(pt.x - drag.px) + Math.abs(pt.y - drag.py) < DRAG_PX) return;
       drag.moved = true;
-      var nx = Math.min(state.view.x + state.view.w - NODE_W, Math.max(state.view.x, pt.x - (drag.x - box.x)));
-      var ny = Math.min(state.view.y + state.view.h - NODE_H, Math.max(state.view.y, pt.y - (drag.y - box.y)));
-      box.x = nx; box.y = ny;
+      var nx = Math.min(state.view.x + state.view.w - lay.w, Math.max(state.view.x, drag.bx + (pt.x - drag.px)));
+      var ny = Math.min(state.view.y + state.view.h - lay.h, Math.max(state.view.y, drag.by + (pt.y - drag.py)));
+      lay.x = nx; lay.y = ny;
       g.setAttribute("transform", "translate(" + nx + "," + ny + ")");
       syncLines(c.id);
     });
@@ -234,18 +305,40 @@
       drag = null;
       if (!moved) return;                       /* a click, not a drag: no move op */
       state.suppressClick = true;
-      emit({ kind: "move", id: c.id, x: Math.round(box.x), y: Math.round(box.y) });
+      emit({ kind: "move", id: c.id, x: Math.round(lay.x), y: Math.round(lay.y) });
     });
     g.addEventListener("pointercancel", function () { drag = null; });
   }
+  /* Edge endpoints follow the port slot, not the card centre. */
   function syncLines(id) {
     (state.lines || []).forEach(function (rec) {
       if (rec.from !== id && rec.to !== id) return;
-      var a = state.boxes[rec.from], b = state.boxes[rec.to];
-      if (!a || !b) return;
-      rec.line.setAttribute("x1", a.x + NODE_W / 2); rec.line.setAttribute("y1", a.y + 48);
-      rec.line.setAttribute("x2", b.x + NODE_W / 2); rec.line.setAttribute("y2", b.y + 48);
+      placeEdge(rec);
     });
+  }
+  function placeEdge(rec) {
+    var a = portPoint(rec.from, rec.fromPort), b = portPoint(rec.to, rec.toPort);
+    if (!a || !b) return;
+    rec.a = a; rec.b = b;
+    rec.edge.setAttribute("d", curve(a, b));
+    if (rec.badge) {
+      rec.badge.setAttribute("x", (a.x + b.x) / 2);
+      rec.badge.setAttribute("y", (a.y + b.y) / 2 - 4);
+    }
+  }
+  function edgeMid(rec) {
+    return rec && rec.a && rec.b ? { x: (rec.a.x + rec.b.x) / 2, y: (rec.a.y + rec.b.y) / 2 } : { x: 0, y: 0 };
+  }
+  function curve(a, b) {
+    var dx = Math.abs(b.x - a.x), mx = Math.max(30, dx / 2);
+    var c1 = a.x + (b.x >= a.x ? mx : -mx), c2 = b.x - (b.x >= a.x ? mx : -mx);
+    return "M" + a.x + " " + a.y + " C" + c1 + " " + a.y + " " + c2 + " " + b.y + " " + b.x + " " + b.y;
+  }
+  function loadClass(frac) {
+    if (frac == null || !isFinite(frac)) return "";
+    if (frac > 0.95) return " nx-over";
+    if (frac >= 0.7) return " nx-warn";
+    return " nx-ok";
   }
   function buildHead() {
     var head = el("div", "nx-embed-head");
@@ -259,6 +352,7 @@
     [["Tidy graph", "tidy"], ["+", "zoom-in"], ["−", "zoom-out"], ["Fit", "zoom-fit"]].forEach(function (x) {
       var b = el("button", "wb-btn ghost", x[0]);
       b.type = "button"; b.setAttribute("data-nx-tool", x[1]); b.disabled = readOnly() && x[1] === "tidy";
+      if (x[1] === "tidy") b.setAttribute("data-action", "tidy-graph");
       b.addEventListener("click", function () {
         if (x[1] === "tidy") tidy();
         else if (x[1] === "zoom-in") zoomBy(0.8);
@@ -276,43 +370,68 @@
       b.type = "button"; b.setAttribute("data-nx-type", type); b.disabled = readOnly();
       b.addEventListener("click", function () {
         emit({ kind: "add-component", type: type,
-          x: 40 + (model.components.length % 4) * 190, y: 40 + Math.floor(model.components.length / 4) * 130 });
+          x: 40 + (model.components.length % 4) * 210, y: 40 + Math.floor(model.components.length / 4) * 150 });
       });
       palette.appendChild(b);
     });
     return palette;
   }
   function buildNode(c, i, index, board) {
-    var box = componentBox(c, i);
-    index[c.id] = box;
-    var g = svg("g", { class: "nx-node", "data-comp": c.id,
-      transform: "translate(" + box.x + "," + box.y + ")", tabindex: "0" });
-    g.appendChild(svg("rect", { width: NODE_W, height: NODE_H, rx: 8,
+    var lay = nodeLayout(c, i);
+    index[c.id] = lay;
+    var type = (U.NexusOntology && U.NexusOntology.types && U.NexusOntology.types[c.type]) || { label: c.type, color: "#2563eb" };
+    var dom = (lay.ports[0] && lay.ports[0].domain) || "electrical";
+    var accent = domainColor(dom);
+    var g = svg("g", { class: "nx-node", "data-comp": c.id, "data-type": c.type,
+      transform: "translate(" + lay.x + "," + lay.y + ")", tabindex: "0" });
+    g.appendChild(svg("rect", { width: lay.w, height: lay.h, rx: 8,
       class: "nx-node-box" + (state.selected === c.id ? " sel" : "") }));
-    var label = svg("text", { x: 10, y: 22, class: "nx-node-label" });
-    label.textContent = c.id + " · " + c.type;
-    g.appendChild(label);
-    var ports = U.NexusOntology ? U.NexusOntology.portsOf(c) : [];
-    ports.slice(0, 6).forEach(function (p, pi) { portCircle(c, p, g, pi); });
+    g.appendChild(svg("rect", { width: lay.w, height: HEAD_H, rx: 8, class: "nx-node-head-band",
+      "data-accent": accent, style: "fill:" + accent + ";opacity:.9" }));
+    var title = svg("text", { x: 10, y: 15, class: "nx-node-title" });
+    title.textContent = (c.label || c.id).slice(0, 18);
+    g.appendChild(title);
+    var sub = svg("text", { x: 10, y: HEAD_H + 11, class: "nx-node-type" });
+    sub.textContent = (c.type + " · " + c.id).slice(0, 24);
+    g.appendChild(sub);
+    lay.params.forEach(function (line, pi) {
+      var t = svg("text", { x: 10, y: HEAD_H + 23 + pi * PARAM_LINE, class: "nx-node-param" });
+      t.textContent = line.slice(0, 26);
+      g.appendChild(t);
+    });
+    lay.ports.forEach(function (p) { portElement(c, p, g, lay); });
     g.addEventListener("click", function (ev) {
       if (state.suppressClick) { state.suppressClick = false; return; }
       selectNode(ev, c.id);
     });
-    if (!readOnly()) attachDrag(g, c, box, board);
+    if (!readOnly()) attachDrag(g, c, lay, board);
     return g;
   }
   function buildEdges(board, index) {
     var lines = [];
+    var loads = state.opts.loads || {};
     (state.model.connections || []).forEach(function (c) {
-      var a = index[c.from && c.from.component], b = index[c.to && c.to.component];
-      if (!a || !b) return;
+      if (!c.from || !c.to || !index[c.from.component] || !index[c.to.component]) return;
       var sel = state.selected === "conn:" + c.id;
-      var line = svg("line", { x1: a.x + NODE_W / 2, y1: a.y + 48, x2: b.x + NODE_W / 2, y2: b.y + 48,
-        class: "nx-edge" + (sel ? " sel" : "") });
-      line.appendChild(svg("title")).textContent = c.id + " · " + (c.domain || "") + " · " + (c.kind || "flow");
-      line.addEventListener("click", function (ev) { selectEdge(ev, c.id); });
-      lines.push({ line: line, from: c.from.component, to: c.to.component });
-      board.appendChild(line);
+      var frac = loads[c.id] != null ? Number(loads[c.id]) : null;
+      var cls = "nx-edge nx-domain-" + (c.domain || "electrical") + (sel ? " sel" : "") + loadClass(frac);
+      var edge = svg("path", { class: cls, "data-conn": c.id, "data-domain": c.domain || "electrical" });
+      edge.appendChild(svg("title")).textContent = c.id + " · " + (c.domain || "") + " · " + (c.kind || "flow")
+        + (frac != null ? " · load " + Math.round(frac * 100) + "%" : "");
+      edge.addEventListener("click", function (ev) { selectEdge(ev, c.id); });
+      var rec = { edge: edge, id: c.id, from: c.from.component, fromPort: c.from.port,
+        to: c.to.component, toPort: c.to.port };
+      placeEdge(rec);
+      if (frac != null && frac > 0.95) {
+        var mid = edgeMid(rec);
+        var badge = svg("text", { class: "nx-edge-badge nx-badge-over", "text-anchor": "middle",
+          x: mid.x, y: mid.y - 4 });
+        badge.textContent = Math.round(frac * 100) + "%";
+        rec.badge = badge;
+        board.appendChild(badge);
+      }
+      lines.push(rec);
+      board.appendChild(edge);
     });
     return lines;
   }
@@ -336,11 +455,10 @@
     }
     return bar;
   }
-  function attachRubber(board, index) {
-    var box = index[state.pending.component];
-    if (!box) return;
-    var line = svg("line", { x1: box.x + NODE_W / 2, y1: box.y + 48, x2: box.x + NODE_W / 2, y2: box.y + 48,
-      class: "nx-edge nx-rubber" });
+  function attachRubber(board) {
+    var a = portPoint(state.pending.component, state.pending.port);
+    if (!a) return;
+    var line = svg("line", { x1: a.x, y1: a.y, x2: a.x, y2: a.y, class: "nx-rubber" });
     board.appendChild(line);
     board.addEventListener("pointermove", function (ev) {
       var pt = boardPoint(board, ev);
@@ -352,27 +470,27 @@
     if (!state.container) return;
     var model = state.model || { components: [], connections: [] };
     clear(state.container);
-    var opts = state.opts;
     state.container.appendChild(buildHead());
     state.container.appendChild(buildTools());
     state.container.appendChild(buildPalette(model));
     var v = state.view;
     var board = svg("svg", { viewBox: v.x + " " + v.y + " " + v.w + " " + v.h,
       class: "nx-embed-board", role: "img", "aria-label": "Nexus model canvas", tabindex: "0" });
-    board.appendChild(svg("rect", { x: v.x, y: v.y, width: v.w, height: v.h, fill: "transparent",
-      class: "nx-board-bg" }));
+    board.appendChild(svg("rect", { x: v.x, y: v.y, width: v.w, height: v.h, fill: "transparent", class: "nx-board-bg" }));
     board.addEventListener("click", function () { state.selected = null; state.pending = null; render(); });
     var index = {};
-    state.boxes = index;
-    model.components.forEach(function (c, i) { board.appendChild(buildNode(c, i, index, board)); });
-    state.lines = buildEdges(board, index);
-    /* Rubber-band line from the pending port to the cursor: without it the
-       "click a matching port" note was the only hint that a port was armed. */
-    if (state.pending) attachRubber(board, index);
+    state.layouts = index;
+    var nodes = model.components.map(function (c, i) { return buildNode(c, i, index, board); });
+    /* edges under the cards: a cubic path over a port stole the click */
+    var edgeLayer = svg("g", { class: "nx-edge-layer" });
+    state.lines = buildEdges(edgeLayer, index);
+    board.appendChild(edgeLayer);
+    nodes.forEach(function (g) { board.appendChild(g); });
+    if (state.pending) attachRubber(board);
     state.container.appendChild(board);
     state.container.appendChild(buildActions());
     board.addEventListener("keydown", function (ev) {
-      if (["Delete","Backspace"].includes(ev.key)) { ev.preventDefault(); removeSelected(); }
+      if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); removeSelected(); }
       else if (ev.key === "Escape") { state.pending = null; state.selected = null; render(); }
     });
     board.addEventListener("wheel", function (ev) {
@@ -383,13 +501,14 @@
 
   function mount(container, opts) {
     if (!container) return null;
-    state.container = container; state.opts = Object.assign({ readOnly: false, presentation: {}, palette: [] }, opts || {});
+    state.container = container; state.opts = Object.assign({ readOnly: false, presentation: {}, palette: [], loads: {} }, opts || {});
     state.model = state.opts.getModel ? state.opts.getModel() : null;
     state.mounted = true; state.pending = null; state.selected = null; state.note = null;
     container.classList.add("nx-embed");
     fitView();
     render();
-    return { setModel: setModel, setSelected: setSelected, setReadOnly: setReadOnly, destroy: destroy, render: render, tidy: tidy };
+    return { setModel: setModel, setSelected: setSelected, setReadOnly: setReadOnly, setLoads: setLoads,
+      destroy: destroy, render: render, tidy: tidy };
   }
   /* The presentation map is rebuilt by every materialization. Keeping the one
      captured at mount is why a dragged node snapped back to the grid: the move
@@ -399,9 +518,15 @@
     if (presentation) state.opts.presentation = presentation;
     if (state.mounted) { fitView(); render(); }
   }
+  /* Netcongestie overlay: connection id -> load fraction (0..1+, >0.95 is red). */
+  function setLoads(loads) {
+    state.opts.loads = loads || {};
+    if (state.mounted) render();
+  }
   function setSelected(id) { state.selected = id || null; if (state.mounted) render(); }
   function setReadOnly(flag) { if (!state.opts) return; state.opts.readOnly = !!flag; if (state.mounted) render(); }
   function destroy() { if (state.container) clear(state.container); state.container = null; state.opts = null; state.model = null; state.mounted = false; }
-  U.NexusEmbed = { mount: mount, setModel: setModel, setReadOnly: setReadOnly, destroy: destroy };
-  U.NexusEditor = { mount: mount, setModel: setModel, setSelected: setSelected, setReadOnly: setReadOnly, destroy: destroy };
+  U.NexusEmbed = { mount: mount, setModel: setModel, setReadOnly: setReadOnly, setLoads: setLoads, destroy: destroy };
+  U.NexusEditor = { mount: mount, setModel: setModel, setSelected: setSelected, setReadOnly: setReadOnly,
+    setLoads: setLoads, destroy: destroy };
 })(typeof window !== "undefined" ? window : globalThis);

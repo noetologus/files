@@ -194,7 +194,12 @@
     var raw = v.json;
     if (!raw || !String(raw).trim()) return { error: "JSON is empty." };
     var m;
-    try { m = JSON.parse(raw); } catch (e) { return { error: "JSON parse: " + e.message }; }
+    /* v32.5 (COMP-JSON-01): a pasted ModelSpec arrives inside ```json fences,
+       with trailing commas or cut at the token limit; clean it before saying
+       the JSON does not parse. */
+    try {
+      m = U.sanitizeAndRepairJson ? U.sanitizeAndRepairJson(raw) : JSON.parse(raw);
+    } catch (e) { return { error: "JSON parse: " + e.message }; }
     if (Array.isArray(m)) m = m[0];
     if (!m || typeof m !== "object") return { error: "JSON must be a ModelSpec object." };
     m.family = detectFamily(m);

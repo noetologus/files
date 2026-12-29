@@ -59,8 +59,26 @@
         S.project = p || S.project;
         S.gate = U.Gates.run(S.project);
         if (U.FirmNodes) { U.FirmNodes.upsert(S.project); U.FirmNodes.select(S.project.id); }
+        takeSolverReturn();
         render();
       });
+    }
+    /* v32.5 §2.1: a solution returned by the Solver becomes the Netcongestie
+       overlay on the Nexus canvas (edge load vs capacity). Consumed once. */
+    function takeSolverReturn() {
+      if (!U.SolverReturn || !U.SolverReturn.peek) return;
+      var doc = U.SolverReturn.peek();
+      if (!doc) return;
+      /* a solution for another project is not this project's overlay */
+      if (doc.projectId && doc.projectId !== S.project.id) return;
+      var res = U.SolverReturn.consume();
+      if (!res) return;
+      var mapped = U.SolverReturn.loads(S.gate.materialized.ir, res.values || {});
+      S.loads = mapped.loads || {};
+      if (S.nexus && S.nexus.setLoads) S.nexus.setLoads(S.loads);
+      var ids = Object.keys(S.loads);
+      var over = ids.filter(function (id) { return S.loads[id] > 0.95; }).length;
+      if (ids.length) status("solution overlay · " + ids.length + " edge(s)" + (over ? " · " + over + " over 95%" : ""), !!over);
     }
     function remember() {
       S.undo.push(JSON.parse(JSON.stringify(S.project)));
@@ -87,7 +105,7 @@
       doc.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
     }
-    function panelList() { return [ui.add, ui.agg, ui.fork, ui.iface, ui.diff, ui.atlas].filter(Boolean); }
+    function panelList() { return [ui.add, ui.agg, ui.fork, ui.iface, ui.diff, ui.atlas, ui.report].filter(Boolean); }
     function openModal(panel) {
       panelList().forEach(function (p) { p.hidden = p !== panel; });
       if (ui.modal) ui.modal.hidden = false;
@@ -174,7 +192,11 @@
       projectWrap.appendChild(ui.project); head.appendChild(projectWrap);
       head.appendChild(button("Load from Atlas", "atlas-open"));
       head.appendChild(button("Rename", "rename-project"));
-      head.appendChild(button("Delete", "delete-project", "ghost"));
+      /* v32.5 §4.3 (WB-UX-01): the bare "Delete" next to the Project select was
+         one click from deleting the whole project; the label names the object. */
+      var del = button("Delete project", "delete-project", "ghost");
+      del.setAttribute("data-testid", "delete-project");
+      head.appendChild(del);
 
       var branchWrap = el("label", "wb-field");
       branchWrap.appendChild(el("span", null, "Branch"));
@@ -192,6 +214,7 @@
       }
       head.appendChild(button("Commit", "commit", "primary"));
       head.appendChild(button("Export", "export"));
+      head.appendChild(button("Export CIM JSON-LD", "export-cim"));
       head.appendChild(button("Report", "report"));
       head.appendChild(button("Certificate", "certificate"));
       head.appendChild(button("Fork", "fork-open"));
@@ -269,6 +292,11 @@
       ui.atlas = el("section", "wb-panel wb-add wb-atlas");
       ui.atlas.hidden = true;
       ui.modalBody.appendChild(ui.atlas);
+      /* v32.5 §4.3: Report opens a preview (Copy / Print / Download) instead of
+         silently downloading a file nobody saw. */
+      ui.report = el("section", "wb-panel wb-add wb-report");
+      ui.report.hidden = true;
+      ui.modalBody.appendChild(ui.report);
       root.appendChild(wrap);
 
       root.addEventListener("click", onClick);
@@ -379,13 +407,15 @@
           onSelect: function (id) { S.nexusSelected = id; renderInspector(); },
           readOnly: readOnly,
           palette: palette,
-          presentation: S.gate.materialized.presentation || {}
+          presentation: S.gate.materialized.presentation || {},
+          loads: S.loads || {}
         });
       } else {
         S.nexus.setReadOnly(readOnly);
         /* Every materialization rebuilds presentation, so hand the live map over:
            a snapshot taken at mount is what made a dragged node snap back. */
         S.nexus.setModel(S.gate.materialized.ir, S.gate.materialized.presentation || {});
+        if (S.nexus.setLoads) S.nexus.setLoads(S.loads || {});
       }
     }
 
@@ -512,7 +542,13 @@
       if (!task) return;
       var raw = (S.llm && S.llm.answer) || "";
       var answer = null;
-      try { answer = JSON.parse(raw); } catch (e) { answer = null; }
+      /* v32.5 §3.1: a pasted LLM answer arrives with fences/comments and is
+         often cut at the token limit; repair before refusing it. */
+      if (U.sanitizeAndRepairJson && String(raw).trim()) {
+        try { answer = U.sanitizeAndRepairJson(raw); } catch (e) { answer = null; }
+      } else {
+        try { answer = JSON.parse(raw); } catch (e) { answer = null; }
+      }
       if (!answer) { status("LQ-SCHEMA · the answer is not JSON", true); return; }
       S.llm.result = U.LLMQuality.pipeline(answer, S.project, { taskId: task.taskId });
       var r = S.llm.result;
@@ -554,8 +590,10 @@
       var reader = new FileReader();
       reader.onload = function () {
         var parsed;
-        try { parsed = JSON.parse(String(reader.result)); }
-        catch (e) { llmStatus("import: not JSON"); return; }
+        try {
+          parsed = U.sanitizeAndRepairJson ? U.sanitizeAndRepairJson(String(reader.result))
+            : JSON.parse(String(reader.result));
+        } catch (e) { llmStatus("import: not JSON"); return; }
         var result = U.LLMConnections.importDoc(parsed, global.localStorage);
         llmStatus(result.ok ? "imported " + result.applied.join(", ") : "import refused: " + result.code);
         renderLLM();
@@ -583,7 +621,7 @@
       if (U.MathesisLLM) return Promise.resolve(U.MathesisLLM);
       return new Promise(function (resolve) {
         var s = doc.createElement("script");
-        s.src = "assets/mathesis/llm-client.js?v=cc3422fe38";
+        s.src = "assets/mathesis/llm-client.js?v=eaa37f1a35";
         s.onload = function () { resolve(U.MathesisLLM || null); };
         s.onerror = function () { resolve(null); };
         doc.head.appendChild(s);
@@ -1584,6 +1622,51 @@
       status("stand opened · " + Object.keys(spec.exprs).length + " series from " + S.project.title);
     }
 
+    /* v32.5 §4.3: the engineering dossier as a preview with three actions. */
+    function reportMarkdown() {
+      return U.Report ? U.Report.markdown(S.project, S.gate) : "";
+    }
+    function renderReport() {
+      if (!ui.report) return;
+      clear(ui.report);
+      var head = el("div", "wb-panel-head");
+      head.appendChild(el("span", "wb-eyebrow", "ENGINEERING DOSSIER"));
+      var close = el("button", "wb-btn ghost", "Close"); close.type = "button"; close.setAttribute("data-action", "close-report");
+      head.appendChild(close);
+      ui.report.appendChild(head);
+      var md = reportMarkdown();
+      var digest = U.Hash ? U.Hash.sha256Hex(md) : "";
+      ui.report.appendChild(el("p", "wb-meta", "sha256:" + digest + " · " + md.split(/\n/).length + " line(s)"));
+      var pre = el("pre", "wb-report-body"); pre.textContent = md;
+      ui.report.appendChild(pre);
+      var bar = el("div", "wb-actions");
+      var copy = el("button", "wb-btn", "Copy Markdown"); copy.type = "button"; copy.setAttribute("data-action", "copy-report");
+      var print = el("button", "wb-btn", "Print / Save PDF"); print.type = "button"; print.setAttribute("data-action", "print-report");
+      var dl = el("button", "wb-btn primary", "Download .md"); dl.type = "button"; dl.setAttribute("data-action", "download-report");
+      bar.appendChild(copy); bar.appendChild(print); bar.appendChild(dl);
+      ui.report.appendChild(bar);
+    }
+    function openReportModal() { renderReport(); openModal(ui.report); }
+    function copyReportMarkdown() {
+      var md = reportMarkdown();
+      if (global.navigator && global.navigator.clipboard && global.navigator.clipboard.writeText) {
+        global.navigator.clipboard.writeText(md).then(function () { status("report copied"); },
+          function () { status("clipboard refused", true); });
+      } else { status("clipboard is unavailable", true); }
+    }
+    function printReport() {
+      if (!global.open || !ui.report) { status("printing is unavailable", true); return; }
+      var pre = ui.report.querySelector(".wb-report-body");
+      if (!pre) return;
+      var w = global.open("", "_blank");
+      if (!w) { status("popup blocked", true); return; }
+      w.document.write("<pre style='font:12px/1.5 monospace;white-space:pre-wrap'>" +
+        String(pre.textContent).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }) + "</pre>");
+      w.document.close();
+      w.focus();
+      w.print();
+    }
+
     function renameProject() {
       var next = global.prompt("Rename firm node", S.project.title);
       if (next == null) return;
@@ -1684,8 +1767,14 @@
         exportProject();
       }
       else if (action === "report") {
-        download(S.project.id + ".report.md", U.Report.markdown(S.project, S.gate), "text/markdown");
-        status("report ready");
+        openReportModal();
+      }
+      else if (action === "export-cim") {
+        if (!U.NexusCim) { status("CIM exporter is not loaded", true); return true; }
+        download(S.project.id + ".cim.jsonld", U.NexusCim.toText(S.gate.materialized.ir, {
+          projectId: S.project.id, title: S.project.title }), "application/ld+json");
+        status("CIM JSON-LD exported · " + (S.gate.materialized.ir.components || []).length + " nodes");
+        return true;
       }
       else if (action === "certificate") {
         download(S.project.id + ".certificate.json", U.Report.json(S.project, S.gate));
@@ -1817,6 +1906,7 @@
       else if (action === "zoom-out") { zoomCenter(1 / 1.2); return true; }
       else if (action === "zoom-reset") return zoomReset();
       else if (action === "zoom-fit") return zoomFit();
+      else if (action === "tidy-graph") { if (S.nexus && S.nexus.tidy) S.nexus.tidy(); return true; }
       else if (action === "select") { S.selected = t.getAttribute("data-target"); renderCanvas(); renderInspector(); return true; }
       return false;
     }
@@ -1852,6 +1942,14 @@
     /* onClick group: llm. Split out of the dispatcher so each function
        stays under the 15-decision cap; the branch order is the original. */
     function actionLlm(action, t) {
+      if (action === "close-report") { closeModal(); return; }
+      if (action === "copy-report") { copyReportMarkdown(); return; }
+      if (action === "print-report") { printReport(); return; }
+      if (action === "download-report") {
+        download(S.project.id + ".report.md", reportMarkdown(), "text/markdown");
+        status("report downloaded");
+        return;
+      }
       if (action === "llm-test") { testLLM(t.getAttribute("data-llm-test")); return; }
       else if (action === "llm-setup") { openLLMSetup(); return; }
       else if (action === "llm-setup-save") { saveLLMSetup(); return; }

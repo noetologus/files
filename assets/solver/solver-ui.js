@@ -791,6 +791,7 @@
       a.href = URL.createObjectURL(blob); a.download = "u3ve-solver-report.md"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     });
+    if ($("solver-return-workbench")) $("solver-return-workbench").addEventListener("click", returnToWorkbench);
     if ($("solver-return")) $("solver-return").addEventListener("click", function () {
       if (!state.result) { setStatus("run the solver before returning a result", "warn"); return; }
       if (!U.Handoff) { setStatus("handoff layer is not loaded", "error"); return; }
@@ -823,6 +824,29 @@
       refreshTask();
     });
     global.addEventListener("resize", function () { if (state.result) drawChart(); });
+  }
+
+  /* v32.5 §2.1 (SOLV-OUT-01): push the solved flows back to the Workbench so
+     the graph can paint the Netcongestie overlay. Same local slot pattern as
+     every other handoff; the project id comes from the envelope Workbench
+     offered (meta.projectId) or from the last workbench handoff journal. */
+  function returnUrl(meta) {
+    return "workbench.html?from=solver&return=1" + (meta.projectId ? "&project=" + encodeURIComponent(meta.projectId) : "");
+  }
+  function returnToWorkbench() {
+    if (!state.result || !state.problem) { setStatus("run the solver before returning a result", "warn"); return; }
+    if (!U.SolverReturn || !U.SolverCore || !U.SolverCore.valuesOf) { setStatus("return channel is not loaded", "error"); return; }
+    var values = U.SolverCore.valuesOf(state.problem, state.result);
+    if (!Object.keys(values).length) { setStatus("the result carries no values to return", "warn"); return; }
+    var meta = (state.incoming && state.incoming.meta) || {};
+    var offered = U.SolverReturn.offer({
+      projectId: meta.projectId || null, project: meta.project || meta.title || null,
+      values: values, mode: state.mode, status: state.result.status,
+      text: $("solver-text") ? $("solver-text").value : ""
+    });
+    if (!offered.ok) { setStatus("return refused: " + (offered.message || "storage"), "error"); return; }
+    setStatus("solution returned to Workbench · " + Object.keys(values).length + " value(s)", "ok");
+    location.href = returnUrl(meta);
   }
 
   function run() { parseAndRun(); }

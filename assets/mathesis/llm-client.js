@@ -940,6 +940,14 @@
 
   function parseJson(text) {
     var raw = str(text);
+    /* v32.5 §3.1: an LLM answer is not a JSON document — fences, comments,
+       trailing commas, raw newlines and a half-written last element after a
+       token-limit cut. U.sanitizeAndRepairJson cleans and closes it; the
+       object keeps _repaired:true when the tail had to be closed. */
+    if (U.sanitizeAndRepairJson) {
+      try { return { ok: true, value: U.sanitizeAndRepairJson(raw) }; }
+      catch (e) { /* fall through to the plain path with its own message */ }
+    }
     var fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
     if (fence) raw = fence[1];
     var start = raw.indexOf("{"), end = raw.lastIndexOf("}");

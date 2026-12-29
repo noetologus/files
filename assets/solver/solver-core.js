@@ -1780,11 +1780,36 @@
     return Promise.resolve(run(problem, opts));
   }
 
+  /* v32.5 §2.1: the values a solution carries, for a return to Workbench.
+     Solve/optimize/analyze already hold values/solutions; simulate holds the
+     final row of the state series, so the algebraic outputs are derived here
+     from the bank (explicit order) at that last point. */
+  function valuesOf(problem, result) {
+    if (!result) return {};
+    if (result.values && Object.keys(result.values).length) return Object.assign({}, result.values);
+    if (result.solution && result.solution.values) return Object.assign({}, result.solution.values);
+    if (result.mode === "simulate" && result.states && result.series) {
+      var scope = symbolScope(problem.bank);
+      var states = result.states;
+      states.forEach(function (st) {
+        var arr = result.series[st];
+        if (arr && arr.length) scope[st] = arr[arr.length - 1];
+      });
+      if (result.times && result.times.length) scope.t = result.times[result.times.length - 1];
+      try {
+        var analysis = U.SynthesisBank.analyze(problem.bank);
+        evalExplicit(analysis, scope);
+      } catch (e) { /* derived values stay partial rather than invented */ }
+      return scope;
+    }
+    return {};
+  }
+
   U.SolverCore = {
     PROBLEM_SCHEMA: PROBLEM_SCHEMA, SOLUTION_SCHEMA: SOLUTION_SCHEMA,
     parseProblem: parseProblem, run: run, runAsync: runAsync, solve: solve, optimize: optimize,
     simulate: simulate, estimate: estimate, analyze: analyze, explore: explore, landscape: landscape,
     certificate: certificate, verify: verify, compare: compare, enforceIntegrality: enforceIntegrality,
-    constraintReport: constraintReport, version: "u3ve.solver/1.1"
+    constraintReport: constraintReport, valuesOf: valuesOf, version: "u3ve.solver/1.1"
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -49,7 +49,7 @@
     },
     {
       "file": "assets/mathesis/llm-client.js",
-      "line": 1436,
+      "line": 1444,
       "name": "artifactsFor",
       "complexity": 68,
       "lines": 71

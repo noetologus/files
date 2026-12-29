@@ -139,17 +139,43 @@
 .nx-embed-note { font-size: 12px; opacity: .75; }
 .nx-embed-note.bad { color: #ff7aa2; }
 .nx-embed-palette { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
-.nx-embed-board { width: 100%; height: auto; background: rgba(0,0,0,.18); border-radius: 10px; }
+/* v32.5 §1.2: a light engineering canvas with a grid, white cards with a
+   domain-coloured header band, labelled coloured ports, cubic edges with the
+   Netcongestie overlay (green / amber / red by load fraction). */
+.nx-embed-board { width: 100%; height: auto; border-radius: 10px; border: 1px solid #cbd5e1;
+  background-color: #f8fafc;
+  background-image: linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px);
+  background-size: 20px 20px; }
 .nx-node { cursor: grab; }
-.nx-node-box { fill: rgba(255,255,255,.05); stroke: rgba(255,255,255,.25); }
-.nx-node-box.sel { stroke: #5ef2ff; stroke-width: 2; }
-.nx-node-label { fill: currentColor; font-size: 12px; }
-.nx-port { fill: #0b1a24; stroke: #5ef2ff; stroke-width: 1.5; cursor: pointer; }
-.nx-port.pend { fill: #5ef2ff; }
-.nx-port.compat { stroke: #3ddc97; stroke-width: 2.5; }
-.nx-edge { stroke: rgba(255,255,255,.45); stroke-width: 2; cursor: pointer; }
-.nx-edge.sel { stroke: #ffb15c; stroke-width: 3; }
-.nx-rubber { stroke-dasharray: 5 4; stroke: #5ef2ff; pointer-events: none; }
+.nx-node-box { fill: #ffffff; stroke: #94a3b8; stroke-width: 1; }
+.nx-node-box.sel { stroke: #2563eb; stroke-width: 2; }
+.nx-node-head-band { fill: #2563eb; }
+.nx-node-title { fill: #ffffff; font-size: 12px; font-weight: 600; }
+.nx-node-type { fill: #64748b; font-size: 10px; }
+.nx-node-param { fill: #334155; font-size: 10px; font-family: var(--mono, monospace); }
+.nx-port { fill: #ffffff; stroke-width: 2; cursor: pointer; }
+.nx-port.pend { fill: #facc15; stroke: #b45309; animation: nxPulse 1s infinite; }
+.nx-port.compat { stroke: #16a34a !important; stroke-width: 3; }
+.nx-port.blocked { opacity: .25; cursor: not-allowed; }
+.nx-port-label { font-size: 10px; fill: #334155; font-family: var(--mono, monospace); pointer-events: none; }
+.nx-port-label.pend { fill: #b45309; font-weight: 600; }
+.nx-port-label.blocked { opacity: .25; }
+.nx-domain-electrical { stroke: #2563eb; fill: #2563eb; }
+.nx-domain-heat { stroke: #ea580c; fill: #ea580c; }
+.nx-domain-fuel, .nx-domain-gas { stroke: #d97706; fill: #d97706; }
+.nx-domain-signal { stroke: #7c3aed; fill: #7c3aed; }
+.nx-port.nx-domain-electrical, .nx-port.nx-domain-heat, .nx-port.nx-domain-fuel, .nx-port.nx-domain-gas, .nx-port.nx-domain-signal { fill: #ffffff; }
+@keyframes nxPulse { 0% { stroke-width: 2; } 50% { stroke-width: 5; } 100% { stroke-width: 2; } }
+.nx-edge { fill: none; stroke-width: 2; cursor: pointer; }
+.nx-edge.nx-domain-electrical { stroke: #2563eb; }
+.nx-edge.nx-domain-heat { stroke: #ea580c; }
+.nx-edge.nx-domain-fuel, .nx-edge.nx-domain-gas { stroke: #d97706; }
+.nx-edge.nx-domain-signal { stroke: #7c3aed; }
+.nx-edge.sel { stroke-width: 3; }
+.nx-edge.nx-warn { stroke: #d97706; stroke-dasharray: 6 3; }
+.nx-edge.nx-over { stroke: #dc2626; stroke-width: 3.5; }
+.nx-edge-badge { font-size: 11px; font-weight: 700; fill: #dc2626; }
+.nx-rubber { stroke-dasharray: 5 4; stroke: #2563eb; pointer-events: none; }
 .nx-embed-tools { display: flex; gap: 6px; margin: 6px 0 0; }
 .wb-param-input { width: 8.5em; font: inherit; padding: 2px 5px; }
 .wb-param-unit { opacity: .65; margin-left: 4px; }

@@ -1,7 +1,7 @@
 {
   "schema": "u3ve.release-proof/1.0",
-  "at": "2026-12-29T08:52:18.269Z",
-  "commit": "faec7446604953ec8af7ed87e1dc58916bcb118d",
+  "at": "2026-12-29T13:19:42.409Z",
+  "commit": "64fdb02bcb0be26d7ee9adf2e1f7efc4f6a1ea9a",
   "distHash": "20ddf85254e8ea9fe8314278b73a51970250576aa403c43967511c051903eb56",
   "allGreen": true,
   "checks": [
@@ -14,7 +14,7 @@
     {
       "name": "gates-report-fresh",
       "status": "PASS",
-      "detail": "report 2026-12-29T08:40:33.968582+00:00 vs newest source 2026-12-29T07:37:16.876Z",
+      "detail": "report 2026-12-29T13:13:25.918717+00:00 vs newest source 2026-12-29T12:06:26.283Z",
       "code": null
     },
     {
@@ -74,7 +74,7 @@
     {
       "name": "checkpoint",
       "status": "PASS",
-      "detail": "CHECKPOINT PASSED · faec744 on feat/v32.3-finish",
+      "detail": "CHECKPOINT PASSED · 64fdb02 on feat/v32.3-finish",
       "code": null
     }
   ],
@@ -83,5 +83,5 @@
     "actionable": 1,
     "buttons": 1
   },
-  "token": "f81ced13853a98cf564bf8be26e1767e4be8acfd2f3b86a1c000a8f72df44c90"
+  "token": "6c4805d916c1ed30c4d790b8f1006a2b8584dba4b71fde015937a1e971ca3784"
 }

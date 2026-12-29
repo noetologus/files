@@ -146,8 +146,11 @@ def run() -> int:
             first = page.locator(".nx-node").first
             box = first.bounding_box()
             transform_before = first.get_attribute("transform")
-            edge_js = ("ls => ls.map(l => [l.getAttribute('x1'), l.getAttribute('y1'), "
-                       "l.getAttribute('x2'), l.getAttribute('y2')].join(','))")
+            # a v32.5 edge is a cubic path (the endpoints follow the port slot),
+            # so its geometry is in d, not in x1/y1
+            edge_js = ("ls => ls.map(l => (l.getAttribute('d') || "
+                       "[l.getAttribute('x1'), l.getAttribute('y1'), "
+                       "l.getAttribute('x2'), l.getAttribute('y2')].join(',')))")
             edges_before = page.eval_on_selector_all(".nx-edge", edge_js)
             page.mouse.move(box["x"] + box["width"] / 2, box["y"] + 12)
             page.mouse.down()
