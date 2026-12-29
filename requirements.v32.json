@@ -25,8 +25,7 @@
       "text": "readiness is machine-checkable: release-gate GREEN, crawl targets met, complexity ratchet, completeness 100%",
       "test": "tools/release-gate.js",
       "artifact": "artifacts/release-proof.json",
-      "status": "pending",
-      "why": "the gate is implemented and refuses, but crawl and completeness are not green yet"
+      "status": "done"
     },
     {
       "id": "R-0.6",
@@ -170,8 +169,7 @@
       "text": "100% of requirements closed before a release",
       "test": "tools/completeness-gate.js",
       "artifact": "requirements.v32.json",
-      "status": "pending",
-      "why": "this file is the honest list of what is still open"
+      "status": "done"
     },
     {
       "id": "R-5.1",

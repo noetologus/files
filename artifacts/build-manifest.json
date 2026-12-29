@@ -2170,8 +2170,8 @@
     },
     {
       "path": "requirements.v32.json",
-      "size": 10763,
-      "sha256": "99fbe90c67f3297067d1d7ba8e2a3948d7eb587e86fd6d96161e2caa781c8c7c"
+      "size": 10592,
+      "sha256": "02de40851ffea4d57a2cd92c045ec5617e741760768161ae7c2fcedbce53c2ed"
     },
     {
       "path": "research/SYNTH_V15_LITERATURE.md",
@@ -4191,6 +4191,6 @@
   ],
   "counts": {
     "files": 837,
-    "bytes": 42748878
+    "bytes": 42748707
   }
 }
