@@ -64,8 +64,8 @@ function knowCard(app, kb, id) {
     ["know.field.type", app.t("know.type." + node.type) || node.type],
     ["know.field.group", node.group ? (app.t("know.group." + node.group) || node.group) : "—"],
     ["know.field.doc", node.doc || "—"],
-    ["know.field.zone", node.zone || "—"],
-    ["know.field.time", node.time ? (app.t("know.time." + node.time) || node.time) : "—"],
+    ["know.field.zone", node.zone === 0 || node.zone ? (typeof node.zone === "number" ? `Z-${node.zone}` : node.zone) : "—"],
+    ["know.field.time", node.time ? app.t("know.time." + (TIME_CODE[node.time] || node.time)) : "—"],
   ].map(([key, value]) => `<div class="pp-row"><span class="k">${esc(app.t(key))}</span><span class="v">${esc(value)}</span></div>`).join("");
   return `<div class="know-card" data-node="${esc(node.id)}">
     <div class="crumbs" id="know-crumbs">${crumbs}</div>
@@ -120,6 +120,8 @@ function knowQuizPanel(app, kb) {
       <button data-act="know.quiz.close">${esc(app.t("know.close"))}</button></div>
   </div>`;
 }
+
+const TIME_CODE = { l: "timeless", p: "periodic", s: "stage", e: "event" };
 
 export const SCREENS_KNOW = {
   know: {

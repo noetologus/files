@@ -109,7 +109,8 @@ def main() -> int:
         check("офлайн: загрузка из file://", c_offline_file)
 
         def c_screens():
-            screens = ["home", "library", "import", "workbench", "extraction", "mapping", "validation", "diff", "export", "settings", "help"]
+            screens = page.evaluate("() => Object.keys(window.__atlas.SCREENS || {})")
+            assert len(screens) >= 13, f"экранов {len(screens)}"
             for screen in screens:
                 page.evaluate(f"window.__atlas.go('{screen}')")
                 page.wait_for_timeout(120)
@@ -118,7 +119,7 @@ def main() -> int:
                 text = page.inner_text("#screen")
                 assert len(text.strip()) > 20, f"{screen}: пустой экран"
                 raw = page.evaluate("""() => {
-                  const prefixes = ['screen.','label.','action.','view.','kind.','severity.','val.','pp.','bottom.','status.','toast.','msg.','tour.','exp.','set.','hp.','wb.','ex.','map.','diff.','import.','library.','home.','diag.','test.','palette.','search.','nav.','model.','catalog.'];
+                  const prefixes = ['screen.','label.','action.','view.','kind.','severity.','val.','pp.','bottom.','status.','toast.','msg.','tour.','exp.','set.','hp.','wb.','ex.','map.','diff.','import.','library.','home.','diag.','test.','palette.','search.','nav.','model.','catalog.','know.','registry.','src.'];
                   const dict = window.__i18n ? window.__i18n.ru : {};
                   const bad = [];
                   const walker = document.createTreeWalker(document.getElementById('screen'), NodeFilter.SHOW_TEXT);
@@ -418,7 +419,7 @@ def main() -> int:
         check("клавиатура", c_keyboard)
 
         def c_library_click():
-            page.evaluate("window.__atlas.go('home')")
+            page.evaluate("window.__atlas.state.quizOpen = false; window.__atlas.go('home')")
             page.wait_for_timeout(200)
             page.click('[data-act="model.new"]')
             page.wait_for_timeout(400)
@@ -731,7 +732,7 @@ def main() -> int:
               app.installPack('org');
             }""")
             page.wait_for_timeout(1200)
-            page.evaluate("window.__atlas.go('home')")
+            page.evaluate("window.__atlas.state.quizOpen = false; window.__atlas.go('home')")
             page.wait_for_timeout(500)
             cards = page.evaluate("() => [...document.querySelectorAll('[data-act=\"home.model.open\"]')].map((b) => b.dataset.iri)")
             assert len(cards) >= 2, f"карточек моделей {len(cards)}"
@@ -826,7 +827,7 @@ def main() -> int:
             expect = {"1": "элемент", "2": "элемента", "5": "элементов", "11": "элементов", "21": "элемент", "112": "элементов"}
             assert forms["ru"] == expect, f"склонения ru: {forms['ru']}"
             assert forms["en"] == ["element", "elements", "elements"], f"склонения en: {forms['en']}"
-            page.evaluate("window.__atlas.go('home')")
+            page.evaluate("window.__atlas.state.quizOpen = false; window.__atlas.go('home')")
             page.wait_for_timeout(400)
             kpi = page.evaluate("() => [...document.querySelectorAll('.kpi')].map((el) => el.innerText.replace(/\\n/g, ' '))")
             assert not any("1 моделей" in item or "2 моделей" in item for item in kpi), f"плохие KPI: {kpi}"
@@ -1071,6 +1072,34 @@ ex:подписан a owl:ObjectProperty ; rdfs:label "подписан"@ru ; rd
             assert state["nodes"] >= 35782 and state["rows"] >= 5, state
             return f"file://: {state['nodes']} узлов, строк {state['rows']}"
         check("атлас знаний: работает из file:// без сети", c_know_offline)
+
+
+        def c_selfcheck_atlas():
+            result = page.evaluate("""() => {
+              const run = window.__atlas.runSelfCheck();
+              return { passed: run.passed, total: run.items.length, failed: run.failed,
+                bad: run.items.filter((item) => !item.ok).map((item) => item.name + ": " + item.detail) };
+            }""")
+            assert result["failed"] == 0, result["bad"]
+            assert result["total"] >= 12, f"проверок {result['total']}"
+            return f"самопроверка {result['passed']}/{result['total']}"
+        check("самопроверка: атлас, источники и реестр", c_selfcheck_atlas)
+
+        def c_global_to_atlas():
+            page.evaluate("window.__atlas.state.quizOpen = false; window.__atlas.go('home')")
+            page.fill("#global-search", "закалк")
+            page.press("#global-search", "Enter")
+            page.wait_for_timeout(900)
+            state = page.evaluate("""() => ({
+              screen: window.__atlas.state.screen,
+              id: window.__atlas.state.knowId,
+              title: (document.querySelector('#know-title') || {}).textContent || '',
+            })""")
+            assert state["screen"] == "know", state
+            assert state["id"], "узел не выбран"
+            assert "закал" in state["title"].lower(), state["title"]
+            return f"поиск в шапке открыл «{state['title'][:40]}»"
+        check("глобальный поиск: третий шаг — атлас знаний", c_global_to_atlas)
 
         browser.close()
 

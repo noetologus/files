@@ -7,6 +7,7 @@ import { parseRdf, toTurtle } from "./20_rdf.js";
 import { validate } from "./60_validate.js";
 import { buildIndex, searchIndex } from "./75_search.js";
 import { missingKeys } from "./80_i18n.js";
+import { knowSearch, knowStats, quizAnswerIsRight, sanitizeHtml } from "./86_knowledge.js";
 
 const SAMPLE = `@prefix ex: <http://example.org/atlas#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -103,6 +104,38 @@ App.prototype.runSelfCheck = function runSelfCheck() {
     const key = (layout) => hash32(Object.entries(layout.positions).map(([iri, point]) => `${iri}:${Math.round(point.x)}:${Math.round(point.y)}`).join("|"));
     assert(key(first) === key(second), "раскладка не детерминирована");
     return `${first.nodes.length} узлов`;
+  });
+
+  check("атлас знаний: данные и связи", () => {
+    const kb = this.knowledge();
+    assert(kb, "данные атласа не загрузились");
+    const stats = knowStats(kb);
+    assert(stats.nodes >= 35782, `узлов ${stats.nodes}`);
+    assert(stats.links >= 8352, `связей ${stats.links}`);
+    assert(stats.quiz >= 2330, `вопросов ${stats.quiz}`);
+    assert(stats.roots === 1, `корней ${stats.roots}`);
+    return `${stats.nodes} узлов, ${stats.links} связей, ${stats.quiz} вопросов`;
+  });
+
+  check("атлас знаний: поиск и санитайз", () => {
+    const kb = this.knowledge();
+    const hits = knowSearch(kb, "закалк", 5);
+    assert(hits.length > 0, "поиск по «закалк» пуст");
+    const dirty = sanitizeHtml('<p onclick="x()">ok<' + 'script>window.__pwn=1<' + '/script></p>');
+    assert(!/script|onclick/i.test(dirty), "санитайз пропустил активный код");
+    const item = kb.quiz.find((question) => question.kind === "choice");
+    assert(item && quizAnswerIsRight(item, item.answer), "эталонный ответ не принимается");
+    return `${hits.length} находок, эталон ${item.id}`;
+  });
+
+  check("источники и реестр: объёмы", () => {
+    const sources = (this.sources().sources || []);
+    const registry = this.registry();
+    const files = sources.reduce((sum, item) => sum + (item.files || []).length, 0);
+    assert(sources.length >= 21, `источников ${sources.length}`);
+    assert(files >= 34, `файлов ${files}`);
+    assert(registry.items.length >= 697, `находок ${registry.items.length}`);
+    return `${sources.length} источников, ${files} файлов, ${registry.items.length} находок`;
   });
 
   check("i18n: паритет ключей ru/en", () => {

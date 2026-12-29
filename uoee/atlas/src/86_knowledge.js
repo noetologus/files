@@ -101,7 +101,8 @@ export function knowStats(kb) {
     if (!kb.children.has(node.id)) leaves += 1;
   }
   const semantic = (kb.links || []).filter((link) => (Array.isArray(link) ? link[3] : link.kind) !== "cooc").length;
-  return { nodes: kb.nodes.length, links: kb.links.length, semantic, withHtml, leaves, byType };
+  return { nodes: kb.nodes.length, links: kb.links.length, semantic, withHtml, leaves, byType,
+    quiz: kb.quiz.length, lex: kb.lex.length, roots: kb.nodes.filter((node) => !node.parent).length };
 }
 
 export function knowSearch(kb, query, limit) {

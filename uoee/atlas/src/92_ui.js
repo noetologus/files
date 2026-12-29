@@ -9,6 +9,7 @@ import { validate } from "./60_validate.js";
 import { TOUR, THEMES } from "./80_i18n.js";
 import { SCREENS } from "./85_screens.js";
 import { KNOW_ACTS, SCREENS_KNOW } from "./87_know.js";
+import { knowSearch } from "./86_knowledge.js";
 
 const ACTS = {};
 Object.assign(SCREENS, SCREENS_KNOW);
@@ -283,7 +284,15 @@ ACTS["search.global"] = function (event, element) {
     if (this.graph) { this.graph.centerOn(hits[0].iri); this.graph.setSelection([hits[0].iri]); }
   } else {
     const packs = searchLibrary(this.library, query, this.lang, 3);
-    if (packs.length) { this.state.screen = "library"; this.state.libraryQuery = query; this.render(); }
+    if (packs.length) { this.state.screen = "library"; this.state.libraryQuery = query; this.render(); return; }
+    const kb = this.knowledge();
+    const atlasHits = kb ? knowSearch(kb, query, 1) : [];
+    if (atlasHits.length) {
+      this.state.knowQuery = query;
+      this.state.knowId = atlasHits[0].id;
+      this.state.knowExpanded = [kb.root.id];
+      this.go("know");
+    }
   }
 };
 ACTS["crumb.go"] = function (event, element) { this.go(element.dataset.screen); };
