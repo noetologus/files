@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-29T06:21:47.004272+00:00",
+ "at": "2026-12-29T06:25:33.086478+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -60,7 +60,7 @@
    "gate": "dist-parity",
    "status": "PASS",
    "rc": 0,
-   "detail": "DIST PARITY PASSED · 12 named modules, 344 referenced assets, fresh build identical · dist manifest 391069089697"
+   "detail": "DIST PARITY PASSED · 12 named modules, 344 referenced assets, fresh build identical · dist manifest 20ddf85254e8"
   },
   {
    "gate": "error-codes",
@@ -108,7 +108,7 @@
    "gate": "v32-cal",
    "status": "PASS",
    "rc": 0,
-   "detail": "8 passed in 0.35s"
+   "detail": "8 passed in 0.38s"
   },
   {
    "gate": "dead-button",
@@ -222,13 +222,13 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 217 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 201 ms"
   },
   {
    "gate": "audit-static",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "STATIC AUDIT FAILED · 1 high-confidence defect(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "STATIC AUDIT PASSED · 101 warning(s) recorded for the audit"
   },
   {
    "gate": "interface",
@@ -544,15 +544,15 @@
   },
   {
    "gate": "standalone fresh (solver plus)",
-   "status": "FAIL",
-   "rc": 3,
-   "detail": "        rebuild with: python3 tools/build-solver-plus-standalone.py"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "[OK] u3ve-solver-plus-standalone.html is fresh (6621.6 KiB)"
   },
   {
    "gate": "package manifest + coverage",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "PACKAGE CHECK FAILED · 2 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PACKAGE CHECK PASSED · 176 js modules with sha256, 5 artifacts fresh"
   },
   {
    "gate": "archive completeness",
@@ -574,9 +574,9 @@
   },
   {
    "gate": "live-parity",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "LIVE PARITY FAILED · 12 problem(s) against https://math-stand13.emd.energy"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "LIVE PARITY PASSED · https://math-stand13.emd.energy · root↔dist manifest identical · DEPLOY CHECK PASSED · 428 local references, 17 page(s), manifest complete, live parity"
   },
   {
    "gate": "deploy tree fresh",
@@ -597,6 +597,6 @@
    "detail": "--fast given, 20 gates not run"
   }
  ],
- "failed": 4,
+ "failed": 0,
  "skipped": 1
 }
