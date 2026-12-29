@@ -147,7 +147,7 @@ export const SCREENS_KNOW = {
             </div>
             <div class="know-filters"><button data-act="know.quiz.next" class="primary">${esc(app.t("know.quiz.title"))}</button>
               <button data-act="know.quiz.start">${esc(app.t("know.quiz.from_node"))}</button></div>
-            <div class="know-stats hint">${fmtNum(stats.nodes)} ${esc(app.t("know.nodes"))} · ${fmtNum(stats.semantic)} ${esc(app.t("know.links"))} · ${fmtNum(stats.leaves)} ${esc(app.t("know.leaves"))}</div>
+            <div class="know-stats hint" title="${esc(app.t("know.links_total"))}: ${fmtNum(stats.links)}">${fmtNum(stats.nodes)} ${esc(app.t("know.nodes"))} · ${fmtNum(stats.semantic)} ${esc(app.t("know.links_sem"))} · ${fmtNum(stats.leaves)} ${esc(app.t("know.leaves"))}</div>
           </div>
           ${knowTree(app, kb)}
         </aside>
