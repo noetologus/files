@@ -1,8 +1,8 @@
 {
   "schema": "u3ve.release-proof/1.0",
-  "at": "2026-12-26T22:51:26.683Z",
-  "commit": "252ed7e3f3f048c5f2d1a396e3ffe499a2ae4f22",
-  "distHash": "22b57232de3ffc1e5faa615aa2ab40b192842dcdfa34c4269f83e5e1e884675d",
+  "at": "2026-12-29T02:33:39.562Z",
+  "commit": "808dbf5c77e3ffaf6ed9724f8855fbce4ddf4e47",
+  "distHash": "fe95d03c65a7c4f32287abeec19e5f42b81686785b64b29e51cac0763a8d98d8",
   "allGreen": false,
   "checks": [
     {
@@ -14,14 +14,14 @@
     {
       "name": "gates-report-fresh",
       "status": "PASS",
-      "detail": "report 2026-12-26T22:43:41.085504+00:00 vs newest source 2026-12-26T21:49:38.333Z",
+      "detail": "report 2026-12-28T21:52:10.432589+00:00 vs newest source 2026-12-28T21:49:22.046Z",
       "code": null
     },
     {
       "name": "gates-report",
-      "status": "PASS",
-      "detail": "117 gates, 0 failed, 0 skipped",
-      "code": null
+      "status": "FAIL",
+      "detail": "failed: browser gates",
+      "code": "RELEASE-RED-GATE"
     },
     {
       "name": "crawl-pages-complete",
@@ -32,13 +32,13 @@
     {
       "name": "crawl-actionable-target",
       "status": "PASS",
-      "detail": "99.7% of 686 actionable (target 98%)",
+      "detail": "99.9% of 681 actionable (target 98%)",
       "code": null
     },
     {
       "name": "crawl-buttons-target",
       "status": "FAIL",
-      "detail": "99.8% of 571 buttons, 1 unexercised (target 100%)",
+      "detail": "99.8% of 568 buttons, 1 unexercised (target 100%)",
       "code": "CRAWL-UNCOVERED-BUTTON"
     },
     {
@@ -56,13 +56,13 @@
     {
       "name": "dist-parity",
       "status": "PASS",
-      "detail": "DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 22b57232de3f",
+      "detail": "DIST PARITY PASSED · 12 named modules, 344 referenced assets, fresh build identical · dist manifest fe95d03c65a7",
       "code": null
     },
     {
       "name": "complexity-ratchet",
       "status": "PASS",
-      "detail": "COMPLEXITY RATCHET PASSED · owned 765 ≤ baseline 765 (vendor skipped 3, changed files 197, new debt 0)",
+      "detail": "COMPLEXITY RATCHET PASSED · owned 762 ≤ baseline 765 (vendor skipped 3, changed files 199, new debt 0)",
       "code": null
     },
     {
@@ -74,17 +74,18 @@
     {
       "name": "checkpoint",
       "status": "PASS",
-      "detail": "CHECKPOINT PASSED · 252ed7e on feat/v32.3-finish",
+      "detail": "CHECKPOINT PASSED · 808dbf5 on feat/v32.3-finish",
       "code": null
     }
   ],
   "failed": [
+    "gates-report",
     "crawl-buttons-target",
     "completeness"
   ],
   "crawl": {
-    "actionable": 0.9971,
+    "actionable": 0.9985,
     "buttons": 0.9982
   },
-  "token": "2fd2982388d6927aa0b86ec1700cfcb076f3f432cdc9274c19f9ed3c84a0c783"
+  "token": "2ee0089ca7eda5ba47595a90449ba159c3e79e12914d342811c95cfb636473db"
 }
