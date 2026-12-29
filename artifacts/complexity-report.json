@@ -13,13 +13,6 @@
       "lines": 110
     },
     {
-      "file": "assets/expr.js",
-      "line": 169,
-      "name": "evaluate",
-      "complexity": 82,
-      "lines": 113
-    },
-    {
       "file": "assets/domain/ladder.js",
       "line": 15,
       "name": "evaluate",
@@ -179,6 +172,13 @@
       "name": "fromSeriesObject",
       "complexity": 52,
       "lines": 29
+    },
+    {
+      "file": "assets/render/scene3d.js",
+      "line": 63,
+      "name": "(anonymous)",
+      "complexity": 51,
+      "lines": 95
     }
   ]
 }

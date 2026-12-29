@@ -776,12 +776,12 @@
     {
       "path": "assets/engines/engine-registry.js",
       "size": 13861,
-      "sha256": "05c67ad34aa141cd748a0053b5ac5cf75dd46b5167d623f9d7f0d32133abeedf"
+      "sha256": "91406f220c600cc2b04b1cc76156d83e2231f004b95f50370be2149a49fb83a3"
     },
     {
       "path": "assets/engines/engine-worker.js",
       "size": 2629,
-      "sha256": "0f8ae02f02e47d735e079ee0b6ab9485ded9bdef152a0ffe9327cc9d7884bfb9"
+      "sha256": "544cdffe0357f0529f7ece565e8284f155d926b0906f7b789b4d68a2a7bd1d9f"
     },
     {
       "path": "assets/engines/highs/LICENSE",
@@ -815,8 +815,8 @@
     },
     {
       "path": "assets/expr.js",
-      "size": 16371,
-      "sha256": "0715a1c62de171f42e010b7d53844c123f3c6142c326aff2c135fce9730f2b99"
+      "size": 17512,
+      "sha256": "fed5a64779319693777f42f04d5a0862d8535f8ca782591a0839fb0500c1d4ca"
     },
     {
       "path": "assets/firm-nodes.js",
@@ -2026,7 +2026,7 @@
     {
       "path": "index.html",
       "size": 16814,
-      "sha256": "8377fb9fe5500e81e21912c5032b77290c27e2c08cd27df90c8f747f3f7b83ea"
+      "sha256": "f7e1f56e555b6d684b2e40fe2ddee4b7c18ae23b5d0fd96bf2a39cd438ea2f03"
     },
     {
       "path": "integration-demo.html",
@@ -2131,12 +2131,12 @@
     {
       "path": "mathesis.html",
       "size": 21692,
-      "sha256": "f91f4eb71d6ed1944cd4c2e48ab3e5e01b7c53a5f8f51fed38e126058f964dc8"
+      "sha256": "b45653d68748b1488dbb2bbcd634717434badac36ada2734a98137b362241c41"
     },
     {
       "path": "nexus.html",
       "size": 10422,
-      "sha256": "7e3b623f4c012459d0e332d2ab428f0de36f3a00b6cb7df270e62d62c19eb7a8"
+      "sha256": "00f39492256520dbb5da2b6a2eaf72d5adc0d42a3baa857c1f6b43097d4065f2"
     },
     {
       "path": "package-lock.json",
@@ -2856,7 +2856,7 @@
     {
       "path": "solver.html",
       "size": 16320,
-      "sha256": "003b96768546db660603b59b9b4ea010e1b6ac085b2d78b0aa8611fadc3ef1ae"
+      "sha256": "c9443774ef8dca0bb46f7b91c7a3fb5c91ab1b7bc0fb2f5a8c6972998464fada"
     },
     {
       "path": "source-docs/Ниже.docx",
@@ -2886,7 +2886,7 @@
     {
       "path": "synthesis.html",
       "size": 28661,
-      "sha256": "e15b23d61a8037bda72ad4823b3e095d94748470e883901238eb183132e7b694"
+      "sha256": "7c7cd610b2c5b906890a59d0d1350355678ca01ed08635c1883aac6c1233760d"
     },
     {
       "path": "tests/adversarial/test_v28_adversarial.py",
@@ -4176,7 +4176,7 @@
     {
       "path": "workbench.html",
       "size": 3912,
-      "sha256": "d74ead12d38efb0b2ee76f9ba903461c6eb2584773c5134d12d094b57f4b229c"
+      "sha256": "c14c55fcb96f1bff19ee4ba6a64d7c3463d9fd90f44a17242f6a17a90bf50313"
     },
     {
       "path": "ТЗ-рековер.docx",
@@ -4191,6 +4191,6 @@
   ],
   "counts": {
     "files": 837,
-    "bytes": 42746347
+    "bytes": 42747488
   }
 }

@@ -166,6 +166,103 @@
 
   function truthy(v) { return v !== 0 && v !== false && v != null && !Number.isNaN(v); }
 
+
+  /* Binder calls (sum/prod over an index, incl. the nested-series carry): lifted
+     out of evaluate() so the switch stays a dispatch. */
+  function evalBinder(node, scope) {
+          var bounds = binderBounds(node, scope);
+          if (!bounds) return NaN;
+          var lo = bounds.lo, hi = bounds.hi, name = bounds.name, step = bounds.step, count = bounds.count;
+          /* Series scope: a scope entry { __series: true, base, values, start } feeds every
+             variable named  <base>_<index>  from the array at position k. This is how an
+             atlas dataset (P_t over hours) plugs into an atlas formula (Σ_t P_t·dt). */
+          var seriesKeys = binderSeriesKeys(scope, name);
+          /* Вложенный сумматор по той же оси. Наружный цикл подменяет CV_c числом, и
+             ряд теряется: внутренний Σ_c CV_c больше не видит ряда, попадает в ветку
+             «тело не зависит от индекса» и возвращает CV_c · count — то есть наружное
+             значение, умноженное на число слагаемых. На формуле σ*_g это даёт 0 вместо
+             настоящего разброса: выражение остаётся конечным числом, и ошибка невидима.
+             Поэтому ряд наружного цикла носится в scope.__seriesOf и восстанавливается,
+             когда внутренний сумматор ссылается на то же имя по той же оси. */
+          var inherited = scope.__seriesOf || null;
+          var bodyVars = varsOf(node.args[3]);
+          var lateKeys = binderLateKeys(inherited, name, seriesKeys, bodyVars);
+          if (!seriesKeys.length && !lateKeys.length && bodyVars.indexOf(name) < 0) {
+            var constVal = evaluate(node.args[3], scope);
+            return node.name === "sum" ? constVal * count : Math.pow(constVal, count);
+          }
+          var pool = seriesKeys.concat(lateKeys);
+          /* Записи рядов — из области idenичного имени, а не «что там лежит в scope»:
+             на итерации наружного цикла CV_c уже ЧИСЛО, и принять его за запись ряда
+             значит получить pos = NaN и сложить нули (проверено: ΣCV_c давало 0). */
+          var src = binderSeriesSrc(scope, inherited, seriesKeys, lateKeys);
+          var acc = node.name === "sum" ? 0 : 1;
+          for (var k = lo; step > 0 ? k <= hi : k >= hi; k += step) {
+            var inner = binderInnerScope(scope, inherited, name, k, pool, src);
+            var val = evaluate(node.args[3], inner);
+            if (node.name === "sum") acc += val; else acc *= val;
+          }
+          return acc;
+          }
+
+  /* Index variable + numeric limits of a binder (sum/prod): the shape is
+     (i, lo, hi, body); a range past MAX_RANGE would freeze the page. */
+  function binderBounds(node, scope) {
+    var idx = node.args && node.args[0];
+    if (!idx || idx.t !== "var") throw new Error("'" + node.name + "' needs an index variable as first argument");
+    if (!node.args || node.args.length !== 4) throw new Error("'" + node.name + "' needs (i, lo, hi, body)");
+    var lo = Math.round(evaluate(node.args[1], scope)), hi = Math.round(evaluate(node.args[2], scope));
+    if (!isFinite(lo) || !isFinite(hi)) return null;
+    var count = Math.abs(hi - lo) + 1;
+    if (count > MAX_RANGE) throw new Error("'" + node.name + "' range too large: " + count);
+    return { lo: lo, hi: hi, name: idx.name, step: lo <= hi ? 1 : -1, count: count };
+  }
+  /* Series keys visible to this binder: a scope entry { __series } feeds
+     variables named <base>_<index> from the array at position k. */
+  function binderSeriesKeys(scope, name) {
+    var keys = [];
+    for (var sk in scope) {
+      var sv = scope[sk];
+      if (sv && sv.__series && (sv.index == null || sv.index === name)) keys.push(sk);
+    }
+    return keys;
+  }
+  /* A nested binder over the same axis: the outer loop replaced the series with
+     a number, so the series map is carried in scope.__seriesOf and restored. */
+  function binderLateKeys(inherited, name, seriesKeys, bodyVars) {
+    if (!inherited) return [];
+    var late = [];
+    for (var ik in inherited) {
+      var ie = inherited[ik];
+      if (ie && (ie.index == null || ie.index === name) && seriesKeys.indexOf(ik) < 0) late.push(ik);
+    }
+    return late.filter(function (kk) { return bodyVars.indexOf(kk) >= 0; });
+  }
+  function binderSeriesSrc(scope, inherited, seriesKeys, lateKeys) {
+    var src = Object.create(null);
+    seriesKeys.forEach(function (kk) { src[kk] = scope[kk]; });
+    lateKeys.forEach(function (kk) { if (!src[kk] || !src[kk].__series) src[kk] = (inherited || {})[kk]; });
+    return src;
+  }
+  /* Inner scope for one iteration: scalar copy, carried map (a COPY, so a nested
+     loop cannot corrupt the outer map), the index and the series values. */
+  function binderInnerScope(scope, inherited, name, k, pool, src) {
+    var inner = Object.create(null);
+    for (var key in scope) if (!scope[key] || !scope[key].__series) inner[key] = scope[key];
+    var carry = Object.create(null);
+    if (inherited) for (var iq in inherited) carry[iq] = inherited[iq];
+    inner.__seriesOf = carry;
+    inner[name] = k;
+    for (var q = 0; q < pool.length; q++) {
+      var entry = src[pool[q]];
+      if (!entry) continue;
+      var pos = k - (entry.start || 0);
+      inner[pool[q]] = pos >= 0 && pos < entry.values.length ? entry.values[pos] : (entry.missing == null ? 0 : entry.missing);
+      carry[pool[q]] = entry;
+    }
+    return inner;
+  }
+
   function evaluate(node, scope) {
     switch (node.t) {
       case "num": return node.v;
@@ -202,73 +299,7 @@
         return node.op === "&&" ? (truthy(l) && truthy(r) ? 1 : 0) : (truthy(l) || truthy(r) ? 1 : 0);
       }
       case "call": {
-        if (BINDER[node.name]) {
-          var idx = node.args && node.args[0];
-          if (!idx || idx.t !== "var") throw new Error("'" + node.name + "' needs an index variable as first argument");
-          if (!node.args || node.args.length !== 4) throw new Error("'" + node.name + "' needs (i, lo, hi, body)");
-          var lo = Math.round(evaluate(node.args[1], scope)), hi = Math.round(evaluate(node.args[2], scope));
-          if (!isFinite(lo) || !isFinite(hi)) return NaN;
-          var steps = Math.abs(hi - lo) + 1;
-          if (steps > MAX_RANGE) throw new Error("'" + node.name + "' range too large: " + steps);
-          var name = idx.name, step = lo <= hi ? 1 : -1, count = Math.abs(hi - lo) + 1;
-          /* Series scope: a scope entry { __series: true, base, values, start } feeds every
-             variable named  <base>_<index>  from the array at position k. This is how an
-             atlas dataset (P_t over hours) plugs into an atlas formula (Σ_t P_t·dt). */
-          var seriesKeys = [];
-          for (var sk in scope) {
-            var sv = scope[sk];
-            if (sv && sv.__series && (sv.index == null || sv.index === name)) seriesKeys.push(sk);
-          }
-          /* Вложенный сумматор по той же оси. Наружный цикл подменяет CV_c числом, и
-             ряд теряется: внутренний Σ_c CV_c больше не видит ряда, попадает в ветку
-             «тело не зависит от индекса» и возвращает CV_c · count — то есть наружное
-             значение, умноженное на число слагаемых. На формуле σ*_g это даёт 0 вместо
-             настоящего разброса: выражение остаётся конечным числом, и ошибка невидима.
-             Поэтому ряд наружного цикла носится в scope.__seriesOf и восстанавливается,
-             когда внутренний сумматор ссылается на то же имя по той же оси. */
-          var inherited = scope.__seriesOf || null;
-          var bodyVars = varsOf(node.args[3]);
-          var lateKeys = [];
-          if (inherited) {
-            for (var ik in inherited) {
-              var ie = inherited[ik];
-              if (ie && (ie.index == null || ie.index === name) && seriesKeys.indexOf(ik) < 0) lateKeys.push(ik);
-            }
-            lateKeys = lateKeys.filter(function (kk) { return bodyVars.indexOf(kk) >= 0; });
-          }
-          if (!seriesKeys.length && !lateKeys.length && bodyVars.indexOf(name) < 0) {
-            var constVal = evaluate(node.args[3], scope);
-            return node.name === "sum" ? constVal * count : Math.pow(constVal, count);
-          }
-          var pool = seriesKeys.concat(lateKeys);
-          /* Записи рядов — из области idenичного имени, а не «что там лежит в scope»:
-             на итерации наружного цикла CV_c уже ЧИСЛО, и принять его за запись ряда
-             значит получить pos = NaN и сложить нули (проверено: ΣCV_c давало 0). */
-          var src = Object.create(null);
-          seriesKeys.forEach(function (kk) { src[kk] = scope[kk]; });
-          lateKeys.forEach(function (kk) { if (!src[kk] || !src[kk].__series) src[kk] = (inherited || {})[kk]; });
-          var acc = node.name === "sum" ? 0 : 1;
-          for (var k = lo; step > 0 ? k <= hi : k >= hi; k += step) {
-            var inner = Object.create(null);
-            for (var key in scope) if (!scope[key] || !scope[key].__series) inner[key] = scope[key];
-            /* Копия, а не ссылка: иначе запись вложенного цикла портит карту ряда
-               наружного, и вложенный уровень читает испорченное. */
-            var carry = Object.create(null);
-            if (inherited) for (var iq in inherited) carry[iq] = inherited[iq];
-            inner.__seriesOf = carry;
-            inner[name] = k;
-            for (var q = 0; q < pool.length; q++) {
-              var entry = src[pool[q]];
-              if (!entry) continue;
-              var pos = k - (entry.start || 0);
-              inner[pool[q]] = pos >= 0 && pos < entry.values.length ? entry.values[pos] : (entry.missing == null ? 0 : entry.missing);
-              carry[pool[q]] = entry;
-            }
-            var val = evaluate(node.args[3], inner);
-            if (node.name === "sum") acc += val; else acc *= val;
-          }
-          return acc;
-        }
+        if (BINDER[node.name]) return evalBinder(node, scope);
         var fn = FUNCS[node.name];
         if (!fn) throw new Error("Unknown function '" + node.name + "'");
         if (LAZY[node.name]) {
