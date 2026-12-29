@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-29T07:28:47.341712+00:00",
+ "at": "2026-12-29T08:40:33.968582+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -108,7 +108,7 @@
    "gate": "v32-cal",
    "status": "PASS",
    "rc": 0,
-   "detail": "8 passed in 0.35s"
+   "detail": "8 passed in 0.34s"
   },
   {
    "gate": "dead-button",
@@ -222,7 +222,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 218 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 201 ms"
   },
   {
    "gate": "audit-static",
@@ -708,15 +708,15 @@
    "gate": "dead-node-crawl",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 191 states, 3704 controls discovered, actionable 680/681 (99.9%)"
+   "detail": "DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 191 states, 3704 controls discovered, actionable 681/681 (100.0%)"
   },
   {
    "gate": "pre-release",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "PRE-RELEASE CHECK FAILED · 1 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PRE-RELEASE CHECK PASSED"
   }
  ],
- "failed": 1,
+ "failed": 0,
  "skipped": 0
 }

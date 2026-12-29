@@ -1,21 +1,21 @@
 {
   "schema": "u3ve.release-proof/1.0",
-  "at": "2026-12-29T07:37:31.835Z",
-  "commit": "e847467ebc9e7f0ebf65d805536126e40707e550",
+  "at": "2026-12-29T08:40:38.950Z",
+  "commit": "e5e72c07edadf824d80f026a247e680768ee2d65",
   "distHash": "20ddf85254e8ea9fe8314278b73a51970250576aa403c43967511c051903eb56",
-  "allGreen": false,
+  "allGreen": true,
   "checks": [
     {
       "name": "gates-suite",
       "status": "PASS",
-      "detail": "reused artifacts/gates-report.json",
+      "detail": "*** PASSED",
       "code": null
     },
     {
       "name": "gates-report-fresh",
-      "status": "FAIL",
-      "detail": "report 2026-12-29T07:28:47.341712+00:00 vs newest source 2026-12-29T07:37:16.876Z",
-      "code": "RELEASE-RED-GATE"
+      "status": "PASS",
+      "detail": "report 2026-12-29T08:40:33.968582+00:00 vs newest source 2026-12-29T07:37:16.876Z",
+      "code": null
     },
     {
       "name": "gates-report",
@@ -32,7 +32,7 @@
     {
       "name": "crawl-actionable-target",
       "status": "PASS",
-      "detail": "99.9% of 681 actionable (target 98%)",
+      "detail": "100.0% of 681 actionable (target 98%)",
       "code": null
     },
     {
@@ -74,16 +74,14 @@
     {
       "name": "checkpoint",
       "status": "PASS",
-      "detail": "CHECKPOINT PASSED · e847467 on feat/v32.3-finish",
+      "detail": "CHECKPOINT PASSED · e5e72c0 on feat/v32.3-finish",
       "code": null
     }
   ],
-  "failed": [
-    "gates-report-fresh"
-  ],
+  "failed": [],
   "crawl": {
-    "actionable": 0.9985,
+    "actionable": 1,
     "buttons": 1
   },
-  "token": "c05ec5cbfb77ba58a877effb1eaac4245ee16ed2c44783bb665a56c8d640ae0c"
+  "token": "a7fa7d26cffa44f47de8188c0a8396e23e71ba804ba66049c23cd04d0ca0c4a7"
 }

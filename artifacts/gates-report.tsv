@@ -15,7 +15,7 @@ v32-llm-bindings	PASS	0	PASS test_v32_llm_bindings · 0 failure(s)
 semantic-purity	PASS	0	SEMANTIC PURITY PASSED · CAL gates are pure
 cal-coverage	PASS	0	CAL COVERAGE PASSED · every CAL gate is tested and fixtured
 component-coverage	PASS	0	COMPONENT COVERAGE PASSED · 13 ontology types placed/materialized, isolated detection on 13/13 · artifacts/component-coverage.json
-v32-cal	PASS	0	8 passed in 0.35s
+v32-cal	PASS	0	8 passed in 0.34s
 dead-button	PASS	0	DEAD BUTTON PASSED · every declared action has a handler
 adapter-contract	PASS	0	17/17 checks passed
 ssot	PASS	0	SSOT CHECK PASSED · journal is the only writer
@@ -34,7 +34,7 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 218 ms
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 201 ms
 audit-static	PASS	0	STATIC AUDIT PASSED · 101 warning(s) recorded for the audit
 interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 282 anchors/aria/label refs, tag stacks balanced
 asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 207 files carry a content-hash ?v=
@@ -115,5 +115,5 @@ workbench-e2e	PASS	0	PASS workbench-e2e · add/commit/reload/toggle/export/xray/
 workbench-dialogs-e2e	PASS	0	WORKBENCH DIALOGS E2E PASSED · 7 checks (rename and delete act on the store)
 workbench-v324-e2e	PASS	0	WORKBENCH V32.4 E2E PASSED · 33 checks: tabs, ports, drag, tidy, params, cascade, projects, seeds
 studio-handoff-e2e	PASS	0	STUDIO HANDOFF E2E PASSED · workbench→stand carries the model and draws charts; workbench→solver carries the task
-dead-node-crawl	PASS	0	DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 191 states, 3704 controls discovered, actionable 680/681 (99.9%)
-pre-release	FAIL	1	PRE-RELEASE CHECK FAILED · 1 problem(s)
+dead-node-crawl	PASS	0	DEAD NODE CRAWL PASSED · every control has an effect, 0 console errors, 0 failed requests · 191 states, 3704 controls discovered, actionable 681/681 (100.0%)
+pre-release	PASS	0	PRE-RELEASE CHECK PASSED
