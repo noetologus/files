@@ -1885,10 +1885,10 @@ display: none;
           <h2 id="nexus-topology-title">Model graph</h2>
         </div>
         <div class="nexus-toolbar-actions">
-          <button class="btn primary" id="nexus-solve">Solve DAE</button>
-          <button class="btn ghost" id="nexus-export">Export JSON</button>
+          <button class="btn primary" id="nexus-solve" data-action="solve-nexus" data-testid="solve-nexus">Solve DAE</button>
+          <button class="btn ghost" id="nexus-export" data-testid="export-nexus">Export JSON</button>
           <button class="btn ghost" id="nexus-delete">Delete selected</button>
-          <button class="btn ghost" id="nexus-tidy" title="Re-place nodes by dependency depth so nothing overlaps or hides">Tidy graph</button>
+          <button class="btn ghost" id="nexus-tidy" data-action="tidy-graph" data-testid="tidy-graph" title="Re-place nodes by dependency depth so nothing overlaps or hides">Tidy graph</button>
         </div>
       </div>
       <div class="nexus-canvas" id="nexus-canvas">
@@ -3471,7 +3471,8 @@ id: f.id || uid("frag"), kind: f.kind || "constitutive", name: f.name || f.id ||
 lhs: lhs, rhs: rhs, unit: f.unit || "", quantity: f.quantity || "",
 validity: f.validity || "", assumptions: Array.isArray(f.assumptions) ? f.assumptions.slice() : [],
 enabled: f.enabled !== false, provenance: f.provenance || prov("user", "fragment", f.name || "fragment"),
-confidence: f.confidence == null ? 1 : f.confidence, tags: f.tags || []
+confidence: f.confidence == null ? 1 : f.confidence, tags: f.tags || [],
+literalUnits: Array.isArray(f.literalUnits) ? f.literalUnits.slice() : []
 });
 });
 (Array.isArray(input.datasets) ? input.datasets : []).slice(0, MAX_DATASETS).forEach(function (d) {
@@ -3818,7 +3819,8 @@ value: pv, component: "user", source: f.provenance.source || "user" });
 return;
 }
 if (/^[A-Za-z_]\w*$/.test(lhs) && !sys.symbols[lhs]) addSym(lhs, { role: "algebraic", unit: f.unit, quantity: f.quantity, label: lhs, component: "user", source: f.provenance.source || "user" });
-addEq({ id: f.id, lhs: lhs, rhs: rhs, kind: f.kind || "constitutive", origin: "user", unit: f.unit, provenance: f.provenance, validity: f.validity, assumptions: f.assumptions, userFragment: true });
+addEq({ id: f.id, lhs: lhs, rhs: rhs, kind: f.kind || "constitutive", origin: "user", unit: f.unit,
+literalUnits: f.literalUnits || [], provenance: f.provenance, validity: f.validity, assumptions: f.assumptions, userFragment: true });
 });
 function addConstraint(id, lhs, op, rhs, provenance, message) {
 sys.constraints.push({ id: id, lhs: lhs, op: op, rhs: rhs, provenance: provenance, message: message || "" });
@@ -4839,6 +4841,78 @@ U.NexusCharts = { render: render, fmt: fmt };
 <script>
 (function (global) {
 "use strict";
+var U = global.U3VE = global.U3VE || {};
+var SCHEMA = "u3ve.cim-jsonld/1.0";
+var CTX = {
+cim: "http://iec.ch/TC57/2013/CIM-schema-cim16#",
+rdf: "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+xsd: "http://www.w3.org/2001/XMLSchema#",
+mrid: "cim:IdentifiedObject.mRID",
+name: "cim:IdentifiedObject.name",
+label: "http://www.w3.org/2000/01/rdf-schema#label"
+};
+var CLASS = {
+Bus: "cim:ConnectivityNode", HeatBus: "cim:ConnectivityNode", FuelBus: "cim:ConnectivityNode",
+Wind: "cim:GeneratingUnit", Solar: "cim:GeneratingUnit", Gas: "cim:GeneratingUnit",
+GasSource: "cim:GeneratingUnit", Battery: "cim:GeneratingUnit",
+Load: "cim:EnergyConsumer", HeatLoad: "cim:EnergyConsumer",
+HeatPump: "cim:PowerTransformer",
+Line: "cim:ACLineSegment", Interconnector: "cim:ACLineSegment"
+};
+function mrid(prefix, id) { return "urn:u3ve:" + prefix + ":" + String(id).replace(/[^A-Za-z0-9_.-]/g, "_"); }
+function build(model, opts) {
+opts = opts || {};
+var doc = {
+"@context": CTX,
+"@id": "urn:u3ve:model:" + String((opts.projectId || (model && model.id) || "model")),
+"@type": "cim:Scalar",
+schema: SCHEMA,
+name: (opts.title || (model && model.title) || "U3VE Nexus model"),
+"@graph": []
+};
+var nodes = {};
+(model && model.components || []).forEach(function (c) {
+var cls = CLASS[c.type] || "cim:EquipmentContainer";
+var node = {
+"@id": "urn:u3ve:component:" + c.id,
+"@type": cls,
+mrid: mrid(cls.split(":")[1], c.id),
+name: c.label || c.id,
+nexusType: c.type,
+nexusId: c.id,
+label: c.label || c.id
+};
+var params = c.params || {};
+Object.keys(params).forEach(function (k) {
+if (typeof params[k] === "number") node["cim:" + k] = { "@value": params[k], "@type": "xsd:double" };
+});
+doc["@graph"].push(node);
+nodes[c.id] = node;
+});
+(model && model.connections || []).forEach(function (conn) {
+if (!conn || !conn.from || !conn.to) return;
+doc["@graph"].push({
+"@id": "urn:u3ve:terminal:" + conn.id,
+"@type": "cim:Terminal",
+mrid: mrid("Terminal", conn.id),
+name: conn.id,
+nexusFrom: conn.from.component + "." + conn.from.port,
+nexusTo: conn.to.component + "." + conn.to.port,
+ConductingEquipment: "urn:u3ve:component:" + conn.from.component,
+ConnectivityNode: "urn:u3ve:component:" + conn.to.component,
+domain: conn.domain || null,
+kind: conn.kind || "flow"
+});
+});
+return doc;
+}
+function toText(model, opts) { return JSON.stringify(build(model, opts), null, 2); }
+U.NexusCim = { SCHEMA: SCHEMA, CLASS: CLASS, build: build, toText: toText };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+(function (global) {
+"use strict";
 var U = global.U3VE;
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -4898,6 +4972,13 @@ toast(ok ? ("solved · " + state.system.equations.length + " equations · residu
 });
 var wb = $("#nexus-workbench");
 if (wb) wb.addEventListener("click", sendToWorkbench);
+document.addEventListener("click", function (ev) {
+var ta = ev.target && ev.target.closest ? ev.target.closest("[data-action]") : null;
+if (!ta) return;
+var act = ta.getAttribute("data-action");
+if (act === "solve-nexus") { var b = $("#nexus-solve"); if (b) b.click(); return; }
+if (act === "tidy-graph") { var c = $("#nexus-tidy"); if (c) c.click(); return; }
+});
 $("#nexus-export").addEventListener("click", exportJSON);
 $("#nexus-delete").addEventListener("click", deleteSelected);
 var tidy = $("#nexus-tidy");

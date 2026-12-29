@@ -1690,17 +1690,20 @@
           function () { status("clipboard refused", true); });
       } else { status("clipboard is unavailable", true); }
     }
+    /* v32.5 §4.3: print the dossier via a blob URL, not document.write
+       (SEC-DOCWRITE is a hard rule; a text node in a new document is enough). */
     function printReport() {
       if (!global.open || !ui.report) { status("printing is unavailable", true); return; }
       var pre = ui.report.querySelector(".wb-report-body");
       if (!pre) return;
-      var w = global.open("", "_blank");
+      var body = String(pre.textContent).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; });
+      var html = "<!doctype html><meta charset='utf-8'><title>U3VE report</title>" +
+        "<pre style='font:12px/1.5 monospace;white-space:pre-wrap'>" + body + "</pre>";
+      var url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+      var w = global.open(url, "_blank");
       if (!w) { status("popup blocked", true); return; }
-      w.document.write("<pre style='font:12px/1.5 monospace;white-space:pre-wrap'>" +
-        String(pre.textContent).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }) + "</pre>");
-      w.document.close();
       w.focus();
-      w.print();
+      setTimeout(function () { try { w.print(); } catch (e) { /* printing is optional */ } }, 300);
     }
 
     function renameProject() {

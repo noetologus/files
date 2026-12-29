@@ -2039,6 +2039,7 @@ overflow: auto;
       <div class="solver-export">
         <button class="btn primary" id="solver-export" type="button">Export result JSON</button>
         <button class="btn ghost" id="solver-return" type="button">Return to Mathesis</button>
+        <button class="btn primary" id="solver-return-workbench" type="button" data-testid="return-workbench">Return solution to Workbench</button>
         <button class="btn ghost" id="solver-copy" type="button">Copy result</button>
       </div>
       <div class="solver-grammar" style="margin-top:10px">
@@ -5025,12 +5026,32 @@ return fallback;
 }
 return Promise.resolve(run(problem, opts));
 }
+function valuesOf(problem, result) {
+if (!result) return {};
+if (result.values && Object.keys(result.values).length) return Object.assign({}, result.values);
+if (result.solution && result.solution.values) return Object.assign({}, result.solution.values);
+if (result.mode === "simulate" && result.states && result.series) {
+var scope = symbolScope(problem.bank);
+var states = result.states;
+states.forEach(function (st) {
+var arr = result.series[st];
+if (arr && arr.length) scope[st] = arr[arr.length - 1];
+});
+if (result.times && result.times.length) scope.t = result.times[result.times.length - 1];
+try {
+var analysis = U.SynthesisBank.analyze(problem.bank);
+evalExplicit(analysis, scope);
+} catch (e) { /* derived values stay partial rather than invented */ }
+return scope;
+}
+return {};
+}
 U.SolverCore = {
 PROBLEM_SCHEMA: PROBLEM_SCHEMA, SOLUTION_SCHEMA: SOLUTION_SCHEMA,
 parseProblem: parseProblem, run: run, runAsync: runAsync, solve: solve, optimize: optimize,
 simulate: simulate, estimate: estimate, analyze: analyze, explore: explore, landscape: landscape,
 certificate: certificate, verify: verify, compare: compare, enforceIntegrality: enforceIntegrality,
-constraintReport: constraintReport, version: "u3ve.solver/1.1"
+constraintReport: constraintReport, valuesOf: valuesOf, version: "u3ve.solver/1.1"
 };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
@@ -5392,6 +5413,82 @@ message: message, fail: fail, canonical: canonical, checksum: checksum, envelope
 utf8Length: utf8Length, validatePayload: validatePayload, seal: seal, validate: validate, read: read,
 make: make, legacy: legacy, sweep: sweep
 };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+(function (global) {
+"use strict";
+var U = global.U3VE = global.U3VE || {};
+var KEY = "u3ve.solver.return";
+var SCHEMA = "u3ve.solver.return/1.0";
+function store() {
+try { return global.localStorage || null; } catch (e) { return null; }
+}
+function offer(payload) {
+var s = store();
+if (!s) return { ok: false, message: "localStorage is unavailable" };
+var doc = Object.assign({ schema: SCHEMA, at: new Date().toISOString() }, payload || {});
+try { s.setItem(KEY, JSON.stringify(doc)); }
+catch (e) { return { ok: false, message: "storage refused: " + (e && e.message || e) }; }
+return { ok: true, payload: doc };
+}
+function consume() {
+var s = store(); if (!s) return null;
+var raw = null;
+try { raw = s.getItem(KEY); s.removeItem(KEY); } catch (e) { return null; }
+if (!raw) return null;
+try {
+var doc = JSON.parse(raw);
+return doc && doc.schema === SCHEMA ? doc : null;
+} catch (e) { return null; }
+}
+function peek() {
+var s = store(); if (!s) return null;
+try {
+var raw = s.getItem(KEY);
+if (!raw) return null;
+var doc = JSON.parse(raw);
+return doc && doc.schema === SCHEMA ? doc : null;
+} catch (e) { return null; }
+}
+function portOfSide(byId, side) {
+var c = byId[side.component];
+if (!c) return null;
+var p = U.NexusOntology && U.NexusOntology.portOf ? U.NexusOntology.portOf(c, side.port) : null;
+return { c: c, p: p };
+}
+function flowSide(conn, byId) {
+var sides = [portOfSide(byId, conn.from), portOfSide(byId, conn.to)].filter(Boolean);
+if (!sides.length) return null;
+return sides.filter(function (s) { return !(s.p && s.p.kind === "bus"); })[0] || sides[0];
+}
+function capacityOf(conn, comp) {
+var cp = comp.params || {};
+return Number((conn.params && conn.params.capacity) || cp.capacity || cp.p_max || cp.fixed);
+}
+function flowFraction(conn, byId, values) {
+if (!conn || !conn.from || !conn.to) return null;
+var pick = flowSide(conn, byId);
+if (!pick) return null;
+var flowId = pick.p && pick.p.flow ? pick.c.id + "_" + pick.p.flow : null;
+var v = flowId != null && values[flowId] != null ? Number(values[flowId]) : NaN;
+var cap = capacityOf(conn, pick.c);
+return isFinite(v) && isFinite(cap) && cap > 0 ? Math.abs(v) / cap : null;
+}
+function loads(model, values) {
+var out = {}, note = { mapped: 0, unmatched: 0 };
+if (!model || !values) return { loads: out, note: note };
+var byId = {};
+(model.components || []).forEach(function (c) { byId[c.id] = c; });
+(model.connections || []).forEach(function (conn) {
+var frac = conn ? flowFraction(conn, byId, values) : null;
+if (frac == null) { note.unmatched++; return; }
+out[conn.id] = frac;
+note.mapped++;
+});
+return { loads: out, note: note };
+}
+U.SolverReturn = { SCHEMA: SCHEMA, key: KEY, offer: offer, consume: consume, peek: peek, loads: loads };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script>
@@ -7014,6 +7111,7 @@ var blob = new Blob([text], { type: "text/markdown" }); var a = document.createE
 a.href = URL.createObjectURL(blob); a.download = "u3ve-solver-report.md"; document.body.appendChild(a); a.click(); a.remove();
 setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
 });
+if ($("solver-return-workbench")) $("solver-return-workbench").addEventListener("click", returnToWorkbench);
 if ($("solver-return")) $("solver-return").addEventListener("click", function () {
 if (!state.result) { setStatus("run the solver before returning a result", "warn"); return; }
 if (!U.Handoff) { setStatus("handoff layer is not loaded", "error"); return; }
@@ -7046,6 +7144,24 @@ state.incoming = null;
 refreshTask();
 });
 global.addEventListener("resize", function () { if (state.result) drawChart(); });
+}
+function returnUrl(meta) {
+return "workbench.html?from=solver&return=1" + (meta.projectId ? "&project=" + encodeURIComponent(meta.projectId) : "");
+}
+function returnToWorkbench() {
+if (!state.result || !state.problem) { setStatus("run the solver before returning a result", "warn"); return; }
+if (!U.SolverReturn || !U.SolverCore || !U.SolverCore.valuesOf) { setStatus("return channel is not loaded", "error"); return; }
+var values = U.SolverCore.valuesOf(state.problem, state.result);
+if (!Object.keys(values).length) { setStatus("the result carries no values to return", "warn"); return; }
+var meta = (state.incoming && state.incoming.meta) || {};
+var offered = U.SolverReturn.offer({
+projectId: meta.projectId || null, project: meta.project || meta.title || null,
+values: values, mode: state.mode, status: state.result.status,
+text: $("solver-text") ? $("solver-text").value : ""
+});
+if (!offered.ok) { setStatus("return refused: " + (offered.message || "storage"), "error"); return; }
+setStatus("solution returned to Workbench · " + Object.keys(values).length + " value(s)", "ok");
+location.href = returnUrl(meta);
 }
 function run() { parseAndRun(); }
 function init() {

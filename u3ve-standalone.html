@@ -1572,17 +1572,17 @@ box-shadow: var(--neon-box-shadow);
           <option value="en">EN</option><option value="ru">RU</option><option value="nl">NL</option>
         </select>
       </label>
-      <a class="btn ghost" href="atlas.html" style="text-decoration:none" data-i18n="top.atlas" data-locale-link>Atlas tree</a>
-      <button class="btn ghost" id="btn-support" data-i18n="top.support">Support matrix</button>
-      <button class="btn ghost" id="btn-arch" data-i18n="top.architecture">Architecture</button>
+      <a class="btn ghost" href="atlas.html" style="text-decoration:none" data-action="open-atlas" data-i18n="top.atlas" data-locale-link>Atlas tree</a>
+      <button class="btn ghost" id="btn-support" data-action="support-matrix" data-i18n="top.support">Support matrix</button>
+      <button class="btn ghost" id="btn-arch" data-action="architecture" data-i18n="top.architecture">Architecture</button>
       <button class="btn ghost" id="btn-data">Data</button>
-      <a class="btn ghost" href="u3ve-synthesis-standalone.html?v=240" style="text-decoration:none">Synthesis</a>
-      <a class="btn ghost" href="u3ve-solver-standalone.html" id="nav-solver" style="text-decoration:none">Solver</a>
-      <a class="btn ghost" href="u3ve-mathesis-standalone.html?v=240" style="text-decoration:none">Mathesis</a>
-    <a class="btn ghost" href="workbench.html" style="text-decoration:none">Workbench</a>
+      <a class="btn ghost" href="u3ve-synthesis-standalone.html?v=240" data-action="open-synthesis" style="text-decoration:none">Synthesis</a>
+      <a class="btn ghost" href="u3ve-solver-standalone.html" id="nav-solver" data-action="open-solver" style="text-decoration:none">Solver</a>
+      <a class="btn ghost" href="u3ve-mathesis-standalone.html?v=240" data-action="open-mathesis" style="text-decoration:none">Mathesis</a>
+    <a class="btn ghost" href="workbench.html" data-action="open-workbench-nav" style="text-decoration:none">Workbench</a>
     <button class="btn ghost" id="btn-ident" type="button">Exact check</button>
-      <a class="btn ghost" href="u3ve-nexus-standalone.html" style="text-decoration:none">Nexus</a>
-      <button class="btn primary" id="btn-compose" data-i18n="top.compose">＋ Compose model</button>
+      <a class="btn ghost" href="u3ve-nexus-standalone.html" data-action="open-nexus" style="text-decoration:none">Nexus</a>
+      <button class="btn primary" id="btn-compose" data-action="compose-model" data-testid="compose-model" data-i18n="top.compose">＋ Compose model</button>
     </div>
   </header>
 
@@ -1618,8 +1618,8 @@ box-shadow: var(--neon-box-shadow);
           <div class="model-meta" id="model-meta"></div>
         </div>
         <div class="workspace-actions">
-          <button class="btn ghost" id="btn-solver" type="button">Open in Solver</button>
-          <button class="btn ghost" id="btn-workbench" type="button">Open in Workbench</button>
+          <button class="btn ghost" id="btn-solver" type="button" data-testid="open-solver">Open in Solver</button>
+          <button class="btn ghost" id="btn-workbench" type="button" data-action="open-workbench" data-testid="open-workbench">Open in Workbench</button>
           <button class="btn ghost" id="btn-save" data-i18n="workspace.save">Save experiment</button>
           <button class="btn ghost" id="btn-export" data-i18n="workspace.export">Export scene</button>
           <button class="btn ghost" id="btn-reset" data-i18n="workspace.reset">Reset</button>
@@ -22318,6 +22318,25 @@ if (!left || /^[A-Za-z_][A-Za-z0-9_]*$/.test(left)) return line;   /* already si
 if (!/[+\-*/().]/.test(left)) return line;                        /* not a compound expression */
 return m[2] + " = " + left;
 }
+function extractBracketUnits(rhs, declaredUnit) {
+var out = String(rhs), unit = String(declaredUnit || "");
+var found = [];
+out.replace(/\b([A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?)\s*\[([^\]]+)\]/g, function (all, term, u, at) {
+found.push({ all: all, term: term, unit: u.trim(), index: at });
+return all;
+});
+if (!found.length) return { rhs: out.trim(), unit: unit, literalUnits: [] };
+var literals = [], end = out.length;
+var last = found[found.length - 1];
+if (found.length === 1 && (last.index + last.all.length) >= end - 1) {
+if (!unit) unit = last.unit;
+} else {
+found.forEach(function (f) { literals.push({ term: f.term, unit: f.unit }); });
+}
+literals.forEach(function (f) {});
+out = out.replace(/\b([A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?)\s*\[([^\]]+)\]/g, function (all, term) { return term; });
+return { rhs: out.trim(), unit: unit, literalUnits: literals };
+}
 function parseFragments(text, layerId, start) {
 var fragments = [], errors = [];
 String(text == null ? "" : text).split(/\r?\n/).forEach(function (raw, i) {
@@ -22338,7 +22357,9 @@ if (!rhs || rhs.charAt(0) === "=") {
 errors.push({ line: i + 1, text: line, code: "IMPORT-INVALID", why: "left side must be a simple symbol (optionally [unit]) and right side must be non-empty" });
 return;
 }
-fragments.push({ id: "eq-" + layerId + "-" + ((start || 0) + fragments.length + 1), kind: "equation", lhs: lhs, rhs: rhs, unit: unit });
+var extracted = extractBracketUnits(rhs, unit);
+fragments.push({ id: "eq-" + layerId + "-" + ((start || 0) + fragments.length + 1), kind: "equation",
+lhs: lhs, rhs: extracted.rhs, unit: extracted.unit, literalUnits: extracted.literalUnits });
 });
 return { fragments: fragments, errors: errors };
 }
@@ -22535,6 +22556,24 @@ interpFallbacks: fallbacks,
 ports: arr(gate.materialized && gate.materialized.interface).map(function (p) { return { id: p.id, unit: p.unit, role: p.role, mapsTo: p.mapsTo }; }) }
 };
 }
+function fragmentsFromBank(bank) {
+var out = [];
+if (!bank) return out;
+var eqs = arr(bank.equations);
+eqs.forEach(function (e, i) {
+if (!e || !e.lhs || !e.rhs) return;
+out.push({ kind: e.kind === "constraint" ? "constraint" : "equation", lhs: String(e.lhs), rhs: String(e.rhs),
+unit: e.unit || "", id: "bank-" + i + "-" + String(e.lhs).replace(/[^A-Za-z0-9_]/g, "_") });
+});
+var syms = bank.symbols || {};
+Object.keys(syms).forEach(function (k) {
+var s = syms[k] || {};
+if (!(s.role === "parameter" || s.role === "constant")) return;
+if (s.value == null || !isFinite(Number(s.value))) return;
+out.push({ kind: "parameter", lhs: k, rhs: String(s.value), unit: s.unit || "" });
+});
+return out;
+}
 function fragmentsFromModel(model) {
 var frags = [];
 if (!model) return frags;
@@ -22560,8 +22599,122 @@ parseFragments: parseFragments, nextLayerId: nextLayerId, uniqueTitle: uniqueTit
 layerBadge: layerBadge, modeForGate: modeForGate, datasetMeans: datasetMeans,
 atlasNodes: atlasNodes, atlasSnapshot: atlasSnapshot, atlasTitle: atlasTitle,
 componentTemplate: componentTemplate, aggregateObjective: aggregateObjective, bankFromGate: bankFromGate,
-fragmentsFromModel: fragmentsFromModel
+fragmentsFromModel: fragmentsFromModel, fragmentsFromBank: fragmentsFromBank, extractBracketUnits: extractBracketUnits
 };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+(function (global) {
+"use strict";
+var U = global.U3VE = global.U3VE || {};
+function fail(message, snippet) {
+var e = new Error(message + (snippet ? ": " + snippet : ""));
+e.code = "JSON-REPAIR-FAILED";
+return e;
+}
+function stripFences(raw) {
+var s = String(raw == null ? "" : raw).replace(/^\uFEFF/, "");
+s = s.replace(/^\s*```[a-zA-Z0-9_-]*\s*/m, "").replace(/\s*```\s*$/m, "");
+s = s.replace(/```[a-zA-Z0-9_-]*/g, "");
+var a = s.search(/[{[]/);
+if (a < 0) throw fail("no JSON object or array in the answer", s.slice(0, 60));
+s = s.slice(a);
+var b = Math.max(s.lastIndexOf("}"), s.lastIndexOf("]"));
+if (b >= 0) {
+var tail = s.slice(b + 1).trim();
+if (!/^[,:]/.test(tail)) s = s.slice(0, b + 1);
+}
+return s;
+}
+var CTRL = { "\n": "\\n", "\r": "\\r", "\t": "\\t" };
+function stringChar(c, st) {
+if (st.esc) { st.esc = false; return c; }
+if (c === "\\") { st.esc = true; return c; }
+if (c === '"') { st.inStr = false; return c; }
+return CTRL[c] || c;
+}
+function stripComments(s) {
+var out = "", st = { inStr: false, esc: false };
+for (var i = 0; i < s.length; i++) {
+var c = s[i];
+if (st.inStr) { out += stringChar(c, st); continue; }
+if (c === '"') { st.inStr = true; out += c; continue; }
+if (c === "/" && s[i + 1] === "/") { while (i < s.length && s[i] !== "\n") i++; out += "\n"; continue; }
+if (c === "/" && s[i + 1] === "*") { i += 2; while (i < s.length && !(s[i] === "*" && s[i + 1] === "/")) i++; i++; out += " "; continue; }
+out += c;
+}
+return out;
+}
+function clean(raw) {
+return stripComments(stripFences(raw)).replace(/,\s*([}\]])/g, "$1");
+}
+function closePrefix(prefix) {
+var stack = [], inStr = false, esc = false;
+for (var i = 0; i < prefix.length; i++) {
+var c = prefix[i];
+if (inStr) {
+if (esc) { esc = false; continue; }
+if (c === "\\") { esc = true; continue; }
+if (c === '"') inStr = false;
+continue;
+}
+if (c === '"') { inStr = true; continue; }
+if (c === "{" ) stack.push("}");
+else if (c === "[") stack.push("]");
+else if (c === "}" || c === "]") stack.pop();
+}
+var out = prefix;
+if (esc) out = out.slice(0, -1);
+if (inStr) out += '"';
+out = out.replace(/[\s,]+$/, "");
+out = out.replace(/:\s*$/, "");
+while (stack.length) out += stack.pop();
+return out;
+}
+function lastElement(text) {
+var cuts = [];
+var inStr = false, esc = false;
+for (var i = 0; i < text.length; i++) {
+var c = text[i];
+if (inStr) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inStr = false; continue; }
+if (c === '"') { inStr = true; continue; }
+if (c === ",") cuts.push(i);
+}
+for (var k = cuts.length - 1; k >= 0 && k >= cuts.length - 60; k--) {
+var closed = closePrefix(text.slice(0, cuts[k]));
+try { return { ok: true, value: JSON.parse(closed), text: closed }; } catch (e) { /* keep walking back */ }
+}
+return { ok: false };
+}
+function sanitizeAndRepairJson(raw) {
+var text = clean(raw);
+try {
+var v = JSON.parse(text);
+if (v && typeof v === "object") setFlag(v, false);
+return v;
+} catch (first) {
+try {
+var closed = JSON.parse(closePrefix(text));
+if (closed && typeof closed === "object") setFlag(closed, true);
+return closed;
+} catch (e2) { /* the partial element itself is broken: walk back a comma */ }
+var last = lastElement(text);
+if (last.ok) {
+if (last.value && typeof last.value === "object") setFlag(last.value, true);
+return last.value;
+}
+throw fail("JSON could not be repaired (" + first.message + ")", String(raw).slice(0, 120).replace(/\s+/g, " "));
+}
+}
+function setFlag(v, repaired) {
+try {
+Object.defineProperty(v, "_repaired", { value: !!repaired, enumerable: true, configurable: true, writable: true });
+} catch (e) { /* frozen object: leave it */ }
+}
+U.sanitizeAndRepairJson = sanitizeAndRepairJson;
+U.JsonRepair = { sanitize: sanitizeAndRepairJson, sanitizeAndRepairJson: sanitizeAndRepairJson, clean: clean, closePrefix: closePrefix };
+if (!global.U) global.U = U;
+global.U.sanitizeAndRepairJson = sanitizeAndRepairJson;
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script>
@@ -23612,6 +23765,23 @@ toast("Solver handoff is not loaded.");
 }
 if (sent || nav) location.href = "u3ve-solver-standalone.html?from=stand";
 }
+function onDataAction(ev) {
+var t = ev.target && ev.target.closest ? ev.target.closest("[data-action]") : null;
+if (!t || t.hasAttribute("data-act")) return;
+var act = t.getAttribute("data-action");
+var table = {
+"compose-model": function () { if (U.Composer) U.Composer.open(); },
+"open-workbench": openWorkbench,
+"support-matrix": function () { if (U.Composer) U.Composer.support(); },
+"architecture": function () { if (U.Composer) U.Composer.architecture(); },
+"open-solver": null, "open-synthesis": null, "open-mathesis": null,
+"open-nexus": null, "open-atlas": null, "open-workbench-nav": null
+};
+if (!(act in table)) return;
+if (table[act]) { table[act](); return; }
+var href = t.getAttribute("href");
+if (href) global.location.href = href;
+}
 function openWorkbench() {
 var m = currentModel();
 if (!m) { toast("No model is selected."); return; }
@@ -24204,6 +24374,7 @@ $("#btn-save").addEventListener("click", function () { State.tab = "experiments"
 $("#btn-export").addEventListener("click", function () { download("u3ve-scene-" + State.modelId + ".json", JSON.stringify(buildSpec(), null, 2)); });
 if ($("#btn-solver")) $("#btn-solver").addEventListener("click", openSolver);
 if ($("#btn-workbench")) $("#btn-workbench").addEventListener("click", openWorkbench);
+document.addEventListener("click", onDataAction);
 if ($("#nav-solver")) $("#nav-solver").addEventListener("click", function (e) { e.preventDefault(); openSolver({ nav: true }); });
 $("#btn-compose").addEventListener("click", function () { if (U.Composer) U.Composer.open(); });
 $("#btn-support").addEventListener("click", function () { if (U.Composer) U.Composer.support(); });
@@ -24987,7 +25158,9 @@ function buildJSON(v) {
 var raw = v.json;
 if (!raw || !String(raw).trim()) return { error: "JSON is empty." };
 var m;
-try { m = JSON.parse(raw); } catch (e) { return { error: "JSON parse: " + e.message }; }
+try {
+m = U.sanitizeAndRepairJson ? U.sanitizeAndRepairJson(raw) : JSON.parse(raw);
+} catch (e) { return { error: "JSON parse: " + e.message }; }
 if (Array.isArray(m)) m = m[0];
 if (!m || typeof m !== "object") return { error: "JSON must be a ModelSpec object." };
 m.family = detectFamily(m);
@@ -25089,6 +25262,18 @@ if (f === "ode") model.state = exprs.dz ? ["x", "y", "z"] : ["x", "y"];
 if (f === "map") { model.state = ["x"]; model.mapType = "custom"; model.bifurcation = [v.rmin, v.rmax]; model.bifurcationSamples = 420; }
 return { model: model };
 }
+function ingestListsHTML(model) {
+if (!model) return "";
+var eqs = Object.keys(model.exprs || {}).map(function (k) { return k + " = " + model.exprs[k]; });
+var vars = Array.isArray(model.state) ? model.state : [];
+var params = Object.keys(model.params || {});
+function list(title, items) {
+if (!items.length) return "";
+return '<div class="ingest-list-block"><b>' + esc(title) + " (" + items.length + ")</b><ul>" +
+items.slice(0, 12).map(function (x) { return "<li>" + esc(String(x)) + "</li>"; }).join("") + "</ul></div>";
+}
+return list("Equations", eqs) + list("Variables", vars) + list("Parameters", params);
+}
 function ingestDiagnosticsHTML(r) {
 var list = (r.diagnostics || []).slice(0, 8);
 if (!list.length) return "";
@@ -25149,7 +25334,7 @@ var ps = a.parameters.map(function (p) { return p.symbol + " ∈ [" + U.App.fmtN
 box.innerHTML = '<span class="ok">Detected ' + esc(a.familyLabel) + '</span> · ' + a.independents.length + " independent variable(s) · " + a.parameters.length + " parameter(s)<br>" +
 'Parameters: ' + esc(ps) + '<br>Plan: <b style="color:var(--ink)">' + esc(a.plan.primary.title) + "</b> (" + esc(a.plan.primary.type) + ") · confidence " + Math.round(a.confidence * 100) + "%" +
 ((a.warnings || []).length ? '<br><span style="color:var(--amber)">' + esc(a.warnings[0]) + "</span>" : "") +
-ingestDiagnosticsHTML(r);
+ingestListsHTML(m) + ingestDiagnosticsHTML(r);
 U.App.state.composer.previewModel = m;
 renderIngestCandidates(r);
 return m;
@@ -25174,6 +25359,18 @@ function create() {
 var m = preview(); if (!m) { U.App.toast("Fix the expression first"); return; }
 U.App.addModel(m); U.App.selectModel(m.id); U.App.closeModal(); U.App.toast("Model composed and analysed");
 }
+function createToWorkbench() {
+var m = preview(); if (!m) { U.App.toast("Fix the expression first"); return; }
+U.App.addModel(m);
+var frags = (U.WorkbenchM2 && U.WorkbenchM2.fragmentsFromModel) ? U.WorkbenchM2.fragmentsFromModel(m) : [];
+try {
+localStorage.setItem("u3ve.workbench.seed", JSON.stringify({
+schema: "u3ve.workbench-seed/1.0", source: "composer", at: Date.now(),
+title: m.title || m.id, modelId: m.id, fragments: frags
+}));
+} catch (e) { U.App.toast("Could not store the seed: " + String(e && e.message || e)); return; }
+location.href = "workbench.html?from=composer&seed=1";
+}
 function render() {
 var c = U.App.state.composer;
 var tabs = FAMILIES.map(function (f) { return '<button data-family="' + f.id + '" class="' + (c.family === f.id ? "active" : "") + '">' + esc(f.label) + "</button>"; }).join("");
@@ -25182,7 +25379,8 @@ var body = '<p>Paste a mathematical model. U3VE parses it, discovers variables a
 '<div class="family-tabs">' + tabs + "</div>" + fieldsHTML(c.family) +
 '<h4>Examples</h4><div class="example-chips">' + ex + "</div>" +
 '<h4>Analysis preview</h4><div class="compose-preview" id="compose-preview">Press “Analyze” to inspect the model before adding it.</div>' +
-'<div class="compose-actions"><button class="btn ghost" data-act="compose-preview">Analyze</button><button class="btn primary" data-act="compose-create">Create stand</button></div>';
+'<div class="compose-actions"><button class="btn ghost" data-act="compose-preview" data-action="compose-model">Analyze</button><button class="btn primary" data-act="compose-create">Create stand</button>'
++ '<button class="btn ghost" data-act="compose-to-workbench" data-action="open-workbench" data-testid="open-workbench">Create & open in Workbench</button></div>';
 U.App.openModal("Compose a model", "U3VE · MODEL INGESTION", body);
 setTimeout(preview, 60);
 }
@@ -25218,6 +25416,7 @@ var act = e.target.closest("[data-act]");
 if (!act) return;
 if (act.getAttribute("data-act") === "compose-preview") preview();
 if (act.getAttribute("data-act") === "compose-create") create();
+if (act.getAttribute("data-act") === "compose-to-workbench") createToWorkbench();
 });
 body.addEventListener("change", function (e) {
 var ing = e.target.closest("[data-ingest-file]");

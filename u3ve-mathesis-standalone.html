@@ -1976,6 +1976,7 @@ display: none;
       <div class="mg-row" style="flex-direction:column;align-items:stretch">
         <button class="btn primary" id="mg-to-synth" type="button">Send bank to Synthesis</button>
         <button class="btn ghost" id="mg-to-stand" type="button">Open in main stand</button>
+        <button class="btn ghost" id="mg-to-workbench" type="button" data-action="open-workbench" data-testid="open-workbench">Open in Workbench</button>
         <button class="btn ghost" id="mg-copy-bank" type="button">Copy bank</button>
         <button class="btn ghost" id="mg-export-model" type="button">Export model file</button>
         <button class="btn ghost" id="mg-export-bank" type="button">Export bank envelope</button>
@@ -12807,6 +12808,18 @@ return;
 }
 location.href = "u3ve-synthesis-standalone.html?from=mathesis&v=225";
 });
+$("#mg-to-workbench").addEventListener("click", function () {
+if (!state.report) { toast("Run first"); return; }
+var bank = U.Mathesis.toBank ? U.Mathesis.toBank(state.report) : null;
+if (!bank) { toast("The draft has no equation bank yet; run the analysis first."); return; }
+try {
+localStorage.setItem("u3ve.workbench.seed", JSON.stringify({
+schema: "u3ve.workbench-seed/1.0", source: "mathesis", at: Date.now(),
+title: state.report.title || bank.title || "Mathesis model", bank: bank
+}));
+} catch (e) { toast("Could not store the bank: " + String(e && e.message || e)); return; }
+location.href = "workbench.html?from=mathesis&seed=1";
+});
 $("#mg-to-stand").addEventListener("click", function () {
 if (!state.report) { toast("Run first"); return; }
 var model = U.Mathesis.toModelSpec(state.report);
@@ -12860,6 +12873,120 @@ run();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+(function (global) {
+"use strict";
+var U = global.U3VE = global.U3VE || {};
+function fail(message, snippet) {
+var e = new Error(message + (snippet ? ": " + snippet : ""));
+e.code = "JSON-REPAIR-FAILED";
+return e;
+}
+function stripFences(raw) {
+var s = String(raw == null ? "" : raw).replace(/^\uFEFF/, "");
+s = s.replace(/^\s*```[a-zA-Z0-9_-]*\s*/m, "").replace(/\s*```\s*$/m, "");
+s = s.replace(/```[a-zA-Z0-9_-]*/g, "");
+var a = s.search(/[{[]/);
+if (a < 0) throw fail("no JSON object or array in the answer", s.slice(0, 60));
+s = s.slice(a);
+var b = Math.max(s.lastIndexOf("}"), s.lastIndexOf("]"));
+if (b >= 0) {
+var tail = s.slice(b + 1).trim();
+if (!/^[,:]/.test(tail)) s = s.slice(0, b + 1);
+}
+return s;
+}
+var CTRL = { "\n": "\\n", "\r": "\\r", "\t": "\\t" };
+function stringChar(c, st) {
+if (st.esc) { st.esc = false; return c; }
+if (c === "\\") { st.esc = true; return c; }
+if (c === '"') { st.inStr = false; return c; }
+return CTRL[c] || c;
+}
+function stripComments(s) {
+var out = "", st = { inStr: false, esc: false };
+for (var i = 0; i < s.length; i++) {
+var c = s[i];
+if (st.inStr) { out += stringChar(c, st); continue; }
+if (c === '"') { st.inStr = true; out += c; continue; }
+if (c === "/" && s[i + 1] === "/") { while (i < s.length && s[i] !== "\n") i++; out += "\n"; continue; }
+if (c === "/" && s[i + 1] === "*") { i += 2; while (i < s.length && !(s[i] === "*" && s[i + 1] === "/")) i++; i++; out += " "; continue; }
+out += c;
+}
+return out;
+}
+function clean(raw) {
+return stripComments(stripFences(raw)).replace(/,\s*([}\]])/g, "$1");
+}
+function closePrefix(prefix) {
+var stack = [], inStr = false, esc = false;
+for (var i = 0; i < prefix.length; i++) {
+var c = prefix[i];
+if (inStr) {
+if (esc) { esc = false; continue; }
+if (c === "\\") { esc = true; continue; }
+if (c === '"') inStr = false;
+continue;
+}
+if (c === '"') { inStr = true; continue; }
+if (c === "{" ) stack.push("}");
+else if (c === "[") stack.push("]");
+else if (c === "}" || c === "]") stack.pop();
+}
+var out = prefix;
+if (esc) out = out.slice(0, -1);
+if (inStr) out += '"';
+out = out.replace(/[\s,]+$/, "");
+out = out.replace(/:\s*$/, "");
+while (stack.length) out += stack.pop();
+return out;
+}
+function lastElement(text) {
+var cuts = [];
+var inStr = false, esc = false;
+for (var i = 0; i < text.length; i++) {
+var c = text[i];
+if (inStr) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inStr = false; continue; }
+if (c === '"') { inStr = true; continue; }
+if (c === ",") cuts.push(i);
+}
+for (var k = cuts.length - 1; k >= 0 && k >= cuts.length - 60; k--) {
+var closed = closePrefix(text.slice(0, cuts[k]));
+try { return { ok: true, value: JSON.parse(closed), text: closed }; } catch (e) { /* keep walking back */ }
+}
+return { ok: false };
+}
+function sanitizeAndRepairJson(raw) {
+var text = clean(raw);
+try {
+var v = JSON.parse(text);
+if (v && typeof v === "object") setFlag(v, false);
+return v;
+} catch (first) {
+try {
+var closed = JSON.parse(closePrefix(text));
+if (closed && typeof closed === "object") setFlag(closed, true);
+return closed;
+} catch (e2) { /* the partial element itself is broken: walk back a comma */ }
+var last = lastElement(text);
+if (last.ok) {
+if (last.value && typeof last.value === "object") setFlag(last.value, true);
+return last.value;
+}
+throw fail("JSON could not be repaired (" + first.message + ")", String(raw).slice(0, 120).replace(/\s+/g, " "));
+}
+}
+function setFlag(v, repaired) {
+try {
+Object.defineProperty(v, "_repaired", { value: !!repaired, enumerable: true, configurable: true, writable: true });
+} catch (e) { /* frozen object: leave it */ }
+}
+U.sanitizeAndRepairJson = sanitizeAndRepairJson;
+U.JsonRepair = { sanitize: sanitizeAndRepairJson, sanitizeAndRepairJson: sanitizeAndRepairJson, clean: clean, closePrefix: closePrefix };
+if (!global.U) global.U = U;
+global.U.sanitizeAndRepairJson = sanitizeAndRepairJson;
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
 <script>
@@ -13671,6 +13798,10 @@ return { ok: true, steps: steps, jsonMode: jsonMode, models: models.models || []
 }
 function parseJson(text) {
 var raw = str(text);
+if (U.sanitizeAndRepairJson) {
+try { return { ok: true, value: U.sanitizeAndRepairJson(raw) }; }
+catch (e) { /* fall through to the plain path with its own message */ }
+}
 var fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
 if (fence) raw = fence[1];
 var start = raw.indexOf("{"), end = raw.lastIndexOf("}");
@@ -13808,6 +13939,56 @@ var bank2 = toBank(norm2.payload, { provider: c.provider, model: c.model, at: op
 return { ok: true, payload: norm2.payload, norm: norm2, bank: bank2, raw: raw.concat([res.text]), usage: usages[0] || null, attempts: attempts, chunks: chunks.length, latencyMs: clock.now() - started, repaired: true, diagnostics: (norm2.diagnostics || []).concat(bank2.diagnostics || []) };
 });
 });
+}
+var STAGES = [
+{ from: 0, to: 3, label: "L0–L3 lexicon and ontology" },
+{ from: 4, to: 6, label: "L4–L6 graph and equations" },
+{ from: 7, to: 9, label: "L7–L9 validation and digital twin" }
+];
+function runStaged(cfg, opts) {
+opts = opts || {};
+var c = normalizeConfig(cfg);
+var clock = opts.clock || { now: function () { return Date.now(); } };
+var started = clock.now();
+var text = str(opts.text);
+var ctx = opts.context || {};
+var maxTokens = Math.max(8192, Number(opts.maxTokens) || c.maxTokens || 8192);
+var payloads = [], usages = [], raw = [], attempts = 0, firstError = null, stages = [];
+var chain = Promise.resolve();
+STAGES.forEach(function (stage) {
+chain = chain.then(function () {
+attempts++;
+var focus = stage.from;
+return send(c, {
+text: text, context: Object.assign({}, ctx, { focusLevel: focus, stage: stage.label }), json: true,
+maxTokens: maxTokens, timeoutMs: opts.timeoutMs || 180000,
+fetch: opts.fetch, clock: clock, jsonMode: opts.jsonMode || c.jsonMode
+}).then(function (res) {
+if (!res.ok) { firstError = firstError || res.error; stages.push({ stage: stage.label, ok: false }); return null; }
+usages.push(res.usage || null);
+raw.push(res.text);
+var parsed = parseJson(res.text);
+if (!parsed.ok) { firstError = firstError || { code: "LLM-SHAPE", message: parsed.error }; stages.push({ stage: stage.label, ok: false }); return null; }
+stages.push({ stage: stage.label, ok: true, repaired: parsed.value && parsed.value._repaired === true });
+return parsed.value;
+});
+}).then(function (payload) { if (payload) payloads.push(payload); });
+});
+return chain.then(function () {
+if (!payloads.length) return { ok: false, error: firstError || { code: "LLM-SHAPE", message: "The model returned no JSON." }, attempts: attempts, stages: stages, latencyMs: clock.now() - started };
+var payload = mergePayloads(payloads);
+var norm = normalizePayload(payload, { text: text });
+var bank = toBank(norm.payload, { provider: c.provider, model: c.model, at: opts.at || "", stamp: opts.stamp || String(started) });
+return { ok: true, payload: norm.payload, norm: norm, bank: bank, raw: raw, usage: usages[0] || null,
+attempts: attempts, stages: stages, staged: true, maxTokens: maxTokens, latencyMs: clock.now() - started,
+diagnostics: (norm.diagnostics || []).concat(bank.diagnostics || []),
+repaired: stages.some(function (st) { return st.repaired; }) };
+});
+}
+function runAuto(cfg, opts) {
+var text = str(opts && opts.text);
+var long = text.length > 1000;
+return long ? runStaged(cfg, opts) : runTask(cfg, opts);
 }
 function finiteOrNull(v) {
 var n = typeof v === "number" ? v : (str(v) === "" ? NaN : Number(v));
@@ -14327,7 +14508,7 @@ TOKEN_PLAN_HOST: TOKEN_PLAN_HOST, TOKEN_PLAN_ALIASES: TOKEN_PLAN_ALIASES,
 isTokenPlanHost: isTokenPlanHost, canonicalTokenPlan: canonicalTokenPlan,
 routeOf: routeOf, relayProbe: relayProbe, relayHint: relayHint,
 estimateTokens: estimateTokens, contextWindow: contextWindow, chunkText: chunkText,
-mergePayloads: mergePayloads, runTask: runTask
+mergePayloads: mergePayloads, runTask: runTask, runStaged: runStaged, runAuto: runAuto, STAGES: STAGES
 };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
@@ -14453,6 +14634,16 @@ paintProfiles(cfg.name);
 paintRoute(cfg);
 status(key ? "key loaded for this connection · " + LLM.maskKey(key) : "no key · offline only", key ? "ok" : "muted");
 }
+function isLocalHost(h) { return /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(String(h || "")); }
+function guardLocalRelay(cfg) {
+var loc = global.location || {};
+var proxy = String(cfg && cfg.proxy || "").trim();
+if (!proxy) return null;
+var m = /^https?:\/\/([^/:]+)/i.exec(proxy);
+if (!m || !isLocalHost(m[1]) || isLocalHost(loc.hostname)) return null;
+cfg.proxy = "";
+return "LLM-PROXY-LOCAL · " + proxy + " is this computer's relay, not the server's; switched to a direct call to " + (cfg.baseUrl || "the Base URL");
+}
 function persist(skipKey) {
 var LLM = U.MathesisLLM, cfg = config();
 if (!cfg.name) cfg.name = LLM.connectionName(cfg);
@@ -14462,6 +14653,11 @@ LLM.saveConfig(LS, cfg);
 if (!skipKey) {
 cfg.keyRef = LLM.saveKey(LS, SS, cfg);
 LLM.saveConfig(LS, cfg);
+}
+var proxyNote = guardLocalRelay(cfg);
+if (proxyNote) {
+var proxyEl = $("#mg-llm-proxy"); if (proxyEl) proxyEl.value = "";
+status(proxyNote, "warn");
 }
 var key = $("#mg-llm-key");
 if (key) key.placeholder = cfg.key ? LLM.maskKey(cfg.key) : "sk-… (kept in this tab only)";
@@ -14711,8 +14907,9 @@ offlineReport = offlineReport || (U.MathesisUI.getReport ? U.MathesisUI.getRepor
 deepStatus("deep · " + cfg.name + " · " + (route ? route.label : "direct") + " · local frontier " + (before ? "L" + before.level : "—") +
 (gate ? " · asking for L" + gate.level + " " + gate.label : "") + " · waiting for the draft", "busy");
 status("request sent · " + cfg.name + " · " + (route ? route.label : "direct") + (gate ? " · focus L" + gate.level : ""), "busy");
-LLM.runTask(cfg, { text: text, context: ctx, focusLevel: focus, timeoutMs: 120000,
-at: new Date().toISOString(), stamp: String(Date.now()) }).then(function (res) {
+var run = (LLM.runAuto || LLM.runTask)(cfg, { text: text, context: ctx, focusLevel: focus, timeoutMs: 180000,
+at: new Date().toISOString(), stamp: String(Date.now()) });
+run.then(function (res) {
 if (button) button.disabled = false;
 if (!res.ok) {
 status((res.error.code || "error") + " · " + (res.error.message || "") + (res.error.hint ? " · " + res.error.hint : ""), "error");
