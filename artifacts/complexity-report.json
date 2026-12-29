@@ -27,13 +27,6 @@
       "lines": 111
     },
     {
-      "file": "assets/mathesis/mathesis.js",
-      "line": 166,
-      "name": "assess",
-      "complexity": 74,
-      "lines": 53
-    },
-    {
       "file": "assets/synth/unify.js",
       "line": 838,
       "name": "buildSystem",
@@ -88,6 +81,13 @@
       "name": "render",
       "complexity": 64,
       "lines": 106
+    },
+    {
+      "file": "assets/mathesis/mathesis.js",
+      "line": 166,
+      "name": "assess",
+      "complexity": 64,
+      "lines": 59
     },
     {
       "file": "assets/engine/validation.js",

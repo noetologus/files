@@ -975,8 +975,8 @@
     },
     {
       "path": "assets/mathesis/mathesis.js",
-      "size": 45687,
-      "sha256": "820ae127e2ea18b7a385a9ef46635ab28d13c0e0bd512cd2456d5eea64a6ccd7"
+      "size": 45861,
+      "sha256": "9bb70a16c528f9d529b2dbb293e59a374ed402f0ad29b89aeaaa435564b6fe02"
     },
     {
       "path": "assets/mathesis/ontology.js",
@@ -2131,7 +2131,7 @@
     {
       "path": "mathesis.html",
       "size": 21692,
-      "sha256": "4ea261b1131c7e70b9d10911bf0219abd6a45e8ac6acae2f260a983be468e60d"
+      "sha256": "f91f4eb71d6ed1944cd4c2e48ab3e5e01b7c53a5f8f51fed38e126058f964dc8"
     },
     {
       "path": "nexus.html",
@@ -4191,6 +4191,6 @@
   ],
   "counts": {
     "files": 837,
-    "bytes": 42746173
+    "bytes": 42746347
   }
 }

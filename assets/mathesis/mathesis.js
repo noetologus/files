@@ -188,6 +188,12 @@
     var solClean = solValues && (["resolved","resolved-and-tested"].includes(solVerdict));
     var solTested = !!(solution && (solution.tested > 0 || solution.bounds_checked > 0));
     var solConflict = !!(solution && (solution.conflicts || []).length);
+    /* A twin is a model whose claims were CONFRONTED with data: either free
+       parameters estimated from a series and found identifiable, or no free
+       parameter left with an over-determined bank that re-checks its numbers.
+       Neither route is satisfied by an asserted bank that nothing tests. */
+    var twinReady = determined && data && !!(units && units.ok) && !!(conflicts && conflicts.ok)
+      && !solConflict && (idStatus === "identified" || (idStatus === "no-parameters" && solTested && solClean));
     var gates = [
       { level: 0, id: "narrative", label: "Narrative", ok: layerCount(lexicon, "sentences") > 0, detail: layerCount(lexicon, "sentences") + " sentence(s)" },
       { level: 1, id: "lexicon", label: "Lexicon + hypergraph", ok: terms >= 3 && relations >= 1, detail: terms + " terms, " + relations + " relations" },
@@ -201,8 +207,8 @@
          (b) no free parameter left, but the bank is over-determined so its own relations re-check the
              asserted numbers (a closure test, e.g. an energy balance).
          Neither route is satisfied by an asserted bank that nothing tests — that stays a candidate model. */
-      { level: 5, id: "twin", label: "Calibrated twin", ok: determined && data && !!(units && units.ok) && !!(conflicts && conflicts.ok) && !solConflict && (idStatus === "identified" || (idStatus === "no-parameters" && solTested && solClean)), detail: twinDetail(determined, data, idStatus, idRanked.length, solTested, solClean) },
-      { level: 6, id: "decision", label: "Decision twin", ok: determined && data && !!(units && units.ok) && !!(conflicts && conflicts.ok) && !solConflict && (idStatus === "identified" || (idStatus === "no-parameters" && solTested && solClean)) && goals + constraints > 0 && layerCount(reasoning, "moves") > 0 && solClean, detail: decisionDetail(goals + constraints, solClean, solConflict, solution) }
+      { level: 5, id: "twin", label: "Calibrated twin", ok: twinReady, detail: twinDetail(determined, data, idStatus, idRanked.length, solTested, solClean) },
+      { level: 6, id: "decision", label: "Decision twin", ok: twinReady && goals + constraints > 0 && layerCount(reasoning, "moves") > 0 && solClean, detail: decisionDetail(goals + constraints, solClean, solConflict, solution) }
     ];
     var level = 0;
     for (var i = 0; i < gates.length; i++) {
