@@ -1,22 +1,10 @@
 /* Mountable Nexus editor (v31 §3.1; v32.4 interactive engine; v32.5 industrial).
-
-   Renders a materialized Nexus model into any container and reports edits. It
-   never touches the journal: every gesture becomes an editEvent, the shell maps
-   it through U.NexusEditMap and appends the op. That keeps the adapter contract
-   testable and stops a UI gesture from mutating the IR directly.
-
-   v32.5:
-   - drag is 1:1 with the cursor at any zoom: the offset is taken from the
-     START position of the box, never from the already-moved one (that made the
-     node run ahead of the pointer by a growing factor);
-   - a light engineering canvas with a grid; white cards with a domain-coloured
-     header, the type, 1–2 engineering parameters with units;
-   - ports are coloured, labelled (.nx-port-label), inputs on the left edge,
-     outputs/bidirectional on the right, 24 px apart; the card grows with them;
-   - clicking a port arms it (pulsing ring + rubber band to the cursor), marks
-     every valid target port (green, larger) and dims the incompatible ones;
-   - edges are cubic Béziers in the domain colour with an arrow head and a
-     hover title; the Netcongestie overlay colours them by load fraction. */
+   Renders a materialized Nexus model into any container and reports edits as
+   editEvents; the shell maps them through U.NexusEditMap and appends the op, so
+   a gesture never mutates the IR. v32.5: 1:1 drag (offset from the START box,
+   not the moved one), light canvas + white cards with a domain band and params,
+   labelled coloured ports (.nx-port-label, inputs left / outputs right),
+   compat-highlight on port click, cubic edges with the load overlay. */
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
@@ -234,9 +222,17 @@
     note("connected " + from.component + "." + from.port + " → " + c.id + "." + p.id);
     render();
   }
+  /* v32.5 §1.3.4: the port hint speaks the active locale (EN / RU / NL). The
+     workbench has no i18n.js: the locale is ?locale= or the u3ve.locale slot. */
+  var HINT = { en: "port {r} ({d}) selected — click a highlighted compatible port",
+    ru: "порт {r} ({d}) выбран — нажмите подсвеченный совместимый порт",
+    nl: "poort {r} ({d}) geselecteerd — klik op een gemarkeerde compatibele poort" };
   function portHint(c, p) {
-    var dom = DOMAIN_SHORT[p.domain] || p.domain;
-    return "port " + c.id + "." + p.id + " (" + dom + ") selected — click a highlighted compatible port";
+    var code = "";
+    try { code = String(new URLSearchParams((global.location || {}).search || "").get("locale") ||
+      (global.localStorage && global.localStorage.getItem("u3ve.locale")) || "").toLowerCase().slice(0, 2); } catch (e) {}
+    var tpl = HINT[code] || HINT.en;
+    return tpl.split("{r}").join(c.id + "." + p.id).split("{d}").join(DOMAIN_SHORT[p.domain] || p.domain);
   }
   function validateConnection(from, to) {
     if (!U.NexusEditMap || typeof U.NexusEditMap.validate !== "function") return null;

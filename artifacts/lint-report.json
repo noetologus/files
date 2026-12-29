@@ -1,22 +1,22 @@
 {
  "schema": "u3ve.lint/1.0",
- "at": "2026-12-29T12:08:12.726Z",
+ "at": "2026-12-29T14:56:16.097Z",
  "checks": [
   {
    "id": "ARCH-01",
    "file": "arch-deps.js",
    "rc": 0,
    "status": "PASS",
-   "detail": "ARCH DEPS PASSED · 176 modules, 3 internal edge(s)",
-   "durationMs": 1075
+   "detail": "ARCH DEPS PASSED · 179 modules, 3 internal edge(s)",
+   "durationMs": 1223
   },
   {
    "id": "ARCH-02",
    "file": "arch-cycles.js",
    "rc": 0,
    "status": "PASS",
-   "detail": "ARCH CYCLES PASSED · 176 modules, 0 cycle(s)",
-   "durationMs": 1045
+   "detail": "ARCH CYCLES PASSED · 179 modules, 0 cycle(s)",
+   "durationMs": 1191
   },
   {
    "id": "CODE-04",
@@ -24,7 +24,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECRET SCAN PASSED · no token-shaped secrets in shipped files",
-   "durationMs": 83
+   "durationMs": 90
   },
   {
    "id": "CODE-05",
@@ -32,7 +32,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "COMPLEXITY REPORT · 400 warning(s) · artifacts/complexity-report.json",
-   "durationMs": 1366
+   "durationMs": 1443
   },
   {
    "id": "MOD-04",
@@ -40,15 +40,15 @@
    "rc": 0,
    "status": "PASS",
    "detail": "LOC BUDGET PASSED",
-   "durationMs": 40
+   "durationMs": 47
   },
   {
    "id": "SEC-HTML",
    "file": "security-check.js",
-   "rc": 0,
-   "status": "PASS",
-   "detail": "SECURITY CHECK PASSED · 0 reviewable warning(s)",
-   "durationMs": 389
+   "rc": 1,
+   "status": "FAIL",
+   "detail": "SECURITY CHECK FAILED",
+   "durationMs": 457
   },
   {
    "id": "UI-03",
@@ -56,7 +56,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "UI-BINDING CHECK PASSED · 15 checks",
-   "durationMs": 356
+   "durationMs": 431
   },
   {
    "id": "UI-04",
@@ -64,7 +64,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "KEYBOARD-NAV PASSED · 11 page(s), tablists keyboard-reachable",
-   "durationMs": 153
+   "durationMs": 168
   },
   {
    "id": "UI-05",
@@ -72,7 +72,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "FOCUS-MANAGEMENT PASSED · 11 page(s), dialogs trap and return focus",
-   "durationMs": 130
+   "durationMs": 149
   },
   {
    "id": "L4-01",
@@ -80,8 +80,8 @@
    "rc": 0,
    "status": "PASS",
    "detail": "CERTIFICATE REPLAY PASSED · identical verdicts on two machines · artifacts/certificate-replay.json",
-   "durationMs": 605
+   "durationMs": 695
   }
  ],
- "failed": 0
+ "failed": 1
 }

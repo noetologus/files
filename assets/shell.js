@@ -63,8 +63,7 @@
         render();
       });
     }
-    /* v32.5 §2.1: a solution returned by the Solver becomes the Netcongestie
-       overlay on the Nexus canvas (edge load vs capacity). Consumed once. */
+    /* v32.5 §2.1: the Solver's solution paints the Netcongestie overlay. */
     function takeSolverReturn() {
       if (!U.SolverReturn || !U.SolverReturn.peek) return;
       var doc = U.SolverReturn.peek();
@@ -192,8 +191,7 @@
       projectWrap.appendChild(ui.project); head.appendChild(projectWrap);
       head.appendChild(button("Load from Atlas", "atlas-open"));
       head.appendChild(button("Rename", "rename-project"));
-      /* v32.5 §4.3 (WB-UX-01): the bare "Delete" next to the Project select was
-         one click from deleting the whole project; the label names the object. */
+      /* v32.5 §4.3 (WB-UX-01): the label names the object it deletes. */
       var del = button("Delete project", "delete-project", "ghost");
       del.setAttribute("data-testid", "delete-project");
       head.appendChild(del);
@@ -292,8 +290,7 @@
       ui.atlas = el("section", "wb-panel wb-add wb-atlas");
       ui.atlas.hidden = true;
       ui.modalBody.appendChild(ui.atlas);
-      /* v32.5 §4.3: Report opens a preview (Copy / Print / Download) instead of
-         silently downloading a file nobody saw. */
+      /* v32.5 §4.3: Report previews instead of silently downloading. */
       ui.report = el("section", "wb-panel wb-add wb-report");
       ui.report.hidden = true;
       ui.modalBody.appendChild(ui.report);
@@ -553,8 +550,7 @@
       if (!task) return;
       var raw = (S.llm && S.llm.answer) || "";
       var answer = null;
-      /* v32.5 §3.1: a pasted LLM answer arrives with fences/comments and is
-         often cut at the token limit; repair before refusing it. */
+      /* v32.5 §3.1: repair a fenced/truncated LLM answer before refusing it. */
       ensureJsonRepair().then(function (ok) {
         if (ok && U.sanitizeAndRepairJson && String(raw).trim()) {
           try { answer = U.sanitizeAndRepairJson(raw); } catch (e) { answer = null; }
@@ -951,8 +947,7 @@
       ui.xray.addEventListener("pointercancel", function () { S.drag = null; });
     }
 
-    /* One X-RAY node: eq = rounded label, symbol = dot + label; a search hit is
-       emphasised and a miss is dimmed (v32.5 §4.3). */
+    /* One X-RAY node; a search hit is emphasised, a miss dimmed. */
     function xrayNode(n, pt, q) {
       var hay = (String(n.key || "") + " " + String(n.label || "") + " " + (n.target || "")).toLowerCase();
       var miss = q && hay.indexOf(q) < 0;
@@ -1032,8 +1027,7 @@
       var addComp = el("button", "wb-btn", "+ Component"); addComp.type = "button"; addComp.setAttribute("data-action", "add-component");
       h.appendChild(addComp);
       ui.canvas.appendChild(h);
-      /* v32.5 §4.3 (WB-XRAY-01): quick search over the graph for large models.
-         Typing filters the visible nodes and centres the first match. */
+      /* v32.5 §4.3 (WB-XRAY-01): quick search over the X-RAY graph. */
       var search = doc.createElement("input");
       search.type = "search"; search.id = "wb-xray-search"; search.className = "wb-xray-search";
       search.setAttribute("aria-label", "Search X-RAY nodes, variables, equations");
