@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-29T16:16:57.305578+00:00",
+ "at": "2026-12-31T23:55:20.711153+00:00",
  "gates": [
   {
    "gate": "lint-all",
@@ -51,6 +51,18 @@
    "detail": "V32.5 CONTRACTS PASSED"
   },
   {
+   "gate": "v32.6-contracts",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "V32.6 CONTRACTS PASSED"
+  },
+  {
+   "gate": "atlas-node",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "ATLAS NODE CONTRACTS PASSED"
+  },
+  {
    "gate": "complexity-ratchet",
    "status": "PASS",
    "rc": 0,
@@ -60,13 +72,13 @@
    "gate": "complexity-owned",
    "status": "PASS",
    "rc": 0,
-   "detail": "COMPLEXITY RATCHET PASSED · owned 400 ≤ baseline 400 (vendor skipped 3, changed files 28, new debt 0)"
+   "detail": "COMPLEXITY RATCHET PASSED · owned 400 ≤ baseline 400 (vendor skipped 3, changed files 32, new debt 0)"
   },
   {
    "gate": "dist-parity",
    "status": "PASS",
    "rc": 0,
-   "detail": "DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 6a042b34db6a"
+   "detail": "DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 13022d8c26eb"
   },
   {
    "gate": "error-codes",
@@ -78,13 +90,13 @@
    "gate": "uncovered-module",
    "status": "PASS",
    "rc": 0,
-   "detail": "UNCOVERED MODULE GATE PASSED · 176/176 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/migrate.js, assets/reactive.js, assets/semantic.js"
+   "detail": "UNCOVERED MODULE GATE PASSED · 177/177 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/migrate.js, assets/reactive.js, assets/semantic.js"
   },
   {
    "gate": "perf-budget",
    "status": "PASS",
    "rc": 0,
-   "detail": "PERF BUDGET GATE PASSED · 17 pages within ceiling · heaviest synthesis.html 3652.2 KiB raw / 915.4 KiB gzip"
+   "detail": "PERF BUDGET GATE PASSED · 17 pages within ceiling · heaviest synthesis.html 3653.1 KiB raw / 915.8 KiB gzip"
   },
   {
    "gate": "v32-llm-bindings",
@@ -114,7 +126,7 @@
    "gate": "v32-cal",
    "status": "PASS",
    "rc": 0,
-   "detail": "8 passed in 0.38s"
+   "detail": "8 passed in 0.31s"
   },
   {
    "gate": "dead-button",
@@ -150,7 +162,7 @@
    "gate": "version-parity",
    "status": "PASS",
    "rc": 0,
-   "detail": "VERSION PARITY PASSED · 32.5.0 (release v32)"
+   "detail": "VERSION PARITY PASSED · 32.6.0 (release v32)"
   },
   {
    "gate": "coverage",
@@ -162,7 +174,7 @@
    "gate": "build-manifest",
    "status": "PASS",
    "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 843 files · 32.5.0"
+   "detail": "BUILD MANIFEST CHECK PASSED · 846 files · 32.6.0"
   },
   {
    "gate": "lint",
@@ -228,7 +240,7 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 214 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 201 ms"
   },
   {
    "gate": "audit-static",
@@ -246,7 +258,7 @@
    "gate": "asset-versions",
    "status": "PASS",
    "rc": 0,
-   "detail": "ASSET VERSION CHECK PASSED · 210 files carry a content-hash ?v="
+   "detail": "ASSET VERSION CHECK PASSED · 211 files carry a content-hash ?v="
   },
   {
    "gate": "security",
@@ -528,37 +540,37 @@
    "gate": "standalone fresh (index)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-standalone.html is fresh (3479.7 KiB)"
+   "detail": "[OK] u3ve-standalone.html is fresh (3497.8 KiB)"
   },
   {
    "gate": "standalone fresh (synthesis)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-synthesis-standalone.html is fresh (4177.5 KiB)"
+   "detail": "[OK] u3ve-synthesis-standalone.html is fresh (4178.0 KiB)"
   },
   {
    "gate": "standalone fresh (nexus)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-nexus-standalone.html is fresh (1568.8 KiB)"
+   "detail": "[OK] u3ve-nexus-standalone.html is fresh (1569.2 KiB)"
   },
   {
    "gate": "standalone fresh (solver)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-solver-standalone.html is fresh (1023.5 KiB)"
+   "detail": "[OK] u3ve-solver-standalone.html is fresh (1023.9 KiB)"
   },
   {
    "gate": "standalone fresh (solver plus)",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-solver-plus-standalone.html is fresh (6626.5 KiB)"
+   "detail": "[OK] u3ve-solver-plus-standalone.html is fresh (6626.9 KiB)"
   },
   {
    "gate": "package manifest + coverage",
    "status": "PASS",
    "rc": 0,
-   "detail": "PACKAGE CHECK PASSED · 179 js modules with sha256, 5 artifacts fresh"
+   "detail": "PACKAGE CHECK PASSED · 180 js modules with sha256, 5 artifacts fresh"
   },
   {
    "gate": "archive completeness",
@@ -582,19 +594,19 @@
    "gate": "live-parity",
    "status": "PASS",
    "rc": 0,
-   "detail": "LIVE PARITY PASSED · https://math-stand13.emd.energy · root↔dist manifest identical · DEPLOY CHECK PASSED · 430 local references, 17 page(s), manifest complete, live parity"
+   "detail": "LIVE PARITY PASSED · https://math-stand.emd.energy · root↔dist manifest identical · DEPLOY CHECK PASSED · 430 local references, 17 page(s), manifest complete, live parity"
   },
   {
    "gate": "deploy tree fresh",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEPLOY FRESHNESS PASSED · 295 files match a fresh build"
+   "detail": "DEPLOY FRESHNESS PASSED · 296 files match a fresh build"
   },
   {
    "gate": "embed bundle freshness",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] u3ve-embed.js is fresh (127934 bytes)"
+   "detail": "[OK] u3ve-embed.js is fresh (128109 bytes)"
   },
   {
    "gate": "browser gates",

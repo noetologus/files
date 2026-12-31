@@ -126,7 +126,7 @@
     },
     {
       "file": "assets/app.js",
-      "line": 964,
+      "line": 965,
       "name": "renderStage",
       "complexity": 54,
       "lines": 91
@@ -161,7 +161,7 @@
     },
     {
       "file": "assets/integration/u3ve-embed.js",
-      "line": 842,
+      "line": 845,
       "name": "fromSeriesObject",
       "complexity": 52,
       "lines": 29
