@@ -6,9 +6,9 @@
       "sha256": "c72c689b5d2661eee11946389c1050b7f78e9da1c1c3334479094bfea7b60bdc"
     },
     {
-      "bytes": 3566622,
+      "bytes": 3581703,
       "path": "u3ve-standalone.html",
-      "sha256": "a541903c555d4cbee659087371634a8a0c17290e8591cf9751448ea54a49e52d"
+      "sha256": "df7f380209d37cb1eee368e3870cadba89132aefd21641e2fd03a474ebbae566"
     },
     {
       "bytes": 4278308,
@@ -88,6 +88,7 @@
     "assets/ingest/ingest-syntax.js",
     "assets/ingest/ingest-xml.js",
     "assets/ingest/ingest.js",
+    "assets/integration/atlas-node.js",
     "assets/integration/u3ve-bridge.js",
     "assets/integration/u3ve-embed.js",
     "assets/journal.js",
@@ -331,12 +332,12 @@
       "artifacts": [
         "u3ve-standalone.html"
       ],
-      "bytes": 121098,
+      "bytes": 122000,
       "pages": [
         "index.html"
       ],
       "path": "assets/app.js",
-      "sha256": "d3dcbf9605a6e8b24c2c553d4c97ae7e62985a648a919b2021de61cec5123656"
+      "sha256": "6705885e85ec0903a483e70bd45c66644d2df9764d21997807cd3f17f78c0eff"
     },
     {
       "artifacts": [
@@ -962,6 +963,17 @@
       "sha256": "3953f2e39107e7cdea984e0a75a86fc1227063f382611ad34078839c46cb92b9"
     },
     {
+      "artifacts": [
+        "u3ve-standalone.html"
+      ],
+      "bytes": 16055,
+      "pages": [
+        "index.html"
+      ],
+      "path": "assets/integration/atlas-node.js",
+      "sha256": "40fa50a335bf9f67163c44f7217c15e37e5742cb5351a3f6eee42503551eef89"
+    },
+    {
       "artifacts": [],
       "bytes": 6538,
       "pages": [],
@@ -970,12 +982,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 14892,
+      "bytes": 15067,
       "pages": [
         "integration-demo.html"
       ],
       "path": "assets/integration/u3ve-bridge.js",
-      "sha256": "0647bcc9e42fcc798e8c5362a017a0cf6724fdce9abb96d720ec87988771a5be"
+      "sha256": "ebe9eec701e5f3d5c38abcf22895ee057f33719d7320e6d5eed85c592c7ff068"
     },
     {
       "artifacts": [],
@@ -986,13 +998,13 @@
     },
     {
       "artifacts": [],
-      "bytes": 127934,
+      "bytes": 128109,
       "pages": [
         "data-demo.html",
         "universal-demo.html"
       ],
       "path": "assets/integration/u3ve-embed.js",
-      "sha256": "b517e9e15d53531477cbe9f03726f8b76ba2eb1e94b9a90946414040944c1701"
+      "sha256": "480907262abc9db1330bfaaa6e46bd065e6c6141b607f727b3e9c508645346ff"
     },
     {
       "artifacts": [],

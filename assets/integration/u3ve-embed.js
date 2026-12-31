@@ -157,6 +157,9 @@
   Controller.prototype.setTheme = function (theme) { return this.send("u3ve:setTheme", theme || {}); };
   Controller.prototype.setBrand = function (brand) { return this.send("u3ve:setBrand", brand || {}); };
   Controller.prototype.applyConfig = function (config) { return this.send("u3ve:applyConfig", config || {}); };
+  Controller.prototype.importAtlasNode = function (packet, opts) {
+    return this.send("u3ve:importAtlasNode", Object.assign({}, opts || {}, { packet: packet || {} }));
+  };
   Controller.prototype.setStart = function (start) { return this.send("u3ve:setStart", start || {}); };
   Controller.prototype.setLocale = function (locale) { return this.send("u3ve:setLocale", { locale: locale }); };
   Controller.prototype.setBasis = function (basis) { return this.send("u3ve:setBasis", { basis: basis || {} }); };

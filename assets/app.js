@@ -677,6 +677,7 @@
       model: hp.get("model") || q.get("model"),
       context: hp.get("context") || q.get("context") || "",
       treeNode: hp.get("treeNode") || q.get("treeNode") || "",
+      atlasNode: hp.get("atlasNode") || q.get("atlasNode") || "",
       embed: q.get("embed") === "1",
       catalog: q.get("catalog") === "1",
       locale: hp.get("locale") || q.get("locale") || "",
@@ -2041,6 +2042,15 @@
     else if (d.type === "u3ve:play") startSim();
     else if (d.type === "u3ve:pause") { stopSim(); syncSimControls(); }
     else if (d.type === "u3ve:reset") resetSim();
+    else if (d.type === "u3ve:importAtlasNode") {
+        try {
+          if (!U.AtlasNode || typeof U.AtlasNode.import !== "function") throw new Error("AtlasNode module is not loaded");
+          var res = U.AtlasNode.import(p.packet || p, { select: p.select !== false });
+          postToHost("u3ve:atlasNode", res);
+          postToHost("u3ve:ack", { atlasNode: res.status, nodeId: res.nodeId, modelId: res.modelId, models: res.models });
+          postToHost("u3ve:state", statePayload());
+        } catch (e) { postToHost("u3ve:error", { message: "Atlas node: " + (e && e.message || e) }); }
+      }
     else return false;
     return true;
   }
@@ -2096,6 +2106,9 @@
       }) : []
     });
     selectModel(id, { silent: true, node: State.nodeId });
+    if (route.atlasNode && U.AtlasNode && typeof U.AtlasNode.importFromStorage === "function") {
+      try { U.AtlasNode.importFromStorage(route.atlasNode); } catch (e) { if (window.console) console.error("ATLAS NODE", e); }
+    }
     applyCardState(); renderBasisPanel();
   }
 
