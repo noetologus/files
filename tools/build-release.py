@@ -64,7 +64,10 @@ def write_sums(files: list[str]) -> tuple[str, str]:
     lines = [f"{sha256_file(ROOT / rel)}  {(ROOT / rel).stat().st_size:>10}  {rel}" for rel in files]
     (ROOT / file_sums).write_text("\n".join(lines) + "\n", encoding="utf-8")
     dist_zip = delivery_names()[0]
-    artifacts = [p for p in sorted(ROOT.glob("u3ve-*.zip")) if p.name != f"{PREFIX}-full.zip"]
+    # The archive being built must never list itself: its own bytes change the
+    # hash. Both the release name and the --dev name are the same archive.
+    self_names = {f"{PREFIX}-full.zip", f"{PREFIX}-full-dev.zip"}
+    artifacts = [p for p in sorted(ROOT.glob("u3ve-*.zip")) if p.name not in self_names]
     if (ROOT / dist_zip).is_file():
         artifacts.append(ROOT / dist_zip)
     body = [f"# U3VE v{json.loads((ROOT / 'version.json').read_text(encoding='utf-8'))['version']} — published artifacts",
