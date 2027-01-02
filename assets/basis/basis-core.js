@@ -214,6 +214,64 @@
     return ok({ axis: axis, value: v });
   };
 
+  C.setScores = function (basket, instanceId, values, opts) {
+    opts = opts || {};
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    var inst = C.findInstance(basket, instanceId);
+    if (!inst) return fail("E-ID", "Экземпляр не найден");
+    if (!values || typeof values !== "object") return fail("E-SCORE", "Оценки не переданы");
+    var keys = Object.keys(values);
+    for (var i = 0; i < keys.length; i++) if (C.AXES.indexOf(keys[i]) < 0) return fail("E-SCORE-AXIS", "Unknown score axis: " + keys[i]);
+    var next = clone(inst.scores || {});
+    var changed = [];
+    for (var j = 0; j < keys.length; j++) {
+      var axis = keys[j], item = values[axis];
+      var value = item && typeof item === "object" ? item.value : item;
+      var basis = item && typeof item === "object" ? item.basis : "";
+      var before = next[axis] || { value: null, basis: "" };
+      var probe = { scores: next };
+      var r = C.setScore(probe, axis, value, basis, opts.now, basket.policy);
+      if (!r.ok) return r;
+      var after = next[axis];
+      if (before.value !== after.value || norm(before.basis) !== norm(after.basis)) changed.push({ axis: axis, from: before.value, to: after.value, basis: after.basis });
+    }
+    if (!changed.length) return ok({ changed: [] });
+    inst.scores = next;
+    inst.updatedAt = iso(opts.now) || inst.updatedAt;
+    C.touch(basket, opts.now);
+    changed.forEach(function (c) {
+      C.audit(basket, { at: opts.now, actor: opts.actor, action: "set-score", target: instanceId, detail: c.axis + ": " + (c.from == null ? "—" : c.from) + " → " + (c.to == null ? "—" : c.to) + (c.basis ? " · " + c.basis : "") });
+    });
+    return ok({ changed: changed });
+  };
+
+  C.updateInstance = function (basket, instanceId, patch, opts) {
+    opts = opts || {};
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    var inst = C.findInstance(basket, instanceId);
+    if (!inst) return fail("E-ID", "Экземпляр не найден");
+    patch = patch || {};
+    if (patch.status != null && C.STATES.indexOf(patch.status) < 0) return fail("E-INSTANCE-STATUS", "Неизвестный статус: " + patch.status);
+    var allowed = ["title", "statement", "comment", "owner", "status", "outOfScope", "outOfScopeReason", "modelable", "modelableReason"];
+    var changed = [];
+    allowed.forEach(function (k) {
+      if (!Object.prototype.hasOwnProperty.call(patch, k)) return;
+      var v = patch[k];
+      if (k === "outOfScope" || k === "modelable") v = !!v;
+      else v = norm(v);
+      if (String(inst[k] == null ? "" : inst[k]) !== String(v == null ? "" : v)) { inst[k] = v; changed.push(k); }
+    });
+    if (Object.prototype.hasOwnProperty.call(patch, "stakeholders")) {
+      var st = (Array.isArray(patch.stakeholders) ? patch.stakeholders : []).map(norm).filter(Boolean);
+      if (JSON.stringify(st) !== JSON.stringify(inst.stakeholders || [])) { inst.stakeholders = st; changed.push("stakeholders"); }
+    }
+    if (!changed.length) return ok({ changed: [] });
+    inst.updatedAt = iso(opts.now) || inst.updatedAt;
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "update-instance", target: instanceId, detail: changed.join(", ") });
+    return ok({ changed: changed });
+  };
+
   function axisValues(inst, axes) {
     return axes.map(function (a) { return inst.scores && inst.scores[a] ? inst.scores[a].value : null; });
   }
@@ -1374,6 +1432,7 @@
     inst.contradictionDecisions = inst.contradictionDecisions || {};
     inst.contradictionDecisions[dddId] = { decision: decision, note: norm(note), at: iso(opts.now) };
     C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "contradiction-decision", target: instanceId, detail: dddId + ": " + decision });
     return ok();
   };
   C.DISCOVERY_DECISIONS = ["accepted", "deferred", "requested", "rejected"];
@@ -1399,6 +1458,7 @@
     inst.gapDecisions = inst.gapDecisions || {};
     inst.gapDecisions[key] = { decision: decision, note: norm(note), at: iso(opts.now) };
     C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "gap-decision", target: instanceId, detail: key + ": " + decision });
     return ok();
   };
 

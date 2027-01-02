@@ -78,6 +78,26 @@ test("score 4 requires a basis", () => {
   assert.equal(C.setScore(i, "importance", 5, "written", NOW).ok, true);
   assert.equal(C.setScore(i, "importance", 6, "written", NOW).code, "E-SCORE-VALUE");
 });
+test("score save is atomic and audited", () => {
+  const b = basketWith(1), i = b.instances[0];
+  C.setScore(i, "importance", 2, "old", NOW);
+  const bad = C.setScores(b, i.id, { importance: { value: 4, basis: "new" }, urgency: { value: 5, basis: "" } }, { now: NOW, actor: "engineer" });
+  assert.equal(bad.code, "E-SCORE-BASIS");
+  assert.equal(i.scores.importance.value, 2);
+  assert.equal(i.scores.urgency.value, null);
+  const ok = C.setScores(b, i.id, { importance: { value: 4, basis: "new" }, urgency: { value: 5, basis: "quarter" } }, { now: NOW, actor: "engineer" });
+  assert.equal(ok.ok, true);
+  assert.equal(i.scores.importance.value, 4);
+  assert.equal(i.scores.urgency.value, 5);
+  assert.equal(b.audit.filter((a) => a.action === "set-score").length, 2);
+});
+test("summary update is audited", () => {
+  const b = basketWith(1), i = b.instances[0];
+  assert.equal(C.updateInstance(b, i.id, { owner: "Owner", status: "bogus" }, { now: NOW }).code, "E-INSTANCE-STATUS");
+  assert.equal(C.updateInstance(b, i.id, { owner: "Owner", comment: "Context" }, { now: NOW, actor: "engineer" }).ok, true);
+  assert.equal(i.owner, "Owner");
+  assert.ok(b.audit.some((a) => a.action === "update-instance" && a.target === i.id));
+});
 test("pareto front excludes dominated rows", () => {
   const b = basketWith(3);
   const [a, c, d] = b.instances;
@@ -348,6 +368,9 @@ test("aggregate is one object, not a queue of nodes", () => {
   assert.ok(a.right.reachable > 0);
   assert.ok(a.left.coordinates.total >= 16);
   assert.ok(a.digest.startsWith("fnv1a-64:"));
+  assert.equal(AG.nature(a), "aggregate");
+  assert.equal(AG.summary(a).nature, "aggregate");
+  assert.equal(AG.nature(null), "portfolio");
 });
 test("unknown dimensions are not averaged as zero", () => {
   const b = C.newBasket({ id: "agg-unknown", title: "Unknown", org: "Org", now: NOW });

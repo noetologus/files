@@ -566,11 +566,22 @@
     return ok({ aggregate: agg, members: members, clusters: clusters });
   };
 
+  G.nature = function (aggregate) {
+    if (!aggregate) return "portfolio";
+    var emergent = aggregate.right ? aggregate.right.emergent : 0;
+    var p = aggregate.emergence && aggregate.emergence.profile || {};
+    var relational = aggregate.emergence && aggregate.emergence.relationalFeatures || [];
+    if (emergent > 0) return "emergent";
+    if ((p.coverageGain || 0) > 0 || relational.length > 0) return "aggregate";
+    return "portfolio";
+  };
+
   G.summary = function (aggregate) {
     if (!aggregate) return null;
     return {
       schema: aggregate.schema, digest: aggregate.digest,
       basis: aggregate.basis,
+      nature: G.nature(aggregate),
       members: aggregate.provenance ? aggregate.provenance.members.length : 0,
       clusters: aggregate.structure && aggregate.structure.clusters ? aggregate.structure.clusters.length : 0,
       leftCovered: aggregate.left && aggregate.left.coordinates ? aggregate.left.coordinates.covered : 0,
@@ -588,6 +599,7 @@
     L.push("");
     L.push("- Схема: `" + a.schema + "`");
     L.push("- Дайджест: `" + a.digest + "`");
+    L.push("- Природа: **" + (G.nature(a) === "emergent" ? "эмерджентный базис" : G.nature(a) === "aggregate" ? "агрегатный базис" : "портфель экземпляров") + "**");
     L.push("- Экземпляров: **" + (a.provenance && a.provenance.members ? a.provenance.members.length : 0) + "**");
     L.push("- Кластеров: **" + (a.structure && a.structure.clusters ? a.structure.clusters.length : 0) + "**");
     L.push("- Левых координат покрыто: **" + (a.left && a.left.coordinates ? a.left.coordinates.covered : 0) + "/" + (a.left && a.left.coordinates ? a.left.coordinates.total : 0) + "**");

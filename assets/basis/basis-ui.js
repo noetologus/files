@@ -427,6 +427,14 @@
   function renderBasis() {
     if (!S.eval) S.eval = C.evaluateBasket(S.basket, { catalogIndex: S.index });
     var an = S.eval.analytics, active = activeInstances();
+    var agg = null;
+    try { agg = aggData(); } catch (e) { agg = null; }
+    var nature = agg && U.BasisAggregate && U.BasisAggregate.nature ? U.BasisAggregate.nature(agg) : null;
+    var natureText = nature === "emergent" ? "Эмерджентный базис: есть теории, достижимые только объединением узлов." : nature === "aggregate" ? "Агрегатный базис: объединение даёт реляционные признаки или прирост покрытия." : nature === "portfolio" ? "Портфель экземпляров: агрегатного прироста пока нет. Это честная стадия, но ещё не эмерджентный базис." : "";
+    var ep = C.eprpOf(S.basket), cctx = ep && ep.context || {};
+    var hasEnterprise = !!(cctx.enterprise && cctx.enterprise.name);
+    var hasScope = !!(cctx.scope && Object.keys(cctx.scope).some(function (k) { return (cctx.scope[k] || []).length; }));
+    var contextText = !hasEnterprise ? "Контекст предприятия не задан: это базис проблем, но ещё не базис конкретного предприятия." : !hasScope ? "Предприятие названо, но границы, процессы и активы не заданы." : "";
     var mrCounts = { "MR-0": 0, "MR-1": 0, "MR-2": 0, "MR-3": 0 };
     active.forEach(function (x) { mrCounts[x.gates && x.gates.mr || "MR-0"]++; });
     var targetBlocks = S.basket.policy.targetBlocks || [];
@@ -441,7 +449,7 @@
     var tensions = (an.tension || []).map(function (x) { return '<div class="bz-listline"><span>' + esc(x.type) + ' · ' + esc(x.key || (x.a + " ↔ " + x.b)) + '</span><b>' + esc(x.detail) + '</b></div>'; }).join("");
     var overlaps = (an.overlaps || []).map(function (x) { return '<div class="bz-listline"><span>' + esc(x.a) + ' ↔ ' + esc(x.b) + '</span><b>J ' + esc(x.jaccard) + '</b></div>'; }).join("");
     var html = '<div class="bz-grid3">' +
-      '<div class="bz-card"><h2>Состав</h2><p>Несколько узлов, не один.</p><div class="bz-metric"><b>' + active.length + '</b><span>экземпляров</span></div>' + Object.keys(mrCounts).map(function (k) { return '<div class="bz-listline"><span>' + k + '</span><b>' + mrCounts[k] + '</b></div>'; }).join("") + '</div>' +
+      '<div class="bz-card"><h2>Состав</h2><p>Несколько узлов, не один.</p><div class="bz-metric"><b>' + active.length + '</b><span>экземпляров</span></div>' + Object.keys(mrCounts).map(function (k) { return '<div class="bz-listline"><span>' + k + '</span><b>' + mrCounts[k] + '</b></div>'; }).join("") + (nature ? '<div class="bz-callout" style="margin-top:10px"><b>Природа: ' + esc(nature) + '.</b> ' + esc(natureText) + '</div>' : '') + (contextText ? '<div class="bz-callout" style="margin-top:10px"><b>Контекст.</b> ' + esc(contextText) + '</div>' : '') + '</div>' +
       '<div class="bz-card"><h2>Покрытие</h2><p>Целевые блоки и слои.</p><div class="bz-metric"><b>' + (targetBlocks.length ? Math.round(covered / targetBlocks.length * 100) + "%" : "—") + '</b><span>блоков</span></div>' + targetBlocks.map(function (b) { return '<div class="bz-listline"><span>' + esc(b) + '</span><b>' + (an.byBlock[b] || 0) + '</b></div>'; }).join("") + '</div>' +
       '<div class="bz-card"><h2>Замыкание</h2><p>Соседи без решения — фронтир.</p><div class="bz-metric"><b>' + pct(an.closure.pct) + '</b><span>закрыто</span></div><div class="bz-listline"><span>обнаружено</span><b>' + an.closure.discovered + '</b></div><div class="bz-listline"><span>решение</span><b>' + an.closure.decided + '</b></div><div class="bz-listline"><span>отклонено</span><b>' + an.closure.rejected + '</b></div></div>' +
       '</div>' +
@@ -751,7 +759,7 @@
     }).join("");
     var p = a.emergence.profile || {};
     var html = '<div class="bz-grid3">' +
-      '<div class="bz-card"><h2>Состав</h2><p>Агрегат, не очередь узлов.</p><div class="bz-metric"><b>' + (a.provenance.members || []).length + '</b><span>экземпляров</span></div><div class="bz-listline"><span>кластеров</span><b>' + (a.structure.clusters || []).length + '</b></div><div class="bz-listline"><span>левых координат</span><b>' + a.left.coordinates.covered + '/' + a.left.coordinates.total + '</b></div><div class="bz-listline"><span>правых теорий</span><b>' + a.right.reachable + '</b></div><div class="bz-listline"><span>эмерджентных</span><b>' + a.right.emergent + '</b></div></div>' +
+      '<div class="bz-card"><h2>Состав</h2><p>Агрегат, не очередь узлов.</p><div class="bz-metric"><b>' + (a.provenance.members || []).length + '</b><span>экземпляров</span></div><div class="bz-listline"><span>природа</span><b>' + esc(U.BasisAggregate.nature(a)) + '</b></div><div class="bz-listline"><span>кластеров</span><b>' + (a.structure.clusters || []).length + '</b></div><div class="bz-listline"><span>левых координат</span><b>' + a.left.coordinates.covered + '/' + a.left.coordinates.total + '</b></div><div class="bz-listline"><span>правых теорий</span><b>' + a.right.reachable + '</b></div><div class="bz-listline"><span>эмерджентных</span><b>' + a.right.emergent + '</b></div></div>' +
       '<div class="bz-card"><h2>Левый базис</h2><p>PRB + структурные координаты агрегата.</p><div class="bz-metric"><b>' + a.left.coordinates.covered + '/' + a.left.coordinates.total + '</b><span>покрыто</span></div>' + dimRows + '</div>' +
       '<div class="bz-card"><h2>Правый базис</h2><p>UFKB: теории и семейства.</p><div class="bz-metric"><b>' + a.right.reachable + '</b><span>достижимо</span></div>' + famRows + '</div>' +
       '</div>' +
@@ -837,11 +845,9 @@
         });
         $("#score-save").addEventListener("click", function () {
           $$("[data-score-basis]").forEach(function (inp) { draft[inp.dataset.scoreBasis].basis = inp.value; });
-          var bad = null;
-          C.AXES.forEach(function (a) { var r = C.setScore(inst, a, draft[a].value, draft[a].basis, now(), S.basket.policy); if (!r.ok) bad = r; });
-          if (bad) { toast(bad.message, "error"); return; }
-          C.touch(S.basket, now());
-          closeModal(); refresh(); toast("Оценки сохранены.");
+          var sr = C.setScores(S.basket, inst.id, draft, { now: now(), actor: "engineer" });
+          if (!sr.ok) { toast(sr.message || sr.code, "error"); return; }
+          closeModal(); refresh(); toast(sr.changed.length ? "Оценки сохранены." : "Оценки не изменились.");
         });
       });
   }
@@ -961,7 +967,20 @@
       if (a === "node-neighbours") { if (!S.node) return; var n = C.neighbourCandidates(S.node, S.catalog, { limit: 12 }); openModal('<div class="bz-eyebrow">СОСЕДИ УЗЛА</div><h2>' + esc(S.node.l) + '</h2><p>Кандидаты по блоку, тегам, рядам, паттернам и названию.</p>' + (n.map(function (x) { return '<div class="bz-listline"><span>' + esc(x.label) + '</span><b>' + esc(x.score) + '</b></div>'; }).join("") || '<div class="bz-empty">Нет кандидатов.</div>') + '<div class="bz-modal-actions"><button class="bz-btn" data-close="1" type="button">Закрыть</button></div>'); return; }
       if (a === "open-processor") { if (S.node) EX.openProcessor(S.node.i || S.node.nodeId); return; }
       if (a === "score-modal" && cur) { openScoreModal(cur); return; }
-      if (a === "save-summary" && cur) { cur.owner = $("#sum-owner").value; cur.comment = $("#sum-comment").value; cur.status = $("#sum-status").value; cur.outOfScope = $("#sum-oos").checked; cur.modelable = $("#sum-modelable").checked; cur.modelableReason = $("#sum-reason").value; C.touch(S.basket, now()); refresh(); toast("Карточка сохранена."); return; }
+      if (a === "save-summary" && cur) {
+        var sr = C.updateInstance(S.basket, cur.id, {
+          owner: $("#sum-owner").value,
+          comment: $("#sum-comment").value,
+          status: $("#sum-status").value,
+          outOfScope: $("#sum-oos").checked,
+          modelable: $("#sum-modelable").checked,
+          modelableReason: $("#sum-reason").value
+        }, { now: now(), actor: "engineer" });
+        if (!sr.ok) { toast(sr.message || sr.code, "error"); return; }
+        refresh();
+        toast("Карточка сохранена.");
+        return;
+      }
       if (a === "remove-inst" && cur) { confirmDialog("Удалить экземпляр " + cur.id + "? Это действие попадёт в аудит.", function () { var r = C.removeInstance(S.basket, cur.id, { now: now(), actor: "engineer" }); if (!r.ok) { toast(r.message, "error"); return; } S.selected = null; refresh(); toast("Экземпляр удалён."); }); return; }
       if (a === "seal") { doSeal(); return; }
       if (a === "export-portfolio") { EX.exportPortfolio(S.basket); return; }
