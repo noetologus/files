@@ -186,6 +186,105 @@
     });
   };
 
+  function dimSetOf(inst) {
+    var d = inst && inst.positioning && inst.positioning.signature && inst.positioning.signature.dims || {};
+    var out = Object.create(null);
+    Object.keys(d).forEach(function (k) { if (typeof d[k] === "number" && d[k] >= 0.3) out[k] = d[k]; });
+    return out;
+  }
+  function featureSetOf(inst) {
+    var f = inst && inst.positioning && inst.positioning.signature && inst.positioning.signature.features;
+    var out = Object.create(null);
+    if (Array.isArray(f)) f.forEach(function (x) { if (x) out[String(x)] = 1; });
+    else if (f && typeof f === "object") Object.keys(f).forEach(function (k) { if (f[k]) out[k] = 1; });
+    return out;
+  }
+  function theorySetOf(inst) {
+    var t = inst && inst.positioning && inst.positioning.alignment && inst.positioning.alignment.theories || [];
+    var out = Object.create(null);
+    t.forEach(function (x) { if (x && x.id && x.status !== "INCOMPATIBLE") out[x.id] = 1; });
+    return out;
+  }
+  function patternSetOf(inst) {
+    var p = inst && inst.positioning && inst.positioning.alignment && inst.positioning.alignment.patterns || [];
+    var out = Object.create(null);
+    p.forEach(function (x) { if (x && x.id && x.status !== "INCOMPATIBLE") out[x.id] = 1; });
+    return out;
+  }
+  function jaccard(a, b) {
+    var aa = Object.keys(a), bb = Object.keys(b);
+    if (!aa.length && !bb.length) return 0;
+    var inter = aa.filter(function (k) { return b[k]; }).length;
+    var union = aa.length + bb.length - inter;
+    return union ? Math.round((inter / union) * 1000) / 1000 : 0;
+  }
+  function compareMatch(a, b) {
+    var order = ["features", "dims", "theories", "patterns"];
+    for (var i = 0; i < order.length; i++) {
+      if (a.match[order[i]] !== b.match[order[i]]) return b.match[order[i]] - a.match[order[i]];
+    }
+    return a.id.localeCompare(b.id);
+  }
+  D.selectedPosition = function (basket, instanceId, opts) {
+    opts = opts || {};
+    var c = C(), p = P();
+    if (!basket || !c || !p) return fail("E-EPRP-SELECTED", "basis modules are not loaded");
+    var ids = selectedIds(basket, opts);
+    var inst = (basket.instances || []).filter(function (i) { return i.id === instanceId; })[0];
+    if (!inst) return fail("E-EPRP-SELECTED", "unknown instance: " + instanceId);
+    var selected = (basket.instances || []).filter(function (i) { return ids.indexOf(i.id) >= 0; });
+    var target = { dims: dimSetOf(inst), features: featureSetOf(inst), theories: theorySetOf(inst), patterns: patternSetOf(inst) };
+    var comparisons = selected.filter(function (x) { return x.id !== instanceId; }).map(function (x) {
+      var other = { dims: dimSetOf(x), features: featureSetOf(x), theories: theorySetOf(x), patterns: patternSetOf(x) };
+      return { id: x.id, title: x.title, match: { features: jaccard(target.features, other.features), dims: jaccard(target.dims, other.dims), theories: jaccard(target.theories, other.theories), patterns: jaccard(target.patterns, other.patterns) } };
+    }).sort(compareMatch);
+    var nearest = comparisons[0] || null;
+    var selectedDims = Object.create(null), selectedTheories = Object.create(null), selectedFeatures = Object.create(null);
+    selected.forEach(function (x) {
+      Object.keys(dimSetOf(x)).forEach(function (k) { selectedDims[k] = 1; });
+      Object.keys(theorySetOf(x)).forEach(function (k) { selectedTheories[k] = 1; });
+      Object.keys(featureSetOf(x)).forEach(function (k) { selectedFeatures[k] = 1; });
+    });
+    var coveredDims = Object.keys(target.dims).filter(function (k) { return selectedDims[k]; });
+    var missingDims = Object.keys(selectedDims).filter(function (k) { return !target.dims[k]; });
+    var coveredTheories = Object.keys(target.theories).filter(function (k) { return selectedTheories[k]; });
+    var missingTheories = Object.keys(selectedTheories).filter(function (k) { return !target.theories[k]; });
+    var coveredFeatures = Object.keys(target.features).filter(function (k) { return selectedFeatures[k]; });
+    var missingFeatures = Object.keys(selectedFeatures).filter(function (k) { return !target.features[k]; });
+    var positioned = Object.keys(target.dims).length || Object.keys(target.features).length || Object.keys(target.theories).length || Object.keys(target.patterns).length;
+    var inSelection = ids.indexOf(instanceId) >= 0;
+    var status = !selected.length ? "unknown" : !positioned ? "unknown" : inSelection ? "inside" : (nearest && (nearest.match.features > 0 || nearest.match.dims > 0 || nearest.match.theories > 0 || nearest.match.patterns > 0) ? "boundary" : "outside");
+    var reasons = [];
+    if (!selected.length) reasons.push("selected basis is empty");
+    if (inSelection) reasons.push("instance is in the selected basis");
+    if (!positioned) reasons.push("instance has no OPE position");
+    if (nearest) reasons.push("nearest selected member: " + nearest.id);
+    return ok({
+      selectedPosition: {
+        schema: "u3ve.eprp.selected-position/1.0",
+        instanceId: instanceId,
+        status: status,
+        selected: { ids: ids.slice(), count: selected.length, policy: opts.policy || c.defaultSelection() },
+        match: nearest ? { nearest: nearest.id, title: nearest.title, features: nearest.match.features, dims: nearest.match.dims, theories: nearest.match.theories, patterns: nearest.match.patterns } : null,
+        distance: nearest ? { features: Math.round((1 - nearest.match.features) * 1000) / 1000, dims: Math.round((1 - nearest.match.dims) * 1000) / 1000, theories: Math.round((1 - nearest.match.theories) * 1000) / 1000, patterns: Math.round((1 - nearest.match.patterns) * 1000) / 1000 } : null,
+        coverage: {
+          dims: { covered: coveredDims.sort(), missing: missingDims.sort(), total: Object.keys(selectedDims).length, ratio: Object.keys(selectedDims).length ? Math.round((coveredDims.length / Object.keys(selectedDims).length) * 1000) / 1000 : 0 },
+          theories: { covered: coveredTheories.sort(), missing: missingTheories.sort(), total: Object.keys(selectedTheories).length, ratio: Object.keys(selectedTheories).length ? Math.round((coveredTheories.length / Object.keys(selectedTheories).length) * 1000) / 1000 : 0 },
+          features: { covered: coveredFeatures.sort(), missing: missingFeatures.sort(), total: Object.keys(selectedFeatures).length, ratio: Object.keys(selectedFeatures).length ? Math.round((coveredFeatures.length / Object.keys(selectedFeatures).length) * 1000) / 1000 : 0 }
+        },
+        reasons: reasons,
+        provenance: { rule: "selected-position/1.0", selection: "u3ve.eprp.selection/1.0" }
+      }
+    });
+  };
+  D.selectedPositions = function (basket, opts) {
+    opts = opts || {};
+    return ((basket && basket.instances) || []).map(function (i) {
+      var r = D.selectedPosition(basket, i.id, opts);
+      return r.ok ? r.selectedPosition : { instanceId: i.id, status: "unknown", error: r.code };
+    });
+  };
+
   D.rightBasis = function (basket, opts) {
     opts = opts || {};
     var p = P(), c = C();

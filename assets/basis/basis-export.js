@@ -43,6 +43,42 @@
     if (!a.ok) return a;
     return download(safeName(basket.id) + "-aggregate.md", U.BasisAggregate.toMarkdown(a.aggregate), "text/markdown");
   };
+  E.exportGeneral = function () {
+    if (!U.BasisGeneral) return { ok: false, message: "General basis is not loaded" };
+    var r = U.BasisGeneral.build(U.BasisRegistryData, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download("u3ve-basis-general-1.0.json", JSON.stringify(r.general, null, 2), "application/json");
+  };
+  E.exportWeights = function (basket) {
+    if (!U.BasisWeights) return { ok: false, message: "Weights are not loaded" };
+    var r = U.BasisWeights.build(basket, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download(safeName(basket.id) + "-weights.json", JSON.stringify(r.weights, null, 2), "application/json");
+  };
+  E.exportComposition = function (basket) {
+    if (!U.BasisComposition) return { ok: false, message: "Composition is not loaded" };
+    var r = U.BasisComposition.build(basket, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download(safeName(basket.id) + "-composition.json", JSON.stringify(r.composition, null, 2), "application/json");
+  };
+  E.exportCompositionMarkdown = function (basket) {
+    if (!U.BasisComposition) return { ok: false, message: "Composition is not loaded" };
+    var r = U.BasisComposition.build(basket, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download(safeName(basket.id) + "-composition.md", U.BasisComposition.toMarkdown(r.composition), "text/markdown");
+  };
+  E.exportTwin = function (basket) {
+    if (!U.BasisTwin) return { ok: false, message: "Twin is not loaded" };
+    var r = U.BasisTwin.build(basket, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download(safeName(basket.id) + "-twin.json", JSON.stringify(r.twin, null, 2), "application/json");
+  };
+  E.exportTwinMarkdown = function (basket) {
+    if (!U.BasisTwin) return { ok: false, message: "Twin is not loaded" };
+    var r = U.BasisTwin.build(basket, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download(safeName(basket.id) + "-twin.md", U.BasisTwin.toMarkdown(r.twin), "text/markdown");
+  };
   E.exportEprp = function (basket) {
     var h = U.BasisCore.exportEprpHandoff(basket, { now: new Date().toISOString() });
     if (!h.ok) return h;

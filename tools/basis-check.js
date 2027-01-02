@@ -21,6 +21,8 @@ const files = [
   "basis.html",
   "assets/basis/basis.css",
   "assets/basis/basis-core.js",
+  "assets/basis/basis-general.js",
+  "assets/basis/basis-weights.js",
   "assets/basis/basis-units.js",
   "assets/basis/basis-ope.js",
   "assets/basis/basis-atlas.js",
@@ -29,6 +31,8 @@ const files = [
   "assets/basis/basis-export.js",
   "assets/basis/basis-aggregate.js",
   "assets/basis/basis-discovery.js",
+  "assets/basis/basis-composition.js",
+  "assets/basis/basis-twin.js",
   "assets/basis/basis-demo.js",
   "assets/atlas/atlas-portfolio.js",
   "TZ_BASIS_V2.md",
@@ -43,7 +47,7 @@ const files = [
 for (const f of files) ok(fs.existsSync(path.join(ROOT, f)), f + " exists");
 
 const html = read("basis.html");
-for (const s of ["basis-core.js", "basis-units.js", "basis-ope.js", "basis-atlas.js", "basis-positioning.js", "basis-store.js", "basis-export.js", "basis-aggregate.js", "basis-discovery.js", "basis-demo.js", "basis-ui.js"]) {
+for (const s of ["basis-core.js", "basis-general.js", "basis-weights.js", "basis-units.js", "basis-ope.js", "basis-atlas.js", "basis-positioning.js", "basis-store.js", "basis-export.js", "basis-aggregate.js", "basis-discovery.js", "basis-composition.js", "basis-twin.js", "basis-demo.js", "basis-ui.js"]) {
   ok(html.includes(s), "basis.html loads " + s);
 }
 ok(/id="view-aggregate"/.test(html), "basis.html has the aggregate view");
@@ -61,7 +65,7 @@ ok(/data-act="disc-decide"/.test(ui), "frontier candidates have explicit decisio
 ok(/import-eprp-atlas/.test(ui), "EPRP can be imported back from Atlas");
 ok(/EPRP_HANDOFF_SCHEMA/.test(ui), "file import accepts EPRP handoff");
 
-for (const f of ["assets/basis/basis-core.js", "assets/basis/basis-units.js", "assets/basis/basis-ope.js", "assets/basis/basis-atlas.js", "assets/basis/basis-positioning.js", "assets/basis/basis-store.js", "assets/basis/basis-export.js", "assets/basis/basis-aggregate.js", "assets/basis/basis-discovery.js", "assets/basis/basis-demo.js", "assets/basis/basis-ui.js", "assets/atlas/atlas-portfolio.js"]) {
+for (const f of ["assets/basis/basis-core.js", "assets/basis/basis-general.js", "assets/basis/basis-weights.js", "assets/basis/basis-units.js", "assets/basis/basis-ope.js", "assets/basis/basis-atlas.js", "assets/basis/basis-positioning.js", "assets/basis/basis-store.js", "assets/basis/basis-export.js", "assets/basis/basis-aggregate.js", "assets/basis/basis-discovery.js", "assets/basis/basis-composition.js", "assets/basis/basis-twin.js", "assets/basis/basis-demo.js", "assets/basis/basis-ui.js", "assets/atlas/atlas-portfolio.js"]) {
   const src = read(f);
   ok(!/\beval\s*\(/.test(src), f + " has no eval");
   ok(!/new\s+Function\s*\(/.test(src), f + " has no new Function");
@@ -73,6 +77,20 @@ const units = read("assets/basis/basis-units.js");
 const exportJs = read("assets/basis/basis-export.js");
 const atlasPortfolio = read("assets/atlas/atlas-portfolio.js");
 ok(/SCHEMA\s*=\s*"u3ve\.basis\/1\.0"/.test(core), "core owns u3ve.basis/1.0");
+const general = read("assets/basis/basis-general.js");
+const weights = read("assets/basis/basis-weights.js");
+const composition = read("assets/basis/basis-composition.js");
+const twin = read("assets/basis/basis-twin.js");
+ok(/SCHEMA\s*=\s*"u3ve\.basis\.general\/1\.0"/.test(general), "general basis owns u3ve.basis.general/1.0");
+ok(/SCHEMA\s*=\s*"u3ve\.basis\.weights\/1\.0"/.test(weights), "weights own u3ve.basis.weights/1.0");
+ok(/SCHEMA\s*=\s*"u3ve\.basis\.composition\/1\.0"/.test(composition), "composition owns u3ve.basis.composition/1.0");
+ok(/SCHEMA\s*=\s*"u3ve\.firm\.twin\/1\.0"/.test(twin), "twin owns u3ve.firm.twin/1.0");
+ok(/collapse:\s*false/.test(weights), "weights forbid scalar collapse");
+ok(/groupProfile/.test(weights), "weights provide block/layer profiles");
+ok(/weighted/.test(read("assets/basis/basis-aggregate.js")), "aggregate carries weighted profiles");
+ok(/candidate-model/.test(composition), "composition marks candidate models, not proofs");
+ok(/basis-twin\.js/.test(html), "basis.html loads the twin");
+ok(/data-reality-tab="twin"/.test(html), "basis.html exposes the twin tab");
 ok(/SCHEMA\s*=\s*"u3ve\.basis\.units\/1\.0"/.test(units), "units owns u3ve.basis.units/1.0");
 ok(/enrichRecord/.test(units), "units adapter enriches OPE records");
 ok(/missing\s*=\s*function/.test(units), "units adapter lists missing units");

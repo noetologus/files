@@ -15,6 +15,8 @@ for (const file of [
   "assets/basis/catalog-data.js",
   "assets/basis/fallback-nodes.js",
   "assets/basis/basis-core.js",
+  "assets/basis/basis-general.js",
+  "assets/basis/basis-weights.js",
   "assets/basis/basis-units.js",
   "assets/basis/basis-ope.js",
   "assets/basis/basis-atlas.js",
@@ -23,6 +25,8 @@ for (const file of [
   "assets/basis/basis-aggregate.js",
   "assets/basis/basis-positioning.js",
   "assets/basis/basis-discovery.js",
+  "assets/basis/basis-composition.js",
+  "assets/basis/basis-twin.js",
   "assets/basis/basis-demo.js",
   "assets/atlas/atlas-portfolio.js"
 ]) {
@@ -38,6 +42,10 @@ const DM = globalThis.U3VE.BasisDemo;
 const AG = globalThis.U3VE.BasisAggregate;
 const DSC = globalThis.U3VE.BasisDiscovery;
 const POS = globalThis.U3VE.BasisPositioning;
+const GEN = globalThis.U3VE.BasisGeneral;
+const WT = globalThis.U3VE.BasisWeights;
+const CMP = globalThis.U3VE.BasisComposition;
+const TW = globalThis.U3VE.BasisTwin;
 const REG = globalThis.U3VE.BasisRegistryData;
 const AP = globalThis.U3VE.AtlasPortfolio;
 const EX = globalThis.U3VE.BasisExport;
@@ -524,6 +532,79 @@ test("EPRP handoff keeps the aggregate basis and provenance", () => {
   assert.equal(h.handoff.positions.ensemble.schema, "u3ve.eprp.ensemble/1.0");
   assert.equal(h.handoff.provenance.sourceBasisId, demo.basket.id);
   assert.ok(h.handoff.variables.length > 0);
+});
+
+test("general basis is a versioned left/right contract", () => {
+  const r = GEN.build(REG, { now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(r.general.schema, "u3ve.basis.general/1.0");
+  assert.equal(GEN.validate(r.general).ok, true);
+  assert.equal(r.general.left.dimensions.length, 10);
+  assert.equal(r.general.right.theories.length, 70);
+  assert.equal(r.general.right.patterns.length, 27);
+  assert.ok(r.general.digest.startsWith("fnv1a-64:"));
+  const later = GEN.build(REG, { now: "2027-01-03T00:00:00.000Z" });
+  assert.equal(later.general.digest, r.general.digest, "general digest is not clock-dependent");
+});
+test("weights keep eight axes and never collapse", () => {
+  const r = WT.build(demo.basket, { now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(WT.validate(r.weights).ok, true);
+  assert.equal(r.weights.members.length, 3);
+  assert.equal(r.weights.members[0].vector.similarity, 5);
+  assert.equal(r.weights.score, undefined);
+  assert.equal(r.weights.weight, undefined);
+  assert.equal(r.weights.policy.collapse, false);
+  const channels = WT.edgeChannels(r.weights, r.weights.members[0].id, r.weights.members[1].id);
+  assert.equal(channels.importance.known, true);
+  assert.ok("importance" in channels);
+});
+test("aggregate edges carry weight channels", () => {
+  const a = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
+  assert.ok(a.weights, "aggregate carries the weighted basis");
+  assert.equal(a.weights.schema, "u3ve.basis.weights/1.0");
+  assert.ok(a.structure.graph.edges.some((e) => e.channels && e.channels.importance));
+  assert.equal(AG.summary(a).weights.collapse, false);
+  assert.ok(a.weighted.byBlock.groups, "weighted block profile exists");
+  assert.ok(a.weighted.byLayer.groups, "weighted layer profile exists");
+  assert.equal(a.weighted.byBlock.collapse, false);
+});
+test("selected position is separate from global", () => {
+  const r = DSC.selectedPosition(demo.basket, demo.basket.instances[0].id, { now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(r.selectedPosition.schema, "u3ve.eprp.selected-position/1.0");
+  assert.equal(r.selectedPosition.status, "inside");
+  assert.ok(r.selectedPosition.match);
+  assert.ok(r.selectedPosition.coverage.dims.total >= 1);
+  assert.ok(demo.basket.instances[0].positioning, "global position is still stored separately");
+});
+test("composition separates one-model candidates from coexistence", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "composition-test";
+  b.status = "draft";
+  const rel = POS.newRelation({ type: "DEPENDS_ON", sourceId: b.instances[0].id, targetId: b.instances[1].id, epistemicStatus: "reported", now: NOW });
+  assert.equal(C.addRelation(b, rel, { now: NOW }).ok, true);
+  const r = CMP.build(b, { now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(CMP.validate(r.composition).ok, true);
+  assert.equal(r.composition.components.length, 1);
+  assert.deepEqual(r.composition.components[0].members, [b.instances[0].id, b.instances[1].id].sort());
+  assert.ok(r.composition.coexist.length >= 1);
+});
+test("firm twin binds all four contracts", () => {
+  const r = TW.build(demo.basket, { now: NOW, registry: REG });
+  assert.equal(r.ok, true);
+  assert.equal(r.twin.schema, "u3ve.firm.twin/1.0");
+  assert.equal(TW.validate(r.twin).ok, true);
+  assert.equal(r.twin.instances.length, 3);
+  assert.equal(r.twin.basis.general.schema, "u3ve.basis.general/1.0");
+  assert.equal(r.twin.basis.weights.schema, "u3ve.basis.weights/1.0");
+  assert.equal(r.twin.basis.aggregate.schema, AG.SCHEMA);
+  assert.equal(r.twin.basis.composition.schema, CMP.SCHEMA);
+  assert.equal(r.twin.basis.aggregate.schema, AG.SCHEMA);
+  assert.ok(r.twin.composition.members[0].weights, "composition members keep their weight vector");
+  assert.equal(r.twin.positions.selected.inside, 3);
+  assert.ok(r.twin.digest.startsWith("fnv1a-64:"));
 });
 
 console.log("basis: " + passed + " checks passed");

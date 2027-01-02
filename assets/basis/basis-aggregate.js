@@ -139,7 +139,7 @@
     return out.slice(0, 10);
   }
 
-  function buildGraph(members) {
+  function buildGraph(members, weights) {
     var attrs = {}, edges = [], edgeMap = {};
     members.forEach(function (m) { attrs[m.id] = attrSet(m); });
     for (var i = 0; i < members.length; i++) for (var j = i + 1; j < members.length; j++) {
@@ -151,7 +151,12 @@
       if (a.layer === b.layer) { w += 0.5; reasons.push("layer:" + a.layer); }
       if (w <= 0) continue;
       var key = a.id + "|" + b.id;
-      edgeMap[key] = { from: a.id, to: b.id, weight: round(w, 2), reasons: uniq(reasons).slice(0, 6) };
+      var edge = { from: a.id, to: b.id, weight: round(w, 2), reasons: uniq(reasons).slice(0, 6) };
+      if (weights && U.BasisWeights && U.BasisWeights.edgeChannels) {
+        var channels = U.BasisWeights.edgeChannels(weights, a.id, b.id);
+        if (channels) edge.channels = channels;
+      }
+      edgeMap[key] = edge;
     }
     Object.keys(edgeMap).forEach(function (k) { edges.push(edgeMap[k]); });
     edges.sort(function (a, b) { return b.weight - a.weight || a.from.localeCompare(b.from) || a.to.localeCompare(b.to); });
@@ -342,8 +347,8 @@
     return dims;
   }
 
-  function aggregateFor(members, registryData) {
-    var graph = buildGraph(members);
+  function aggregateFor(members, registryData, weights) {
+    var graph = buildGraph(members, weights);
     var simp = simplicial(members, graph);
     var feats = aggregateFeatures(members, graph, simp);
     var dims = aggregateDims(members);
@@ -452,10 +457,10 @@
     return { coords: coords, covered: Object.keys(coords).filter(function (k) { return coords[k].value >= 0.3; }).length, total: Object.keys(coords).length };
   }
 
-  function correspondence(agg, members, clusters, registryData) {
+  function correspondence(agg, members, clusters, registryData, weights) {
     var fams = (registryData && registryData.ufkb && registryData.ufkb.families || []).map(function (f) { return f[0]; });
     function row(label, list) {
-      var a = aggregateFor(list, registryData);
+      var a = aggregateFor(list, registryData, weights);
       var cells = {};
       fams.forEach(function (f) {
         var all = a.right.theories.filter(function (t) { return String(t.families).indexOf(f) >= 0; });
@@ -520,7 +525,9 @@
     if (!insts.length) return fail("E-AGG-EMPTY", "В базисе нет активных экземпляров");
     if (!reg || !reg.patterns || !reg.ufkb) return fail("E-REG", "Реестр dual-basis не загружен");
     var members = insts.map(memberOf);
-    var agg = aggregateFor(members, reg);
+    var wr = opts.weights || (U.BasisWeights && U.BasisWeights.build ? U.BasisWeights.build(basket, opts) : null);
+    var weights = wr && wr.ok ? wr.weights : null;
+    var agg = aggregateFor(members, reg, weights);
     var clustersRaw = conceptClusters(members);
     var generic = { "f:objects": 1, "f:states": 1, "f:relations": 1, "f:limits": 1, "f:norms": 1, "f:problem_statement": 1, "f:data": 1, "f:series": 1, "f:choices": 1, "f:objective": 1, "f:measures": 1, "f:uncertainty": 1 };
     var freq = {};
@@ -532,7 +539,7 @@
     }
     var clusters = clustersRaw.map(function (c, i) {
       var list = members.filter(function (m) { return c.extent.indexOf(m.id) >= 0; });
-      var a = aggregateFor(list, reg);
+      var a = aggregateFor(list, reg, weights);
       return {
         id: "C" + (i + 1), members: c.extent, intent: c.intent.slice(0, 12), label: clusterLabel(c.intent),
         leftCovered: a.left.coveredDims.length, rightReachable: a.right.reachable, emergent: a.right.emergent,
@@ -554,7 +561,12 @@
     };
     agg.left = agg.left || {};
     agg.left.coordinates = leftCoordinates(agg, members, basket, opts);
-    agg.correspondence = correspondence(agg, members, clustersRaw, reg);
+    agg.correspondence = correspondence(agg, members, clustersRaw, reg, weights);
+    agg.weights = weights;
+    agg.weighted = weights && U.BasisWeights && U.BasisWeights.groupProfile ? {
+      byBlock: U.BasisWeights.groupProfile(weights, "block"),
+      byLayer: U.BasisWeights.groupProfile(weights, "layer")
+    } : null;
     agg.provenance = {
       engine: G.ENGINE, schema: G.SCHEMA, members: members.map(function (m) { return { id: m.id, nodeId: m.nodeId, title: m.label, mr: m.mr }; }),
       atlasPortfolio: clone(basket.atlasPortfolio || null), generatedAt: opts.now || ""
@@ -562,7 +574,7 @@
     agg.basis = { id: basket.id, revision: basket.revision || 1, status: basket.status || "draft", digest: basket.digest || "" };
     agg.schema = G.SCHEMA;
     agg.generatedAt = opts.now || "";
-    agg.digest = digest({ schema: G.SCHEMA, basis: agg.basis, left: agg.left, right: agg.right, structure: agg.structure, emergence: agg.emergence, correspondence: agg.correspondence, provenance: agg.provenance });
+    agg.digest = digest({ schema: G.SCHEMA, basis: agg.basis, left: agg.left, right: agg.right, structure: agg.structure, emergence: agg.emergence, correspondence: agg.correspondence, weights: agg.weights, weighted: agg.weighted, provenance: agg.provenance });
     return ok({ aggregate: agg, members: members, clusters: clusters });
   };
 
@@ -587,6 +599,7 @@
       leftCovered: aggregate.left && aggregate.left.coordinates ? aggregate.left.coordinates.covered : 0,
       rightReachable: aggregate.right ? aggregate.right.reachable : 0,
       emergent: aggregate.right ? aggregate.right.emergent : 0,
+      weights: aggregate.weights && U.BasisWeights ? U.BasisWeights.summary(aggregate.weights) : null,
       betti: aggregate.structure && aggregate.structure.simplicial ? aggregate.structure.simplicial.betti : null,
       globalSection: aggregate.structure && aggregate.structure.sheaf ? aggregate.structure.sheaf.globalSection : null
     };
@@ -605,6 +618,17 @@
     L.push("- Левых координат покрыто: **" + (a.left && a.left.coordinates ? a.left.coordinates.covered : 0) + "/" + (a.left && a.left.coordinates ? a.left.coordinates.total : 0) + "**");
     L.push("- Правых теорий достижимо: **" + (a.right ? a.right.reachable : 0) + "**, эмерджентных: **" + (a.right ? a.right.emergent : 0) + "**");
     L.push("");
+    if (a.weights && U.BasisWeights) {
+      L.push("## Взвешенный базис");
+      L.push("");
+      L.push("| Ось | Среднее | Покрытие |");
+      L.push("|---|---|---|");
+      Object.keys(a.weights.aggregate || {}).forEach(function (k) {
+        var x = a.weights.aggregate[k];
+        L.push("| " + k + " | " + (x.mean == null ? "—" : x.mean) + " | " + x.known + "/" + (a.weights.members || []).length + " |");
+      });
+      L.push("");
+    }
     L.push("## Эмерджентность");
     L.push("");
     L.push("| Ось | Значение |");
