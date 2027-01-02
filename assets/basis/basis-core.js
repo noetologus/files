@@ -659,7 +659,9 @@
         C.AXES.forEach(function (a) { scores[a] = inst.scores && inst.scores[a] ? inst.scores[a].value : null; });
         return {
           instanceId: inst.id, nodeId: inst.canonical.nodeId, title: inst.title, statement: inst.statement,
-          status: inst.status, maturity: inst.gates && inst.gates.mr || "MR-0", scores: scores,
+          status: inst.status, maturity: inst.gates && inst.gates.mr || "MR-0",
+          block: inst.canonical.block || "", layer: inst.canonical.layer || "", tags: (inst.canonical.tags || []).slice(),
+          scores: scores,
           ports: (inst.ports || []).map(function (p) { return clone(p); }),
           requirements: (inst.requirements || []).slice(), owner: inst.owner, comment: inst.comment
         };

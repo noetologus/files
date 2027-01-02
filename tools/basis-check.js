@@ -25,7 +25,11 @@ const files = [
   "assets/basis/basis-atlas.js",
   "assets/basis/basis-store.js",
   "assets/basis/basis-export.js",
+  "assets/basis/basis-aggregate.js",
   "assets/basis/basis-demo.js",
+  "assets/atlas/atlas-portfolio.js",
+  "assets/atlas-portfolio.css",
+  "atlas.html",
   "assets/basis/basis-ui.js",
   "assets/basis/registry-data.js",
   "assets/basis/catalog-data.js",
@@ -35,15 +39,17 @@ const files = [
 for (const f of files) ok(fs.existsSync(path.join(ROOT, f)), f + " exists");
 
 const html = read("basis.html");
-for (const s of ["basis-core.js", "basis-ope.js", "basis-atlas.js", "basis-store.js", "basis-export.js", "basis-demo.js", "basis-ui.js"]) {
+for (const s of ["basis-core.js", "basis-ope.js", "basis-atlas.js", "basis-store.js", "basis-export.js", "basis-aggregate.js", "basis-demo.js", "basis-ui.js"]) {
   ok(html.includes(s), "basis.html loads " + s);
 }
+ok(/id="view-aggregate"/.test(html), "basis.html has the aggregate view");
+ok(/data-view="aggregate"/.test(html), "basis.html has the aggregate navigation");
 ok(!/src=["']https?:/i.test(html), "no remote scripts");
 ok(!/<link[^>]+rel=["']stylesheet["'][^>]+href=["']https?:/i.test(html), "no remote stylesheets");
 ok(!/\beval\s*\(/.test(html), "no eval in the page");
 ok(!/postMessage\([^)]*["']\*["']/.test(html), "no wildcard postMessage in the page");
 
-for (const f of ["assets/basis/basis-core.js", "assets/basis/basis-ope.js", "assets/basis/basis-atlas.js", "assets/basis/basis-store.js", "assets/basis/basis-export.js", "assets/basis/basis-demo.js", "assets/basis/basis-ui.js"]) {
+for (const f of ["assets/basis/basis-core.js", "assets/basis/basis-ope.js", "assets/basis/basis-atlas.js", "assets/basis/basis-store.js", "assets/basis/basis-export.js", "assets/basis/basis-aggregate.js", "assets/basis/basis-demo.js", "assets/basis/basis-ui.js", "assets/atlas/atlas-portfolio.js"]) {
   const src = read(f);
   ok(!/\beval\s*\(/.test(src), f + " has no eval");
   ok(!/new\s+Function\s*\(/.test(src), f + " has no new Function");
@@ -58,6 +64,19 @@ ok(/BRIEF_SCHEMA\s*=\s*"u3ve\.basis\.brief\/1\.0"/.test(core), "core owns u3ve.b
 ok(/EVIDENCE_SCHEMA\s*=\s*"u3ve\.basis\.evidence\/1\.0"/.test(core), "core owns u3ve.basis.evidence/1.0");
 ok(/C\.AXES\s*=\s*\[[^\]]*"similarity"[^\]]*"dataCompleteness"/s.test(core), "eight axes are declared");
 ok(/C\.STATES\s*=\s*\[[^\]]*"in-basket"[^\]]*"archived"/s.test(core), "instance states are closed");
+
+const agg = read("assets/basis/basis-aggregate.js");
+ok(/SCHEMA\s*=\s*"u3ve\.basis\.aggregate\/1\.0"/.test(agg), "aggregate owns u3ve.basis.aggregate/1.0");
+ok(/G\.analyze\s*=\s*function/.test(agg), "aggregate exposes analyze()");
+ok(/adjunction/.test(agg), "aggregate exposes a Galois adjunction");
+ok(/matroid/.test(agg), "aggregate exposes the matroid");
+ok(/simplicial/.test(agg), "aggregate exposes the simplicial complex");
+ok(/sheaf/.test(agg), "aggregate exposes the sheaf approximation");
+
+const atlas = read("atlas.html");
+ok(/atlas-portfolio\.js/.test(atlas), "atlas.html loads the portfolio intake");
+ok(/id="portfolio-drawer"/.test(atlas), "atlas.html has the portfolio drawer");
+ok(/data-portfolio-open/.test(atlas), "atlas.html has the portfolio navigation");
 
 const registryBytes = fs.statSync(path.join(ROOT, "assets/basis/registry-data.js")).size;
 ok(registryBytes > 100000, "registry payload is embedded (" + registryBytes + " B)");

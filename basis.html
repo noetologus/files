@@ -37,6 +37,7 @@
       <button class="bz-btn" id="bz-save" type="button" title="Сохранить в браузер">Сохранить</button>
       <button class="bz-btn" id="bz-export" type="button" aria-haspopup="true" aria-expanded="false">Экспорт</button>
       <button class="bz-btn" id="bz-import" type="button" title="Импорт базиса u3ve.basis/1.0 или портфеля atlas.portfolio/1.0">Импорт</button>
+      <button class="bz-btn" id="bz-import-atlas" type="button" title="Взять портфель, который ДаБазис передал в Атлас">Из Атласа</button>
       <button class="bz-btn bz-btn-accent" id="bz-seal" type="button">Запечатать</button>
       <select id="bz-theme" class="bz-select" data-theme-select aria-label="Тема"></select>
       <select id="bz-lang" class="bz-select" aria-label="Язык">
@@ -50,6 +51,8 @@
       <button type="button" data-export="portfolio">Атлас · atlas.portfolio/1.0</button>
       <button type="button" data-export="brief">Бриф текущего экземпляра</button>
       <button type="button" data-export="markdown">Бриф · Markdown</button>
+      <button type="button" data-export="aggregate">Агрегат · u3ve.basis.aggregate/1.0</button>
+      <button type="button" data-export="aggregate-md">Агрегат · Markdown</button>
     </div>
   </header>
 
@@ -59,7 +62,8 @@
       <button class="bz-nav" data-view="basket"><span class="bz-nav-n">02</span><span data-i18n="nav.basket">Корзина</span><b id="bz-count-basket">0</b></button>
       <button class="bz-nav" data-view="basis"><span class="bz-nav-n">03</span><span data-i18n="nav.basis">Базис</span></button>
       <button class="bz-nav" data-view="registries"><span class="bz-nav-n">04</span><span data-i18n="nav.reg">Реестры</span></button>
-      <button class="bz-nav" data-view="reject"><span class="bz-nav-n">05</span><span data-i18n="nav.rej">Отклонения</span><b id="bz-count-rej">0</b></button>
+      <button class="bz-nav" data-view="aggregate"><span class="bz-nav-n">05</span><span data-i18n="nav.aggregate">Агрегат</span></button>
+      <button class="bz-nav" data-view="reject"><span class="bz-nav-n">06</span><span data-i18n="nav.rej">Отклонения</span><b id="bz-count-rej">0</b></button>
       <div class="bz-rail-foot">
         <div class="bz-rail-line"></div>
         <div class="bz-rail-note" data-i18n="rail.note">Вектор из 8 осей. Без свертки в один балл.</div>
@@ -145,6 +149,19 @@
         <div id="registries-content"></div>
       </div>
 
+      <!-- AGGREGATE -->
+      <div class="bz-view" id="view-aggregate" hidden>
+        <div class="bz-head">
+          <div>
+            <div class="bz-eyebrow" data-i18n="agg.eyebrow">БАЗИС КАК ЦЕЛОЕ · ЭМЕРДЖЕНТНЫЙ АГРЕГАТ</div>
+            <h1 data-i18n="agg.title">Агрегат</h1>
+            <p class="bz-lead" data-i18n="agg.lead">Не сумма узлов. Левый базис, правый базис и соответствие между ними на уровне кластеров и всего базиса.</p>
+          </div>
+          <div class="bz-head-stat"><b id="agg-emergent">—</b><span data-i18n="agg.emergent">эмерджентных теорий</span></div>
+        </div>
+        <div id="aggregate-content"></div>
+      </div>
+
       <!-- REJECTIONS -->
       <div class="bz-view" id="view-reject" hidden>
         <div class="bz-head">
@@ -205,6 +222,7 @@
   <script src="assets/basis/basis-atlas.js?v=1"></script>
   <script src="assets/basis/basis-store.js?v=1"></script>
   <script src="assets/basis/basis-export.js?v=1"></script>
+  <script src="assets/basis/basis-aggregate.js?v=1"></script>
   <script src="assets/basis/basis-demo.js?v=1"></script>
   <script src="assets/basis/basis-ui.js?v=1"></script>
   <script>U3VE.Theme.init();</script>

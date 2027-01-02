@@ -19,6 +19,7 @@ for (const file of [
   "assets/basis/basis-atlas.js",
   "assets/basis/basis-store.js",
   "assets/basis/basis-export.js",
+  "assets/basis/basis-aggregate.js",
   "assets/basis/basis-demo.js"
 ]) {
   vm.runInThisContext(fs.readFileSync(file, "utf8"), { filename: file });
@@ -29,6 +30,7 @@ const O = globalThis.U3VE.BasisOPE;
 const A = globalThis.U3VE.BasisAtlas;
 const ST = globalThis.U3VE.BasisStore;
 const DM = globalThis.U3VE.BasisDemo;
+const AG = globalThis.U3VE.BasisAggregate;
 const REG = globalThis.U3VE.BasisRegistryData;
 const NOW = "2027-01-02T10:00:00.000Z";
 
@@ -258,6 +260,55 @@ test("portfolio import rejects a foreign schema and a sealed basis", () => {
   const target = C.newBasket({ id: "import-test-3", title: "Import", org: "Org", now: NOW });
   assert.equal(C.importPortfolio(target, { schema: "other/1.0", items: [] }, { now: NOW }).code, "E-SCHEMA");
   assert.equal(C.importPortfolio(sealed.basket, C.exportPortfolio(demo.basket), { now: NOW }).code, "E-SEALED");
+});
+test("aggregate is one object, not a queue of nodes", () => {
+  const r = AG.analyze(demo.basket, { now: NOW, registry: REG });
+  assert.equal(r.ok, true);
+  const a = r.aggregate;
+  assert.equal(a.schema, AG.SCHEMA);
+  assert.equal(a.provenance.members.length, 3);
+  assert.ok(a.structure.clusters.length >= 1);
+  assert.equal(a.structure.simplicial.betti.length, 3);
+  assert.equal(a.structure.matroid.rank, 3);
+  assert.ok(a.right.reachable > 0);
+  assert.ok(a.left.coordinates.total >= 16);
+  assert.ok(a.digest.startsWith("fnv1a-64:"));
+});
+test("aggregate is deterministic", () => {
+  const a = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
+  const b = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
+  assert.equal(a.digest, b.digest);
+});
+test("specialised nodes produce an emergent theory", () => {
+  const b = C.newBasket({ id: "agg-emergent", title: "Emergent", org: "Org", now: NOW, policy: { minInstances: 2 } });
+  function put(id, dims, features) {
+    const inst = C.newInstance({ i: "N" + id, l: "Node " + id, b: "Block", y: "tech", t: "задача", tags: ["t" + id] }, { id: "pi-" + id, now: NOW });
+    inst.positioning = { signature: { dims: dims, features: features, klir: 2, time: "static", uncertainty: "det" }, alignment: { theories: [], patterns: [] }, diagnostics: [], questions: { count: 0, questions: [] } };
+    b.instances.push(inst);
+  }
+  put("a", { D2: 0.8, D6: 0.8 }, { objects: { present: true, level: 0.5 }, states: { present: true, level: 0.5 } });
+  put("b", { D7: 0.8 }, { objects: { present: true, level: 0.5 }, states: { present: true, level: 0.5 } });
+  const a = AG.analyze(b, { now: NOW, registry: REG }).aggregate;
+  assert.ok(a.emergence.emergentTheories.includes("O.LP"));
+  assert.equal(a.right.theories.find((t) => t.id === "O.LP").emergent, true);
+  assert.ok(a.right.emergent >= 1);
+});
+test("Galois adjunction has a closed left/right pair", () => {
+  const a = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
+  assert.ok(Array.isArray(a.correspondence.adjunction.leftClosed));
+  assert.ok(a.correspondence.adjunction.fixedPoints.length >= 1);
+  assert.ok(a.correspondence.adjunction.rightClosed.length > 0);
+});
+test("aggregate markdown carries the aggregate contract", () => {
+  const a = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
+  const md = AG.toMarkdown(a);
+  assert.ok(md.includes("Агрегат базиса"));
+  assert.ok(md.includes("Эмерджентные теории"));
+});
+test("portfolio items keep block and layer for Atlas intake", () => {
+  const p = C.exportPortfolio(demo.basket);
+  assert.ok(p.items[0].block);
+  assert.ok(p.items[0].layer);
 });
 test("storage round-trip preserves digest", () => {
   const st = ST.create({ storage: memStorage(), now: () => NOW });

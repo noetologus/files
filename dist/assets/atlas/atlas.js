@@ -79,6 +79,7 @@
     html = walk(D.tree, 0);
     host.innerHTML = html || '<div class="tree-empty">' + esc(T("atlas.nothingFound")) + "</div>";
     var count = $("#tree-count"); if (count) count.textContent = T("atlas.nodes", { n: D.nodes.length });
+    if (U.AtlasPortfolio && U.AtlasPortfolio.apply) U.AtlasPortfolio.apply();
   }
 
   function renderTreeFoot() {
@@ -171,7 +172,8 @@
       '<p class="lede">' + esc(node.subtitle || node.note || "") + "</p>" +
       '<div class="detail-tags"><span class="tag ' + st.tone + '">' + esc(st.text) + "</span>" +
       '<span class="tag cyan">' + esc(node.id) + "</span>" +
-      '<span class="tag dim">modelNode · ' + esc(node.modelNode || "—") + "</span>" + tags + "</div></div>" +
+      '<span class="tag dim">modelNode · ' + esc(node.modelNode || "—") + "</span>" +
+      (U.AtlasPortfolio && U.AtlasPortfolio.itemFor(node.id) ? '<span class="tag warm">portfolio · ' + esc(U.AtlasPortfolio.itemFor(node.id).maturity || "MR-0") + "</span>" : "") + tags + "</div></div>" +
       '<div class="hero-orbit" aria-hidden="true"><span></span><span></span><span></span><b>' + esc(node.code || mn.label) + "</b></div></div>" +
       '<div class="metric-grid">' + metrics + "</div>" +
       '<div class="detail-grid"><div class="detail-main">' +
@@ -207,6 +209,31 @@
 
   function loadedDatasetFor(node) {
     return state.dataset && state.datasetNode === node.id ? state.dataset : null;
+  }
+
+  function showExternal(item) {
+    var host = $("#detail"); if (!host || !item) return;
+    state.selected = item.nodeId;
+    var scores = item.scores || {};
+    var axes = ["similarity", "applicability", "importance", "consequences", "urgency", "frequency", "confidence", "dataCompleteness"];
+    var bars = axes.map(function (a) {
+      var v = scores[a];
+      return '<div class="ap-kv"><span>' + esc(a) + '</span><b>' + (v == null ? "—" : v + "/5") + '</b></div>';
+    }).join("");
+    var reqs = (item.requirements || []).map(function (r) { return '<span class="tag cyan">' + esc(r) + '</span>'; }).join(" ");
+    host.innerHTML = '<div class="detail">' +
+      '<div class="crumb"><span>Принятый портфель</span><i>/</i><span>' + esc(item.block || "—") + '</span><i>/</i><span>' + esc(item.layer || "—") + '</span></div>' +
+      '<div class="detail-hero"><div><div class="eyebrow">PORTFOLIO NODE · ' + esc(item.status || "—") + '</div>' +
+      '<h1>' + esc(item.title || item.nodeId) + '</h1>' +
+      '<p class="lede">' + esc(item.statement || "Узел принят из портфеля ДаБазиса. Он не входит в локальное дерево Атласа, но сохраняет каноническую ссылку.") + '</p>' +
+      '<div class="detail-tags"><span class="tag warm">' + esc(item.maturity || "MR-0") + '</span><span class="tag cyan">' + esc(item.nodeId) + '</span>' + reqs + '</div></div>' +
+      '<div class="hero-orbit" aria-hidden="true"><span></span><span></span><span></span><b>' + esc((item.nodeId || "?").slice(0, 5)) + '</b></div></div>' +
+      '<div class="detail-grid"><div class="detail-main"><div class="action-card"><div><div class="action-eyebrow">ДАБАЗИС · АГРЕГАТ</div>' +
+      '<h2>Портфель принят</h2><p>Узел можно открыть в корзине, где он станет экземпляром предприятия. Канонический узел Атласа не изменяется.</p></div>' +
+      '<button class="btn primary big" type="button" data-portfolio-basis>Открыть в корзине</button></div>' +
+      '<div class="ontology-card"><div class="ontology-title">Почему узел внешний</div><div class="ontology-flow"><span class="flow-node">portfolio<b>' + esc(item.nodeId) + '</b></span><i>→</i><span class="flow-node">instance<b>in-basket</b></span><i>→</i><span class="flow-node">basis<b>aggregate</b></span></div><p>Локальное дерево Атласа содержит 47 узлов. Портфель может ссылаться на любой из 2 274 узлов каталога ДаБазиса, поэтому отсутствие узла в дереве — не ошибка.</p></div>' +
+      '</div><div class="detail-side"><div class="data-card"><div class="data-head"><span class="panel-eyebrow">ВЕКТОР ОЦЕНОК</span></div><div class="data-body">' + bars + '</div></div></div></div></div>';
+    try { history.replaceState(null, "", "#portfolioNode=" + encodeURIComponent(item.nodeId)); } catch (e) {}
   }
 
   function selectNode(id, opts) {
@@ -406,6 +433,11 @@
     }
     var id = hp.get("node") || q.get("node") || D.defaultNode;
     selectNode(D.byId[id] ? id : D.defaultNode, { silent: true });
+    if (U.AtlasPortfolio && U.AtlasPortfolio.init) U.AtlasPortfolio.init({
+      selectNode: function (nodeId) { selectNode(nodeId); },
+      showExternal: showExternal,
+      hasNode: function (nodeId) { return !!D.byId[nodeId] && isModelNode(D.byId[nodeId]); }
+    });
     if (q.get("demo") === "1") {
       var node = D.byId[id];
       var sel = $("#dataset-select");
@@ -418,5 +450,5 @@
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
-  U.Atlas = { state: state, selectNode: selectNode, openStand: openStand, closeStand: closeStand };
+  U.Atlas = { state: state, selectNode: selectNode, showExternal: showExternal, openStand: openStand, closeStand: closeStand };
 })(window);

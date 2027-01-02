@@ -1,0 +1,65 @@
+/* Atlas portfolio drawer. Uses the existing Atlas tokens; no external assets. */
+#portfolio-count {
+  display: inline-block; min-width: 16px; padding: 1px 4px; margin-left: 4px;
+  border-radius: 8px; background: rgba(var(--accent-rgb), .18); color: var(--cyan);
+  font-size: 10px; text-align: center;
+}
+.tree-row.ap-in-portfolio { box-shadow: inset 2px 0 0 var(--amber); }
+.tree-row.ap-in-portfolio .tree-label:after {
+  content: "◆"; margin-left: 6px; color: var(--amber); font-size: 7px; vertical-align: middle;
+}
+.ap-drawer {
+  position: fixed; z-index: 60; top: 72px; right: 0; width: min(520px, 94vw);
+  height: calc(100vh - 72px); display: flex; flex-direction: column;
+  background: var(--panel2); border-left: 1px solid var(--line2);
+  box-shadow: -24px 0 60px rgba(0, 0, 0, .45); transform: translateX(100%);
+  transition: transform .22s ease; overflow: hidden;
+}
+.ap-drawer.open { transform: translateX(0); }
+.ap-drawer[hidden] { display: none; }
+.ap-drawer-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 18px; border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(var(--accent-rgb), .06), transparent);
+}
+.ap-drawer-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 24px; }
+.ap-drawer-body { padding: 16px 18px 28px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(var(--accent-rgb), .22) transparent; }
+.ap-drawer-body::-webkit-scrollbar { width: 6px; }
+.ap-drawer-body::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), .22); border-radius: 6px; }
+.ap-eyebrow { font-family: var(--mono); font-size: 8px; letter-spacing: .18em; text-transform: uppercase; color: var(--cyan); }
+.ap-card, .ap-head-card { border: 1px solid var(--line); border-radius: 6px; padding: 14px; margin-bottom: 12px; background: rgba(255, 255, 255, .015); }
+.ap-head-card { border-color: rgba(var(--amber-rgb), .25); }
+.ap-head-card h2 { margin: 4px 0 10px; font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.1; }
+.ap-kv { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed rgba(var(--accent-rgb), .08); font-family: var(--mono); font-size: 9px; }
+.ap-kv span { color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
+.ap-kv b { color: var(--ink); font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.ap-mono { font-family: var(--mono); font-size: 8px !important; color: var(--muted) !important; }
+.ap-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.ap-chip { display: inline-block; border: 1px solid var(--line); border-radius: 3px; padding: 2px 5px; font-family: var(--mono); font-size: 7.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.ap-metric { display: flex; align-items: baseline; gap: 8px; margin: 8px 0; }
+.ap-metric b { font-family: var(--serif); font-size: 38px; line-height: 1; color: var(--amber); }
+.ap-metric span { font-family: var(--mono); font-size: 8px; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); }
+.ap-note { font-family: var(--mono); font-size: 7.5px; color: var(--dim); overflow-wrap: anywhere; margin: 8px 0 0; }
+.ap-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+.ap-item { width: 100%; text-align: left; background: rgba(var(--accent-rgb), .025); border: 1px solid var(--line); border-radius: 5px; padding: 10px; cursor: pointer; color: var(--ink); transition: .15s; }
+.ap-item:hover { border-color: var(--line2); background: rgba(var(--accent-rgb), .07); }
+.ap-item-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.ap-item-top b { font-size: 12px; font-weight: 500; }
+.ap-item-sub { font-family: var(--mono); font-size: 7.5px; color: var(--dim); margin-top: 3px; text-transform: uppercase; letter-spacing: .05em; }
+.ap-bars { display: flex; gap: 3px; height: 18px; align-items: flex-end; margin: 8px 0 4px; }
+.ap-bar { flex: 1; height: 100%; display: flex; align-items: flex-end; background: rgba(var(--accent-rgb), .08); border-radius: 2px; }
+.ap-bar i { display: block; width: 100%; background: linear-gradient(180deg, var(--cyan), rgba(var(--accent-rgb), .35)); border-radius: 2px; }
+.ap-item-foot { display: flex; flex-wrap: wrap; gap: 4px; min-height: 2px; }
+.ap-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+.ap-btn { background: transparent; border: 1px solid var(--line2); color: var(--ink); border-radius: 4px; padding: 8px 11px; font-family: var(--mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.ap-btn:hover { background: rgba(var(--accent-rgb), .08); }
+.ap-btn-accent { border-color: var(--cyan); color: var(--cyan); }
+.ap-btn-muted { color: var(--dim); border-color: var(--line); }
+.ap-empty { border: 1px dashed var(--line2); border-radius: 6px; padding: 18px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.ap-empty b { color: var(--ink); }
+.ap-empty code { font-family: var(--mono); color: var(--cyan); font-size: 10px; }
+body.portfolio-open .atlas-shell { padding-right: min(520px, 94vw); }
+@media (max-width: 900px) {
+  .ap-drawer { top: 0; height: 100vh; width: 100vw; }
+  body.portfolio-open .atlas-shell { padding-right: 0; }
+}

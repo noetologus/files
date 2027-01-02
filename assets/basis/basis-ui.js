@@ -13,10 +13,10 @@
   function short(s, n) { s = String(s || ""); return s.length > (n || 16) ? s.slice(0, n) + "…" : s; }
   function pct(v) { return v == null ? "—" : Math.round(v * 100) + "%"; }
   function uniq(a) { return Array.from(new Set(a)); }
-  var S = { basket: null, catalog: [], index: {}, reg: null, eval: null, gates: [], view: "cat", node: null, selected: null, tab: "summary", lang: "ru", sort: "id", pareto: false, status: "", q: "", block: "", layer: "", math: false, series: false, catLimit: 120, busy: false };
+  var S = { basket: null, catalog: [], index: {}, reg: null, eval: null, gates: [], view: "cat", node: null, selected: null, tab: "summary", lang: "ru", sort: "id", pareto: false, status: "", q: "", block: "", layer: "", math: false, series: false, catLimit: 120, busy: false, aggregate: null, aggKey: "" };
   var I18N = { ru: {}, en: {}, nl: {} };
   I18N.ru = {
-    "nav.cat": "Каталог", "nav.basket": "Корзина", "nav.basis": "Базис", "nav.reg": "Реестры", "nav.rej": "Отклонения",
+    "nav.cat": "Каталог", "nav.basket": "Корзина", "nav.basis": "Базис", "nav.reg": "Реестры", "nav.rej": "Отклонения", "nav.aggregate": "Агрегат", "agg.eyebrow": "БАЗИС КАК ЦЕЛОЕ · ЭМЕРДЖЕНТНЫЙ АГРЕГАТ", "agg.title": "Агрегат", "agg.lead": "Не сумма узлов. Левый базис, правый базис и соответствие между ними на уровне кластеров и всего базиса.", "agg.emergent": "эмерджентных теорий",
     "rail.note": "Вектор из 8 осей. Без свёртки в один балл.",
     "cat.eyebrow": "АТЛАС · КАНОНИЧЕСКИЕ ТИПЫ", "cat.title": "Каталог проблем", "cat.lead": "Выберите несколько узлов. Один узел — это точка, не базис.",
     "cat.nodes": "узлов", "cat.search": "Поиск", "cat.allBlocks": "Все блоки", "cat.allLayers": "Все слои", "cat.withMath": "с формулами", "cat.withSeries": "с рядами", "cat.choose": "Выберите узел.",
@@ -36,7 +36,7 @@
     "cat.eyebrow": "ATLAS · CANONICAL TYPES", "cat.title": "Problem catalog", "cat.lead": "Choose several nodes. One node is a point, not a basis.",
     "cat.nodes": "nodes", "cat.search": "Search", "cat.allBlocks": "All blocks", "cat.allLayers": "All layers", "cat.withMath": "with formulas", "cat.withSeries": "with series", "cat.choose": "Choose a node.",
     "basket.eyebrow": "SELECTION · SCORING · CLOSURE", "basket.title": "Basket", "basket.lead": "Eight independent axes. No collapse.",
-    "basket.active": "active", "basket.sortId": "by id", "basket.sortMr": "by MR", "basket.sortBlock": "by block", "basket.sortImp": "by importance", "basket.sortUrg": "by urgency",
+    "basket.active": "active", "basket.sortId": "by id", "basket.sortMr": "by MR", "basket.sortBlock": "by block", "basket.sortImp": "by importance", "basket.sortUrg": "by urgency", "nav.aggregate": "aggregate", "agg.eyebrow": "THE BASIS AS A WHOLE · EMERGENT AGGREGATE", "agg.title": "Aggregate", "agg.lead": "Not a sum of nodes. Left basis, right basis and their correspondence at cluster and whole-basis level.", "agg.emergent": "emergent theories",
     "basket.pareto": "Pareto front only", "basket.all": "all statuses",
     "basis.eyebrow": "COVERAGE · REDUNDANCY · TRACE", "basis.title": "Basis", "basis.lead": "A basis is several nodes with coverage, closure and trace.",
     "basis.readiness": "readiness",
@@ -46,7 +46,7 @@
     "tab.summary": "Summary", "tab.record": "Record", "tab.position": "Position", "tab.correspondences": "Correspondences", "tab.neighbours": "Neighbours", "tab.ports": "Ports", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "History"
   };
   I18N.nl = {
-    "nav.cat": "Catalogus", "nav.basket": "Mandje", "nav.basis": "Basis", "nav.reg": "Registers", "nav.rej": "Afwijkingen",
+    "nav.cat": "Catalogus", "nav.basket": "Mandje", "nav.basis": "Basis", "nav.reg": "Registers", "nav.rej": "Afwijkingen", "nav.aggregate": "Aggregaat", "agg.eyebrow": "HET BASIS ALS GEHEEL · EMERGENT AGGREGAAT", "agg.title": "Aggregaat", "agg.lead": "Geen som van knopen. Linkerbasis, rechterbasis en hun correspondentie op cluster- en basisniveau.", "agg.emergent": "emergente theorieën",
     "rail.note": "Een vector van 8 assen. Nooit tot één score.",
     "cat.eyebrow": "ATLAS · CANONIEKE TYPEN", "cat.title": "Probleemcatalogus", "cat.lead": "Kies meerdere knopen. Eén knoop is een punt, geen basis.",
     "cat.nodes": "knopen", "cat.search": "Zoeken", "cat.allBlocks": "Alle blokken", "cat.allLayers": "Alle lagen", "cat.withMath": "met formules", "cat.withSeries": "met reeksen", "cat.choose": "Kies een knoop.",
@@ -91,6 +91,7 @@
     if (S.view === "basket") renderBasket();
     if (S.view === "basis") renderBasis();
     if (S.view === "registries") renderRegistries();
+    if (S.view === "aggregate") renderAggregate();
     if (S.view === "reject") renderRejections();
     renderInspector();
   }
@@ -110,7 +111,7 @@
   function selectView(v) {
     S.view = v;
     $$(".bz-nav").forEach(function (b) { b.setAttribute("aria-current", b.dataset.view === v ? "page" : "false"); });
-    ["cat", "basket", "basis", "registries", "reject"].forEach(function (k) { var el = $("#view-" + k); if (el) el.hidden = k !== v; });
+    ["cat", "basket", "basis", "registries", "aggregate", "reject"].forEach(function (k) { var el = $("#view-" + k); if (el) el.hidden = k !== v; });
     renderAll();
   }
   function selectNode(n) { S.node = n; renderCatalog(); }
@@ -434,6 +435,87 @@
     $("#basis-content").innerHTML = html;
   }
 
+  /* ---------------- aggregate ---------------- */
+  function aggData() {
+    if (!U.BasisAggregate) return null;
+    var key = (S.basket.id || "") + "|" + (S.basket.updatedAt || "") + "|" + (S.basket.instances || []).length + "|" + (S.basket.digest || "");
+    if (S.aggregate && S.aggKey === key) return S.aggregate;
+    var r = U.BasisAggregate.analyze(S.basket, { now: now(), catalogIndex: S.index, registry: S.reg });
+    S.aggKey = key;
+    S.aggregate = r.ok ? r.aggregate : null;
+    if (!r.ok) S.aggError = r.message || r.code;
+    return S.aggregate;
+  }
+  function renderAggregate() {
+    var a = aggData();
+    if (!a) {
+      $("#aggregate-content").innerHTML = '<div class="bz-empty">Агрегат не построен. ' + esc(S.aggError || "Нужны позиционированные экземпляры.") + '</div>';
+      $("#agg-emergent").textContent = "—";
+      return;
+    }
+    var coords = a.left.coordinates.coords, dims = a.left.dims || {};
+    var dimRows = ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "X1", "X2"].map(function (d) {
+      var c = coords[d] || { value: 0 }, v = c.value || 0;
+      return '<div class="bz-listline"><span><b>' + esc(d) + '</b> · ' + esc((dims[d] && dims[d].max) != null ? Math.round(dims[d].max * 100) + "%" : "—") + '</span><b>' + (v ? Math.round(v * 100) + "%" : "—") + '</b></div>';
+    }).join("");
+    var structRows = G_STRUCT_ROWS(a);
+    var famRows = Object.keys(a.right.families || {}).map(function (k) {
+      var f = a.right.families[k];
+      return '<div class="bz-listline"><span><b>' + esc(k) + '</b> · ' + esc(f.name) + '</span><b>' + f.reachable + '/' + f.total + (f.emergent ? ' · +' + f.emergent : '') + '</b></div>';
+    }).join("");
+    var emergent = (a.emergence.emergentTheories || []).slice(0, 12).map(function (id) {
+      var t = (a.right.theories || []).filter(function (x) { return x.id === id; })[0] || {};
+      return '<div class="bz-theory"><b>' + esc(id) + '</b><span>' + esc(t.name || "") + '</span></div>';
+    }).join("");
+    var rel = (a.emergence.relationalFeatures || []).map(function (x) { return '<span class="bz-chip">' + esc(x) + '</span>'; }).join(" ");
+    var clusters = (a.structure.clusters || []).map(function (c) {
+      return '<div class="bz-card"><div class="bz-eyebrow">' + esc(c.id) + ' · КЛАСТЕР</div><h2>' + esc(c.label || "—") + '</h2>' +
+        '<p>' + esc(c.members.join(" · ")) + '</p>' +
+        '<div class="bz-listline"><span>левое покрытие</span><b>' + c.leftCovered + '</b></div>' +
+        '<div class="bz-listline"><span>правые теории</span><b>' + c.rightReachable + '</b></div>' +
+        '<div class="bz-listline"><span>эмерджентные</span><b>' + c.emergent + '</b></div>' +
+        '<div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap">' + (c.families || []).map(function (f) { return '<span class="bz-chip">' + esc(f) + '</span>'; }).join("") + '</div></div>';
+    }).join("");
+    var matrix = (a.correspondence && a.correspondence.rows || []).map(function (r) {
+      return '<tr><td><div class="bz-t-title">' + esc(r.id) + '</div><div class="bz-t-sub">' + esc(r.members.join(", ")) + '</div></td>' +
+        (a.correspondence.families || []).map(function (f) {
+          var c = r.cells[f] || { reachable: 0, total: 0, emergent: 0 };
+          return '<td><b>' + c.reachable + '</b>/' + c.total + (c.emergent ? ' <span class="bz-chip">+' + c.emergent + '</span>' : '') + '</td>';
+        }).join("") + '</tr>';
+    }).join("");
+    var p = a.emergence.profile || {};
+    var html = '<div class="bz-grid3">' +
+      '<div class="bz-card"><h2>Состав</h2><p>Агрегат, не очередь узлов.</p><div class="bz-metric"><b>' + (a.provenance.members || []).length + '</b><span>экземпляров</span></div><div class="bz-listline"><span>кластеров</span><b>' + (a.structure.clusters || []).length + '</b></div><div class="bz-listline"><span>левых координат</span><b>' + a.left.coordinates.covered + '/' + a.left.coordinates.total + '</b></div><div class="bz-listline"><span>правых теорий</span><b>' + a.right.reachable + '</b></div><div class="bz-listline"><span>эмерджентных</span><b>' + a.right.emergent + '</b></div></div>' +
+      '<div class="bz-card"><h2>Левый базис</h2><p>PRB + структурные координаты агрегата.</p><div class="bz-metric"><b>' + a.left.coordinates.covered + '/' + a.left.coordinates.total + '</b><span>покрыто</span></div>' + dimRows + '</div>' +
+      '<div class="bz-card"><h2>Правый базис</h2><p>UFKB: теории и семейства.</p><div class="bz-metric"><b>' + a.right.reachable + '</b><span>достижимо</span></div>' + famRows + '</div>' +
+      '</div>' +
+      '<div class="bz-grid2" style="margin-top:14px"><div class="bz-card"><h2>Эмерджентность</h2><p>Не сумма: что появляется только у агрегата.</p>' +
+      Object.keys(p).map(function (k) { return '<div class="bz-listline"><span>' + esc(k) + '</span><b>' + p[k] + '</b></div>'; }).join("") +
+      '<div class="bz-listline"><span>реляционные признаки</span><b>' + (a.emergence.relationalFeatures || []).length + '</b></div><div style="margin-top:8px">' + (rel || '<span class="bz-t-sub">нет</span>') + '</div>' +
+      (a.right.emergent === 0 ? '<div class="bz-callout" style="margin-top:10px"><b>Ноль здесь — не ошибка.</b> Каждая достижимая теория уже имеет носителя в одном узле. Реляционные признаки и кластеры всё равно показывают агрегатную структуру; эмерджентная теория появится, когда требования теории покрываются только объединением разных узлов.</div>' : '') +
+      '<div class="bz-eyebrow" style="margin-top:12px">ЭМЕРДЖЕНТНЫЕ ТЕОРИИ</div>' + (emergent || '<div class="bz-empty">Ни одна теория не требует объединения измерений двух разных узлов.</div>') + '</div>' +
+      '<div class="bz-card"><h2>Структура</h2><p>Гиперграф, комплекс, матроид, пучок.</p>' + structRows + '</div></div>' +
+      '<div class="bz-card" style="margin-top:14px"><h2>Кластеры</h2><p>Формальные понятия: экстент × интент. Кластеры пересекаются — это не раздел, а решётка.</p><div class="bz-grid3">' + (clusters || '<div class="bz-empty">Кластеров нет.</div>') + '</div></div>' +
+      '<div class="bz-card" style="margin-top:14px"><h2>Соответствие · кластер × семейство</h2><p>Агрегатный уровень, не сумма узловых пар.</p><div class="bz-table-wrap"><table class="bz-table" style="min-width:760px"><thead><tr><th>Ряд</th>' + (a.correspondence.families || []).map(function (f) { return '<th>' + esc(f) + '</th>'; }).join("") + '</tr></thead><tbody>' + matrix + '</tbody></table></div></div>' +
+      '<div class="bz-card" style="margin-top:14px"><h2>Действие</h2><p>Агрегат — отдельный контракт. Он не подменяет базис и не меняет узлы Атласа.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bz-btn bz-btn-accent" data-act="export-aggregate" type="button">Экспорт агрегата</button><button class="bz-btn" data-act="export-aggregate-md" type="button">Markdown</button><button class="bz-btn" data-act="send-to-atlas" type="button">В Атлас с агрегатом</button></div></div>';
+    $("#aggregate-content").innerHTML = html;
+    $("#agg-emergent").textContent = a.right.emergent;
+  }
+  function G_STRUCT_ROWS(a) {
+    var s = a.structure || {}, g = s.graph || {}, sp = s.simplicial || {}, m = s.matroid || {}, sh = s.sheaf || {};
+    return '<div class="bz-listline"><span>гиперграф</span><b>' + (g.nodes || []).length + ' узлов · ' + (g.edges || []).length + ' связей</b></div>' +
+      '<div class="bz-listline"><span>компоненты</span><b>' + (s.components || []).length + '</b></div>' +
+      '<div class="bz-listline"><span>симплициальный комплекс</span><b>V' + sp.vertices + ' · E' + sp.edges + ' · T' + sp.triangles + '</b></div>' +
+      '<div class="bz-listline"><span>Бетти B0/B1/B2</span><b>' + (sp.betti || []).join(' / ') + '</b></div>' +
+      '<div class="bz-listline"><span>Эйлер</span><b>' + sp.euler + '</b></div>' +
+      '<div class="bz-listline"><span>матроид · ранг</span><b>' + m.rank + ' · базис ' + (m.basis || []).length + ' · избыточных ' + m.redundant + '</b></div>' +
+      '<div class="bz-listline"><span>замыкание</span><b>' + (m.closurePct != null ? Math.round(m.closurePct * 100) + '%' : '—') + '</b></div>' +
+      '<div class="bz-listline"><span>пучок H0/H1</span><b>' + sh.h0 + ' / ' + sh.h1 + '</b></div>' +
+      '<div class="bz-listline"><span>глобальное сечение</span><b>' + (sh.globalSection ? 'есть' : 'нет') + ' · обструкций ' + ((sh.obstructions || []).length) + '</b></div>' +
+      '<div class="bz-listline"><span>копредел</span><b>' + (s.colimit ? (s.colimit.components + ' комп. · ' + s.colimit.clusters + ' кластеров') : '—') + '</b></div>' +
+      '<div class="bz-listline"><span>сопряжение · fixed points</span><b>' + (a.correspondence && a.correspondence.adjunction ? a.correspondence.adjunction.fixedPoints.length : '—') + '</b></div>';
+  }
+
   /* ---------------- registries ---------------- */
   function renderRegistries() {
     var r = S.reg || {}, prb = r.prb || {}, ufkb = r.ufkb || {};
@@ -526,6 +608,8 @@
   function exportBy(kind) {
     if (kind === "basis") { EX.exportBasket(S.basket, S.store); return; }
     if (kind === "portfolio") { EX.exportPortfolio(S.basket); return; }
+    if (kind === "aggregate") { var ar = EX.exportAggregate(S.basket); if (!ar.ok) toast(ar.message || ar.code, "error"); return; }
+    if (kind === "aggregate-md") { var am = EX.exportAggregateMarkdown(S.basket); if (!am.ok) toast(am.message || am.code, "error"); return; }
     var inst = S.selected ? findInst(S.selected) : null;
     if (!inst) { toast("Выберите экземпляр.", "error"); return; }
     if (kind === "brief") EX.exportBrief(S.basket, inst);
@@ -606,6 +690,9 @@
       if (a === "remove-inst" && cur) { confirmDialog("Удалить экземпляр " + cur.id + "? Это действие попадёт в аудит.", function () { var r = C.removeInstance(S.basket, cur.id, { now: now(), actor: "engineer" }); if (!r.ok) { toast(r.message, "error"); return; } S.selected = null; refresh(); toast("Экземпляр удалён."); }); return; }
       if (a === "seal") { doSeal(); return; }
       if (a === "export-portfolio") { EX.exportPortfolio(S.basket); return; }
+      if (a === "export-aggregate") { var ea = EX.exportAggregate(S.basket); if (!ea.ok) toast(ea.message || ea.code, "error"); return; }
+      if (a === "export-aggregate-md") { var em = EX.exportAggregateMarkdown(S.basket); if (!em.ok) toast(em.message || em.code, "error"); return; }
+      if (a === "send-to-atlas") { var sa = EX.sendToAtlas(S.basket); toast(sa.ok ? "Портфель и агрегат переданы в Атлас." : (sa.message || "Не удалось открыть Атлас."), sa.ok ? "ok" : "error"); return; }
       if (a === "to-solver" && cur) { var r = EX.sendToSolver(S.basket, cur); toast(r.ok ? "Задача передана в Солвер." : (r.message || "Солвер недоступен."), r.ok ? "ok" : "error"); return; }
       if (a === "brief" && cur) { EX.exportBrief(S.basket, cur); return; }
       if (a === "find-neigh" && cur) { doFindNeighbours(cur); return; }
@@ -636,6 +723,11 @@
     $("#bz-save").addEventListener("click", function () { var r = S.store.save(S.basket); toast(r.ok ? "Сохранено (" + Math.round((r.bytes || 0) / 1024) + " КБ)." : (r.message || "Ошибка сохранения."), r.ok ? "ok" : "error"); });
     $("#bz-export").addEventListener("click", function (e) { e.stopPropagation(); var m = $("#bz-export-menu"); m.hidden = !m.hidden; $("#bz-export").setAttribute("aria-expanded", m.hidden ? "false" : "true"); });
     $("#bz-import").addEventListener("click", function () { $("#file-import").click(); });
+    $("#bz-import-atlas").addEventListener("click", function () {
+      var r = EX.importFromAtlas(S.basket, { catalogIndex: S.index, now: now() });
+      if (!r.ok) { toast(r.message || r.code, "error"); return; }
+      refresh(); toast("Из Атласа: +" + r.added.length + ", пропущено " + r.skipped.length + ".");
+    });
     $("#bz-seal").addEventListener("click", doSeal);
     $("#bz-lang").addEventListener("change", function (e) { setLang(e.target.value); });
     $("#file-import").addEventListener("change", function (e) {
@@ -675,6 +767,11 @@
     }
     if (!S.basket) S.basket = C.newBasket({ id: "basis-1", title: "Новый базис", org: "", now: now() });
     S.selected = activeInstances()[0] ? activeInstances()[0].id : null;
+    if (new URLSearchParams(global.location.search || "").get("from") === "atlas") {
+      var back = EX.importFromAtlas(S.basket, { catalogIndex: S.index, now: now() });
+      if (back.ok) toast("Из Атласа: +" + back.added.length + ", пропущено " + back.skipped.length + ".");
+      else toast(back.message || back.code, "error");
+    }
     if (!S.node && S.catalog.length) S.node = S.catalog.filter(function (n) { return (n.i || n.nodeId) !== "ROOT"; })[0] || S.catalog[0];
     S.eval = C.evaluateBasket(S.basket, { catalogIndex: S.index });
     Object.keys(S.eval.perInstance || {}).forEach(function (id) { var inst = findInst(id); if (inst) inst.gates = S.eval.perInstance[id]; });

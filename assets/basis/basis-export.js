@@ -25,7 +25,46 @@
   };
   E.exportPortfolio = function (basket) {
     var p = U.BasisCore.exportPortfolio(basket);
+    if (U.BasisAggregate && U.BasisAggregate.analyze) {
+      var a = U.BasisAggregate.analyze(basket, { now: new Date().toISOString() });
+      if (a.ok) p.aggregate = U.BasisAggregate.summary(a.aggregate);
+    }
     return download(safeName(basket.id) + "-portfolio.json", JSON.stringify(p, null, 2), "application/json");
+  };
+  E.exportAggregate = function (basket) {
+    if (!U.BasisAggregate) return { ok: false, message: "Aggregate layer is not loaded" };
+    var a = U.BasisAggregate.analyze(basket, { now: new Date().toISOString() });
+    if (!a.ok) return a;
+    return download(safeName(basket.id) + "-aggregate.json", JSON.stringify(a.aggregate, null, 2), "application/json");
+  };
+  E.exportAggregateMarkdown = function (basket) {
+    if (!U.BasisAggregate) return { ok: false, message: "Aggregate layer is not loaded" };
+    var a = U.BasisAggregate.analyze(basket, { now: new Date().toISOString() });
+    if (!a.ok) return a;
+    return download(safeName(basket.id) + "-aggregate.md", U.BasisAggregate.toMarkdown(a.aggregate), "text/markdown");
+  };
+  E.sendToAtlas = function (basket) {
+    try {
+      var p = U.BasisCore.exportPortfolio(basket);
+      if (U.BasisAggregate && U.BasisAggregate.analyze) {
+        var a = U.BasisAggregate.analyze(basket, { now: new Date().toISOString() });
+        if (a.ok) {
+          p.aggregate = U.BasisAggregate.summary(a.aggregate);
+          global.localStorage.setItem("u3ve.atlas.aggregate", JSON.stringify(a.aggregate));
+        }
+      }
+      global.localStorage.setItem("u3ve.atlas.portfolio", JSON.stringify(p));
+      global.open("atlas.html?portfolio=1", "_blank", "noopener");
+      return { ok: true };
+    } catch (e) { return { ok: false, message: str(e && e.message || e) }; }
+  };
+  E.importFromAtlas = function (basket, opts) {
+    var raw = null;
+    try { raw = global.localStorage.getItem("u3ve.atlas.portfolio"); } catch (e) {}
+    if (!raw) return { ok: false, code: "E-ATLAS", message: "В браузере нет портфеля из Атласа" };
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { return { ok: false, code: "E-SCHEMA", message: "Портфель Атласа не JSON" }; }
+    return U.BasisCore.importPortfolio(basket, parsed, opts || {});
   };
   E.exportBrief = function (basket, inst) {
     var b = U.BasisCore.exportBrief(basket, inst);
