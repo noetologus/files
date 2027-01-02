@@ -38,7 +38,7 @@ PAGES = (
     # the browser self-test for the LLM connector: the page a user opens when the
     # panel says nothing, so it must travel with the site and the archive
     "llm-selftest.html", "workbench.html",
-)
+    "problem.html",)
 # Автономные артефакты: страница со встроенными модулями (работает и без assets/).
 ARTIFACTS = (
     "u3ve-standalone.html", "u3ve-synthesis-standalone.html",

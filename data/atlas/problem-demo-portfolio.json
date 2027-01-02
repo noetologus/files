@@ -1,0 +1,327 @@
+{
+  "schema": "u3ve.problem-portfolio/1.0",
+  "id": "pf-cycyx9",
+  "title": "Демонстрационный портфель",
+  "enterprise": "Demo DSO",
+  "scope": "",
+  "createdAt": "2027-01-01T00:00:00Z",
+  "updatedAt": "2027-01-01T00:00:00Z",
+  "ontology": {
+    "atlasId": "atlas.emd.energy",
+    "version": "1.0",
+    "source": "https://atlas.emd.energy/"
+  },
+  "instances": [
+    {
+      "id": "ep-11yaepq",
+      "title": "Неполнота телеметрии в распределительной сети",
+      "statement": "Недостаточная наблюдаемость распределительной сети из-за неполной телеметрии",
+      "scope": "LV/MV распределительная сеть",
+      "deviation": "",
+      "profile": {
+        "similarity": 0.2883,
+        "applicability": 8,
+        "importance": 8,
+        "impact": 7,
+        "urgency": 6,
+        "frequency": 7,
+        "confidence": 6,
+        "coverage": 5
+      },
+      "layer": "information",
+      "layers": [
+        "information"
+      ],
+      "status": "confirmed",
+      "mathReadiness": "MR-1",
+      "mathNeeds": {
+        "variables": [
+          "напряжение",
+          "ток",
+          "топология"
+        ],
+        "data": [
+          "PMU",
+          "SCADA",
+          "AMI"
+        ],
+        "models": []
+      },
+      "evidence": [
+        {
+          "id": "",
+          "kind": "note",
+          "title": "demo assumption — replace with enterprise evidence",
+          "url": "",
+          "note": "",
+          "strength": 0.5
+        }
+      ],
+      "origin": "engineer",
+      "canonicalNodeIds": [
+        "N3f08c5cd265"
+      ],
+      "createdAt": "",
+      "updatedAt": "",
+      "version": 1
+    },
+    {
+      "id": "ep-chgyus",
+      "title": "Ошибка прогноза нагрузки домохозяйств",
+      "statement": "Ошибка прогноза нагрузки домохозяйств",
+      "scope": "бытовой сектор",
+      "deviation": "",
+      "profile": {
+        "similarity": 0.4821,
+        "applicability": 7,
+        "importance": 6,
+        "impact": 6,
+        "urgency": 5,
+        "frequency": 6,
+        "confidence": 5,
+        "coverage": 5
+      },
+      "layer": "technological",
+      "layers": [
+        "technological"
+      ],
+      "status": "confirmed",
+      "mathReadiness": "MR-1",
+      "mathNeeds": {
+        "variables": [
+          "P_load"
+        ],
+        "data": [
+          "smart meter"
+        ],
+        "models": []
+      },
+      "evidence": [
+        {
+          "id": "",
+          "kind": "note",
+          "title": "demo assumption — replace with enterprise evidence",
+          "url": "",
+          "note": "",
+          "strength": 0.5
+        }
+      ],
+      "origin": "engineer",
+      "canonicalNodeIds": [
+        "Nd45c672e58"
+      ],
+      "createdAt": "",
+      "updatedAt": "",
+      "version": 1
+    },
+    {
+      "id": "ep-86ux09",
+      "title": "Очередь на подключение из-за ограничения пропускной способности",
+      "statement": "Пропускная способность сети ограничивает подключение новых потребителей",
+      "scope": "MV сеть",
+      "deviation": "",
+      "profile": {
+        "similarity": 0.2184,
+        "applicability": 6,
+        "importance": 7,
+        "impact": 8,
+        "urgency": 7,
+        "frequency": 5,
+        "confidence": 5,
+        "coverage": 4
+      },
+      "layer": "technological",
+      "layers": [
+        "technological"
+      ],
+      "status": "confirmed",
+      "mathReadiness": "MR-0",
+      "mathNeeds": {
+        "variables": [
+          "P_flow"
+        ],
+        "data": [
+          "load profiles"
+        ],
+        "models": []
+      },
+      "evidence": [
+        {
+          "id": "",
+          "kind": "note",
+          "title": "demo assumption — replace with enterprise evidence",
+          "url": "",
+          "note": "",
+          "strength": 0.5
+        }
+      ],
+      "origin": "engineer",
+      "canonicalNodeIds": [
+        "N351ee03cf57"
+      ],
+      "createdAt": "",
+      "updatedAt": "",
+      "version": 1
+    }
+  ],
+  "alignments": [
+    {
+      "id": "al-1rei42k",
+      "instanceId": "ep-11yaepq",
+      "canonicalNodeId": "N3f08c5cd265",
+      "similarity": 0,
+      "status": "confirmed",
+      "method": "engineer",
+      "rationale": "",
+      "deviation": "",
+      "evidence": [],
+      "components": {
+        "title": 0.3220191148137979,
+        "body": 0.7051314620694222,
+        "tags": 0,
+        "io": 0,
+        "path": 0.4330533534423484,
+        "concept": 0.8571428571428571,
+        "kind": 1,
+        "text": 0.4,
+        "facets": 0
+      },
+      "diagnostics": [],
+      "at": ""
+    },
+    {
+      "id": "al-173mtdb",
+      "instanceId": "ep-chgyus",
+      "canonicalNodeId": "Nd45c672e58",
+      "similarity": 0,
+      "status": "confirmed",
+      "method": "engineer",
+      "rationale": "",
+      "deviation": "",
+      "evidence": [],
+      "components": {
+        "title": 0.9550795007304653,
+        "body": 0.5408631961252234,
+        "tags": 0.17910093872375538,
+        "io": 0.5408631961252234,
+        "path": 0.8250795007304653,
+        "concept": 0.8,
+        "kind": 1,
+        "text": 0.67,
+        "facets": 0
+      },
+      "diagnostics": [],
+      "at": ""
+    },
+    {
+      "id": "al-1q2zeg2",
+      "instanceId": "ep-86ux09",
+      "canonicalNodeId": "N351ee03cf57",
+      "similarity": 0,
+      "status": "confirmed",
+      "method": "engineer",
+      "rationale": "",
+      "deviation": "",
+      "evidence": [],
+      "components": {
+        "title": 0.17883510956907567,
+        "body": 0.482729657511361,
+        "tags": 0,
+        "io": 0.38514454794228536,
+        "path": 0.09758510956907566,
+        "concept": 0.5,
+        "kind": 1,
+        "text": 0.303,
+        "facets": 0
+      },
+      "diagnostics": [],
+      "at": ""
+    }
+  ],
+  "relations": [
+    {
+      "id": "r-1",
+      "source": "ep-11yaepq",
+      "target": "ep-chgyus",
+      "type": "CAUSES",
+      "weight": 0.8,
+      "confidence": 0.6,
+      "status": "proposed",
+      "origin": "example",
+      "evidence": [],
+      "rationale": "demo: incomplete telemetry degrades load forecast",
+      "at": "",
+      "version": 1
+    },
+    {
+      "id": "r-2",
+      "source": "ep-chgyus",
+      "target": "ep-86ux09",
+      "type": "AMPLIFIES",
+      "weight": 0.6,
+      "confidence": 0.5,
+      "status": "proposed",
+      "origin": "example",
+      "evidence": [],
+      "rationale": "demo: forecast error amplifies connection queue",
+      "at": "",
+      "version": 1
+    }
+  ],
+  "decisions": [],
+  "trace": {
+    "models": [],
+    "requirements": [],
+    "components": [],
+    "tests": [],
+    "scenarios": []
+  },
+  "journal": [
+    {
+      "at": "",
+      "action": "add-instance",
+      "detail": {
+        "instanceId": "ep-11yaepq",
+        "canonicalNodeIds": [
+          "N3f08c5cd265"
+        ]
+      }
+    },
+    {
+      "at": "",
+      "action": "add-instance",
+      "detail": {
+        "instanceId": "ep-chgyus",
+        "canonicalNodeIds": [
+          "Nd45c672e58"
+        ]
+      }
+    },
+    {
+      "at": "",
+      "action": "add-instance",
+      "detail": {
+        "instanceId": "ep-86ux09",
+        "canonicalNodeIds": [
+          "N351ee03cf57"
+        ]
+      }
+    },
+    {
+      "at": "",
+      "action": "add-relation",
+      "detail": {
+        "relationId": "r-1",
+        "type": "CAUSES"
+      }
+    },
+    {
+      "at": "",
+      "action": "add-relation",
+      "detail": {
+        "relationId": "r-2",
+        "type": "AMPLIFIES"
+      }
+    }
+  ]
+}

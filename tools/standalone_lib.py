@@ -44,13 +44,13 @@ PAGE_CSS = {
     "synthesis.html": BASE_CSS + ("assets/synth/synth.css", "assets/scroll.css", "assets/vendor/katex/katex.min.css"),
     "nexus.html": BASE_CSS + ("assets/nexus/nexus.css", "assets/scroll.css", "assets/vendor/katex/katex.min.css"),
     "solver.html": BASE_CSS + ("assets/solver/solver.css", "assets/scroll.css"),
+    "problem.html": BASE_CSS + ("assets/problem/problem.css",),
 }
 
 PAGES = (
     "index.html", "synthesis.html", "nexus.html", "atlas.html",
     "data-demo.html", "universal-demo.html", "integration-demo.html", "mathesis.html", "solver.html",
-    "workbench.html",
-)
+    "workbench.html", "problem.html",)
 
 
 def sha256_bytes(data: bytes) -> str:

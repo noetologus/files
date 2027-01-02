@@ -20,9 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = [
     "index.html", "atlas.html", "synthesis.html", "nexus.html",
-    "mathesis.html", "solver.html", "universal-demo.html",
-    "integration-demo.html", "workbench.html",
-    "u3ve-standalone.html", "u3ve-synthesis-standalone.html",
+    "mathesis.html", "solver.html", "problem.html", "universal-demo.html",
+    "integration-demo.html", "workbench.html",    "u3ve-standalone.html", "u3ve-synthesis-standalone.html",
     "u3ve-mathesis-standalone.html", "u3ve-nexus-standalone.html",
     "u3ve-solver-standalone.html", "u3ve-solver-plus-standalone.html",
 ]

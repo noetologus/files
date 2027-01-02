@@ -1052,3 +1052,27 @@ network at runtime. Three pages share one runtime:
   a test that exists; a `pending` one must say why. Current: 23/40 closed.
 - One owner per rule: the suite report is judged by `release-gate`, never by
   `pre-release-check` (reading the previous run's report deadlocked the suite).
+## Problem Ontology Engineering Environment (v26.0)
+- `problem.html` is the engineer workspace: Atlas explorer, node passport, enterprise problem
+  portfolio and engineering lab. It is offline-first and needs no server.
+- `assets/problem/` is the engine: `text.js` (deterministic features), `relations.js` (closed
+  typed-relation set), `ontology.js` (canonical + portfolio schemas), `alignment.js` (POAE),
+  `portfolio.js` (mutations), `ensemble.js` (PES, ranking, tensor, scenarios), `gates.js`
+  (seven engineering gates + traceability), `export.js` (JSON/Markdown), `ai.js` (propose-only
+  contract), `ui.js` (presentation).
+- Architecture rule: the portfolio is a typed directed multigraph and the single source of
+  truth. `Ensemble.tensor()` is a disposable sparse COO projection over
+  `(problem, problem, relation type)`; never store the tensor as the portfolio and never score
+  from a tensor that cannot be traced back to a relation record.
+- Canonical Atlas nodes are immutable. Enterprise differences live in `instances[]` and
+  many-to-many `alignments[]`. `similarity` is a match quality in `[0,1]` and never enters the
+  local priority; importance/impact/urgency/frequency/applicability are separate 0–10 axes.
+- AI proposes only: every proposal is `status:"proposed"`, `origin:"ai"` and must be confirmed
+  by an engineer. Rejected canonical nodes are remembered and not suggested again.
+- Gate: `node tools/poee-check.js` (63 checks, synthetic atlas). It is registered as `poee` in
+  `tools/gates.sh`. CLI: `node tools/poee.js search|init|add|relate|neighbors|rank|gates|report`.
+- Demo data: `data/atlas/problem-slice.json` (286 nodes, 929 links) and
+  `data/atlas/problem-demo-portfolio.json` (3 instances, 2 proposed relations). The slice is
+  evidence, not the whole Atlas and not enterprise data.
+- Docs: `TZ_PROBLEM_ENGINEERING.md`, `ADR_018_PROBLEM_PORTFOLIO.md`; the original concept note
+  is `ГПТКорзина.docx`.

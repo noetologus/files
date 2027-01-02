@@ -24,3 +24,5 @@ node_modules/
 dist-v*.zip
 SHA256SUMS-v*.txt
 SHA256SUMS-v*-files.txt
+# Local agent memory (not part of the delivery tree)
+.openhands/

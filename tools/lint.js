@@ -64,7 +64,7 @@ jsFiles.forEach(function (file) {
    of green: the syntax check passes because the file is not parsed, and the artifact ships broken. */
 (function markerSweep() {
   var files = ["index.html", "atlas.html", "synthesis.html", "nexus.html", "mathesis.html", "solver.html",
-    "universal-demo.html", "integration-demo.html", "data-demo.html", "tools/gates.sh",
+    "problem.html", "universal-demo.html", "integration-demo.html", "data-demo.html", "tools/gates.sh",
     "tools/package.py", "tools/lint.js", "assets/style.css", "assets/scroll.css"];
   files.forEach(function (rel) {
     if (!exists(rel)) return;
@@ -73,7 +73,7 @@ jsFiles.forEach(function (file) {
 })();
 
 /* 3. Local HTML references */
-["index.html", "atlas.html", "universal-demo.html", "integration-demo.html", "data-demo.html", "synthesis.html", "nexus.html", "mathesis.html", "solver.html"].forEach(function (rel) {
+["index.html", "atlas.html", "universal-demo.html", "integration-demo.html", "data-demo.html", "synthesis.html", "nexus.html", "mathesis.html", "solver.html", "problem.html"].forEach(function (rel) {
   if (!exists(rel)) return;
   var html = read(rel);
   var re = /(?:src|href)="([^"]+)"/g, m;
@@ -87,7 +87,8 @@ jsFiles.forEach(function (file) {
 
 /* 4. CSS braces */
 ["assets/style.css", "assets/themes.css", "assets/synth/synth.css", "assets/nexus/nexus.css",
- "assets/mathesis/mathesis.css", "assets/atlas/atlas.css", "assets/atlas/spec3d.css", "assets/solver/solver.css"]
+ "assets/mathesis/mathesis.css", "assets/atlas/atlas.css", "assets/atlas/spec3d.css", "assets/solver/solver.css",
+ "assets/problem/problem.css"]
   .filter(function (rel) { return exists(rel); })
   .forEach(function (rel) {
     var css = read(rel).replace(/\/\*[\s\S]*?\*\//g, "");
@@ -176,12 +177,12 @@ else {
 }
 var themes = read("assets/themes.css");
 if ((themes.match(/:root\[data-theme="/g) || []).length !== 9 || themes.indexOf("--bg:#071018") < 0) fail("themes.css must define the midnight base plus 9 themed variants");
-["index.html", "atlas.html", "integration-demo.html", "universal-demo.html", "synthesis.html", "nexus.html", "mathesis.html", "solver.html"].forEach(function (page) {
+["index.html", "atlas.html", "integration-demo.html", "universal-demo.html", "synthesis.html", "nexus.html", "mathesis.html", "solver.html", "problem.html"].forEach(function (page) {
   if (read(page).indexOf("data-theme-select") < 0) fail(page + " has no theme selector");
 });
 if (read("assets/theme.js").indexOf('id: "neon-magenta"') < 0) fail("theme.js is missing neon themes");
 if (read("assets/theme-boot.js").indexOf('"lilac"') < 0) fail("theme-boot.js is missing light themes");
-["index.html", "atlas.html", "data-demo.html", "integration-demo.html", "universal-demo.html", "synthesis.html", "nexus.html", "mathesis.html", "solver.html"].forEach(function (page) {
+["index.html", "atlas.html", "data-demo.html", "integration-demo.html", "universal-demo.html", "synthesis.html", "nexus.html", "mathesis.html", "solver.html", "problem.html"].forEach(function (page) {
   if (read(page).indexOf("Content-Security-Policy") < 0) fail(page + " has no Content-Security-Policy");
 });
 

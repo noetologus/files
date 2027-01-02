@@ -174,6 +174,9 @@ node_gate "index-sets-measure" index-sets-measure.js
 # problem: ADR-016 compiler contract — refusals name an index, no invented cardinality, no
 # optimal over a lost atom, deterministic output.
 node_gate "problem"     problem-check.js
+# poee: problem ontology engineering environment — synthetic atlas, typed relations, sparse
+# tensor projection, ranking, seven engineering gates, traceability and AI-proposes-only.
+node_gate "poee"        poee-check.js
 # unify: the u3ve.system/1.0 layer (TZ V20 §3–4) — glued systems from scattered records,
 # coverage closes over every author row, contradictions and index-open goals are named, and
 # the layer owns no second solver (INV-3 checked by counting call sites).

@@ -86,6 +86,7 @@ DOCS = [
     "SOLVER_TZ.md", "SOLVER_PLUS_TZ.md", "ENGINE_LICENSES.md", "ENGINE_SBOM.json", "DELIVERY_V25.md", "DELIVERY_V28.md", "DELIVERY_V29.md", "ENTITY_EXTRACTION_V28.md", "ENTITY_POLICY_V29.md",
     "ROADMAP_V29.md", "AUDIT_ARCHIVE.md", "AUDIT_PRODUCT.md", "REMARKS_ANALYSIS.md", "SOLUTION_STRUCTURE.md",
     "TZ_IMPLEMENTATION_V4.md", "REPORT_V4.md", "UNIVERSAL.md", "REPORT_V5.md",
+    "ADR_018_PROBLEM_PORTFOLIO.md", "TZ_PROBLEM_ENGINEERING.md",
     "TZ_V6.md", "ANALYSIS_V6.md", "REPORT_V6.md", "INTEGRATION_EH3.md",
     "UI_AUDIT_V6.md", "LINT_GATES_V6.md", "INGEST_V7.md",
     "UI_RESEARCH_V9.md", "TZ_UI_V9.md", "REPORT_UI_V9.md",
@@ -153,7 +154,7 @@ EXTRA_FILES = ("universal.config.json", "atlas.html", "llm-selftest.html", "work
                "registry.json", "requirements.json", "version.json")
 TOP_HTML = ("index.html", "integration-demo.html", "universal-demo.html", "data-demo.html",
             "synthesis.html", "nexus.html", "mathesis.html", "solver.html", "workbench.html")
-
+            "synthesis.html", "nexus.html", "mathesis.html", "solver.html", "problem.html")
 
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
