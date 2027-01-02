@@ -411,10 +411,10 @@
     },
     {
       "artifacts": [],
-      "bytes": 13218,
+      "bytes": 13260,
       "pages": [],
       "path": "assets/basis/basis-composition.js",
-      "sha256": "57f99074054eaa38cce63b33bda16b8c77d3dcfdde729f003b348edf800b55c6"
+      "sha256": "c9ab6175c08e09857b065ca598bb8a7fa5a7f12c7fd22a1c7f7dcdeb20d1f8ea"
     },
     {
       "artifacts": [],
@@ -471,6 +471,13 @@
       "pages": [],
       "path": "assets/basis/basis-store.js",
       "sha256": "5ad65c9568ca70a96f9773f452ae2923985bbfbd0a47187add56ce5f20a5aac0"
+    },
+    {
+      "artifacts": [],
+      "bytes": 26159,
+      "pages": [],
+      "path": "assets/basis/basis-topology.js",
+      "sha256": "b9f8dc40704cf1ed86933ba140380d60be526286de04b40fc244c70f4887a2b4"
     },
     {
       "artifacts": [],

@@ -143,7 +143,7 @@
 Пара проблем становится кандидатом в одну модель только если:
 
 1. есть типизированная сильная связь:
-   `DEPENDS_ON`, `CAUSES`, `CONSTRAINS`, `PART_OF`, `FEEDBACK_TO`, `REALIZES`, `PRECEDES`;
+   `DEPENDS_ON`, `CAUSES`, `CONSTRAINS`, `FEEDBACK_TO`;
 2. нет `CONFLICTS_WITH`;
 3. нет конфликта единиц или направлений по общим символам портов;
 4. обе проблемы `MR-2+` и `modelable !== false`; иначе пара блокируется с `below-MR-2` / `not-modelable`, а не выдаётся за модель.
@@ -187,6 +187,70 @@
 - `proof: "structural-only"`.
 
 `BasisCandidate.validate()` запрещает кандидата без двух членов и без `structural-only`. `BasisCandidate.summary()` и `toMarkdown()` — для отчёта; `BasisExport.exportCandidates` / `exportCandidatesMarkdown` — для файла.
+
+## 4b. `u3ve.model.topology/1.0`
+
+Модуль: `assets/basis/basis-topology.js`.
+
+Двойник фирмы — не одна модель, а карта локальных моделей. Топология собирает эту карту из композиции и кандидатов и **не строит уравнения**, не вызывает Solver и не меняет корзину.
+
+### Состав
+
+- `identity` — `topologyId`, `twinId`, дайджесты корзины, композиции, кандидатов и двойника;
+- `models[]` — единицы моделей:
+  - `id`, `candidateId`, `status: "candidate"`, `proof: "structural-only"`;
+  - `members[]` — проблемы корзины;
+  - `atlasNodeIds[]` — трассировка к узлам Атласа;
+  - `requirementIds[]` — трассировка к требованиям ТЗ;
+  - `mr`, `modelable`, `times[]`;
+  - `ports` — входы, выходы, параметры, конфликты;
+  - `digest`;
+- `interfaces[]` — явные пары портов:
+  - `fromModelId`, `toModelId`, `fromPort`, `toPort`, `symbol`;
+  - `unit`, `scale`, `direction`;
+  - `status: "compatible" | "conflict"`;
+  - `adapter` — только явный адаптер, никакого молчаливого пересчёта;
+  - `relationIds[]`;
+- `edges[]` — связи между моделями:
+  - `type`, `mode: "coupling" | "hierarchy" | "influence" | "portfolio" | "conflict"`;
+  - `status: "active" | "blocked" | "conflict" | "portfolio" | "influence"`;
+  - `relationIds[]`, `interfaceIds[]`, `reasons[]`;
+- `hierarchy[]` — `PART_OF` / `REALIZES` как отдельный слой: `childModelId → parentModelId`;
+- `portfolio[]` — слабые связи, которые дают только сравнение сценариев;
+- `groups[]` — `coupled` / `hierarchical` группы:
+  - `modelIds[]`, `edgeIds[]`, `interfaceIds[]`;
+  - `status: "coupled" | "blocked" | "conflict"`;
+  - `atlasNodeIds[]`, `requirementIds[]`, `blockers[]`;
+- `standaloneModels[]` — модели без групповой связи;
+- `unmodeled[]` — выбранные проблемы, не вошедшие в модель, с причиной `below-MR-2`, `not-modelable` или `no-strong-relation`;
+- `conflicts[]` — конфликты единиц, масштаба и направления;
+- `gaps[]` — `E-INTERFACE-MISSING`, `E-UNIT`, `E-SCALE`, `E-DIRECTION`, `E-TIME`, `E-FEEDBACK-TIME`, `E-REQUIREMENT-TRACE`, `E-ATLAS-TRACE`, `E-UNMODELED`;
+- `plan` — `assemble`, `blocked`, `compare`, `standaloneModels`, `unmodeled`;
+- `provenance`, `digest`.
+
+### Инварианты
+
+1. Единица модели строится только из `candidate-model`; `proof` всегда `structural-only`.
+2. У каждой модели есть хотя бы один `atlasNodeIds`; отсутствие требования ТЗ — это `E-REQUIREMENT-TRACE`, а не тихая потеря.
+3. Интерфейс совместим только при совпадении символа, единицы, масштаба и противоположных направлений. Иное — `conflict`; пересчёт единиц только через явный `adapter`.
+4. `active`-ребро обязано иметь хотя бы один интерфейс; иначе оно `blocked` и даёт `E-INTERFACE-MISSING`.
+5. `PART_OF` и `REALIZES` больше не склеивают проблемы в одного кандидата: это иерархия моделей, а не одна модель.
+6. Слабые связи (`SIMILAR_TO`, `CO_OCCURS`, `SHARES_CONTEXT`) дают только `portfolio`, не группу и не совместное уравнение.
+7. Группа — это разбиение: одна модель не может входить в две группы; одиночные модели остаются в `standaloneModels`.
+8. `blocked`/`conflict` группа не попадает в `plan.assemble`; она остаётся видимой, но не выдаётся за готовую модель.
+9. Дайджест топологии не включает производный `summary`; изменение `summary` не маскирует изменение источников.
+10. `validate()` проверяет схему, уникальность моделей, трассировку, интерфейсы, рёбра, разбиение групп и дайджест.
+
+### API
+
+- `BasisTopology.build(basket, opts)` — `opts.composition`, `opts.candidates`, `opts.twin`, `opts.now`;
+- `BasisTopology.validate(topology)`;
+- `BasisTopology.summary(topology)`;
+- `BasisTopology.toMarkdown(topology)`.
+
+### Границы
+
+Топология — **не** импорт в Стенд и **не** handoff в Solver. Она только фиксирует, какие модели существуют, как они связаны, где интерфейс совместим и где агрегация запрещена. Следующий слой — `Stand bundle` и групповой Solver handoff.
 
 ## 5. `u3ve.firm.twin/1.0`
 
@@ -260,8 +324,8 @@
 
 ## 7. Приёмка
 
-- `node tests/test_basis.mjs` — не менее 75 проверок;
-- `node tools/basis-check.js` — 165 статических проверок + runtime;
+- `node tests/test_basis.mjs` — не менее 79 проверок;
+- `node tools/basis-check.js` — 170 статических проверок + runtime;
 - `bash tools/gates.sh --fast` — все гейты;
 - пакет и `dist/` пересобраны, `deploy-fresh-check.py` проходит.
 

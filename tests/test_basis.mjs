@@ -27,6 +27,7 @@ for (const file of [
   "assets/basis/basis-discovery.js",
   "assets/basis/basis-composition.js",
   "assets/basis/basis-candidate.js",
+  "assets/basis/basis-topology.js",
   "assets/basis/basis-twin.js",
   "assets/basis/basis-demo.js",
   "assets/atlas/atlas-portfolio.js"
@@ -47,6 +48,7 @@ const GEN = globalThis.U3VE.BasisGeneral;
 const WT = globalThis.U3VE.BasisWeights;
 const CMP = globalThis.U3VE.BasisComposition;
 const CAND = globalThis.U3VE.BasisCandidate;
+const TP = globalThis.U3VE.BasisTopology;
 const TW = globalThis.U3VE.BasisTwin;
 const REG = globalThis.U3VE.BasisRegistryData;
 const AP = globalThis.U3VE.AtlasPortfolio;
@@ -626,6 +628,95 @@ test("model candidates carry ports, blockers and no equations", () => {
   assert.ok(c.modelDrafts.every((d) => d.text.includes("Уравнения не построены")));
   assert.equal(r.candidates.summary.candidates, 1);
   assert.ok(r.candidates.summary.ports >= 0);
+});
+test("topology keeps unmodeled problems explicit", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "topology-empty";
+  b.status = "draft";
+  const r = TP.build(b, { now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(TP.validate(r.topology).ok, true);
+  assert.equal(r.topology.models.length, 0);
+  assert.equal(r.topology.unmodeled.length, 3);
+  assert.equal(r.topology.summary.traced, 0);
+});
+test("topology builds a traceable model unit", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "topology-unit";
+  b.status = "draft";
+  const rel = POS.newRelation({ type: "DEPENDS_ON", sourceId: b.instances[0].id, targetId: b.instances[1].id, epistemicStatus: "reported", now: NOW });
+  C.addRelation(b, rel, { now: NOW });
+  const r = TP.build(b, { now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(TP.validate(r.topology).ok, true);
+  assert.equal(r.topology.models.length, 1);
+  const m = r.topology.models[0];
+  assert.equal(m.members.length, 2);
+  assert.ok(m.atlasNodeIds.length >= 1);
+  assert.ok(m.requirementIds.length >= 1);
+  assert.equal(r.topology.standaloneModels.length, 1);
+  assert.equal(r.topology.summary.traced, 1);
+  assert.ok(r.topology.digest.startsWith("fnv1a-64:"));
+});
+test("topology blocks a cross-model edge without an interface", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "topology-blocked";
+  b.status = "draft";
+  const copy = JSON.parse(JSON.stringify(b.instances[2]));
+  copy.id = "pi-copy";
+  copy.canonical.nodeId = "N-COPY";
+  copy.canonical.label = "Копия тарифа";
+  copy.title = "Копия тарифа";
+  copy.gates = Object.assign({}, copy.gates, { mr: "MR-2" });
+  copy.ports = [];
+  C.addInstance(b, copy, { now: NOW });
+  C.addRelation(b, POS.newRelation({ type: "DEPENDS_ON", sourceId: b.instances[0].id, targetId: b.instances[1].id, epistemicStatus: "reported", now: NOW }), { now: NOW });
+  C.addRelation(b, POS.newRelation({ type: "DEPENDS_ON", sourceId: b.instances[2].id, targetId: copy.id, epistemicStatus: "reported", now: NOW }), { now: NOW });
+  C.addRelation(b, POS.newRelation({ type: "PART_OF", sourceId: b.instances[0].id, targetId: b.instances[2].id, epistemicStatus: "reported", now: NOW }), { now: NOW });
+  const r = TP.build(b, { now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(TP.validate(r.topology).ok, true);
+  assert.equal(r.topology.models.length, 2);
+  assert.ok(r.topology.edges.some((e) => e.status === "blocked"));
+  assert.ok(r.topology.gaps.some((g) => g.code === "E-INTERFACE-MISSING"));
+  assert.ok(r.topology.groups.some((g) => g.status === "blocked"));
+});
+test("topology matches a compatible hierarchy interface", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "topology-hierarchy";
+  b.status = "draft";
+  b.instances[1].ports = [C.newPort({ symbol: "link", name: "Связь", direction: "out", unit: "MW", scale: "absolute" })];
+  b.instances[1].positioning.signature.time = "static";
+  b.instances[2].ports = [C.newPort({ symbol: "link", name: "Связь", direction: "in", unit: "MW", scale: "absolute" })];
+  const copy = JSON.parse(JSON.stringify(b.instances[2]));
+  copy.id = "pi-copy-h";
+  copy.canonical.nodeId = "N-COPY-H";
+  copy.canonical.label = "Копия иерархии";
+  copy.title = "Копия иерархии";
+  copy.gates = Object.assign({}, copy.gates, { mr: "MR-2" });
+  copy.ports = [];
+  C.addInstance(b, copy, { now: NOW });
+  C.addRelation(b, POS.newRelation({ type: "DEPENDS_ON", sourceId: b.instances[0].id, targetId: b.instances[1].id, epistemicStatus: "reported", now: NOW }), { now: NOW });
+  C.addRelation(b, POS.newRelation({ type: "DEPENDS_ON", sourceId: b.instances[2].id, targetId: copy.id, epistemicStatus: "reported", now: NOW }), { now: NOW });
+  C.addRelation(b, POS.newRelation({ type: "PART_OF", sourceId: b.instances[0].id, targetId: b.instances[2].id, epistemicStatus: "reported", now: NOW }), { now: NOW });
+  const r = TP.build(b, { now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(TP.validate(r.topology).ok, true);
+  assert.equal(r.topology.models.length, 2);
+  assert.equal(r.topology.hierarchy.length, 1);
+  assert.equal(r.topology.interfaces.length, 1);
+  assert.equal(r.topology.interfaces[0].status, "compatible");
+  assert.equal(r.topology.edges[0].status, "active");
+  assert.equal(r.topology.groups.length, 1);
+  assert.equal(r.topology.groups[0].kind, "hierarchical");
+  assert.equal(r.topology.groups[0].status, "coupled");
+  const bad = JSON.parse(JSON.stringify(r.topology));
+  bad.interfaces[0].unit.to = "kW";
+  bad.interfaces[0].adapter = null;
+  bad.digest = "";
+  const v = TP.validate(bad);
+  assert.equal(v.ok, false);
+  assert.ok(v.errors.some((e) => e.includes("adapter")));
 });
 test("composition refuses a candidate below MR-2", () => {
   const b = JSON.parse(JSON.stringify(demo.basket));

@@ -1,8 +1,9 @@
 /* Problem composition — which selected problems may become one candidate model
    and which can only coexist. The rule is deliberately conservative:
-   a typed strong relation (DEPENDS_ON, CAUSES, CONSTRAINS, PART_OF,
-   FEEDBACK_TO, REALIZES, PRECEDES) plus compatible ports makes a pair a
-   candidate for one model. Similarity, co-occurrence and shared context are
+   a typed strong relation (DEPENDS_ON, CAUSES, CONSTRAINS, FEEDBACK_TO)
+   plus compatible ports makes a pair a candidate for one model. PART_OF and
+   REALIZES describe a model topology, not one model, so they do not merge
+   candidate units here. Similarity, co-occurrence and shared context are
    not enough. CONFLICTS_WITH and unit collisions force coexistence.
 
    The output is a structural candidate, not a mathematical proof. */
@@ -13,7 +14,7 @@
 
   CP.SCHEMA = "u3ve.basis.composition/1.0";
   CP.POLICY_SCHEMA = "u3ve.basis.composition.policy/1.0";
-  CP.STRONG = { DEPENDS_ON: 1, CAUSES: 1, CONSTRAINS: 1, PART_OF: 1, FEEDBACK_TO: 1, REALIZES: 1, PRECEDES: 1 };
+  CP.STRONG = { DEPENDS_ON: 1, CAUSES: 1, CONSTRAINS: 1, FEEDBACK_TO: 1 };
   CP.WEAK = { SIMILAR_TO: 1, CO_OCCURS: 1, SHARES_CONTEXT: 1 };
   CP.CONFLICT = { CONFLICTS_WITH: 1 };
   CP.MR_RANK = { "MR-0": 0, "MR-1": 1, "MR-2": 2, "MR-3": 3 };
