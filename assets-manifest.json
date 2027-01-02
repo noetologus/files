@@ -6,9 +6,9 @@
       "sha256": "1ed17b6274e7c5f511d576a5563b282a773946421b986bff4e901a4911038020"
     },
     {
-      "bytes": 3613506,
+      "bytes": 3629608,
       "path": "u3ve-standalone.html",
-      "sha256": "cbf11477f21afd082eeb3d2d8946e17feed291fbd9a98c108146085b3634386d"
+      "sha256": "ef26febc6e5fb518ee06668aa3891a181ddb79501b36418b54a0fcb32797c696"
     },
     {
       "bytes": 3820436,
@@ -47,6 +47,7 @@
     "assets/atlas/atlas-portfolio.js",
     "assets/atlas/atlas-synth.js",
     "assets/atlas/atlas.js",
+    "assets/basis/basis-assembly.js",
     "assets/basis/basis-bundle.js",
     "assets/basis/basis-core.js",
     "assets/composer.js",
@@ -271,12 +272,12 @@
       "artifacts": [
         "u3ve-standalone.html"
       ],
-      "bytes": 120253,
+      "bytes": 125068,
       "pages": [
         "index.html"
       ],
       "path": "assets/app.js",
-      "sha256": "c2938b86685136918df99feba47f35dd1aced504275ba65e34bb698af3f67929"
+      "sha256": "23010b65bcf1505ab4a6804575025582bffa27abe5735aa30fd62069510edc44"
     },
     {
       "artifacts": [
@@ -410,6 +411,17 @@
       "sha256": "3eea6bb5892e43326deb8efbc72e78d8436061827f6f743bca0e81959d8368b4"
     },
     {
+      "artifacts": [
+        "u3ve-standalone.html"
+      ],
+      "bytes": 12485,
+      "pages": [
+        "index.html"
+      ],
+      "path": "assets/basis/basis-assembly.js",
+      "sha256": "eae55e7bb050722ff9630a6b5e854810c2f8f70a9ca6a2a17d7a66a72fc06a53"
+    },
+    {
       "artifacts": [],
       "bytes": 4271,
       "pages": [],
@@ -510,10 +522,10 @@
     },
     {
       "artifacts": [],
-      "bytes": 9701,
+      "bytes": 12460,
       "pages": [],
       "path": "assets/basis/basis-twin.js",
-      "sha256": "6a30d646e9f74e8ab6cfce4cd6506befe02e4cd7f771daca1f0989ff0b582361"
+      "sha256": "f37c2ceb933b7f0f7df71daf58c95b21bd5ab0a4a569231e92f8a33bffe65350"
     },
     {
       "artifacts": [],

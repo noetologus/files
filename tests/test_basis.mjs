@@ -29,6 +29,7 @@ for (const file of [
   "assets/basis/basis-candidate.js",
   "assets/basis/basis-topology.js",
   "assets/basis/basis-bundle.js",
+  "assets/basis/basis-assembly.js",
   "assets/application/stand-bundle.js",
   "assets/basis/basis-twin.js",
   "assets/basis/basis-demo.js",
@@ -52,6 +53,7 @@ const CMP = globalThis.U3VE.BasisComposition;
 const CAND = globalThis.U3VE.BasisCandidate;
 const TP = globalThis.U3VE.BasisTopology;
 const BD = globalThis.U3VE.BasisBundle;
+const ASM = globalThis.U3VE.BasisAssembly;
 const SB = globalThis.U3VE.StandBundle;
 const TW = globalThis.U3VE.BasisTwin;
 const REG = globalThis.U3VE.BasisRegistryData;
@@ -807,6 +809,72 @@ test("firm twin binds all four contracts", () => {
   assert.ok(r.twin.composition.members[0].weights, "composition members keep their weight vector");
   assert.equal(r.twin.positions.selected.inside, 3);
   assert.ok(r.twin.digest.startsWith("fnv1a-64:"));
+});
+test("group assembly joins drafts and refuses unsafe merges", () => {
+  const bundle = {
+    schema: "u3ve.model.bundle/1.0",
+    policy: { schema: "u3ve.model.bundle.policy/1.0", equations: "not-built" },
+    identity: { id: "bundle-assembly", topologyId: "top-assembly", twinId: null },
+    models: [{
+      id: "mu-a", status: "draft", proof: "structural-only", equations: "not-built",
+      members: ["pi-a"], atlasNodeIds: ["N-A"], requirementIds: ["REQ-A"], mr: "MR-2", modelable: true,
+      ports: { inputs: [], outputs: [{ symbol: "x", direction: "out", unit: "kW", scale: "ratio" }], parameters: [], conflicts: [] },
+      drafts: [{ memberId: "pi-a", text: "@param x = 1 unit=kW\n# draft A" }], digest: ""
+    }, {
+      id: "mu-b", status: "draft", proof: "structural-only", equations: "not-built",
+      members: ["pi-b"], atlasNodeIds: ["N-B"], requirementIds: ["REQ-B"], mr: "MR-2", modelable: true,
+      ports: { inputs: [{ symbol: "x", direction: "in", unit: "kW", scale: "ratio" }], outputs: [], parameters: [], conflicts: [] },
+      drafts: [{ memberId: "pi-b", text: "@param x = 1 unit=kW\n# draft B" }], digest: ""
+    }],
+    interfaces: [{ id: "if-assembly", symbol: "x", fromModelId: "mu-a", fromPort: "x", toModelId: "mu-b", toPort: "x", status: "compatible", unit: { from: "kW", to: "kW" }, scale: { from: "ratio", to: "ratio" }, direction: { from: "out", to: "in" } }], edges: [], hierarchy: [], portfolio: [],
+    groups: [{ id: "mg-assembly", kind: "coupled", status: "coupled", modelIds: ["mu-a", "mu-b"], interfaceIds: ["if-assembly"], atlasNodeIds: [], requirementIds: [] }],
+    standaloneModels: [], unmodeled: [], conflicts: [], gaps: [], digest: ""
+  };
+  const r = ASM.build(bundle, "mg-assembly");
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(r.assembly.schema, "u3ve.model.assembly/1.0");
+  assert.equal(r.assembly.ready, true, JSON.stringify(r.assembly.blockers));
+  assert.equal(r.assembly.models.length, 2);
+  assert.ok(r.assembly.warnings.some((w) => w.code === "E-ASSEMBLY-NO-EQUATIONS"));
+  assert.match(r.assembly.text, /# GROUP mg-assembly/);
+  assert.equal(ASM.validate(r.assembly).ok, true);
+  assert.equal(ASM.build(bundle, "missing").ok, false);
+  const bad = JSON.parse(JSON.stringify(r.assembly)); bad.ready = true; bad.blockers.push({ code: "X", message: "x" });
+  assert.equal(ASM.validate(bad).ok, false);
+  const variant = (mut) => { const x = JSON.parse(JSON.stringify(bundle)); mut(x); return ASM.build(x, "mg-assembly").assembly; };
+  const noIf = variant((x) => { x.groups[0].interfaceIds = []; });
+  assert.equal(noIf.ready, false);
+  assert.ok(noIf.blockers.some((b) => b.code === "E-ASSEMBLY-NO-INTERFACE"));
+  const scope = variant((x) => { x.interfaces[0].fromModelId = "mu-z"; });
+  assert.ok(scope.blockers.some((b) => b.code === "E-ASSEMBLY-INTERFACE-SCOPE"));
+  const missing = variant((x) => { x.interfaces[0].toPort = "missing"; });
+  assert.ok(missing.blockers.some((b) => b.code === "E-ASSEMBLY-PORT-MISSING"));
+  const unit = variant((x) => { x.interfaces[0].unit.to = "MW"; });
+  assert.ok(unit.blockers.some((b) => b.code === "E-ASSEMBLY-UNIT"));
+  assert.equal(unit.unitCheck[0].ok, false);
+  const tw = TW.build(demo.basket, { now: NOW, registry: REG, assemblies: [r.assembly] });
+  assert.equal(tw.twin.assemblies.total, 1);
+  assert.equal(tw.twin.assemblies.ready, 1);
+  assert.equal(tw.twin.assemblies.items[0].groupId, "mg-assembly");
+  assert.equal(TW.validate(tw.twin).ok, true);
+  assert.match(TW.toMarkdown(tw.twin), /Сборки групп/);
+});
+test("firm twin indexes Solver evidence by instance", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  const inst = b.instances[0];
+  const report = { schema: "u3ve.solver.report/1.0", meta: { model: "mu-twin-evidence" }, result: { status: "solved", certificate: { digest: "cert-abc", ok: true, verified: true, engine: { id: "builtin" } } } };
+  assert.equal(C.applyEvidence(b, inst.id, report, { now: NOW }).ok, true);
+  const r = TW.build(b, { now: NOW, registry: REG });
+  assert.equal(r.ok, true);
+  assert.equal(r.twin.evidence.schema, "u3ve.firm.twin.evidence/1.0");
+  assert.equal(r.twin.evidence.total, 1);
+  assert.equal(r.twin.evidence.verified, 1);
+  assert.equal(r.twin.evidence.items[0].instanceId, inst.id);
+  assert.equal(r.twin.evidence.items[0].modelRef, "mu-twin-evidence");
+  assert.equal(r.twin.instances[0].evidence.length, 1);
+  assert.equal(TW.validate(r.twin).ok, true);
+  assert.match(TW.toMarkdown(r.twin), /## Доказательства/);
+  assert.equal(TW.summary(r.twin).evidence.verified, 1);
 });
 
 console.log("basis: " + passed + " checks passed");

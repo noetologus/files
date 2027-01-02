@@ -32,6 +32,8 @@ const files = [
   "assets/basis/basis-aggregate.js",
   "assets/basis/basis-discovery.js",
   "assets/basis/basis-composition.js",
+  "assets/basis/basis-bundle.js",
+  "assets/basis/basis-assembly.js",
   "assets/basis/basis-twin.js",
   "assets/basis/basis-demo.js",
   "assets/atlas/atlas-portfolio.js",
@@ -87,6 +89,7 @@ const composition = read("assets/basis/basis-composition.js");
 const candidate = read("assets/basis/basis-candidate.js");
 const topology = read("assets/basis/basis-topology.js");
 const bundle = read("assets/basis/basis-bundle.js");
+const assembly = read("assets/basis/basis-assembly.js");
 const twin = read("assets/basis/basis-twin.js");
 ok(/SCHEMA\s*=\s*"u3ve\.basis\.general\/1\.0"/.test(general), "general basis owns u3ve.basis.general/1.0");
 ok(/SCHEMA\s*=\s*"u3ve\.basis\.weights\/1\.0"/.test(weights), "weights own u3ve.basis.weights/1.0");
@@ -106,6 +109,13 @@ ok(/basis-topology\.js/.test(html), "basis.html loads the topology contract");
 ok(/u3ve\.model\.bundle\/1\.0/.test(bundle), "bundle schema is versioned");
 ok(/not-built/.test(bundle) && !/\beval\s*\(/.test(bundle), "bundle carries drafts, not equations");
 ok(/basis-bundle\.js/.test(html), "basis.html loads the bundle contract");
+ok(/SCHEMA\s*=\s*"u3ve\.model\.assembly\/1\.0"/.test(assembly), "assembly schema is versioned");
+ok(/autoMerge:\s*false/.test(assembly) && !/\beval\s*\(/.test(assembly), "assembly never merges or evaluates");
+ok(/basis-assembly\.js/.test(index) && /bundle-assemble/.test(stand), "Stand exposes group assembly");
+ok(/firm\.twin\.evidence/.test(twin) && /evidenceRows/.test(twin), "twin indexes evidence");
+ok(/firm\.twin\.assemblies/.test(twin), "twin indexes group assemblies");
+ok(/unitCheck/.test(assembly) && /E-ASSEMBLY-UNIT/.test(assembly), "assembly checks interface units");
+ok(/bundle-audit/.test(stand) && /bundle-audit/.test(stand), "Stand exports bundle audit");
 ok(/data-reality-tab="topology"/.test(html), "basis.html exposes the topology tab");
 ok(/export-bundle/.test(ui), "UI exports the Stand bundle");
 ok(/StandBundle/.test(stand) && /data-tab="bundle"/.test(index), "Stand exposes the bundle tab");

@@ -330,6 +330,8 @@ Bundle — манифест для Стенда. Он собирает топо�
 6. Bundle сохраняется в `u3ve.stand.bundle` и переживает перезагрузку.
 7. Возврат Solver идёт действием `return-to-stand`; отчёт `u3ve.solver.report/1.0` хранится в `u3ve.handoff.evidence` и переносится в `u3ve.stand.evidence`.
 8. Evidence привязывается к `bundleId + modelId + memberId`, содержит вердикт и digest сертификата, но не меняет модель и не строит уравнения.
+9. `BasisTwin` индексирует evidence по экземпляру и отдаёт `u3ve.firm.twin.evidence/1.0`; это индекс, а не повышение MR.
+10. `u3ve.model.assembly/1.0` собирает только `coupled` группу; `blocked` и `conflict` запрещены, одинаковые символы с разными единицами блокируются, `autoMerge:false`.
 
 ## 5. `u3ve.firm.twin/1.0`
 
@@ -403,8 +405,8 @@ Bundle — манифест для Стенда. Он собирает топо�
 
 ## 7. Приёмка
 
-- `node tests/test_basis.mjs` — не менее 82 проверок;
-- `node tools/basis-check.js` — 180 статических проверок + runtime;
+- `node tests/test_basis.mjs` — не менее 84 проверок;
+- `node tools/basis-check.js` — 189 статических проверок + runtime;
 - `bash tools/gates.sh --fast` — все гейты;
 - пакет и `dist/` пересобраны, `deploy-fresh-check.py` проходит.
 

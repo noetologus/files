@@ -1077,10 +1077,10 @@
         "<td><button class='btn ghost' data-act='bundle-model' data-id='" + esc(m.id) + "' type='button'>Открыть черновик</button></td></tr>";
     }).join("");
     var groups = (b.groups || []).map(function (g) {
-      return "<div class='card' style='padding:12px;margin:8px 0'><div class='eyebrow'>" + esc(g.id) + " · " + esc(g.kind) + " · " + esc(g.status) + "</div><div><b>" + esc((g.modelIds || []).join(" · ")) + "</b></div><div class='muted'>" + esc(g.note || "") + "</div></div>";
+      return "<div class='card' style='padding:12px;margin:8px 0'><div class='eyebrow'>" + esc(g.id) + " · " + esc(g.kind) + " · " + esc(g.status) + "</div><div><b>" + esc((g.modelIds || []).join(" · ")) + "</b></div><div class='muted'>" + esc(g.note || "") + "</div><div style='margin-top:8px'><button class='btn ghost' data-act='bundle-assemble' data-id='" + esc(g.id) + "' type='button'>Собрать группу</button></div></div>";
     }).join("");
     return "<h3>Bundle</h3><p class='muted'>" + esc(sum.id) + " · топология " + esc(sum.topologyId || "—") + " · " + sum.models + " моделей · " + sum.drafts + " черновиков · уравнения не построены.</p>" +
-      "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'><button class='btn ghost' data-act='bundle-load' type='button'>Load another</button><button class='btn ghost' data-act='bundle-clear' type='button'>Clear</button><button class='btn ghost' data-act='bundle-export' type='button'>Export bundle</button><input id='bundle-file' type='file' accept='application/json,.json' hidden></div>" +
+      "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'><button class='btn ghost' data-act='bundle-load' type='button'>Load another</button><button class='btn ghost' data-act='bundle-clear' type='button'>Clear</button><button class='btn ghost' data-act='bundle-export' type='button'>Export bundle</button><button class='btn ghost' data-act='bundle-audit' type='button'>Export audit</button><input id='bundle-file' type='file' accept='application/json,.json' hidden></div>" +
       "<div class='card' style='padding:12px'><div class='eyebrow'>МОДЕЛИ</div><table class='table'><thead><tr><th>Модель / члены</th><th>MR</th><th>узлы</th><th>требования</th><th>черновики</th><th>группа</th><th>сертификат</th><th></th></tr></thead><tbody>" + (rows || "<tr><td colspan='8' class='muted'>Моделей нет.</td></tr>") + "</tbody></table></div>" +
       "<div class='card' style='padding:12px;margin-top:10px'><div class='eyebrow'>ГРУППЫ</div>" + (groups || "<div class='muted'>Групп нет.</div>") + "</div>" +
       "<p class='muted' style='margin-top:10px'>Один черновик — один вход в Solver. Модель из нескольких членов не склеивается в один bank автоматически.</p>";
@@ -1131,6 +1131,37 @@
       "<div class='muted'>требования: " + esc((m.requirementIds || []).join(", ") || "—") + "</div>" +
       "<div class='muted'>группы: " + esc(groups.map(function (g) { return g.id; }).join(", ") || "—") + "</div>";
     openModal("Черновик модели", "BUNDLE · " + (m.mr || "MR-0"), meta + evHtml + (drafts || "<p class='muted'>Черновиков нет.</p>"));
+  }
+  function openBundleAssembly(groupId) {
+    var st = bundleStatus(); if (!st) return;
+    if (!U.BasisAssembly) { toast("Assembly contract is not loaded."); return; }
+    var r = U.BasisAssembly.build(st.bundle, groupId);
+    if (!r.ok) { toast(r.message || r.code || "Assembly rejected."); return; }
+    var a = r.assembly;
+    var blockers = (a.blockers || []).map(function (x) { return "<li><b>" + esc(x.code) + "</b> · " + esc(x.message) + "</li>"; }).join("");
+    var warnings = (a.warnings || []).map(function (x) { return "<li><b>" + esc(x.code) + "</b> · " + esc(x.message) + "</li>"; }).join("");
+    var bindings = (a.bindings || []).map(function (x) { return "<li><code>" + esc(x.symbol) + "</code> · " + esc(x.fromModelId) + ":" + esc(x.fromPort) + " → " + esc(x.toModelId) + ":" + esc(x.toPort) + " · " + esc(x.status) + "</li>"; }).join("");
+    var html = "<div class='muted'>" + esc(a.identity.id) + " · группа " + esc(a.group.id) + " · " + (a.ready ? "можно отправить как черновик" : "заблокирована") + "</div>" +
+      "<div class='card' style='padding:10px;margin:8px 0'><div class='eyebrow'>БЛОКЕРЫ</div><ul>" + (blockers || "<li class='muted'>нет</li>") + "</ul><div class='eyebrow'>ПРЕДУПРЕЖДЕНИЯ</div><ul>" + (warnings || "<li class='muted'>нет</li>") + "</ul></div>" +
+      "<div class='card' style='padding:10px;margin:8px 0'><div class='eyebrow'>ИНТЕРФЕЙСЫ</div><ul>" + (bindings || "<li class='muted'>нет</li>") + "</ul></div>" +
+      "<pre style='white-space:pre-wrap;max-height:260px;overflow:auto'>" + esc(a.text || "") + "</pre>" +
+      "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'><button class='btn ghost' data-act='bundle-assembly-export' data-id='" + esc(a.group.id) + "' type='button'>Export plan</button><button class='btn primary' data-act='bundle-assembly-send' data-id='" + esc(a.group.id) + "' type='button'" + (a.ready ? "" : " disabled") + ">Send group draft to Solver</button></div>";
+    openModal("Сборка группы", "ASSEMBLY · " + (a.group.kind || "group"), html);
+  }
+  function sendBundleAssembly(groupId) {
+    var st = bundleStatus(); if (!st || !U.BasisAssembly) return;
+    var r = U.BasisAssembly.build(st.bundle, groupId);
+    if (!r.ok) { toast(r.message || r.code || "Assembly rejected."); return; }
+    var a = r.assembly;
+    if (!a.ready) { toast("Group assembly is blocked: " + (a.blockers[0] && a.blockers[0].code || "blocked")); return; }
+    if (!U.SolverHandoff) { toast("Solver handoff is not loaded."); return; }
+    var res = U.SolverHandoff.offer(a.text, {
+      source: "index", bundleId: st.bundle.identity && st.bundle.identity.id, topologyId: st.bundle.identity && st.bundle.identity.topologyId,
+      groupId: a.group.id, assemblyId: a.identity.id, equations: "not-built",
+      atlasNodeIds: a.group.atlasNodeIds || [], requirementIds: a.group.requirementIds || []
+    });
+    if (!res.ok) { toast(res.message || "Could not open Solver."); return; }
+    location.href = "solver.html?from=stand-bundle";
   }
   function sendBundleDraft(id, memberId) {
     var st = bundleStatus(); if (!st) return;
@@ -1276,6 +1307,25 @@
   function findExp(id) { return State.experiments.filter(function (e) { return e.id === id; })[0]; }
 
   /* ---------------- spec ---------------- */
+  function buildBundleAudit() {
+    if (!State.bundle || !U.StandBundle) return null;
+    var st = bundleStatus();
+    if (!st) return null;
+    var assemblies = [];
+    if (U.BasisAssembly) {
+      (State.bundle.groups || []).forEach(function (g) {
+        var a = U.BasisAssembly.build(State.bundle, g.id);
+        if (a.ok) assemblies.push(U.BasisAssembly.summary(a.assembly));
+        else assemblies.push({ groupId: g.id, ok: false, code: a.code, message: a.message });
+      });
+    }
+    return {
+      schema: "u3ve.stand.bundle-audit/1.0",
+      bundle: { id: st.summary.id, digest: st.summary.digest, topologyId: st.summary.topologyId, models: st.summary.models, drafts: st.summary.drafts, groups: st.summary.groups, equations: st.summary.equations },
+      evidence: U.StandBundle.readEvidence(),
+      assemblies: assemblies
+    };
+  }
   function buildAuditPackage() {
     var m = currentModel();
     return {
@@ -1287,7 +1337,8 @@
       indicators: State.result ? State.result.indicators : [],
       validation: State.validation ? { score: State.validation.score, status: State.validation.status, checks: State.validation.checks } : null,
       spec: buildSpec(),
-      experiments: clone(State.experiments)
+      experiments: clone(State.experiments),
+      bundle: buildBundleAudit()
     };
   }
 
@@ -1715,7 +1766,11 @@
       else if (act === "bundle-load") { var bf = $("#bundle-file"); if (bf) bf.click(); }
       else if (act === "bundle-clear") { if (U.StandBundle) U.StandBundle.clear(); State.bundle = null; renderTab(); }
       else if (act === "bundle-export") { var bs = bundleStatus(); if (bs) download("u3ve-model-bundle.json", JSON.stringify(bs.bundle, null, 2)); }
+      else if (act === "bundle-audit") download("u3ve-stand-audit.json", JSON.stringify(buildAuditPackage(), null, 2));
       else if (act === "bundle-model") openBundleModel(id);
+      else if (act === "bundle-assemble") openBundleAssembly(id);
+      else if (act === "bundle-assembly-send") sendBundleAssembly(id);
+      else if (act === "bundle-assembly-export") { var as = bundleStatus(); var ar = as && U.BasisAssembly ? U.BasisAssembly.build(as.bundle, id) : null; if (ar && ar.ok) download("u3ve-model-assembly.json", JSON.stringify(ar.assembly, null, 2)); else if (ar) toast(ar.message || ar.code || "Assembly rejected."); }
       else if (act === "bundle-send") sendBundleDraft(id, b.getAttribute("data-member"));
     });
     $$("#stage-controls [data-mode]").forEach(function (b) {
