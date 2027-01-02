@@ -90,7 +90,8 @@ def release_notes(version: str, commit: str, files: int, raw_mib: float) -> str:
 Это релиз онтологической корзины, а не только Стенда:
 
 - `basis.html` — каталог 2 274 узлов, многоузловая корзина, восемь независимых осей, отклонения, MR-1…MR-3, порты, требования, гейты, трассировка;
-- `assets/basis/` — ядро, EPRP, агрегат, композиция, кандидаты, топология, bundle, assembly, twin, единицы, экспорт;
+- `assets/basis/` — ядро, EPRP, агрегат, композиция, кандидаты, топология, bundle, assembly, twin, единицы, экспорт, созидаемые базисы и позиционирование ансамбля;
+- `TZ_BASIS_POSITIONS_V1.md` и `ONTOLOGY_DABASIS_V1.md` — контракт позиций и онтологическая записка;
 - `atlas.html` — приёмная сторона Атласа: портфель, twin, EPRP, внешние узлы;
 - `Atlas_ontologicheskiy_protsessor.html` + `ope_engine_v03.js` — глубокий аудит одного узла;
 - Стенд, Synthesis, Mathesis, Nexus и Solver — downstream-слой, не замена корзине.
