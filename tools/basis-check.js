@@ -88,6 +88,8 @@ ok(/SCHEMA\s*=\s*"u3ve\.firm\.twin\/1\.0"/.test(twin), "twin owns u3ve.firm.twin
 ok(/collapse:\s*false/.test(weights), "weights forbid scalar collapse");
 ok(/groupProfile/.test(weights), "weights provide block/layer profiles");
 ok(/weighted/.test(read("assets/basis/basis-aggregate.js")), "aggregate carries weighted profiles");
+ok(/validateTwin/.test(read("assets/atlas/atlas-portfolio.js")), "Atlas receives the firm twin");
+ok(/sendTwinToAtlas/.test(read("assets/basis/basis-export.js")), "basis sends the twin to Atlas");
 ok(/candidate-model/.test(composition), "composition marks candidate models, not proofs");
 ok(/basis-twin\.js/.test(html), "basis.html loads the twin");
 ok(/data-reality-tab="twin"/.test(html), "basis.html exposes the twin tab");

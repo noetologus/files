@@ -79,6 +79,16 @@
     if (!r.ok) return r;
     return download(safeName(basket.id) + "-twin.md", U.BasisTwin.toMarkdown(r.twin), "text/markdown");
   };
+  E.sendTwinToAtlas = function (basket) {
+    try {
+      if (!U.BasisTwin) return { ok: false, message: "Twin is not loaded" };
+      var r = U.BasisTwin.build(basket, { now: new Date().toISOString() });
+      if (!r.ok) return r;
+      global.localStorage.setItem("u3ve.atlas.twin", JSON.stringify(r.twin));
+      global.open("atlas.html?twin=1", "_blank", "noopener");
+      return { ok: true, twin: r.twin };
+    } catch (e) { return { ok: false, message: str(e && e.message || e) }; }
+  };
   E.exportEprp = function (basket) {
     var h = U.BasisCore.exportEprpHandoff(basket, { now: new Date().toISOString() });
     if (!h.ok) return h;

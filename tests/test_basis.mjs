@@ -525,6 +525,23 @@ test("EPRP can be imported back from the Atlas key", () => {
   assert.equal(C.eprpOf(dst).importedFrom.sourceBasisId, demo.basket.id);
   assert.equal(C.validateEprp(dst).ok, true);
 });
+test("Atlas accepts the firm twin envelope", () => {
+  const r = TW.build(demo.basket, { now: NOW, registry: REG });
+  assert.equal(r.ok, true);
+  assert.equal(AP.validateTwin(r.twin).ok, true);
+  assert.equal(AP.validateTwin({ schema: "u3ve.firm.twin/1.0" }).ok, false);
+  const oldDoc = globalThis.document;
+  const oldStore = globalThis.localStorage;
+  const store = {};
+  globalThis.document = { querySelector() { return null; } };
+  globalThis.localStorage = { getItem(k) { return store[k] || null; }, setItem(k, v) { store[k] = v; }, removeItem(k) { delete store[k]; } };
+  const a = AP.acceptTwin(r.twin, { open: false });
+  assert.equal(a.ok, true);
+  assert.equal(AP.twin().identity.id, r.twin.identity.id);
+  assert.ok(store["u3ve.atlas.twin"]);
+  globalThis.document = oldDoc;
+  globalThis.localStorage = oldStore;
+});
 test("EPRP handoff keeps the aggregate basis and provenance", () => {
   const agg = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
   const h = C.exportEprpHandoff(demo.basket, { now: NOW, aggregate: agg });

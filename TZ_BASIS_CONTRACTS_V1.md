@@ -236,12 +236,14 @@
   - `exportGeneral`;
   - `exportWeights`;
   - `exportComposition` / `exportCompositionMarkdown`;
-  - `exportTwin` / `exportTwinMarkdown`.
+  - `exportTwin` / `exportTwinMarkdown`;
+  - `sendTwinToAtlas` — ключ `u3ve.atlas.twin` и `atlas.html?twin=1`.
+- Атлас принимает `u3ve.firm.twin/1.0` через `AtlasPortfolio.validateTwin` / `acceptTwin` и показывает панель двойника, не меняя узлы.
 
 ## 7. Приёмка
 
-- `node tests/test_basis.mjs` — не менее 72 проверок;
-- `node tools/basis-check.js` — 160 статических проверок + runtime;
+- `node tests/test_basis.mjs` — не менее 73 проверок;
+- `node tools/basis-check.js` — 162 статических проверок + runtime;
 - `bash tools/gates.sh --fast` — все гейты;
 - пакет и `dist/` пересобраны, `deploy-fresh-check.py` проходит.
 

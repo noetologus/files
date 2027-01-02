@@ -10,7 +10,8 @@
   var KEY = "u3ve.atlas.portfolio";
   var AGG = "u3ve.atlas.aggregate";
   var EPRP = "u3ve.atlas.eprp";
-  var state = { portfolio: null, aggregate: null, eprp: null, open: false, host: null, error: "" };
+  var TWIN = "u3ve.atlas.twin";
+  var state = { portfolio: null, aggregate: null, eprp: null, twin: null, open: false, host: null, error: "" };
 
   function str(x) { return x == null ? "" : String(x); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -45,6 +46,29 @@
     if (!obj.provenance || !str(obj.provenance.sourceBasisId)) return { ok: false, code: "E-SCHEMA", message: "В EPRP нет provenance.sourceBasisId" };
     return { ok: true };
   };
+  P.validateTwin = function (obj) {
+    if (!obj || typeof obj !== "object") return { ok: false, code: "E-SCHEMA", message: "Двойник не объект" };
+    if (obj.schema !== "u3ve.firm.twin/1.0") return { ok: false, code: "E-SCHEMA", message: "Ожидается u3ve.firm.twin/1.0" };
+    if (!obj.identity || !str(obj.identity.id)) return { ok: false, code: "E-SCHEMA", message: "В двойнике нет identity.id" };
+    if (!Array.isArray(obj.instances)) return { ok: false, code: "E-SCHEMA", message: "В двойнике нет instances" };
+    if (!obj.basis || !obj.basis.general || obj.basis.general.schema !== "u3ve.basis.general/1.0") return { ok: false, code: "E-SCHEMA", message: "В двойнике нет общего базиса" };
+    if (!obj.basis.weights || obj.basis.weights.schema !== "u3ve.basis.weights/1.0") return { ok: false, code: "E-SCHEMA", message: "В двойнике нет весов" };
+    if (!obj.basis.aggregate || obj.basis.aggregate.schema !== "u3ve.basis.aggregate/1.0") return { ok: false, code: "E-SCHEMA", message: "В двойнике нет агрегата" };
+    if (!obj.basis.composition || obj.basis.composition.schema !== "u3ve.basis.composition/1.0") return { ok: false, code: "E-SCHEMA", message: "В двойнике нет композиции" };
+    return { ok: true };
+  };
+  P.acceptTwin = function (obj, opts) {
+    opts = opts || {};
+    var v = P.validateTwin(obj);
+    if (!v.ok) { state.error = v.message; P.render(); return v; }
+    state.twin = obj;
+    state.error = "";
+    storeSet(TWIN, JSON.stringify(obj));
+    if (opts.open !== false) P.open();
+    P.render();
+    return { ok: true, twin: obj };
+  };
+
   P.acceptEprp = function (obj, opts) {
     opts = opts || {};
     var v = P.validateEprp(obj);
@@ -73,6 +97,8 @@
   P.load = function () {
     var eraw = storeGet(EPRP);
     if (eraw) { try { var eobj = JSON.parse(eraw); if (P.validateEprp(eobj).ok) state.eprp = eobj; } catch (e) {} }
+    var traw = storeGet(TWIN);
+    if (traw) { try { var tobj = JSON.parse(traw); if (P.validateTwin(tobj).ok) state.twin = tobj; } catch (e) {} }
     var raw = storeGet(KEY);
     if (!raw) { state.portfolio = null; state.aggregate = null; P.render(); return { ok: false, code: "E-ATLAS", message: "Портфель ещё не передан" }; }
     try {
@@ -95,7 +121,7 @@
     r.onload = function () {
       try {
         var obj = JSON.parse(String(r.result || ""));
-        cb(obj && obj.schema === "u3ve.eprp.handoff/1.0" ? P.acceptEprp(obj, { open: true }) : P.accept(obj, { open: true }));
+        cb(obj && obj.schema === "u3ve.eprp.handoff/1.0" ? P.acceptEprp(obj, { open: true }) : obj && obj.schema === "u3ve.firm.twin/1.0" ? P.acceptTwin(obj, { open: true }) : P.accept(obj, { open: true }));
       } catch (e) { cb({ ok: false, code: "E-SCHEMA", message: "Файл не JSON" }); }
     };
     r.onerror = function () { cb({ ok: false, message: "Файл не прочитан" }); };
@@ -160,9 +186,10 @@
   };
 
   P.clear = function () {
-    state.portfolio = null; state.aggregate = null; state.eprp = null; state.error = "";
-    storeDel(KEY); storeDel(AGG); storeDel(EPRP); P.render(); P.apply();
+    state.portfolio = null; state.aggregate = null; state.eprp = null; state.twin = null; state.error = "";
+    storeDel(KEY); storeDel(AGG); storeDel(EPRP); storeDel(TWIN); P.render(); P.apply();
   };
+  P.twin = function () { return state.twin; };
 
   function eprpPanel() {
     var x = state.eprp;
@@ -188,11 +215,34 @@
       '<p class="ap-note">' + esc(x.provenance && x.provenance.sourceDigest || "") + '</p></div>';
   }
 
+  function twinPanel() {
+    var t = state.twin;
+    if (!t) return "";
+    var b = t.basis || {}, inst = t.instances || [];
+    var sel = t.positions && t.positions.selected || {};
+    var comp = b.composition && b.composition.summary || {};
+    var status = Object.keys(sel).sort().map(function (k) { return '<span class="ap-chip">' + esc(k) + ' · ' + sel[k] + '</span>'; }).join("");
+    var compRow = '<div class="ap-kv"><span>кандидатов в модель</span><b>' + fmt(comp.modelComponents) + '</b></div>' +
+      '<div class="ap-kv"><span>только сосуществуют</span><b>' + fmt(comp.coexistPairs) + '</b></div>' +
+      '<div class="ap-kv"><span>конфликты / блокировки</span><b>' + fmt(comp.conflictPairs) + ' / ' + fmt(comp.blockedPairs) + '</b></div>';
+    return '<div class="ap-card"><div class="ap-eyebrow">ЦИФРОВОЙ ДВОЙНИК · u3ve.firm.twin/1.0</div>' +
+      '<h3>' + esc(t.identity && t.identity.org || "Организация не задана") + '</h3>' +
+      '<div class="ap-kv"><span>id</span><b class="ap-mono">' + esc(t.identity && t.identity.id || "—") + '</b></div>' +
+      '<div class="ap-kv"><span>экземпляров</span><b>' + inst.length + '</b></div>' +
+      '<div class="ap-kv"><span>общий базис</span><b class="ap-mono">' + esc(b.general && b.general.digest || "—") + '</b></div>' +
+      '<div class="ap-kv"><span>взвешенный базис</span><b class="ap-mono">' + esc(b.weights && b.weights.digest || "—") + '</b></div>' +
+      '<div class="ap-kv"><span>агрегат</span><b class="ap-mono">' + esc(b.aggregate && b.aggregate.digest || "—") + '</b></div>' +
+      compRow +
+      '<div class="ap-kv"><span>готовность</span><b>' + esc(t.readiness && t.readiness.mr || "MR-0") + '</b></div>' +
+      (status ? '<div class="ap-chips" style="margin-top:8px">' + status + '</div>' : '') +
+      '<p class="ap-note">Двойник — view над корзиной. Канонические узлы Атласа не изменены.</p></div>';
+  }
+
   P.render = function () {
     var host = $("#portfolio-content"); if (!host) return;
     var p = state.portfolio;
     if (!p) {
-      host.innerHTML = '<div class="ap-empty"><b>' + (state.eprp ? "EPRP принят, портфель не передан." : "Портфель ещё не принят.") + '</b><p>Экспортируйте <code>atlas.portfolio/1.0</code> или <code>u3ve.eprp.handoff/1.0</code> из «ДаБазиса» либо загрузите файл. Атлас не меняет канонические узлы.</p><button class="ap-btn ap-btn-accent" data-portfolio-upload type="button">Загрузить портфель</button></div>' + eprpPanel();
+      host.innerHTML = '<div class="ap-empty"><b>' + (state.eprp ? "EPRP принят, портфель не передан." : state.twin ? "Двойник принят, портфель не передан." : "Портфель ещё не принят.") + '</b><p>Экспортируйте <code>atlas.portfolio/1.0</code>, <code>u3ve.eprp.handoff/1.0</code> или <code>u3ve.firm.twin/1.0</code> из «ДаБазиса» либо загрузите файл. Атлас не меняет канонические узлы.</p><button class="ap-btn ap-btn-accent" data-portfolio-upload type="button">Загрузить портфель</button></div>' + eprpPanel() + twinPanel();
       return;
     }
     var s = P.summary();
@@ -238,6 +288,7 @@
       (provenance ? '<div class="ap-kv"><span>происхождение</span><b>' + esc(provenance.id || "—") + ' · r' + esc(provenance.revision || "—") + '</b></div>' : '') +
       '<div class="ap-chips">' + mrRows + '</div></div>' +
       eprpPanel() +
+      twinPanel() +
       aggHtml +
       '<div class="ap-list">' + items + '</div>' +
       '<div class="ap-actions"><button class="ap-btn ap-btn-accent" data-portfolio-basis type="button">Открыть в корзине</button><button class="ap-btn" data-portfolio-upload type="button">Заменить файлом</button><button class="ap-btn ap-btn-muted" data-portfolio-clear type="button">Очистить</button></div>';
@@ -264,7 +315,7 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && state.open) P.close(); });
     var q = new URLSearchParams(global.location.search || "");
     var h = new URLSearchParams((global.location.hash || "").replace(/^#/, ""));
-    if (q.get("portfolio") === "1" || h.get("portfolio") === "1" || q.get("eprp") === "1" || h.get("eprp") === "1") P.open();
+    if (q.get("portfolio") === "1" || h.get("portfolio") === "1" || q.get("eprp") === "1" || h.get("eprp") === "1" || q.get("twin") === "1" || h.get("twin") === "1") P.open();
     var id = q.get("portfolioNode") || h.get("portfolioNode");
     if (id) P.show(id);
     P.apply();
