@@ -63,7 +63,8 @@
       <button class="bz-nav" data-view="basis"><span class="bz-nav-n">03</span><span data-i18n="nav.basis">Базис</span></button>
       <button class="bz-nav" data-view="registries"><span class="bz-nav-n">04</span><span data-i18n="nav.reg">Реестры</span></button>
       <button class="bz-nav" data-view="aggregate"><span class="bz-nav-n">05</span><span data-i18n="nav.aggregate">Агрегат</span></button>
-      <button class="bz-nav" data-view="reject"><span class="bz-nav-n">06</span><span data-i18n="nav.rej">Отклонения</span><b id="bz-count-rej">0</b></button>
+      <button class="bz-nav" data-view="reality"><span class="bz-nav-n">06</span><span data-i18n="nav.reality">Реальность</span></button>
+      <button class="bz-nav" data-view="reject"><span class="bz-nav-n">07</span><span data-i18n="nav.rej">Отклонения</span><b id="bz-count-rej">0</b></button>
       <div class="bz-rail-foot">
         <div class="bz-rail-line"></div>
         <div class="bz-rail-note" data-i18n="rail.note">Вектор из 8 осей. Без свертки в один балл.</div>
@@ -162,6 +163,25 @@
         <div id="aggregate-content"></div>
       </div>
 
+      <!-- REALITY / EPRP -->
+      <div class="bz-view" id="view-reality" hidden>
+        <div class="bz-head">
+          <div>
+            <div class="bz-eyebrow">EPRP · ИНДИВИДУАЛЬНАЯ ПРОБЛЕМНАЯ РЕАЛЬНОСТЬ</div>
+            <h1>Реальность</h1>
+            <p class="bz-lead">Не список узлов, а позиционирование ансамбля: контекст, проявления, доказательства и типизированные связи. Неизвестное не равно нулю.</p>
+          </div>
+          <div class="bz-head-stat"><b id="reality-count">0</b><span>утверждений</span></div>
+        </div>
+        <div class="bz-tabs" id="reality-tabs" role="tablist" aria-label="Разделы реальности">
+          <button class="bz-tab" data-reality-tab="context" role="tab" aria-selected="true">Контекст</button>
+          <button class="bz-tab" data-reality-tab="assertions" role="tab" aria-selected="false">Утверждения</button>
+          <button class="bz-tab" data-reality-tab="evidence" role="tab" aria-selected="false">Доказательства</button>
+          <button class="bz-tab" data-reality-tab="relations" role="tab" aria-selected="false">Связи</button>
+        </div>
+        <div id="reality-content"></div>
+      </div>
+
       <!-- REJECTIONS -->
       <div class="bz-view" id="view-reject" hidden>
         <div class="bz-head">
@@ -220,6 +240,7 @@
   <script src="assets/basis/basis-core.js?v=1"></script>
   <script src="assets/basis/basis-ope.js?v=1"></script>
   <script src="assets/basis/basis-atlas.js?v=1"></script>
+  <script src="assets/basis/basis-positioning.js?v=1"></script>
   <script src="assets/basis/basis-store.js?v=1"></script>
   <script src="assets/basis/basis-export.js?v=1"></script>
   <script src="assets/basis/basis-aggregate.js?v=1"></script>

@@ -3,7 +3,7 @@
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
-  var C = U.BasisCore, O = U.BasisOPE, A = U.BasisAtlas, ST = U.BasisStore, EX = U.BasisExport, DM = U.BasisDemo;
+  var C = U.BasisCore, O = U.BasisOPE, A = U.BasisAtlas, ST = U.BasisStore, EX = U.BasisExport, DM = U.BasisDemo, P = U.BasisPositioning;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -13,10 +13,10 @@
   function short(s, n) { s = String(s || ""); return s.length > (n || 16) ? s.slice(0, n) + "…" : s; }
   function pct(v) { return v == null ? "—" : Math.round(v * 100) + "%"; }
   function uniq(a) { return Array.from(new Set(a)); }
-  var S = { basket: null, catalog: [], index: {}, reg: null, eval: null, gates: [], view: "cat", node: null, selected: null, tab: "summary", lang: "ru", sort: "id", pareto: false, status: "", q: "", block: "", layer: "", math: false, series: false, catLimit: 120, busy: false, aggregate: null, aggKey: "" };
+  var S = { basket: null, catalog: [], index: {}, reg: null, eval: null, gates: [], view: "cat", node: null, selected: null, tab: "summary", realityTab: "context", lang: "ru", sort: "id", pareto: false, status: "", q: "", block: "", layer: "", math: false, series: false, catLimit: 120, busy: false, aggregate: null, aggKey: "" };
   var I18N = { ru: {}, en: {}, nl: {} };
   I18N.ru = {
-    "nav.cat": "Каталог", "nav.basket": "Корзина", "nav.basis": "Базис", "nav.reg": "Реестры", "nav.rej": "Отклонения", "nav.aggregate": "Агрегат", "agg.eyebrow": "БАЗИС КАК ЦЕЛОЕ · ЭМЕРДЖЕНТНЫЙ АГРЕГАТ", "agg.title": "Агрегат", "agg.lead": "Не сумма узлов. Левый базис, правый базис и соответствие между ними на уровне кластеров и всего базиса.", "agg.emergent": "эмерджентных теорий",
+    "nav.cat": "Каталог", "nav.basket": "Корзина", "nav.basis": "Базис", "nav.reg": "Реестры", "nav.rej": "Отклонения", "nav.aggregate": "Агрегат", "nav.reality": "Реальность", "agg.eyebrow": "БАЗИС КАК ЦЕЛОЕ · ЭМЕРДЖЕНТНЫЙ АГРЕГАТ", "agg.title": "Агрегат", "agg.lead": "Не сумма узлов. Левый базис, правый базис и соответствие между ними на уровне кластеров и всего базиса.", "agg.emergent": "эмерджентных теорий",
     "rail.note": "Вектор из 8 осей. Без свёртки в один балл.",
     "cat.eyebrow": "АТЛАС · КАНОНИЧЕСКИЕ ТИПЫ", "cat.title": "Каталог проблем", "cat.lead": "Выберите несколько узлов. Один узел — это точка, не базис.",
     "cat.nodes": "узлов", "cat.search": "Поиск", "cat.allBlocks": "Все блоки", "cat.allLayers": "Все слои", "cat.withMath": "с формулами", "cat.withSeries": "с рядами", "cat.choose": "Выберите узел.",
@@ -31,7 +31,7 @@
     "tab.summary": "Сводка", "tab.record": "Запись", "tab.position": "Позиция", "tab.correspondences": "Соответствия", "tab.neighbours": "Соседи", "tab.ports": "Порты", "tab.gates": "Гейты", "tab.trace": "Трассировка", "tab.history": "История"
   };
   I18N.en = {
-    "nav.cat": "Catalog", "nav.basket": "Basket", "nav.basis": "Basis", "nav.reg": "Registries", "nav.rej": "Rejections",
+    "nav.cat": "Catalog", "nav.basket": "Basket", "nav.basis": "Basis", "nav.reg": "Registries", "nav.rej": "Rejections", "nav.reality": "Reality",
     "rail.note": "An 8-axis vector. Never collapsed into one score.",
     "cat.eyebrow": "ATLAS · CANONICAL TYPES", "cat.title": "Problem catalog", "cat.lead": "Choose several nodes. One node is a point, not a basis.",
     "cat.nodes": "nodes", "cat.search": "Search", "cat.allBlocks": "All blocks", "cat.allLayers": "All layers", "cat.withMath": "with formulas", "cat.withSeries": "with series", "cat.choose": "Choose a node.",
@@ -46,7 +46,7 @@
     "tab.summary": "Summary", "tab.record": "Record", "tab.position": "Position", "tab.correspondences": "Correspondences", "tab.neighbours": "Neighbours", "tab.ports": "Ports", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "History"
   };
   I18N.nl = {
-    "nav.cat": "Catalogus", "nav.basket": "Mandje", "nav.basis": "Basis", "nav.reg": "Registers", "nav.rej": "Afwijkingen", "nav.aggregate": "Aggregaat", "agg.eyebrow": "HET BASIS ALS GEHEEL · EMERGENT AGGREGAAT", "agg.title": "Aggregaat", "agg.lead": "Geen som van knopen. Linkerbasis, rechterbasis en hun correspondentie op cluster- en basisniveau.", "agg.emergent": "emergente theorieën",
+    "nav.cat": "Catalogus", "nav.basket": "Mandje", "nav.basis": "Basis", "nav.reg": "Registers", "nav.rej": "Afwijkingen", "nav.aggregate": "Aggregaat", "nav.reality": "Realiteit", "agg.eyebrow": "HET BASIS ALS GEHEEL · EMERGENT AGGREGAAT", "agg.title": "Aggregaat", "agg.lead": "Geen som van knopen. Linkerbasis, rechterbasis en hun correspondentie op cluster- en basisniveau.", "agg.emergent": "emergente theorieën",
     "rail.note": "Een vector van 8 assen. Nooit tot één score.",
     "cat.eyebrow": "ATLAS · CANONIEKE TYPEN", "cat.title": "Probleemcatalogus", "cat.lead": "Kies meerdere knopen. Eén knoop is een punt, geen basis.",
     "cat.nodes": "knopen", "cat.search": "Zoeken", "cat.allBlocks": "Alle blokken", "cat.allLayers": "Alle lagen", "cat.withMath": "met formules", "cat.withSeries": "met reeksen", "cat.choose": "Kies een knoop.",
@@ -92,6 +92,7 @@
     if (S.view === "basis") renderBasis();
     if (S.view === "registries") renderRegistries();
     if (S.view === "aggregate") renderAggregate();
+    if (S.view === "reality") renderReality();
     if (S.view === "reject") renderRejections();
     renderInspector();
   }
@@ -107,11 +108,12 @@
     $("#basket-count").textContent = activeInstances().length;
     $("#rej-count").textContent = (S.basket.rejections || []).length;
     $("#basis-mr").textContent = S.eval ? (S.eval.sealable ? "ГОТОВ" : "НЕ ГОТОВ") : "—";
+    $("#reality-count").textContent = (C.eprpOf(S.basket).assertions || []).length;
   }
   function selectView(v) {
     S.view = v;
     $$(".bz-nav").forEach(function (b) { b.setAttribute("aria-current", b.dataset.view === v ? "page" : "false"); });
-    ["cat", "basket", "basis", "registries", "aggregate", "reject"].forEach(function (k) { var el = $("#view-" + k); if (el) el.hidden = k !== v; });
+    ["cat", "basket", "basis", "registries", "aggregate", "reality", "reject"].forEach(function (k) { var el = $("#view-" + k); if (el) el.hidden = k !== v; });
     renderAll();
   }
   function selectNode(n) { S.node = n; renderCatalog(); }
@@ -435,10 +437,183 @@
     $("#basis-content").innerHTML = html;
   }
 
+  /* ---------------- EPRP reality ---------------- */
+  function eprpData() { return C.eprpOf(S.basket); }
+  function allInstances() {
+    return (S.basket.instances || []).slice().sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
+  }
+  function instanceOptions(value) {
+    return '<option value="">—</option>' + allInstances().map(function (x) {
+      return '<option value="' + esc(x.id) + '"' + (value === x.id ? " selected" : "") + '>' + esc(x.id + " · " + x.title) + '</option>';
+    }).join("");
+  }
+  function contextOptions(kind, value) {
+    var ctx = eprpData().context;
+    var items = ctx && ctx.scope && ctx.scope[kind] || [];
+    return '<option value="">—</option>' + items.map(function (x) {
+      return '<option value="' + esc(x.id) + '"' + (value === x.id ? " selected" : "") + '>' + esc(x.label) + '</option>';
+    }).join("");
+  }
+  function contextRefFields(prefix, ref) {
+    ref = ref || {};
+    return P.CONTEXT_KINDS.map(function (k) {
+      return '<div><label class="bz-label" for="' + prefix + '-' + k + '">' + esc(P.CONTEXT_LABELS[k]) + '</label><select class="bz-select" id="' + prefix + '-' + k + '" style="width:100%">' + contextOptions(k, ref[k]) + '</select></div>';
+    }).join("");
+  }
+  function scopeLines(ctx, kind) {
+    return ctx && ctx.scope && ctx.scope[kind] ? ctx.scope[kind].map(function (x) { return x.label; }).join("\n") : "";
+  }
+  function linesOf(list, field) {
+    return (list || []).map(function (x) { return x[field] || x.text || ""; }).filter(Boolean).join("\n");
+  }
+  function inputValue(id) { var el = $("#" + id); return el ? el.value.trim() : ""; }
+  function numberValue(id) { var v = inputValue(id); return v === "" ? null : Number(v); }
+  function selectedValues(id) {
+    var el = $("#" + id); if (!el) return [];
+    return Array.prototype.slice.call(el.selectedOptions || []).map(function (o) { return o.value; }).filter(Boolean);
+  }
+  function renderContext() {
+    var ctx = eprpData().context;
+    var e = ctx && ctx.enterprise || {};
+    var t = ctx && ctx.timeContext || {};
+    var counts = P.CONTEXT_KINDS.map(function (k) {
+      return '<div class="bz-fact"><b>' + (ctx && ctx.scope && ctx.scope[k] ? ctx.scope[k].length : 0) + '</b><span>' + esc(P.CONTEXT_LABELS[k]) + '</span></div>';
+    }).join("");
+    return '<div class="bz-card"><h2>Контекст предприятия</h2><p>Без контекста «10 %» не имеет смысла: 10 % чего? Контекст задаёт знаменатель реальности.</p>' +
+      '<div class="bz-grid2" style="gap:10px"><div><label class="bz-label" for="ctx-name">Название</label><input class="bz-input" id="ctx-name" value="' + esc(e.name || "") + '" placeholder="Energy Holland 3"/></div>' +
+      '<div><label class="bz-label" for="ctx-industry">Отрасль</label><input class="bz-input" id="ctx-industry" value="' + esc(e.industry || "") + '" placeholder="energy"/></div></div>' +
+      '<label class="bz-label" for="ctx-desc">Описание</label><textarea class="bz-textarea" id="ctx-desc" style="min-height:56px">' + esc(e.description || "") + '</textarea>' +
+      '<div class="bz-grid2" style="gap:10px;margin-top:8px"><div><label class="bz-label" for="ctx-from">Период с</label><input class="bz-input" id="ctx-from" type="date" value="' + esc(t.from || "") + '"/></div><div><label class="bz-label" for="ctx-to">по</label><input class="bz-input" id="ctx-to" type="date" value="' + esc(t.to || "") + '"/></div></div>' +
+      '<div class="bz-grid2" style="gap:10px;margin-top:8px">' + P.CONTEXT_KINDS.map(function (k) {
+        return '<div><label class="bz-label" for="ctx-' + k + '">' + esc(P.CONTEXT_LABELS[k]) + ' · по одному на строку</label><textarea class="bz-textarea" id="ctx-' + k + '" style="min-height:66px">' + esc(scopeLines(ctx, k)) + '</textarea></div>';
+      }).join("") + '</div>' +
+      '<div class="bz-grid2" style="gap:10px;margin-top:8px"><div><label class="bz-label" for="ctx-objectives">Цели · по одной на строку</label><textarea class="bz-textarea" id="ctx-objectives" style="min-height:66px">' + esc(linesOf(ctx && ctx.objectives, "text")) + '</textarea></div><div><label class="bz-label" for="ctx-constraints">Ограничения · по одному на строку</label><textarea class="bz-textarea" id="ctx-constraints" style="min-height:66px">' + esc(linesOf(ctx && ctx.constraints, "text")) + '</textarea></div></div>' +
+      '<div class="bz-facts" style="margin-top:12px">' + counts + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="bz-btn bz-btn-accent" data-act="save-context" type="button">Сохранить контекст</button><span class="bz-t-sub">Контекст не заменяет Атлас; он задаёт границы реальности.</span></div></div>';
+  }
+  function renderAssertions() {
+    var e = eprpData();
+    var rows = (e.assertions || []).map(function (a) {
+      var inst = C.findInstance(S.basket, a.instanceId);
+      return '<tr><td><div class="bz-t-title">' + esc(inst ? inst.title : a.instanceId) + '</div><div class="bz-t-sub">' + esc(a.id) + '</div></td>' +
+        '<td>' + esc(a.statement) + '</td><td><span class="bz-chip">' + esc(a.manifestation && a.manifestation.mode || "—") + '</span> ' + esc(P.presenceLabel(a.manifestation)) + '</td>' +
+        '<td>' + esc(a.epistemic && a.epistemic.status || "—") + (a.epistemic && a.epistemic.confidence != null ? " · " + esc(a.epistemic.confidence) : "") + '</td>' +
+        '<td>' + (a.evidenceRefs || []).length + '</td><td><button class="bz-mini" data-act="del-assertion" data-id="' + esc(a.id) + '" type="button">удалить</button></td></tr>';
+    }).join("");
+    var modes = P.PRESENCE_MODES.map(function (m) { return '<option value="' + m + '">' + m + '</option>'; }).join("");
+    var statuses = P.EPISTEMIC_STATUS.map(function (s) { return '<option value="' + s + '"' + (s === "reported" ? " selected" : "") + '>' + s + '</option>'; }).join("");
+    return '<div class="bz-card"><h2>Утверждения о реальности</h2><p>Узел в корзине — не доказательство проблемы. Утверждение фиксирует, где, когда и насколько проблема проявляется.</p>' +
+      (rows ? '<div class="bz-table-wrap"><table class="bz-table"><thead><tr><th>Экземпляр</th><th>Утверждение</th><th>Проявление</th><th>Статус</th><th>Evidence</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="bz-empty" style="padding:18px">Утверждений пока нет. Добавьте первое.</div>') +
+      '<div class="bz-section" style="margin-top:16px"><h3>Новое утверждение</h3>' +
+      '<div class="bz-grid2" style="gap:10px"><div><label class="bz-label" for="ass-instance">Экземпляр</label><select class="bz-select" id="ass-instance" style="width:100%">' + instanceOptions("") + '</select></div>' +
+      '<div><label class="bz-label" for="ass-mode">Режим проявления</label><select class="bz-select" id="ass-mode" style="width:100%">' + modes + '</select></div></div>' +
+      '<label class="bz-label" for="ass-statement">Что именно наблюдается</label><textarea class="bz-textarea" id="ass-statement" placeholder="Например: в зимнем пике доступная гибкость падает на 10 %."></textarea>' +
+      '<div class="bz-grid3" style="gap:10px"><div><label class="bz-label" for="ass-value">value</label><input class="bz-input" id="ass-value" type="number" step="any"/></div><div><label class="bz-label" for="ass-lower">lower</label><input class="bz-input" id="ass-lower" type="number" step="any"/></div><div><label class="bz-label" for="ass-upper">upper</label><input class="bz-input" id="ass-upper" type="number" step="any"/></div></div>' +
+      '<div class="bz-grid3" style="gap:10px"><div><label class="bz-label" for="ass-denominator">denominator</label><input class="bz-input" id="ass-denominator" placeholder="fleet, capacity…"/></div><div><label class="bz-label" for="ass-unit">unit</label><input class="bz-input" id="ass-unit" placeholder="share, MW, 1"/></div><div><label class="bz-label" for="ass-universe">universe · fuzzy</label><input class="bz-input" id="ass-universe" placeholder="problem_state"/></div></div>' +
+      '<label class="bz-label" for="ass-reason">Причина unknown / комментарий</label><input class="bz-input" id="ass-reason" placeholder="Нет измерений; источник не найден."/>' +
+      '<div class="bz-grid2" style="gap:10px"><div><label class="bz-label" for="ass-status">Эпистемический статус</label><select class="bz-select" id="ass-status" style="width:100%">' + statuses + '</select></div><div><label class="bz-label" for="ass-confidence">confidence 0…1</label><input class="bz-input" id="ass-confidence" type="number" min="0" max="1" step="0.01"/></div></div>' +
+      '<div class="bz-grid2" style="gap:10px;margin-top:8px">' + contextRefFields("ass-ctx", {}) + '</div>' +
+      '<div style="margin-top:12px"><button class="bz-btn bz-btn-accent" data-act="add-assertion" type="button">Добавить утверждение</button></div></div></div>';
+  }
+  function renderEvidence() {
+    var e = eprpData();
+    var rows = (e.evidence || []).map(function (x) {
+      return '<tr><td><div class="bz-t-title">' + esc(x.source && x.source.title || "—") + '</div><div class="bz-t-sub">' + esc(x.id) + '</div></td><td>' + esc(x.kind) + '</td><td>' + (x.supports || []).length + ' / ' + (x.contradicts || []).length + '</td><td>' + (x.verified ? "verified" : "reported") + '</td><td><button class="bz-mini" data-act="del-evidence" data-id="' + esc(x.id) + '" type="button">удалить</button></td></tr>';
+    }).join("");
+    var kinds = P.EVIDENCE_KINDS.map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join("");
+    var ass = (e.assertions || []).map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.id + " · " + a.statement) + '</option>'; }).join("");
+    return '<div class="bz-card"><h2>Доказательная база</h2><p>Документ, измерение, интервью или расчёт. Доказательство не становится фактом автоматически; verified требует digest.</p>' +
+      (rows ? '<div class="bz-table-wrap"><table class="bz-table"><thead><tr><th>Источник</th><th>Тип</th><th>supports / contradicts</th><th>Статус</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="bz-empty" style="padding:18px">Доказательств пока нет.</div>') +
+      '<div class="bz-section" style="margin-top:16px"><h3>Новое доказательство</h3>' +
+      '<div class="bz-grid2" style="gap:10px"><div><label class="bz-label" for="ev-kind">Тип</label><select class="bz-select" id="ev-kind" style="width:100%">' + kinds + '</select></div><div><label class="bz-label" for="ev-title">Название</label><input class="bz-input" id="ev-title"/></div></div>' +
+      '<div class="bz-grid2" style="gap:10px"><div><label class="bz-label" for="ev-uri">URI</label><input class="bz-input" id="ev-uri" placeholder="https://…"/></div><div><label class="bz-label" for="ev-docref">Document ref</label><input class="bz-input" id="ev-docref"/></div></div>' +
+      '<label class="bz-label" for="ev-desc">Описание</label><textarea class="bz-textarea" id="ev-desc" style="min-height:52px"></textarea>' +
+      '<div class="bz-grid2" style="gap:10px"><div><label class="bz-label" for="ev-reliability">reliability 0…1</label><input class="bz-input" id="ev-reliability" type="number" min="0" max="1" step="0.01"/></div><div><label class="bz-label" for="ev-relevance">relevance 0…1</label><input class="bz-input" id="ev-relevance" type="number" min="0" max="1" step="0.01"/></div></div>' +
+      '<div class="bz-grid2" style="gap:10px"><div><label class="bz-label" for="ev-supports">Подтверждает</label><select class="bz-select" id="ev-supports" multiple size="4" style="width:100%">' + ass + '</select></div><div><label class="bz-label" for="ev-contradicts">Опровергает</label><select class="bz-select" id="ev-contradicts" multiple size="4" style="width:100%">' + ass + '</select></div></div>' +
+      '<div style="margin-top:12px"><button class="bz-btn bz-btn-accent" data-act="add-evidence" type="button">Добавить доказательство</button></div></div></div>';
+  }
+  function renderRelations() {
+    var e = eprpData();
+    var rows = (e.relations || []).map(function (r) {
+      return '<tr><td><span class="bz-chip">' + esc(r.type) + '</span></td><td>' + esc(r.sourceId) + ' → ' + esc(r.targetId) + '</td><td>' + esc(r.epistemicStatus) + '</td><td>' + esc(r.mechanism || "—") + '</td><td><button class="bz-mini" data-act="del-relation" data-id="' + esc(r.id) + '" type="button">удалить</button></td></tr>';
+    }).join("");
+    var types = P.RELATION_TYPES.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join("");
+    var statuses = P.EPISTEMIC_STATUS.map(function (s) { return '<option value="' + s + '"' + (s === "hypothesized" ? " selected" : "") + '>' + s + '</option>'; }).join("");
+    var ev = (e.evidence || []).map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.id + " · " + (x.source && x.source.title || x.kind)) + '</option>'; }).join("");
+    return '<div class="bz-card"><h2>Типизированные связи</h2><p>Сходство — не зависимость, корреляция — не причинность. Причинная связь без механизма остаётся гипотезой.</p>' +
+      (rows ? '<div class="bz-table-wrap"><table class="bz-table"><thead><tr><th>Тип</th><th>Связь</th><th>Статус</th><th>Механизм</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="bz-empty" style="padding:18px">Связей пока нет.</div>') +
+      '<div class="bz-section" style="margin-top:16px"><h3>Новая связь</h3>' +
+      '<div class="bz-grid3" style="gap:10px"><div><label class="bz-label" for="rel-type">Тип</label><select class="bz-select" id="rel-type" style="width:100%">' + types + '</select></div><div><label class="bz-label" for="rel-source">Источник</label><select class="bz-select" id="rel-source" style="width:100%">' + instanceOptions("") + '</select></div><div><label class="bz-label" for="rel-target">Цель</label><select class="bz-select" id="rel-target" style="width:100%">' + instanceOptions("") + '</select></div></div>' +
+      '<div class="bz-grid3" style="gap:10px"><div><label class="bz-label" for="rel-strength">strength 0…1</label><input class="bz-input" id="rel-strength" type="number" min="0" max="1" step="0.01"/></div><div><label class="bz-label" for="rel-confidence">confidence 0…1</label><input class="bz-input" id="rel-confidence" type="number" min="0" max="1" step="0.01"/></div><div><label class="bz-label" for="rel-status">Статус</label><select class="bz-select" id="rel-status" style="width:100%">' + statuses + '</select></div></div>' +
+      '<label class="bz-label" for="rel-mechanism">Механизм · для CAUSES/FEEDBACK_TO</label><textarea class="bz-textarea" id="rel-mechanism" style="min-height:52px"></textarea>' +
+      '<label class="bz-label" for="rel-evidence">Evidence</label><select class="bz-select" id="rel-evidence" multiple size="4" style="width:100%">' + ev + '</select>' +
+      '<div style="margin-top:12px"><button class="bz-btn bz-btn-accent" data-act="add-relation" type="button">Добавить связь</button></div></div></div>';
+  }
+  function renderReality() {
+    var e = eprpData();
+    $("#reality-count").textContent = (e.assertions || []).length;
+    $$("#reality-tabs .bz-tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.realityTab === S.realityTab ? "true" : "false"); });
+    var html = S.realityTab === "assertions" ? renderAssertions() : S.realityTab === "evidence" ? renderEvidence() : S.realityTab === "relations" ? renderRelations() : renderContext();
+    $("#reality-content").innerHTML = html;
+  }
+
+  function readContextForm() {
+    var prev = eprpData().context;
+    var scope = {};
+    P.CONTEXT_KINDS.forEach(function (k) {
+      scope[k] = inputValue("ctx-" + k).split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    });
+    return P.newContext({
+      id: prev ? prev.id : undefined,
+      enterprise: { name: inputValue("ctx-name"), industry: inputValue("ctx-industry"), description: inputValue("ctx-desc") },
+      scope: scope,
+      objectives: inputValue("ctx-objectives").split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean),
+      constraints: inputValue("ctx-constraints").split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean),
+      from: inputValue("ctx-from") || null, to: inputValue("ctx-to") || null,
+      now: now()
+    });
+  }
+  function readAssertionForm() {
+    var mode = inputValue("ass-mode") || "unknown";
+    var m = P.emptyPresence(mode);
+    m.value = numberValue("ass-value");
+    m.lower = numberValue("ass-lower");
+    m.upper = numberValue("ass-upper");
+    m.denominator = inputValue("ass-denominator");
+    m.unit = inputValue("ass-unit");
+    m.universe = inputValue("ass-universe");
+    m.reason = inputValue("ass-reason");
+    var ref = {};
+    P.CONTEXT_KINDS.forEach(function (k) { var v = inputValue("ass-ctx-" + k); if (v) ref[k] = v; });
+    if (!Object.keys(ref).length) ref.scope = "enterprise";
+    return P.newAssertion({
+      instanceId: inputValue("ass-instance"), statement: inputValue("ass-statement"),
+      contextRef: ref, manifestation: m, status: inputValue("ass-status") || "hypothesized",
+      confidence: numberValue("ass-confidence"), now: now()
+    });
+  }
+  function readEvidenceForm() {
+    return P.newEvidence({
+      kind: inputValue("ev-kind"), title: inputValue("ev-title"),
+      source: { title: inputValue("ev-title"), uri: inputValue("ev-uri") || null, documentRef: inputValue("ev-docref") || null },
+      description: inputValue("ev-desc"), reliability: numberValue("ev-reliability"),
+      relevance: numberValue("ev-relevance"), supports: selectedValues("ev-supports"),
+      contradicts: selectedValues("ev-contradicts"), now: now()
+    });
+  }
+  function readRelationForm() {
+    return P.newRelation({
+      type: inputValue("rel-type"), sourceId: inputValue("rel-source"), targetId: inputValue("rel-target"),
+      strength: numberValue("rel-strength"), confidence: numberValue("rel-confidence"),
+      epistemicStatus: inputValue("rel-status") || "hypothesized", mechanism: inputValue("rel-mechanism"),
+      evidenceRefs: selectedValues("rel-evidence"), now: now()
+    });
+  }
+
   /* ---------------- aggregate ---------------- */
   function aggData() {
     if (!U.BasisAggregate) return null;
-    var key = (S.basket.id || "") + "|" + (S.basket.updatedAt || "") + "|" + (S.basket.instances || []).length + "|" + (S.basket.digest || "");
+    var key = (S.basket.id || "") + "|" + (S.basket.updatedAt || "") + "|" + (S.basket.editSeq || 0) + "|" + (S.basket.instances || []).length + "|" + (S.basket.digest || "") + "|" + C.eprpDigestOfSources(S.basket);
     if (S.aggregate && S.aggKey === key) return S.aggregate;
     var r = U.BasisAggregate.analyze(S.basket, { now: now(), catalogIndex: S.index, registry: S.reg });
     S.aggKey = key;
@@ -513,7 +688,7 @@
       '<div class="bz-listline"><span>пучок H0/H1</span><b>' + sh.h0 + ' / ' + sh.h1 + '</b></div>' +
       '<div class="bz-listline"><span>глобальное сечение</span><b>' + (sh.globalSection ? 'есть' : 'нет') + ' · обструкций ' + ((sh.obstructions || []).length) + '</b></div>' +
       '<div class="bz-listline"><span>копредел</span><b>' + (s.colimit ? (s.colimit.components + ' комп. · ' + s.colimit.clusters + ' кластеров') : '—') + '</b></div>' +
-      '<div class="bz-listline"><span>сопряжение · fixed points</span><b>' + (a.correspondence && a.correspondence.adjunction ? a.correspondence.adjunction.fixedPoints.length : '—') + '</b></div>';
+      '<div class="bz-listline"><span>замыкание требований · fixed points</span><b>' + (a.correspondence && a.correspondence.requirementClosure ? a.correspondence.requirementClosure.fixedPoints.length : '—') + '</b></div>';
   }
 
   /* ---------------- registries ---------------- */
@@ -574,6 +749,7 @@
           var bad = null;
           C.AXES.forEach(function (a) { var r = C.setScore(inst, a, draft[a].value, draft[a].basis, now(), S.basket.policy); if (!r.ok) bad = r; });
           if (bad) { toast(bad.message, "error"); return; }
+          C.touch(S.basket, now());
           closeModal(); refresh(); toast("Оценки сохранены.");
         });
       });
@@ -673,6 +849,7 @@
   function bind() {
     document.addEventListener("click", function (e) {
       var nav = e.target.closest("[data-view]"); if (nav) { selectView(nav.dataset.view); return; }
+      var rt = e.target.closest("[data-reality-tab]"); if (rt) { S.realityTab = rt.dataset.realityTab; renderReality(); return; }
       var node = e.target.closest("[data-node]"); if (node && !e.target.closest("[data-act]")) { selectNode(nodeById(node.dataset.node)); return; }
       var inst = e.target.closest("[data-inst]"); if (inst && !e.target.closest("[data-act]")) { selectInstance(inst.dataset.inst); return; }
       var tab = e.target.closest("[data-tab]"); if (tab) { S.tab = tab.dataset.tab; renderInspector(); return; }
@@ -686,7 +863,7 @@
       if (a === "node-neighbours") { if (!S.node) return; var n = C.neighbourCandidates(S.node, S.catalog, { limit: 12 }); openModal('<div class="bz-eyebrow">СОСЕДИ УЗЛА</div><h2>' + esc(S.node.l) + '</h2><p>Кандидаты по блоку, тегам, рядам, паттернам и названию.</p>' + (n.map(function (x) { return '<div class="bz-listline"><span>' + esc(x.label) + '</span><b>' + esc(x.score) + '</b></div>'; }).join("") || '<div class="bz-empty">Нет кандидатов.</div>') + '<div class="bz-modal-actions"><button class="bz-btn" data-close="1" type="button">Закрыть</button></div>'); return; }
       if (a === "open-processor") { if (S.node) EX.openProcessor(S.node.i || S.node.nodeId); return; }
       if (a === "score-modal" && cur) { openScoreModal(cur); return; }
-      if (a === "save-summary" && cur) { cur.owner = $("#sum-owner").value; cur.comment = $("#sum-comment").value; cur.status = $("#sum-status").value; cur.outOfScope = $("#sum-oos").checked; cur.modelable = $("#sum-modelable").checked; cur.modelableReason = $("#sum-reason").value; refresh(); toast("Карточка сохранена."); return; }
+      if (a === "save-summary" && cur) { cur.owner = $("#sum-owner").value; cur.comment = $("#sum-comment").value; cur.status = $("#sum-status").value; cur.outOfScope = $("#sum-oos").checked; cur.modelable = $("#sum-modelable").checked; cur.modelableReason = $("#sum-reason").value; C.touch(S.basket, now()); refresh(); toast("Карточка сохранена."); return; }
       if (a === "remove-inst" && cur) { confirmDialog("Удалить экземпляр " + cur.id + "? Это действие попадёт в аудит.", function () { var r = C.removeInstance(S.basket, cur.id, { now: now(), actor: "engineer" }); if (!r.ok) { toast(r.message, "error"); return; } S.selected = null; refresh(); toast("Экземпляр удалён."); }); return; }
       if (a === "seal") { doSeal(); return; }
       if (a === "export-portfolio") { EX.exportPortfolio(S.basket); return; }
@@ -702,6 +879,13 @@
       if (a === "copy-tz" && cur) { doCopyTZ(cur); return; }
       if (a === "gap-accept" && cur) { C.setGapDecision(S.basket, cur.id, act.dataset.key, "accepted", "Принято инженером.", { now: now() }); refresh(); return; }
       if (a === "ddd-decide" && cur) { C.setContradictionDecision(S.basket, cur.id, act.dataset.id, act.dataset.decision, "", { now: now() }); refresh(); return; }
+      if (a === "save-context") { var ctx = readContextForm(); var cr = C.setEprpContext(S.basket, ctx, { now: now(), actor: "engineer" }); if (!cr.ok) { toast(cr.message || cr.code, "error"); return; } refresh(); toast("Контекст сохранён."); return; }
+      if (a === "add-assertion") { var aa = readAssertionForm(); var ar = C.addAssertion(S.basket, aa, { now: now(), actor: "engineer" }); if (!ar.ok) { toast(ar.message || ar.code, "error"); return; } refresh(); toast("Утверждение добавлено."); return; }
+      if (a === "del-assertion") { var aid = act.dataset.id; confirmDialog("Удалить утверждение " + aid + "?", function () { var dr = C.removeAssertion(S.basket, aid, { now: now(), actor: "engineer" }); if (!dr.ok) { toast(dr.message || dr.code, "error"); return; } refresh(); toast("Утверждение удалено."); }); return; }
+      if (a === "add-evidence") { var ev = readEvidenceForm(); var er = C.addEvidence(S.basket, ev, { now: now(), actor: "engineer" }); if (!er.ok) { toast(er.message || er.code, "error"); return; } refresh(); toast("Доказательство добавлено."); return; }
+      if (a === "del-evidence") { var eid = act.dataset.id; confirmDialog("Удалить доказательство " + eid + "?", function () { var der = C.removeEvidence(S.basket, eid, { now: now(), actor: "engineer" }); if (!der.ok) { toast(der.message || der.code, "error"); return; } refresh(); toast("Доказательство удалено."); }); return; }
+      if (a === "add-relation") { var rr = readRelationForm(); var rr2 = C.addRelation(S.basket, rr, { now: now(), actor: "engineer" }); if (!rr2.ok) { toast(rr2.message || rr2.code, "error"); return; } refresh(); toast("Связь добавлена."); return; }
+      if (a === "del-relation") { var rid = act.dataset.id; confirmDialog("Удалить связь " + rid + "?", function () { var drr = C.removeRelation(S.basket, rid, { now: now(), actor: "engineer" }); if (!drr.ok) { toast(drr.message || drr.code, "error"); return; } refresh(); toast("Связь удалена."); }); return; }
       if (a === "add-port" && cur) { openPortModal(cur); return; }
       if (a === "remove-port" && cur) { var rr = C.removePort(S.basket, cur.id, act.dataset.id, { now: now(), actor: "engineer" }); if (!rr.ok) { toast(rr.message, "error"); return; } refresh(); return; }
       if (a === "toggle-req" && cur) { doToggleReq(cur, act.dataset.req); return; }

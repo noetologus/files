@@ -274,6 +274,15 @@ test("aggregate is one object, not a queue of nodes", () => {
   assert.ok(a.left.coordinates.total >= 16);
   assert.ok(a.digest.startsWith("fnv1a-64:"));
 });
+test("unknown dimensions are not averaged as zero", () => {
+  const b = C.newBasket({ id: "agg-unknown", title: "Unknown", org: "Org", now: NOW });
+  b.instances.push(C.newInstance({ i: "N1", l: "No positioning", b: "B", y: "tech", t: "x" }, { id: "pi-unknown", now: NOW }));
+  const a = AG.analyze(b, { now: NOW, registry: REG }).aggregate;
+  assert.equal(a.left.dims.D1.max, null);
+  assert.equal(a.left.dims.D1.mean, null);
+  assert.equal(a.left.dims.D1.unknown, 1);
+  assert.equal(a.left.dims.D1.covered, false);
+});
 test("aggregate is deterministic", () => {
   const a = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
   const b = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
@@ -293,11 +302,11 @@ test("specialised nodes produce an emergent theory", () => {
   assert.equal(a.right.theories.find((t) => t.id === "O.LP").emergent, true);
   assert.ok(a.right.emergent >= 1);
 });
-test("Galois adjunction has a closed left/right pair", () => {
+test("requirement closure has a closed left/right pair", () => {
   const a = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
-  assert.ok(Array.isArray(a.correspondence.adjunction.leftClosed));
-  assert.ok(a.correspondence.adjunction.fixedPoints.length >= 1);
-  assert.ok(a.correspondence.adjunction.rightClosed.length > 0);
+  assert.ok(Array.isArray(a.correspondence.requirementClosure.leftClosed));
+  assert.ok(a.correspondence.requirementClosure.fixedPoints.length >= 1);
+  assert.ok(a.correspondence.requirementClosure.rightClosed.length > 0);
 });
 test("aggregate markdown carries the aggregate contract", () => {
   const a = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;

@@ -13,6 +13,11 @@
   C.BRIEF_SCHEMA = "u3ve.basis.brief/1.0";
   C.EVIDENCE_SCHEMA = "u3ve.basis.evidence/1.0";
   C.PORTFOLIO_SCHEMA = "atlas.portfolio/1.0";
+  C.EPRP_SCHEMA = "u3ve.eprp/1.0";
+  C.EPRP_CONTEXT_SCHEMA = "u3ve.eprp.context/1.0";
+  C.EPRP_ASSERTION_SCHEMA = "u3ve.eprp.assertion/1.0";
+  C.EPRP_EVIDENCE_SCHEMA = "u3ve.eprp.evidence/1.0";
+  C.EPRP_RELATION_SCHEMA = "u3ve.eprp.relation/1.0";
 
   C.AXES = ["similarity", "applicability", "importance", "consequences", "urgency", "frequency", "confidence", "dataCompleteness"];
   C.AXIS_META = {
@@ -101,13 +106,36 @@
   }
   C.policyOf = policyOf;
 
+  C.defaultSelection = function () {
+    return {
+      schema: "u3ve.eprp.selection/1.0",
+      statuses: ["in-basket"], includeCandidate: false, includeDeferred: false,
+      includeHypotheses: false, requireReality: false, minConfidence: null, contextScope: []
+    };
+  };
+
+  C.newEprp = function (meta) {
+    meta = meta || {};
+    return {
+      schema: C.EPRP_SCHEMA,
+      context: null,
+      assertions: [],
+      evidence: [],
+      relations: [],
+      selection: C.defaultSelection(),
+      notes: ""
+    };
+  };
+
   C.newBasket = function (meta) {
     meta = meta || {};
     return {
       schema: C.SCHEMA, id: meta.id || "basis-1", revision: 1, status: "draft",
       title: meta.title || "Онтологический базис", org: meta.org || "", purpose: meta.purpose || "",
       lang: meta.lang || "ru", createdAt: iso(meta.now), updatedAt: iso(meta.now), sealedAt: null,
+      editSeq: 0,
       policy: policyOf({ policy: meta.policy || {} }),
+      eprp: C.newEprp({ now: meta.now }),
       instances: [], edges: [], requirements: [], rejections: [], audit: [], digest: ""
     };
   };
@@ -606,7 +634,7 @@
   /* ---------------- digest & seal ---------------- */
   C.contentForDigest = function (basket) {
     var copy = clone(basket);
-    delete copy.digest; delete copy.status; delete copy.sealedAt; delete copy.updatedAt; delete copy.audit;
+    delete copy.digest; delete copy.status; delete copy.sealedAt; delete copy.updatedAt; delete copy.audit; delete copy.editSeq;
     return copy;
   };
   C.verifyDigest = function (basket) {
@@ -646,6 +674,190 @@
     });
     while (basket.audit.length > 500) basket.audit.shift();
     return basket;
+  };
+
+  /* ---------------- EPRP foundation ---------------- */
+  C.eprpOf = function (basket) {
+    if (basket && basket.eprp && basket.eprp.schema === C.EPRP_SCHEMA) return basket.eprp;
+    return C.newEprp();
+  };
+  C.touch = function (basket, now) {
+    if (!basket) return fail("E-SCHEMA", "Basket is missing");
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    if (now) basket.updatedAt = iso(now);
+    basket.editSeq = (basket.editSeq || 0) + 1;
+    if (basket.digest) basket.digest = "";
+    return ok();
+  };
+  C.ensureEprp = function (basket, now) {
+    if (!basket) return fail("E-SCHEMA", "Basket is missing");
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    if (basket.eprp && basket.eprp.schema === C.EPRP_SCHEMA) return ok({ eprp: basket.eprp });
+    basket.eprp = C.newEprp({ now: now });
+    C.touch(basket, now);
+    C.audit(basket, { at: now, actor: "engineer", action: "create-eprp", target: basket.id, detail: "u3ve.eprp/1.0" });
+    return ok({ eprp: basket.eprp });
+  };
+  C.eprpDigestOfSources = function (basket) {
+    var e = C.eprpOf(basket);
+    return C.digestOf({
+      schema: e.schema, context: e.context, assertions: e.assertions,
+      evidence: e.evidence, relations: e.relations, selection: e.selection, notes: e.notes
+    });
+  };
+  C.validateEprp = function (basket) {
+    var errors = [], e = basket && basket.eprp;
+    if (!e) return { ok: true, errors: [] };
+    if (e.schema !== C.EPRP_SCHEMA) errors.push("eprp.schema must be " + C.EPRP_SCHEMA);
+    ["assertions", "evidence", "relations"].forEach(function (k) { if (!Array.isArray(e[k])) errors.push("eprp." + k + " must be an array"); });
+    if (!e.selection || e.selection.schema !== "u3ve.eprp.selection/1.0") errors.push("eprp.selection is invalid");
+    var P = U.BasisPositioning;
+    if (!P) return { ok: !errors.length, errors: errors };
+    if (e.context) { var c = P.validateContext(e.context); if (!c.ok) c.errors.forEach(function (x) { errors.push("context: " + x); }); }
+    var inst = Object.create(null), assertions = Object.create(null), evidence = Object.create(null);
+    (basket.instances || []).forEach(function (x) { inst[x.id] = 1; });
+    (e.assertions || []).forEach(function (a) { assertions[a.id] = 1; });
+    (e.evidence || []).forEach(function (x) { evidence[x.id] = 1; });
+    (e.assertions || []).forEach(function (a) {
+      if (!inst[a.instanceId]) errors.push("assertion " + a.id + ": unknown instanceId " + a.instanceId);
+      var v = P.validateAssertion(a, e.context); if (!v.ok) v.errors.forEach(function (x) { errors.push("assertion " + a.id + ": " + x); });
+      (a.evidenceRefs || []).forEach(function (id) { if (!evidence[id]) errors.push("assertion " + a.id + ": unknown evidence " + id); });
+    });
+    (e.evidence || []).forEach(function (x) {
+      var v = P.validateEvidence(x, assertions); if (!v.ok) v.errors.forEach(function (y) { errors.push("evidence " + x.id + ": " + y); });
+    });
+    (e.relations || []).forEach(function (r) {
+      var v = P.validateRelation(r, inst, assertions, evidence); if (!v.ok) v.errors.forEach(function (x) { errors.push("relation " + r.id + ": " + x); });
+    });
+    return { ok: !errors.length, errors: errors };
+  };
+  C.setEprpContext = function (basket, context, opts) {
+    opts = opts || {};
+    var en = C.ensureEprp(basket, opts.now); if (!en.ok) return en;
+    var P = U.BasisPositioning; if (!P) return fail("E-EPRP-MODULE", "BasisPositioning is not loaded");
+    var v = P.validateContext(context); if (!v.ok) return fail("E-EPRP-CTX", v.errors.join("; "));
+    basket.eprp.context = context;
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "set-context", target: basket.id, detail: context.id });
+    return ok({ context: context });
+  };
+  C.addAssertion = function (basket, assertion, opts) {
+    opts = opts || {};
+    var en = C.ensureEprp(basket, opts.now); if (!en.ok) return en;
+    var P = U.BasisPositioning; if (!P) return fail("E-EPRP-MODULE", "BasisPositioning is not loaded");
+    if (!C.findInstance(basket, assertion && assertion.instanceId)) return fail("E-EPRP-ASSERT", "Unknown instance: " + str(assertion && assertion.instanceId));
+    var v = P.validateAssertion(assertion, basket.eprp.context); if (!v.ok) return fail("E-EPRP-ASSERT", v.errors.join("; "));
+    var base = assertion.id, n = 1;
+    while ((basket.eprp.assertions || []).some(function (x) { return x.id === assertion.id; })) assertion.id = base + "-" + (++n);
+    basket.eprp.assertions.push(assertion);
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "add-assertion", target: assertion.instanceId, detail: assertion.id });
+    return ok({ assertion: assertion });
+  };
+  C.updateAssertion = function (basket, assertion, opts) {
+    opts = opts || {};
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    var P = U.BasisPositioning; if (!P) return fail("E-EPRP-MODULE", "BasisPositioning is not loaded");
+    var e = C.eprpOf(basket), idx = -1;
+    (e.assertions || []).some(function (x, i) { if (x.id === assertion.id) { idx = i; return true; } return false; });
+    if (idx < 0) return fail("E-EPRP-ASSERT", "Assertion not found: " + str(assertion && assertion.id));
+    var v = P.validateAssertion(assertion, e.context); if (!v.ok) return fail("E-EPRP-ASSERT", v.errors.join("; "));
+    e.assertions[idx] = assertion;
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "update-assertion", target: assertion.instanceId, detail: assertion.id });
+    return ok({ assertion: assertion });
+  };
+  C.removeAssertion = function (basket, assertionId, opts) {
+    opts = opts || {};
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    var e = C.eprpOf(basket), refs = (e.evidence || []).filter(function (x) { return (x.supports || []).indexOf(assertionId) >= 0 || (x.contradicts || []).indexOf(assertionId) >= 0; });
+    if (refs.length) return fail("E-EPRP-REF", "Assertion is referenced by evidence: " + refs.map(function (x) { return x.id; }).join(", "));
+    var before = (e.assertions || []).length;
+    e.assertions = (e.assertions || []).filter(function (x) { return x.id !== assertionId; });
+    if (e.assertions.length === before) return fail("E-EPRP-ASSERT", "Assertion not found: " + assertionId);
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "remove-assertion", target: assertionId, detail: "" });
+    return ok();
+  };
+  C.addEvidence = function (basket, evidence, opts) {
+    opts = opts || {};
+    var en = C.ensureEprp(basket, opts.now); if (!en.ok) return en;
+    var P = U.BasisPositioning; if (!P) return fail("E-EPRP-MODULE", "BasisPositioning is not loaded");
+    var ids = Object.create(null); (basket.eprp.assertions || []).forEach(function (a) { ids[a.id] = 1; });
+    var v = P.validateEvidence(evidence, ids); if (!v.ok) return fail("E-EPRP-EVID", v.errors.join("; "));
+    var base = evidence.id, n = 1;
+    while ((basket.eprp.evidence || []).some(function (x) { return x.id === evidence.id; })) evidence.id = base + "-" + (++n);
+    basket.eprp.evidence.push(evidence);
+    (basket.eprp.assertions || []).forEach(function (a) {
+      if ((evidence.supports || []).indexOf(a.id) >= 0 || (evidence.contradicts || []).indexOf(a.id) >= 0) a.evidenceRefs = uniq((a.evidenceRefs || []).concat([evidence.id]));
+    });
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "add-evidence", target: evidence.id, detail: evidence.kind });
+    return ok({ evidence: evidence });
+  };
+  C.removeEvidence = function (basket, evidenceId, opts) {
+    opts = opts || {};
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    var e = C.eprpOf(basket), used = (e.assertions || []).filter(function (a) { return (a.evidenceRefs || []).indexOf(evidenceId) >= 0; });
+    if (used.length) return fail("E-EPRP-REF", "Evidence is referenced by assertions: " + used.map(function (a) { return a.id; }).join(", "));
+    var before = (e.evidence || []).length;
+    e.evidence = (e.evidence || []).filter(function (x) { return x.id !== evidenceId; });
+    if (e.evidence.length === before) return fail("E-EPRP-EVID", "Evidence not found: " + evidenceId);
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "remove-evidence", target: evidenceId, detail: "" });
+    return ok();
+  };
+  C.addRelation = function (basket, relation, opts) {
+    opts = opts || {};
+    var en = C.ensureEprp(basket, opts.now); if (!en.ok) return en;
+    var P = U.BasisPositioning; if (!P) return fail("E-EPRP-MODULE", "BasisPositioning is not loaded");
+    var inst = Object.create(null), assertions = Object.create(null), evidence = Object.create(null);
+    (basket.instances || []).forEach(function (x) { inst[x.id] = 1; });
+    (basket.eprp.assertions || []).forEach(function (a) { assertions[a.id] = 1; });
+    (basket.eprp.evidence || []).forEach(function (x) { evidence[x.id] = 1; });
+    var v = P.validateRelation(relation, inst, assertions, evidence); if (!v.ok) return fail("E-EPRP-REL", v.errors.join("; "));
+    var base = relation.id, n = 1;
+    while ((basket.eprp.relations || []).some(function (x) { return x.id === relation.id; })) relation.id = base + "-" + (++n);
+    basket.eprp.relations.push(relation);
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "add-relation", target: relation.id, detail: relation.type });
+    return ok({ relation: relation });
+  };
+  C.removeRelation = function (basket, relationId, opts) {
+    opts = opts || {};
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    var e = C.eprpOf(basket), before = (e.relations || []).length;
+    e.relations = (e.relations || []).filter(function (x) { return x.id !== relationId; });
+    if (e.relations.length === before) return fail("E-EPRP-REL", "Relation not found: " + relationId);
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "remove-relation", target: relationId, detail: "" });
+    return ok();
+  };
+  C.selectEnsemble = function (basket, policy) {
+    var e = C.eprpOf(basket), P = U.BasisPositioning, p = Object.assign(C.defaultSelection(), policy || {});
+    var selected = [], excluded = [], classes = { confirmed: [], partial: [], probable: [], hypothesis: [], disputed: [], unknown: [], deferred: [], rejected: [] };
+    (basket.instances || []).forEach(function (inst) {
+      var okStatus = (p.statuses || []).indexOf(inst.status) >= 0;
+      if (inst.status === "candidate" && p.includeCandidate) okStatus = true;
+      if (inst.status === "deferred" && p.includeDeferred) okStatus = true;
+      if (inst.status === "rejected") { classes.rejected.push(inst.id); excluded.push({ instanceId: inst.id, reason: "rejected" }); return; }
+      if (!okStatus) { excluded.push({ instanceId: inst.id, reason: inst.status }); return; }
+      var own = P && P.assertionsFor ? P.assertionsFor(e.assertions, inst.id) : (e.assertions || []).filter(function (a) { return a.instanceId === inst.id; });
+      if (p.requireReality && !own.length) { excluded.push({ instanceId: inst.id, reason: "no-reality" }); return; }
+      if (p.minConfidence != null && own.length) {
+        var max = Math.max.apply(null, own.map(function (a) { return a.epistemic && a.epistemic.confidence != null ? a.epistemic.confidence : 0; }).concat([0]));
+        if (max < p.minConfidence) { excluded.push({ instanceId: inst.id, reason: "low-confidence" }); return; }
+      }
+      selected.push(inst.id);
+      var summary = P && P.summarizePresence ? P.summarizePresence(own) : { status: "unknown" };
+      var st = summary.status;
+      if (st === "verified" || st === "observed") classes.confirmed.push(inst.id);
+      else if (st === "reported" || st === "inferred") classes.partial.push(inst.id);
+      else if (st === "hypothesized") classes.hypothesis.push(inst.id);
+      else if (st === "disputed") classes.disputed.push(inst.id);
+      else classes.unknown.push(inst.id);
+    });
+    return { ok: true, schema: "u3ve.eprp.selection/1.0", policy: p, selected: selected, excluded: excluded, classes: classes };
   };
 
   /* ---------------- exports ---------------- */
@@ -859,6 +1071,8 @@
       if (!inst.canonical || !inst.canonical.nodeId) errors.push("instances[" + i + "].canonical.nodeId is missing");
       if (!inst.scores || typeof inst.scores !== "object") errors.push("instances[" + i + "].scores is missing");
     });
+    var eprp = C.validateEprp(basket);
+    if (!eprp.ok) eprp.errors.forEach(function (x) { errors.push("eprp: " + x); });
     return { ok: !errors.length, errors: errors };
   };
   C.migrate = function (raw) {
@@ -904,7 +1118,7 @@
     var base = inst.id, n = 1;
     while (C.findInstance(basket, inst.id)) { inst.id = base + "-" + (++n); }
     basket.instances.push(inst);
-    basket.updatedAt = iso(opts.now);
+    C.touch(basket, opts.now);
     C.audit(basket, { at: opts.now, actor: opts.actor, action: "add-instance", target: inst.id, detail: inst.canonical.nodeId });
     return ok({ instance: inst });
   };
@@ -915,7 +1129,17 @@
     if (!inst) return fail("E-ID", "Экземпляр не найден");
     basket.instances = basket.instances.filter(function (x) { return x.id !== id; });
     basket.requirements.forEach(function (r) { r.instanceIds = (r.instanceIds || []).filter(function (x) { return x !== id; }); });
-    basket.updatedAt = iso(opts.now);
+    var e = basket.eprp;
+    if (e && e.schema === C.EPRP_SCHEMA) {
+      var gone = Object.create(null);
+      (e.assertions || []).forEach(function (a) { if (a.instanceId === id) gone[a.id] = 1; });
+      e.assertions = (e.assertions || []).filter(function (a) { return !gone[a.id]; });
+      e.evidence = (e.evidence || []).filter(function (x) {
+        return !(x.supports || []).some(function (aid) { return gone[aid]; }) && !(x.contradicts || []).some(function (aid) { return gone[aid]; });
+      });
+      e.relations = (e.relations || []).filter(function (r) { return r.sourceId !== id && r.targetId !== id; });
+    }
+    C.touch(basket, opts.now);
     C.audit(basket, { at: opts.now, actor: opts.actor, action: "remove-instance", target: id, detail: inst.canonical.nodeId });
     return ok();
   };
@@ -939,6 +1163,7 @@
       inst.dataRequests = inst.dataRequests || [];
       inst.dataRequests.push({ id: "dr-" + C.hashText(nodeId + "|" + iso(opts.now)).slice(0, 6), nodeId: nodeId, reason: norm(reason), at: iso(opts.now), status: "open" });
     }
+    C.touch(basket, opts.now);
     C.audit(basket, { at: opts.now, actor: opts.actor, action: "neighbour-" + state, target: instanceId, detail: nodeId + ": " + norm(reason) });
     return ok();
   };
@@ -952,6 +1177,7 @@
     r.reconsiderReason = norm(opts.reason);
     var inst = C.findInstance(basket, r.fromInstanceId);
     if (inst && inst.neighbours) delete inst.neighbours[r.nodeId];
+    C.touch(basket, opts.now);
     C.audit(basket, { at: opts.now, actor: opts.actor, action: "reconsider", target: rejectionId, detail: r.nodeId + ": " + norm(opts.reason) });
     return ok();
   };
@@ -962,6 +1188,7 @@
     while ((basket.requirements || []).some(function (r) { return r.id === id; })) { id = "REQ-" + ("00" + (++n)).slice(-3); }
     req.id = id;
     basket.requirements.push(req);
+    C.touch(basket, opts.now);
     C.audit(basket, { at: opts.now, actor: opts.actor, action: "add-requirement", target: id, detail: req.text });
     return ok({ requirement: req });
   };
@@ -972,6 +1199,7 @@
     if (!inst || !req) return fail("E-ID", "Экземпляр или требование не найдены");
     inst.requirements = uniq((inst.requirements || []).concat([reqId]));
     req.instanceIds = uniq((req.instanceIds || []).concat([instanceId]));
+    C.touch(basket, opts.now);
     C.audit(basket, { at: opts.now, actor: opts.actor, action: "link-requirement", target: instanceId, detail: reqId });
     return ok();
   };
@@ -984,6 +1212,7 @@
     if (!norm(port.symbol)) return fail("E-PORT-SYMBOL", "Символ порта обязателен");
     if ((inst.ports || []).some(function (p) { return p.symbol === port.symbol; })) return fail("E-PORT-SYMBOL", "Дубликат символа порта: " + port.symbol);
     inst.ports.push(port);
+    C.touch(basket, opts.now);
     C.audit(basket, { at: opts.now, actor: opts.actor, action: "add-port", target: instanceId, detail: port.symbol });
     return ok({ port: port });
   };
@@ -993,6 +1222,7 @@
     var inst = C.findInstance(basket, instanceId);
     if (!inst) return fail("E-ID", "Экземпляр не найден");
     inst.ports = (inst.ports || []).filter(function (p) { return p.id !== portId; });
+    C.touch(basket, opts.now);
     C.audit(basket, { at: opts.now, actor: opts.actor, action: "remove-port", target: instanceId, detail: portId });
     return ok();
   };
@@ -1003,6 +1233,7 @@
     if (!inst) return fail("E-ID", "Экземпляр не найден");
     inst.contradictionDecisions = inst.contradictionDecisions || {};
     inst.contradictionDecisions[dddId] = { decision: decision, note: norm(note), at: iso(opts.now) };
+    C.touch(basket, opts.now);
     return ok();
   };
   C.setGapDecision = function (basket, instanceId, key, decision, note, opts) {
@@ -1012,6 +1243,7 @@
     if (!inst) return fail("E-ID", "Экземпляр не найден");
     inst.gapDecisions = inst.gapDecisions || {};
     inst.gapDecisions[key] = { decision: decision, note: norm(note), at: iso(opts.now) };
+    C.touch(basket, opts.now);
     return ok();
   };
 

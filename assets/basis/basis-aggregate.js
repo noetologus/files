@@ -7,7 +7,7 @@
    - left basis  : PRB dimensions + aggregate structural coordinates;
    - right basis : UFKB theories and formal patterns, reached through the
                    union of left features and dimensions;
-   - correspondence: a Galois connection between dimension sets and theory
+   - correspondence: a requirement closure between dimension sets and theory
                    sets, evaluated per cluster and for the whole basis;
    - structure  : attribute hypergraph, formal concepts, a 2-skeleton with
                   GF(2) Betti numbers, a transversal matroid and a graph
@@ -88,9 +88,13 @@
     };
   }
 
+  function dimValue(m, d) {
+    var v = m && m.dims ? m.dims[d] : null;
+    return typeof v === "number" && isFinite(v) ? v : null;
+  }
   function dimsCovered(m) {
     var out = [];
-    ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "X1", "X2"].forEach(function (d) { if ((m.dims[d] || 0) >= 0.3) out.push(d); });
+    ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "X1", "X2"].forEach(function (d) { var v = dimValue(m, d); if (v != null && v >= 0.3) out.push(d); });
     return out;
   }
 
@@ -311,7 +315,7 @@
     var causal = members.some(function (m) { return (m.features || []).indexOf("causal_claims") >= 0 || (m.features || []).indexOf("causality") >= 0; });
     var data = members.some(function (m) { return (m.features || []).indexOf("data") >= 0 || (m.features || []).indexOf("series") >= 0; });
     if (graph.nodes.length >= 3 && graph.edges.length >= 2) { out.network = true; levels.network = clamp(graph.edges.length / Math.max(1, graph.nodes.length)); }
-    if (simp.betti[1] > 0) { out.feedback = true; levels.feedback = clamp(simp.betti[1] / Math.max(1, graph.edges.length)); }
+    if (simp.betti[1] > 0) { out.structural_cycles = true; levels.structural_cycles = clamp(simp.betti[1] / Math.max(1, graph.edges.length)); }
     if (layers.length >= 2) { out.hierarchy = true; levels.hierarchy = clamp(layers.length / 3); }
     if (owners.length >= 2) { out.parties = true; levels.parties = clamp(owners.length / 3); }
     if (models >= 2) { out.multiple_models = true; levels.multiple_models = clamp(models / 4); }
@@ -325,8 +329,15 @@
   function aggregateDims(members) {
     var dims = {};
     ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "X1", "X2"].forEach(function (d) {
-      var vals = members.map(function (m) { return m.dims[d] || 0; });
-      dims[d] = { max: round(Math.max.apply(null, vals)), mean: round(vals.reduce(function (s, v) { return s + v; }, 0) / Math.max(1, vals.length)), covered: Math.max.apply(null, vals) >= 0.3 };
+      var vals = members.map(function (m) { return dimValue(m, d); });
+      var known = vals.filter(function (v) { return v != null; });
+      var max = known.length ? Math.max.apply(null, known) : null;
+      dims[d] = {
+        max: max == null ? null : round(max),
+        mean: known.length ? round(known.reduce(function (s, v) { return s + v; }, 0) / known.length) : null,
+        unknown: vals.length - known.length,
+        covered: max != null && max >= 0.3
+      };
     });
     return dims;
   }
@@ -351,7 +362,7 @@
       return { id: p.id, name: p.name, status: status, score: req.length ? round(have.length / req.length) : 0, required: req, missing: req.filter(function (f) { return feats.present.indexOf(f) < 0; }), theories: p.theories || [], memberStatus: memberStatus, emergent: (status === "MATCHED" || status === "PARTIAL") && memberStatus === "EXCLUDED" };
     });
     var STATUS_ORDER = { "INCOMPATIBLE": 0, "POTENTIAL_MATCH": 1, "STRUCTURALLY_MATCHED": 2, "ASSUMPTIONS_CHECKED": 3, "DATA_READY": 4, "MODEL_CONSTRUCTED": 5, "MODEL_VALIDATED": 6, "CONTEXT_VALIDATED": 7 };
-    function covers(m, req) { return req.every(function (d) { return (m.dims[d] || 0) >= 0.3; }); }
+    function covers(m, req) { return req.every(function (d) { var v = dimValue(m, d); return v != null && v >= 0.3; }); }
     var theories = (registryData && registryData.ufkb && registryData.ufkb.theories || []).map(function (t) {
       var req = t.requires || [];
       var have = req.filter(function (d) { return coveredDims.indexOf(d) >= 0; });
@@ -365,7 +376,7 @@
         });
       });
       var singleMemberCovers = members.some(function (m) { return covers(m, req); });
-      var contributors = members.filter(function (m) { return req.some(function (d) { return (m.dims[d] || 0) >= 0.3; }); }).map(function (m) { return m.id; });
+      var contributors = members.filter(function (m) { return req.some(function (d) { var v = dimValue(m, d); return v != null && v >= 0.3; }); }).map(function (m) { return m.id; });
       var emergent = reachable && !singleMemberCovers && contributors.length >= 2;
       return {
         id: t.id, name: t.name, families: t.families || "", requires: req, reachable: reachable,
@@ -493,10 +504,10 @@
     var c0 = closure(agg.left.coveredDims.slice());
     return {
       families: fams, rows: rows, leftToRight: leftToRight, rightToLeft: rightToLeft,
-      adjunction: {
+      requirementClosure: {
         leftClosed: c0.dims, rightClosed: c0.theories.slice(0, 20),
         fixedPoints: fixed.slice(0, 5),
-        rule: "F(S) = теории, все requires которых лежат в S; G(T) = объединение requires; F ⊣ G"
+        rule: "F(S) = теории, все requires которых лежат в S; G(T) = объединение requires; это оператор замыкания требований, а не доказанное галуа-сопряжение"
       }
     };
   }
