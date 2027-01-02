@@ -453,10 +453,10 @@
     },
     {
       "artifacts": [],
-      "bytes": 121420,
+      "bytes": 121550,
       "pages": [],
       "path": "assets/basis/basis-ui.js",
-      "sha256": "28c8146d3c009a458ab875f4d8c56761d21c4ba188e9464b61c6e32bc77d6212"
+      "sha256": "2785a8782a0f25e8bfac2271bf09b9d27b8728dbaccc0a92a322904381ec1a40"
     },
     {
       "artifacts": [],

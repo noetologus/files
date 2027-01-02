@@ -28,7 +28,8 @@
     "reg.eyebrow": "ШЕСТЬ РЕЕСТРОВ", "reg.title": "Реестры", "reg.lead": "PRB · Grammar · UFKB · Patterns · Alignment · Operators.",
     "rej.eyebrow": "ОТКЛОНЕНИЯ НЕ ПРЯЧУТСЯ", "rej.title": "Отклонения", "rej.lead": "Отклонение — такой же полноправный акт, как добавление.",
     "rej.count": "отклонений", "insp.empty": "Выберите экземпляр в корзине.",
-    "tab.summary": "Сводка", "tab.record": "Запись", "tab.position": "Позиция", "tab.correspondences": "Соответствия", "tab.neighbours": "Соседи", "tab.ports": "Порты", "tab.gates": "Гейты", "tab.trace": "Трассировка", "tab.history": "История"
+    "tab.summary": "Сводка", "tab.record": "Запись", "tab.position": "Позиция", "tab.correspondences": "Соответствия", "tab.neighbours": "Соседи", "tab.ports": "Порты", "tab.gates": "Гейты", "tab.trace": "Трассировка", "tab.history": "История",
+    "pos.units": "Единицы из формул"
   };
   I18N.en = {
     "nav.cat": "Catalog", "nav.basket": "Basket", "nav.basis": "Basis", "nav.reg": "Registries", "nav.rej": "Rejections", "nav.reality": "Reality",
@@ -43,7 +44,8 @@
     "reg.eyebrow": "SIX REGISTRIES", "reg.title": "Registries", "reg.lead": "PRB · Grammar · UFKB · Patterns · Alignment · Operators.",
     "rej.eyebrow": "REJECTIONS ARE NOT HIDDEN", "rej.title": "Rejections", "rej.lead": "A rejection is a full act, like an addition.",
     "rej.count": "rejections", "insp.empty": "Select an instance in the basket.",
-    "tab.summary": "Summary", "tab.record": "Record", "tab.position": "Position", "tab.correspondences": "Correspondences", "tab.neighbours": "Neighbours", "tab.ports": "Ports", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "History"
+    "tab.summary": "Summary", "tab.record": "Record", "tab.position": "Position", "tab.correspondences": "Correspondences", "tab.neighbours": "Neighbours", "tab.ports": "Ports", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "History",
+    "pos.units": "Units from formulas"
   };
   I18N.nl = {
     "nav.cat": "Catalogus", "nav.basket": "Mandje", "nav.basis": "Basis", "nav.reg": "Registers", "nav.rej": "Afwijkingen", "nav.aggregate": "Aggregaat", "nav.reality": "Realiteit", "agg.eyebrow": "HET BASIS ALS GEHEEL · EMERGENT AGGREGAAT", "agg.title": "Aggregaat", "agg.lead": "Geen som van knopen. Linkerbasis, rechterbasis en hun correspondentie op cluster- en basisniveau.", "agg.emergent": "emergente theorieën",
@@ -58,7 +60,8 @@
     "reg.eyebrow": "SES REGISTERS", "reg.title": "Registers", "reg.lead": "PRB · Grammar · UFKB · Patterns · Alignment · Operators.",
     "rej.eyebrow": "AFWIJKINGEN WORDEN NIET VERBORGEN", "rej.title": "Afwijkingen", "rej.lead": "Een afwijking is een volwaardige akt, net als toevoeging.",
     "rej.count": "afwijkingen", "insp.empty": "Kies een eksemplaar in het mandje.",
-    "tab.summary": "Overzicht", "tab.record": "Record", "tab.position": "Positie", "tab.correspondences": "Correspondenties", "tab.neighbours": "Buren", "tab.ports": "Poorten", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "Geschiedenis"
+    "tab.summary": "Overzicht", "tab.record": "Record", "tab.position": "Positie", "tab.correspondences": "Correspondenties", "tab.neighbours": "Buren", "tab.ports": "Poorten", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "Geschiedenis",
+    "pos.units": "Eenheden uit formules"
   };
   function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || I18N.ru[k] || k; }
   function applyI18n() {
@@ -307,7 +310,7 @@
     var dims = p.signature.dims || {};
     var dimHtml = '<div class="bz-grid3">' + Object.keys(dims).map(function (k) { return '<div class="bz-fact"><b>' + (dims[k] == null ? "—" : Math.round(dims[k] * 100) / 100) + '</b><span>' + esc(k) + '</span></div>'; }).join("") + '</div>';
     var ue = inst.unitEvidence;
-    var unitHtml = ue ? '<div class="bz-listline" style="margin-top:8px"><span>Единицы из формул</span><b>' + esc(ue.filled) + ' / ' + esc((ue.filled || 0) + (ue.skipped || 0)) + '</b></div>' : '';
+    var unitHtml = ue ? '<div class="bz-listline" style="margin-top:8px"><span>' + esc(t("pos.units")) + '</span><b>' + esc(ue.filled) + ' / ' + esc((ue.filled || 0) + (ue.skipped || 0)) + '</b></div>' : '';
     var patterns = (p.alignment.patterns || []).filter(function (x) { return x.status !== "EXCLUDED"; }).slice(0, 8).map(function (x) { return '<div class="bz-theory"><b>' + esc(x.id) + '</b><span>' + esc(x.status) + ' · ' + esc(x.score) + '</span></div>'; }).join("");
     var theories = (p.alignment.theories || []).filter(function (x) { return x.status !== "INCOMPATIBLE"; }).slice(0, 8).map(function (x) { return '<div class="bz-theory"><b>' + esc(x.id) + '</b><span>' + esc(x.status) + ' · ' + esc(x.score) + '</span></div>'; }).join("");
     var ddd = (p.ddd.objects || []).map(function (o) {
