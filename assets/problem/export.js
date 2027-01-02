@@ -161,7 +161,7 @@
     if (eligibility) {
       L.push("Вердикт: **" + eligibility.verdict + "**. Это не «идеальное ТЗ», а граница трассированного подграфа, который можно собрать бесплатно.");
       L.push("");
-      L.push("| проверка | результат | детали |");
+      L.push("| проверка | результат | подробности |");
       L.push("|---|---|---|");
       eligibility.checks.forEach(function (c) { L.push("| " + esc(c.label) + " | **" + (c.ok ? "pass" : "fail") + "** | " + esc(c.detail) + " |"); });
       L.push("");

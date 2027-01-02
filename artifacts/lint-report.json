@@ -1,6 +1,6 @@
 {
  "schema": "u3ve.lint/1.0",
- "at": "2027-01-02T09:18:53.687Z",
+ "at": "2027-01-02T09:28:52.747Z",
  "checks": [
   {
    "id": "ARCH-01",
@@ -8,7 +8,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "ARCH DEPS PASSED · 211 modules, 3 internal edge(s)",
-   "durationMs": 1187
+   "durationMs": 896
   },
   {
    "id": "ARCH-02",
@@ -16,7 +16,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "ARCH CYCLES PASSED · 211 modules, 0 cycle(s)",
-   "durationMs": 1030
+   "durationMs": 951
   },
   {
    "id": "CODE-04",
@@ -24,7 +24,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECRET SCAN PASSED · no token-shaped secrets in shipped files",
-   "durationMs": 68
+   "durationMs": 70
   },
   {
    "id": "CODE-05",
@@ -32,7 +32,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "COMPLEXITY REPORT · 457 warning(s) · artifacts/complexity-report.json",
-   "durationMs": 1095
+   "durationMs": 1108
   },
   {
    "id": "MOD-04",
@@ -48,7 +48,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECURITY CHECK PASSED · 0 reviewable warning(s)",
-   "durationMs": 275
+   "durationMs": 424
   },
   {
    "id": "UI-03",
@@ -56,15 +56,15 @@
    "rc": 0,
    "status": "PASS",
    "detail": "UI-BINDING CHECK PASSED · 15 checks",
-   "durationMs": 303
+   "durationMs": 278
   },
   {
    "id": "UI-04",
    "file": "keyboard-nav.js",
-   "rc": 1,
-   "status": "FAIL",
-   "detail": "KEYBOARD-NAV FAILED · 16 violation(s)",
-   "durationMs": 192
+   "rc": 0,
+   "status": "PASS",
+   "detail": "KEYBOARD-NAV PASSED · 14 page(s), tablists keyboard-reachable",
+   "durationMs": 199
   },
   {
    "id": "UI-05",
@@ -72,7 +72,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "FOCUS-MANAGEMENT PASSED · 14 page(s), dialogs trap and return focus",
-   "durationMs": 166
+   "durationMs": 161
   },
   {
    "id": "L4-01",
@@ -80,8 +80,8 @@
    "rc": 0,
    "status": "PASS",
    "detail": "CERTIFICATE REPLAY PASSED · identical verdicts on two machines · artifacts/certificate-replay.json",
-   "durationMs": 429
+   "durationMs": 400
   }
  ],
- "failed": 1
+ "failed": 0
 }
