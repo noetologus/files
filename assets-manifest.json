@@ -1106,12 +1106,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 35165,
+      "bytes": 35173,
       "pages": [
         "irmi.html"
       ],
       "path": "assets/irmi/reality.js",
-      "sha256": "e39071ed29fe7c7c20f75af15377311caea925227c5f6c53a12db6b86f22b62c"
+      "sha256": "cd27d1da5f6291cb42197063d49c5cf0cb8b0be665564ff0f1604c8e694d7d95"
     },
     {
       "artifacts": [],
@@ -1595,12 +1595,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 17254,
+      "bytes": 17264,
       "pages": [
         "problem.html"
       ],
       "path": "assets/problem/export.js",
-      "sha256": "39bc6944136ddb71300cd0b5a4090fc54d489bb73b3cbe1fa745d84b4ade6b29"
+      "sha256": "2f96a95a3bf4b3804a44a0195a9cb0f4ef63e0427f2cf5c72512916e1f5e1cc3"
     },
     {
       "artifacts": [],
@@ -1686,12 +1686,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 22056,
+      "bytes": 22072,
       "pages": [
         "problem.html"
       ],
       "path": "assets/problem/prb.js",
-      "sha256": "51a2f4a919c3a6ee09162ec5942b73eec437c53419f1fdc9e1650e1bcb8132ca"
+      "sha256": "ccfa251d3970e4cdf9fb1be19b5b80c18a8fe15457ca232659440fbe18f43aee"
     },
     {
       "artifacts": [],
@@ -1713,12 +1713,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 57749,
+      "bytes": 57762,
       "pages": [
         "problem.html"
       ],
       "path": "assets/problem/ufkb.js",
-      "sha256": "9f88d05daa23f26f30d780acde1fb8586628a8b12b908bc25a6c746369068e3c"
+      "sha256": "ee96cbf6798163a7ef2fa394fdc894ec93bc994dc5587149c7e01b7166496f01"
     },
     {
       "artifacts": [],

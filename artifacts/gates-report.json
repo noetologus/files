@@ -1,12 +1,12 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2027-01-02T09:20:11.073459+00:00",
+ "at": "2027-01-02T09:32:59.784389+00:00",
  "gates": [
   {
    "gate": "lint-all",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "LINT REPORT · 10 checks, 1 blocking failure(s) · artifacts/lint-report.json"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "LINT REPORT · 10 checks, 0 blocking failure(s) · artifacts/lint-report.json"
   },
   {
    "gate": "v31-constructor",
@@ -76,9 +76,9 @@
   },
   {
    "gate": "dist-parity",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "[FAIL] DIST-STALE · dist/ does not exist — run python3 tools/deploy-site.py --dest dist --force"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DIST PARITY PASSED · 12 named modules, 397 referenced assets, fresh build identical · dist manifest b9e5eb879397"
   },
   {
    "gate": "error-codes",
@@ -94,9 +94,9 @@
   },
   {
    "gate": "perf-budget",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "PERF BUDGET GATE FAILED · 3 page(s) over ceiling"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PERF BUDGET GATE PASSED · 20 pages within ceiling · heaviest synthesis.html 3653.1 KiB raw / 915.8 KiB gzip"
   },
   {
    "gate": "v32-llm-bindings",
@@ -124,9 +124,9 @@
   },
   {
    "gate": "v32-cal",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "ModuleNotFoundError: No module named 'pytest'"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "8 passed in 0.26s"
   },
   {
    "gate": "dead-button",
@@ -160,9 +160,9 @@
   },
   {
    "gate": "version-parity",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "VERSION PARITY FAILED"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "VERSION PARITY PASSED · 32.6.0 (release v32)"
   },
   {
    "gate": "coverage",
@@ -174,7 +174,7 @@
    "gate": "build-manifest",
    "status": "FAIL",
    "rc": 1,
-   "detail": "BUILD MANIFEST CHECK FAILED · 3 problem(s)"
+   "detail": "BUILD MANIFEST CHECK FAILED · 14 problem(s)"
   },
   {
    "gate": "lint",
@@ -240,13 +240,13 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 181 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 185 ms"
   },
   {
    "gate": "audit-static",
    "status": "PASS",
    "rc": 0,
-   "detail": "STATIC AUDIT PASSED · 96 warning(s) recorded for the audit"
+   "detail": "STATIC AUDIT PASSED · 109 warning(s) recorded for the audit"
   },
   {
    "gate": "interface",
@@ -376,8 +376,8 @@
   },
   {
    "gate": "anti-fixture",
-   "status": "FAIL",
-   "rc": 1,
+   "status": "PASS",
+   "rc": 0,
    "detail": "}"
   },
   {
@@ -550,9 +550,9 @@
   },
   {
    "gate": "v301-hardening",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "Node.js v24.22.3"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "V30.1 HARDENING · 11 checks passed"
   },
   {
    "gate": "llm-qwen",
@@ -604,39 +604,39 @@
   },
   {
    "gate": "package manifest + coverage",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "PACKAGE CHECK FAILED · 1 problem(s)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "PACKAGE CHECK PASSED · 211 js modules with sha256, 5 artifacts fresh"
   },
   {
    "gate": "archive completeness",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "[FAIL] archive-check: no archives found for this tree (expected u3ve-model-stand-v32.zip, u3ve-solver-plus-v32.zip; run python3 tools/package.py)"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete"
   },
   {
    "gate": "deploy tree links",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "DEPLOY CHECK FAILED - 19"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEPLOY CHECK PASSED"
   },
   {
    "gate": "deploy-check",
-   "status": "FAIL",
-   "rc": 1,
-   "detail": "[FAIL] deploy tree not found: /workspace/project/files/dist"
+   "status": "PASS",
+   "rc": 0,
+   "detail": "DEPLOY CHECK PASSED · 491 local references, 19 page(s), manifest complete"
   },
   {
    "gate": "live-parity",
    "status": "FAIL",
    "rc": 1,
-   "detail": "LIVE PARITY FAILED · 2 problem(s) against https://math-stand.emd.energy"
+   "detail": "LIVE PARITY FAILED · 12 problem(s) against https://math-stand.emd.energy"
   },
   {
    "gate": "deploy tree fresh",
    "status": "PASS",
    "rc": 0,
-   "detail": "SKIP dist/ is not built"
+   "detail": "DEPLOY FRESHNESS PASSED · 339 files match a fresh build"
   },
   {
    "gate": "embed bundle freshness",
@@ -651,6 +651,6 @@
    "detail": "--fast given, 21 gates not run"
   }
  ],
- "failed": 14,
+ "failed": 3,
  "skipped": 1
 }
