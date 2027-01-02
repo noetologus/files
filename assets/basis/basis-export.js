@@ -79,6 +79,30 @@
     if (!r.ok) return r;
     return download(safeName(basket.id) + "-candidates.md", U.BasisCandidate.toMarkdown(r.candidates), "text/markdown");
   };
+  E.exportTopology = function (basket) {
+    if (!U.BasisTopology) return { ok: false, message: "Topology is not loaded" };
+    var r = U.BasisTopology.build(basket, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download(safeName(basket.id) + "-topology.json", JSON.stringify(r.topology, null, 2), "application/json");
+  };
+  E.exportTopologyMarkdown = function (basket) {
+    if (!U.BasisTopology) return { ok: false, message: "Topology is not loaded" };
+    var r = U.BasisTopology.build(basket, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download(safeName(basket.id) + "-topology.md", U.BasisTopology.toMarkdown(r.topology), "text/markdown");
+  };
+  E.exportBundle = function (basket) {
+    if (!U.BasisBundle) return { ok: false, message: "Bundle is not loaded" };
+    var r = U.BasisBundle.build(basket, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download(safeName(basket.id) + "-bundle.json", JSON.stringify(r.bundle, null, 2), "application/json");
+  };
+  E.exportBundleMarkdown = function (basket) {
+    if (!U.BasisBundle) return { ok: false, message: "Bundle is not loaded" };
+    var r = U.BasisBundle.build(basket, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download(safeName(basket.id) + "-bundle.md", U.BasisBundle.toMarkdown(r.bundle), "text/markdown");
+  };
   E.exportTwin = function (basket) {
     if (!U.BasisTwin) return { ok: false, message: "Twin is not loaded" };
     var r = U.BasisTwin.build(basket, { now: new Date().toISOString() });

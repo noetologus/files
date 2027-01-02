@@ -252,6 +252,48 @@
 
 Топология — **не** импорт в Стенд и **не** handoff в Solver. Она только фиксирует, какие модели существуют, как они связаны, где интерфейс совместим и где агрегация запрещена. Следующий слой — `Stand bundle` и групповой Solver handoff.
 
+## 4c. `u3ve.model.bundle/1.0`
+
+Модуль: `assets/basis/basis-bundle.js`.
+
+Bundle — манифест для Стенда. Он собирает топологию, модели-единицы, интерфейсы, группы и черновики, но **не содержит уравнений**.
+
+### Состав
+
+- `identity` — `bundleId`, `topologyId`, `twinId`, источник;
+- `models[]`:
+  - `id`, `candidateId`, `status: "draft"`;
+  - `proof: "structural-only"`, `equations: "not-built"`;
+  - `members[]`, `atlasNodeIds[]`, `requirementIds[]`;
+  - `mr`, `modelable`, `ports`;
+  - `drafts[]` — текстовые заготовки из кандидата, не bank;
+- `interfaces[]`, `edges[]`, `hierarchy[]`, `portfolio[]`, `groups[]`;
+- `standaloneModels[]`, `unmodeled[]`, `conflicts[]`, `gaps[]`, `plan`;
+- `provenance`, `digest`, `summary`.
+
+### Инварианты
+
+1. Каждая модель имеет `status: "draft"` и `equations: "not-built"`.
+2. `drafts[]` — только черновики; bundle не выдаёт их за уравнения.
+3. Трассировка к Атласу и требованиям ТЗ сохраняется.
+4. Группы — разбиение; модель не может быть в двух группах.
+5. `blocked`/`conflict` группы остаются видимыми, но не становятся «готовой моделью».
+6. `validate()` запрещает модель с `proof !== "structural-only"` или `equations !== "not-built"`.
+7. Дайджест не включает производный `summary`.
+
+### API
+
+- `BasisBundle.build(basket, opts)`;
+- `BasisBundle.validate(bundle)`;
+- `BasisBundle.summary(bundle)`;
+- `BasisBundle.toMarkdown(bundle)`;
+- `BasisExport.exportBundle` / `exportBundleMarkdown`;
+- `BasisExport.exportTopology` / `exportTopologyMarkdown`.
+
+### UI
+
+Вкладка «Топология» показывает модели, интерфейсы, группы, пробелы и план, а также экспорт топологии и bundle. Это ещё не импорт в Стенд: Стенд получит bundle отдельным слоем.
+
 ## 5. `u3ve.firm.twin/1.0`
 
 Модуль: `assets/basis/basis-twin.js`.
@@ -324,8 +366,8 @@
 
 ## 7. Приёмка
 
-- `node tests/test_basis.mjs` — не менее 79 проверок;
-- `node tools/basis-check.js` — 170 статических проверок + runtime;
+- `node tests/test_basis.mjs` — не менее 80 проверок;
+- `node tools/basis-check.js` — 175 статических проверок + runtime;
 - `bash tools/gates.sh --fast` — все гейты;
 - пакет и `dist/` пересобраны, `deploy-fresh-check.py` проходит.
 

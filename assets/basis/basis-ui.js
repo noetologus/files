@@ -13,7 +13,7 @@
   function short(s, n) { s = String(s || ""); return s.length > (n || 16) ? s.slice(0, n) + "…" : s; }
   function pct(v) { return v == null ? "—" : Math.round(v * 100) + "%"; }
   function uniq(a) { return Array.from(new Set(a)); }
-  var S = { basket: null, catalog: [], index: {}, reg: null, eval: null, gates: [], view: "cat", node: null, selected: null, tab: "summary", realityTab: "context", lang: "ru", sort: "id", pareto: false, status: "", q: "", block: "", layer: "", math: false, series: false, catLimit: 120, busy: false, aggregate: null, aggKey: "", twin: null, twinKey: "", twinError: "" };
+  var S = { basket: null, catalog: [], index: {}, reg: null, eval: null, gates: [], view: "cat", node: null, selected: null, tab: "summary", realityTab: "context", lang: "ru", sort: "id", pareto: false, status: "", q: "", block: "", layer: "", math: false, series: false, catLimit: 120, busy: false, aggregate: null, aggKey: "", twin: null, twinKey: "", twinError: "", topology: null, topologyKey: "", topologyError: "" };
   var I18N = { ru: {}, en: {}, nl: {} };
   I18N.ru = {
     "nav.cat": "Каталог", "nav.basket": "Корзина", "nav.basis": "Базис", "nav.reg": "Реестры", "nav.rej": "Отклонения", "nav.aggregate": "Агрегат", "nav.reality": "Реальность", "agg.eyebrow": "БАЗИС КАК ЦЕЛОЕ · ЭМЕРДЖЕНТНЫЙ АГРЕГАТ", "agg.title": "Агрегат", "agg.lead": "Не сумма узлов. Левый базис, правый базис и соответствие между ними на уровне кластеров и всего базиса.", "agg.emergent": "эмерджентных теорий",
@@ -693,11 +693,45 @@
       '<div class="bz-grid3" style="margin-top:14px">' + (compRows || '<div class="bz-empty">Связных кандидатов в одну модель нет. Это не ошибка: без сильных типизированных связей проблемы только сосуществуют.</div>') + '</div>' +
       '<div class="bz-card" style="margin-top:14px"><h2>Действие</h2><p>Двойник — контракт, не подмена корзины.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bz-btn bz-btn-accent" data-act="export-twin" type="button">Экспорт двойника</button><button class="bz-btn" data-act="export-twin-md" type="button">Markdown</button><button class="bz-btn" data-act="export-weights" type="button">Веса</button><button class="bz-btn" data-act="export-composition" type="button">Композиция</button><button class="bz-btn" data-act="export-candidates" type="button">Кандидаты</button><button class="bz-btn" data-act="send-twin-atlas" type="button">В Атлас</button></div></div>';
   }
+  function topologyData() {
+    if (!U.BasisTopology) return null;
+    var tw = twinData();
+    var key = (S.basket.id || "") + "|" + (S.basket.updatedAt || "") + "|" + (S.basket.editSeq || 0) + "|" + (S.basket.digest || "") + "|" + (tw ? tw.digest : "");
+    if (S.topology && S.topologyKey === key) return S.topology;
+    var r = U.BasisTopology.build(S.basket, { now: now(), twin: tw });
+    S.topologyKey = key;
+    S.topology = r.ok ? r.topology : null;
+    if (!r.ok) S.topologyError = r.message || r.code;
+    return S.topology;
+  }
+  function renderTopology() {
+    var t = topologyData();
+    if (!t) return '<div class="bz-empty">Топология не построена. ' + esc(S.topologyError || "Нужны композиция и кандидаты.") + '</div>';
+    var models = (t.models || []).map(function (m) {
+      return '<tr><td><div class="bz-t-title">' + esc(m.id) + '</div><div class="bz-t-sub">' + esc(m.members.join(" · ")) + '</div></td>' +
+        '<td>' + esc(m.mr) + '</td><td>' + (m.atlasNodeIds || []).length + '</td><td>' + (m.requirementIds || []).length + '</td><td>' + (m.ports.inputs || []).length + ' / ' + (m.ports.outputs || []).length + '</td></tr>';
+    }).join("");
+    var groups = (t.groups || []).map(function (g) {
+      return '<div class="bz-card"><div class="bz-eyebrow">' + esc(g.id) + ' · ' + esc(g.kind) + ' · ' + esc(g.status) + '</div><h2>' + esc(g.modelIds.join(" · ")) + '</h2><p>' + esc(g.note) + '</p><div class="bz-listline"><span>блокеры</span><b>' + esc((g.blockers || []).join(", ") || "—") + '</b></div></div>';
+    }).join("");
+    var ints = (t.interfaces || []).slice(0, 24).map(function (x) {
+      return '<div class="bz-listline"><span>' + esc(x.fromModelId) + '.' + esc(x.fromPort) + ' → ' + esc(x.toModelId) + '.' + esc(x.toPort) + '</span><b>' + esc(x.symbol) + ' · ' + esc(x.status) + '</b></div>';
+    }).join("");
+    var gaps = (t.gaps || []).slice(0, 24).map(function (g) { return '<div class="bz-listline"><span>' + esc(g.code) + '</span><b>' + esc(g.message) + '</b></div>'; }).join("");
+    return '<div class="bz-grid3">' +
+      '<div class="bz-card"><h2>Топология моделей</h2><p>Двойник — карта локальных моделей, не один bank.</p><div class="bz-listline"><span>моделей</span><b>' + (t.models || []).length + '</b></div><div class="bz-listline"><span>интерфейсов</span><b>' + (t.interfaces || []).length + '</b></div><div class="bz-listline"><span>групп</span><b>' + (t.groups || []).length + '</b></div><div class="bz-listline"><span>пробелов</span><b>' + (t.gaps || []).length + '</b></div><div class="bz-listline"><span>дайджест</span><b>' + esc(short(t.digest, 24)) + '</b></div></div>' +
+      '<div class="bz-card"><h2>План</h2><p>Собрать можно только разрешённые группы.</p><div class="bz-listline"><span>assemble</span><b>' + esc((t.plan.assemble || []).join(", ") || "—") + '</b></div><div class="bz-listline"><span>blocked</span><b>' + esc((t.plan.blocked || []).join(", ") || "—") + '</b></div><div class="bz-listline"><span>compare</span><b>' + esc((t.plan.compare || []).join(", ") || "—") + '</b></div><div class="bz-listline"><span>unmodeled</span><b>' + (t.unmodeled || []).length + '</b></div></div>' +
+      '<div class="bz-card"><h2>Действие</h2><p>Bundle — манифест для Стенда, не уравнения.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bz-btn bz-btn-accent" data-act="export-topology" type="button">Топология JSON</button><button class="bz-btn" data-act="export-topology-md" type="button">Топология MD</button><button class="bz-btn" data-act="export-bundle" type="button">Bundle JSON</button><button class="bz-btn" data-act="export-bundle-md" type="button">Bundle MD</button></div></div>' +
+      '</div>' +
+      '<div class="bz-card" style="margin-top:14px"><h2>Модели</h2><div class="bz-table-wrap"><table class="bz-table" style="min-width:760px"><thead><tr><th>Модель / члены</th><th>MR</th><th>узлы</th><th>требования</th><th>входы / выходы</th></tr></thead><tbody>' + (models || '<tr><td colspan="5">Моделей нет: проблемы пока сосуществуют.</td></tr>') + '</tbody></table></div></div>' +
+      '<div class="bz-grid3" style="margin-top:14px">' + (groups || '<div class="bz-empty">Групп нет.</div>') + '</div>' +
+      '<div class="bz-grid2" style="margin-top:14px"><div class="bz-card"><h2>Интерфейсы</h2>' + (ints || '<span class="bz-t-sub">Совместимых интерфейсов нет.</span>') + '</div><div class="bz-card"><h2>Пробелы</h2>' + (gaps || '<span class="bz-t-sub">Пробелов нет.</span>') + '</div></div>';
+  }
   function renderReality() {
     var e = eprpData();
     $("#reality-count").textContent = (e.assertions || []).length;
     $$("#reality-tabs .bz-tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.realityTab === S.realityTab ? "true" : "false"); });
-    var html = S.realityTab === "assertions" ? renderAssertions() : S.realityTab === "evidence" ? renderEvidence() : S.realityTab === "relations" ? renderRelations() : S.realityTab === "lenses" ? renderLenses() : S.realityTab === "ensemble" ? renderEnsemble() : S.realityTab === "readiness" ? renderReadiness() : S.realityTab === "discovery" ? renderDiscovery() : S.realityTab === "twin" ? renderTwin() : renderContext();
+    var html = S.realityTab === "assertions" ? renderAssertions() : S.realityTab === "evidence" ? renderEvidence() : S.realityTab === "relations" ? renderRelations() : S.realityTab === "lenses" ? renderLenses() : S.realityTab === "ensemble" ? renderEnsemble() : S.realityTab === "readiness" ? renderReadiness() : S.realityTab === "discovery" ? renderDiscovery() : S.realityTab === "twin" ? renderTwin() : S.realityTab === "topology" ? renderTopology() : renderContext();
     $("#reality-content").innerHTML = html;
   }
 
@@ -1021,6 +1055,10 @@
       if (a === "open-processor") { if (S.node) EX.openProcessor(S.node.i || S.node.nodeId); return; }
       if (a === "send-twin-atlas") { var sta = EX.sendTwinToAtlas(S.basket); if (!sta.ok) toast(sta.message || sta.code || "Не удалось передать двойника в Атлас.", "error"); else toast("Двойник передан в Атлас."); return; }
       if (a === "export-candidates") { var ec = EX.exportCandidates(S.basket); if (!ec.ok) toast(ec.message || ec.code || "Не удалось экспортировать кандидатов.", "error"); return; }
+      if (a === "export-topology") { var etp = EX.exportTopology(S.basket); if (!etp.ok) toast(etp.message || etp.code || "Не удалось экспортировать топологию.", "error"); return; }
+      if (a === "export-topology-md") { var etm = EX.exportTopologyMarkdown(S.basket); if (!etm.ok) toast(etm.message || etm.code || "Не удалось экспортировать топологию.", "error"); return; }
+      if (a === "export-bundle") { var eb = EX.exportBundle(S.basket); if (!eb.ok) toast(eb.message || eb.code || "Не удалось экспортировать bundle.", "error"); return; }
+      if (a === "export-bundle-md") { var ebm = EX.exportBundleMarkdown(S.basket); if (!ebm.ok) toast(ebm.message || ebm.code || "Не удалось экспортировать bundle.", "error"); return; }
       if (a === "export-twin") { var et = EX.exportTwin(S.basket); if (!et.ok) toast(et.message || et.code || "Не удалось экспортировать двойника.", "error"); return; }
       if (a === "export-twin-md") { var etm = EX.exportTwinMarkdown(S.basket); if (!etm.ok) toast(etm.message || etm.code || "Не удалось экспортировать Markdown.", "error"); return; }
       if (a === "export-weights") { var ew = EX.exportWeights(S.basket); if (!ew.ok) toast(ew.message || ew.code || "Не удалось экспортировать веса.", "error"); return; }
