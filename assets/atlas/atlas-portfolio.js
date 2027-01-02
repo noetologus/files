@@ -11,7 +11,8 @@
   var AGG = "u3ve.atlas.aggregate";
   var EPRP = "u3ve.atlas.eprp";
   var TWIN = "u3ve.atlas.twin";
-  var state = { portfolio: null, aggregate: null, eprp: null, twin: null, open: false, host: null, error: "" };
+  var POS = "u3ve.atlas.positions";
+  var state = { portfolio: null, aggregate: null, eprp: null, twin: null, positions: null, open: false, host: null, error: "" };
 
   function str(x) { return x == null ? "" : String(x); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -57,6 +58,26 @@
     if (!obj.basis.composition || obj.basis.composition.schema !== "u3ve.basis.composition/1.0") return { ok: false, code: "E-SCHEMA", message: "В двойнике нет композиции" };
     return { ok: true };
   };
+  P.validatePositions = function (obj) {
+    if (!obj || typeof obj !== "object") return { ok: false, code: "E-SCHEMA", message: "Позиционирование не объект" };
+    if (obj.schema !== "u3ve.eprp.positioning/1.0") return { ok: false, code: "E-SCHEMA", message: "Ожидается u3ve.eprp.positioning/1.0" };
+    if (!obj.general || !Array.isArray(obj.general.dimensions)) return { ok: false, code: "E-SCHEMA", message: "В позиционировании нет общего базиса" };
+    if (!obj.weighted || !Array.isArray(obj.weighted.axes)) return { ok: false, code: "E-SCHEMA", message: "В позиционировании нет взвешенного базиса" };
+    if (!obj.created || !Array.isArray(obj.created.bases)) return { ok: false, code: "E-SCHEMA", message: "В позиционировании нет созидаемых базисов" };
+    return { ok: true };
+  };
+  P.acceptPositions = function (obj, opts) {
+    opts = opts || {};
+    var v = P.validatePositions(obj);
+    if (!v.ok) { state.error = v.message; P.render(); return v; }
+    state.positions = obj;
+    state.error = "";
+    storeSet(POS, JSON.stringify(obj));
+    if (opts.open !== false) P.open();
+    P.render();
+    return { ok: true, positions: obj };
+  };
+
   P.acceptTwin = function (obj, opts) {
     opts = opts || {};
     var v = P.validateTwin(obj);
@@ -99,6 +120,8 @@
     if (eraw) { try { var eobj = JSON.parse(eraw); if (P.validateEprp(eobj).ok) state.eprp = eobj; } catch (e) {} }
     var traw = storeGet(TWIN);
     if (traw) { try { var tobj = JSON.parse(traw); if (P.validateTwin(tobj).ok) state.twin = tobj; } catch (e) {} }
+    var praw = storeGet(POS);
+    if (praw) { try { var pobj = JSON.parse(praw); if (P.validatePositions(pobj).ok) state.positions = pobj; } catch (e) {} }
     var raw = storeGet(KEY);
     if (!raw) { state.portfolio = null; state.aggregate = null; P.render(); return { ok: false, code: "E-ATLAS", message: "Портфель ещё не передан" }; }
     try {
@@ -121,7 +144,7 @@
     r.onload = function () {
       try {
         var obj = JSON.parse(String(r.result || ""));
-        cb(obj && obj.schema === "u3ve.eprp.handoff/1.0" ? P.acceptEprp(obj, { open: true }) : obj && obj.schema === "u3ve.firm.twin/1.0" ? P.acceptTwin(obj, { open: true }) : P.accept(obj, { open: true }));
+        cb(obj && obj.schema === "u3ve.eprp.handoff/1.0" ? P.acceptEprp(obj, { open: true }) : obj && obj.schema === "u3ve.firm.twin/1.0" ? P.acceptTwin(obj, { open: true }) : obj && obj.schema === "u3ve.eprp.positioning/1.0" ? P.acceptPositions(obj, { open: true }) : P.accept(obj, { open: true }));
       } catch (e) { cb({ ok: false, code: "E-SCHEMA", message: "Файл не JSON" }); }
     };
     r.onerror = function () { cb({ ok: false, message: "Файл не прочитан" }); };
@@ -186,8 +209,8 @@
   };
 
   P.clear = function () {
-    state.portfolio = null; state.aggregate = null; state.eprp = null; state.twin = null; state.error = "";
-    storeDel(KEY); storeDel(AGG); storeDel(EPRP); storeDel(TWIN); P.render(); P.apply();
+    state.portfolio = null; state.aggregate = null; state.eprp = null; state.twin = null; state.positions = null; state.error = "";
+    storeDel(KEY); storeDel(AGG); storeDel(EPRP); storeDel(TWIN); storeDel(POS); P.render(); P.apply();
   };
   P.twin = function () { return state.twin; };
 
@@ -238,15 +261,36 @@
       compRow +
       '<div class="ap-kv"><span>гейты ready / partial / blocked</span><b>' + gates.ready + ' / ' + gates.partial + ' / ' + gates.blocked + '</b></div>' +
       '<div class="ap-kv"><span>готовность</span><b>' + esc(t.readiness && t.readiness.mr || "MR-0") + '</b></div>' +
+      '<div class="ap-kv"><span>позиционирование</span><b>' + esc(b.positioning && b.positioning.summary && b.positioning.summary.status || "—") + '</b></div>' +
+      '<div class="ap-kv"><span>созидаемых базисов</span><b>' + (b.created ? b.created.total : 0) + '</b></div>' +
       (status ? '<div class="ap-chips" style="margin-top:8px">' + status + '</div>' : '') +
       '<p class="ap-note">Двойник — view над корзиной. Канонические узлы Атласа не изменены.</p></div>';
+  }
+
+  function positionsPanel() {
+    var p = state.positions;
+    if (!p) return "";
+    var s = p.summary || {}, g = p.general || {}, w = p.weighted || {}, c = p.created || {};
+    var dims = (g.dimensions || []).map(function (d) { return '<span class="ap-chip">' + esc(d.id) + ' · ' + esc(d.status) + '</span>'; }).join("");
+    var bases = (c.bases || []).map(function (b) {
+      return '<div class="ap-kv"><span>' + esc(b.name) + ' · v' + esc(b.version) + '</span><b>' + esc(b.status) + ' · ' + pct(b.coverage && b.coverage.ratio) + '</b></div>';
+    }).join("");
+    return '<div class="ap-card"><div class="ap-eyebrow">ПОЗИЦИОНИРОВАНИЕ АНСАМБЛЯ · u3ve.eprp.positioning/1.0</div>' +
+      '<div class="ap-metric"><b>' + esc(s.status || "—") + '</b><span>статус ансамбля</span></div>' +
+      '<div class="ap-kv"><span>общий базис</span><b>' + (s.general ? s.general.covered + "/" + s.general.total : "—") + '</b></div>' +
+      '<div class="ap-kv"><span>взвешенный базис</span><b>' + (s.weighted ? s.weighted.axes + "/" + s.weighted.total : "—") + '</b></div>' +
+      '<div class="ap-kv"><span>созидаемых базисов</span><b>' + (c.total || 0) + '</b></div>' +
+      '<div class="ap-kv"><span>неизвестных / конфликтов</span><b>' + (s.unknowns || 0) + ' / ' + (s.conflicts || 0) + '</b></div>' +
+      (bases || '<div class="ap-note">Созидаемые базисы не переданы.</div>') +
+      '<div class="ap-chips" style="margin-top:8px">' + dims + '</div>' +
+      '<p class="ap-note">' + esc(p.digest || "") + '</p></div>';
   }
 
   P.render = function () {
     var host = $("#portfolio-content"); if (!host) return;
     var p = state.portfolio;
     if (!p) {
-      host.innerHTML = '<div class="ap-empty"><b>' + (state.eprp ? "EPRP принят, портфель не передан." : state.twin ? "Двойник принят, портфель не передан." : "Портфель ещё не принят.") + '</b><p>Экспортируйте <code>atlas.portfolio/1.0</code>, <code>u3ve.eprp.handoff/1.0</code> или <code>u3ve.firm.twin/1.0</code> из «ДаБазиса» либо загрузите файл. Атлас не меняет канонические узлы.</p><button class="ap-btn ap-btn-accent" data-portfolio-upload type="button">Загрузить портфель</button></div>' + eprpPanel() + twinPanel();
+      host.innerHTML = '<div class="ap-empty"><b>' + (state.eprp ? "EPRP принят, портфель не передан." : state.twin ? "Двойник принят, портфель не передан." : "Портфель ещё не принят.") + '</b><p>Экспортируйте <code>atlas.portfolio/1.0</code>, <code>u3ve.eprp.handoff/1.0</code> или <code>u3ve.firm.twin/1.0</code> из «ДаБазиса» либо загрузите файл. Атлас не меняет канонические узлы.</p><button class="ap-btn ap-btn-accent" data-portfolio-upload type="button">Загрузить портфель</button></div>' + eprpPanel() + twinPanel() + positionsPanel();
       return;
     }
     var s = P.summary();
@@ -293,6 +337,7 @@
       '<div class="ap-chips">' + mrRows + '</div></div>' +
       eprpPanel() +
       twinPanel() +
+      positionsPanel() +
       aggHtml +
       '<div class="ap-list">' + items + '</div>' +
       '<div class="ap-actions"><button class="ap-btn ap-btn-accent" data-portfolio-basis type="button">Открыть в корзине</button><button class="ap-btn" data-portfolio-upload type="button">Заменить файлом</button><button class="ap-btn ap-btn-muted" data-portfolio-clear type="button">Очистить</button></div>';

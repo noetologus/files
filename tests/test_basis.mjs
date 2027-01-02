@@ -24,6 +24,7 @@ for (const file of [
   "assets/basis/basis-export.js",
   "assets/basis/basis-aggregate.js",
   "assets/basis/basis-positioning.js",
+  "assets/basis/basis-positions.js",
   "assets/basis/basis-discovery.js",
   "assets/basis/basis-composition.js",
   "assets/basis/basis-candidate.js",
@@ -47,6 +48,7 @@ const DM = globalThis.U3VE.BasisDemo;
 const AG = globalThis.U3VE.BasisAggregate;
 const DSC = globalThis.U3VE.BasisDiscovery;
 const POS = globalThis.U3VE.BasisPositioning;
+const PZ = globalThis.U3VE.BasisPositions;
 const GEN = globalThis.U3VE.BasisGeneral;
 const WT = globalThis.U3VE.BasisWeights;
 const CMP = globalThis.U3VE.BasisComposition;
@@ -875,6 +877,148 @@ test("firm twin indexes Solver evidence by instance", () => {
   assert.equal(TW.validate(r.twin).ok, true);
   assert.match(TW.toMarkdown(r.twin), /## Доказательства/);
   assert.equal(TW.summary(r.twin).evidence.verified, 1);
+});
+
+test("created basis is derived from an ensemble and stored", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "positions-created"; b.status = "draft"; b.bases = [];
+  const ids = b.instances.slice(0, 2).map((i) => i.id);
+  const d = PZ.derive(b, ids, { now: NOW, name: "Гибкость и сеть" });
+  assert.equal(d.ok, true);
+  assert.equal(d.basis.schema, PZ.BASIS_SCHEMA);
+  assert.equal(PZ.validateBasis(d.basis).ok, true);
+  assert.deepEqual(d.basis.seed.instanceIds, ids);
+  assert.ok(d.basis.definition.dimensions.length >= 1);
+  assert.ok(d.basis.definition.theories.every((t) => t.required === false));
+  assert.equal(C.addCreatedBasis(b, d.basis, { now: NOW, actor: "test" }).ok, true);
+  assert.equal(b.bases.length, 1);
+  assert.equal(C.findCreatedBasis(b, d.basis.id).name, "Гибкость и сеть");
+  assert.ok((b.audit || []).some((a) => a.action === "add-created-basis"));
+  assert.equal(C.addCreatedBasis(b, d.basis, { now: NOW }).ok, false, "duplicate id is refused");
+});
+
+test("positioning binds general, weighted, created and reality views", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "positions-full"; b.status = "draft"; b.bases = [];
+  const d = PZ.derive(b, b.instances.slice(0, 2).map((i) => i.id), { now: NOW, name: "Базис позиции" });
+  assert.equal(C.addCreatedBasis(b, d.basis, { now: NOW }).ok, true);
+  const r = PZ.position(b, { now: NOW, registry: REG });
+  assert.equal(r.ok, true);
+  assert.equal(r.position.schema, "u3ve.eprp.positioning/1.0");
+  assert.equal(r.position.general.dimensions.length, 10);
+  assert.equal(r.position.weighted.axes.length, 8);
+  assert.equal(r.position.weighted.collapse, false);
+  assert.equal(r.position.created.total, 1);
+  assert.equal(r.position.created.bases[0].schema, "u3ve.basis.created.position/1.0");
+  assert.equal(r.position.reality.counts.contradictions, 0);
+  assert.equal(r.position.score, undefined);
+  assert.equal(r.position.weight, undefined);
+  assert.ok(r.position.digest.startsWith("fnv1a-64:"));
+  assert.equal(PZ.summary(r.position).general.total, 10);
+  assert.equal(AP.validatePositions(r.position).ok, true);
+  assert.match(PZ.toMarkdown(r.position), /Созидаемые базисы/);
+  const later = PZ.position(b, { now: "2027-01-02T11:00:00.000Z", registry: REG });
+  assert.equal(later.position.digest, r.position.digest, "digest does not depend on the clock");
+});
+
+test("created basis separates inside, boundary, outside, blocked and unknown", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "positions-states"; b.status = "draft"; b.bases = [];
+  const first = b.instances[0].id;
+  const d = PZ.derive(b, [first], { now: NOW, name: "Один узел" });
+  assert.equal(d.ok, true);
+  assert.equal(C.addCreatedBasis(b, d.basis, { now: NOW }).ok, true);
+  const r = PZ.position(b, { now: NOW, registry: REG });
+  const bp = r.position.created.bases[0];
+  assert.equal(bp.members.find((m) => m.instanceId === first).status, "inside");
+  assert.ok(bp.ensemble.inside.indexOf(first) >= 0);
+  assert.ok(bp.members.some((m) => m.status === "boundary" || m.status === "outside" || m.status === "unknown"));
+  const noPos = JSON.parse(JSON.stringify(b.instances[1]));
+  noPos.id = "pi-no-position"; noPos.positioning = null; noPos.status = "in-basket";
+  b.instances.push(noPos);
+  const r2 = PZ.position(b, { now: NOW, registry: REG });
+  assert.equal(r2.position.created.bases[0].members.find((m) => m.instanceId === "pi-no-position").status, "unknown");
+  const blocked = JSON.parse(JSON.stringify(b));
+  blocked.bases[0].definition.theories = [{ id: "O.CONVEX", required: true }];
+  blocked.bases[0].digest = "";
+  PZ.refresh(blocked.bases[0]);
+  const r3 = PZ.position(blocked, { now: NOW, registry: REG });
+  assert.equal(r3.position.created.bases[0].status, "blocked");
+});
+
+test("created basis can require a score band without collapsing axes", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "positions-score"; b.status = "draft"; b.bases = [];
+  const first = b.instances[0].id;
+  const d = PZ.derive(b, [first], { now: NOW, name: "Высокая важность" });
+  d.basis.definition.scores = [{ axis: "importance", max: 4, required: true }];
+  PZ.refresh(d.basis);
+  assert.equal(PZ.validateBasis(d.basis).ok, true);
+  assert.equal(C.addCreatedBasis(b, d.basis, { now: NOW }).ok, true);
+  const r = PZ.position(b, { now: NOW, registry: REG });
+  const bp = r.position.created.bases[0];
+  const other = bp.members.find((m) => m.instanceId !== first);
+  assert.ok(other.missing.indexOf("score:importance") >= 0);
+  assert.equal(bp.criteria.find((c) => c.kind === "score" && c.id === "importance").status, "uncovered");
+  assert.equal(r.position.weighted.collapse, false);
+});
+
+test("created basis validation refuses scalar scores and unknown dimensions", () => {
+  const d = PZ.derive(demo.basket, [demo.basket.instances[0].id], { now: NOW });
+  assert.equal(PZ.validateBasis(d.basis).ok, true);
+  const bad = JSON.parse(JSON.stringify(d.basis));
+  bad.definition.dimensions.push({ id: "D99", required: true });
+  assert.equal(PZ.validateBasis(bad).ok, false);
+  const badScore = JSON.parse(JSON.stringify(d.basis));
+  badScore.definition.scores = [{ axis: "D1", required: true }];
+  assert.equal(PZ.validateBasis(badScore).ok, false);
+  const scalar = JSON.parse(JSON.stringify(d.basis));
+  scalar.score = 0.5;
+  assert.equal(PZ.validateBasis(scalar).ok, false);
+  const digest = JSON.parse(JSON.stringify(d.basis));
+  digest.definition.minMR = "MR-3";
+  assert.equal(PZ.validateBasis(digest).ok, false);
+});
+
+test("a rejected basis update leaves the stored basis unchanged", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "positions-atomic"; b.status = "draft"; b.bases = [];
+  const d = PZ.derive(b, [b.instances[0].id], { now: NOW, name: "Атомарный" });
+  assert.equal(C.addCreatedBasis(b, d.basis, { now: NOW }).ok, true);
+  const before = JSON.parse(JSON.stringify(b.bases[0]));
+  const r = C.updateCreatedBasis(b, before.id, { definition: { scores: [{ axis: "D1", required: true }] } }, { now: NOW });
+  assert.equal(r.ok, false);
+  assert.deepEqual(b.bases[0], before);
+});
+
+test("sealed basket refuses created-basis mutation", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.status = "sealed";
+  const d = PZ.derive(b, [b.instances[0].id], { now: NOW });
+  assert.equal(C.addCreatedBasis(b, d.basis, { now: NOW }).code, "E-SEALED");
+  assert.equal(C.updateCreatedBasis(b, "x", {}, { now: NOW }).code, "E-SEALED");
+  assert.equal(C.removeCreatedBasis(b, "x", { now: NOW }).code, "E-SEALED");
+});
+
+test("storage migration gives an old current-schema basket a bases array", () => {
+  const raw = JSON.parse(JSON.stringify(demo.basket));
+  delete raw.bases;
+  const m = C.migrate(raw);
+  assert.equal(m.ok, true);
+  assert.deepEqual(m.basket.bases, []);
+});
+
+test("twin and bundle carry the positioning contract", () => {
+  const tw = TW.build(demo.basket, { now: NOW, registry: REG });
+  assert.equal(tw.ok, true);
+  assert.equal(tw.twin.basis.positioning.schema, "u3ve.eprp.positioning/1.0");
+  assert.ok(tw.twin.basis.created.total >= 1);
+  assert.equal(TW.validate(tw.twin).ok, true);
+  assert.match(TW.toMarkdown(tw.twin), /Созидаемые базисы/);
+  const bd = BD.build(demo.basket, { now: NOW, registry: REG });
+  assert.equal(bd.ok, true);
+  assert.equal(bd.bundle.positioning.schema, "u3ve.eprp.positioning/1.0");
+  assert.equal(BD.validate(bd.bundle).ok, true);
 });
 
 console.log("basis: " + passed + " checks passed");

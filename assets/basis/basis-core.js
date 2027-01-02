@@ -19,6 +19,7 @@
   C.EPRP_EVIDENCE_SCHEMA = "u3ve.eprp.evidence/1.0";
   C.EPRP_RELATION_SCHEMA = "u3ve.eprp.relation/1.0";
   C.EPRP_HANDOFF_SCHEMA = "u3ve.eprp.handoff/1.0";
+  C.CREATED_BASIS_SCHEMA = "u3ve.basis.created/1.0";
 
   C.AXES = ["similarity", "applicability", "importance", "consequences", "urgency", "frequency", "confidence", "dataCompleteness"];
   C.AXIS_META = {
@@ -138,7 +139,7 @@
       editSeq: 0,
       policy: policyOf({ policy: meta.policy || {} }),
       eprp: C.newEprp({ now: meta.now }),
-      instances: [], edges: [], requirements: [], rejections: [], audit: [], digest: ""
+      bases: [], instances: [], edges: [], requirements: [], rejections: [], audit: [], digest: ""
     };
   };
 
@@ -1241,6 +1242,11 @@
     if (!basket || typeof basket !== "object") return { ok: false, errors: ["basket is not an object"] };
     if (basket.schema !== C.SCHEMA) errors.push("schema must be " + C.SCHEMA);
     ["instances", "edges", "requirements", "rejections", "audit"].forEach(function (k) { if (!Array.isArray(basket[k])) errors.push(k + " must be an array"); });
+    if (basket.bases != null && !Array.isArray(basket.bases)) errors.push("bases must be an array");
+    (basket.bases || []).forEach(function (b, i) {
+      if (!b || b.schema !== C.CREATED_BASIS_SCHEMA) errors.push("bases[" + i + "] must be " + C.CREATED_BASIS_SCHEMA);
+      if (!b || !b.id) errors.push("bases[" + i + "].id is missing");
+    });
     if (!basket.policy || typeof basket.policy !== "object") errors.push("policy must be an object");
     (basket.instances || []).forEach(function (inst, i) {
       if (!inst.id) errors.push("instances[" + i + "].id is missing");
@@ -1253,13 +1259,17 @@
   };
   C.migrate = function (raw) {
     if (!raw || typeof raw !== "object") return fail("E-SCHEMA", "Не объект");
-    if (raw.schema === C.SCHEMA) return ok({ basket: raw, warnings: [] });
+    if (raw.schema === C.SCHEMA) {
+      if (!Array.isArray(raw.bases)) raw.bases = [];
+      return ok({ basket: raw, warnings: [] });
+    }
     var b = raw;
     var warnings = [];
     b.schema = C.SCHEMA;
     b.revision = b.revision || 1;
     b.status = b.status || "draft";
     b.instances = b.instances || [];
+    b.bases = b.bases || [];
     b.edges = b.edges || [];
     b.requirements = b.requirements || [];
     b.rejections = b.rejections || [];
@@ -1357,6 +1367,54 @@
     C.audit(basket, { at: opts.now, actor: opts.actor, action: "reconsider", target: rejectionId, detail: r.nodeId + ": " + norm(opts.reason) });
     return ok();
   };
+  C.createdBases = function (basket) { return (basket && basket.bases || []).slice(); };
+  C.findCreatedBasis = function (basket, id) { return (basket && basket.bases || []).filter(function (x) { return x.id === id; })[0] || null; };
+  C.addCreatedBasis = function (basket, basis, opts) {
+    opts = opts || {};
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    if (!basis || basis.schema !== C.CREATED_BASIS_SCHEMA) return fail("E-SCHEMA", "Ожидается " + C.CREATED_BASIS_SCHEMA);
+    if (U.BasisPositions && U.BasisPositions.validateBasis) {
+      var v = U.BasisPositions.validateBasis(basis);
+      if (!v.ok) return fail("E-POS-BASIS", v.errors.join("; "));
+    }
+    basket.bases = basket.bases || [];
+    if (C.findCreatedBasis(basket, basis.id)) return fail("E-POS-DUP", "Базис уже существует: " + basis.id);
+    basket.bases.push(basis);
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "add-created-basis", target: basis.id, detail: basis.name });
+    return ok({ basis: basis });
+  };
+  C.updateCreatedBasis = function (basket, id, patch, opts) {
+    opts = opts || {};
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    var b = C.findCreatedBasis(basket, id);
+    if (!b) return fail("E-ID", "Созидаемый базис не найден: " + id);
+    var candidate = clone(b);
+    Object.keys(patch || {}).forEach(function (k) { if (k !== "id" && k !== "schema" && k !== "digest") candidate[k] = patch[k]; });
+    candidate.version = (b.version || 1) + 1;
+    candidate.updatedAt = iso(opts.now);
+    candidate.digest = "";
+    if (U.BasisPositions && U.BasisPositions.refresh) U.BasisPositions.refresh(candidate);
+    if (U.BasisPositions && U.BasisPositions.validateBasis) {
+      var v = U.BasisPositions.validateBasis(candidate);
+      if (!v.ok) return fail("E-POS-BASIS", v.errors.join("; "));
+    }
+    Object.keys(candidate).forEach(function (k) { b[k] = candidate[k]; });
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "update-created-basis", target: id, detail: "version " + b.version });
+    return ok({ basis: b });
+  };
+  C.removeCreatedBasis = function (basket, id, opts) {
+    opts = opts || {};
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    var b = C.findCreatedBasis(basket, id);
+    if (!b) return fail("E-ID", "Созидаемый базис не найден: " + id);
+    basket.bases = basket.bases.filter(function (x) { return x.id !== id; });
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "remove-created-basis", target: id, detail: b.name });
+    return ok();
+  };
+
   C.addRequirement = function (basket, req, opts) {
     opts = opts || {};
     if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");

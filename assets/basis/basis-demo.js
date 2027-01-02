@@ -131,6 +131,19 @@
       inst.gates = ev;
     });
 
+    /* Two engineer-created bases show the difference between the general
+       basis and a basis built from a company's own problem ensemble. */
+    if (U.BasisPositions && U.BasisPositions.derive && basket.instances.length >= 2) {
+      var b1 = U.BasisPositions.derive(basket, basket.instances.slice(0, 2).map(function (i) { return i.id; }), {
+        name: "Гибкость и сеть", purpose: "Позиционировать ансамбль гибкости и сетевых ограничений.", origin: "demo", now: now
+      });
+      if (b1.ok) C.addCreatedBasis(basket, b1.basis, { now: now, actor: "demo" });
+      var b2 = U.BasisPositions.derive(basket, [basket.instances[2].id], {
+        name: "Рынок и регулирование", purpose: "Позиционировать рыночный контур отдельно от сетевого.", origin: "demo", now: now
+      });
+      if (b2.ok) C.addCreatedBasis(basket, b2.basis, { now: now, actor: "demo" });
+    }
+
     var ev = C.evaluateBasket(basket, {});
     C.audit(basket, { at: now, actor: "demo", action: "build", target: basket.id, detail: "three-node demo basis" });
     return { ok: true, basket: basket, evaluation: ev };

@@ -125,6 +125,31 @@
       return { ok: true, twin: r.twin };
     } catch (e) { return { ok: false, message: str(e && e.message || e) }; }
   };
+  E.exportPositions = function (basket) {
+    if (!U.BasisPositions) return { ok: false, message: "Positioning is not loaded" };
+    var r = U.BasisPositions.position(basket, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download(safeName(basket.id) + "-positions.json", JSON.stringify(r.position, null, 2), "application/json");
+  };
+  E.exportPositionsMarkdown = function (basket) {
+    if (!U.BasisPositions) return { ok: false, message: "Positioning is not loaded" };
+    var r = U.BasisPositions.position(basket, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download(safeName(basket.id) + "-positions.md", U.BasisPositions.toMarkdown(r.position), "text/markdown");
+  };
+  E.exportCreatedBases = function (basket) {
+    if (!U.BasisPositions) return { ok: false, message: "Positioning is not loaded" };
+    var bases = U.BasisPositions.bases(basket);
+    var set = { schema: U.BasisPositions.BASIS_SET_SCHEMA, version: U.BasisPositions.VERSION, sourceBasis: basket.id, bases: bases, digest: U.BasisCore.digestOf({ schema: U.BasisPositions.BASIS_SET_SCHEMA, bases: bases }) };
+    return download(safeName(basket.id) + "-created-bases.json", JSON.stringify(set, null, 2), "application/json");
+  };
+  E.exportCreatedBasis = function (basket, id) {
+    if (!U.BasisPositions) return { ok: false, message: "Positioning is not loaded" };
+    var b = U.BasisCore.findCreatedBasis(basket, id);
+    if (!b) return { ok: false, code: "E-ID", message: "Созидаемый базис не найден: " + id };
+    return download(safeName(basket.id) + "-" + safeName(id) + ".json", JSON.stringify(b, null, 2), "application/json");
+  };
+
   E.exportEprp = function (basket) {
     var h = U.BasisCore.exportEprpHandoff(basket, { now: new Date().toISOString() });
     if (!h.ok) return h;
@@ -172,6 +197,10 @@
           p.aggregate = U.BasisAggregate.summary(a.aggregate);
           global.localStorage.setItem("u3ve.atlas.aggregate", JSON.stringify(a.aggregate));
         }
+      }
+      if (U.BasisPositions) {
+        var pr = U.BasisPositions.position(basket, { now: new Date().toISOString() });
+        if (pr.ok) { p.positioning = U.BasisPositions.summary(pr.position); global.localStorage.setItem("u3ve.atlas.positions", JSON.stringify(pr.position)); }
       }
       global.localStorage.setItem("u3ve.atlas.portfolio", JSON.stringify(p));
       global.open("atlas.html?portfolio=1", "_blank", "noopener");

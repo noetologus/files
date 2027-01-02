@@ -188,6 +188,23 @@ network at runtime. Three pages share one runtime:
 - Audit artifacts: `audits/03_AUDIT_TZ_V26.md`, `04_AUDIT_REPORT_V26.md`,
   `05_REMEDIATION_TZ_V26.md`, `06_REMEDIATION_REPORT_V26.md`.
 
+## Positioning layer (v1.5, current)
+- `assets/basis/basis-positions.js` owns `u3ve.eprp.positioning/1.0` and
+  `u3ve.basis.created/1.0`. It positions the ensemble in the general basis, the
+  eight-axis weighted basis and any number of named, versioned created bases.
+- A created basis is a definition, not a selection: seed ids, required
+  dimensions/features/minMR/statuses/ports and optional theories/patterns/context.
+  `inside`, `boundary`, `outside`, `blocked` and `unknown` are distinct; an
+  absent OPE position is `unknown`, never zero.
+- `basket.bases` stores created bases; `BasisCore.addCreatedBasis` /
+  `updateCreatedBasis` / `removeCreatedBasis` are audited and refuse sealed baskets.
+- UI: `Реальность → Позиции`; create from current selection, edit criteria
+  (new version), delete, export JSON/Markdown/set.
+- `BasisTwin` carries `basis.positioning` + `basis.created`; `BasisBundle` carries
+  `positioning`; Atlas reads `u3ve.atlas.positions` and renders the ensemble panel.
+- Gate: `node tools/basis-check.js` (211 static + runtime suites); tests in
+  `tests/test_basis.mjs` cover derivation, states, validation, sealing, twin/bundle.
+
 ## v26 connected product (current)
 - S2M → Synthesis: `s2m_atlas/app/bank_export.py::to_bank` is leaf-only and emits
   `u3ve.bank/1.2`; a measured balance stays implicit (`target:""`) so a value and

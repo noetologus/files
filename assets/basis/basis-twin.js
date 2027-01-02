@@ -42,7 +42,7 @@
   T.build = function (basket, opts) {
     opts = opts || {};
     var C = U.BasisCore, P = U.BasisPositioning, D = U.BasisDiscovery;
-    var AG = U.BasisAggregate, W = U.BasisWeights, GG = U.BasisGeneral, CP = U.BasisComposition;
+    var AG = U.BasisAggregate, W = U.BasisWeights, GG = U.BasisGeneral, CP = U.BasisComposition, PZ = U.BasisPositions;
     if (!basket || !C || !P || !D) return fail("E-TWIN", "Не загружены basis-core, positioning или discovery");
     var eprp = C.eprpOf(basket);
     var generalR = opts.general ? (opts.general.general ? opts.general : { ok: true, general: opts.general }) : (GG ? GG.build(opts.registry || U.BasisRegistryData, { now: opts.now }) : null);
@@ -72,6 +72,8 @@
         evidence: clone(inst.evidence || [])
       };
     });
+    var positioningR = opts.positioning ? (opts.positioning.position ? opts.positioning : { ok: true, position: opts.positioning }) : (PZ ? PZ.position(basket, { now: opts.now, eprp: eprp, aggregate: aggregate, weights: weights, general: generalR && generalR.ok ? generalR.general : null, selection: selection }) : null);
+    var positioning = positioningR && positioningR.ok ? positioningR.position : null;
     var readinessR = D.readiness(basket, { aggregate: aggregate, formalism: opts.formalism });
     var evidence = evidenceRows(instances);
     var assemblies = (opts.assemblies || []).map(function (a) {
@@ -104,7 +106,9 @@
         general: generalR && generalR.ok ? { schema: generalR.general.schema, digest: generalR.general.digest, summary: GG.summary(generalR.general) } : null,
         weights: weights ? { schema: weights.schema, digest: weights.digest, summary: W.summary(weights) } : null,
         aggregate: aggregate ? { schema: aggregate.schema, digest: aggregate.digest, nature: AG.nature(aggregate), summary: AG.summary(aggregate) } : null,
-        composition: composition ? { schema: composition.schema, digest: composition.digest, summary: CP.summary(composition) } : null
+        composition: composition ? { schema: composition.schema, digest: composition.digest, summary: CP.summary(composition) } : null,
+        created: positioning ? { schema: PZ.BASIS_SET_SCHEMA, total: positioning.created.bases.length, bases: positioning.created.bases.map(function (b) { return { id: b.id, name: b.name, version: b.version, digest: b.digest, status: b.status, coverage: b.coverage.ratio }; }) } : null,
+        positioning: positioning ? { schema: positioning.schema, digest: positioning.digest, summary: PZ.summary(positioning) } : null
       },
       instances: instances,
       evidence: {
@@ -146,6 +150,8 @@
     if (!twin.basis || !twin.basis.weights || twin.basis.weights.schema !== "u3ve.basis.weights/1.0") errors.push("basis.weights is missing");
     if (!twin.basis || !twin.basis.aggregate || twin.basis.aggregate.schema !== "u3ve.basis.aggregate/1.0") errors.push("basis.aggregate is missing");
     if (!twin.basis || !twin.basis.composition || twin.basis.composition.schema !== "u3ve.basis.composition/1.0") errors.push("basis.composition is missing");
+    if (twin.basis && twin.basis.positioning && twin.basis.positioning.schema !== "u3ve.eprp.positioning/1.0") errors.push("basis.positioning schema is invalid");
+    if (twin.basis && twin.basis.created && (!Array.isArray(twin.basis.created.bases) || twin.basis.created.total !== twin.basis.created.bases.length)) errors.push("basis.created index is inconsistent");
     (twin.instances || []).forEach(function (i) {
       if (!i || !str(i.id)) errors.push("instance without id");
       if (!i.global) errors.push("instance " + (i && i.id) + " has no global position");
@@ -167,6 +173,8 @@
       weights: twin.basis && twin.basis.weights ? twin.basis.weights.digest : null,
       aggregate: twin.basis && twin.basis.aggregate ? twin.basis.aggregate.digest : null,
       composition: twin.basis && twin.basis.composition ? twin.basis.composition.summary : null,
+      positioning: twin.basis && twin.basis.positioning ? twin.basis.positioning.summary : null,
+      created: twin.basis && twin.basis.created ? { total: twin.basis.created.total, bases: twin.basis.created.bases.map(function (b) { return b.id; }) } : null,
       readiness: twin.readiness ? twin.readiness.mr : null,
       evidence: twin.evidence ? { total: twin.evidence.total, verified: twin.evidence.verified } : null,
       assemblies: twin.assemblies ? { total: twin.assemblies.total, ready: twin.assemblies.ready } : null
@@ -184,7 +192,16 @@
     L.push("- Взвешенный базис: `" + (twin.basis.weights ? twin.basis.weights.digest : "—") + "`");
     L.push("- Агрегат: `" + (twin.basis.aggregate ? twin.basis.aggregate.digest : "—") + "` · " + (twin.basis.aggregate ? twin.basis.aggregate.nature : "—"));
     L.push("- Доказательства: **" + (twin.evidence ? twin.evidence.total : 0) + "**, подтверждено **" + (twin.evidence ? twin.evidence.verified : 0) + "**");
+    L.push("- Позиционирование: **" + (twin.basis.positioning ? twin.basis.positioning.summary.status : "—") + "**, созидаемых базисов **" + (twin.basis.created ? twin.basis.created.total : 0) + "**");
     L.push("- Сборки групп: **" + (twin.assemblies ? twin.assemblies.total : 0) + "**, готово **" + (twin.assemblies ? twin.assemblies.ready : 0) + "**");
+    L.push("");
+    L.push("## Созидаемые базисы");
+    L.push("");
+    if (twin.basis.created && twin.basis.created.bases.length) {
+      L.push("| Базис | Версия | Статус | Покрытие |");
+      L.push("|---|---|---|---|");
+      twin.basis.created.bases.forEach(function (b) { L.push("| " + b.name + " | " + b.version + " | " + b.status + " | " + (b.coverage == null ? "—" : Math.round(b.coverage * 100) + "%") + " |"); });
+    } else L.push("- Ни одного созидаемого базиса.");
     L.push("");
     L.push("## Позиции");
     L.push("");

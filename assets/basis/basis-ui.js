@@ -3,7 +3,7 @@
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
-  var C = U.BasisCore, O = U.BasisOPE, A = U.BasisAtlas, ST = U.BasisStore, EX = U.BasisExport, DM = U.BasisDemo, P = U.BasisPositioning, D = U.BasisDiscovery, UN = U.BasisUnits;
+  var C = U.BasisCore, O = U.BasisOPE, A = U.BasisAtlas, ST = U.BasisStore, EX = U.BasisExport, DM = U.BasisDemo, P = U.BasisPositioning, D = U.BasisDiscovery, UN = U.BasisUnits, PZ = U.BasisPositions;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -13,7 +13,7 @@
   function short(s, n) { s = String(s || ""); return s.length > (n || 16) ? s.slice(0, n) + "…" : s; }
   function pct(v) { return v == null ? "—" : Math.round(v * 100) + "%"; }
   function uniq(a) { return Array.from(new Set(a)); }
-  var S = { basket: null, catalog: [], index: {}, reg: null, eval: null, gates: [], view: "cat", node: null, selected: null, tab: "summary", realityTab: "context", lang: "ru", sort: "id", pareto: false, status: "", q: "", block: "", layer: "", math: false, series: false, catLimit: 120, busy: false, aggregate: null, aggKey: "", twin: null, twinKey: "", twinError: "", topology: null, topologyKey: "", topologyError: "" };
+  var S = { basket: null, catalog: [], index: {}, reg: null, eval: null, gates: [], view: "cat", node: null, selected: null, tab: "summary", realityTab: "context", lang: "ru", sort: "id", pareto: false, status: "", q: "", block: "", layer: "", math: false, series: false, catLimit: 120, busy: false, aggregate: null, aggKey: "", twin: null, twinKey: "", twinError: "", topology: null, topologyKey: "", topologyError: "", position: null, positionKey: "", positionError: "" };
   var I18N = { ru: {}, en: {}, nl: {} };
   I18N.ru = {
     "nav.cat": "Каталог", "nav.basket": "Корзина", "nav.basis": "Базис", "nav.reg": "Реестры", "nav.rej": "Отклонения", "nav.aggregate": "Агрегат", "nav.reality": "Реальность", "agg.eyebrow": "БАЗИС КАК ЦЕЛОЕ · ЭМЕРДЖЕНТНЫЙ АГРЕГАТ", "agg.title": "Агрегат", "agg.lead": "Не сумма узлов. Левый базис, правый базис и соответствие между ними на уровне кластеров и всего базиса.", "agg.emergent": "эмерджентных теорий",
@@ -28,7 +28,7 @@
     "reg.eyebrow": "ШЕСТЬ РЕЕСТРОВ", "reg.title": "Реестры", "reg.lead": "PRB · Grammar · UFKB · Patterns · Alignment · Operators.",
     "rej.eyebrow": "ОТКЛОНЕНИЯ НЕ ПРЯЧУТСЯ", "rej.title": "Отклонения", "rej.lead": "Отклонение — такой же полноправный акт, как добавление.",
     "rej.count": "отклонений", "insp.empty": "Выберите экземпляр в корзине.",
-    "tab.summary": "Сводка", "tab.record": "Запись", "tab.position": "Позиция", "tab.correspondences": "Соответствия", "tab.neighbours": "Соседи", "tab.ports": "Порты", "tab.gates": "Гейты", "tab.trace": "Трассировка", "tab.history": "История",
+    "tab.positions": "Позиции", "tab.summary": "Сводка", "tab.record": "Запись", "tab.position": "Позиция", "tab.correspondences": "Соответствия", "tab.neighbours": "Соседи", "tab.ports": "Порты", "tab.gates": "Гейты", "tab.trace": "Трассировка", "tab.history": "История",
     "pos.units": "Единицы из формул", "pos.missing": "Величины без единиц", "pos.unitPlaceholder": "MW, 1, EUR/MWh", "pos.unitSave": "Записать", "pos.unitHint": "Единица не выводится автоматически. Укажите её из словаря или 1 для счёта."
   };
   I18N.en = {
@@ -44,7 +44,7 @@
     "reg.eyebrow": "SIX REGISTRIES", "reg.title": "Registries", "reg.lead": "PRB · Grammar · UFKB · Patterns · Alignment · Operators.",
     "rej.eyebrow": "REJECTIONS ARE NOT HIDDEN", "rej.title": "Rejections", "rej.lead": "A rejection is a full act, like an addition.",
     "rej.count": "rejections", "insp.empty": "Select an instance in the basket.",
-    "tab.summary": "Summary", "tab.record": "Record", "tab.position": "Position", "tab.correspondences": "Correspondences", "tab.neighbours": "Neighbours", "tab.ports": "Ports", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "History",
+    "tab.positions": "Positions", "tab.summary": "Summary", "tab.record": "Record", "tab.position": "Position", "tab.correspondences": "Correspondences", "tab.neighbours": "Neighbours", "tab.ports": "Ports", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "History",
     "pos.units": "Units from formulas", "pos.missing": "Quantities without units", "pos.unitPlaceholder": "MW, 1, EUR/MWh", "pos.unitSave": "Set", "pos.unitHint": "A unit is not inferred automatically. Use a dictionary unit, or 1 for a count."
   };
   I18N.nl = {
@@ -60,7 +60,7 @@
     "reg.eyebrow": "SES REGISTERS", "reg.title": "Registers", "reg.lead": "PRB · Grammar · UFKB · Patterns · Alignment · Operators.",
     "rej.eyebrow": "AFWIJKINGEN WORDEN NIET VERBORGEN", "rej.title": "Afwijkingen", "rej.lead": "Een afwijking is een volwaardige akt, net als toevoeging.",
     "rej.count": "afwijkingen", "insp.empty": "Kies een eksemplaar in het mandje.",
-    "tab.summary": "Overzicht", "tab.record": "Record", "tab.position": "Positie", "tab.correspondences": "Correspondenties", "tab.neighbours": "Buren", "tab.ports": "Poorten", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "Geschiedenis",
+    "tab.positions": "Posities", "tab.summary": "Overzicht", "tab.record": "Record", "tab.position": "Positie", "tab.correspondences": "Correspondenties", "tab.neighbours": "Buren", "tab.ports": "Poorten", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "Geschiedenis",
     "pos.units": "Eenheden uit formules", "pos.missing": "Grootheden zonder eenheden", "pos.unitPlaceholder": "MW, 1, EUR/MWh", "pos.unitSave": "Instellen", "pos.unitHint": "Een eenheid wordt niet automatisch afgeleid. Gebruik een woordenboekeeneheid, of 1 voor een telling."
   };
   function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || I18N.ru[k] || k; }
@@ -596,6 +596,57 @@
     return '<div class="bz-card"><h2>Линзы позиционирования</h2><p>Один экземпляр, восемь точек зрения. Линза показывает находки, пробелы и рекомендации; она не заменяет оценки и не выставляет причинность.</p></div>' +
       '<div class="bz-grid3" style="margin-top:12px">' + cards + '</div>';
   }
+  function positionsData() {
+    if (!PZ) return null;
+    var key = (S.basket.id || "") + "|" + (S.basket.updatedAt || "") + "|" + (S.basket.editSeq || 0) + "|" + (S.basket.digest || "") + "|" + (S.basket.bases || []).length;
+    if (S.position && S.positionKey === key) return S.position;
+    var r = PZ.position(S.basket, { now: now(), aggregate: aggData() });
+    S.positionKey = key;
+    S.position = r.ok ? r.position : null;
+    S.positionError = r.ok ? "" : (r.message || r.code || "Позиционирование не построено");
+    return S.position;
+  }
+  function posChip(status) {
+    var map = { positioned: "позиционирован", partial: "частично", unknown: "неизвестно", outside: "вне", boundary: "граница", inside: "внутри", blocked: "заблокирован", empty: "пусто", conflicted: "конфликт", unpositioned: "не позиционирован" };
+    return '<span class="bz-chip">' + esc(map[status] || status || "—") + '</span>';
+  }
+  function renderCreatedBasis(b) {
+    var rows = (b.members || []).map(function (m) {
+      return '<tr><td><div class="bz-t-title">' + esc(m.title) + '</div><div class="bz-t-sub">' + esc(m.instanceId) + ' · ' + esc(m.mr) + '</div></td><td>' + posChip(m.status) + '</td><td>' + (m.coverage == null ? "—" : Math.round(m.coverage * 100) + "%") + '</td><td class="bz-t-sub">' + esc((m.missing || []).slice(0, 3).join(", ") || "—") + '</td></tr>';
+    }).join("");
+    var criteria = (b.criteria || []).filter(function (x) { return x.required; }).slice(0, 18).map(function (x) {
+      return '<span class="bz-chip" title="' + esc(x.matchedBy.join(", ")) + '">' + esc(x.kind + ":" + x.id) + ' · ' + esc(x.status) + '</span>';
+    }).join(" ");
+    return '<div class="bz-card"><div class="bz-eyebrow">СОЗИДАЕМЫЙ БАЗИС · v' + esc(b.version) + ' · ' + esc(b.origin) + '</div><h2>' + esc(b.name) + '</h2><p>' + esc(b.purpose || "Без описания.") + '</p>' +
+      '<div class="bz-facts"><div class="bz-fact"><b>' + esc(b.status) + '</b><span>статус</span></div><div class="bz-fact"><b>' + (b.coverage.ratio == null ? "—" : Math.round(b.coverage.ratio * 100) + "%") + '</b><span>покрытие критериев</span></div><div class="bz-fact"><b>' + (b.ensemble.counts.inside || 0) + '</b><span>внутри</span></div><div class="bz-fact"><b>' + (b.ensemble.counts.boundary || 0) + '</b><span>граница</span></div><div class="bz-fact"><b>' + (b.ensemble.counts.outside || 0) + '</b><span>вне</span></div><div class="bz-fact"><b>' + (b.ensemble.counts.unknown || 0) + '</b><span>неизвестно</span></div></div>' +
+      (rows ? '<div class="bz-table-wrap"><table class="bz-table"><thead><tr><th>Экземпляр</th><th>Позиция</th><th>Критерии</th><th>Чего нет</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="bz-empty">Нет выбранных экземпляров.</div>') +
+      (criteria ? '<div style="margin-top:10px">' + criteria + '</div>' : '') +
+      (b.uncovered.length ? '<div class="bz-t-sub" style="margin-top:8px">Не покрыто: ' + esc(b.uncovered.join(", ")) + '</div>' : '') +
+      (b.novelty && (b.novelty.dims.length || b.novelty.theories.length || b.novelty.patterns.length) ? '<div class="bz-t-sub" style="margin-top:8px">Эмерджентно вне базиса: dims ' + esc(b.novelty.dims.join(", ") || "—") + '; theories ' + b.novelty.theories.length + '; patterns ' + b.novelty.patterns.length + '</div>' : '') +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="bz-mini" data-act="edit-basis" data-id="' + esc(b.id) + '" type="button">Изменить критерии</button><button class="bz-mini" data-act="export-created-basis" data-id="' + esc(b.id) + '" type="button">JSON</button><button class="bz-mini" data-act="delete-basis" data-id="' + esc(b.id) + '" type="button">Удалить</button></div></div>';
+  }
+  function renderPositions() {
+    var p = positionsData();
+    if (!p) return '<div class="bz-empty">Позиционирование не построено. ' + esc(S.positionError || "Нужны позиционированные экземпляры.") + '</div>';
+    var s = p.summary, g = p.general, w = p.weighted, c = p.created, r = p.reality;
+    var dimRows = (g.dimensions || []).map(function (d) {
+      return '<tr><td><b>' + esc(d.id) + '</b></td><td>' + posChip(d.status) + '</td><td>' + (d.max == null ? "—" : Math.round(d.max * 100) + "%") + '</td><td>' + (d.mean == null ? "—" : Math.round(d.mean * 100) + "%") + '</td><td>' + d.unknown + '</td><td class="bz-t-sub">' + esc((d.members || []).join(", ") || "—") + '</td></tr>';
+    }).join("");
+    var axisRows = (w.axes || []).map(function (a) {
+      return '<tr><td><b>' + esc(a.id) + '</b></td><td>' + (a.mean == null ? "—" : a.mean) + '</td><td>' + (a.min == null ? "—" : a.min) + '</td><td>' + (a.max == null ? "—" : a.max) + '</td><td>' + a.known + '</td></tr>';
+    }).join("");
+    var created = (c.bases || []).map(renderCreatedBasis).join("");
+    var unknownRows = (p.unknowns || []).slice(0, 24).map(function (x) { return '<span class="bz-chip">' + esc(x) + '</span>'; }).join(" ");
+    var conflictRows = (p.conflicts || []).slice(0, 12).map(function (x) { return '<span class="bz-chip">' + esc(x.instanceId || x.kind || "conflict") + '</span>'; }).join(" ");
+    return '<div class="bz-card"><div class="bz-eyebrow">ПОЗИЦИОНИРОВАНИЕ АНСАМБЛЯ · ОБЩИЙ И СОЗИДАЕМЫЕ БАЗИСЫ</div><h2>Позиции</h2><p>Ансамбль позиционируется одновременно в общем базисе, во взвешенном базисе из восьми осей и в каждом созидаемом базисе. Внутри, граница, вне, блокировка и неизвестность — разные состояния; они не сворачиваются в один балл.</p>' +
+      '<div class="bz-facts"><div class="bz-fact"><b>' + esc(s.status) + '</b><span>статус</span></div><div class="bz-fact"><b>' + s.general.covered + '/' + s.general.total + '</b><span>измерений общего базиса</span></div><div class="bz-fact"><b>' + s.weighted.axes + '/' + s.weighted.total + '</b><span>осей взвешенного</span></div><div class="bz-fact"><b>' + s.created.total + '</b><span>созидаемых базисов</span></div><div class="bz-fact"><b>' + s.unknowns + '</b><span>неизвестных</span></div><div class="bz-fact"><b>' + s.conflicts + '</b><span>конфликтов</span></div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="bz-btn bz-btn-accent" data-act="create-basis" type="button">Создать базис из текущего отбора</button><button class="bz-btn" data-act="export-positions" type="button">Позиции JSON</button><button class="bz-btn" data-act="export-positions-md" type="button">Позиции Markdown</button><button class="bz-btn" data-act="export-created-bases" type="button">Созидаемые базисы JSON</button></div></div>' +
+      '<div class="bz-grid2" style="margin-top:12px"><div class="bz-card"><h2>Общий базис · 10 измерений</h2><div class="bz-table-wrap"><table class="bz-table"><thead><tr><th>ID</th><th>Статус</th><th>Max</th><th>Mean</th><th>Unknown</th><th>Кто покрывает</th></tr></thead><tbody>' + (dimRows || '<tr><td colspan="6">Нет данных.</td></tr>') + '</tbody></table></div><div class="bz-t-sub" style="margin-top:8px">Теорий достижимо: ' + g.coverage.theories.reachable + '/' + g.coverage.theories.total + '; паттернов: ' + g.coverage.patterns.matched + '/' + g.coverage.patterns.total + '.</div></div>' +
+      '<div class="bz-card"><h2>Взвешенный базис · 8 осей</h2><div class="bz-table-wrap"><table class="bz-table"><thead><tr><th>Ось</th><th>Mean</th><th>Min</th><th>Max</th><th>N</th></tr></thead><tbody>' + (axisRows || '<tr><td colspan="5">Нет оценок.</td></tr>') + '</tbody></table></div><div class="bz-t-sub" style="margin-top:8px">Свёртка запрещена: каждая ось остаётся отдельной.</div></div></div>' +
+      '<div class="bz-card" style="margin-top:12px"><h2>Реальность</h2><p>Контекст, утверждения, доказательства и связи — отдельный слой позиционирования, не замена базису.</p><div class="bz-facts"><div class="bz-fact"><b>' + r.coverage.context.covered + '/' + r.coverage.context.total + '</b><span>контекст</span></div><div class="bz-fact"><b>' + r.counts.assertions + '</b><span>утверждений</span></div><div class="bz-fact"><b>' + r.counts.evidence + '</b><span>доказательств</span></div><div class="bz-fact"><b>' + r.counts.verified + '</b><span>verified</span></div><div class="bz-fact"><b>' + r.counts.relations + '</b><span>связей</span></div><div class="bz-fact"><b>' + r.counts.contradictions + '</b><span>противоречий</span></div></div><div class="bz-t-sub" style="margin-top:8px">Статус: ' + esc(r.status) + '. Unknowns: ' + esc((r.unknowns || []).join(", ") || "—") + '.</div></div>' +
+      '<div class="bz-card" style="margin-top:12px"><h2>Созидаемые базисы</h2><p>Базис — это именованное и версионированное определение, а не просто текущий отбор. Критерии можно менять; каждый вариант получает новую версию и дайджест.</p>' + (created || '<div class="bz-empty">Ни одного созидаемого базиса. Создайте его из текущего отбора.</div>') + '</div>' +
+      '<div class="bz-card" style="margin-top:12px"><h2>Неизвестное и конфликты</h2><div class="bz-listline"><span>Unknowns</span><b>' + s.unknowns + '</b></div><div style="margin-top:6px">' + (unknownRows || '<span class="bz-t-sub">Нет явных неизвестных.</span>') + '</div><div class="bz-listline" style="margin-top:10px"><span>Conflicts</span><b>' + s.conflicts + '</b></div><div style="margin-top:6px">' + (conflictRows || '<span class="bz-t-sub">Конфликтов между базисами нет.</span>') + '</div></div>';
+  }
   function renderEnsemble() {
     if (!D) return '<div class="bz-empty">Модуль ансамбля не загружен.</div>';
     var r = D.ensemble(S.basket, { now: now(), aggregate: aggData() });
@@ -731,7 +782,7 @@
     var e = eprpData();
     $("#reality-count").textContent = (e.assertions || []).length;
     $$("#reality-tabs .bz-tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.realityTab === S.realityTab ? "true" : "false"); });
-    var html = S.realityTab === "assertions" ? renderAssertions() : S.realityTab === "evidence" ? renderEvidence() : S.realityTab === "relations" ? renderRelations() : S.realityTab === "lenses" ? renderLenses() : S.realityTab === "ensemble" ? renderEnsemble() : S.realityTab === "readiness" ? renderReadiness() : S.realityTab === "discovery" ? renderDiscovery() : S.realityTab === "twin" ? renderTwin() : S.realityTab === "topology" ? renderTopology() : renderContext();
+    var html = S.realityTab === "assertions" ? renderAssertions() : S.realityTab === "evidence" ? renderEvidence() : S.realityTab === "relations" ? renderRelations() : S.realityTab === "lenses" ? renderLenses() : S.realityTab === "positions" ? renderPositions() : S.realityTab === "ensemble" ? renderEnsemble() : S.realityTab === "readiness" ? renderReadiness() : S.realityTab === "discovery" ? renderDiscovery() : S.realityTab === "twin" ? renderTwin() : S.realityTab === "topology" ? renderTopology() : renderContext();
     $("#reality-content").innerHTML = html;
   }
 
@@ -959,6 +1010,68 @@
         $("#ev-local").addEventListener("click", function () { var r = EX.importLocalEvidence(S.basket, inst.id, { now: now() }); if (!r.ok) { toast(r.message || r.code, "error"); return; } closeModal(); refresh(); toast("Доказательство принято."); });
       });
   }
+  function csv(v) { return String(v || "").split(/[,\n;]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function critLine(list, field) { return (list || []).map(function (x) { if (field === "ports") return [x.symbol || x.id, x.unit || "", x.direction || ""].filter(Boolean).join("|"); if (field === "scores") return (x.axis || x.id) + (x.min != null ? ">=" + x.min : "") + (x.max != null ? "<=" + x.max : ""); return x.id || x.symbol || ""; }).join(", "); }
+  function openBasisModal(basisId) {
+    if (!PZ) { toast("Модуль позиционирования не загружен.", "error"); return; }
+    var existing = basisId ? C.findCreatedBasis(S.basket, basisId) : null;
+    var selected = C.selectEnsemble(S.basket, {}).selected || [];
+    var base = existing;
+    if (!base) {
+      if (!selected.length) { toast("Сначала выберите экземпляры в корзине.", "error"); return; }
+      var d = PZ.derive(S.basket, selected, { now: now() });
+      if (!d.ok) { toast(d.message || d.code, "error"); return; }
+      base = d.basis;
+    }
+    var def = base.definition || {};
+    var statuses = C.STATES.map(function (s) { return '<label class="bz-check"><input type="checkbox" data-basis-status="' + esc(s) + '"' + ((def.statuses || []).indexOf(s) >= 0 ? " checked" : "") + '/> <span>' + esc(s) + '</span></label>'; }).join("");
+    var mrs = C.MR.map(function (m) { return '<option value="' + esc(m) + '"' + (def.minMR === m ? " selected" : "") + '>' + esc(m) + '</option>'; }).join("");
+    openModal('<div class="bz-eyebrow">СОЗИДАЕМЫЙ БАЗИС · ' + (existing ? "ВЕРСИЯ " + esc(existing.version) : "НОВЫЙ") + '</div><h2>' + esc(existing ? existing.name : "Базис из текущего отбора") + '</h2><p>Критерии задают, что значит «внутри базиса». Теории, паттерны и контекст по умолчанию необязательны: они описывают аппарат, а не членство. Изменение критериев создаёт новую версию.</p>' +
+      '<label class="bz-label" for="basis-name">Название</label><input class="bz-input" id="basis-name" value="' + esc(base.name || "") + '"/>' +
+      '<label class="bz-label" for="basis-purpose">Назначение</label><textarea class="bz-textarea" id="basis-purpose" style="min-height:54px">' + esc(base.purpose || "") + '</textarea>' +
+      '<div class="bz-grid2" style="gap:10px"><div><label class="bz-label" for="basis-dims">Измерения · через запятую</label><input class="bz-input" id="basis-dims" value="' + esc(critLine(def.dimensions)) + '" placeholder="D1, D2, D5"/></div><div><label class="bz-label" for="basis-minmr">Минимальный MR</label><select class="bz-select" id="basis-minmr" style="width:100%">' + mrs + '</select></div></div>' +
+      '<div class="bz-grid2" style="gap:10px"><div><label class="bz-label" for="basis-theories">Теории · необязательные</label><input class="bz-input" id="basis-theories" value="' + esc(critLine(def.theories)) + '" placeholder="T-..."/></div><div><label class="bz-label" for="basis-patterns">Паттерны · необязательные</label><input class="bz-input" id="basis-patterns" value="' + esc(critLine(def.patterns)) + '" placeholder="P-..."/></div></div>' +
+      '<label class="bz-label" for="basis-features">Признаки · обязательные, через запятую</label><input class="bz-input" id="basis-features" value="' + esc(critLine(def.features)) + '"/>' +
+      '<label class="bz-label" for="basis-context">Контекст · необязательные виды</label><input class="bz-input" id="basis-context" value="' + esc(critLine(def.contextKinds)) + '" placeholder="departments, assets"/>' +
+      '<label class="bz-label" for="basis-ports">Порты · symbol|unit|direction, через запятую</label><input class="bz-input" id="basis-ports" value="' + esc(critLine(def.ports, "ports")) + '"/>' +
+      '<label class="bz-label" for="basis-scores">Оценки · ось>=n или ось<=n, через запятую</label><input class="bz-input" id="basis-scores" value="' + esc(critLine(def.scores, "scores")) + '" placeholder="importance>=4, dataCompleteness<=2"/>' +
+      '<div class="bz-label" style="margin-top:8px">Статусы, которые входят в базис</div><div style="display:flex;gap:10px;flex-wrap:wrap">' + statuses + '</div>' +
+      '<div class="bz-t-sub" style="margin-top:8px">Сид: ' + esc((base.seed && base.seed.instanceIds || []).join(", ") || "—") + '. Сид фиксирует происхождение; критерии можно менять.</div>' +
+      '<div class="bz-modal-actions"><button class="bz-btn" data-close="1" type="button">Отмена</button><button class="bz-btn bz-btn-accent" id="basis-save" type="button">' + (existing ? "Сохранить версию" : "Создать базис") + '</button></div>',
+      function () {
+        $("#basis-save").addEventListener("click", function () {
+          var name = $("#basis-name").value.trim();
+          if (!name) { toast("Название обязательно.", "error"); return; }
+          var statuses = $$("[data-basis-status]").filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.basisStatus; });
+          var ports = csv($("#basis-ports").value).map(function (x) { var p = x.split("|"); return { symbol: p[0] || "", unit: p[1] || "", direction: p[2] || "", required: true }; });
+          var scores = csv($("#basis-scores").value).map(function (x) {
+            var m = x.match(/^([A-Za-z]+)\s*(>=|<=)?\s*([0-9.]+)?$/);
+            if (!m) return null;
+            return { axis: m[1], min: m[2] === ">=" && m[3] ? Number(m[3]) : null, max: m[2] === "<=" && m[3] ? Number(m[3]) : null, required: true };
+          }).filter(Boolean);
+          var definition = {
+            dimensions: csv($("#basis-dims").value).map(function (id) { return { id: id, threshold: 0.3, required: true }; }),
+            theories: csv($("#basis-theories").value).map(function (id) { return { id: id, required: false }; }),
+            patterns: csv($("#basis-patterns").value).map(function (id) { return { id: id, required: false }; }),
+            features: csv($("#basis-features").value).map(function (id) { return { id: id, required: true }; }),
+            contextKinds: csv($("#basis-context").value).map(function (id) { return { id: id, required: false }; }),
+            ports: ports, scores: scores, minMR: $("#basis-minmr").value,
+            statuses: statuses.length ? statuses : ["in-basket"]
+          };
+          if (existing) {
+            var ur = C.updateCreatedBasis(S.basket, existing.id, { name: name, purpose: $("#basis-purpose").value.trim(), definition: definition }, { now: now(), actor: "engineer" });
+            if (!ur.ok) { toast(ur.message || ur.code, "error"); return; }
+            closeModal(); refresh(); toast("Базис обновлён: версия " + ur.basis.version + ".");
+          } else {
+            var nr = PZ.newBasis({ name: name, purpose: $("#basis-purpose").value.trim(), seed: { instanceIds: selected }, definition: definition, origin: "engineer", now: now() });
+            if (!nr.ok) { toast(nr.message || nr.code, "error"); return; }
+            var ar = C.addCreatedBasis(S.basket, nr.basis, { now: now(), actor: "engineer" });
+            if (!ar.ok) { toast(ar.message || ar.code, "error"); return; }
+            closeModal(); refresh(); toast("Базис создан: " + nr.basis.id + ".");
+          }
+        });
+      });
+  }
   function confirmDialog(msg, cb) {
     openModal('<div class="bz-eyebrow">ПОДТВЕРЖДЕНИЕ</div><h2>Вы уверены?</h2><p>' + esc(msg) + '</p><div class="bz-modal-actions"><button class="bz-btn" data-close="1" type="button">Отмена</button><button class="bz-btn bz-btn-danger" id="confirm-ok" type="button">Да</button></div>',
       function () { $("#confirm-ok").addEventListener("click", function () { closeModal(); cb(); }); });
@@ -970,6 +1083,9 @@
     if (kind === "portfolio") { EX.exportPortfolio(S.basket); return; }
     if (kind === "aggregate") { var ar = EX.exportAggregate(S.basket); if (!ar.ok) toast(ar.message || ar.code, "error"); return; }
     if (kind === "aggregate-md") { var am = EX.exportAggregateMarkdown(S.basket); if (!am.ok) toast(am.message || am.code, "error"); return; }
+    if (kind === "positions") { var ep = EX.exportPositions(S.basket); if (!ep.ok) toast(ep.message || ep.code, "error"); return; }
+    if (kind === "positions-md") { var epm = EX.exportPositionsMarkdown(S.basket); if (!epm.ok) toast(epm.message || epm.code, "error"); return; }
+    if (kind === "created-bases") { var ecb = EX.exportCreatedBases(S.basket); if (!ecb.ok) toast(ecb.message || ecb.code, "error"); return; }
     var inst = S.selected ? findInst(S.selected) : null;
     if (!inst) { toast("Выберите экземпляр.", "error"); return; }
     if (kind === "brief") EX.exportBrief(S.basket, inst);
@@ -1063,6 +1179,13 @@
       if (a === "export-twin-md") { var etm = EX.exportTwinMarkdown(S.basket); if (!etm.ok) toast(etm.message || etm.code || "Не удалось экспортировать Markdown.", "error"); return; }
       if (a === "export-weights") { var ew = EX.exportWeights(S.basket); if (!ew.ok) toast(ew.message || ew.code || "Не удалось экспортировать веса.", "error"); return; }
       if (a === "export-composition") { var ec = EX.exportComposition(S.basket); if (!ec.ok) toast(ec.message || ec.code || "Не удалось экспортировать композицию.", "error"); return; }
+      if (a === "create-basis") { openBasisModal(null); return; }
+      if (a === "edit-basis") { openBasisModal(act.dataset.id); return; }
+      if (a === "delete-basis") { var bid = act.dataset.id; confirmDialog("Удалить созидаемый базис " + bid + "?", function () { var dr = C.removeCreatedBasis(S.basket, bid, { now: now(), actor: "engineer" }); if (!dr.ok) { toast(dr.message || dr.code, "error"); return; } refresh(); toast("Базис удалён."); }); return; }
+      if (a === "export-created-basis") { var eob = EX.exportCreatedBasis(S.basket, act.dataset.id); if (!eob.ok) toast(eob.message || eob.code, "error"); return; }
+      if (a === "export-positions") { var eop = EX.exportPositions(S.basket); if (!eop.ok) toast(eop.message || eop.code, "error"); return; }
+      if (a === "export-positions-md") { var eopm = EX.exportPositionsMarkdown(S.basket); if (!eopm.ok) toast(eopm.message || eopm.code, "error"); return; }
+      if (a === "export-created-bases") { var eob2 = EX.exportCreatedBases(S.basket); if (!eob2.ok) toast(eob2.message || eob2.code, "error"); return; }
       if (a === "score-modal" && cur) { openScoreModal(cur); return; }
       if (a === "save-summary" && cur) {
         var sr = C.updateInstance(S.basket, cur.id, {

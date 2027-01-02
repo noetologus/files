@@ -1,7 +1,7 @@
 # ТЗ · «ДаБазис» — онтологическая корзина проблем предприятия
 
-**Версия:** 1.1 · **Дата:** 2027-01-02 · **Статус:** реализовано (v1.0–v1.2) + агрегатный слой
-**Схемы:** `u3ve.basis/1.0`, `u3ve.basis.instance/1.0`, `u3ve.basis.brief/1.0`, `u3ve.basis.evidence/1.0`, `u3ve.basis.aggregate/1.0`
+**Версия:** 1.2 · **Дата:** 2027-01-02 · **Статус:** реализовано (v1.0–v1.5) + агрегатный и позиционный слои
+**Схемы:** `u3ve.basis/1.0`, `u3ve.basis.instance/1.0`, `u3ve.basis.brief/1.0`, `u3ve.basis.evidence/1.0`, `u3ve.basis.aggregate/1.0`, `u3ve.basis.created/1.0`, `u3ve.eprp.positioning/1.0`
 **Совместимость:** `dual-basis.registry/0.2`, `ope.record/0.1`, `u3ve.handoff/2.0`, `u3ve.solver.report/1.0`
 **Связанные документы:** `TZ_BASIS_AGGREGATE_V1.md`, `audits/07_BASIS_BASKET_ANALYSIS.md`, `ДаБазис.docx`, `Atlas_ontologicheskie_instrumenty_v03.docx`
 
@@ -876,6 +876,24 @@ MR-3  — MR-2 + G-EVID pass (modelRef + certificate verified)
 Полное ТЗ: `TZ_BASIS_AGGREGATE_V1.md`.
 
 ---
+
+## 21. Позиционирование ансамбля в созидаемых базисах (v1.5)
+
+Корзина больше не ограничивается одним «текущим отбором». Инженер может
+создать несколько именованных созидаемых базисов. Каждый базис — это
+версионированное определение с seed и критериями, а не просто набор галочек.
+
+- `basket.bases[]` хранит `u3ve.basis.created/1.0`;
+- `u3ve.eprp.positioning/1.0` показывает ансамбль одновременно в общем
+  базисе, взвешенном базисе и каждом созидаемом базисе;
+- `inside`, `boundary`, `outside`, `blocked`, `unknown` — разные состояния;
+- `unknown` не равно нулю; отсутствие OPE-позиции не считается «вне»;
+- изменение критериев создаёт новую версию и дайджест;
+- кросс-базисные совпадения и конфликты сохраняются раздельно;
+- позиция экспортируется в Атлас, Twin и bundle, но не заменяет сертификат.
+
+Полный контракт: `TZ_BASIS_POSITIONS_V1.md`. Гейт: `node tools/basis-check.js`;
+тесты: `node tests/test_basis.mjs`.
 
 ## Приложение A. Матрица гейтов × МР
 

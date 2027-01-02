@@ -27,6 +27,7 @@ const files = [
   "assets/basis/basis-ope.js",
   "assets/basis/basis-atlas.js",
   "assets/basis/basis-positioning.js",
+  "assets/basis/basis-positions.js",
   "assets/basis/basis-store.js",
   "assets/basis/basis-export.js",
   "assets/basis/basis-aggregate.js",
@@ -44,12 +45,13 @@ const files = [
   "assets/basis/registry-data.js",
   "assets/basis/catalog-data.js",
   "assets/basis/fallback-nodes.js",
-  "TZ_BASIS_BASKET_V1.md"
+  "TZ_BASIS_BASKET_V1.md",
+  "TZ_BASIS_POSITIONS_V1.md"
 ];
 for (const f of files) ok(fs.existsSync(path.join(ROOT, f)), f + " exists");
 
 const html = read("basis.html");
-for (const s of ["basis-core.js", "basis-general.js", "basis-weights.js", "basis-units.js", "basis-ope.js", "basis-atlas.js", "basis-positioning.js", "basis-store.js", "basis-export.js", "basis-aggregate.js", "basis-discovery.js", "basis-composition.js", "basis-twin.js", "basis-demo.js", "basis-ui.js"]) {
+for (const s of ["basis-core.js", "basis-general.js", "basis-weights.js", "basis-units.js", "basis-ope.js", "basis-atlas.js", "basis-positioning.js", "basis-positions.js", "basis-store.js", "basis-export.js", "basis-aggregate.js", "basis-discovery.js", "basis-composition.js", "basis-twin.js", "basis-demo.js", "basis-ui.js"]) {
   ok(html.includes(s), "basis.html loads " + s);
 }
 ok(/id="view-aggregate"/.test(html), "basis.html has the aggregate view");
@@ -71,7 +73,7 @@ ok(/data-act="disc-decide"/.test(ui), "frontier candidates have explicit decisio
 ok(/import-eprp-atlas/.test(ui), "EPRP can be imported back from Atlas");
 ok(/EPRP_HANDOFF_SCHEMA/.test(ui), "file import accepts EPRP handoff");
 
-for (const f of ["assets/basis/basis-core.js", "assets/basis/basis-general.js", "assets/basis/basis-weights.js", "assets/basis/basis-units.js", "assets/basis/basis-ope.js", "assets/basis/basis-atlas.js", "assets/basis/basis-positioning.js", "assets/basis/basis-store.js", "assets/basis/basis-export.js", "assets/basis/basis-aggregate.js", "assets/basis/basis-discovery.js", "assets/basis/basis-composition.js", "assets/basis/basis-twin.js", "assets/basis/basis-demo.js", "assets/basis/basis-ui.js", "assets/atlas/atlas-portfolio.js"]) {
+for (const f of ["assets/basis/basis-core.js", "assets/basis/basis-general.js", "assets/basis/basis-weights.js", "assets/basis/basis-units.js", "assets/basis/basis-ope.js", "assets/basis/basis-atlas.js", "assets/basis/basis-positioning.js", "assets/basis/basis-positions.js", "assets/basis/basis-store.js", "assets/basis/basis-export.js", "assets/basis/basis-aggregate.js", "assets/basis/basis-discovery.js", "assets/basis/basis-composition.js", "assets/basis/basis-twin.js", "assets/basis/basis-demo.js", "assets/basis/basis-ui.js", "assets/atlas/atlas-portfolio.js"]) {
   const src = read(f);
   ok(!/\beval\s*\(/.test(src), f + " has no eval");
   ok(!/new\s+Function\s*\(/.test(src), f + " has no new Function");
@@ -91,6 +93,7 @@ const topology = read("assets/basis/basis-topology.js");
 const bundle = read("assets/basis/basis-bundle.js");
 const assembly = read("assets/basis/basis-assembly.js");
 const twin = read("assets/basis/basis-twin.js");
+const positions = read("assets/basis/basis-positions.js");
 ok(/SCHEMA\s*=\s*"u3ve\.basis\.general\/1\.0"/.test(general), "general basis owns u3ve.basis.general/1.0");
 ok(/SCHEMA\s*=\s*"u3ve\.basis\.weights\/1\.0"/.test(weights), "weights own u3ve.basis.weights/1.0");
 ok(/SCHEMA\s*=\s*"u3ve\.basis\.composition\/1\.0"/.test(composition), "composition owns u3ve.basis.composition/1.0");
@@ -124,8 +127,24 @@ ok(/not-built/.test(standBundle) && !/\beval\s*\(/.test(standBundle), "Stand int
 ok(/saveEvidence/.test(standBundle) && /evidenceFor/.test(standBundle), "Stand stores Solver evidence");
 ok(/return-to-stand/.test(solverUi) && /return-to-stand/.test(read("assets/domain/handoff.js")), "Solver returns evidence to Stand");
 ok(/validateTwin/.test(read("assets/atlas/atlas-portfolio.js")), "Atlas receives the firm twin");
+ok(/validatePositions/.test(read("assets/atlas/atlas-portfolio.js")) && /positionsPanel/.test(read("assets/atlas/atlas-portfolio.js")), "Atlas receives the positioning contract");
+ok(/u3ve\.atlas\.positions/.test(read("assets/basis/basis-export.js")), "basis sends positions to Atlas");
 ok(/sendTwinToAtlas/.test(read("assets/basis/basis-export.js")), "basis sends the twin to Atlas");
 ok(/candidate-model/.test(composition), "composition marks candidate models, not proofs");
+ok(/SCHEMA\s*=\s*"u3ve\.eprp\.positioning\/1\.0"/.test(positions), "positions own u3ve.eprp.positioning/1.0");
+ok(/BASIS_SCHEMA\s*=\s*"u3ve\.basis\.created\/1\.0"/.test(positions), "created bases own u3ve.basis.created/1.0");
+ok(/P\.derive\s*=\s*function/.test(positions), "positions derive a created basis from an ensemble");
+ok(/P\.position\s*=\s*function/.test(positions), "positions expose the composite view");
+ok(/collapse:\s*false/.test(read("assets/basis/basis-weights.js")) && !/score\s*=\s*/.test(positions), "positioning never creates a scalar score");
+ok(/unknown/.test(positions) && /blocked/.test(positions), "positioning keeps unknown and blocked distinct");
+ok(/definition\.scores|d\.scores/.test(positions) && /contextRef/.test(positions), "positioning can test score bands and EPRP context");
+ok(/trace:\s*\{/.test(positions), "positioning keeps node and requirement trace");
+ok(/basis-positions\.js/.test(html), "basis.html loads the positioning contract");
+ok(/data-reality-tab="positions"/.test(html), "basis.html exposes the positions tab");
+ok(/data-act="create-basis"/.test(ui), "UI creates a named created basis");
+ok(/data-act="edit-basis"/.test(ui), "UI edits created-basis criteria");
+ok(/export-positions/.test(ui) && /export-created-bases/.test(ui), "UI exports positions and created bases");
+ok(/positioning/.test(bundle) && /positioning/.test(twin), "bundle and twin carry positioning provenance");
 ok(/basis-twin\.js/.test(html), "basis.html loads the twin");
 ok(/data-reality-tab="twin"/.test(html), "basis.html exposes the twin tab");
 ok(/SCHEMA\s*=\s*"u3ve\.basis\.units\/1\.0"/.test(units), "units owns u3ve.basis.units/1.0");

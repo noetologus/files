@@ -24,7 +24,7 @@
 
   B.build = function (basket, opts) {
     opts = opts || {};
-    var TP = U.BasisTopology, CD = U.BasisCandidate;
+    var TP = U.BasisTopology, CD = U.BasisCandidate, PZ = U.BasisPositions;
     if (!basket || !TP || !CD) return fail("E-BUNDLE", "Нужны BasisTopology и BasisCandidate");
     var topologyR = opts.topology ? (opts.topology.topology ? opts.topology : { ok: true, topology: opts.topology }) : TP.build(basket, opts);
     if (!topologyR.ok) return topologyR;
@@ -32,6 +32,8 @@
     var candidatesR = opts.candidates ? (opts.candidates.candidates ? opts.candidates : { ok: true, candidates: opts.candidates }) : CD.build(basket, opts);
     if (!candidatesR.ok) return candidatesR;
     var candidates = candidatesR.candidates;
+    var positioningR = opts.positioning ? (opts.positioning.position ? opts.positioning : { ok: true, position: opts.positioning }) : (PZ ? PZ.position(basket, { now: opts.now, topology: topology }) : null);
+    var positioning = positioningR && positioningR.ok ? positioningR.position : null;
     var byId = Object.create(null);
     (candidates.candidates || []).forEach(function (c) { byId[c.id] = c; });
     var models = (topology.models || []).map(function (m) {
@@ -85,6 +87,7 @@
       conflicts: clone(topology.conflicts),
       gaps: clone(topology.gaps),
       plan: clone(topology.plan),
+      positioning: positioning ? { schema: positioning.schema, digest: positioning.digest, summary: PZ.summary(positioning), created: positioning.created.bases.map(function (b) { return { id: b.id, name: b.name, version: b.version, status: b.status, coverage: b.coverage.ratio }; }) } : null,
       provenance: {
         topology: topology.digest,
         candidates: candidates.digest,
@@ -101,6 +104,7 @@
     var errors = [];
     if (!bundle || typeof bundle !== "object") return { ok: false, errors: ["bundle is not an object"] };
     if (bundle.schema !== B.SCHEMA) errors.push("schema must be " + B.SCHEMA);
+    if (bundle.positioning && bundle.positioning.schema !== "u3ve.eprp.positioning/1.0") errors.push("positioning schema is invalid");
     if (!bundle.policy || bundle.policy.schema !== B.POLICY_SCHEMA) errors.push("policy is missing");
     if (!bundle.identity || !str(bundle.identity.id)) errors.push("identity.id is required");
     ["models", "interfaces", "edges", "hierarchy", "portfolio", "groups", "standaloneModels", "unmodeled", "conflicts", "gaps"].forEach(function (k) {
