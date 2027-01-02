@@ -386,10 +386,10 @@
     },
     {
       "artifacts": [],
-      "bytes": 58947,
+      "bytes": 62870,
       "pages": [],
       "path": "assets/basis/basis-core.js",
-      "sha256": "b579556e10363f82bd58ee73a84bf2211e669a1e0b96b6ae565be0031829e115"
+      "sha256": "f6b1b95064f6b2b79ebeb24805a4d5bd240d553098ae996e27bcf34b40b39101"
     },
     {
       "artifacts": [],
@@ -421,10 +421,10 @@
     },
     {
       "artifacts": [],
-      "bytes": 74194,
+      "bytes": 74723,
       "pages": [],
       "path": "assets/basis/basis-ui.js",
-      "sha256": "24463776f184c8f2aa6dd475ac15c74a4b680670a493654543e53bda19743ca1"
+      "sha256": "2de2f363183e12ab0f2c539b72dcf2a6110531f8ad6018f57dcaa3750e5af9e7"
     },
     {
       "artifacts": [],

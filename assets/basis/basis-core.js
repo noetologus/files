@@ -668,6 +668,75 @@
     };
   };
 
+  C.importPortfolio = function (basket, portfolio, opts) {
+    opts = opts || {};
+    if (!portfolio || portfolio.schema !== C.PORTFOLIO_SCHEMA) return fail("E-SCHEMA", "Ожидается " + C.PORTFOLIO_SCHEMA);
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    var items = Array.isArray(portfolio.items) ? portfolio.items : [];
+    if (!items.length) return fail("E-SCHEMA", "Портфель не содержит items");
+    var idx = opts.catalogIndex || {};
+    var added = [], skipped = [], warnings = [], idMap = {};
+    var reqMap = {};
+    (basket.requirements || []).forEach(function (r) { reqMap[r.id] = r; });
+    (portfolio.requirements || []).forEach(function (r) {
+      if (!r || !r.id) return;
+      if (!reqMap[r.id]) {
+        reqMap[r.id] = C.newRequirement({ id: r.id, text: r.text, source: r.source, owner: r.owner, priority: r.priority, status: r.status, now: opts.now });
+        reqMap[r.id].instanceIds = [];
+        basket.requirements.push(reqMap[r.id]);
+      }
+    });
+    items.forEach(function (item) {
+      item = item || {};
+      var nodeId = str(item.nodeId || (item.canonical && item.canonical.nodeId));
+      if (!nodeId) { skipped.push({ id: str(item.instanceId), code: "E-SCHEMA" }); return; }
+      if ((basket.instances || []).some(function (x) { return x.canonical.nodeId === nodeId; })) {
+        skipped.push({ id: str(item.instanceId), nodeId: nodeId, code: "E-DUP-NODE" });
+        return;
+      }
+      var node = idx[nodeId] || { i: nodeId, l: item.title || nodeId, b: item.block || "", y: item.layer || "", t: item.type || "", tags: item.tags || [] };
+      var inst = C.newInstance(node, {
+        id: item.instanceId, title: item.title, statement: item.statement,
+        status: item.status || "in-basket", now: opts.now
+      });
+      C.AXES.forEach(function (a) {
+        var v = item.scores && item.scores[a];
+        if (v == null) return;
+        var r = C.setScore(inst, a, v, "imported: " + str(portfolio.id || "atlas.portfolio"), opts.now, basket.policy);
+        if (!r.ok) warnings.push({ instanceId: inst.id, axis: a, code: r.code, message: r.message });
+      });
+      inst.owner = str(item.owner || "");
+      inst.comment = str(item.comment || "");
+      inst.ports = (item.ports || []).map(function (p) { return C.newPort(p); });
+      inst.requirements = (item.requirements || []).filter(function (id) { return !!reqMap[id]; });
+      var add = C.addInstance(basket, inst, { now: opts.now, actor: opts.actor || "atlas.portfolio" });
+      if (!add.ok) { skipped.push({ id: str(item.instanceId), nodeId: nodeId, code: add.code }); return; }
+      idMap[str(item.instanceId)] = add.instance.id;
+      added.push(add.instance.id);
+      inst.requirements.forEach(function (id) {
+        var r = reqMap[id];
+        if (r && (r.instanceIds || []).indexOf(add.instance.id) < 0) r.instanceIds.push(add.instance.id);
+      });
+    });
+    (portfolio.rejections || []).forEach(function (r) {
+      if (!r || !r.id) return;
+      if ((basket.rejections || []).some(function (x) { return x.id === r.id; })) return;
+      var copy = clone(r);
+      copy.fromInstanceId = idMap[copy.fromInstanceId] || copy.fromInstanceId;
+      basket.rejections.push(copy);
+    });
+    (portfolio.edges || []).forEach(function (e) {
+      var copy = clone(e);
+      copy.from = idMap[copy.from] || copy.from;
+      copy.to = idMap[copy.to] || copy.to;
+      var key = JSON.stringify(copy);
+      if (!(basket.edges || []).some(function (x) { return JSON.stringify(x) === key; })) basket.edges.push(copy);
+    });
+    basket.updatedAt = iso(opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor || "atlas.portfolio", action: "import-portfolio", target: str(portfolio.id), detail: added.length + " added, " + skipped.length + " skipped" });
+    return ok({ added: added, skipped: skipped, warnings: warnings });
+  };
+
   C.exportBrief = function (basket, inst) {
     var pos = inst.positioning || {};
     var questions = pos.questions && pos.questions.questions || [];

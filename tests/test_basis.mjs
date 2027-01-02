@@ -232,6 +232,31 @@ test("portfolio carries rejections and requirements", () => {
   assert.equal(p.rejections.length, demo.basket.rejections.length);
   assert.equal(p.requirements.length, demo.basket.requirements.length);
 });
+test("portfolio import adds nodes, requirements and rejections", () => {
+  const p = C.exportPortfolio(demo.basket);
+  const target = C.newBasket({ id: "import-test", title: "Import", org: "Org", now: NOW });
+  const r = C.importPortfolio(target, p, { catalogIndex: A.index(catalogData.nodes), now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(r.added.length, p.items.length);
+  assert.equal(target.instances.length, p.items.length);
+  assert.equal(target.requirements.length, p.requirements.length);
+  assert.equal(target.rejections.length, p.rejections.length);
+  assert.equal(target.instances[0].scores.importance.value, p.items[0].scores.importance);
+});
+test("portfolio import skips an already present node", () => {
+  const p = C.exportPortfolio(demo.basket);
+  const target = C.newBasket({ id: "import-test-2", title: "Import", org: "Org", now: NOW });
+  assert.equal(C.importPortfolio(target, p, { now: NOW }).ok, true);
+  const again = C.importPortfolio(target, p, { now: NOW });
+  assert.equal(again.ok, true);
+  assert.equal(again.added.length, 0);
+  assert.equal(again.skipped.length, p.items.length);
+});
+test("portfolio import rejects a foreign schema and a sealed basis", () => {
+  const target = C.newBasket({ id: "import-test-3", title: "Import", org: "Org", now: NOW });
+  assert.equal(C.importPortfolio(target, { schema: "other/1.0", items: [] }, { now: NOW }).code, "E-SCHEMA");
+  assert.equal(C.importPortfolio(sealed.basket, C.exportPortfolio(demo.basket), { now: NOW }).code, "E-SEALED");
+});
 test("storage round-trip preserves digest", () => {
   const st = ST.create({ storage: memStorage(), now: () => NOW });
   assert.equal(st.save(sealed.basket).ok, true);

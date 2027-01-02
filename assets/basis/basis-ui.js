@@ -639,7 +639,20 @@
     $("#bz-lang").addEventListener("change", function (e) { setLang(e.target.value); });
     $("#file-import").addEventListener("change", function (e) {
       var f = e.target.files && e.target.files[0]; if (!f) return;
-      EX.readFile(f, function (r) { if (!r.ok) { toast(r.message, "error"); return; } var imp = S.store.importText(r.text); if (!imp.ok) { toast(imp.message || imp.code, "error"); return; } S.basket = imp.basket; S.selected = activeInstances()[0] ? activeInstances()[0].id : null; refresh(); toast("Базис импортирован."); });
+      EX.readFile(f, function (r) {
+        if (!r.ok) { toast(r.message, "error"); return; }
+        var parsed = null; try { parsed = JSON.parse(r.text); } catch (e) {}
+        if (parsed && parsed.schema === C.PORTFOLIO_SCHEMA) {
+          var pi = C.importPortfolio(S.basket, parsed, { catalogIndex: S.index, now: now() });
+          if (!pi.ok) { toast(pi.message || pi.code, "error"); return; }
+          refresh();
+          toast("Портфель импортирован: +" + pi.added.length + ", пропущено " + pi.skipped.length + ".");
+          return;
+        }
+        var imp = S.store.importText(r.text);
+        if (!imp.ok) { toast(imp.message || imp.code, "error"); return; }
+        S.basket = imp.basket; S.selected = activeInstances()[0] ? activeInstances()[0].id : null; refresh(); toast("Базис импортирован.");
+      });
       e.target.value = "";
     });
     $("#file-evidence").addEventListener("change", function (e) {
