@@ -21,6 +21,7 @@ const files = [
   "basis.html",
   "assets/basis/basis.css",
   "assets/basis/basis-core.js",
+  "assets/basis/basis-units.js",
   "assets/basis/basis-ope.js",
   "assets/basis/basis-atlas.js",
   "assets/basis/basis-positioning.js",
@@ -30,6 +31,7 @@ const files = [
   "assets/basis/basis-discovery.js",
   "assets/basis/basis-demo.js",
   "assets/atlas/atlas-portfolio.js",
+  "TZ_BASIS_V2.md",
   "assets/atlas-portfolio.css",
   "atlas.html",
   "assets/basis/basis-ui.js",
@@ -41,7 +43,7 @@ const files = [
 for (const f of files) ok(fs.existsSync(path.join(ROOT, f)), f + " exists");
 
 const html = read("basis.html");
-for (const s of ["basis-core.js", "basis-ope.js", "basis-atlas.js", "basis-positioning.js", "basis-store.js", "basis-export.js", "basis-aggregate.js", "basis-discovery.js", "basis-demo.js", "basis-ui.js"]) {
+for (const s of ["basis-core.js", "basis-units.js", "basis-ope.js", "basis-atlas.js", "basis-positioning.js", "basis-store.js", "basis-export.js", "basis-aggregate.js", "basis-discovery.js", "basis-demo.js", "basis-ui.js"]) {
   ok(html.includes(s), "basis.html loads " + s);
 }
 ok(/id="view-aggregate"/.test(html), "basis.html has the aggregate view");
@@ -59,7 +61,7 @@ ok(/data-act="disc-decide"/.test(ui), "frontier candidates have explicit decisio
 ok(/import-eprp-atlas/.test(ui), "EPRP can be imported back from Atlas");
 ok(/EPRP_HANDOFF_SCHEMA/.test(ui), "file import accepts EPRP handoff");
 
-for (const f of ["assets/basis/basis-core.js", "assets/basis/basis-ope.js", "assets/basis/basis-atlas.js", "assets/basis/basis-positioning.js", "assets/basis/basis-store.js", "assets/basis/basis-export.js", "assets/basis/basis-aggregate.js", "assets/basis/basis-discovery.js", "assets/basis/basis-demo.js", "assets/basis/basis-ui.js", "assets/atlas/atlas-portfolio.js"]) {
+for (const f of ["assets/basis/basis-core.js", "assets/basis/basis-units.js", "assets/basis/basis-ope.js", "assets/basis/basis-atlas.js", "assets/basis/basis-positioning.js", "assets/basis/basis-store.js", "assets/basis/basis-export.js", "assets/basis/basis-aggregate.js", "assets/basis/basis-discovery.js", "assets/basis/basis-demo.js", "assets/basis/basis-ui.js", "assets/atlas/atlas-portfolio.js"]) {
   const src = read(f);
   ok(!/\beval\s*\(/.test(src), f + " has no eval");
   ok(!/new\s+Function\s*\(/.test(src), f + " has no new Function");
@@ -67,9 +69,13 @@ for (const f of ["assets/basis/basis-core.js", "assets/basis/basis-ope.js", "ass
 }
 
 const core = read("assets/basis/basis-core.js");
+const units = read("assets/basis/basis-units.js");
 const exportJs = read("assets/basis/basis-export.js");
 const atlasPortfolio = read("assets/atlas/atlas-portfolio.js");
 ok(/SCHEMA\s*=\s*"u3ve\.basis\/1\.0"/.test(core), "core owns u3ve.basis/1.0");
+ok(/SCHEMA\s*=\s*"u3ve\.basis\.units\/1\.0"/.test(units), "units owns u3ve.basis.units/1.0");
+ok(/enrichRecord/.test(units), "units adapter enriches OPE records");
+ok(!/localStorage|document\.|window\./.test(units), "units module has no DOM or storage");
 ok(/INSTANCE_SCHEMA\s*=\s*"u3ve\.basis\.instance\/1\.0"/.test(core), "core owns u3ve.basis.instance/1.0");
 ok(/PORTFOLIO_SCHEMA\s*=\s*"atlas\.portfolio\/1\.0"/.test(core), "core owns atlas.portfolio/1.0");
 ok(/BRIEF_SCHEMA\s*=\s*"u3ve\.basis\.brief\/1\.0"/.test(core), "core owns u3ve.basis.brief/1.0");

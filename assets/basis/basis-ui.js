@@ -306,6 +306,8 @@
     if (!p) return '<div class="bz-empty">Позиция не построена. <button class="bz-btn" data-act="reposition" type="button">Построить</button></div>';
     var dims = p.signature.dims || {};
     var dimHtml = '<div class="bz-grid3">' + Object.keys(dims).map(function (k) { return '<div class="bz-fact"><b>' + (dims[k] == null ? "—" : Math.round(dims[k] * 100) / 100) + '</b><span>' + esc(k) + '</span></div>'; }).join("") + '</div>';
+    var ue = inst.unitEvidence;
+    var unitHtml = ue ? '<div class="bz-listline" style="margin-top:8px"><span>Единицы из формул</span><b>' + esc(ue.filled) + ' / ' + esc((ue.filled || 0) + (ue.skipped || 0)) + '</b></div>' : '';
     var patterns = (p.alignment.patterns || []).filter(function (x) { return x.status !== "EXCLUDED"; }).slice(0, 8).map(function (x) { return '<div class="bz-theory"><b>' + esc(x.id) + '</b><span>' + esc(x.status) + ' · ' + esc(x.score) + '</span></div>'; }).join("");
     var theories = (p.alignment.theories || []).filter(function (x) { return x.status !== "INCOMPATIBLE"; }).slice(0, 8).map(function (x) { return '<div class="bz-theory"><b>' + esc(x.id) + '</b><span>' + esc(x.status) + ' · ' + esc(x.score) + '</span></div>'; }).join("");
     var ddd = (p.ddd.objects || []).map(function (o) {
@@ -317,7 +319,7 @@
       return '<div class="bz-question"><b>P' + esc(q.priority) + '</b> ' + esc(q.text) + '<div style="margin-top:4px"><button class="bz-mini" data-act="gap-accept" data-key="' + esc(key) + '" data-on="' + (dec ? "1" : "0") + '">' + (dec ? "принято" : "принять") + '</button></div></div>';
     }).join("");
     var diag = (p.diagnostics || []).map(function (d) { return '<div class="bz-question"><b>' + esc(d.rule || d.code) + '</b> ' + esc(d.msg) + '</div>'; }).join("");
-    return '<div class="bz-section"><h3>Позиция · ' + esc(p.status) + '</h3><div class="bz-grid3"><div class="bz-fact"><b>' + esc(p.signature.klir == null ? "—" : p.signature.klir) + '</b><span>Клир</span></div><div class="bz-fact"><b>' + esc(p.signature.time || "—") + '</b><span>время</span></div><div class="bz-fact"><b>' + esc(p.questions.count) + '</b><span>вопросов</span></div></div><div style="margin-top:10px">' + dimHtml + '</div></div>' +
+    return '<div class="bz-section"><h3>Позиция · ' + esc(p.status) + '</h3><div class="bz-grid3"><div class="bz-fact"><b>' + esc(p.signature.klir == null ? "—" : p.signature.klir) + '</b><span>Клир</span></div><div class="bz-fact"><b>' + esc(p.signature.time || "—") + '</b><span>время</span></div><div class="bz-fact"><b>' + esc(p.questions.count) + '</b><span>вопросов</span></div></div><div style="margin-top:10px">' + dimHtml + '</div>' + unitHtml + '</div>' +
       '<div class="bz-section"><h3>Паттерны</h3>' + (patterns || '<div class="bz-empty">—</div>') + '</div>' +
       '<div class="bz-section"><h3>Теории</h3>' + (theories || '<div class="bz-empty">—</div>') + '</div>' +
       (ddd ? '<div class="bz-section"><h3>Противоречия</h3>' + ddd + '</div>' : '') +

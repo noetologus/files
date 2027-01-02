@@ -100,6 +100,7 @@
       var res = A.positionNode(node, reg);
       if (res.ok) {
         inst.record = res.record;
+        inst.unitEvidence = res.units ? { schema: res.units.schema, filled: res.units.filled, skipped: res.units.skipped } : null;
         var th = pickTheory(res.positioning);
         if (th && inst.record.confirmations && inst.record.confirmations.assumptions) {
           inst.record.confirmations.assumptions[th] = true;

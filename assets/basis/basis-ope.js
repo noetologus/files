@@ -81,8 +81,9 @@
     var n = A.normalizeNode(node);
     try {
       var rec = OPE.fromAtlasNode(n);
+      var units = U.BasisUnits ? U.BasisUnits.enrichRecord(rec, n) : null;
       var pos = OPE.position(rec, r);
-      return { ok: true, record: rec, positioning: A.compact(pos), raw: pos };
+      return { ok: true, record: rec, positioning: A.compact(pos), units: units, raw: pos };
     } catch (e) {
       return fail("E-OPE", "OPE failed: " + str(e && e.message || e));
     }
@@ -93,7 +94,8 @@
     if (!res.ok) return res;
     inst.record = res.record;
     inst.positioning = res.positioning;
-    return { ok: true, record: res.record, positioning: res.positioning };
+    inst.unitEvidence = res.units ? { schema: res.units.schema, filled: res.units.filled, skipped: res.units.skipped } : null;
+    return { ok: true, record: res.record, positioning: res.positioning, units: res.units };
   };
 
   A.positionInstance = function (inst, catalog, reg) {

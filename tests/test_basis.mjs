@@ -15,6 +15,7 @@ for (const file of [
   "assets/basis/catalog-data.js",
   "assets/basis/fallback-nodes.js",
   "assets/basis/basis-core.js",
+  "assets/basis/basis-units.js",
   "assets/basis/basis-ope.js",
   "assets/basis/basis-atlas.js",
   "assets/basis/basis-store.js",
@@ -29,6 +30,7 @@ for (const file of [
 }
 
 const C = globalThis.U3VE.BasisCore;
+const UN = globalThis.U3VE.BasisUnits;
 const O = globalThis.U3VE.BasisOPE;
 const A = globalThis.U3VE.BasisAtlas;
 const ST = globalThis.U3VE.BasisStore;
@@ -125,11 +127,61 @@ test("OPE positions a real node", () => {
   assert.ok(r.positioning.questions.count > 0);
 });
 
+console.log("basis: units");
+
+test("explicit units are parsed with boundaries", () => {
+  assert.deepEqual(UN.parse("Тяговые подстанции и баланс 15 kV AC").units.map((u) => u.unit), ["kV"]);
+  assert.deepEqual(UN.parse("Тариф €/MWh и доля 10 %").units.map((u) => u.unit), ["EUR/MWh", "%"]);
+});
+test("unit parser does not turn letters into units", () => {
+  assert.deepEqual(UN.parse("AC and DC are not units").units, []);
+  assert.deepEqual(UN.parse("P_i = V_i sum").units, []);
+});
+test("formula unit uses an exact symbol cue", () => {
+  assert.equal(UN.unitForFormula({ title: "Мощность подстанции и доля рекуперации", tex: "P_{\\mathrm{sub}}(t)=..." }).unit, "MW");
+  assert.equal(UN.unitForFormula({ title: "Энергия тяги и возврат при торможении", tex: "E_{\\mathrm{tract}}=..." }).unit, "MWh");
+  assert.equal(UN.unitForFormula({ title: "Формула цены баланса", tex: "p^{imb}_t=..." }).unit, "EUR/MWh");
+  assert.equal(UN.unitForFormula({ title: "Индексы надёжности и недоставленная энергия", tex: "\\mathrm{SAIDI}=..." }).unit, "h");
+  assert.equal(UN.unitForFormula({ title: "Неизвестная величина", tex: "x=y+1" }), null);
+});
+test("enrichRecord fills only evidenced units", () => {
+  const rec = { states: [
+    { id: "s1", scale: "numeric", unit: null, src: "atlas:math" },
+    { id: "s2", scale: "numeric", unit: null, src: "atlas:math" },
+    { id: "s3", scale: "numeric", unit: null, src: "atlas:math" }
+  ], norms: [], unknowns: [{ what: "переменные и единицы величин формул" }] };
+  const node = { math: [
+    { title: "Мощность подстанции", tex: "P_{\\mathrm{sub}}=..." },
+    { title: "Энергия тяги", tex: "E_{\\mathrm{tract}}=..." },
+    { title: "Неизвестная величина", tex: "x=y+1" }
+  ] };
+  const r = UN.enrichRecord(rec, node);
+  assert.equal(r.ok, true);
+  assert.equal(r.filled, 2);
+  assert.equal(r.skipped, 1);
+  assert.equal(rec.states[0].unit, "MW");
+  assert.equal(rec.states[1].unit, "MWh");
+  assert.equal(rec.states[2].unit, null);
+  assert.equal(rec.unitEvidence.schema, UN.SCHEMA);
+});
+test("OPE positioning carries unit evidence", () => {
+  const node = catalogData.nodes.find((n) => n.i === "NC1015");
+  const r = O.positionNode(node, REG);
+  assert.equal(r.ok, true);
+  assert.ok(r.units && r.units.filled > 0, "at least one explicit unit");
+  assert.ok(r.record.states.some((s) => s.unit), "record has a unit");
+});
+
 console.log("basis: demo basket");
 
 const demo = DM.build(catalogData.nodes, REG, { now: NOW });
 test("demo builds three instances", () => assert.equal(demo.basket.instances.length, 3));
 test("demo instances reach MR-2", () => assert.deepEqual(demo.basket.instances.map((i) => i.gates.mr), ["MR-2", "MR-2", "MR-2"]));
+test("demo carries unit evidence without invention", () => {
+  const e = demo.basket.instances[0].unitEvidence;
+  assert.equal(e.schema, UN.SCHEMA);
+  assert.ok(e.filled >= 0 && e.skipped >= 0);
+});
 test("demo basket is sealable", () => assert.equal(demo.evaluation.sealable, true));
 test("demo closes 24 neighbours", () => assert.equal(demo.evaluation.analytics.closure.discovered, 24));
 test("demo has nine rejections", () => assert.equal(demo.basket.rejections.length, 9));
