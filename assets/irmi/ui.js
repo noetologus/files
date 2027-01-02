@@ -86,15 +86,39 @@
     host.appendChild(table(dims, ["dimension", "mean level", "empty nodes"]));
     if (a.layers && a.layers.length) host.appendChild(table(a.layers.map(function (x) { return [x.layer, String(x.nodes), String(x.mean.D5), String(x.mean.D6)]; }), ["layer", "nodes", "D5 mean", "D6 mean"]));
   }
+  function renderComposition(pf) {
+    var host = $("irmi-composition"); if (!host) return; clear(host);
+    var PS = U.ProblemSpace || {};
+    if (!PS.Ports || !PS.Category) { host.appendChild(el("p", "problem-note", "Ports/category modules are not loaded.")); return; }
+    if (!pf) { host.appendChild(el("p", "problem-note", "Демонстрационный портфель не загружен.")); return; }
+    var p = PS.Ports.fromPortfolio(pf, { byId: {} });
+    var c = PS.Category.fromPortfolio(pf, { byId: {} });
+    host.appendChild(el("div", "problem-eyebrow", "05 · Ports & category · " + pf.title));
+    var h = el("div", "problem-row");
+    h.appendChild(chip("ports " + p.assembly.status, p.assembly.status === "COMPLETE" ? "good" : "hot"));
+    h.appendChild(chip("objects " + c.check.objects)); h.appendChild(chip("morphisms " + c.check.morphisms));
+    h.appendChild(chip("laws " + (c.check.ok ? "OK" : "FAIL"), c.check.ok ? "good" : "bad"));
+    host.appendChild(h);
+    host.appendChild(el("p", "problem-note", "Порт: direction + domain + kind + unit + scope + cardinality. Морфизм — только подтверждённая структурная связь; причинность требует отдельного сертификата."));
+    host.appendChild(table(p.components.slice(0, 8).map(function (x) { return [x.id, String(x.ports.length), String(x.diagnostics.length)]; }), ["component", "ports", "errors"]));
+    if (p.assembly.unresolved.length) host.appendChild(table(p.assembly.unresolved.slice(0, 8).map(function (x) { return [x.code, x.locus, x.message]; }), ["code", "locus", "message"]));
+    var objs = c.category.objects.slice(0, 2);
+    if (objs.length === 2) {
+      var po = PS.Category.pushout(objs[0], objs[1]);
+      host.appendChild(el("p", "problem-note", "Pushout: " + po.status + " · universal " + (po.universal ? "да" : "не доказано") + " · портов " + po.ports.length + " · конфликтов " + po.conflicts.length));
+    }
+    host.appendChild(el("p", "problem-note", "Это presentation-only слой: он не строит модель и не выбирает теорию."));
+  }
   function start() {
     var status = $("irmi-status");
     Promise.all([
       fetch("data/irmi/demo.json?v=1").then(function (r) { if (!r.ok) throw new Error("demo " + r.status); return r.json(); }),
       fetch("data/irmi/reality-demo.json?v=2").then(function (r) { if (!r.ok) return null; return r.json(); }),
-      fetch("data/irmi/atlas-audit.json?v=2").then(function (r) { if (!r.ok) return null; return r.json(); })
+      fetch("data/irmi/atlas-audit.json?v=2").then(function (r) { if (!r.ok) return null; return r.json(); }),
+      fetch("data/atlas/problem-demo-portfolio.json?v=1").then(function (r) { if (!r.ok) return null; return r.json(); })
     ]).then(function (all) {
-      var d = all[0]; state.demo = d; state.current = d.scenarios[0] || null; renderList(); renderDetail(); renderReality(all[1]); renderAtlasAudit(all[2]);
-      if (status) status.textContent = d.scenarios.length + " сценариев · Reality Basis · read-only";
+      var d = all[0]; state.demo = d; state.current = d.scenarios[0] || null; renderList(); renderDetail(); renderReality(all[1]); renderAtlasAudit(all[2]); renderComposition(all[3]);
+      if (status) status.textContent = d.scenarios.length + " сценариев · Reality Basis · ports · read-only";
     }).catch(function (e) { if (status) status.textContent = "ошибка: " + e.message; var h = $("irmi-detail"); if (h) { clear(h); h.appendChild(el("p", "problem-note", "Не удалось загрузить IRMI demo: " + e.message)); } });
   }
   IRMI.UI = { start: start, state: state };

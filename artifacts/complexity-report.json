@@ -2,9 +2,16 @@
   "schema": "u3ve.complexity/1.1",
   "maxComplexity": 15,
   "maxLines": 80,
-  "count": 400,
+  "count": 457,
   "vendorSkipped": 3,
   "top": [
+    {
+      "file": "assets/problem/pocs.js",
+      "line": 242,
+      "name": "inferredCoordinates",
+      "complexity": 111,
+      "lines": 119
+    },
     {
       "file": "assets/engine/runtime-sim.js",
       "line": 213,
@@ -132,6 +139,13 @@
       "lines": 91
     },
     {
+      "file": "assets/problem/pfsae.js",
+      "line": 53,
+      "name": "buildSignature",
+      "complexity": 54,
+      "lines": 53
+    },
+    {
       "file": "assets/presentation.js",
       "line": 80,
       "name": "resolve",
@@ -165,20 +179,6 @@
       "name": "fromSeriesObject",
       "complexity": 52,
       "lines": 29
-    },
-    {
-      "file": "assets/render/scene3d.js",
-      "line": 63,
-      "name": "(anonymous)",
-      "complexity": 51,
-      "lines": 95
-    },
-    {
-      "file": "assets/synth/large-import.js",
-      "line": 327,
-      "name": "read",
-      "complexity": 50,
-      "lines": 87
     }
   ]
 }

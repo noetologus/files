@@ -1,22 +1,22 @@
 {
  "schema": "u3ve.lint/1.0",
- "at": "2026-12-31T23:53:12.348Z",
+ "at": "2027-01-02T09:18:53.687Z",
  "checks": [
   {
    "id": "ARCH-01",
    "file": "arch-deps.js",
    "rc": 0,
    "status": "PASS",
-   "detail": "ARCH DEPS PASSED · 180 modules, 3 internal edge(s)",
-   "durationMs": 925
+   "detail": "ARCH DEPS PASSED · 211 modules, 3 internal edge(s)",
+   "durationMs": 1187
   },
   {
    "id": "ARCH-02",
    "file": "arch-cycles.js",
    "rc": 0,
    "status": "PASS",
-   "detail": "ARCH CYCLES PASSED · 180 modules, 0 cycle(s)",
-   "durationMs": 912
+   "detail": "ARCH CYCLES PASSED · 211 modules, 0 cycle(s)",
+   "durationMs": 1030
   },
   {
    "id": "CODE-04",
@@ -24,15 +24,15 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECRET SCAN PASSED · no token-shaped secrets in shipped files",
-   "durationMs": 74
+   "durationMs": 68
   },
   {
    "id": "CODE-05",
    "file": "complexity.js",
    "rc": 0,
    "status": "PASS",
-   "detail": "COMPLEXITY REPORT · 400 warning(s) · artifacts/complexity-report.json",
-   "durationMs": 1207
+   "detail": "COMPLEXITY REPORT · 457 warning(s) · artifacts/complexity-report.json",
+   "durationMs": 1095
   },
   {
    "id": "MOD-04",
@@ -40,7 +40,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "LOC BUDGET PASSED",
-   "durationMs": 33
+   "durationMs": 31
   },
   {
    "id": "SEC-HTML",
@@ -48,7 +48,7 @@
    "rc": 0,
    "status": "PASS",
    "detail": "SECURITY CHECK PASSED · 0 reviewable warning(s)",
-   "durationMs": 369
+   "durationMs": 275
   },
   {
    "id": "UI-03",
@@ -56,23 +56,23 @@
    "rc": 0,
    "status": "PASS",
    "detail": "UI-BINDING CHECK PASSED · 15 checks",
-   "durationMs": 314
+   "durationMs": 303
   },
   {
    "id": "UI-04",
    "file": "keyboard-nav.js",
-   "rc": 0,
-   "status": "PASS",
-   "detail": "KEYBOARD-NAV PASSED · 11 page(s), tablists keyboard-reachable",
-   "durationMs": 131
+   "rc": 1,
+   "status": "FAIL",
+   "detail": "KEYBOARD-NAV FAILED · 16 violation(s)",
+   "durationMs": 192
   },
   {
    "id": "UI-05",
    "file": "focus-management.js",
    "rc": 0,
    "status": "PASS",
-   "detail": "FOCUS-MANAGEMENT PASSED · 11 page(s), dialogs trap and return focus",
-   "durationMs": 114
+   "detail": "FOCUS-MANAGEMENT PASSED · 14 page(s), dialogs trap and return focus",
+   "durationMs": 166
   },
   {
    "id": "L4-01",
@@ -80,8 +80,8 @@
    "rc": 0,
    "status": "PASS",
    "detail": "CERTIFICATE REPLAY PASSED · identical verdicts on two machines · artifacts/certificate-replay.json",
-   "durationMs": 539
+   "durationMs": 429
   }
  ],
- "failed": 0
+ "failed": 1
 }

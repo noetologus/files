@@ -51,3 +51,24 @@ Atlas, PRB, POCS, UFKB, FTP contracts, existing solver algorithms, existing hand
 - Fixed `assets/mathesis/causal.js`: unknown polarity is `0`, not `+1`; negated
   sentences stay unsigned unless explicitly warranted.
 - Strengthened the TZ: `IRMI_P0.2_TZ.md`.
+
+## P0.3 — typed ports and category layer
+
+- Added `assets/problem/ports.js`: Nexus port discipline for problem/model
+  interfaces (`direction`, `domain`, `kind`, `role`, `unit`, `scope`,
+  `cardinality`, provenance); refuses direction/domain/unit/bus/cycle/
+  cardinality violations; returns `unresolved`.
+- Added `assets/problem/category.js`: free category `C_P`, formal category
+  `D_F`, checked functor, natural transformations, candidate pushout/pullback,
+  monoid checks on interfaces.
+- `problem.html`: added `Порты` and `Категории` tabs; `assets/problem/ui.js`
+  renders assembly status, connections, buses, unresolved ledger, category laws,
+  partial functor and pushout candidate.
+- `irmi.html`: added read-only `#irmi-composition` section; page title moved to
+  P0.3.
+- Added `tests/test_ports_category.js` (13 checks); registered `poee-ports` in
+  `tools/gates.sh`.
+- Added `IRMI_P0.3_TZ.md`, `ADR_019_CATEGORY_PORTS.md`; extended
+  `IRMI_ARCHITECTURE.md` and `AGENTS.md`.
+- `tools/package.py` ships the new docs; `irmi.html` registered in interface,
+  theme and standalone reference lists.

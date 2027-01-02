@@ -551,3 +551,11 @@ Markdown-отчёт содержит раздел `9.1. PRB × UFKB` с явно
 - Гиперрёбра, временные срезы и доказательные claims — следующий слой.
 - Полный Atlas 61 010 узлов не загружается в демо; демо использует срез 2 274.
 - Композиция моделей не выполняет численное согласование переменных и единиц.
+
+## P0.3 extension — category of alignments
+
+The dual basis is not only a pair of tables. It has a composition layer:
+`C_P` (problem instances with ports) → `D_F` (formal theories/ModelSpecs) with
+a functor, natural transformations and candidate colimits. A formal passport is
+an object; compatibility is not automatically a morphism. See
+`IRMI_P0.3_TZ.md` and `ADR_019_CATEGORY_PORTS.md`.

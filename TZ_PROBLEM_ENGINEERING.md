@@ -632,3 +632,26 @@ Space (PBS)**: конкретным базисом предприятия, в к
 - UI: вкладка **POCS-базис**, предпросмотр в паспорте, редактор на экземпляре.
 - Приёмка: `node tools/poee-check.js` — 145 проверок; полный гейт
   `bash tools/gates.sh --fast`. Подробное ТЗ: `TZ_POCS.md`.
+
+## P0.3 priority: category theory and typed ports
+
+Category theory is not a decorative passport in this repository. It is the
+composition discipline for the basket:
+
+- **objects** are problem instances with typed port interfaces;
+- **morphisms** are confirmed structural refinements, not causal guesses;
+- **functor** `F: C_P -> D_F` is the only accepted alignment between the
+  problem category and the formal-theory category; a missing morphism image is
+  `PARTIAL_FUNCTOR`, not a silent success;
+- **natural transformations** compare two formalizations and must satisfy the
+  naturality squares;
+- **pushout/pullback** are candidate gluing operations (`universal:false`) until
+  a universal witness is checked;
+- **monoidal interface composition** is checked only for unit/associativity on
+  the declared interfaces.
+
+The typed-port layer (`assets/problem/ports.js`) supplies the interface
+semantics: direction, domain, kind, role, unit, scope and cardinality. Category
+objects are not built from labels; they are built from these interfaces. The
+full specification is `IRMI_P0.3_TZ.md`; the decision record is
+`ADR_019_CATEGORY_PORTS.md`.

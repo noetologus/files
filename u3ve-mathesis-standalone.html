@@ -8996,7 +8996,6 @@ if (rel.mechanism === "constraint") return -1;
 if (!rel.warrant && /(^|\s)(не|not|no)\s+\S/i.test(String(rel.sentence || ""))) return 0;
 if (rel.polarity > 0) return 1;
 if (rel.polarity < 0) return -1;
-return 0;
 }
 function roleOf(cls) {
 if (!cls) return "entity";

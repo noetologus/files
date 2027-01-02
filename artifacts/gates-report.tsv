@@ -1,4 +1,4 @@
-lint-all	PASS	0	LINT REPORT · 10 checks, 0 blocking failure(s) · artifacts/lint-report.json
+lint-all	FAIL	1	LINT REPORT · 10 checks, 1 blocking failure(s) · artifacts/lint-report.json
 v31-constructor	PASS	0	PASS test_v31_constructor · 0 failure(s)
 v32-semantic	PASS	0	PASS test_v32_semantic · 0 failure(s)
 v32-adequacy	PASS	0	PASS test_v32_adequacy · 0 failure(s)
@@ -8,25 +8,25 @@ v32-tabs	PASS	0	PASS test_v32_tabs · 0 failure(s)
 v32.5-contracts	PASS	0	V32.5 CONTRACTS PASSED
 v32.6-contracts	PASS	0	V32.6 CONTRACTS PASSED
 atlas-node	PASS	0	ATLAS NODE CONTRACTS PASSED
-complexity-ratchet	PASS	0	COMPLEXITY REPORT · 400 warning(s) · artifacts/complexity-report.json
-complexity-owned	PASS	0	COMPLEXITY RATCHET PASSED · owned 400 ≤ baseline 400 (vendor skipped 3, changed files 32, new debt 0)
-dist-parity	PASS	0	DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 13022d8c26eb
+complexity-ratchet	PASS	0	COMPLEXITY REPORT · 457 warning(s) · artifacts/complexity-report.json
+complexity-owned	FAIL	1	COMPLEXITY RATCHET FAILED · owned code grew
+dist-parity	FAIL	1	[FAIL] DIST-STALE · dist/ does not exist — run python3 tools/deploy-site.py --dest dist --force
 error-codes	PASS	0	ERROR CODE GATE PASSED · 15 codes documented and raised · no gaps in H-01…H-15 · test sentinels outside the vocabulary: H-99
-uncovered-module	PASS	0	UNCOVERED MODULE GATE PASSED · 177/177 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/migrate.js, assets/reactive.js, assets/semantic.js
-perf-budget	PASS	0	PERF BUDGET GATE PASSED · 17 pages within ceiling · heaviest synthesis.html 3653.1 KiB raw / 915.8 KiB gzip
+uncovered-module	PASS	0	UNCOVERED MODULE GATE PASSED · 208/208 modules reachable · 20 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/migrate.js, assets/reactive.js, assets/semantic.js
+perf-budget	FAIL	1	PERF BUDGET GATE FAILED · 3 page(s) over ceiling
 v32-llm-bindings	PASS	0	PASS test_v32_llm_bindings · 0 failure(s)
 semantic-purity	PASS	0	SEMANTIC PURITY PASSED · CAL gates are pure
 cal-coverage	PASS	0	CAL COVERAGE PASSED · every CAL gate is tested and fixtured
 component-coverage	PASS	0	COMPONENT COVERAGE PASSED · 13 ontology types placed/materialized, isolated detection on 13/13 · artifacts/component-coverage.json
-v32-cal	PASS	0	8 passed in 0.31s
+v32-cal	FAIL	1	ModuleNotFoundError: No module named 'pytest'
 dead-button	PASS	0	DEAD BUTTON PASSED · every declared action has a handler
 adapter-contract	PASS	0	17/17 checks passed
 ssot	PASS	0	SSOT CHECK PASSED · journal is the only writer
 tab-integrity	PASS	0	TAB INTEGRITY PASSED
 op-coverage	PASS	0	OP COVERAGE PASSED · every op kind has UI and test
-version-parity	PASS	0	VERSION PARITY PASSED · 32.6.0 (release v32)
+version-parity	FAIL	1	VERSION PARITY FAILED
 coverage	PASS	0	COVERAGE GATE PASSED · artifacts/coverage.json
-build-manifest	PASS	0	BUILD MANIFEST CHECK PASSED · 846 files · 32.6.0
+build-manifest	FAIL	1	BUILD MANIFEST CHECK FAILED · 3 problem(s)
 lint	PASS	0	LINT PASSED · syntax, JSON, HTML refs, CSS, i18n, versions, code execution
 v21-tests	PASS	0	125 passed, 0 failed
 module-coverage	PASS	0	PASS · module coverage test · 10 uncovered modules exercised
@@ -37,10 +37,10 @@ solver-v293	PASS	0	22 passed, 0 failed
 llm-contract	PASS	0	48/48 checks passed
 llm-transport	PASS	0	43/43 checks passed
 llm-v297	PASS	0	42/42 checks passed
-large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 201 ms
-audit-static	PASS	0	STATIC AUDIT PASSED · 101 warning(s) recorded for the audit
-interface	PASS	0	INTERFACE CHECK PASSED · 15 pages, 284 anchors/aria/label refs, tag stacks balanced
-asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 211 files carry a content-hash ?v=
+large-import	PASS	0	[OK] streaming read: 26.3 MB file -> 3 equations in 181 ms
+audit-static	PASS	0	STATIC AUDIT PASSED · 96 warning(s) recorded for the audit
+interface	PASS	0	INTERFACE CHECK PASSED · 17 pages, 305 anchors/aria/label refs, tag stacks balanced
+asset-versions	PASS	0	ASSET VERSION CHECK PASSED · 246 files carry a content-hash ?v=
 security	PASS	0	SECURITY CHECK PASSED · 0 reviewable warning(s)
 smoke	PASS	0	ALL CHECKS PASSED
 sim	PASS	0	SIM CHECK PASSED · 6 sim models
@@ -55,21 +55,27 @@ atlas-system	PASS	0	ATLAS-SYSTEM CHECK PASSED · 42 checks, 0 failed
 latex	PASS	0	LATEX CHECK PASSED · 33 checks, 0 failed
 symbolic	PASS	0	SYMBOLIC CHECK PASSED · 57 checks, 0 failed
 propagate	PASS	0	PROPAGATE CHECK PASSED · 18 checks, 0 failed
-problem-lift	PASS	0	PROBLEM-LIFT CHECK PASSED · 21 checks, 0 failed
+problem-lift	PASS	0	PROBLEM-LIFT CHECK PASSED · 20 checks, 0 failed
 ident	PASS	0	IDENT CHECK PASSED · 29 checks, 0 failed
 graph	PASS	0	GRAPH CHECK PASSED · 47 checks, 0 failed
 kernel	PASS	0	KERNEL CHECK PASSED · 31 checks, 0 failed
-mathesis	PASS	0	MATHESIS CHECK PASSED · 77 checks, 0 failed
-anti-fixture	PASS	0	}
+mathesis	PASS	0	MATHESIS CHECK PASSED · 79 checks, 0 failed
+anti-fixture	FAIL	1	}
 tz-acceptance	PASS	0	}
 solver	PASS	0	SOLVER CHECK PASSED · 37 checks, 0 failed
 ui-binding	PASS	0	UI-BINDING CHECK PASSED · 15 checks
 scroll-tex	PASS	0	SCROLL-TEX CHECK PASSED · 15 checks, 0 failed
 gaps	PASS	0	GAPS CHECK PASSED · 22 checks, 0 failed
 coupling	PASS	0	COUPLING CHECK PASSED · 22 checks, 0 failed
-index-sets	PASS	0	INDEX SETS CHECK PASSED · 9 checks
-index-sets-measure	PASS	0	INDEX SETS MEASURE OK · 8 forms, yield reported not promised
-problem	PASS	0	PROBLEM CHECK PASSED · 51 checks
+index-sets	PASS	0	INDEX SETS CHECK PASSED · 9 checks (7 ran without the raw corpus, so their comparison was skipped)
+index-sets-measure	PASS	0	INDEX SETS MEASURE OK · 6 forms, yield reported not promised
+problem	PASS	0	PROBLEM CHECK PASSED · 48 checks, 3 skipped (external corpus)
+poee	PASS	0	poee: 189/189 checks passed
+irmi	PASS	0	IRMI TESTS PASSED · 23 passed, 0 failed
+irmi-reality	PASS	0	IRMI REALITY TESTS PASSED · 16 passed, 0 failed
+poee-ports	PASS	0	POEE PORTS/CATEGORY TESTS PASSED · 13 passed, 0 failed
+ftp	PASS	0	FTP CHECK PASSED · 11 invariants · 40 questions · 6 conditional · 0 strict · MR-2 0/9
+ftp-ui	PASS	0	FTP JS CHECK PASSED · 40 questions · 6 conditional · 0 strict · MR-2 0/9 · UNIT-CONFLICT reproduced
 unify	PASS	0	UNIFY CHECK PASSED · 12 checks, 0 failed
 api-map	PASS	0	API_MAP CHECK PASSED · 130 namespaces · 0 load error(s)
 wb-store	PASS	0	23/23 checks passed
@@ -83,7 +89,7 @@ wb-export	PASS	0	12/12 checks passed
 wb-s1	PASS	0	12/12 checks passed
 wb-m2	PASS	0	18/18 checks passed
 wb-m3	PASS	0	23/23 checks passed
-v301-hardening	PASS	0	V30.1 HARDENING · 11 checks passed
+v301-hardening	FAIL	1	Node.js v24.22.3
 llm-qwen	PASS	0	V30.1 QWEN · 20/20 checks passed
 llm-relay	PASS	0	V30.1 RELAY · 6/6 checks passed
 llm-handoff-v304	PASS	0	V30.4 HANDOFF LLM · 35/35 checks passed
@@ -92,11 +98,11 @@ standalone fresh (synthesis)	PASS	0	[OK] u3ve-synthesis-standalone.html is fresh
 standalone fresh (nexus)	PASS	0	[OK] u3ve-nexus-standalone.html is fresh (1569.2 KiB)
 standalone fresh (solver)	PASS	0	[OK] u3ve-solver-standalone.html is fresh (1023.9 KiB)
 standalone fresh (solver plus)	PASS	0	[OK] u3ve-solver-plus-standalone.html is fresh (6626.9 KiB)
-package manifest + coverage	PASS	0	PACKAGE CHECK PASSED · 180 js modules with sha256, 5 artifacts fresh
-archive completeness	PASS	0	ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete
-deploy tree links	PASS	0	DEPLOY CHECK PASSED
-deploy-check	PASS	0	DEPLOY CHECK PASSED · 430 local references, 17 page(s), manifest complete
-live-parity	PASS	0	LIVE PARITY PASSED · https://math-stand.emd.energy · root↔dist manifest identical · DEPLOY CHECK PASSED · 430 local references, 17 page(s), manifest complete, live parity
-deploy tree fresh	PASS	0	DEPLOY FRESHNESS PASSED · 296 files match a fresh build
+package manifest + coverage	FAIL	1	PACKAGE CHECK FAILED · 1 problem(s)
+archive completeness	FAIL	1	[FAIL] archive-check: no archives found for this tree (expected u3ve-model-stand-v32.zip, u3ve-solver-plus-v32.zip; run python3 tools/package.py)
+deploy tree links	FAIL	1	DEPLOY CHECK FAILED - 19
+deploy-check	FAIL	1	[FAIL] deploy tree not found: /workspace/project/files/dist
+live-parity	FAIL	1	LIVE PARITY FAILED · 2 problem(s) against https://math-stand.emd.energy
+deploy tree fresh	PASS	0	SKIP dist/ is not built
 embed bundle freshness	PASS	0	[OK] u3ve-embed.js is fresh (128109 bytes)
 browser gates	SKIP	0	--fast given, 21 gates not run

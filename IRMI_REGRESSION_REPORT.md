@@ -36,3 +36,25 @@ The IRMI test suite does not depend on pre-existing weak modules. The only pre-e
 touched is `ontology.js`; its change is an additive field copy. If an existing gate fails after
 this change, the failure must be compared against the baseline list in the migration map and
 the gate output, not attributed automatically to IRMI.
+
+## P0.3 regression surface
+
+| File | Change | Regression note |
+|---|---|---|
+| `problem.html` | two tabs + three scripts | existing tabs unchanged |
+| `assets/problem/ui.js` | new renderers + dispatcher branches | list/graph/basis/dual/ftp/lab untouched |
+| `irmi.html` | P0.3 title + composition section | existing P0.1/P0.2 sections unchanged |
+| `assets/irmi/ui.js` | extra fetch and render | demo scenarios and reality audit unchanged |
+| `tools/interface-check.py`, `theme-consistency.py`, `standalone_lib.py` | register `irmi.html` | additive page coverage |
+| `tools/gates.sh` | adds `poee-ports` | no gate removed |
+| `tools/package.py` | ships P0.3 docs | existing DOCS entries preserved |
+
+Reproduce:
+
+```bash
+node tests/test_ports_category.js
+node tests/test_irmi.js
+node tests/test_irmi_reality.js
+node tools/poee-check.js
+bash tools/gates.sh --fast
+```

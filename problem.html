@@ -7,10 +7,10 @@
 <title>U3VE Problem Space — от атласа проблем к портфелю и ТЗ</title>
 <meta name="theme-color" content="#071018"/>
 <meta name="description" content="Problem Ontology Engineering Environment: canonical atlas nodes, enterprise problem instances, typed portfolio graph, ranking, engineering gates and traceability."/>
-<script src="assets/theme-boot.js?v=240"></script>
-<link rel="stylesheet" href="assets/style.css?v=240"/>
-<link rel="stylesheet" href="assets/themes.css?v=240"/>
-<link rel="stylesheet" href="assets/problem/problem.css?v=1"/>
+<script src="assets/theme-boot.js?v=0dd95838b1"></script>
+<link rel="stylesheet" href="assets/style.css?v=7217c23b02"/>
+<link rel="stylesheet" href="assets/themes.css?v=4f9819d445"/>
+<link rel="stylesheet" href="assets/problem/problem.css?v=4a23bd61f0"/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3Cpath d='M16 5v22M5 16h22' stroke='%23ffb15c' stroke-width='1'/%3E%3C/svg%3E"/>
 </head>
 <body class="problem-body">
@@ -115,6 +115,8 @@
         <button class="problem-tab" data-view="basis" role="tab" aria-selected="false">POCS-базис</button>
         <button class="problem-tab" data-view="dual" role="tab" aria-selected="false">PRB × UFKB</button>
         <button class="problem-tab" data-view="ftp" role="tab" aria-selected="false">FTP-реестр</button>
+        <button class="problem-tab" data-view="ports" role="tab" aria-selected="false">Порты</button>
+        <button class="problem-tab" data-view="category" role="tab" aria-selected="false">Категории</button>
       </div>
       <div id="portfolio-view"></div>
     </section>
@@ -134,28 +136,31 @@
 </main>
 <div class="problem-toast" id="problem-toast" role="status" aria-live="polite"></div>
 
-<script src="assets/theme.js?v=240"></script>
-<script src="assets/adapters/storage-local.js?v=240"></script>
-<script src="assets/domain/canonical-json.js?v=240"></script>
-<script src="assets/domain/fnv1a.js?v=240"></script>
-<script src="assets/problem/text.js?v=1"></script>
-<script src="assets/problem/relations.js?v=1"></script>
-<script src="assets/problem/ontology.js?v=1"></script>
-<script src="assets/problem/basis.js?v=1"></script>
-<script src="assets/problem/math-structures.js?v=3"></script>
-<script src="assets/problem/pocs.js?v=3"></script>
-<script src="assets/problem/prb.js?v=1"></script>
-<script src="assets/problem/ufkb.js?v=1"></script>
-<script src="assets/problem/pfsae.js?v=1"></script>
-<script src="assets/problem/ftp.js?v=1"></script>
-<script src="assets/problem/alignment.js?v=1"></script>
-<script src="assets/problem/portfolio.js?v=1"></script>
-<script src="assets/problem/ensemble.js?v=1"></script>
-<script src="assets/problem/gates.js?v=1"></script>
-<script src="assets/problem/export.js?v=1"></script>
-<script src="assets/problem/import.js?v=1"></script>
-<script src="assets/problem/ai.js?v=1"></script>
-<script src="assets/problem/ui.js?v=3"></script>
+<script src="assets/theme.js?v=5ce43b12d7"></script>
+<script src="assets/adapters/storage-local.js?v=10d813a31b"></script>
+<script src="assets/domain/canonical-json.js?v=66462338c9"></script>
+<script src="assets/domain/fnv1a.js?v=c687419226"></script>
+<script src="assets/problem/text.js?v=77eeccf628"></script>
+<script src="assets/problem/relations.js?v=d047f3979d"></script>
+<script src="assets/problem/ontology.js?v=1dfc205ddf"></script>
+<script src="assets/problem/basis.js?v=8a9ff4d9e2"></script>
+<script src="assets/problem/math-structures.js?v=344ae67d64"></script>
+<script src="assets/problem/pocs.js?v=f00539516e"></script>
+<script src="assets/problem/prb.js?v=51a2f4a919"></script>
+<script src="assets/problem/ufkb.js?v=9f88d05daa"></script>
+<script src="assets/irmi/units.js?v=3f100dbecd"></script>
+<script src="assets/problem/pfsae.js?v=b76e4a580a"></script>
+<script src="assets/problem/ports.js?v=c9bbcb381a"></script>
+<script src="assets/problem/category.js?v=1d851acce5"></script>
+<script src="assets/problem/ftp.js?v=5e8474ee91"></script>
+<script src="assets/problem/alignment.js?v=ed74ed03ec"></script>
+<script src="assets/problem/portfolio.js?v=573c40240e"></script>
+<script src="assets/problem/ensemble.js?v=b988f43be1"></script>
+<script src="assets/problem/gates.js?v=b381c4493c"></script>
+<script src="assets/problem/export.js?v=39bc694413"></script>
+<script src="assets/problem/import.js?v=05240a05de"></script>
+<script src="assets/problem/ai.js?v=71f6054c3b"></script>
+<script src="assets/problem/ui.js?v=31c04bec61"></script>
 <script>U3VE.Theme.init(); U3VE.ProblemSpace.UI.start();</script>
 </body>
 </html>

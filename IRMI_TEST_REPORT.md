@@ -68,3 +68,26 @@ and has no network, clock, storage or browser dependency.
 14. counterfactual dimension audit is a sensitivity test, not evidence;
 15. PES ranks reality questions by deterministic value/cost;
 16. batch Atlas audit reports 2 274-node coverage and empty dimensions.
+
+## P0.3 coverage
+
+`node tests/test_ports_category.js` (13 checks):
+
+1. `OUT -> OUT` is refused;
+2. different semantic domains are refused;
+3. units are checked dimensionally; unknown units fail closed;
+4. a bus cannot connect to a bus;
+5. a cycle without feedback is blocked;
+6. a `ONE` input refuses a second source;
+7. a portfolio `CAUSES` relation becomes a typed `CAUSE` connection;
+8. free-category identity/closure/associativity;
+9. missing morphism image gives `PARTIAL_FUNCTOR`;
+10. complete identity functor gives `FUNCTOR`;
+11. naturality failure is reported;
+12. pushout is a candidate and records unit conflicts;
+13. monoid checks only declared interface equations.
+
+`irmi.html` and `problem.html` were exercised in a real browser: the demo
+portfolio renders 10 components / 5 typed connections / 0 unresolved, the
+category tab renders `objects 10`, `morphisms 4`, `laws OK` and
+`PARTIAL_FUNCTOR` with `object map 10/10`, `morphism map 0/4`.

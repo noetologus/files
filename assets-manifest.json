@@ -1,9 +1,9 @@
 {
   "artifacts": [
     {
-      "bytes": 2091778,
+      "bytes": 2091870,
       "path": "u3ve-mathesis-standalone.html",
-      "sha256": "c72c689b5d2661eee11946389c1050b7f78e9da1c1c3334479094bfea7b60bdc"
+      "sha256": "d055b5d072c8a1c3f0cd5c9ed95b4f76a15177a806d1141f6ca55ec7a0135f03"
     },
     {
       "bytes": 3581703,
@@ -91,6 +91,17 @@
     "assets/integration/atlas-node.js",
     "assets/integration/u3ve-bridge.js",
     "assets/integration/u3ve-embed.js",
+    "assets/irmi/contracts.js",
+    "assets/irmi/formal.js",
+    "assets/irmi/guarantees.js",
+    "assets/irmi/lens.js",
+    "assets/irmi/linker.js",
+    "assets/irmi/pes.js",
+    "assets/irmi/reality.js",
+    "assets/irmi/registry.js",
+    "assets/irmi/runner.js",
+    "assets/irmi/ui.js",
+    "assets/irmi/units.js",
     "assets/journal.js",
     "assets/json-repair.js",
     "assets/lib/ast.js",
@@ -127,6 +138,27 @@
     "assets/nexus/ui.js",
     "assets/nexus/units.js",
     "assets/presentation.js",
+    "assets/problem/ai.js",
+    "assets/problem/alignment.js",
+    "assets/problem/basis.js",
+    "assets/problem/category.js",
+    "assets/problem/ensemble.js",
+    "assets/problem/export.js",
+    "assets/problem/ftp.js",
+    "assets/problem/gates.js",
+    "assets/problem/import.js",
+    "assets/problem/math-structures.js",
+    "assets/problem/ontology.js",
+    "assets/problem/pfsae.js",
+    "assets/problem/pocs.js",
+    "assets/problem/portfolio.js",
+    "assets/problem/ports.js",
+    "assets/problem/prb.js",
+    "assets/problem/problem.css",
+    "assets/problem/relations.js",
+    "assets/problem/text.js",
+    "assets/problem/ufkb.js",
+    "assets/problem/ui.js",
     "assets/quality.js",
     "assets/refine.js",
     "assets/render/axis-basis.js",
@@ -252,6 +284,7 @@
       "pages": [
         "index.html",
         "mathesis.html",
+        "problem.html",
         "synthesis.html"
       ],
       "path": "assets/adapters/storage-local.js",
@@ -574,7 +607,9 @@
       "bytes": 2002,
       "pages": [
         "index.html",
+        "irmi.html",
         "mathesis.html",
+        "problem.html",
         "solver.html",
         "synthesis.html",
         "workbench.html"
@@ -616,7 +651,9 @@
       "bytes": 1805,
       "pages": [
         "index.html",
+        "irmi.html",
         "mathesis.html",
+        "problem.html",
         "solver.html",
         "synthesis.html",
         "workbench.html"
@@ -1015,6 +1052,106 @@
     },
     {
       "artifacts": [],
+      "bytes": 13002,
+      "pages": [
+        "irmi.html"
+      ],
+      "path": "assets/irmi/contracts.js",
+      "sha256": "aae1aed0223edfeab0f126d2c37f57c6819e416093d33ba04c9c62b4cf8033a2"
+    },
+    {
+      "artifacts": [],
+      "bytes": 15602,
+      "pages": [
+        "irmi.html"
+      ],
+      "path": "assets/irmi/formal.js",
+      "sha256": "d58d516bc1301b1e1957cc731a32534f0a8b689a1f78f58bafd92f9d847e2c3d"
+    },
+    {
+      "artifacts": [],
+      "bytes": 1922,
+      "pages": [
+        "irmi.html"
+      ],
+      "path": "assets/irmi/guarantees.js",
+      "sha256": "522df3d264c5261995bf9ffeb9c131efdddb9802ab42f0696c358fc685136820"
+    },
+    {
+      "artifacts": [],
+      "bytes": 5022,
+      "pages": [
+        "irmi.html"
+      ],
+      "path": "assets/irmi/lens.js",
+      "sha256": "a9ed550ad3e74ffb78ce011c7ebacb30fa265e4dc7201a856ce1c996d5d23ed8"
+    },
+    {
+      "artifacts": [],
+      "bytes": 12781,
+      "pages": [
+        "irmi.html"
+      ],
+      "path": "assets/irmi/linker.js",
+      "sha256": "90f83a7c31d5d320d294ab672100746f599247220ce9c6431b65c23e5a0ef070"
+    },
+    {
+      "artifacts": [],
+      "bytes": 3539,
+      "pages": [
+        "irmi.html"
+      ],
+      "path": "assets/irmi/pes.js",
+      "sha256": "123390a01ad1075597f3133e20a07fd694f02c8d13eb396899bc0d7ac222ad06"
+    },
+    {
+      "artifacts": [],
+      "bytes": 35165,
+      "pages": [
+        "irmi.html"
+      ],
+      "path": "assets/irmi/reality.js",
+      "sha256": "e39071ed29fe7c7c20f75af15377311caea925227c5f6c53a12db6b86f22b62c"
+    },
+    {
+      "artifacts": [],
+      "bytes": 6368,
+      "pages": [
+        "irmi.html"
+      ],
+      "path": "assets/irmi/registry.js",
+      "sha256": "93f1489a4589e4ec08d1b76a3168cfb23f84785f3feba5dfe6023d347ddcdad1"
+    },
+    {
+      "artifacts": [],
+      "bytes": 9826,
+      "pages": [
+        "irmi.html"
+      ],
+      "path": "assets/irmi/runner.js",
+      "sha256": "b70daca5d6dd600d53ec5e878c6f984fb35a1fc9ec0e06a414d39d0ee7d89c71"
+    },
+    {
+      "artifacts": [],
+      "bytes": 11378,
+      "pages": [
+        "irmi.html"
+      ],
+      "path": "assets/irmi/ui.js",
+      "sha256": "33d7d7f2740f56b88b72de7e7e5c242e742b453ec5f4a09442732bb468e356ff"
+    },
+    {
+      "artifacts": [],
+      "bytes": 3842,
+      "pages": [
+        "irmi.html",
+        "problem.html"
+      ],
+      "path": "assets/irmi/units.js",
+      "sha256": "3f100dbecd4b12421cfbefb0c8dba0fd87d47d25a41ccf904f3ec06caa8955ad"
+    },
+    {
+      "artifacts": [],
       "bytes": 39099,
       "pages": [
         "workbench.html"
@@ -1064,12 +1201,12 @@
       "artifacts": [
         "u3ve-mathesis-standalone.html"
       ],
-      "bytes": 6327,
+      "bytes": 6566,
       "pages": [
         "mathesis.html"
       ],
       "path": "assets/mathesis/causal.js",
-      "sha256": "230998c504501dd29402d997c23384ae32dc7710147c62c414eb9b3f8ab7ffe8"
+      "sha256": "01e93592fbc367c76fda2902de63a712a5f52aa2f07fb2539f5f5f5e3296cc99"
     },
     {
       "artifacts": [
@@ -1409,6 +1546,168 @@
       ],
       "path": "assets/presentation.js",
       "sha256": "f286f5fc3db3b99cf9524c166c5b0f1d452f73d56badbc78d82e9ce94d287123"
+    },
+    {
+      "artifacts": [],
+      "bytes": 6784,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/ai.js",
+      "sha256": "71f6054c3b3d17fed51117688262ad49f91617a48356dc8ce7271c948b565241"
+    },
+    {
+      "artifacts": [],
+      "bytes": 25189,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/alignment.js",
+      "sha256": "ed74ed03ec75bbb75ebc92aa0a85b14aee2c2b86d93c03c7938df2f5d78d5800"
+    },
+    {
+      "artifacts": [],
+      "bytes": 10273,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/basis.js",
+      "sha256": "8a9ff4d9e2ce6ef86f94d471c7fca5f247c735dafd88b2a05e83bf8cced33933"
+    },
+    {
+      "artifacts": [],
+      "bytes": 17311,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/ensemble.js",
+      "sha256": "b988f43be1df6888550d39fc50b51c730b2dbede5f06727d86ab4e136dcecd04"
+    },
+    {
+      "artifacts": [],
+      "bytes": 17254,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/export.js",
+      "sha256": "39bc6944136ddb71300cd0b5a4090fc54d489bb73b3cbe1fa745d84b4ade6b29"
+    },
+    {
+      "artifacts": [],
+      "bytes": 17613,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/ftp.js",
+      "sha256": "5e8474ee911bbd3cd81f7c3ee071d16caafe94144e257bc973fd24b743494a90"
+    },
+    {
+      "artifacts": [],
+      "bytes": 27369,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/gates.js",
+      "sha256": "b381c4493c3ff3173a9f500f06a1d2f29f5cd1db2af83115a9463d18bd0dcf38"
+    },
+    {
+      "artifacts": [],
+      "bytes": 7526,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/import.js",
+      "sha256": "05240a05de001b6b366b645d6729a53c60e05eaa02ee2d43faaa47d7d6dd9498"
+    },
+    {
+      "artifacts": [],
+      "bytes": 17694,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/math-structures.js",
+      "sha256": "344ae67d64fd8f11fa5da27c22bf46d46cdc82e93b065a53c596784225b7c7fa"
+    },
+    {
+      "artifacts": [],
+      "bytes": 23470,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/ontology.js",
+      "sha256": "1dfc205ddf9fae5a79cbb7958bf310218fb26377112028cfa752a0d105614c5a"
+    },
+    {
+      "artifacts": [],
+      "bytes": 17835,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/pfsae.js",
+      "sha256": "b76e4a580ac5d19c987fdec5276984893994063fcb19868a75777fe54a22419e"
+    },
+    {
+      "artifacts": [],
+      "bytes": 51698,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/pocs.js",
+      "sha256": "f00539516ea9f3ac6cff5ae3cff08b594209e6de2da49d6a30be5cfcfe107ba5"
+    },
+    {
+      "artifacts": [],
+      "bytes": 23397,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/portfolio.js",
+      "sha256": "573c40240ec71e88a938171f62ec397ffd16c875007f21ceea092d880422f59e"
+    },
+    {
+      "artifacts": [],
+      "bytes": 22056,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/prb.js",
+      "sha256": "51a2f4a919c3a6ee09162ec5942b73eec437c53419f1fdc9e1650e1bcb8132ca"
+    },
+    {
+      "artifacts": [],
+      "bytes": 9469,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/relations.js",
+      "sha256": "d047f3979dc06f5c2fd1ae4f1f17fbb1737beb9ab69f7a44f11324a7dde89349"
+    },
+    {
+      "artifacts": [],
+      "bytes": 8883,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/text.js",
+      "sha256": "77eeccf62880ebe08f375977671e62a3e1b81dc3250976604e6f8a539af69086"
+    },
+    {
+      "artifacts": [],
+      "bytes": 57749,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/ufkb.js",
+      "sha256": "9f88d05daa23f26f30d780acde1fb8586628a8b12b908bc25a6c746369068e3c"
+    },
+    {
+      "artifacts": [],
+      "bytes": 112274,
+      "pages": [
+        "problem.html"
+      ],
+      "path": "assets/problem/ui.js",
+      "sha256": "31c04bec613a4a9235ea4f068885b9365c046d46fb1be93151d796309ee75d27"
     },
     {
       "artifacts": [],
@@ -2101,8 +2400,10 @@
         "atlas.html",
         "index.html",
         "integration-demo.html",
+        "irmi.html",
         "mathesis.html",
         "nexus.html",
+        "problem.html",
         "solver.html",
         "synthesis.html",
         "universal-demo.html",
@@ -2124,8 +2425,10 @@
         "atlas.html",
         "index.html",
         "integration-demo.html",
+        "irmi.html",
         "mathesis.html",
         "nexus.html",
+        "problem.html",
         "solver.html",
         "synthesis.html",
         "universal-demo.html"

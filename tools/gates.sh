@@ -181,6 +181,9 @@ node_gate "poee"        poee-check.js
 node_gate "irmi"        ../tests/test_irmi.js
 # irmi-reality: P0.2 typed record, signature, DDD, formal alignment and questions.
 node_gate "irmi-reality" ../tests/test_irmi_reality.js
+# poee-ports: typed Nexus discipline + category laws, partial functors and
+# candidate pushouts. Pure, offline, deterministic.
+node_gate "poee-ports" ../tests/test_ports_category.js
 # ftp: side-B registry — 76 atoms, 20 formal passports, 12 operators, Kleene vetoes,
 # composition adapters and the 40-question demo certificate.
 py_gate "ftp"           ftp/run_checks.py

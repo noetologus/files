@@ -13,7 +13,8 @@
     atlas: null, index: null, prepared: null, portfolio: null,
     selectedNodeId: null, selectedInstanceId: null, alignment: null,
     neighbors: null, view: "list", storage: null, candidateId: null, dualInstanceId: null,
-    ftp: null, ftpInstanceId: null, ftpLoading: false, ftpPatternId: null
+    ftp: null, ftpInstanceId: null, ftpLoading: false, ftpPatternId: null,
+    portAssembly: null, category: null
   };
 
   function $(id) { return document.getElementById(id); }
@@ -443,10 +444,116 @@
     else if (state.view === "basis") renderBasis(host);
     else if (state.view === "dual") renderDual(host);
     else if (state.view === "ftp") renderFtp(host);
+    else if (state.view === "ports") renderPorts(host);
+    else if (state.view === "category") renderCategory(host);
     else renderLab(host);
     var d = $("digest-line"); if (d) d.textContent = "digest: " + PS.Export.digest(state.portfolio);
   }
 
+  function simpleTable(host, headers, rows, cls) {
+    var t = el("table", "problem-table" + (cls ? " " + cls : ""));
+    var h = el("thead"), hr = el("tr");
+    headers.forEach(function (x) { hr.appendChild(el("th", null, x)); });
+    h.appendChild(hr); t.appendChild(h);
+    var b = el("tbody");
+    rows.forEach(function (row) {
+      var tr = el("tr");
+      row.forEach(function (x) { tr.appendChild(el("td", null, x == null ? "—" : String(x))); });
+      b.appendChild(tr);
+    });
+    t.appendChild(b); host.appendChild(t); return t;
+  }
+  function portAssembly() {
+    if (!state.portfolio || !PS.Ports) return null;
+    return PS.Ports.fromPortfolio(state.portfolio, state.index);
+  }
+  function renderPorts(host) {
+    host.appendChild(el("div", "problem-eyebrow", "Типизированные порты · Nexus-дисциплина"));
+    var p = portAssembly();
+    if (!p) { host.appendChild(note("Модуль портов не загружен.")); return; }
+    state.portAssembly = p;
+    var a = p.assembly;
+    var row = el("div", "problem-row");
+    row.appendChild(chip("status " + a.status, a.status === "COMPLETE" ? "ok" : "warn"));
+    row.appendChild(chip("components " + p.components.length));
+    row.appendChild(chip("connections " + p.connections.length));
+    row.appendChild(chip("unresolved " + a.unresolved.length));
+    host.appendChild(row);
+    host.appendChild(note("Порт — это direction + domain + kind + unit + scope + cardinality. Соединение разрешено только OUT → IN, в одном домене и с совместимой единицей. Шина не соединяется с шиной; цикл требует явной обратной связи."));
+    simpleTable(host, ["компонент", "вид", "портов", "ошибки"], p.components.map(function (c) {
+      return [c.id, c.kind, c.ports.length, c.diagnostics.filter(function (d) { return d.severity === "error"; }).length];
+    }), "ports-components");
+    if (p.connections.length) {
+      host.appendChild(el("div", "problem-eyebrow", "Соединения"));
+      simpleTable(host, ["from", "to", "domain", "kind", "статус"], p.connections.map(function (c) {
+        return [c.from.component + "." + c.from.port, c.to.component + "." + c.to.port, c.domain, c.kind, c.status];
+      }), "ports-connections");
+    }
+    if (a.balances.length) {
+      host.appendChild(el("div", "problem-eyebrow", "Шины и вклады"));
+      simpleTable(host, ["bus", "domain", "operation", "вклады", "статус"], a.balances.map(function (b) {
+        return [b.bus, b.domain, b.operation, b.contributions.length, b.status];
+      }), "ports-balances");
+    }
+    if (a.unresolved.length) {
+      host.appendChild(el("div", "problem-eyebrow", "Unresolved ledger · не скрывать"));
+      simpleTable(host, ["code", "locus", "сообщение", "next"], a.unresolved.slice(0, 40).map(function (d) {
+        return [d.code, d.locus, d.message, d.next_action];
+      }), "ports-unresolved");
+    }
+    host.appendChild(note("Сборка не строит математическую модель и не подставляет значения. Она фиксирует, какие интерфейсы совместимы, а какие требуют адаптера или уточнения."));
+  }
+  function renderCategory(host) {
+    host.appendChild(el("div", "problem-eyebrow", "Категория портфеля · объекты, морфизмы, функтор"));
+    if (!PS.Category) { host.appendChild(note("Модуль категорий не загружен.")); return; }
+    var built = PS.Category.fromPortfolio(state.portfolio, state.index);
+    state.category = built;
+    var c = built.category, v = built.check;
+    var row = el("div", "problem-row");
+    row.appendChild(chip("objects " + v.objects));
+    row.appendChild(chip("morphisms " + v.morphisms));
+    row.appendChild(chip("laws " + (v.ok ? "OK" : "FAIL"), v.ok ? "ok" : "warn"));
+    row.appendChild(chip("cycles " + v.cycles));
+    host.appendChild(row);
+    host.appendChild(note("Морфизмы — только подтверждённые структурные связи портфеля. Причинная связь не становится морфизмом автоматически: для неё нужен отдельный сертификат."));
+    simpleTable(host, ["закон", "результат"], [
+      ["identity", v.laws.identity ? "выполнен" : "нарушен"],
+      ["associativity", v.laws.associativity ? "выполнена" : "нарушена"],
+      ["closure", v.laws.closure ? "замкнута" : "не замкнута"]
+    ], "category-laws");
+    var theories = PS.UFKB ? PS.UFKB.THEORIES : [];
+    var formal = PS.Category.fromTheories(theories);
+    var rows = PS.PFSAE ? PS.PFSAE.portfolio(state.portfolio, state.index).rows : [];
+    var objectMap = {};
+    rows.forEach(function (r) {
+      var selected = r.alignment && r.alignment.selected && r.alignment.selected[0];
+      var theory = selected && selected.theories && selected.theories[0];
+      if (theory) objectMap["problem:" + r.problemId] = "theory:" + theory;
+    });
+    var f = PS.Category.functor({ id: "F.problem-to-formal", source: c, target: formal, objectMap: objectMap, morphismMap: {} });
+    var fv = PS.Category.checkFunctor(f);
+    host.appendChild(el("div", "problem-eyebrow", "Функтор F: проблема → формальная теория"));
+    row = el("div", "problem-row");
+    row.appendChild(chip(fv.status, fv.status === "FUNCTOR" ? "ok" : "warn"));
+    row.appendChild(chip("object map " + Object.keys(objectMap).length + "/" + c.objects.length));
+    row.appendChild(chip("morphism map 0/" + c.morphisms.length));
+    host.appendChild(row);
+    host.appendChild(note("Морфизмная часть пока не объявлена, поэтому это не функтор, а частичное выравнивание. Так и должно быть до сертификации переходов между теориями."));
+    if (fv.missingObjects.length) host.appendChild(note("Нет образа объекта: " + fv.missingObjects.slice(0, 12).join(", ")));
+    var objs = c.objects.slice(0, 2);
+    if (objs.length === 2) {
+      var po = PS.Category.pushout(objs[0], objs[1]);
+      host.appendChild(el("div", "problem-eyebrow", "Кандидат pushout · склейка корзины"));
+      row = el("div", "problem-row");
+      row.appendChild(chip("status " + po.status, "warn"));
+      row.appendChild(chip("universal " + (po.universal ? "да" : "не доказано")));
+      row.appendChild(chip("портов " + po.ports.length));
+      row.appendChild(chip("конфликтов " + po.conflicts.length));
+      host.appendChild(row);
+      host.appendChild(note(po.note + " " + (po.conflicts.length ? "Конфликты: " + po.conflicts.map(function (x) { return x.key; }).join(", ") : "Общий интерфейс склеен без конфликтов единиц.")));
+    }
+    host.appendChild(note("Категория не выбирает модель и не доказывает причинность. Она проверяет, сохраняют ли отображения структуру: src/dst, порты, identity и композицию."));
+  }
   function renderList(host) {
     var rows = PS.Ensemble.rank(state.portfolio, { stability: false }).rows;
     var rejected = (state.portfolio.instances || []).filter(function (x) { return x.status === "rejected"; }).map(function (x) {
@@ -1506,7 +1613,7 @@
     state.index = PS.Ontology.buildIndex(atlas);
     state.prepared = PS.Alignment.prepare(state.index);
     var deepView = params.get("view");
-    if (["list", "graph", "lab", "basis", "dual", "ftp"].indexOf(deepView) >= 0) state.view = deepView;
+    if (["list", "graph", "lab", "basis", "dual", "ftp", "ports", "category"].indexOf(deepView) >= 0) state.view = deepView;
     state.portfolio = loadStored() || newPortfolio();
     var pv = PS.Ontology.validatePortfolio(state.portfolio, state.index);
     if (!pv.ok) state.portfolio = newPortfolio();

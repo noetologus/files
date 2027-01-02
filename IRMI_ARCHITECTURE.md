@@ -121,3 +121,44 @@ and D6 modality are empty in every node, while D1 entities average 0.23 — the
 honest input for the next questionnaire. The browser loads only the precomputed
 `data/irmi/reality-demo.json` and `data/irmi/atlas-audit.json`; it never computes
 verdicts in the UI.
+
+## P0.3 — typed ports and the category layer
+
+The basket stays a typed portfolio graph. `assets/problem/ports.js` adds the
+Nexus discipline to problem/model interfaces: direction, semantic domain, kind,
+role, unit, scope, cardinality and provenance. `assets/problem/category.js`
+adds a free category over confirmed structural links, a formal category over
+UFKB theories, a checked functor `C_P -> D_F`, natural transformations,
+candidate pushouts/pullbacks and a monoid check on interfaces.
+
+```
+problem.html
+  #portfolio-view
+    data-view=ports      -> Ports.fromPortfolio -> Assemble -> unresolved
+    data-view=category   -> Category.fromPortfolio -> Check -> Functor -> Pushout
+irmi.html
+  #irmi-composition      -> read-only ports/category audit
+```
+
+The graph is the source of truth; ports and category objects are computed for
+one concrete basket. A tensor remains a sparse COO projection and cannot be
+used for ranking without a relation-id witness. `CANDIDATE` and
+`PARTIAL_FUNCTOR` are visible states, never silently promoted to a proof.
+
+### Port and category contracts
+
+- `u3ve.problem-ports/1.0` — components, connections, balances, diagnostics,
+  unresolved, hash.
+- `u3ve.problem-category/1.0` — objects, morphisms, free-category check.
+- `u3ve.problem-functor-check/1.0` — `FUNCTOR`, `PARTIAL_FUNCTOR`,
+  `NOT_FUNCTOR`, missing objects/morphisms.
+- `u3ve.problem-naturality/1.0` — `NATURAL`, `UNCHECKED`,
+  `NATURALITY_FAILED`, squares.
+- `u3ve.problem-monoid/1.0` — unit/associativity checks on interfaces only.
+
+### Tests and gates
+
+`tests/test_ports_category.js` covers direction/domain/unit refusals, bus and
+cycle rules, cardinality, portfolio relation mapping, free-category laws,
+partial functors, naturality failure, candidate pushout and the monoid check.
+The test is registered as `poee-ports` in `tools/gates.sh`.

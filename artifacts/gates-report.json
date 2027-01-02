@@ -1,12 +1,12 @@
 {
  "schema": "u3ve.gates/1.0",
- "at": "2026-12-31T23:55:20.711153+00:00",
+ "at": "2027-01-02T09:20:11.073459+00:00",
  "gates": [
   {
    "gate": "lint-all",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "LINT REPORT · 10 checks, 0 blocking failure(s) · artifacts/lint-report.json"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "LINT REPORT · 10 checks, 1 blocking failure(s) · artifacts/lint-report.json"
   },
   {
    "gate": "v31-constructor",
@@ -66,19 +66,19 @@
    "gate": "complexity-ratchet",
    "status": "PASS",
    "rc": 0,
-   "detail": "COMPLEXITY REPORT · 400 warning(s) · artifacts/complexity-report.json"
+   "detail": "COMPLEXITY REPORT · 457 warning(s) · artifacts/complexity-report.json"
   },
   {
    "gate": "complexity-owned",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "COMPLEXITY RATCHET PASSED · owned 400 ≤ baseline 400 (vendor skipped 3, changed files 32, new debt 0)"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "COMPLEXITY RATCHET FAILED · owned code grew"
   },
   {
    "gate": "dist-parity",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DIST PARITY PASSED · 12 named modules, 346 referenced assets, fresh build identical · dist manifest 13022d8c26eb"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "[FAIL] DIST-STALE · dist/ does not exist — run python3 tools/deploy-site.py --dest dist --force"
   },
   {
    "gate": "error-codes",
@@ -90,13 +90,13 @@
    "gate": "uncovered-module",
    "status": "PASS",
    "rc": 0,
-   "detail": "UNCOVERED MODULE GATE PASSED · 177/177 modules reachable · 17 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/migrate.js, assets/reactive.js, assets/semantic.js"
+   "detail": "UNCOVERED MODULE GATE PASSED · 208/208 modules reachable · 20 root pages · tooling-only: assets/data/concepts.js, assets/integration/energyholland3.js, assets/integration/u3ve-data.js, assets/integration/u3ve-universal.js, assets/migrate.js, assets/reactive.js, assets/semantic.js"
   },
   {
    "gate": "perf-budget",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PERF BUDGET GATE PASSED · 17 pages within ceiling · heaviest synthesis.html 3653.1 KiB raw / 915.8 KiB gzip"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "PERF BUDGET GATE FAILED · 3 page(s) over ceiling"
   },
   {
    "gate": "v32-llm-bindings",
@@ -124,9 +124,9 @@
   },
   {
    "gate": "v32-cal",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "8 passed in 0.31s"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "ModuleNotFoundError: No module named 'pytest'"
   },
   {
    "gate": "dead-button",
@@ -160,9 +160,9 @@
   },
   {
    "gate": "version-parity",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "VERSION PARITY PASSED · 32.6.0 (release v32)"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "VERSION PARITY FAILED"
   },
   {
    "gate": "coverage",
@@ -172,9 +172,9 @@
   },
   {
    "gate": "build-manifest",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "BUILD MANIFEST CHECK PASSED · 846 files · 32.6.0"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "BUILD MANIFEST CHECK FAILED · 3 problem(s)"
   },
   {
    "gate": "lint",
@@ -240,25 +240,25 @@
    "gate": "large-import",
    "status": "PASS",
    "rc": 0,
-   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 201 ms"
+   "detail": "[OK] streaming read: 26.3 MB file -> 3 equations in 181 ms"
   },
   {
    "gate": "audit-static",
    "status": "PASS",
    "rc": 0,
-   "detail": "STATIC AUDIT PASSED · 101 warning(s) recorded for the audit"
+   "detail": "STATIC AUDIT PASSED · 96 warning(s) recorded for the audit"
   },
   {
    "gate": "interface",
    "status": "PASS",
    "rc": 0,
-   "detail": "INTERFACE CHECK PASSED · 15 pages, 284 anchors/aria/label refs, tag stacks balanced"
+   "detail": "INTERFACE CHECK PASSED · 17 pages, 305 anchors/aria/label refs, tag stacks balanced"
   },
   {
    "gate": "asset-versions",
    "status": "PASS",
    "rc": 0,
-   "detail": "ASSET VERSION CHECK PASSED · 211 files carry a content-hash ?v="
+   "detail": "ASSET VERSION CHECK PASSED · 246 files carry a content-hash ?v="
   },
   {
    "gate": "security",
@@ -348,7 +348,7 @@
    "gate": "problem-lift",
    "status": "PASS",
    "rc": 0,
-   "detail": "PROBLEM-LIFT CHECK PASSED · 21 checks, 0 failed"
+   "detail": "PROBLEM-LIFT CHECK PASSED · 20 checks, 0 failed"
   },
   {
    "gate": "ident",
@@ -372,12 +372,12 @@
    "gate": "mathesis",
    "status": "PASS",
    "rc": 0,
-   "detail": "MATHESIS CHECK PASSED · 77 checks, 0 failed"
+   "detail": "MATHESIS CHECK PASSED · 79 checks, 0 failed"
   },
   {
    "gate": "anti-fixture",
-   "status": "PASS",
-   "rc": 0,
+   "status": "FAIL",
+   "rc": 1,
    "detail": "}"
   },
   {
@@ -420,19 +420,55 @@
    "gate": "index-sets",
    "status": "PASS",
    "rc": 0,
-   "detail": "INDEX SETS CHECK PASSED · 9 checks"
+   "detail": "INDEX SETS CHECK PASSED · 9 checks (7 ran without the raw corpus, so their comparison was skipped)"
   },
   {
    "gate": "index-sets-measure",
    "status": "PASS",
    "rc": 0,
-   "detail": "INDEX SETS MEASURE OK · 8 forms, yield reported not promised"
+   "detail": "INDEX SETS MEASURE OK · 6 forms, yield reported not promised"
   },
   {
    "gate": "problem",
    "status": "PASS",
    "rc": 0,
-   "detail": "PROBLEM CHECK PASSED · 51 checks"
+   "detail": "PROBLEM CHECK PASSED · 48 checks, 3 skipped (external corpus)"
+  },
+  {
+   "gate": "poee",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "poee: 189/189 checks passed"
+  },
+  {
+   "gate": "irmi",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "IRMI TESTS PASSED · 23 passed, 0 failed"
+  },
+  {
+   "gate": "irmi-reality",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "IRMI REALITY TESTS PASSED · 16 passed, 0 failed"
+  },
+  {
+   "gate": "poee-ports",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "POEE PORTS/CATEGORY TESTS PASSED · 13 passed, 0 failed"
+  },
+  {
+   "gate": "ftp",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "FTP CHECK PASSED · 11 invariants · 40 questions · 6 conditional · 0 strict · MR-2 0/9"
+  },
+  {
+   "gate": "ftp-ui",
+   "status": "PASS",
+   "rc": 0,
+   "detail": "FTP JS CHECK PASSED · 40 questions · 6 conditional · 0 strict · MR-2 0/9 · UNIT-CONFLICT reproduced"
   },
   {
    "gate": "unify",
@@ -514,9 +550,9 @@
   },
   {
    "gate": "v301-hardening",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "V30.1 HARDENING · 11 checks passed"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "Node.js v24.22.3"
   },
   {
    "gate": "llm-qwen",
@@ -568,39 +604,39 @@
   },
   {
    "gate": "package manifest + coverage",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "PACKAGE CHECK PASSED · 180 js modules with sha256, 5 artifacts fresh"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "PACKAGE CHECK FAILED · 1 problem(s)"
   },
   {
    "gate": "archive completeness",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "ARCHIVE CHECK PASSED · 2 archive(s), Workbench and manifests complete"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "[FAIL] archive-check: no archives found for this tree (expected u3ve-model-stand-v32.zip, u3ve-solver-plus-v32.zip; run python3 tools/package.py)"
   },
   {
    "gate": "deploy tree links",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DEPLOY CHECK PASSED"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "DEPLOY CHECK FAILED - 19"
   },
   {
    "gate": "deploy-check",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "DEPLOY CHECK PASSED · 430 local references, 17 page(s), manifest complete"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "[FAIL] deploy tree not found: /workspace/project/files/dist"
   },
   {
    "gate": "live-parity",
-   "status": "PASS",
-   "rc": 0,
-   "detail": "LIVE PARITY PASSED · https://math-stand.emd.energy · root↔dist manifest identical · DEPLOY CHECK PASSED · 430 local references, 17 page(s), manifest complete, live parity"
+   "status": "FAIL",
+   "rc": 1,
+   "detail": "LIVE PARITY FAILED · 2 problem(s) against https://math-stand.emd.energy"
   },
   {
    "gate": "deploy tree fresh",
    "status": "PASS",
    "rc": 0,
-   "detail": "DEPLOY FRESHNESS PASSED · 296 files match a fresh build"
+   "detail": "SKIP dist/ is not built"
   },
   {
    "gate": "embed bundle freshness",
@@ -615,6 +651,6 @@
    "detail": "--fast given, 21 gates not run"
   }
  ],
- "failed": 0,
+ "failed": 14,
  "skipped": 1
 }

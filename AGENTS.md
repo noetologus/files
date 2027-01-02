@@ -1134,8 +1134,8 @@ network at runtime. Three pages share one runtime:
 - `assets/problem/prb.js` is the ontological side: 16 fundamental categories,
   `P=<Sa,Sd,Δ,G,N,C,B,T,E>`, 10 DDD constructs and 10 machine-checkable
   distinctions. `UNKNOWN` is a legal component status; it is never zero.
-- `assets/problem/ufkb.js` is the formal side: 8 levels L0–L7, 61 Formal
-  Theory Passports, 16 formal structural patterns, 21 operators, 28 primitives,
+- `assets/problem/ufkb.js` is the formal side: 8 levels L0–L7, 70 Formal
+  Theory Passports, 27 formal structural patterns, 21 operators, 28 primitives,
   7 fit criteria, hard incompatibilities and the status ladder
   `POTENTIAL_MATCH … CONTEXT_VALIDATED`.
 - `assets/problem/pfsae.js` is the deterministic alignment engine: PRB
@@ -1192,3 +1192,25 @@ network at runtime. Three pages share one runtime:
 - Gate: `node tests/test_irmi_reality.js` (16 checks). `bash tools/gates.sh --fast`
   registers it as `irmi-reality`.
 - TZ: `IRMI_P0.2_TZ.md`; unresolved: `IRMI_UNRESOLVED_REPORT.md`.
+
+## IRMI P0.3 — typed ports and category layer (current)
+- `assets/problem/ports.js` applies the Nexus port discipline to problem/model
+  interfaces: `direction`, `domain`, `kind`, `role`, `unit`, `scope`,
+  `cardinality`, `provenance`. Only `OUT -> IN`, same domain, compatible unit;
+  buses never connect to buses; cycles need `feedback:true`; every refusal stays
+  in `unresolved`.
+- `assets/problem/category.js` builds the free category `C_P` over confirmed
+  structural portfolio links, the formal category `D_F`, a checked functor
+  `F: C_P -> D_F`, natural transformations, candidate pushouts/pullbacks and a
+  monoid check on interfaces. `PARTIAL_FUNCTOR` and `CANDIDATE` are visible
+  states, never promoted to proof.
+- `problem.html` has tabs `Порты` and `Категории`; `irmi.html` has a read-only
+  `#irmi-composition` section. The graph is the source of truth; the tensor is
+  a sparse projection, not the basket.
+- Gate: `node tests/test_ports_category.js` (13 checks), registered as
+  `poee-ports` in `tools/gates.sh`. TZ: `IRMI_P0.3_TZ.md`; ADR:
+  `ADR_019_CATEGORY_PORTS.md`.
+- Port codes: `PORT-DIRECTION`, `PORT-DOMAIN`, `PORT-KIND`, `PORT-UNIT`,
+  `PORT-SCOPE`, `PORT-BUS`, `PORT-CARDINALITY`, `PORT-CYCLE`, `PORT-ADAPTER`,
+  `PORT-MAPPING`. Category codes: `CAT-MORPHISM`, `CAT-COMPOSE`,
+  `CAT-FUNCTOR`, `CAT-NAT`, `CAT-PUSHOUT`.
