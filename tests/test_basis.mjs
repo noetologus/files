@@ -754,6 +754,32 @@ test("Stand accepts a bundle without promoting drafts to equations", () => {
   assert.equal(meta.atlasNodeIds.length > 0, true);
   assert.equal(SB.ingest({ schema: "wrong" }).ok, false);
 });
+test("Stand attaches a Solver certificate to the exact draft", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "stand-evidence-unit";
+  b.status = "draft";
+  C.addRelation(b, POS.newRelation({ type: "DEPENDS_ON", sourceId: b.instances[0].id, targetId: b.instances[1].id, epistemicStatus: "reported", now: NOW }), { now: NOW });
+  const built = BD.build(b, { now: NOW });
+  const bundle = built.bundle;
+  const model = SB.models(bundle)[0];
+  const draft = model.drafts[0];
+  const store = {};
+  const old = globalThis.localStorage;
+  globalThis.localStorage = { getItem(k) { return store[k] || null; }, setItem(k, v) { store[k] = v; }, removeItem(k) { delete store[k]; } };
+  try {
+    const report = {
+      schema: "u3ve.solver.report/1.0",
+      meta: { bundleId: bundle.identity.id, modelId: model.id, memberId: draft.memberId, atlasNodeIds: model.atlasNodeIds, requirementIds: model.requirementIds },
+      result: { status: "solved", engine: { id: "builtin" }, certificate: { verdict: "verified", digest: "abc", ok: true } }
+    };
+    const saved = SB.saveEvidence(report);
+    assert.equal(saved.ok, true);
+    const ev = SB.evidenceFor(bundle, model.id, draft.memberId);
+    assert.equal(ev.certificate.digest, "abc");
+    assert.equal(ev.atlasNodeIds.length, model.atlasNodeIds.length);
+    assert.equal(SB.saveEvidence({ schema: "u3ve.solver.report/1.0", meta: {}, result: {} }).ok, false);
+  } finally { globalThis.localStorage = old; }
+});
 test("composition refuses a candidate below MR-2", () => {
   const b = JSON.parse(JSON.stringify(demo.basket));
   b.id = "composition-mr-test";

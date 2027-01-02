@@ -1,19 +1,19 @@
 {
   "artifacts": [
     {
-      "bytes": 1950948,
+      "bytes": 1950970,
       "path": "u3ve-mathesis-standalone.html",
-      "sha256": "338973f7b3444eb28b10d9e7a4a0d647480c95e85503695fe7c56211474279f0"
+      "sha256": "1ed17b6274e7c5f511d576a5563b282a773946421b986bff4e901a4911038020"
     },
     {
-      "bytes": 3610370,
+      "bytes": 3613506,
       "path": "u3ve-standalone.html",
-      "sha256": "f2f71539590624171773e2d9e5c62b35e4a099d3de685a0ab4d6cc2336343a5e"
+      "sha256": "cbf11477f21afd082eeb3d2d8946e17feed291fbd9a98c108146085b3634386d"
     },
     {
-      "bytes": 3820414,
+      "bytes": 3820436,
       "path": "u3ve-synthesis-standalone.html",
-      "sha256": "d3b331cacf283d60435e82e16fee76689b9fc48cba895e417bb1b1ecb4fee431"
+      "sha256": "e382f37a86622a8cfafd11313d76905f8ca8da2b428b4e3139da87f055eeedc8"
     },
     {
       "bytes": 1596628,
@@ -21,9 +21,9 @@
       "sha256": "dbaeb65efe4d4434c904208727becb1b4bceba23c5b480bd8321b3b1ce096a37"
     },
     {
-      "bytes": 987374,
+      "bytes": 987815,
       "path": "u3ve-solver-standalone.html",
-      "sha256": "de06adaf9b624f37e3aa7c5d4b2b0a9737b1f1e57172087ce231c66489bde743"
+      "sha256": "dd77b2521d92b92588670e3b82011d579c920dfa8d10b9c14ffbf4aac016c658"
     }
   ],
   "loaded_by_any_page": [
@@ -271,12 +271,12 @@
       "artifacts": [
         "u3ve-standalone.html"
       ],
-      "bytes": 119043,
+      "bytes": 120253,
       "pages": [
         "index.html"
       ],
       "path": "assets/app.js",
-      "sha256": "e118775e2d482d4cbe6a7bcacb10c6b7d209a19cd89ace48397afb30e063026c"
+      "sha256": "c2938b86685136918df99feba47f35dd1aced504275ba65e34bb698af3f67929"
     },
     {
       "artifacts": [
@@ -317,12 +317,12 @@
       "artifacts": [
         "u3ve-standalone.html"
       ],
-      "bytes": 4811,
+      "bytes": 6998,
       "pages": [
         "index.html"
       ],
       "path": "assets/application/stand-bundle.js",
-      "sha256": "f1663400914ad19479c4a40325a7b4af8f4fd56ff58517adbbe17aa7c21ab1cc"
+      "sha256": "6d896facc876f344cae574960a563bc753d11ecf0d0df9080b9ed7feda61c419"
     },
     {
       "artifacts": [
@@ -735,7 +735,7 @@
         "u3ve-standalone.html",
         "u3ve-synthesis-standalone.html"
       ],
-      "bytes": 13172,
+      "bytes": 13194,
       "pages": [
         "index.html",
         "mathesis.html",
@@ -743,7 +743,7 @@
         "synthesis.html"
       ],
       "path": "assets/domain/handoff.js",
-      "sha256": "3cb9c58a92fa2fb87c04252036eeb5b55955793cca92bc0d5e7c1cfdffafc7ac"
+      "sha256": "50797c7fa68e1716d66637d5726c0e56d26b29a114f457a14f37c4ab4d144049"
     },
     {
       "artifacts": [
@@ -1485,12 +1485,12 @@
       "artifacts": [
         "u3ve-solver-standalone.html"
       ],
-      "bytes": 46423,
+      "bytes": 46870,
       "pages": [
         "solver.html"
       ],
       "path": "assets/solver/solver-ui.js",
-      "sha256": "0abafce5059565209920a0b4bd64a5c50c347c023e6e9dacd396d0bfabe411ce"
+      "sha256": "7b60cb2252f339672508036c9423db20562dd16cc13000ad579afca1da54e7b1"
     },
     {
       "artifacts": [

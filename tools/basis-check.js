@@ -63,6 +63,7 @@ ok(!/postMessage\([^)]*["']\*["']/.test(html), "no wildcard postMessage in the p
 const ui = read("assets/basis/basis-ui.js");
 const stand = read("assets/app.js");
 const standBundle = read("assets/application/stand-bundle.js");
+const solverUi = read("assets/solver/solver-ui.js");
 const index = read("index.html");
 ok(/data-act="disc-decide"/.test(ui), "frontier candidates have explicit decisions");
 ok(/import-eprp-atlas/.test(ui), "EPRP can be imported back from Atlas");
@@ -110,6 +111,8 @@ ok(/export-bundle/.test(ui), "UI exports the Stand bundle");
 ok(/StandBundle/.test(stand) && /data-tab="bundle"/.test(index), "Stand exposes the bundle tab");
 ok(/basis-bundle\.js/.test(index) && /stand-bundle\.js/.test(index), "Stand loads the bundle contracts");
 ok(/not-built/.test(standBundle) && !/\beval\s*\(/.test(standBundle), "Stand intake keeps drafts explicit");
+ok(/saveEvidence/.test(standBundle) && /evidenceFor/.test(standBundle), "Stand stores Solver evidence");
+ok(/return-to-stand/.test(solverUi) && /return-to-stand/.test(read("assets/domain/handoff.js")), "Solver returns evidence to Stand");
 ok(/validateTwin/.test(read("assets/atlas/atlas-portfolio.js")), "Atlas receives the firm twin");
 ok(/sendTwinToAtlas/.test(read("assets/basis/basis-export.js")), "basis sends the twin to Atlas");
 ok(/candidate-model/.test(composition), "composition marks candidate models, not proofs");

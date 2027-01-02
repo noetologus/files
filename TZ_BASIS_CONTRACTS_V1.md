@@ -328,6 +328,8 @@ Bundle — манифест для Стенда. Он собирает топо�
 4. `solverMeta` несёт `bundleId`, `topologyId`, `twinId`, `groupId`, `modelId`, `candidateId`, `memberId`, `atlasNodeIds`, `requirementIds`.
 5. Handoff идёт от страницы `index` с действием `send-to-solver`; `stand-bundle` как page/action запрещён закрытым реестром.
 6. Bundle сохраняется в `u3ve.stand.bundle` и переживает перезагрузку.
+7. Возврат Solver идёт действием `return-to-stand`; отчёт `u3ve.solver.report/1.0` хранится в `u3ve.handoff.evidence` и переносится в `u3ve.stand.evidence`.
+8. Evidence привязывается к `bundleId + modelId + memberId`, содержит вердикт и digest сертификата, но не меняет модель и не строит уравнения.
 
 ## 5. `u3ve.firm.twin/1.0`
 
@@ -401,8 +403,8 @@ Bundle — манифест для Стенда. Он собирает топо�
 
 ## 7. Приёмка
 
-- `node tests/test_basis.mjs` — не менее 81 проверки;
-- `node tools/basis-check.js` — 178 статических проверок + runtime;
+- `node tests/test_basis.mjs` — не менее 82 проверок;
+- `node tools/basis-check.js` — 180 статических проверок + runtime;
 - `bash tools/gates.sh --fast` — все гейты;
 - пакет и `dist/` пересобраны, `deploy-fresh-check.py` проходит.
 

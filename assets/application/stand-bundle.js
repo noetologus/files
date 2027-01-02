@@ -7,6 +7,7 @@
   var S = {};
 
   S.KEY = "u3ve.stand.bundle";
+  S.EVIDENCE_KEY = "u3ve.stand.evidence";
   S.SCHEMA = "u3ve.model.bundle/1.0";
 
   function str(x) { return x == null ? "" : String(x); }
@@ -51,6 +52,49 @@
   S.clear = function () {
     try { global.localStorage.removeItem(S.KEY); return { ok: true }; }
     catch (e) { return fail("E-BUNDLE-STORAGE", "Stand storage is unavailable."); }
+  };
+
+  S.readEvidence = function () {
+    try {
+      var raw = global.localStorage && global.localStorage.getItem(S.EVIDENCE_KEY);
+      var rows = raw ? JSON.parse(raw) : [];
+      return Array.isArray(rows) ? rows : [];
+    } catch (e) { return []; }
+  };
+
+  S.saveEvidence = function (report) {
+    if (!report || report.schema !== "u3ve.solver.report/1.0") return fail("E-EVIDENCE-SCHEMA", "Expected u3ve.solver.report/1.0.");
+    var meta = report.meta || {};
+    if (!meta.bundleId || !meta.modelId) return fail("E-EVIDENCE-TRACE", "Evidence has no bundle or model trace.");
+    var cert = report.result && report.result.certificate || report.certificate;
+    if (!cert || !cert.digest) return fail("E-EVIDENCE-CERT", "Evidence has no Solver certificate.");
+    var row = {
+      schema: "u3ve.stand.evidence/1.0",
+      bundleId: meta.bundleId,
+      topologyId: meta.topologyId || "",
+      twinId: meta.twinId || "",
+      groupId: meta.groupId || "",
+      modelId: meta.modelId,
+      candidateId: meta.candidateId || "",
+      memberId: meta.memberId || "",
+      atlasNodeIds: meta.atlasNodeIds || [],
+      requirementIds: meta.requirementIds || [],
+      certificate: { verdict: cert.verdict, digest: cert.digest, ok: cert.ok },
+      result: { status: report.result && report.result.status, engine: report.result && report.result.engine },
+      receivedAt: new Date().toISOString()
+    };
+    var rows = S.readEvidence().filter(function (x) { return !(x.bundleId === row.bundleId && x.modelId === row.modelId && x.memberId === row.memberId); });
+    rows.push(row);
+    while (rows.length > 100) rows.shift();
+    try { global.localStorage.setItem(S.EVIDENCE_KEY, JSON.stringify(rows)); return ok({ evidence: row }); }
+    catch (e) { return fail("E-EVIDENCE-STORAGE", "Stand storage is unavailable."); }
+  };
+
+  S.evidenceFor = function (bundle, modelId, memberId) {
+    var bundleId = bundle && bundle.identity && bundle.identity.id || "";
+    return S.readEvidence().filter(function (x) {
+      return x.bundleId === bundleId && x.modelId === modelId && (!memberId || x.memberId === memberId);
+    }).slice(-1)[0] || null;
   };
 
   S.summary = function (bundle) {

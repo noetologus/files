@@ -1073,6 +1073,7 @@
       return "<tr><td><b>" + esc(m.id) + "</b><div class='muted'>" + esc((m.members || []).join(" · ")) + "</div></td>" +
         "<td>" + esc(m.mr) + "</td><td>" + (m.atlasNodeIds || []).length + "</td><td>" + (m.requirementIds || []).length + "</td>" +
         "<td>" + (m.drafts || []).length + "</td><td>" + esc(gs || "—") + "</td>" +
+        "<td>" + (U.StandBundle.evidenceFor(b, m.id) ? "<span class='tag'>certificate</span>" : "—") + "</td>" +
         "<td><button class='btn ghost' data-act='bundle-model' data-id='" + esc(m.id) + "' type='button'>Открыть черновик</button></td></tr>";
     }).join("");
     var groups = (b.groups || []).map(function (g) {
@@ -1080,9 +1081,24 @@
     }).join("");
     return "<h3>Bundle</h3><p class='muted'>" + esc(sum.id) + " · топология " + esc(sum.topologyId || "—") + " · " + sum.models + " моделей · " + sum.drafts + " черновиков · уравнения не построены.</p>" +
       "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'><button class='btn ghost' data-act='bundle-load' type='button'>Load another</button><button class='btn ghost' data-act='bundle-clear' type='button'>Clear</button><button class='btn ghost' data-act='bundle-export' type='button'>Export bundle</button><input id='bundle-file' type='file' accept='application/json,.json' hidden></div>" +
-      "<div class='card' style='padding:12px'><div class='eyebrow'>МОДЕЛИ</div><table class='table'><thead><tr><th>Модель / члены</th><th>MR</th><th>узлы</th><th>требования</th><th>черновики</th><th>группа</th><th></th></tr></thead><tbody>" + (rows || "<tr><td colspan='7' class='muted'>Моделей нет.</td></tr>") + "</tbody></table></div>" +
+      "<div class='card' style='padding:12px'><div class='eyebrow'>МОДЕЛИ</div><table class='table'><thead><tr><th>Модель / члены</th><th>MR</th><th>узлы</th><th>требования</th><th>черновики</th><th>группа</th><th>сертификат</th><th></th></tr></thead><tbody>" + (rows || "<tr><td colspan='8' class='muted'>Моделей нет.</td></tr>") + "</tbody></table></div>" +
       "<div class='card' style='padding:12px;margin-top:10px'><div class='eyebrow'>ГРУППЫ</div>" + (groups || "<div class='muted'>Групп нет.</div>") + "</div>" +
       "<p class='muted' style='margin-top:10px'>Один черновик — один вход в Solver. Модель из нескольких членов не склеивается в один bank автоматически.</p>";
+  }
+  function consumeBundleEvidence() {
+    if (!U.StandBundle || !U.Handoff) return null;
+    try {
+      var raw = localStorage.getItem("u3ve.handoff.evidence");
+      if (!raw) return null;
+      var env = U.Handoff.read(raw, Math.floor(Date.now() / 1000));
+      if (!env.ok || !env.payload) return null;
+      if (env.payload.schema !== "u3ve.solver.report/1.0") return null;
+      var saved = U.StandBundle.saveEvidence(env.payload);
+      if (!saved.ok) { toast(saved.message || saved.code || "Evidence rejected."); return null; }
+      localStorage.removeItem("u3ve.handoff.evidence");
+      toast("Solver certificate attached to bundle.");
+      return saved.evidence;
+    } catch (e) { return null; }
   }
   function loadBundleFile(file) {
     if (!file || !U.StandBundle) return;
@@ -1108,11 +1124,13 @@
         "<pre style='white-space:pre-wrap;max-height:220px;overflow:auto'>" + esc(d.text || "") + "</pre>" +
         "<button class='btn primary' data-act='bundle-send' data-id='" + esc(m.id) + "' data-member='" + esc(d.memberId) + "' type='button'>Send draft to Solver</button></div>";
     }).join("");
+    var ev = U.StandBundle.evidenceFor(st.bundle, m.id);
+    var evHtml = ev ? "<div class='card' style='padding:10px;margin:8px 0'><div class='eyebrow'>EVIDENCE · " + esc(ev.certificate.verdict) + "</div><div class='muted'>digest " + esc(ev.certificate.digest) + " · " + esc(ev.receivedAt) + "</div></div>" : "";
     var meta = "<div class='muted'>model " + esc(m.id) + " · candidate " + esc(m.candidateId) + " · " + esc(m.mr) + "</div>" +
       "<div class='muted'>узлы: " + esc((m.atlasNodeIds || []).join(", ") || "—") + "</div>" +
       "<div class='muted'>требования: " + esc((m.requirementIds || []).join(", ") || "—") + "</div>" +
       "<div class='muted'>группы: " + esc(groups.map(function (g) { return g.id; }).join(", ") || "—") + "</div>";
-    openModal("Черновик модели", "BUNDLE · " + (m.mr || "MR-0"), meta + (drafts || "<p class='muted'>Черновиков нет.</p>"));
+    openModal("Черновик модели", "BUNDLE · " + (m.mr || "MR-0"), meta + evHtml + (drafts || "<p class='muted'>Черновиков нет.</p>"));
   }
   function sendBundleDraft(id, memberId) {
     var st = bundleStatus(); if (!st) return;
@@ -1946,6 +1964,7 @@
       var br = U.StandBundle.read();
       if (br.ok) State.bundle = br.bundle;
     }
+    consumeBundleEvidence();
     selectModel(id, { silent: true, node: State.nodeId });
     applyCardState(); renderBasisPanel();
   }

@@ -21466,7 +21466,7 @@ var TIERS = { A: 1, B: 1, C: 1 };
 var ACTIONS = {
 "send-bank": 1, "send-bank-node": 1, "send-bank-back": 1, "open-in-stand": 1, "export-file": 1,
 "import-file": 1, "export-url": 1, "import-url": 1, "copy-bank": 1,
-"send-to-solver": 1, "return-to-mathesis": 1, "import-task": 1,
+"send-to-solver": 1, "return-to-mathesis": 1, "return-to-stand": 1, "import-task": 1,
 "export-mir": 1, "import-mir": 1, "export-evidence": 1, "import-evidence": 1,
 "journal": 1, "send-task": 1
 };
@@ -23252,6 +23252,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = B;
 var U = global.U3VE = global.U3VE || {};
 var S = {};
 S.KEY = "u3ve.stand.bundle";
+S.EVIDENCE_KEY = "u3ve.stand.evidence";
 S.SCHEMA = "u3ve.model.bundle/1.0";
 function str(x) { return x == null ? "" : String(x); }
 function fail(code, message) { return { ok: false, code: code, message: message }; }
@@ -23290,6 +23291,46 @@ return ok({ bundle: bundle, summary: S.summary(bundle) });
 S.clear = function () {
 try { global.localStorage.removeItem(S.KEY); return { ok: true }; }
 catch (e) { return fail("E-BUNDLE-STORAGE", "Stand storage is unavailable."); }
+};
+S.readEvidence = function () {
+try {
+var raw = global.localStorage && global.localStorage.getItem(S.EVIDENCE_KEY);
+var rows = raw ? JSON.parse(raw) : [];
+return Array.isArray(rows) ? rows : [];
+} catch (e) { return []; }
+};
+S.saveEvidence = function (report) {
+if (!report || report.schema !== "u3ve.solver.report/1.0") return fail("E-EVIDENCE-SCHEMA", "Expected u3ve.solver.report/1.0.");
+var meta = report.meta || {};
+if (!meta.bundleId || !meta.modelId) return fail("E-EVIDENCE-TRACE", "Evidence has no bundle or model trace.");
+var cert = report.result && report.result.certificate || report.certificate;
+if (!cert || !cert.digest) return fail("E-EVIDENCE-CERT", "Evidence has no Solver certificate.");
+var row = {
+schema: "u3ve.stand.evidence/1.0",
+bundleId: meta.bundleId,
+topologyId: meta.topologyId || "",
+twinId: meta.twinId || "",
+groupId: meta.groupId || "",
+modelId: meta.modelId,
+candidateId: meta.candidateId || "",
+memberId: meta.memberId || "",
+atlasNodeIds: meta.atlasNodeIds || [],
+requirementIds: meta.requirementIds || [],
+certificate: { verdict: cert.verdict, digest: cert.digest, ok: cert.ok },
+result: { status: report.result && report.result.status, engine: report.result && report.result.engine },
+receivedAt: new Date().toISOString()
+};
+var rows = S.readEvidence().filter(function (x) { return !(x.bundleId === row.bundleId && x.modelId === row.modelId && x.memberId === row.memberId); });
+rows.push(row);
+while (rows.length > 100) rows.shift();
+try { global.localStorage.setItem(S.EVIDENCE_KEY, JSON.stringify(rows)); return ok({ evidence: row }); }
+catch (e) { return fail("E-EVIDENCE-STORAGE", "Stand storage is unavailable."); }
+};
+S.evidenceFor = function (bundle, modelId, memberId) {
+var bundleId = bundle && bundle.identity && bundle.identity.id || "";
+return S.readEvidence().filter(function (x) {
+return x.bundleId === bundleId && x.modelId === modelId && (!memberId || x.memberId === memberId);
+}).slice(-1)[0] || null;
 };
 S.summary = function (bundle) {
 if (!bundle) return null;
@@ -24659,6 +24700,7 @@ var gs = U.StandBundle.groupsFor(b, m.id).map(function (g) { return g.id; }).joi
 return "<tr><td><b>" + esc(m.id) + "</b><div class='muted'>" + esc((m.members || []).join(" · ")) + "</div></td>" +
 "<td>" + esc(m.mr) + "</td><td>" + (m.atlasNodeIds || []).length + "</td><td>" + (m.requirementIds || []).length + "</td>" +
 "<td>" + (m.drafts || []).length + "</td><td>" + esc(gs || "—") + "</td>" +
+"<td>" + (U.StandBundle.evidenceFor(b, m.id) ? "<span class='tag'>certificate</span>" : "—") + "</td>" +
 "<td><button class='btn ghost' data-act='bundle-model' data-id='" + esc(m.id) + "' type='button'>Открыть черновик</button></td></tr>";
 }).join("");
 var groups = (b.groups || []).map(function (g) {
@@ -24666,9 +24708,24 @@ return "<div class='card' style='padding:12px;margin:8px 0'><div class='eyebrow'
 }).join("");
 return "<h3>Bundle</h3><p class='muted'>" + esc(sum.id) + " · топология " + esc(sum.topologyId || "—") + " · " + sum.models + " моделей · " + sum.drafts + " черновиков · уравнения не построены.</p>" +
 "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'><button class='btn ghost' data-act='bundle-load' type='button'>Load another</button><button class='btn ghost' data-act='bundle-clear' type='button'>Clear</button><button class='btn ghost' data-act='bundle-export' type='button'>Export bundle</button><input id='bundle-file' type='file' accept='application/json,.json' hidden></div>" +
-"<div class='card' style='padding:12px'><div class='eyebrow'>МОДЕЛИ</div><table class='table'><thead><tr><th>Модель / члены</th><th>MR</th><th>узлы</th><th>требования</th><th>черновики</th><th>группа</th><th></th></tr></thead><tbody>" + (rows || "<tr><td colspan='7' class='muted'>Моделей нет.</td></tr>") + "</tbody></table></div>" +
+"<div class='card' style='padding:12px'><div class='eyebrow'>МОДЕЛИ</div><table class='table'><thead><tr><th>Модель / члены</th><th>MR</th><th>узлы</th><th>требования</th><th>черновики</th><th>группа</th><th>сертификат</th><th></th></tr></thead><tbody>" + (rows || "<tr><td colspan='8' class='muted'>Моделей нет.</td></tr>") + "</tbody></table></div>" +
 "<div class='card' style='padding:12px;margin-top:10px'><div class='eyebrow'>ГРУППЫ</div>" + (groups || "<div class='muted'>Групп нет.</div>") + "</div>" +
 "<p class='muted' style='margin-top:10px'>Один черновик — один вход в Solver. Модель из нескольких членов не склеивается в один bank автоматически.</p>";
+}
+function consumeBundleEvidence() {
+if (!U.StandBundle || !U.Handoff) return null;
+try {
+var raw = localStorage.getItem("u3ve.handoff.evidence");
+if (!raw) return null;
+var env = U.Handoff.read(raw, Math.floor(Date.now() / 1000));
+if (!env.ok || !env.payload) return null;
+if (env.payload.schema !== "u3ve.solver.report/1.0") return null;
+var saved = U.StandBundle.saveEvidence(env.payload);
+if (!saved.ok) { toast(saved.message || saved.code || "Evidence rejected."); return null; }
+localStorage.removeItem("u3ve.handoff.evidence");
+toast("Solver certificate attached to bundle.");
+return saved.evidence;
+} catch (e) { return null; }
 }
 function loadBundleFile(file) {
 if (!file || !U.StandBundle) return;
@@ -24694,11 +24751,13 @@ return "<div class='card' style='padding:10px;margin:8px 0'><div class='eyebrow'
 "<pre style='white-space:pre-wrap;max-height:220px;overflow:auto'>" + esc(d.text || "") + "</pre>" +
 "<button class='btn primary' data-act='bundle-send' data-id='" + esc(m.id) + "' data-member='" + esc(d.memberId) + "' type='button'>Send draft to Solver</button></div>";
 }).join("");
+var ev = U.StandBundle.evidenceFor(st.bundle, m.id);
+var evHtml = ev ? "<div class='card' style='padding:10px;margin:8px 0'><div class='eyebrow'>EVIDENCE · " + esc(ev.certificate.verdict) + "</div><div class='muted'>digest " + esc(ev.certificate.digest) + " · " + esc(ev.receivedAt) + "</div></div>" : "";
 var meta = "<div class='muted'>model " + esc(m.id) + " · candidate " + esc(m.candidateId) + " · " + esc(m.mr) + "</div>" +
 "<div class='muted'>узлы: " + esc((m.atlasNodeIds || []).join(", ") || "—") + "</div>" +
 "<div class='muted'>требования: " + esc((m.requirementIds || []).join(", ") || "—") + "</div>" +
 "<div class='muted'>группы: " + esc(groups.map(function (g) { return g.id; }).join(", ") || "—") + "</div>";
-openModal("Черновик модели", "BUNDLE · " + (m.mr || "MR-0"), meta + (drafts || "<p class='muted'>Черновиков нет.</p>"));
+openModal("Черновик модели", "BUNDLE · " + (m.mr || "MR-0"), meta + evHtml + (drafts || "<p class='muted'>Черновиков нет.</p>"));
 }
 function sendBundleDraft(id, memberId) {
 var st = bundleStatus(); if (!st) return;
@@ -25507,6 +25566,7 @@ if (U.StandBundle) {
 var br = U.StandBundle.read();
 if (br.ok) State.bundle = br.bundle;
 }
+consumeBundleEvidence();
 selectModel(id, { silent: true, node: State.nodeId });
 applyCardState(); renderBasisPanel();
 }

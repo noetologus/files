@@ -5,7 +5,7 @@
   "use strict";
   var U = global.U3VE = global.U3VE || {};
   var Core = U.SolverCore, Charts = U.SolverCharts;
-  var state = { mode: "solve", problem: null, result: null, chart: "convergence", busy: false, engine: "builtin", pins: { A: null, B: null } };
+  var state = { mode: "solve", problem: null, result: null, chart: "convergence", busy: false, engine: "builtin", handoff: null, pins: { A: null, B: null } };
 
   var MODES = {
     solve: { label: "Solve", hint: "Find x from equations and constraints. Linear, nonlinear, square and least-squares systems." },
@@ -642,15 +642,19 @@
     if ($("solver-return")) $("solver-return").addEventListener("click", function () {
       if (!state.result) { setStatus("run the solver before returning a result", "warn"); return; }
       if (!U.Handoff) { setStatus("handoff layer is not loaded", "error"); return; }
+      var hm = state.handoff || {};
+      var meta = Object.assign({ source: "solver", mode: state.mode }, hm);
       var payload = { schema: "u3ve.solver.report/1.0", text: $("solver-text").value,
-                      result: state.result, journal: [], meta: { source: "solver", mode: state.mode } };
+                      result: state.result, journal: [], meta: meta };
+      var toStand = !!hm.bundleId;
       var sealed = U.Handoff.seal("report", payload, {
-        origin: { page: "solver", action: "return-to-mathesis" }, tier: "B"
+        origin: { page: "solver", action: toStand ? "return-to-stand" : "return-to-mathesis" }, tier: "B",
+        clock: { now: function () { return Math.floor(Date.now() / 1000); } }
       });
       if (!sealed.ok) { setStatus(sealed.message || sealed.code, "error"); return; }
       try { localStorage.setItem("u3ve.handoff.evidence", JSON.stringify(sealed.envelope)); }
       catch (e) { setStatus("localStorage is unavailable", "error"); return; }
-      location.href = "mathesis.html?from=solver";
+      location.href = toStand ? "index.html?from=solver-bundle" : "mathesis.html?from=solver";
     });
     $("solver-import").addEventListener("click", function () { $("solver-file").click(); });
     $("solver-file").addEventListener("change", function (e) { importFile(e.target.files && e.target.files[0]); e.target.value = ""; });
@@ -678,8 +682,10 @@
       $("solver-text").value = (pending && pending.text) || EXAMPLES.solve[0].text;
     }
     if (pending) {
+      state.handoff = pending.meta || null;
       var nodeLabel = pending.meta && pending.meta.node ? " · node " + pending.meta.node : "";
-      setStatus("model received · " + ((pending.meta && pending.meta.title) || "handoff") + nodeLabel + " · review and press Run", "ok");
+      var bundleLabel = pending.meta && pending.meta.bundleId ? " · bundle " + pending.meta.bundleId : "";
+      setStatus("model received · " + ((pending.meta && pending.meta.title) || "handoff") + nodeLabel + bundleLabel + " · review and press Run", "ok");
     }
     var wanted = pending && pending.meta && pending.meta.engine || (qp && qp.get("engine"));
     if (wanted && $("solver-engine") && document.querySelector('#solver-engine option[value="' + wanted + '"]')) $("solver-engine").value = wanted;
