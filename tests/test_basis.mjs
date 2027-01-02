@@ -242,6 +242,8 @@ test("portfolio import adds nodes, requirements and rejections", () => {
   assert.equal(target.requirements.length, p.requirements.length);
   assert.equal(target.rejections.length, p.rejections.length);
   assert.equal(target.instances[0].scores.importance.value, p.items[0].scores.importance);
+  assert.equal(target.atlasPortfolio.id, p.id);
+  assert.equal(target.atlasPortfolio.revision, p.revision);
 });
 test("portfolio import skips an already present node", () => {
   const p = C.exportPortfolio(demo.basket);

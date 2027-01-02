@@ -77,6 +77,11 @@
     if (!raw) return { ok: false, code: "E-EVIDENCE", message: "No solver evidence is waiting in this browser" };
     return E.importEvidenceText(basket, instanceId, raw, opts);
   };
+  E.openAtlas = function (nodeId) {
+    var url = "atlas.html#node=" + encodeURIComponent(str(nodeId));
+    try { global.open(url, "_blank", "noopener"); return { ok: true, url: url }; }
+    catch (e) { return { ok: false, message: str(e && e.message || e) }; }
+  };
   E.openProcessor = function (nodeId) {
     var url = "Atlas_ontologicheskiy_protsessor.html?node=" + encodeURIComponent(str(nodeId));
     try { global.open(url, "_blank", "noopener"); return { ok: true, url: url }; }

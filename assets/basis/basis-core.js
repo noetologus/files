@@ -732,6 +732,10 @@
       var key = JSON.stringify(copy);
       if (!(basket.edges || []).some(function (x) { return JSON.stringify(x) === key; })) basket.edges.push(copy);
     });
+    basket.atlasPortfolio = {
+      schema: C.PORTFOLIO_SCHEMA, id: str(portfolio.id), revision: portfolio.revision || null,
+      digest: str(portfolio.digest || ""), importedAt: iso(opts.now)
+    };
     basket.updatedAt = iso(opts.now);
     C.audit(basket, { at: opts.now, actor: opts.actor || "atlas.portfolio", action: "import-portfolio", target: str(portfolio.id), detail: added.length + " added, " + skipped.length + " skipped" });
     return ok({ added: added, skipped: skipped, warnings: warnings });

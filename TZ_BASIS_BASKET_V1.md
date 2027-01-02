@@ -206,7 +206,7 @@
 | FR-OPE-4 | Пересчёт при изменении записи | Позиция пересчитывается детерминированно |
 | FR-OPE-5 | Не изменять ядро ОП | `ope_engine_v03.js` не редактируется |
 | FR-OPE-6 | Кэш позиции | Кэш по `nodeId + recordHash`; не влияет на результат |
-| FR-OPE-7 | Открыть процессор | Ссылка на `Atlas_ontologicheskiy_protsessor.html?node=<nodeId>`; процессор выбирает узел при загрузке |
+| FR-OPE-7 | Открыть процессор и вернуться в Атлас | Процессор: `Atlas_ontologicheskiy_protsessor.html?node=<nodeId>`; обратная ссылка: `atlas.html#node=<nodeId>` |
 | FR-OPE-8 | Пространство соответствий | Матрица PRB (D1–D8, X1–X2) × UFKB (6 семейств), стадии PFSAE и счётчики паттернов/теорий |
 
 ### 5.6. Порты (FR-PORT)
@@ -301,6 +301,13 @@
   "revision": 1,
   "status": "draft",
   "title": "Базис проблем EH3 · 2027",
+  "atlasPortfolio": {
+    "schema": "atlas.portfolio/1.0",
+    "id": "basis-eh3-2027",
+    "revision": 1,
+    "digest": "fnv1a-64:...",
+    "importedAt": "2027-01-02T10:00:00.000Z"
+  },
   "org": "Energy Holland 3",
   "purpose": "Позиционный кластер задач энергокомпании",
   "lang": "ru",

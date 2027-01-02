@@ -283,7 +283,7 @@
       '<label class="bz-check" style="padding-left:0"><input id="sum-oos" type="checkbox"' + (inst.outOfScope ? " checked" : "") + '/> <span>вне области (outOfScope)</span></label>' +
       '<label class="bz-check" style="padding-left:0"><input id="sum-modelable" type="checkbox"' + (inst.modelable !== false ? " checked" : "") + '/> <span>моделируемый</span></label>' +
       '<label class="bz-label" for="sum-reason">Причина немоделируемости</label><input class="bz-input" id="sum-reason" value="' + esc(inst.modelableReason || "") + '"/>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="bz-btn bz-btn-accent" data-act="save-summary" type="button">Сохранить</button><button class="bz-btn" data-act="to-solver" type="button">В Солвер</button><button class="bz-btn" data-act="brief" type="button">Бриф</button><button class="bz-btn bz-btn-danger" data-act="remove-inst" type="button">Удалить</button></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="bz-btn bz-btn-accent" data-act="save-summary" type="button">Сохранить</button><button class="bz-btn" data-act="to-solver" type="button">В Солвер</button><button class="bz-btn" data-act="brief" type="button">Бриф</button><button class="bz-btn" data-act="open-atlas" type="button">В Атлас</button><button class="bz-btn bz-btn-danger" data-act="remove-inst" type="button">Удалить</button></div>' +
       '</div>';
   }
   function renderRecord(inst) {
@@ -619,6 +619,7 @@
       if (a === "remove-port" && cur) { var rr = C.removePort(S.basket, cur.id, act.dataset.id, { now: now(), actor: "engineer" }); if (!rr.ok) { toast(rr.message, "error"); return; } refresh(); return; }
       if (a === "toggle-req" && cur) { doToggleReq(cur, act.dataset.req); return; }
       if (a === "add-req") { openRequirementModal(); return; }
+      if (a === "open-atlas" && cur) { var oa = EX.openAtlas(cur.canonical.nodeId); if (!oa.ok) toast(oa.message || "Не удалось открыть Атлас", "error"); return; }
       if (a === "import-evidence" && cur) { openEvidenceModal(cur); return; }
       if (a === "import-local-evidence" && cur) { var ir = EX.importLocalEvidence(S.basket, cur.id, { now: now() }); if (!ir.ok) { toast(ir.message || ir.code, "error"); return; } refresh(); toast("Доказательство принято."); return; }
       if (a === "reconsider") { var rid = act.dataset.id; openReasonModal("Пересмотреть отклонение", "Вернуть узел во фронтир. История сохранится.", function (reason) { var rr = C.reconsiderRejection(S.basket, rid, { now: now(), actor: "engineer", reason: reason }); if (!rr.ok) { toast(rr.message, "error"); return; } refresh(); toast("Отклонение пересмотрено."); }); return; }
