@@ -8,7 +8,9 @@ for (const file of [
   "assets/domain/canonical-json.js",
   "assets/basis/basis-core.js",
   "assets/basis/basis-positioning.js",
-  "assets/basis/basis-store.js"
+  "assets/basis/basis-store.js",
+  "assets/basis/registry-data.js",
+  "assets/basis/basis-discovery.js"
 ]) {
   vm.runInThisContext(fs.readFileSync(file, "utf8"), { filename: file });
 }
@@ -198,6 +200,88 @@ test("storage round-trip preserves eprp", () => {
   const loaded = st.load();
   assert.equal(loaded.ok, true);
   assert.equal(C.eprpOf(loaded.basket).assertions.length, 1);
+});
+
+test("EPRP handoff carries the ensemble, not a node queue", () => {
+  const b = basketWith(2);
+  b.instances.forEach((i) => { i.status = "in-basket"; });
+  context(b);
+  const h = C.exportEprpHandoff(b, { now: NOW });
+  assert.equal(h.ok, true);
+  assert.equal(h.handoff.schema, "u3ve.eprp.handoff/1.0");
+  assert.equal(h.handoff.problemInstances.length, 2);
+  assert.equal(h.handoff.selection.selected.length, 2);
+  assert.ok(h.handoff.ensembleBasis);
+  assert.ok(h.handoff.readiness);
+  assert.equal(h.handoff.provenance.sourceBasisId, "eprp-test");
+});
+test("right basis falls back to the executable registry", () => {
+  const b = basketWith(2);
+  b.instances.forEach((i) => { i.status = "in-basket"; });
+  context(b);
+  const rb = globalThis.U3VE.BasisDiscovery.rightBasis(b, {});
+  assert.equal(rb.ok, true);
+  assert.equal(rb.rightBasis.apparatus.length, 70);
+  assert.ok(rb.rightBasis.apparatus.some((a) => a.status === "insufficient_data"));
+});
+test("EPRP handoff refuses an empty selection", () => {
+  const b = basketWith(1);
+  b.instances[0].status = "candidate";
+  context(b);
+  const h = C.exportEprpHandoff(b, { now: NOW });
+  assert.equal(h.ok, false);
+  assert.ok(h.code === "E-EPRP-ENSEMBLE" || h.code === "E-EPRP-SELECTION");
+});
+test("EPRP handoff round-trip imports assertions, evidence and relations", () => {
+  const src = basketWith(2);
+  src.instances.forEach((i) => { i.status = "in-basket"; });
+  context(src);
+  const a = assertPresence(src, { manifestation: { mode: "extent", value: 0.1, denominator: "fleet" } });
+  const ev = P.newEvidence({ kind: "measurement", source: { title: "Meter A" }, supports: [a.id], reliability: 0.8, relevance: 0.9, now: NOW });
+  assert.equal(C.addEvidence(src, ev, { now: NOW }).ok, true);
+  assert.equal(C.addRelation(src, P.newRelation({ type: "SIMILAR_TO", sourceId: "pi-0", targetId: "pi-1", now: NOW }), { now: NOW }).ok, true);
+  const h = C.exportEprpHandoff(src, { now: NOW });
+  assert.equal(h.ok, true);
+  const dst = basketWith(2);
+  const imp = C.importEprpHandoff(dst, h.handoff, { now: NOW });
+  assert.equal(imp.ok, true);
+  assert.deepEqual(imp.added, { assertions: 1, evidence: 1, relations: 1 });
+  assert.equal(C.eprpOf(dst).context.enterprise.name, "Energy Holland 3");
+  assert.equal(C.eprpOf(dst).assertions[0].evidenceRefs.length, 1);
+  assert.equal(C.validateEprp(dst).ok, true);
+});
+test("EPRP import skips unknown instances and duplicates", () => {
+  const src = basketWith(1);
+  context(src);
+  assertPresence(src, { manifestation: { mode: "unknown", reason: "no data" } });
+  const h = C.exportEprpHandoff(src, { now: NOW });
+  assert.equal(h.ok, true);
+  const dst = basketWith(1);
+  assert.equal(C.importEprpHandoff(dst, h.handoff, { now: NOW }).ok, true);
+  const again = C.importEprpHandoff(dst, h.handoff, { now: NOW });
+  assert.equal(again.ok, true);
+  assert.equal(again.added.assertions, 0);
+  assert.ok(again.skipped.some((x) => x.kind === "assertion"));
+});
+test("discovery decisions require a reason unless accepted", () => {
+  const b = basketWith(1); context(b);
+  assert.equal(C.setDiscoveryDecision(b, "disc-x", "deferred", "", { now: NOW }).ok, false);
+  assert.equal(C.setDiscoveryDecision(b, "disc-x", "accepted", "", { now: NOW }).ok, true);
+  assert.equal(C.setDiscoveryDecision(b, "disc-x", "rejected", "not our problem", { now: NOW }).ok, true);
+  assert.equal(C.eprpOf(b).discoveryDecisions["disc-x"].decision, "rejected");
+  assert.equal(C.setDiscoveryDecision(b, "disc-x", "unknown", "x", { now: NOW }).ok, false);
+});
+test("EPRP discovery candidates stay hypotheses", () => {
+  const b = basketWith(2);
+  b.instances.forEach((i) => { i.status = "in-basket"; });
+  context(b);
+  const d = globalThis.U3VE.BasisDiscovery.discovery(b, {});
+  assert.equal(d.ok, true);
+  const types = new Set(d.discovery.items.map((x) => x.type));
+  for (const t of ["uncovered_prb", "unaccounted_context", "evidence_gap", "missing_relation"]) {
+    assert.ok(types.has(t), "missing discovery source " + t);
+  }
+  assert.ok(d.discovery.items.every((x) => x.hypothesis === true && x.status === "candidate"));
 });
 
 console.log("eprp: " + passed + " checks passed");

@@ -282,12 +282,14 @@ basis.html
   ├─ basis-core.js          инварианты базиса, оценки, гейты, экспорт
   ├─ basis-ope.js           узел → запись OPE → позиция
   ├─ basis-aggregate.js     агрегат: левый/правый/соответствие/структура
-  ├─ basis-export.js        экспорт агрегата, передача в Атлас
-  └─ basis-ui.js            вид «Агрегат»
+  ├─ basis-positioning.js   EPRP: контекст, presence, связи, восемь линз
+  ├─ basis-discovery.js     ансамбль, правый базис, готовность, фронтир
+  ├─ basis-export.js        экспорт агрегата, EPRP и передача в Атлас
+  └─ basis-ui.js            виды «Агрегат», «Реальность», «Ансамбль», «Готовность», «Фронтир»
 
 atlas.html
   ├─ atlas-data.js          каноническое дерево (47 узлов)
-  ├─ atlas-portfolio.js     приём atlas.portfolio/1.0, drawer, агрегат
+  ├─ atlas-portfolio.js     приём atlas.portfolio/1.0 и EPRP, drawer, агрегат
   └─ atlas.js               дерево, карточка узла, внешний портфельный узел
 ```
 
@@ -395,6 +397,7 @@ atlas.html
 |---|---|---|
 | `u3ve.atlas.portfolio` | ДаБазис (`sendToAtlas`) | Атлас, ДаБазис (`Из Атласа`) |
 | `u3ve.atlas.aggregate` | ДаБазис (`sendToAtlas`) | Атлас |
+| `u3ve.atlas.eprp` | ДаБазис (`sendEprpToAtlas`) | Атлас |
 | `u3ve.basis.v1` | ДаБазис | ДаБазис |
 
 ---
@@ -550,6 +553,75 @@ bash tools/gates.sh --fast
 3. **Персистентная гомология**: вместо B0/B1/B2 — фильтрация по весам.
 4. **Единицы и размерности**: снять ложную блокировку H3.
 5. **Экспорт в Mathesis**: `u3ve.basis.aggregate/1.0` → `u3ve.mir/1.0`.
+
+---
+
+## 12. EPRP-передача и приёмная сторона Атласа
+
+### 12.1. Зачем отдельный конверт
+
+`atlas.portfolio/1.0` отвечает на вопрос «какие экземпляры и оценки едут в
+Атлас». Этого недостаточно, чтобы Атлас увидел базис как целое. Поэтому
+введён `u3ve.eprp.handoff/1.0` — сериализованный EPRP-контекст:
+
+- `context` — предприятие, восемь видов границ, цели, ограничения, время;
+- `selection` — политика отбора и явно выбранные экземпляры;
+- `problemInstances` — портфельные карточки с `block`/`layer`/`digest`;
+- `assertions`, `evidence`, `relations` — утверждения, доказательства и
+  типизированные связи, включая противоречия;
+- `positions.global`, `positions.reality`, `positions.ensemble` — позиции;
+- `ensembleBasis`, `rightBasis`, `theoryCandidates` — ансамблевый и правый
+  базис;
+- `constraints`, `variables`, `parameters`, `unknowns`, `contradictions`;
+- `readiness` — 10 измерений готовности и MR;
+- `discovery` — фронтир, только гипотезы;
+- `provenance` — исходный базис, ревизия, дайджест и атласный портфель.
+
+Конверт не заменяет `atlas.portfolio/1.0`; он дополняет его и передаётся
+отдельным ключом `u3ve.atlas.eprp`. Оба конверта можно принять независимо.
+
+### 12.2. Контракт `u3ve.eprp.handoff/1.0`
+
+Обязательные поля: `schema`, `context`, `selection`, `problemInstances`,
+`assertions`, `evidence`, `relations`, `positions`, `readiness`, `discovery`,
+`provenance`. Пустой контекст допустим только как объект с пустыми
+`enterprise`/`scope`; `null` вместо контекста запрещён. `selection.selected`
+не может быть пустым для экспорта, если в корзине есть `in-basket`
+экземпляры. Все идентификаторы сохраняются; Атлас не переписывает
+канонические `nodeId`.
+
+### 12.3. Приём в Атласе
+
+`assets/atlas/atlas-portfolio.js`:
+
+- `P.validateEprp(obj)` проверяет схему, `context`, `selection` и массивы;
+- `P.acceptEprp(obj)` сохраняет конверт в `u3ve.atlas.eprp`, не меняя
+  `atlas-data.js`;
+- `eprpPanel()` показывает предприятие, границы, выбранные экземпляры,
+  готовность, фронтир и источник;
+- ошибка `E-SCHEMA` возвращается как русское сообщение, а не как
+  исключение.
+
+### 12.4. Критерии приёмки
+
+| ID | Критерий | Проверка |
+|---|---|---|
+| FR-EPRP-1 | Экспорт из корзины создаёт `u3ve.eprp.handoff/1.0` | `test_eprp.mjs` |
+| FR-EPRP-2 | Конверт сохраняет ансамбль, правый базис и 10 измерений | `test_basis.mjs` |
+| FR-EPRP-3 | Атлас принимает конверт без изменения канонических узлов | `test_basis.mjs`, `basis-check.js` |
+| FR-EPRP-4 | Фронтир содержит 12 типов и не добавляет кандидатов сам | `test_eprp.mjs` |
+| FR-EPRP-5 | Ошибка схемы не маскируется под успех | `validateEprp` |
+| FR-EPRP-6 | `localStorage`-порт и сырой `localStorage` дают одинаковый результат | `test_basis.mjs` |
+
+### 12.5. Границы
+
+- EPRP не является юридическим доказательством; `verified` требует
+  `digest` и следа.
+- `readiness` не является баллом; это вектор с `status`, `missing`,
+  `reasons`, `refs`.
+- `discovery` не мутирует корзину; кандидат становится экземпляром только
+  после решения инженера.
+- Приёмная сторона Атласа не запускает модели и не вызывает сеть.
 
 ---
 

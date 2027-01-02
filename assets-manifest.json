@@ -359,12 +359,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 12922,
+      "bytes": 17146,
       "pages": [
         "atlas.html"
       ],
       "path": "assets/atlas/atlas-portfolio.js",
-      "sha256": "02332507cdb81f39fb5f30b86ebb6a89dce19e61405e04f9351338d6d97229af"
+      "sha256": "300f6b070cfe7390f8607e79113aae4614a80383427378f8b43d6ccb94154b49"
     },
     {
       "artifacts": [
@@ -390,10 +390,10 @@
     },
     {
       "artifacts": [],
-      "bytes": 36443,
+      "bytes": 37001,
       "pages": [],
       "path": "assets/basis/basis-aggregate.js",
-      "sha256": "8e006684de6d00609a6cb6c9982b120fccb8a55d13e16188b28c2a2815d12a1b"
+      "sha256": "734664becf13f7a552aae4594a621734cb1212c5bb3cc5bab099cde82487f433"
     },
     {
       "artifacts": [],
@@ -404,10 +404,10 @@
     },
     {
       "artifacts": [],
-      "bytes": 63204,
+      "bytes": 85879,
       "pages": [],
       "path": "assets/basis/basis-core.js",
-      "sha256": "b96fcc71e8d245a0ea66ad4ef992d6ac84de5f03ce78ba347c466f9fc7340997"
+      "sha256": "3d7929acaad02399fb2e623177791c9ef83471483d4d4d64bf51686309dc9fa2"
     },
     {
       "artifacts": [],
@@ -418,10 +418,17 @@
     },
     {
       "artifacts": [],
-      "bytes": 8494,
+      "bytes": 26242,
+      "pages": [],
+      "path": "assets/basis/basis-discovery.js",
+      "sha256": "5081160aad721888291bdfe57245c7c26a024ef5a88fb299b4b972bd0deec516"
+    },
+    {
+      "artifacts": [],
+      "bytes": 11716,
       "pages": [],
       "path": "assets/basis/basis-export.js",
-      "sha256": "53fe49b7c06e9b73daeb9a35057734922324f90077e84f03777f443d5d55b5fb"
+      "sha256": "f6fed31f23c378f6dbb1dbf397e4fd6637828c75e50a50117bbef0955b446d52"
     },
     {
       "artifacts": [],
@@ -432,17 +439,24 @@
     },
     {
       "artifacts": [],
-      "bytes": 3938,
+      "bytes": 32557,
       "pages": [],
-      "path": "assets/basis/basis-store.js",
-      "sha256": "d4f4438cbe3e05d6c1e7e5741b2385d90fb84d1083c3e35f3bc15ae2b3644891"
+      "path": "assets/basis/basis-positioning.js",
+      "sha256": "8e8bcb83b8ae017941fc40a250c0d2be8de8cdef272e7ae371dee7cc51906031"
     },
     {
       "artifacts": [],
-      "bytes": 87434,
+      "bytes": 4292,
+      "pages": [],
+      "path": "assets/basis/basis-store.js",
+      "sha256": "5ad65c9568ca70a96f9773f452ae2923985bbfbd0a47187add56ce5f20a5aac0"
+    },
+    {
+      "artifacts": [],
+      "bytes": 121159,
       "pages": [],
       "path": "assets/basis/basis-ui.js",
-      "sha256": "106d34aa5d9097ea8cf781693241a6f992077b791e0a347230784d683acb4590"
+      "sha256": "eb5ca42ae241375f85e05305791594dd7c2d170e9329fca773edc9f5fdff6fbf"
     },
     {
       "artifacts": [],

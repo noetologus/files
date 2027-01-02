@@ -347,9 +347,171 @@
     var nodes = Object.create(null), edges = [];
     (relations || []).forEach(function (r) {
       nodes[r.sourceId] = 1; nodes[r.targetId] = 1;
-      edges.push({ id: r.id, from: r.sourceId, to: r.targetId, type: r.type, direction: r.direction, status: r.epistemicStatus, strength: r.strength, confidence: r.confidence });
+      edges.push({ id: r.id, from: r.sourceId, to: r.targetId, type: r.type, direction: r.direction, status: r.epistemicStatus, strength: r.strength, confidence: r.confidence, mechanism: r.mechanism || "" });
     });
     return { nodes: Object.keys(nodes).sort(), edges: edges };
+  };
+  P.semanticRelations = function (relations) {
+    return (relations || []).filter(function (r) { return r.epistemicStatus !== "rejected" && r.epistemicStatus !== "unknown"; });
+  };
+  P.relationCoverage = function (relations) {
+    var byType = {}, byStatus = {};
+    (relations || []).forEach(function (r) {
+      byType[r.type] = (byType[r.type] || 0) + 1;
+      byStatus[r.epistemicStatus] = (byStatus[r.epistemicStatus] || 0) + 1;
+    });
+    return { total: (relations || []).length, byType: byType, byStatus: byStatus };
+  };
+  P.causalRelations = function (relations) {
+    return (relations || []).filter(function (r) { return P.CAUSAL[r.type] && r.epistemicStatus !== "rejected"; });
+  };
+  P.causalChains = function (relations, maxDepth) {
+    var depthLimit = Math.max(1, Math.min(8, maxDepth || 4));
+    var causal = P.causalRelations(relations);
+    var out = [], seen = Object.create(null);
+    function walk(node, nodes, edges, depth) {
+      if (depth > 0) {
+        var key = nodes.join(">") + "|" + edges.join(",");
+        if (!seen[key]) { seen[key] = 1; out.push({ nodes: nodes.slice(), edges: edges.slice(), length: edges.length }); }
+      }
+      if (depth >= depthLimit) return;
+      causal.forEach(function (r) {
+        if (r.sourceId !== node || nodes.indexOf(r.targetId) >= 0) return;
+        walk(r.targetId, nodes.concat([r.targetId]), edges.concat([r.id]), depth + 1);
+      });
+    }
+    P.relationGraph(causal).nodes.forEach(function (n) { walk(n, [n], [], 0); });
+    out.sort(function (a, b) { return b.length - a.length || a.nodes.join(">").localeCompare(b.nodes.join(">")); });
+    return out.slice(0, 50);
+  };
+  P.structuralCycles = function (relations) {
+    var graph = P.relationGraph((relations || []).filter(function (r) { return r.direction !== "undirected" && r.epistemicStatus !== "rejected"; }));
+    var adj = Object.create(null), cycles = [], seen = Object.create(null);
+    graph.nodes.forEach(function (n) { adj[n] = []; });
+    graph.edges.forEach(function (e) { if (adj[e.from] && adj[e.to]) adj[e.from].push({ to: e.to, id: e.id, type: e.type }); });
+    function dfs(start, node, path, edgePath, visiting) {
+      if (path.length > 12) return;
+      (adj[node] || []).forEach(function (e) {
+        if (e.to === start) {
+          var cycleNodes = path.slice(), cycleEdges = edgePath.concat([e.id]);
+          var key = cycleNodes.slice().sort().join("|") + "::" + cycleEdges.slice().sort().join("|");
+          if (!seen[key]) { seen[key] = 1; cycles.push({ nodes: cycleNodes, edges: cycleEdges, causalFeedback: cycleEdges.some(function (id) { return (relations || []).some(function (r) { return r.id === id && r.type === "FEEDBACK_TO"; }); }) }); }
+        } else if (path.indexOf(e.to) < 0 && !visiting[e.to]) {
+          visiting[e.to] = 1;
+          dfs(start, e.to, path.concat([e.to]), edgePath.concat([e.id]), visiting);
+          visiting[e.to] = 0;
+        }
+      });
+    }
+    graph.nodes.forEach(function (n) { var v = Object.create(null); v[n] = 1; dfs(n, n, [n], [], v); });
+    cycles.sort(function (a, b) { return a.nodes.join(">").localeCompare(b.nodes.join(">")); });
+    return cycles;
+  };
+  P.centrality = function (relations) {
+    var graph = P.relationGraph(relations);
+    var out = {};
+    graph.nodes.forEach(function (n) { out[n] = { id: n, degree: 0, constraintDegree: 0, causalDegree: 0, betweenness: null }; });
+    graph.edges.forEach(function (e) {
+      if (out[e.from]) { out[e.from].degree++; if (e.type === "CONSTRAINS") out[e.from].constraintDegree++; if (P.CAUSAL[e.type]) out[e.from].causalDegree++; }
+      if (out[e.to] && e.direction !== "undirected") { out[e.to].degree++; if (e.type === "CONSTRAINS") out[e.to].constraintDegree++; if (P.CAUSAL[e.type]) out[e.to].causalDegree++; }
+      else if (out[e.to]) { out[e.to].degree++; if (e.type === "CONSTRAINS") out[e.to].constraintDegree++; if (P.CAUSAL[e.type]) out[e.to].causalDegree++; }
+    });
+    return Object.keys(out).sort().map(function (k) { return out[k]; });
+  };
+  P.relationMatrix = function (relations) {
+    var graph = P.relationGraph(relations), matrix = {};
+    graph.nodes.forEach(function (a) { matrix[a] = {}; graph.nodes.forEach(function (b) { matrix[a][b] = 0; }); });
+    graph.edges.forEach(function (e) { if (matrix[e.from] && matrix[e.to] != null) matrix[e.from][e.to]++; });
+    return { nodes: graph.nodes, matrix: matrix };
+  };
+
+  /* ---------------- multi-lens ---------------- */
+  P.LENS_SCHEMA = "u3ve.eprp.lens/1.0";
+  P.LENSES = ["ontological", "dialectical", "systemic", "temporal", "causal", "epistemic", "formal", "engineering"];
+  function lensResult(id, findings, gaps, hypotheses, recommendations, rules, refs) {
+    return {
+      ok: true, schema: P.LENS_SCHEMA, id: id,
+      status: gaps.length && !findings.length ? "unknown" : (gaps.length ? "partial" : (findings.length ? "ready" : "unknown")),
+      findings: findings, rules: rules, evidenceRefs: uniq(refs || []),
+      gaps: gaps, hypotheses: hypotheses, recommendations: recommendations,
+      provenance: { rule: "lens/" + id + "/1.0" }
+    };
+  }
+  P.lensView = function (eprp, instanceId, lensId, opts) {
+    opts = opts || {};
+    var assertions = P.assertionsFor(eprp && eprp.assertions, instanceId);
+    var relations = P.relationsFor(eprp && eprp.relations, instanceId);
+    var evidence = (eprp && eprp.evidence || []).filter(function (e) {
+      return (e.supports || []).concat(e.contradicts || []).some(function (id) { return assertions.some(function (a) { return a.id === id; }); });
+    });
+    var ctx = eprp && eprp.context;
+    var findings = [], gaps = [], hypotheses = [], recommendations = [], rules = [], refs = [];
+    assertions.forEach(function (a) { refs = refs.concat(a.evidenceRefs || []); });
+    if (!inList(P.LENSES, lensId)) return fail("E-EPRP-LENS", "unknown lens: " + str(lensId));
+    if (lensId === "ontological") {
+      var dims = (opts.instance && opts.instance.positioning && opts.instance.positioning.signature && opts.instance.positioning.signature.dims) || {};
+      Object.keys(dims).forEach(function (d) { if (isNum(dims[d]) && dims[d] >= 0.3) findings.push({ code: "DIM_COVERED", dim: d, value: dims[d] }); else if (dims[d] == null) gaps.push({ code: "DIM_UNKNOWN", dim: d }); });
+      if (ctx) P.CONTEXT_KINDS.forEach(function (k) { if (!(ctx.scope && ctx.scope[k] || []).length) gaps.push({ code: "CONTEXT_EMPTY", kind: k }); });
+      rules.push("unknown is a value, not zero");
+    } else if (lensId === "dialectical") {
+      assertions.forEach(function (a) { if (a.manifestation && a.manifestation.mode === "contradictory") { findings.push({ code: "CONTRADICTORY_ASSERTION", assertionId: a.id }); recommendations.push("Resolve contradiction " + a.id + " before modelling."); } });
+      relations.forEach(function (r) { if (r.type === "CONFLICTS_WITH") { findings.push({ code: "CONFLICT_RELATION", relationId: r.id }); } });
+      if (!findings.length) gaps.push({ code: "NO_DIALECTICAL_OBJECT" });
+      rules.push("contradiction is not an average");
+    } else if (lensId === "systemic") {
+      var graph = P.relationGraph(relations);
+      findings.push({ code: "GRAPH", nodes: graph.nodes.length, edges: graph.edges.length });
+      var cycles = P.structuralCycles(relations);
+      cycles.forEach(function (c) { findings.push({ code: "STRUCTURAL_CYCLE", nodes: c.nodes, causalFeedback: c.causalFeedback }); });
+      if (!cycles.length) gaps.push({ code: "NO_STRUCTURAL_CYCLE" });
+      rules.push("structural cycle is not causal feedback");
+    } else if (lensId === "temporal") {
+      assertions.forEach(function (a) { if (a.time && (a.time.from || a.time.to || a.time.observedAt)) findings.push({ code: "TIME_BOUND", assertionId: a.id }); else gaps.push({ code: "TIME_UNKNOWN", assertionId: a.id }); });
+      if (ctx && ctx.timeContext && (ctx.timeContext.from || ctx.timeContext.to)) findings.push({ code: "CONTEXT_PERIOD", from: ctx.timeContext.from, to: ctx.timeContext.to });
+      rules.push("time is a coordinate, not a score");
+    } else if (lensId === "causal") {
+      var causal = P.causalRelations(relations);
+      causal.forEach(function (r) {
+        findings.push({ code: "CAUSAL_LINK", relationId: r.id, type: r.type, status: r.epistemicStatus });
+        if (!norm(r.mechanism) && r.epistemicStatus === "verified") gaps.push({ code: "MECHANISM_MISSING", relationId: r.id });
+      });
+      P.causalChains(relations).forEach(function (c) { if (c.length >= 2) findings.push({ code: "CAUSAL_CHAIN", nodes: c.nodes }); });
+      if (!causal.length) gaps.push({ code: "NO_CAUSAL_LINK" });
+      rules.push("similarity is not causation");
+    } else if (lensId === "epistemic") {
+      findings.push({ code: "ASSERTIONS", count: assertions.length });
+      findings.push({ code: "EVIDENCE", count: evidence.length, verified: evidence.filter(function (e) { return e.verified === true; }).length });
+      assertions.forEach(function (a) { if (!(a.evidenceRefs || []).length) gaps.push({ code: "ASSERTION_WITHOUT_EVIDENCE", assertionId: a.id }); if (a.manifestation && a.manifestation.mode === "unknown") gaps.push({ code: "UNKNOWN_PRESENCE", assertionId: a.id }); });
+      rules.push("no evidence is not proof");
+    } else if (lensId === "formal") {
+      var theories = (opts.instance && opts.instance.positioning && opts.instance.positioning.alignment && opts.instance.positioning.alignment.theories) || [];
+      theories.forEach(function (t) { if (t.status && t.status !== "INCOMPATIBLE") findings.push({ code: "THEORY_REACHABLE", theoryId: t.id, status: t.status }); });
+      if (!theories.length) gaps.push({ code: "NO_THEORY" });
+      rules.push("formal applicability is not a score");
+    } else if (lensId === "engineering") {
+      var ports = (opts.instance && opts.instance.ports) || [];
+      findings.push({ code: "PORTS", count: ports.length });
+      ports.forEach(function (p) { if (!norm(p.unit)) gaps.push({ code: "PORT_UNIT_MISSING", portId: p.id, name: p.name }); });
+      if (!ports.length) gaps.push({ code: "NO_PORTS" });
+      rules.push("a prototype needs measurable ports");
+    }
+    return lensResult(lensId, findings, gaps, hypotheses, recommendations, rules, refs);
+  };
+  P.positionFor = function (eprp, instanceId, opts) {
+    opts = opts || {};
+    var reality = P.realityPosition(instanceId, eprp && eprp.assertions, eprp && eprp.evidence);
+    var lenses = {};
+    P.LENSES.forEach(function (id) { lenses[id] = P.lensView(eprp, instanceId, id, opts); });
+    var gaps = 0, contradictions = 0;
+    Object.keys(lenses).forEach(function (id) { gaps += (lenses[id].gaps || []).length; contradictions += (lenses[id].findings || []).filter(function (f) { return f.code === "CONTRADICTORY_ASSERTION" || f.code === "CONFLICT_RELATION"; }).length; });
+    return {
+      schema: P.POSITION_SCHEMA, instanceId: instanceId,
+      global: opts.instance && opts.instance.positioning ? clone(opts.instance.positioning) : null,
+      reality: reality.reality,
+      lenses: lenses,
+      summary: { status: contradictions ? "contradictory" : (gaps ? "partial" : "ready"), gaps: gaps, contradictions: contradictions },
+      provenance: { assertions: reality.provenance.assertions, evidence: reality.provenance.evidence, rule: "position-for/1.0" }
+    };
   };
 
   U.BasisPositioning = P;

@@ -13,9 +13,29 @@
     if (U.LocalStoragePort) return U.LocalStoragePort.create();
     try { return global.localStorage || null; } catch (e) { return null; }
   }
-  function get(st, k) { try { return st ? st.getItem(k) : null; } catch (e) { return null; } }
-  function set(st, k, v) { try { if (!st) return false; st.setItem(k, v); return true; } catch (e) { return false; } }
-  function remove(st, k) { try { if (st) st.removeItem(k); return true; } catch (e) { return false; } }
+  function get(st, k) {
+    try {
+      if (!st) return null;
+      if (typeof st.get === "function") return st.get(k);
+      return st.getItem(k);
+    } catch (e) { return null; }
+  }
+  function set(st, k, v) {
+    try {
+      if (!st) return false;
+      if (typeof st.set === "function") return st.set(k, v) !== false;
+      st.setItem(k, v);
+      return true;
+    } catch (e) { return false; }
+  }
+  function remove(st, k) {
+    try {
+      if (!st) return true;
+      if (typeof st.remove === "function") return st.remove(k) !== false;
+      st.removeItem(k);
+      return true;
+    } catch (e) { return false; }
+  }
   function byteLength(s) {
     if (U.FNV1a && U.FNV1a.utf8Bytes) return U.FNV1a.utf8Bytes(s).length;
     if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(s).length;
@@ -26,6 +46,7 @@
   S.create = function (opts) {
     opts = opts || {};
     var st = store(opts);
+    if (st && st.available === false) st = null;
     var core = U.BasisCore;
     function now() { return opts.now ? opts.now() : (opts.clock && opts.clock.now ? String(opts.clock.now()) : new Date().toISOString()); }
     function load() {

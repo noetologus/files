@@ -20,7 +20,10 @@ for (const file of [
   "assets/basis/basis-store.js",
   "assets/basis/basis-export.js",
   "assets/basis/basis-aggregate.js",
-  "assets/basis/basis-demo.js"
+  "assets/basis/basis-positioning.js",
+  "assets/basis/basis-discovery.js",
+  "assets/basis/basis-demo.js",
+  "assets/atlas/atlas-portfolio.js"
 ]) {
   vm.runInThisContext(fs.readFileSync(file, "utf8"), { filename: file });
 }
@@ -31,7 +34,11 @@ const A = globalThis.U3VE.BasisAtlas;
 const ST = globalThis.U3VE.BasisStore;
 const DM = globalThis.U3VE.BasisDemo;
 const AG = globalThis.U3VE.BasisAggregate;
+const DSC = globalThis.U3VE.BasisDiscovery;
+const POS = globalThis.U3VE.BasisPositioning;
 const REG = globalThis.U3VE.BasisRegistryData;
+const AP = globalThis.U3VE.AtlasPortfolio;
+const EX = globalThis.U3VE.BasisExport;
 const NOW = "2027-01-02T10:00:00.000Z";
 
 let passed = 0;
@@ -314,10 +321,65 @@ test("aggregate markdown carries the aggregate contract", () => {
   assert.ok(md.includes("Агрегат базиса"));
   assert.ok(md.includes("Эмерджентные теории"));
 });
+test("ensemble is one object with coverage and typed structure", () => {
+  const a = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
+  const r = DSC.ensemble(demo.basket, { now: NOW, aggregate: a });
+  assert.equal(r.ok, true);
+  assert.equal(r.ensemble.schema, DSC.ENSEMBLE_SCHEMA);
+  assert.equal(r.ensemble.members.length, 3);
+  assert.ok(r.ensemble.coverage.prb.covered.length > 0);
+  assert.ok(Array.isArray(r.ensemble.structure.components));
+});
+test("individual basis is a candidate, never a proof", () => {
+  const a = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
+  const r = DSC.individualBasis(demo.basket, { now: NOW, aggregate: a });
+  assert.equal(r.ok, true);
+  assert.ok(["candidate", "heuristic"].includes(r.basis.status));
+  assert.notEqual(r.basis.status, "formally_validated");
+  assert.ok(r.basis.coverage.ratio >= 0);
+});
+test("readiness is a vector, not a single score", () => {
+  const a = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
+  const r = DSC.readiness(demo.basket, { now: NOW, aggregate: a });
+  assert.equal(r.ok, true);
+  assert.equal(r.readiness.schema, DSC.READINESS_SCHEMA);
+  assert.equal(Object.keys(r.readiness.dimensions).length, 10);
+  assert.equal(typeof r.readiness.dimensions.problem_definition.status, "string");
+});
+test("discovery candidates are hypotheses and are not auto-added", () => {
+  const a = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
+  const r = DSC.discovery(demo.basket, { now: NOW, aggregate: a });
+  assert.equal(r.ok, true);
+  assert.ok(Array.isArray(r.discovery.items));
+  r.discovery.items.forEach((x) => assert.equal(x.hypothesis, true));
+  assert.equal(demo.basket.instances.length, 3);
+});
+test("lenses and positions are computed views", () => {
+  const b = C.newBasket({ id: "lens-test", title: "Lens", org: "Org", now: NOW });
+  const inst = C.newInstance({ i: "N1", l: "Lens", b: "B", y: "tech", t: "x" }, { id: "pi-lens", now: NOW });
+  b.instances.push(inst);
+  C.setEprpContext(b, { enterprise: { name: "Org" }, scope: { departments: ["Grid"] } }, { now: NOW });
+  const e = C.eprpOf(b);
+  const l = POS.lensView(e, "pi-lens", "ontological", { instance: inst });
+  assert.equal(l.ok, true);
+  assert.equal(l.schema, POS.LENS_SCHEMA);
+  assert.equal(l.id, "ontological");
+  const p = POS.positionFor(e, "pi-lens", { instance: inst });
+  assert.equal(p.schema, POS.POSITION_SCHEMA);
+  assert.equal(Object.keys(p.lenses).length, 8);
+});
 test("portfolio items keep block and layer for Atlas intake", () => {
   const p = C.exportPortfolio(demo.basket);
   assert.ok(p.items[0].block);
   assert.ok(p.items[0].layer);
+});
+test("storage adapter accepts the port interface, not only raw localStorage", () => {
+  const mem = Object.create(null);
+  const port = { available: true, get(k) { return k in mem ? mem[k] : null; }, set(k, v) { mem[k] = String(v); return true; }, remove(k) { delete mem[k]; return true; } };
+  const st = ST.create({ storage: port, now: () => NOW });
+  assert.equal(st.available, true);
+  assert.equal(st.save(demo.basket).ok, true);
+  assert.equal(st.load().ok, true);
 });
 test("storage round-trip preserves digest", () => {
   const st = ST.create({ storage: memStorage(), now: () => NOW });
@@ -342,6 +404,35 @@ test("migration fills a v0 object", () => {
   assert.equal(r.ok, true);
   assert.equal(r.basket.schema, C.SCHEMA);
   assert.equal(r.basket.instances[0].scores.importance.value, null);
+});
+
+test("Atlas accepts the EPRP handoff envelope", () => {
+  const h = C.exportEprpHandoff(demo.basket, { now: NOW });
+  assert.equal(h.ok, true);
+  assert.equal(AP.validateEprp(h.handoff).ok, true);
+  assert.equal(AP.validateEprp({ schema: "atlas.portfolio/1.0" }).ok, false);
+  assert.equal(AP.validateEprp({ schema: "u3ve.eprp.handoff/1.0", context: {}, selection: { selected: [] } }).ok, false);
+});
+test("EPRP can be imported back from the Atlas key", () => {
+  const h = C.exportEprpHandoff(demo.basket, { now: NOW });
+  assert.equal(h.ok, true);
+  const old = globalThis.localStorage;
+  globalThis.localStorage = { getItem(k) { return k === "u3ve.atlas.eprp" ? JSON.stringify(h.handoff) : null; } };
+  const dst = C.newBasket({ id: "atlas-return", now: NOW });
+  dst.instances = demo.basket.instances.map((x) => JSON.parse(JSON.stringify(x)));
+  const r = EX.importEprpFromAtlas(dst, { now: NOW });
+  globalThis.localStorage = old;
+  assert.equal(r.ok, true);
+  assert.equal(C.eprpOf(dst).importedFrom.sourceBasisId, demo.basket.id);
+  assert.equal(C.validateEprp(dst).ok, true);
+});
+test("EPRP handoff keeps the aggregate basis and provenance", () => {
+  const agg = AG.analyze(demo.basket, { now: NOW, registry: REG }).aggregate;
+  const h = C.exportEprpHandoff(demo.basket, { now: NOW, aggregate: agg });
+  assert.equal(h.ok, true);
+  assert.equal(h.handoff.positions.ensemble.schema, "u3ve.eprp.ensemble/1.0");
+  assert.equal(h.handoff.provenance.sourceBasisId, demo.basket.id);
+  assert.ok(h.handoff.variables.length > 0);
 });
 
 console.log("basis: " + passed + " checks passed");

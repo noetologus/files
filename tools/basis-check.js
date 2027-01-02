@@ -27,6 +27,7 @@ const files = [
   "assets/basis/basis-store.js",
   "assets/basis/basis-export.js",
   "assets/basis/basis-aggregate.js",
+  "assets/basis/basis-discovery.js",
   "assets/basis/basis-demo.js",
   "assets/atlas/atlas-portfolio.js",
   "assets/atlas-portfolio.css",
@@ -40,7 +41,7 @@ const files = [
 for (const f of files) ok(fs.existsSync(path.join(ROOT, f)), f + " exists");
 
 const html = read("basis.html");
-for (const s of ["basis-core.js", "basis-ope.js", "basis-atlas.js", "basis-positioning.js", "basis-store.js", "basis-export.js", "basis-aggregate.js", "basis-demo.js", "basis-ui.js"]) {
+for (const s of ["basis-core.js", "basis-ope.js", "basis-atlas.js", "basis-positioning.js", "basis-store.js", "basis-export.js", "basis-aggregate.js", "basis-discovery.js", "basis-demo.js", "basis-ui.js"]) {
   ok(html.includes(s), "basis.html loads " + s);
 }
 ok(/id="view-aggregate"/.test(html), "basis.html has the aggregate view");
@@ -48,12 +49,17 @@ ok(/data-view="aggregate"/.test(html), "basis.html has the aggregate navigation"
 ok(/id="view-reality"/.test(html), "basis.html has the reality view");
 ok(/data-view="reality"/.test(html), "basis.html has the reality navigation");
 ok(/data-reality-tab="assertions"/.test(html), "basis.html has the assertion tab");
+for (const tab of ["lenses", "ensemble", "readiness", "discovery"]) ok(new RegExp('data-reality-tab="' + tab + '"').test(html), "basis.html has the " + tab + " tab");
 ok(!/src=["']https?:/i.test(html), "no remote scripts");
 ok(!/<link[^>]+rel=["']stylesheet["'][^>]+href=["']https?:/i.test(html), "no remote stylesheets");
 ok(!/\beval\s*\(/.test(html), "no eval in the page");
 ok(!/postMessage\([^)]*["']\*["']/.test(html), "no wildcard postMessage in the page");
+const ui = read("assets/basis/basis-ui.js");
+ok(/data-act="disc-decide"/.test(ui), "frontier candidates have explicit decisions");
+ok(/import-eprp-atlas/.test(ui), "EPRP can be imported back from Atlas");
+ok(/EPRP_HANDOFF_SCHEMA/.test(ui), "file import accepts EPRP handoff");
 
-for (const f of ["assets/basis/basis-core.js", "assets/basis/basis-ope.js", "assets/basis/basis-atlas.js", "assets/basis/basis-positioning.js", "assets/basis/basis-store.js", "assets/basis/basis-export.js", "assets/basis/basis-aggregate.js", "assets/basis/basis-demo.js", "assets/basis/basis-ui.js", "assets/atlas/atlas-portfolio.js"]) {
+for (const f of ["assets/basis/basis-core.js", "assets/basis/basis-ope.js", "assets/basis/basis-atlas.js", "assets/basis/basis-positioning.js", "assets/basis/basis-store.js", "assets/basis/basis-export.js", "assets/basis/basis-aggregate.js", "assets/basis/basis-discovery.js", "assets/basis/basis-demo.js", "assets/basis/basis-ui.js", "assets/atlas/atlas-portfolio.js"]) {
   const src = read(f);
   ok(!/\beval\s*\(/.test(src), f + " has no eval");
   ok(!/new\s+Function\s*\(/.test(src), f + " has no new Function");
@@ -61,6 +67,8 @@ for (const f of ["assets/basis/basis-core.js", "assets/basis/basis-ope.js", "ass
 }
 
 const core = read("assets/basis/basis-core.js");
+const exportJs = read("assets/basis/basis-export.js");
+const atlasPortfolio = read("assets/atlas/atlas-portfolio.js");
 ok(/SCHEMA\s*=\s*"u3ve\.basis\/1\.0"/.test(core), "core owns u3ve.basis/1.0");
 ok(/INSTANCE_SCHEMA\s*=\s*"u3ve\.basis\.instance\/1\.0"/.test(core), "core owns u3ve.basis.instance/1.0");
 ok(/PORTFOLIO_SCHEMA\s*=\s*"atlas\.portfolio\/1\.0"/.test(core), "core owns atlas.portfolio/1.0");
@@ -71,6 +79,10 @@ ok(/EPRP_CONTEXT_SCHEMA\s*=\s*"u3ve\.eprp\.context\/1\.0"/.test(core), "core own
 ok(/EPRP_ASSERTION_SCHEMA\s*=\s*"u3ve\.eprp\.assertion\/1\.0"/.test(core), "core owns u3ve.eprp.assertion/1.0");
 ok(/EPRP_EVIDENCE_SCHEMA\s*=\s*"u3ve\.eprp\.evidence\/1\.0"/.test(core), "core owns u3ve.eprp.evidence/1.0");
 ok(/EPRP_RELATION_SCHEMA\s*=\s*"u3ve\.eprp\.relation\/1\.0"/.test(core), "core owns u3ve.eprp.relation/1.0");
+ok(/EPRP_HANDOFF_SCHEMA\s*=\s*"u3ve\.eprp\.handoff\/1\.0"/.test(core), "core owns u3ve.eprp.handoff/1.0");
+ok(/exportEprpHandoff/.test(core), "core exports the EPRP handoff");
+ok(/sendEprpToAtlas/.test(exportJs), "export adapter sends EPRP to Atlas");
+ok(/acceptEprp/.test(atlasPortfolio), "Atlas intake accepts the EPRP handoff");
 ok(/C\.AXES\s*=\s*\[[^\]]*"similarity"[^\]]*"dataCompleteness"/s.test(core), "eight axes are declared");
 ok(/C\.STATES\s*=\s*\[[^\]]*"in-basket"[^\]]*"archived"/s.test(core), "instance states are closed");
 
@@ -81,6 +93,14 @@ ok(/requirementClosure/.test(agg), "aggregate exposes requirement closure");
 ok(/matroid/.test(agg), "aggregate exposes the matroid");
 ok(/simplicial/.test(agg), "aggregate exposes the simplicial complex");
 ok(/sheaf/.test(agg), "aggregate exposes the sheaf approximation");
+
+const disc = read("assets/basis/basis-discovery.js");
+for (const [name, schema] of [["ENSEMBLE", "u3ve.eprp.ensemble/1.0"], ["BASIS", "u3ve.eprp.basis/1.0"], ["RIGHT", "u3ve.eprp.right-basis/1.0"], ["READINESS", "u3ve.eprp.readiness/1.0"], ["DISCOVERY", "u3ve.eprp.discovery/1.0"]]) {
+  ok(new RegExp(name + "_SCHEMA\\s*=\\s*\"" + schema.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\"").test(disc), "discovery owns " + schema);
+}
+ok(/D\.ensemble\s*=\s*function/.test(disc), "discovery exposes ensemble()");
+ok(/D\.individualBasis\s*=\s*function/.test(disc), "discovery exposes individualBasis()");
+ok(/D\.readiness\s*=\s*function/.test(disc), "discovery exposes readiness()");
 
 const atlas = read("atlas.html");
 ok(/atlas-portfolio\.js/.test(atlas), "atlas.html loads the portfolio intake");

@@ -9,7 +9,8 @@
   var P = {};
   var KEY = "u3ve.atlas.portfolio";
   var AGG = "u3ve.atlas.aggregate";
-  var state = { portfolio: null, aggregate: null, open: false, host: null, error: "" };
+  var EPRP = "u3ve.atlas.eprp";
+  var state = { portfolio: null, aggregate: null, eprp: null, open: false, host: null, error: "" };
 
   function str(x) { return x == null ? "" : String(x); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -30,6 +31,32 @@
     return { ok: true };
   };
 
+  P.validateEprp = function (obj) {
+    if (!obj || typeof obj !== "object") return { ok: false, code: "E-SCHEMA", message: "EPRP не объект" };
+    if (obj.schema !== "u3ve.eprp.handoff/1.0") return { ok: false, code: "E-SCHEMA", message: "Ожидается u3ve.eprp.handoff/1.0" };
+    if (!obj.context || typeof obj.context !== "object") return { ok: false, code: "E-SCHEMA", message: "В EPRP нет context" };
+    if (!obj.selection || !Array.isArray(obj.selection.selected)) return { ok: false, code: "E-SCHEMA", message: "В EPRP нет selection.selected" };
+    var arrays = ["problemInstances", "assertions", "evidence", "relations"];
+    for (var i = 0; i < arrays.length; i++) {
+      if (!Array.isArray(obj[arrays[i]])) return { ok: false, code: "E-SCHEMA", message: "В EPRP нет массива " + arrays[i] };
+    }
+    if (!obj.readiness || !obj.readiness.dimensions) return { ok: false, code: "E-SCHEMA", message: "В EPRP нет readiness.dimensions" };
+    if (!obj.discovery || !Array.isArray(obj.discovery.items)) return { ok: false, code: "E-SCHEMA", message: "В EPRP нет discovery.items" };
+    if (!obj.provenance || !str(obj.provenance.sourceBasisId)) return { ok: false, code: "E-SCHEMA", message: "В EPRP нет provenance.sourceBasisId" };
+    return { ok: true };
+  };
+  P.acceptEprp = function (obj, opts) {
+    opts = opts || {};
+    var v = P.validateEprp(obj);
+    if (!v.ok) { state.error = v.message; P.render(); return v; }
+    state.eprp = obj;
+    state.error = "";
+    storeSet(EPRP, JSON.stringify(obj));
+    if (opts.open !== false) P.open();
+    P.render();
+    return { ok: true, eprp: obj };
+  };
+
   P.accept = function (obj, opts) {
     opts = opts || {};
     var v = P.validate(obj);
@@ -44,6 +71,8 @@
   };
 
   P.load = function () {
+    var eraw = storeGet(EPRP);
+    if (eraw) { try { var eobj = JSON.parse(eraw); if (P.validateEprp(eobj).ok) state.eprp = eobj; } catch (e) {} }
     var raw = storeGet(KEY);
     if (!raw) { state.portfolio = null; state.aggregate = null; P.render(); return { ok: false, code: "E-ATLAS", message: "Портфель ещё не передан" }; }
     try {
@@ -64,8 +93,10 @@
     if (!file) return cb({ ok: false, message: "Файл не выбран" });
     var r = new FileReader();
     r.onload = function () {
-      try { cb(P.accept(JSON.parse(String(r.result || "")), { open: true })); }
-      catch (e) { cb({ ok: false, code: "E-SCHEMA", message: "Файл не JSON" }); }
+      try {
+        var obj = JSON.parse(String(r.result || ""));
+        cb(obj && obj.schema === "u3ve.eprp.handoff/1.0" ? P.acceptEprp(obj, { open: true }) : P.accept(obj, { open: true }));
+      } catch (e) { cb({ ok: false, code: "E-SCHEMA", message: "Файл не JSON" }); }
     };
     r.onerror = function () { cb({ ok: false, message: "Файл не прочитан" }); };
     r.readAsText(file);
@@ -129,15 +160,39 @@
   };
 
   P.clear = function () {
-    state.portfolio = null; state.aggregate = null; state.error = "";
-    storeDel(KEY); storeDel(AGG); P.render(); P.apply();
+    state.portfolio = null; state.aggregate = null; state.eprp = null; state.error = "";
+    storeDel(KEY); storeDel(AGG); storeDel(EPRP); P.render(); P.apply();
   };
+
+  function eprpPanel() {
+    var x = state.eprp;
+    if (!x) return "";
+    var dims = x.readiness && x.readiness.dimensions || {};
+    var ready = Object.keys(dims).filter(function (k) { return dims[k].status === "ready"; }).length;
+    var blocked = Object.keys(dims).filter(function (k) { return dims[k].status === "blocked"; }).length;
+    var theories = (x.theoryCandidates || []).filter(function (t) { return t.status === "applicable"; }).length;
+    var decided = Object.keys(x.discoveryDecisions || {}).length;
+    var top = (x.discovery && x.discovery.items || []).slice(0, 4).map(function (d) {
+      return '<div class="ap-kv"><span>' + esc(d.type) + '</span><b>' + esc(d.priority) + '</b></div>';
+    }).join("");
+    return '<div class="ap-card"><div class="ap-eyebrow">ПРИНЯТАЯ РЕАЛЬНОСТЬ · u3ve.eprp.handoff/1.0</div>' +
+      '<h3>' + esc(x.context && x.context.enterprise && x.context.enterprise.name || "Контекст не задан") + '</h3>' +
+      '<div class="ap-kv"><span>экземпляров</span><b>' + (x.problemInstances || []).length + '</b></div>' +
+      '<div class="ap-kv"><span>утверждений / связей</span><b>' + (x.assertions || []).length + ' / ' + (x.relations || []).length + '</b></div>' +
+      '<div class="ap-kv"><span>unknowns / противоречий</span><b>' + (x.unknowns || []).length + ' / ' + (x.contradictions || []).length + '</b></div>' +
+      '<div class="ap-kv"><span>готовность ready / blocked</span><b>' + ready + ' / ' + blocked + '</b></div>' +
+      '<div class="ap-kv"><span>применимых теорий</span><b>' + theories + '</b></div>' +
+      '<div class="ap-kv"><span>решений по фронтиру</span><b>' + decided + '</b></div>' +
+      '<div class="ap-kv"><span>MR</span><b>' + esc(x.readiness && x.readiness.mr || "MR-0") + '</b></div>' +
+      (top ? '<div class="ap-eyebrow" style="margin-top:8px">ФРОНТИР</div>' + top : '') +
+      '<p class="ap-note">' + esc(x.provenance && x.provenance.sourceDigest || "") + '</p></div>';
+  }
 
   P.render = function () {
     var host = $("#portfolio-content"); if (!host) return;
     var p = state.portfolio;
     if (!p) {
-      host.innerHTML = '<div class="ap-empty"><b>Портфель ещё не принят.</b><p>Экспортируйте <code>atlas.portfolio/1.0</code> из «ДаБазиса» или загрузите файл. Атлас не меняет канонические узлы: он только показывает портфель и агрегат.</p><button class="ap-btn ap-btn-accent" data-portfolio-upload type="button">Загрузить портфель</button></div>';
+      host.innerHTML = '<div class="ap-empty"><b>' + (state.eprp ? "EPRP принят, портфель не передан." : "Портфель ещё не принят.") + '</b><p>Экспортируйте <code>atlas.portfolio/1.0</code> или <code>u3ve.eprp.handoff/1.0</code> из «ДаБазиса» либо загрузите файл. Атлас не меняет канонические узлы.</p><button class="ap-btn ap-btn-accent" data-portfolio-upload type="button">Загрузить портфель</button></div>' + eprpPanel();
       return;
     }
     var s = P.summary();
@@ -182,6 +237,7 @@
       '<div class="ap-kv"><span>дайджест</span><b class="ap-mono">' + esc(p.digest || "—") + '</b></div>' +
       (provenance ? '<div class="ap-kv"><span>происхождение</span><b>' + esc(provenance.id || "—") + ' · r' + esc(provenance.revision || "—") + '</b></div>' : '') +
       '<div class="ap-chips">' + mrRows + '</div></div>' +
+      eprpPanel() +
       aggHtml +
       '<div class="ap-list">' + items + '</div>' +
       '<div class="ap-actions"><button class="ap-btn ap-btn-accent" data-portfolio-basis type="button">Открыть в корзине</button><button class="ap-btn" data-portfolio-upload type="button">Заменить файлом</button><button class="ap-btn ap-btn-muted" data-portfolio-clear type="button">Очистить</button></div>';
@@ -208,7 +264,7 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && state.open) P.close(); });
     var q = new URLSearchParams(global.location.search || "");
     var h = new URLSearchParams((global.location.hash || "").replace(/^#/, ""));
-    if (q.get("portfolio") === "1" || h.get("portfolio") === "1") P.open();
+    if (q.get("portfolio") === "1" || h.get("portfolio") === "1" || q.get("eprp") === "1" || h.get("eprp") === "1") P.open();
     var id = q.get("portfolioNode") || h.get("portfolioNode");
     if (id) P.show(id);
     P.apply();

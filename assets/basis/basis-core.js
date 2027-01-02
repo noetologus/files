@@ -18,6 +18,7 @@
   C.EPRP_ASSERTION_SCHEMA = "u3ve.eprp.assertion/1.0";
   C.EPRP_EVIDENCE_SCHEMA = "u3ve.eprp.evidence/1.0";
   C.EPRP_RELATION_SCHEMA = "u3ve.eprp.relation/1.0";
+  C.EPRP_HANDOFF_SCHEMA = "u3ve.eprp.handoff/1.0";
 
   C.AXES = ["similarity", "applicability", "importance", "consequences", "urgency", "frequency", "confidence", "dataCompleteness"];
   C.AXIS_META = {
@@ -123,6 +124,7 @@
       evidence: [],
       relations: [],
       selection: C.defaultSelection(),
+      discoveryDecisions: {},
       notes: ""
     };
   };
@@ -702,7 +704,8 @@
     var e = C.eprpOf(basket);
     return C.digestOf({
       schema: e.schema, context: e.context, assertions: e.assertions,
-      evidence: e.evidence, relations: e.relations, selection: e.selection, notes: e.notes
+      evidence: e.evidence, relations: e.relations, selection: e.selection,
+      discoveryDecisions: e.discoveryDecisions || {}, notes: e.notes
     });
   };
   C.validateEprp = function (basket) {
@@ -953,6 +956,121 @@
     basket.updatedAt = iso(opts.now);
     C.audit(basket, { at: opts.now, actor: opts.actor || "atlas.portfolio", action: "import-portfolio", target: str(portfolio.id), detail: added.length + " added, " + skipped.length + " skipped" });
     return ok({ added: added, skipped: skipped, warnings: warnings });
+  };
+
+  C.importEprpHandoff = function (basket, handoff, opts) {
+    opts = opts || {};
+    if (!basket) return fail("E-SCHEMA", "Basket is missing");
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    if (!handoff || handoff.schema !== C.EPRP_HANDOFF_SCHEMA) return fail("E-EPRP-SCHEMA", "Ожидается " + C.EPRP_HANDOFF_SCHEMA);
+    var P = U.BasisPositioning;
+    if (!P) return fail("E-EPRP-MODULE", "BasisPositioning is not loaded");
+    var ens = C.ensureEprp(basket, opts.now);
+    if (!ens.ok) return ens;
+    var e = ens.eprp;
+    var instanceIds = Object.create(null);
+    (basket.instances || []).forEach(function (x) { instanceIds[x.id] = 1; });
+    var added = { assertions: 0, evidence: 0, relations: 0 };
+    var skipped = [];
+    var assertionIds = Object.create(null), evidenceIds = Object.create(null), relationIds = Object.create(null);
+    (e.assertions || []).forEach(function (a) { assertionIds[a.id] = 1; });
+    (e.evidence || []).forEach(function (x) { evidenceIds[x.id] = 1; });
+    (e.relations || []).forEach(function (r) { relationIds[r.id] = 1; });
+
+    if (!e.context && handoff.context) {
+      var cv = P.validateContext(handoff.context);
+      if (cv.ok) e.context = clone(handoff.context);
+      else skipped.push({ kind: "context", code: cv.code || "E-EPRP-CTX", message: cv.message || "context" });
+    }
+    (handoff.assertions || []).forEach(function (a) {
+      if (!a || !a.id || assertionIds[a.id]) { skipped.push({ kind: "assertion", id: a && a.id || null, code: "E-EPRP-ASSERT", message: "duplicate or empty id" }); return; }
+      if (!instanceIds[a.instanceId]) { skipped.push({ kind: "assertion", id: a.id, code: "E-EPRP-ASSERT", message: "unknown instanceId " + a.instanceId }); return; }
+      var v = P.validateAssertion(a, e.context);
+      if (!v.ok) { skipped.push({ kind: "assertion", id: a.id, code: "E-EPRP-ASSERT", message: (v.errors || []).join("; ") }); return; }
+      e.assertions.push(clone(a)); assertionIds[a.id] = 1; added.assertions++;
+    });
+    (handoff.evidence || []).forEach(function (x) {
+      if (!x || !x.id || evidenceIds[x.id]) { skipped.push({ kind: "evidence", id: x && x.id || null, code: "E-EPRP-EVID", message: "duplicate or empty id" }); return; }
+      var v = P.validateEvidence(x, assertionIds);
+      if (!v.ok) { skipped.push({ kind: "evidence", id: x.id, code: "E-EPRP-EVID", message: (v.errors || []).join("; ") }); return; }
+      e.evidence.push(clone(x)); evidenceIds[x.id] = 1; added.evidence++;
+    });
+    (handoff.relations || []).forEach(function (r) {
+      if (!r || !r.id || relationIds[r.id]) { skipped.push({ kind: "relation", id: r && r.id || null, code: "E-EPRP-REL", message: "duplicate or empty id" }); return; }
+      var v = P.validateRelation(r, instanceIds, assertionIds, evidenceIds);
+      if (!v.ok) { skipped.push({ kind: "relation", id: r.id, code: "E-EPRP-REL", message: (v.errors || []).join("; ") }); return; }
+      e.relations.push(clone(r)); relationIds[r.id] = 1; added.relations++;
+    });
+    e.discoveryDecisions = e.discoveryDecisions || {};
+    Object.keys(handoff.discoveryDecisions || {}).forEach(function (id) {
+      if (e.discoveryDecisions[id]) return;
+      var d = handoff.discoveryDecisions[id];
+      if (!d || C.DISCOVERY_DECISIONS.indexOf(d.decision) < 0) return;
+      e.discoveryDecisions[id] = clone(d);
+    });
+    e.importedFrom = {
+      schema: C.EPRP_HANDOFF_SCHEMA,
+      sourceBasisId: handoff.provenance && handoff.provenance.sourceBasisId || null,
+      sourceDigest: handoff.provenance && handoff.provenance.sourceDigest || null,
+      importedAt: opts.now || null
+    };
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: "engineer", action: "import-eprp", target: basket.id, detail: "a+" + added.assertions + " e+" + added.evidence + " r+" + added.relations + " skip " + skipped.length });
+    return ok({ added: added, skipped: skipped });
+  };
+
+  C.exportEprpHandoff = function (basket, opts) {
+    opts = opts || {};
+    var D = U.BasisDiscovery;
+    if (!D) return fail("E-EPRP-MODULE", "BasisDiscovery is not loaded");
+    var e = C.eprpOf(basket);
+    var agg = opts.aggregate || null;
+    var ens = D.ensemble(basket, { eprp: e, aggregate: agg, policy: opts.policy });
+    if (!ens.ok) return ens;
+    if (!(ens.ensemble.selection.selected || []).length) return fail("E-EPRP-SELECTION", "EPRP handoff needs at least one selected problem instance");
+    var basis = D.individualBasis(basket, { eprp: e, aggregate: agg, formalism: opts.formalism });
+    var right = D.rightBasis(basket, { aggregate: agg, formalism: opts.formalism });
+    var ready = D.readiness(basket, { eprp: e, aggregate: agg, formalism: opts.formalism });
+    var disc = D.discovery(basket, { eprp: e, aggregate: agg, formalism: opts.formalism });
+    var portfolio = C.exportPortfolio(basket);
+    var variables = [];
+    (basket.instances || []).forEach(function (inst) {
+      (inst.ports || []).forEach(function (p) {
+        variables.push({ instanceId: inst.id, nodeId: inst.canonical && inst.canonical.nodeId, symbol: p.symbol, name: p.name, unit: p.unit, direction: p.direction, bounds: p.bounds || null });
+      });
+    });
+    var parameters = (e.assertions || []).map(function (a) {
+      return { id: a.id, instanceId: a.instanceId, statement: a.statement, manifestation: clone(a.manifestation || null), contextRef: clone(a.contextRef || null) };
+    });
+    return ok({
+      handoff: {
+        schema: C.EPRP_HANDOFF_SCHEMA,
+        context: clone(e.context || { schema: C.EPRP_CONTEXT_SCHEMA, enterprise: {}, scope: {}, objectives: [], constraints: [], timeContext: { from: null, to: null, referenceDate: null } }),
+        selection: clone(ens.ensemble.selection),
+        problemInstances: clone(portfolio.items || []),
+        assertions: clone(e.assertions || []),
+        evidence: clone(e.evidence || []),
+        relations: clone(e.relations || []),
+        positions: { global: C.analytics ? C.analytics(basket) : {}, reality: { assertions: (e.assertions || []).length }, ensemble: clone(ens.ensemble) },
+        ensembleBasis: clone(basis.ok ? basis.basis : null),
+        rightBasis: clone(right.ok ? right.rightBasis : null),
+        theoryCandidates: clone(right.ok ? right.rightBasis.apparatus || [] : []),
+        constraints: clone(e.context && e.context.constraints || []),
+        variables: variables,
+        parameters: parameters,
+        unknowns: clone(ens.ensemble.unknowns || []),
+        contradictions: clone(ens.ensemble.contradictions || []),
+        lenses: {},
+        discovery: clone(disc.ok ? disc.discovery : null),
+        discoveryDecisions: clone(e.discoveryDecisions || {}),
+        readiness: clone(ready.ok ? ready.readiness : null),
+        provenance: {
+          sourceBasisId: basket.id, sourceRevision: basket.revision || null,
+          sourceDigest: basket.digest || "", generatedAt: opts.now || "",
+          sourceAtlasPortfolio: clone(basket.atlasPortfolio || null)
+        }
+      }
+    });
   };
 
   C.exportBrief = function (basket, inst) {
@@ -1235,6 +1353,21 @@
     inst.contradictionDecisions[dddId] = { decision: decision, note: norm(note), at: iso(opts.now) };
     C.touch(basket, opts.now);
     return ok();
+  };
+  C.DISCOVERY_DECISIONS = ["accepted", "deferred", "requested", "rejected"];
+  C.setDiscoveryDecision = function (basket, candidateId, decision, note, opts) {
+    opts = opts || {};
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    if (C.DISCOVERY_DECISIONS.indexOf(decision) < 0) return fail("E-EPRP-DISC", "Неизвестное решение: " + decision);
+    if (!norm(candidateId)) return fail("E-EPRP-DISC", "Не указан кандидат");
+    if (decision !== "accepted" && !norm(note)) return fail("E-EPRP-DISC", "Для «" + decision + "» нужна причина");
+    var en = C.ensureEprp(basket, opts.now); if (!en.ok) return en;
+    var e = en.eprp;
+    e.discoveryDecisions = e.discoveryDecisions || {};
+    e.discoveryDecisions[candidateId] = { decision: decision, note: norm(note).slice(0, 500), at: iso(opts.now), actor: str(opts.actor) || "engineer" };
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "discovery-decision", target: candidateId, detail: decision });
+    return ok({ decision: e.discoveryDecisions[candidateId] });
   };
   C.setGapDecision = function (basket, instanceId, key, decision, note, opts) {
     opts = opts || {};

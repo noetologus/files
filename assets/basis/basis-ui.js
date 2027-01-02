@@ -3,7 +3,7 @@
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
-  var C = U.BasisCore, O = U.BasisOPE, A = U.BasisAtlas, ST = U.BasisStore, EX = U.BasisExport, DM = U.BasisDemo, P = U.BasisPositioning;
+  var C = U.BasisCore, O = U.BasisOPE, A = U.BasisAtlas, ST = U.BasisStore, EX = U.BasisExport, DM = U.BasisDemo, P = U.BasisPositioning, D = U.BasisDiscovery;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -73,9 +73,15 @@
   }
   function findInst(id) { return (S.basket.instances || []).filter(function (x) { return x.id === id; })[0] || null; }
   function nodeById(id) { return S.index[id] || null; }
+  function saveNow() {
+    if (!S.basket || !S.store) return;
+    var r = S.store.save(S.basket);
+    if (!r.ok) toast(r.message || r.code || "Не удалось сохранить базис.", "error");
+    return r;
+  }
   function saveSoon() {
     clearTimeout(S._saveT);
-    S._saveT = setTimeout(function () { if (S.basket) S.store.save(S.basket); }, 450);
+    S._saveT = setTimeout(saveNow, 450);
   }
   function refresh() {
     if (!S.basket) return;
@@ -83,7 +89,7 @@
     Object.keys(S.eval.perInstance || {}).forEach(function (id) { var inst = findInst(id); if (inst) inst.gates = S.eval.perInstance[id]; });
     S.gates = S.eval.items || [];
     renderAll();
-    saveSoon();
+    return saveNow();
   }
   function renderAll() {
     updateHeader();
@@ -506,7 +512,7 @@
       (rows ? '<div class="bz-table-wrap"><table class="bz-table"><thead><tr><th>Экземпляр</th><th>Утверждение</th><th>Проявление</th><th>Статус</th><th>Evidence</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="bz-empty" style="padding:18px">Утверждений пока нет. Добавьте первое.</div>') +
       '<div class="bz-section" style="margin-top:16px"><h3>Новое утверждение</h3>' +
       '<div class="bz-grid2" style="gap:10px"><div><label class="bz-label" for="ass-instance">Экземпляр</label><select class="bz-select" id="ass-instance" style="width:100%">' + instanceOptions("") + '</select></div>' +
-      '<div><label class="bz-label" for="ass-mode">Режим проявления</label><select class="bz-select" id="ass-mode" style="width:100%">' + modes + '</select></div></div>' +
+      '<div><label class="bz-label" for="ass-mode">Режим проявления</label><select class="bz-select" id="ass-mode" style="width:100%">' + modes + '</select><div class="bz-t-sub" style="margin-top:4px">crisp — 0/1; extent — value + denominator; probability / fuzzy — 0…1; interval — lower…upper.</div></div></div>' +
       '<label class="bz-label" for="ass-statement">Что именно наблюдается</label><textarea class="bz-textarea" id="ass-statement" placeholder="Например: в зимнем пике доступная гибкость падает на 10 %."></textarea>' +
       '<div class="bz-grid3" style="gap:10px"><div><label class="bz-label" for="ass-value">value</label><input class="bz-input" id="ass-value" type="number" step="any"/></div><div><label class="bz-label" for="ass-lower">lower</label><input class="bz-input" id="ass-lower" type="number" step="any"/></div><div><label class="bz-label" for="ass-upper">upper</label><input class="bz-input" id="ass-upper" type="number" step="any"/></div></div>' +
       '<div class="bz-grid3" style="gap:10px"><div><label class="bz-label" for="ass-denominator">denominator</label><input class="bz-input" id="ass-denominator" placeholder="fleet, capacity…"/></div><div><label class="bz-label" for="ass-unit">unit</label><input class="bz-input" id="ass-unit" placeholder="share, MW, 1"/></div><div><label class="bz-label" for="ass-universe">universe · fuzzy</label><input class="bz-input" id="ass-universe" placeholder="problem_state"/></div></div>' +
@@ -549,11 +555,83 @@
       '<label class="bz-label" for="rel-evidence">Evidence</label><select class="bz-select" id="rel-evidence" multiple size="4" style="width:100%">' + ev + '</select>' +
       '<div style="margin-top:12px"><button class="bz-btn bz-btn-accent" data-act="add-relation" type="button">Добавить связь</button></div></div></div>';
   }
+  function renderLenses() {
+    var inst = S.selected ? C.findInstance(S.basket, S.selected) : null;
+    if (!inst) return '<div class="bz-empty">Выберите экземпляр в корзине, чтобы увидеть восемь линз.</div>';
+    var e = eprpData();
+    var cards = P.LENSES.map(function (id) {
+      var r = P.lensView(e, inst.id, id, { instance: inst });
+      if (!r.ok) return '<div class="bz-card"><div class="bz-eyebrow">' + esc(id) + '</div><div class="bz-empty">' + esc(r.message || r.code) + '</div></div>';
+      var findings = (r.findings || []).map(function (f) { return '<span class="bz-chip">' + esc(f.code) + '</span>'; }).join(" ");
+      var gaps = (r.gaps || []).map(function (g) { return '<span class="bz-chip">' + esc(g.code) + '</span>'; }).join(" ");
+      var rec = (r.recommendations || []).map(function (x) { return '<div class="bz-t-sub">' + esc(x) + '</div>'; }).join("");
+      return '<div class="bz-card"><div class="bz-eyebrow">' + esc(id) + ' · ' + esc(r.status) + '</div><h2>' + esc(id) + '</h2>' +
+        '<div class="bz-listline"><span>findings</span><b>' + (r.findings || []).length + '</b></div>' +
+        '<div class="bz-listline"><span>gaps</span><b>' + (r.gaps || []).length + '</b></div>' +
+        (findings ? '<div style="margin-top:8px">' + findings + '</div>' : '') +
+        (gaps ? '<div style="margin-top:4px">' + gaps + '</div>' : '') +
+        (rec ? '<div style="margin-top:8px">' + rec + '</div>' : '') + '</div>';
+    }).join("");
+    return '<div class="bz-card"><h2>Линзы позиционирования</h2><p>Один экземпляр, восемь точек зрения. Линза показывает находки, пробелы и рекомендации; она не заменяет оценки и не выставляет причинность.</p></div>' +
+      '<div class="bz-grid3" style="margin-top:12px">' + cards + '</div>';
+  }
+  function renderEnsemble() {
+    if (!D) return '<div class="bz-empty">Модуль ансамбля не загружен.</div>';
+    var r = D.ensemble(S.basket, { now: now(), aggregate: aggData() });
+    if (!r.ok) return '<div class="bz-empty">' + esc(r.message || r.code) + '</div>';
+    var e = r.ensemble, c = e.coverage;
+    var members = e.members.map(function (m) {
+      return '<div class="bz-card"><div class="bz-eyebrow">' + esc(m.status) + ' · ' + esc(m.mr) + '</div><h2>' + esc(m.title || m.id) + '</h2>' +
+        '<div class="bz-listline"><span>покрытие</span><b>' + m.coverage.length + '</b></div>' +
+        '<div class="bz-listline"><span>связи</span><b>' + m.relations + '</b></div>' +
+        '<div class="bz-listline"><span>статус реальности</span><b>' + esc(m.presence.status) + '</b></div>' +
+        '<div class="bz-t-sub">' + esc(m.why) + '</div></div>';
+    }).join("");
+    var rec = (e.recommendations || []).map(function (x) { return '<div class="bz-listline"><span>' + esc(x) + '</span></div>'; }).join("");
+    return '<div class="bz-card"><h2>Ансамбль проблемной реальности</h2><p>Один объект: контекст, участники, покрытие, структура. Не очередь узлов.</p>' +
+      '<div class="bz-facts"><div class="bz-fact"><b>' + e.members.length + '</b><span>участников</span></div><div class="bz-fact"><b>' + c.context.covered.length + '</b><span>контекст покрыт</span></div><div class="bz-fact"><b>' + c.prb.covered.length + '</b><span>PRB покрыто</span></div><div class="bz-fact"><b>' + c.prb.unknown.length + '</b><span>PRB unknown</span></div><div class="bz-fact"><b>' + (e.structure.components || []).length + '</b><span>компонент</span></div><div class="bz-fact"><b>' + (e.structure.cycles || []).length + '</b><span>циклов</span></div></div>' +
+      '<div class="bz-grid3" style="margin-top:12px">' + members + '</div>' +
+      '<div class="bz-callout" style="margin-top:12px"><b>Покрытие.</b> Контекст: ' + c.context.covered.length + ' / ' + (c.context.covered.length + c.context.partial.length + c.context.unknown.length + c.context.absent.length + c.context.contradictory.length) + '; PRB: ' + c.prb.covered.length + ' / ' + (c.prb.covered.length + c.prb.partial.length + c.prb.unknown.length + c.prb.absent.length + c.prb.contradictory.length) + '. Unknown не равен нулю.</div>' +
+      (rec ? '<div class="bz-section" style="margin-top:12px"><h3>Что закрыть</h3>' + rec + '</div>' : '') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="bz-btn bz-btn-accent" data-act="export-eprp" type="button">EPRP handoff</button><button class="bz-btn" data-act="export-eprp-md" type="button">EPRP Markdown</button><button class="bz-btn" data-act="send-eprp-atlas" type="button">В Атлас с EPRP</button><button class="bz-btn" data-act="import-eprp-atlas" type="button">EPRP из Атласа</button></div></div>';
+  }
+  function renderReadiness() {
+    if (!D) return '<div class="bz-empty">Модуль готовности не загружен.</div>';
+    var r = D.readiness(S.basket, { now: now(), aggregate: aggData() });
+    if (!r.ok) return '<div class="bz-empty">' + esc(r.message || r.code) + '</div>';
+    var dims = r.readiness.dimensions || {};
+    var rows = Object.keys(dims).map(function (k) {
+      var d = dims[k];
+      return '<div class="bz-card"><div class="bz-eyebrow">' + esc(d.status) + '</div><h2>' + esc(k) + '</h2><p>' + esc(d.action || "") + '</p>' +
+        '<div class="bz-listline"><span>missing</span><b>' + esc((d.missing || []).join(", ") || "—") + '</b></div></div>';
+    }).join("");
+    return '<div class="bz-card"><h2>Готовность к модели</h2><p>Вектор из десяти измерений. MR не повышается автоматически; общий балл не заменяет вектор.</p><div class="bz-metric"><b>' + esc(r.readiness.mr) + '</b><span>текущий MR</span></div></div>' +
+      '<div class="bz-grid3" style="margin-top:12px">' + rows + '</div>';
+  }
+  function renderDiscovery() {
+    if (!D) return '<div class="bz-empty">Модуль фронтира не загружен.</div>';
+    var r = D.discovery(S.basket, { now: now(), aggregate: aggData() });
+    if (!r.ok) return '<div class="bz-empty">' + esc(r.message || r.code) + '</div>';
+    var decisions = eprpData().discoveryDecisions || {};
+    var items = (r.discovery.items || []).map(function (x) {
+      var d = decisions[x.id];
+      var actions = d ? '<div class="bz-listline"><span>решение</span><b>' + esc(d.decision) + '</b></div>' + (d.note ? '<div class="bz-t-sub">' + esc(d.note) + '</div>' : '') :
+        '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:8px">' +
+        '<button class="bz-mini" data-act="disc-decide" data-id="' + esc(x.id) + '" data-decision="accepted" type="button">Принять гипотезу</button>' +
+        '<button class="bz-mini" data-act="disc-decide" data-id="' + esc(x.id) + '" data-decision="deferred" type="button">Отложить</button>' +
+        '<button class="bz-mini" data-act="disc-decide" data-id="' + esc(x.id) + '" data-decision="requested" type="button">Запросить данные</button>' +
+        '<button class="bz-mini" data-act="disc-decide" data-id="' + esc(x.id) + '" data-decision="rejected" type="button">Отклонить</button></div>';
+      return '<div class="bz-card"><div class="bz-eyebrow">' + esc(x.type) + ' · priority ' + x.priority + '</div><h2>' + esc(x.title) + '</h2><p>' + esc(x.description) + '</p>' +
+        '<div class="bz-listline"><span>статус</span><b>' + esc(x.status) + '</b></div><div class="bz-t-sub">' + esc(x.why.calculation) + '</div>' + actions + '</div>';
+    }).join("");
+    return '<div class="bz-card"><h2>Фронтир исследования</h2><p>Кандидаты — гипотезы. Они не добавляются в корзину автоматически и не меняют MR без решения инженера.</p><div class="bz-metric"><b>' + (r.discovery.items || []).length + '</b><span>кандидатов</span></div></div>' +
+      '<div class="bz-grid3" style="margin-top:12px">' + (items || '<div class="bz-empty">Пробелов не найдено. Это не доказательство полноты.</div>') + '</div>';
+  }
   function renderReality() {
     var e = eprpData();
     $("#reality-count").textContent = (e.assertions || []).length;
     $$("#reality-tabs .bz-tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.realityTab === S.realityTab ? "true" : "false"); });
-    var html = S.realityTab === "assertions" ? renderAssertions() : S.realityTab === "evidence" ? renderEvidence() : S.realityTab === "relations" ? renderRelations() : renderContext();
+    var html = S.realityTab === "assertions" ? renderAssertions() : S.realityTab === "evidence" ? renderEvidence() : S.realityTab === "relations" ? renderRelations() : S.realityTab === "lenses" ? renderLenses() : S.realityTab === "ensemble" ? renderEnsemble() : S.realityTab === "readiness" ? renderReadiness() : S.realityTab === "discovery" ? renderDiscovery() : renderContext();
     $("#reality-content").innerHTML = html;
   }
 
@@ -869,17 +947,46 @@
       if (a === "export-portfolio") { EX.exportPortfolio(S.basket); return; }
       if (a === "export-aggregate") { var ea = EX.exportAggregate(S.basket); if (!ea.ok) toast(ea.message || ea.code, "error"); return; }
       if (a === "export-aggregate-md") { var em = EX.exportAggregateMarkdown(S.basket); if (!em.ok) toast(em.message || em.code, "error"); return; }
+      if (a === "export-eprp") { var ee = EX.exportEprp(S.basket); if (!ee.ok) toast(ee.message || ee.code, "error"); return; }
+      if (a === "export-eprp-md") { var eem = EX.exportEprpMarkdown(S.basket); if (!eem.ok) toast(eem.message || eem.code, "error"); return; }
+      if (a === "send-eprp-atlas") { var se = EX.sendEprpToAtlas(S.basket); toast(se.ok ? "EPRP передан в Атлас." : (se.message || "Не удалось открыть Атлас."), se.ok ? "ok" : "error"); return; }
+      if (a === "import-eprp-atlas") {
+        var ie = EX.importEprpFromAtlas(S.basket, { now: now(), actor: "engineer" });
+        if (!ie.ok) { toast(ie.message || ie.code, "error"); return; }
+        refresh();
+        toast("EPRP из Атласа: утверждения +" + ie.added.assertions + ", доказательства +" + ie.added.evidence + ", связи +" + ie.added.relations + ", пропущено " + ie.skipped.length + ".");
+        return;
+      }
       if (a === "send-to-atlas") { var sa = EX.sendToAtlas(S.basket); toast(sa.ok ? "Портфель и агрегат переданы в Атлас." : (sa.message || "Не удалось открыть Атлас."), sa.ok ? "ok" : "error"); return; }
       if (a === "to-solver" && cur) { var r = EX.sendToSolver(S.basket, cur); toast(r.ok ? "Задача передана в Солвер." : (r.message || "Солвер недоступен."), r.ok ? "ok" : "error"); return; }
       if (a === "brief" && cur) { EX.exportBrief(S.basket, cur); return; }
       if (a === "find-neigh" && cur) { doFindNeighbours(cur); return; }
       if (a === "neigh" && cur) { doNeighbour(cur, act.dataset.node, act.dataset.state); return; }
+      if (a === "disc-decide") {
+        var cid = act.dataset.id, dec = act.dataset.decision;
+        var apply = function (note) {
+          var dr = C.setDiscoveryDecision(S.basket, cid, dec, note || "", { now: now(), actor: "engineer" });
+          if (!dr.ok) { toast(dr.message || dr.code, "error"); return; }
+          refresh(); toast("Решение по кандидату сохранено: " + dec + ".");
+        };
+        if (dec === "accepted") apply("");
+        else openReasonModal("Кандидат " + cid, "Отклонение, отложение и запрос данных сохраняются с причиной.", apply);
+        return;
+      }
       if (a === "save-record" && cur) { doSaveRecord(cur); return; }
       if (a === "reposition" && cur) { doReposition(cur); return; }
       if (a === "copy-tz" && cur) { doCopyTZ(cur); return; }
       if (a === "gap-accept" && cur) { C.setGapDecision(S.basket, cur.id, act.dataset.key, "accepted", "Принято инженером.", { now: now() }); refresh(); return; }
       if (a === "ddd-decide" && cur) { C.setContradictionDecision(S.basket, cur.id, act.dataset.id, act.dataset.decision, "", { now: now() }); refresh(); return; }
-      if (a === "save-context") { var ctx = readContextForm(); var cr = C.setEprpContext(S.basket, ctx, { now: now(), actor: "engineer" }); if (!cr.ok) { toast(cr.message || cr.code, "error"); return; } refresh(); toast("Контекст сохранён."); return; }
+      if (a === "save-context") {
+        var ctx = readContextForm();
+        var cr = C.setEprpContext(S.basket, ctx, { now: now(), actor: "engineer" });
+        if (!cr.ok) { toast(cr.message || cr.code, "error"); return; }
+        var sr = refresh();
+        if (sr && !sr.ok) { toast("Контекст обновлён в памяти, но хранилище отказало: " + (sr.message || sr.code) + ". Экспортируйте базис.", "error"); return; }
+        toast("Контекст сохранён.");
+        return;
+      }
       if (a === "add-assertion") { var aa = readAssertionForm(); var ar = C.addAssertion(S.basket, aa, { now: now(), actor: "engineer" }); if (!ar.ok) { toast(ar.message || ar.code, "error"); return; } refresh(); toast("Утверждение добавлено."); return; }
       if (a === "del-assertion") { var aid = act.dataset.id; confirmDialog("Удалить утверждение " + aid + "?", function () { var dr = C.removeAssertion(S.basket, aid, { now: now(), actor: "engineer" }); if (!dr.ok) { toast(dr.message || dr.code, "error"); return; } refresh(); toast("Утверждение удалено."); }); return; }
       if (a === "add-evidence") { var ev = readEvidenceForm(); var er = C.addEvidence(S.basket, ev, { now: now(), actor: "engineer" }); if (!er.ok) { toast(er.message || er.code, "error"); return; } refresh(); toast("Доказательство добавлено."); return; }
@@ -926,6 +1033,13 @@
           toast("Портфель импортирован: +" + pi.added.length + ", пропущено " + pi.skipped.length + ".");
           return;
         }
+        if (parsed && parsed.schema === C.EPRP_HANDOFF_SCHEMA) {
+          var ei = C.importEprpHandoff(S.basket, parsed, { now: now() });
+          if (!ei.ok) { toast(ei.message || ei.code, "error"); return; }
+          refresh();
+          toast("EPRP принят: утверждения +" + ei.added.assertions + ", доказательства +" + ei.added.evidence + ", связи +" + ei.added.relations + ", пропущено " + ei.skipped.length + ".");
+          return;
+        }
         var imp = S.store.importText(r.text);
         if (!imp.ok) { toast(imp.message || imp.code, "error"); return; }
         S.basket = imp.basket; S.selected = activeInstances()[0] ? activeInstances()[0].id : null; refresh(); toast("Базис импортирован.");
@@ -951,10 +1065,14 @@
     }
     if (!S.basket) S.basket = C.newBasket({ id: "basis-1", title: "Новый базис", org: "", now: now() });
     S.selected = activeInstances()[0] ? activeInstances()[0].id : null;
-    if (new URLSearchParams(global.location.search || "").get("from") === "atlas") {
+    var fromAtlas = new URLSearchParams(global.location.search || "").get("from") === "atlas";
+    if (fromAtlas) {
       var back = EX.importFromAtlas(S.basket, { catalogIndex: S.index, now: now() });
-      if (back.ok) toast("Из Атласа: +" + back.added.length + ", пропущено " + back.skipped.length + ".");
-      else toast(back.message || back.code, "error");
+      if (!back.ok) back = EX.importEprpFromAtlas(S.basket, { now: now() });
+      if (back.ok) {
+        var added = Array.isArray(back.added) ? back.added.length : (back.added ? Object.keys(back.added).reduce(function (n, k) { return n + (back.added[k] || 0); }, 0) : 0);
+        toast("Из Атласа: +" + added + ", пропущено " + (back.skipped || []).length + ".");
+      } else toast(back.message || back.code, "error");
     }
     if (!S.node && S.catalog.length) S.node = S.catalog.filter(function (n) { return (n.i || n.nodeId) !== "ROOT"; })[0] || S.catalog[0];
     S.eval = C.evaluateBasket(S.basket, { catalogIndex: S.index });
@@ -963,7 +1081,7 @@
     applyI18n();
     updateHeader();
     selectView("cat");
-    toast(saved.ok ? "Базис загружен из браузера." : "Демо-базис: 3 узла, 3 блока, МР-2.");
+    if (!fromAtlas) toast(saved.ok ? "Базис загружен из браузера." : "Демо-базис: 3 узла, 3 блока, МР-2.");
   }
   function boot() {
     S.store = ST.create({});

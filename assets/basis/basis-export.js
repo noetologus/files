@@ -43,6 +43,44 @@
     if (!a.ok) return a;
     return download(safeName(basket.id) + "-aggregate.md", U.BasisAggregate.toMarkdown(a.aggregate), "text/markdown");
   };
+  E.exportEprp = function (basket) {
+    var h = U.BasisCore.exportEprpHandoff(basket, { now: new Date().toISOString() });
+    if (!h.ok) return h;
+    return download(safeName(basket.id) + "-eprp.json", JSON.stringify(h.handoff, null, 2), "application/json");
+  };
+  E.exportEprpMarkdown = function (basket) {
+    var h = U.BasisCore.exportEprpHandoff(basket, { now: new Date().toISOString() });
+    if (!h.ok) return h;
+    var x = h.handoff, L = [];
+    L.push("# EPRP handoff · " + (x.context && x.context.enterprise && x.context.enterprise.name || basket.id));
+    L.push("", "- Схема: `" + x.schema + "`");
+    L.push("- Экземпляров: **" + x.problemInstances.length + "**");
+    L.push("- Утверждений: **" + x.assertions.length + "**");
+    L.push("- Связей: **" + x.relations.length + "**");
+    L.push("- Unknowns: **" + x.unknowns.length + "** · противоречий: **" + x.contradictions.length + "**");
+    L.push("", "## Готовность", "");
+    Object.keys(x.readiness && x.readiness.dimensions || {}).forEach(function (k) { var d = x.readiness.dimensions[k]; L.push("- **" + k + "**: " + d.status + (d.missing && d.missing.length ? " · missing " + d.missing.join(", ") : "")); });
+    L.push("", "## Фронтир", "");
+    (x.discovery && x.discovery.items || []).slice(0, 12).forEach(function (d) { L.push("- **" + d.priority + "** · " + d.type + " · " + d.title); });
+    var dec = x.discoveryDecisions || {};
+    if (Object.keys(dec).length) {
+      L.push("", "## Решения по фронтиру", "");
+      Object.keys(dec).sort().forEach(function (id) { var d = dec[id]; L.push("- `" + id + "` · **" + d.decision + "**" + (d.note ? " · " + d.note : "")); });
+    }
+    L.push("", "## Правый базис", "");
+    (x.theoryCandidates || []).filter(function (t) { return t.status === "applicable"; }).slice(0, 12).forEach(function (t) { L.push("- `" + t.id + "` · " + t.name); });
+    L.push("", "## Провенанс", "", "- База: `" + x.provenance.sourceBasisId + "` · ревизия " + x.provenance.sourceRevision, "- Дайджест: `" + x.provenance.sourceDigest + "`", "");
+    return download(safeName(basket.id) + "-eprp.md", L.join("\n"), "text/markdown");
+  };
+  E.sendEprpToAtlas = function (basket) {
+    try {
+      var h = U.BasisCore.exportEprpHandoff(basket, { now: new Date().toISOString() });
+      if (!h.ok) return h;
+      global.localStorage.setItem("u3ve.atlas.eprp", JSON.stringify(h.handoff));
+      global.open("atlas.html?eprp=1", "_blank", "noopener");
+      return { ok: true };
+    } catch (e) { return { ok: false, message: str(e && e.message || e) }; }
+  };
   E.sendToAtlas = function (basket) {
     try {
       var p = U.BasisCore.exportPortfolio(basket);
@@ -57,6 +95,16 @@
       global.open("atlas.html?portfolio=1", "_blank", "noopener");
       return { ok: true };
     } catch (e) { return { ok: false, message: str(e && e.message || e) }; }
+  };
+  E.importEprpFromAtlas = function (basket, opts) {
+    var raw = null;
+    try { raw = global.localStorage.getItem("u3ve.atlas.eprp"); } catch (e) {}
+    if (!raw) return { ok: false, code: "E-ATLAS", message: "В браузере нет EPRP из Атласа" };
+    var parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { return { ok: false, code: "E-SCHEMA", message: "EPRP Атласа не JSON" }; }
+    var r = U.BasisCore.importEprpHandoff(basket, parsed, opts || {});
+    if (r.ok) r.mode = "eprp";
+    return r;
   };
   E.importFromAtlas = function (basket, opts) {
     var raw = null;
