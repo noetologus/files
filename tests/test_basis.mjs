@@ -144,6 +144,22 @@ test("formula unit uses an exact symbol cue", () => {
   assert.equal(UN.unitForFormula({ title: "Индексы надёжности и недоставленная энергия", tex: "\\mathrm{SAIDI}=..." }).unit, "h");
   assert.equal(UN.unitForFormula({ title: "Неизвестная величина", tex: "x=y+1" }), null);
 });
+test("engineer unit is explicit and audited", () => {
+  const b = basketWith(1), i = b.instances[0];
+  i.record = { states: [{ id: "s1", scale: "numeric", unit: null }, { id: "s2", scale: "numeric", unit: "MW" }] };
+  assert.equal(UN.coverage(i.record).complete, false);
+  assert.equal(C.setRecordUnit(b, i.id, "s1", "", { now: NOW, actor: "engineer" }).code, "E-UNIT");
+  assert.equal(C.setRecordUnit(b, i.id, "s1", "customer", { now: NOW, actor: "engineer" }).code, "E-UNIT-UNKNOWN");
+  assert.equal(UN.isKnownUnit("EUR/MWh"), true);
+  assert.equal(UN.isKnownUnit("customer"), false);
+  const r = C.setRecordUnit(b, i.id, "s1", "MW", { now: NOW, actor: "engineer" });
+  assert.equal(r.ok, true);
+  assert.equal(i.record.states[0].unit, "MW");
+  assert.equal(i.record.states[0].unitSource, "engineer");
+  assert.equal(UN.coverage(i.record).complete, true);
+  assert.ok(b.audit.some((a) => a.action === "set-unit" && a.target === i.id));
+  assert.equal(C.setRecordUnit(b, i.id, "missing", "MW", { now: NOW }).code, "E-UNIT-STATE");
+});
 test("enrichRecord fills only evidenced units", () => {
   const rec = { states: [
     { id: "s1", scale: "numeric", unit: null, src: "atlas:math" },

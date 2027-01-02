@@ -1321,6 +1321,28 @@
     C.audit(basket, { at: opts.now, actor: opts.actor, action: "link-requirement", target: instanceId, detail: reqId });
     return ok();
   };
+  C.setRecordUnit = function (basket, instanceId, stateId, unit, opts) {
+    opts = opts || {};
+    if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");
+    var inst = C.findInstance(basket, instanceId);
+    if (!inst) return fail("E-ID", "Экземпляр не найден");
+    if (!inst.record || !Array.isArray(inst.record.states)) return fail("E-UNIT-RECORD", "Запись OPE отсутствует");
+    var state = inst.record.states.filter(function (s) { return s && s.id === stateId; })[0];
+    if (!state) return fail("E-UNIT-STATE", "Величина не найдена: " + stateId);
+    var next = U.BasisUnits && U.BasisUnits.normalizeUnit ? U.BasisUnits.normalizeUnit(unit) : norm(unit);
+    if (!next) return fail("E-UNIT", "Единица не указана");
+    if (next.length > 40) return fail("E-UNIT", "Слишком длинная единица");
+    if (U.BasisUnits && U.BasisUnits.isKnownUnit && !U.BasisUnits.isKnownUnit(next)) return fail("E-UNIT-UNKNOWN", "Единица не из словаря: " + next + ". Для счёта используйте 1.");
+    var old = state.unit || "";
+    state.unit = next;
+    state.unitSource = "engineer";
+    state.unitAt = iso(opts.now);
+    var cov = U.BasisUnits && U.BasisUnits.coverage ? U.BasisUnits.coverage(inst.record) : null;
+    inst.unitEvidence = cov ? { schema: cov.schema, filled: cov.filled, skipped: cov.missing.length } : null;
+    C.touch(basket, opts.now);
+    C.audit(basket, { at: opts.now, actor: opts.actor, action: "set-unit", target: instanceId, detail: stateId + ": " + (old || "—") + " → " + next });
+    return ok({ state: state, old: old, unit: next });
+  };
   C.addPort = function (basket, instanceId, port, opts) {
     opts = opts || {};
     if (basket.status === "sealed") return fail("E-SEALED", "Базис запечатан");

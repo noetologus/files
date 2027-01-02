@@ -1273,8 +1273,8 @@ EPRP должен не «классифицировать известные п�
   `localStorage`; повреждённый digest отвергается;
 - `basis-units.js` разбирает только явные единицы и точные символы;
   единицы попадают в запись до `OPE.position`, без выдуманных значений;
-- гейт `node tools/basis-check.js`: 124 статические проверки + runtime;
-- `tests/test_eprp.mjs`: 28 проверок; `tests/test_basis.mjs`: 63 проверки.
+- гейт `node tools/basis-check.js`: 127 статические проверки + runtime;
+- `tests/test_eprp.mjs`: 28 проверок; `tests/test_basis.mjs`: 64 проверки.
 
 Не реализовано и требует отдельного решения: серверный backend,
 Magic Link, загрузка файлов evidence, EN/NL-переводы, парсер единиц

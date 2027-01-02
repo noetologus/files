@@ -135,6 +135,41 @@
 
   A.baseSymbol = baseSymbol;
 
+  A.normalizeUnit = function (raw) {
+    var s = str(raw).replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    var parsed = A.parse(s);
+    if (parsed.units.length === 1 && parsed.units[0].raw === s) return parsed.units[0].unit;
+    return s;
+  };
+
+  A.isKnownUnit = function (raw) {
+    var s = str(raw).replace(/\s+/g, " ").trim();
+    if (!s) return false;
+    if (s === "1") return true;
+    var parsed = A.parse(s);
+    if (!parsed.units.length) return false;
+    var rest = s;
+    parsed.units.forEach(function (u) { rest = rest.split(u.raw).join(" "); });
+    rest = rest.replace(/[0-9\s*/·.\-^()+]/g, "");
+    return rest === "";
+  };
+
+  A.missing = function (rec) {
+    var out = [];
+    ((rec && rec.states) || []).forEach(function (s) {
+      if (!s || s.scale !== "numeric" || s.unit) return;
+      out.push({ id: s.id, label: s.label || "", variable: s.variable || "", src: s.src || "", scale: s.scale });
+    });
+    return out;
+  };
+
+  A.coverage = function (rec) {
+    var numeric = ((rec && rec.states) || []).filter(function (s) { return s && s.scale === "numeric"; });
+    var missing = A.missing(rec);
+    return { schema: A.SCHEMA, total: numeric.length, filled: numeric.length - missing.length, missing: missing, complete: numeric.length > 0 && missing.length === 0 };
+  };
+
   A.unitForFormula = function (it) {
     it = it || {};
     var title = str(it.title);

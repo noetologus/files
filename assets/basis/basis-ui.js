@@ -3,7 +3,7 @@
 (function (global) {
   "use strict";
   var U = global.U3VE = global.U3VE || {};
-  var C = U.BasisCore, O = U.BasisOPE, A = U.BasisAtlas, ST = U.BasisStore, EX = U.BasisExport, DM = U.BasisDemo, P = U.BasisPositioning, D = U.BasisDiscovery;
+  var C = U.BasisCore, O = U.BasisOPE, A = U.BasisAtlas, ST = U.BasisStore, EX = U.BasisExport, DM = U.BasisDemo, P = U.BasisPositioning, D = U.BasisDiscovery, UN = U.BasisUnits;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -29,7 +29,7 @@
     "rej.eyebrow": "ОТКЛОНЕНИЯ НЕ ПРЯЧУТСЯ", "rej.title": "Отклонения", "rej.lead": "Отклонение — такой же полноправный акт, как добавление.",
     "rej.count": "отклонений", "insp.empty": "Выберите экземпляр в корзине.",
     "tab.summary": "Сводка", "tab.record": "Запись", "tab.position": "Позиция", "tab.correspondences": "Соответствия", "tab.neighbours": "Соседи", "tab.ports": "Порты", "tab.gates": "Гейты", "tab.trace": "Трассировка", "tab.history": "История",
-    "pos.units": "Единицы из формул"
+    "pos.units": "Единицы из формул", "pos.missing": "Величины без единиц", "pos.unitPlaceholder": "MW, 1, EUR/MWh", "pos.unitSave": "Записать", "pos.unitHint": "Единица не выводится автоматически. Укажите её из словаря или 1 для счёта."
   };
   I18N.en = {
     "nav.cat": "Catalog", "nav.basket": "Basket", "nav.basis": "Basis", "nav.reg": "Registries", "nav.rej": "Rejections", "nav.reality": "Reality",
@@ -45,7 +45,7 @@
     "rej.eyebrow": "REJECTIONS ARE NOT HIDDEN", "rej.title": "Rejections", "rej.lead": "A rejection is a full act, like an addition.",
     "rej.count": "rejections", "insp.empty": "Select an instance in the basket.",
     "tab.summary": "Summary", "tab.record": "Record", "tab.position": "Position", "tab.correspondences": "Correspondences", "tab.neighbours": "Neighbours", "tab.ports": "Ports", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "History",
-    "pos.units": "Units from formulas"
+    "pos.units": "Units from formulas", "pos.missing": "Quantities without units", "pos.unitPlaceholder": "MW, 1, EUR/MWh", "pos.unitSave": "Set", "pos.unitHint": "A unit is not inferred automatically. Use a dictionary unit, or 1 for a count."
   };
   I18N.nl = {
     "nav.cat": "Catalogus", "nav.basket": "Mandje", "nav.basis": "Basis", "nav.reg": "Registers", "nav.rej": "Afwijkingen", "nav.aggregate": "Aggregaat", "nav.reality": "Realiteit", "agg.eyebrow": "HET BASIS ALS GEHEEL · EMERGENT AGGREGAAT", "agg.title": "Aggregaat", "agg.lead": "Geen som van knopen. Linkerbasis, rechterbasis en hun correspondentie op cluster- en basisniveau.", "agg.emergent": "emergente theorieën",
@@ -61,7 +61,7 @@
     "rej.eyebrow": "AFWIJKINGEN WORDEN NIET VERBORGEN", "rej.title": "Afwijkingen", "rej.lead": "Een afwijking is een volwaardige akt, net als toevoeging.",
     "rej.count": "afwijkingen", "insp.empty": "Kies een eksemplaar in het mandje.",
     "tab.summary": "Overzicht", "tab.record": "Record", "tab.position": "Positie", "tab.correspondences": "Correspondenties", "tab.neighbours": "Buren", "tab.ports": "Poorten", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "Geschiedenis",
-    "pos.units": "Eenheden uit formules"
+    "pos.units": "Eenheden uit formules", "pos.missing": "Grootheden zonder eenheden", "pos.unitPlaceholder": "MW, 1, EUR/MWh", "pos.unitSave": "Instellen", "pos.unitHint": "Een eenheid wordt niet automatisch afgeleid. Gebruik een woordenboekeeneheid, of 1 voor een telling."
   };
   function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || I18N.ru[k] || k; }
   function applyI18n() {
@@ -311,6 +311,14 @@
     var dimHtml = '<div class="bz-grid3">' + Object.keys(dims).map(function (k) { return '<div class="bz-fact"><b>' + (dims[k] == null ? "—" : Math.round(dims[k] * 100) / 100) + '</b><span>' + esc(k) + '</span></div>'; }).join("") + '</div>';
     var ue = inst.unitEvidence;
     var unitHtml = ue ? '<div class="bz-listline" style="margin-top:8px"><span>' + esc(t("pos.units")) + '</span><b>' + esc(ue.filled) + ' / ' + esc((ue.filled || 0) + (ue.skipped || 0)) + '</b></div>' : '';
+    var miss = UN && inst.record ? UN.missing(inst.record) : [];
+    var unitEditor = "";
+    if (miss.length) {
+      var rows = miss.slice(0, 20).map(function (x) {
+        return '<div class="bz-listline" style="gap:8px"><span><b>' + esc(x.variable || x.id) + '</b> · ' + esc(x.label || "—") + '<span class="bz-t-sub">' + esc(x.src || "") + '</span></span><input class="bz-input" data-unit-state="' + esc(x.id) + '" placeholder="' + esc(t("pos.unitPlaceholder")) + '" style="max-width:150px" /><button class="bz-mini" data-act="set-unit" data-id="' + esc(x.id) + '" type="button">' + esc(t("pos.unitSave")) + '</button></div>';
+      }).join("");
+      unitEditor = '<div class="bz-section"><h3>' + esc(t("pos.missing")) + ' · ' + miss.length + '</h3><p style="color:var(--bz-dim);font-size:10.5px;margin:0 0 8px">' + esc(t("pos.unitHint")) + '</p>' + rows + (miss.length > 20 ? '<div class="bz-t-sub">… ' + (miss.length - 20) + '</div>' : '') + '</div>';
+    }
     var patterns = (p.alignment.patterns || []).filter(function (x) { return x.status !== "EXCLUDED"; }).slice(0, 8).map(function (x) { return '<div class="bz-theory"><b>' + esc(x.id) + '</b><span>' + esc(x.status) + ' · ' + esc(x.score) + '</span></div>'; }).join("");
     var theories = (p.alignment.theories || []).filter(function (x) { return x.status !== "INCOMPATIBLE"; }).slice(0, 8).map(function (x) { return '<div class="bz-theory"><b>' + esc(x.id) + '</b><span>' + esc(x.status) + ' · ' + esc(x.score) + '</span></div>'; }).join("");
     var ddd = (p.ddd.objects || []).map(function (o) {
@@ -322,7 +330,7 @@
       return '<div class="bz-question"><b>P' + esc(q.priority) + '</b> ' + esc(q.text) + '<div style="margin-top:4px"><button class="bz-mini" data-act="gap-accept" data-key="' + esc(key) + '" data-on="' + (dec ? "1" : "0") + '">' + (dec ? "принято" : "принять") + '</button></div></div>';
     }).join("");
     var diag = (p.diagnostics || []).map(function (d) { return '<div class="bz-question"><b>' + esc(d.rule || d.code) + '</b> ' + esc(d.msg) + '</div>'; }).join("");
-    return '<div class="bz-section"><h3>Позиция · ' + esc(p.status) + '</h3><div class="bz-grid3"><div class="bz-fact"><b>' + esc(p.signature.klir == null ? "—" : p.signature.klir) + '</b><span>Клир</span></div><div class="bz-fact"><b>' + esc(p.signature.time || "—") + '</b><span>время</span></div><div class="bz-fact"><b>' + esc(p.questions.count) + '</b><span>вопросов</span></div></div><div style="margin-top:10px">' + dimHtml + '</div>' + unitHtml + '</div>' +
+    return '<div class="bz-section"><h3>Позиция · ' + esc(p.status) + '</h3><div class="bz-grid3"><div class="bz-fact"><b>' + esc(p.signature.klir == null ? "—" : p.signature.klir) + '</b><span>Клир</span></div><div class="bz-fact"><b>' + esc(p.signature.time || "—") + '</b><span>время</span></div><div class="bz-fact"><b>' + esc(p.questions.count) + '</b><span>вопросов</span></div></div><div style="margin-top:10px">' + dimHtml + '</div>' + unitHtml + '</div>' + unitEditor +
       '<div class="bz-section"><h3>Паттерны</h3>' + (patterns || '<div class="bz-empty">—</div>') + '</div>' +
       '<div class="bz-section"><h3>Теории</h3>' + (theories || '<div class="bz-empty">—</div>') + '</div>' +
       (ddd ? '<div class="bz-section"><h3>Противоречия</h3>' + ddd + '</div>' : '') +
@@ -904,8 +912,15 @@
     });
   }
   function doSaveRecord(inst) {
-    try { var rec = JSON.parse($("#rec-json").value); inst.record = rec; var pos = U.OPE.position(rec, S.reg); inst.positioning = O.compact(pos); refresh(); toast("Запись пересчитана."); }
-    catch (e) { toast("JSON не разобран: " + e.message, "error"); }
+    try {
+      var rec = JSON.parse($("#rec-json").value);
+      inst.record = rec;
+      var pos = U.OPE.position(rec, S.reg);
+      inst.positioning = O.compact(pos);
+      inst.unitEvidence = UN ? (function () { var c = UN.coverage(rec); return { schema: c.schema, filled: c.filled, skipped: c.missing.length }; })() : null;
+      refresh();
+      toast("Запись пересчитана.");
+    } catch (e) { toast("JSON не разобран: " + e.message, "error"); }
   }
   function doReposition(inst) {
     var node = nodeById(inst.canonical.nodeId);
@@ -979,6 +994,16 @@
         return;
       }
       if (a === "save-record" && cur) { doSaveRecord(cur); return; }
+      if (a === "set-unit" && cur) {
+        var sid = act.dataset.id;
+        var input = $$("[data-unit-state]").filter(function (x) { return x.dataset.unitState === sid; })[0];
+        var ur = C.setRecordUnit(S.basket, cur.id, sid, input ? input.value : "", { now: now(), actor: "engineer" });
+        if (!ur.ok) { toast(ur.message || ur.code, "error"); return; }
+        try { cur.positioning = O.compact(U.OPE.position(cur.record, S.reg)); } catch (e) { toast("Единица записана, но позиция не пересчитана: " + (e && e.message || e), "error"); return; }
+        refresh();
+        toast("Единица записана: " + ur.unit + ".");
+        return;
+      }
       if (a === "reposition" && cur) { doReposition(cur); return; }
       if (a === "copy-tz" && cur) { doCopyTZ(cur); return; }
       if (a === "gap-accept" && cur) { C.setGapDecision(S.basket, cur.id, act.dataset.key, "accepted", "Принято инженером.", { now: now() }); refresh(); return; }
