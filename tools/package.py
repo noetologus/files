@@ -84,7 +84,7 @@ DOCS = [
     "INTEGRATION.md", "README_DEPLOY.md", "TZ_U3VE.md", "TZ_ATLAS_V3.md", "TZ_ATLAS_3D_UPGRADE.md", "ENTSOE.md",
     "SOLVER_TZ.md", "SOLVER_PLUS_TZ.md", "ENGINE_LICENSES.md", "ENGINE_SBOM.json", "DELIVERY_V25.md",
     "AUDIT_ARCHIVE.md", "AUDIT_PRODUCT.md", "REMARKS_ANALYSIS.md", "SOLUTION_STRUCTURE.md",
-    "TZ_IMPLEMENTATION_V4.md", "REPORT_V4.md", "UNIVERSAL.md", "REPORT_V5.md",
+    "TZ_BASIS_BASKET_V1.md", "TZ_IMPLEMENTATION_V4.md", "REPORT_V4.md", "UNIVERSAL.md", "REPORT_V5.md",
     "TZ_V6.md", "ANALYSIS_V6.md", "REPORT_V6.md", "INTEGRATION_EH3.md",
     "UI_AUDIT_V6.md", "LINT_GATES_V6.md", "INGEST_V7.md",
     "UI_RESEARCH_V9.md", "TZ_UI_V9.md", "REPORT_UI_V9.md",
@@ -135,7 +135,8 @@ EXTRA_FILES = ("universal.config.json", "atlas.html", "handoff-registry.json", "
                "v22-synthesis.png", "v22-dist-synthesis.png", ".gitignore",
                "registry.json", "requirements.json", "version.json")
 TOP_HTML = ("index.html", "integration-demo.html", "universal-demo.html", "data-demo.html",
-            "synthesis.html", "nexus.html", "mathesis.html", "solver.html")
+            "synthesis.html", "nexus.html", "mathesis.html", "solver.html",
+            "basis.html", "Atlas_ontologicheskiy_protsessor.html")
 
 
 def sha256_file(path: Path) -> str:

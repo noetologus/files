@@ -378,6 +378,76 @@
       "sha256": "d508950c154c984cc5d0d286b685ab13925d9129d029d7d6ffed52f16a5108fc"
     },
     {
+      "artifacts": [],
+      "bytes": 4271,
+      "pages": [],
+      "path": "assets/basis/basis-atlas.js",
+      "sha256": "bad1c467026e09753625d08f5bf9ebce2cd85dc3855c92cd65fbffd1272436a1"
+    },
+    {
+      "artifacts": [],
+      "bytes": 58947,
+      "pages": [],
+      "path": "assets/basis/basis-core.js",
+      "sha256": "b579556e10363f82bd58ee73a84bf2211e669a1e0b96b6ae565be0031829e115"
+    },
+    {
+      "artifacts": [],
+      "bytes": 8229,
+      "pages": [],
+      "path": "assets/basis/basis-demo.js",
+      "sha256": "fd96cf254c45d8c1a7af515fa4d7a20abea708b3b23c9e5bbf57172bf480124e"
+    },
+    {
+      "artifacts": [],
+      "bytes": 6077,
+      "pages": [],
+      "path": "assets/basis/basis-export.js",
+      "sha256": "d4e05c13a4bb676b34bb3662cae218065c43c9c15d8dba18aced5a39f31c1931"
+    },
+    {
+      "artifacts": [],
+      "bytes": 5758,
+      "pages": [],
+      "path": "assets/basis/basis-ope.js",
+      "sha256": "687dfdce5486d9735f8316bd0aaed8cd96664b66b502509e4d6e3c124a3db899"
+    },
+    {
+      "artifacts": [],
+      "bytes": 3938,
+      "pages": [],
+      "path": "assets/basis/basis-store.js",
+      "sha256": "d4f4438cbe3e05d6c1e7e5741b2385d90fb84d1083c3e35f3bc15ae2b3644891"
+    },
+    {
+      "artifacts": [],
+      "bytes": 74194,
+      "pages": [],
+      "path": "assets/basis/basis-ui.js",
+      "sha256": "24463776f184c8f2aa6dd475ac15c74a4b680670a493654543e53bda19743ca1"
+    },
+    {
+      "artifacts": [],
+      "bytes": 510741,
+      "pages": [],
+      "path": "assets/basis/catalog-data.js",
+      "sha256": "f8e18c420486f9052389f5b3bf4557a96aeaf6d6e48eeabd04c9b3813c030d40"
+    },
+    {
+      "artifacts": [],
+      "bytes": 6615,
+      "pages": [],
+      "path": "assets/basis/fallback-nodes.js",
+      "sha256": "6ff1494eee7dd62bff808bf364d4da65549e8565d47bae56477041433a594fef"
+    },
+    {
+      "artifacts": [],
+      "bytes": 138222,
+      "pages": [],
+      "path": "assets/basis/registry-data.js",
+      "sha256": "360cf4c9f8f7f715ffc6b967d23a8048ce18c46617c11398abee3d347851bf5c"
+    },
+    {
       "artifacts": [
         "u3ve-standalone.html"
       ],

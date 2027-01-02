@@ -82,6 +82,9 @@ node_gate "mathesis" mathesis-check.js
 node_gate "anti-fixture" gates/anti-fixture.js
 node_gate "tz-acceptance" tz-acceptance.js
 node_gate "solver" solver-check.js
+# basis: ДаБазис multi-node basket — 8 independent axes, four neighbour states,
+# MR-1…MR-3, seal/digest and the atlas.portfolio/1.0 export.
+node_gate "basis" basis-check.js
 node_gate "ui-binding"  ui-binding-check.js
 # scroll-tex: TeX contract surface + built artifacts must carry KaTeX, scroll.css and the modes.
 node_gate "scroll-tex"  scroll-tex-check.js

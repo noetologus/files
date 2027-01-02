@@ -1,0 +1,681 @@
+/* ДаБазис UI — one page, five views, one inspector. No framework, no network,
+   no eval. All data is escaped before it reaches innerHTML. */
+(function (global) {
+  "use strict";
+  var U = global.U3VE = global.U3VE || {};
+  var C = U.BasisCore, O = U.BasisOPE, A = U.BasisAtlas, ST = U.BasisStore, EX = U.BasisExport, DM = U.BasisDemo;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function now() { return new Date().toISOString(); }
+  function toast(msg, kind) { var t = $("#toast"); if (!t) return; t.textContent = msg; t.dataset.show = "1"; t.dataset.kind = kind || "ok"; clearTimeout(toast._t); toast._t = setTimeout(function () { t.dataset.show = "0"; }, 2600); }
+  function fmt(n) { return n == null ? "—" : String(n); }
+  function short(s, n) { s = String(s || ""); return s.length > (n || 16) ? s.slice(0, n) + "…" : s; }
+  function pct(v) { return v == null ? "—" : Math.round(v * 100) + "%"; }
+  function uniq(a) { return Array.from(new Set(a)); }
+  var S = { basket: null, catalog: [], index: {}, reg: null, eval: null, gates: [], view: "cat", node: null, selected: null, tab: "summary", lang: "ru", sort: "id", pareto: false, status: "", q: "", block: "", layer: "", math: false, series: false, catLimit: 120, busy: false };
+  var I18N = { ru: {}, en: {}, nl: {} };
+  I18N.ru = {
+    "nav.cat": "Каталог", "nav.basket": "Корзина", "nav.basis": "Базис", "nav.reg": "Реестры", "nav.rej": "Отклонения",
+    "rail.note": "Вектор из 8 осей. Без свёртки в один балл.",
+    "cat.eyebrow": "АТЛАС · КАНОНИЧЕСКИЕ ТИПЫ", "cat.title": "Каталог проблем", "cat.lead": "Выберите несколько узлов. Один узел — это точка, не базис.",
+    "cat.nodes": "узлов", "cat.search": "Поиск", "cat.allBlocks": "Все блоки", "cat.allLayers": "Все слои", "cat.withMath": "с формулами", "cat.withSeries": "с рядами", "cat.choose": "Выберите узел.",
+    "basket.eyebrow": "ОТБОР · ОЦЕНКА · ЗАМЫКАНИЕ", "basket.title": "Корзина", "basket.lead": "Восемь независимых осей. Никакой свёртки.",
+    "basket.active": "активных", "basket.sortId": "по id", "basket.sortMr": "по МР", "basket.sortBlock": "по блоку", "basket.sortImp": "по важности", "basket.sortUrg": "по срочности",
+    "basket.pareto": "только Парето-фронт", "basket.all": "все статусы",
+    "basis.eyebrow": "ПОКРЫТИЕ · ИЗБЫТОЧНОСТЬ · ТРАССИРОВКА", "basis.title": "Базис", "basis.lead": "Базис — это несколько узлов с покрытием, замыканием и трассировкой.",
+    "basis.readiness": "готовность",
+    "reg.eyebrow": "ШЕСТЬ РЕЕСТРОВ", "reg.title": "Реестры", "reg.lead": "PRB · Grammar · UFKB · Patterns · Alignment · Operators.",
+    "rej.eyebrow": "ОТКЛОНЕНИЯ НЕ ПРЯЧУТСЯ", "rej.title": "Отклонения", "rej.lead": "Отклонение — такой же полноправный акт, как добавление.",
+    "rej.count": "отклонений", "insp.empty": "Выберите экземпляр в корзине.",
+    "tab.summary": "Сводка", "tab.record": "Запись", "tab.position": "Позиция", "tab.correspondences": "Соответствия", "tab.neighbours": "Соседи", "tab.ports": "Порты", "tab.gates": "Гейты", "tab.trace": "Трассировка", "tab.history": "История"
+  };
+  I18N.en = {
+    "nav.cat": "Catalog", "nav.basket": "Basket", "nav.basis": "Basis", "nav.reg": "Registries", "nav.rej": "Rejections",
+    "rail.note": "An 8-axis vector. Never collapsed into one score.",
+    "cat.eyebrow": "ATLAS · CANONICAL TYPES", "cat.title": "Problem catalog", "cat.lead": "Choose several nodes. One node is a point, not a basis.",
+    "cat.nodes": "nodes", "cat.search": "Search", "cat.allBlocks": "All blocks", "cat.allLayers": "All layers", "cat.withMath": "with formulas", "cat.withSeries": "with series", "cat.choose": "Choose a node.",
+    "basket.eyebrow": "SELECTION · SCORING · CLOSURE", "basket.title": "Basket", "basket.lead": "Eight independent axes. No collapse.",
+    "basket.active": "active", "basket.sortId": "by id", "basket.sortMr": "by MR", "basket.sortBlock": "by block", "basket.sortImp": "by importance", "basket.sortUrg": "by urgency",
+    "basket.pareto": "Pareto front only", "basket.all": "all statuses",
+    "basis.eyebrow": "COVERAGE · REDUNDANCY · TRACE", "basis.title": "Basis", "basis.lead": "A basis is several nodes with coverage, closure and trace.",
+    "basis.readiness": "readiness",
+    "reg.eyebrow": "SIX REGISTRIES", "reg.title": "Registries", "reg.lead": "PRB · Grammar · UFKB · Patterns · Alignment · Operators.",
+    "rej.eyebrow": "REJECTIONS ARE NOT HIDDEN", "rej.title": "Rejections", "rej.lead": "A rejection is a full act, like an addition.",
+    "rej.count": "rejections", "insp.empty": "Select an instance in the basket.",
+    "tab.summary": "Summary", "tab.record": "Record", "tab.position": "Position", "tab.correspondences": "Correspondences", "tab.neighbours": "Neighbours", "tab.ports": "Ports", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "History"
+  };
+  I18N.nl = {
+    "nav.cat": "Catalogus", "nav.basket": "Mandje", "nav.basis": "Basis", "nav.reg": "Registers", "nav.rej": "Afwijkingen",
+    "rail.note": "Een vector van 8 assen. Nooit tot één score.",
+    "cat.eyebrow": "ATLAS · CANONIEKE TYPEN", "cat.title": "Probleemcatalogus", "cat.lead": "Kies meerdere knopen. Eén knoop is een punt, geen basis.",
+    "cat.nodes": "knopen", "cat.search": "Zoeken", "cat.allBlocks": "Alle blokken", "cat.allLayers": "Alle lagen", "cat.withMath": "met formules", "cat.withSeries": "met reeksen", "cat.choose": "Kies een knoop.",
+    "basket.eyebrow": "SELECTIE · SCORING · SLUITING", "basket.title": "Mandje", "basket.lead": "Acht onafhankelijke assen. Geen samenvatting.",
+    "basket.active": "aktief", "basket.sortId": "op id", "basket.sortMr": "op MR", "basket.sortBlock": "op blok", "basket.sortImp": "op belang", "basket.sortUrg": "op urgentie",
+    "basket.pareto": "alleen Paretoo-front", "basket.all": "alle statussen",
+    "basis.eyebrow": "DEKKING · OVERBODIGHEID · TRACE", "basis.title": "Basis", "basis.lead": "Een basis is meerdere knopen met dekking, sluiting en trace.",
+    "basis.readiness": "gereedheid",
+    "reg.eyebrow": "SES REGISTERS", "reg.title": "Registers", "reg.lead": "PRB · Grammar · UFKB · Patterns · Alignment · Operators.",
+    "rej.eyebrow": "AFWIJKINGEN WORDEN NIET VERBORGEN", "rej.title": "Afwijkingen", "rej.lead": "Een afwijking is een volwaardige akt, net als toevoeging.",
+    "rej.count": "afwijkingen", "insp.empty": "Kies een eksemplaar in het mandje.",
+    "tab.summary": "Overzicht", "tab.record": "Record", "tab.position": "Positie", "tab.correspondences": "Correspondenties", "tab.neighbours": "Buren", "tab.ports": "Poorten", "tab.gates": "Gates", "tab.trace": "Trace", "tab.history": "Geschiedenis"
+  };
+  function t(k) { return (I18N[S.lang] && I18N[S.lang][k]) || I18N.ru[k] || k; }
+  function applyI18n() {
+    $$("[data-i18n]").forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+    document.documentElement.lang = S.lang;
+  }
+  function setLang(l) { S.lang = I18N[l] ? l : "ru"; try { localStorage.setItem("u3ve.basis.lang", S.lang); } catch (e) {} applyI18n(); renderAll(); }
+
+  /* ---------------- state helpers ---------------- */
+  function activeInstances() {
+    return (S.basket.instances || []).filter(function (x) { return x.status === "in-basket" || x.status === "candidate" || x.status === "deferred"; });
+  }
+  function findInst(id) { return (S.basket.instances || []).filter(function (x) { return x.id === id; })[0] || null; }
+  function nodeById(id) { return S.index[id] || null; }
+  function saveSoon() {
+    clearTimeout(S._saveT);
+    S._saveT = setTimeout(function () { if (S.basket) S.store.save(S.basket); }, 450);
+  }
+  function refresh() {
+    if (!S.basket) return;
+    S.eval = C.evaluateBasket(S.basket, { catalogIndex: S.index });
+    Object.keys(S.eval.perInstance || {}).forEach(function (id) { var inst = findInst(id); if (inst) inst.gates = S.eval.perInstance[id]; });
+    S.gates = S.eval.items || [];
+    renderAll();
+    saveSoon();
+  }
+  function renderAll() {
+    updateHeader();
+    if (S.view === "cat") renderCatalog();
+    if (S.view === "basket") renderBasket();
+    if (S.view === "basis") renderBasis();
+    if (S.view === "registries") renderRegistries();
+    if (S.view === "reject") renderRejections();
+    renderInspector();
+  }
+  function updateHeader() {
+    if (!S.basket) return;
+    var st = S.basket.status === "sealed" ? "запечатан" : "черновик";
+    $("#bz-status-text").textContent = st;
+    $("#bz-rev").textContent = "рев. " + (S.basket.revision || 1);
+    $("#bz-digest").textContent = S.basket.digest ? short(S.basket.digest, 22) : "—";
+    $("#bz-seal").textContent = S.basket.status === "sealed" ? "Распечатать" : "Запечатать";
+    $("#bz-count-basket").textContent = activeInstances().length;
+    $("#bz-count-rej").textContent = (S.basket.rejections || []).filter(function (r) { return r.state !== "reconsidered"; }).length;
+    $("#basket-count").textContent = activeInstances().length;
+    $("#rej-count").textContent = (S.basket.rejections || []).length;
+    $("#basis-mr").textContent = S.eval ? (S.eval.sealable ? "ГОТОВ" : "НЕ ГОТОВ") : "—";
+  }
+  function selectView(v) {
+    S.view = v;
+    $$(".bz-nav").forEach(function (b) { b.setAttribute("aria-current", b.dataset.view === v ? "page" : "false"); });
+    ["cat", "basket", "basis", "registries", "reject"].forEach(function (k) { var el = $("#view-" + k); if (el) el.hidden = k !== v; });
+    renderAll();
+  }
+  function selectNode(n) { S.node = n; renderCatalog(); }
+  function selectInstance(id) {
+    S.selected = id; S.tab = "summary";
+    renderBasket(); renderInspector();
+    if (global.innerWidth < 1100) { var ins = $("#inspector"); if (ins) ins.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  }
+
+  /* ---------------- catalog ---------------- */
+  function fillFacets() {
+    var f = A.facets(S.catalog);
+    var b = $("#cat-block"), l = $("#cat-layer");
+    if (!b || b.dataset.filled) return;
+    Object.keys(f.blocks).sort().forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = k + " · " + f.blocks[k]; b.appendChild(o); });
+    Object.keys(f.layers).sort().forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = k + " · " + f.layers[k]; l.appendChild(o); });
+    b.dataset.filled = "1";
+  }
+  function renderCatalog() {
+    if (!S.catalog.length) { $("#cat-list").innerHTML = '<div class="bz-empty">Каталог не загружен.</div>'; return; }
+    fillFacets();
+    var rows = A.search(S.catalog, S.q, { block: S.block, layer: S.layer, hasMath: S.math, hasSeries: S.series });
+    $("#cat-count").textContent = rows.length.toLocaleString("ru-RU");
+    var slice = rows.slice(0, S.catLimit);
+    var html = slice.map(function (n) {
+      var id = n.i || n.nodeId;
+      return '<div class="bz-row" role="listitem" data-node="' + esc(id) + '" aria-selected="' + (S.node && (S.node.i || S.node.nodeId) === id ? "true" : "false") + '">' +
+        '<div class="bz-row-code">' + esc(short(id, 8)) + '</div>' +
+        '<div><div class="bz-row-title">' + esc(n.l || id) + '</div><div class="bz-row-sub">' + esc(n.b || "—") + ' · ' + esc(n.y || "—") + '</div></div>' +
+        '<div class="bz-row-tag">' + ((n.math || []).length ? "ƒ " + (n.math || []).length : (n.series || []).length ? "∿ " + (n.series || []).length : esc(n.t || "")) + '</div>' +
+        '</div>';
+    }).join("");
+    if (rows.length > slice.length) html += '<div style="padding:12px;text-align:center"><button class="bz-btn" data-act="more">Показать ещё ' + Math.min(120, rows.length - slice.length) + '</button></div>';
+    $("#cat-list").innerHTML = html || '<div class="bz-empty">Ничего не найдено.</div>';
+    renderNodeDetail();
+  }
+  function renderNodeDetail() {
+    var box = $("#cat-node");
+    if (!S.node) { box.innerHTML = '<div class="bz-empty">' + esc(t("cat.choose")) + '</div>'; return; }
+    var n = S.node, sum = A.summary(n);
+    var facts = '<div class="bz-facts">' +
+      '<div class="bz-fact"><b>' + (sum.math.length || 0) + '</b><span>формул</span></div>' +
+      '<div class="bz-fact"><b>' + (sum.series.length || 0) + '</b><span>рядов</span></div>' +
+      '<div class="bz-fact"><b>' + (sum.klir == null ? "—" : sum.klir) + '</b><span>Клир</span></div>' +
+      '</div>';
+    var formulas = (sum.math || []).slice(0, 3).map(function (m) { return '<div class="bz-formula">' + esc(m.tex || m.title || "—") + '</div>'; }).join("");
+    box.innerHTML =
+      '<div class="bz-eyebrow">' + esc(sum.block || "—") + ' · ' + esc(sum.layer || "—") + ' · ' + esc(sum.type || "—") + '</div>' +
+      '<h2>' + esc(sum.label || sum.nodeId) + '</h2>' +
+      '<div class="bz-node-meta"><span class="bz-chip bz-chip-amber">' + esc(sum.nodeId) + '</span>' + (sum.tags || []).map(function (x) { return '<span class="bz-chip">' + esc(x) + '</span>'; }).join("") + '</div>' +
+      facts +
+      '<p>' + esc(sum.problem || "Паспорт не содержит формулировки проблемы.") + '</p>' +
+      (sum.drivers ? '<p><b>Драйверы:</b> ' + esc(sum.drivers) + '</p>' : '') +
+      (sum.risks && sum.risks.length ? '<p><b>Риски:</b> ' + esc(sum.risks.join(" · ")) + '</p>' : '') +
+      (formulas ? '<div class="bz-section"><h3>Формулы</h3>' + formulas + '</div>' : '') +
+      '<div class="bz-node-actions">' +
+      '<button class="bz-btn bz-btn-accent" data-act="add-node" type="button">В корзину</button>' +
+      '<button class="bz-btn" data-act="node-neighbours" type="button">Соседи</button>' +
+      '<button class="bz-btn" data-act="open-processor" type="button">Открыть в процессоре</button>' +
+      '</div>';
+  }
+  function addNode(node) {
+    if (!node) return;
+    if (S.basket.status === "sealed") { toast("Базис запечатан: сначала распечатайте.", "error"); return; }
+    var inst = C.newInstance(node, { now: now() });
+    var res = O.applyToInstance(inst, node, S.reg);
+    if (!res.ok) toast(res.message || "OPE не загружен", "error");
+    C.addInstance(S.basket, inst, { now: now(), actor: "engineer" });
+    S.selected = inst.id;
+    refresh();
+    openScoreModal(inst);
+    selectView("basket");
+  }
+  function addNeighbour(nodeId) {
+    var node = nodeById(nodeId);
+    if (!node) { toast("Узел не найден в каталоге.", "error"); return; }
+    var inst = C.newInstance(node, { now: now() });
+    var res = O.applyToInstance(inst, node, S.reg);
+    if (!res.ok) toast(res.message || "OPE не загружен", "error");
+    C.addInstance(S.basket, inst, { now: now(), actor: "engineer" });
+    C.setNeighbourDecision(S.basket, S.selected, nodeId, "add", "Добавлен как сосед.", { now: now(), actor: "engineer", newInstanceId: inst.id });
+    S.selected = inst.id;
+    refresh();
+    openScoreModal(inst);
+  }
+
+  /* ---------------- basket ---------------- */
+  function sortRows(rows) {
+    var out = rows.slice();
+    if (S.sort === "mr") out.sort(function (a, b) { return String(b.gates && b.gates.mr).localeCompare(String(a.gates && a.gates.mr)) || String(a.id).localeCompare(String(b.id)); });
+    else if (S.sort === "block") out.sort(function (a, b) { return String(a.canonical.block).localeCompare(String(b.canonical.block)) || String(a.id).localeCompare(String(b.id)); });
+    else if (S.sort === "importance" || S.sort === "urgency") out.sort(function (a, b) { var av = a.scores && a.scores[S.sort] ? a.scores[S.sort].value : null, bv = b.scores && b.scores[S.sort] ? b.scores[S.sort].value : null; return (bv == null ? -1 : bv) - (av == null ? -1 : av) || String(a.id).localeCompare(String(b.id)); });
+    else out.sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
+    return out;
+  }
+  function scoreBars(inst) {
+    return '<div class="bz-scores" title="' + esc(C.AXES.map(function (a) { return C.AXIS_META[a][S.lang] + ": " + (inst.scores[a] && inst.scores[a].value != null ? inst.scores[a].value : "—"); }).join(" · ")) + '">' +
+      C.AXES.map(function (a) { var v = inst.scores[a] && inst.scores[a].value; return '<span class="bz-bar" data-empty="' + (v == null ? "1" : "0") + '"><i style="height:' + (v == null ? 0 : (v / 5) * 100) + '%"></i></span>'; }).join("") + '</div>';
+  }
+  function miniGates(inst) {
+    var items = inst.gates && inst.gates.items || [];
+    return '<div class="bz-gates-mini">' + items.map(function (g) { return '<span class="bz-g" data-s="' + esc(g.state) + '" title="' + esc(g.id + ": " + g.detail) + '"></span>'; }).join("") + '</div>';
+  }
+  function renderBasket() {
+    var rows = activeInstances();
+    if (S.status) rows = rows.filter(function (x) { return x.status === S.status; });
+    if (S.pareto) { var front = C.paretoFront(rows); rows = rows.filter(function (x) { return front.indexOf(x.id) >= 0; }); }
+    rows = sortRows(rows);
+    if (!rows.length) { $("#basket-table").innerHTML = '<div class="bz-empty" style="padding:28px">Корзина пуста. Добавьте несколько узлов из каталога.</div>'; return; }
+    var html = '<table class="bz-table"><thead><tr><th>Экземпляр</th><th>Блок</th><th>8 осей</th><th>МР</th><th>Гейты</th><th>Статус</th><th>Владелец</th></tr></thead><tbody>' +
+      rows.map(function (x) {
+        return '<tr data-inst="' + esc(x.id) + '" aria-selected="' + (S.selected === x.id ? "true" : "false") + '">' +
+          '<td><div class="bz-t-title">' + esc(x.title) + '</div><div class="bz-t-sub">' + esc(x.id) + ' · ' + esc(x.canonical.nodeId) + '</div></td>' +
+          '<td><div class="bz-t-sub">' + esc(x.canonical.block) + '</div><div class="bz-t-sub">' + esc(x.canonical.layer) + '</div></td>' +
+          '<td>' + scoreBars(x) + '</td>' +
+          '<td><span class="bz-mr" data-mr="' + esc(x.gates && x.gates.mr || "MR-0") + '">' + esc(x.gates && x.gates.mr || "MR-0") + '</span></td>' +
+          '<td>' + miniGates(x) + '</td>' +
+          '<td><span class="bz-t-sub">' + esc(x.status) + '</span></td>' +
+          '<td><span class="bz-t-sub">' + esc(x.owner || "—") + '</span></td>' +
+          '</tr>';
+      }).join("") + '</tbody></table>';
+    $("#basket-table").innerHTML = html;
+  }
+
+  /* ---------------- inspector ---------------- */
+  function radarSVG(inst) {
+    var cx = 130, cy = 108, r = 78, n = C.AXES.length;
+    function pt(i, v) { var a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * r * v, cy + Math.sin(a) * r * v]; }
+    var grid = [0.25, 0.5, 0.75, 1].map(function (v) {
+      return '<polygon points="' + C.AXES.map(function (_, i) { var p = pt(i, v); return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + '" fill="none" stroke="currentColor" stroke-opacity=".12"/>';
+    }).join("");
+    var axes = C.AXES.map(function (_, i) { var p = pt(i, 1); return '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="currentColor" stroke-opacity=".12"/>'; }).join("");
+    var pts = C.AXES.map(function (a, i) { var v = inst.scores[a] && inst.scores[a].value != null ? inst.scores[a].value / 5 : 0; var p = pt(i, v); return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+    var labels = C.AXES.map(function (a, i) { var p = pt(i, 1.18); return '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 3).toFixed(1) + '" text-anchor="middle" font-size="7.5" fill="currentColor" fill-opacity=".62">' + esc(C.AXIS_META[a][S.lang] || a) + '</text>'; }).join("");
+    return '<svg class="bz-radar" viewBox="0 0 260 220" role="img" aria-label="Вектор восьми осей">' + grid + axes +
+      '<polygon points="' + pts + '" fill="rgba(89,230,255,.14)" stroke="currentColor" stroke-width="1.4"/>' + labels + '</svg>';
+  }
+  function scoreRead(inst) {
+    return '<div class="bz-score-grid">' + C.AXES.map(function (a) {
+      var s = inst.scores[a] || { value: null, basis: "" };
+      return '<div class="bz-score"><span class="bz-score-label">' + esc(C.AXIS_META[a][S.lang] || a) + '</span>' +
+        '<span class="bz-score-dots">' + [0, 1, 2, 3, 4, 5].map(function (v) { return '<span class="bz-dot-btn" data-on="' + (s.value === v ? "1" : "0") + '" style="pointer-events:none">' + v + '</span>'; }).join("") + '</span>' +
+        '<span class="bz-score-val">' + (s.value == null ? "—" : s.value) + '</span></div>' +
+        (s.basis ? '<div style="grid-column:1/-1;color:var(--bz-dim);font-size:10px;margin:-2px 0 4px 104px">' + esc(s.basis) + '</div>' : '');
+    }).join("") + '</div>';
+  }
+  function renderInspector() {
+    var inst = S.selected ? findInst(S.selected) : null;
+    $("#inspector-empty").hidden = !!inst;
+    $("#inspector-body").hidden = !inst;
+    if (!inst) return;
+    $("#insp-id").textContent = inst.id + " · " + inst.canonical.nodeId;
+    $("#insp-title").textContent = inst.title || inst.canonical.label;
+    $("#insp-block").textContent = inst.canonical.block || "—";
+    $("#insp-layer").textContent = inst.canonical.layer || "—";
+    $("#insp-mr").textContent = inst.gates && inst.gates.mr || "MR-0";
+    $("#insp-mr").dataset.mr = inst.gates && inst.gates.mr || "MR-0";
+    $("#insp-status").textContent = inst.status;
+    $$(".bz-tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.tab === S.tab ? "true" : "false"); });
+    var fn = { summary: renderSummary, record: renderRecord, position: renderPosition, correspondences: renderCorrespondences, neighbours: renderNeighbours, ports: renderPorts, gates: renderGates, trace: renderTrace, history: renderHistory }[S.tab] || renderSummary;
+    $("#inspector-content").innerHTML = fn(inst);
+  }
+  function renderSummary(inst) {
+    return '<div class="bz-section">' + radarSVG(inst) + '</div>' +
+      '<div class="bz-section"><h3>Вектор оценок</h3>' + scoreRead(inst) + '<button class="bz-btn" data-act="score-modal" type="button" style="margin-top:10px">Изменить оценки</button></div>' +
+      '<div class="bz-section"><h3>Карточка</h3>' +
+      '<label class="bz-label" for="sum-owner">Владелец</label><input class="bz-input" id="sum-owner" value="' + esc(inst.owner || "") + '"/>' +
+      '<label class="bz-label" for="sum-comment">Комментарий</label><textarea class="bz-textarea" id="sum-comment">' + esc(inst.comment || "") + '</textarea>' +
+      '<label class="bz-label" for="sum-status">Статус</label><select class="bz-select" id="sum-status" style="width:100%">' + C.STATES.map(function (s) { return '<option value="' + esc(s) + '"' + (inst.status === s ? " selected" : "") + '>' + esc(s) + '</option>'; }).join("") + '</select>' +
+      '<label class="bz-check" style="padding-left:0"><input id="sum-oos" type="checkbox"' + (inst.outOfScope ? " checked" : "") + '/> <span>вне области (outOfScope)</span></label>' +
+      '<label class="bz-check" style="padding-left:0"><input id="sum-modelable" type="checkbox"' + (inst.modelable !== false ? " checked" : "") + '/> <span>моделируемый</span></label>' +
+      '<label class="bz-label" for="sum-reason">Причина немоделируемости</label><input class="bz-input" id="sum-reason" value="' + esc(inst.modelableReason || "") + '"/>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="bz-btn bz-btn-accent" data-act="save-summary" type="button">Сохранить</button><button class="bz-btn" data-act="to-solver" type="button">В Солвер</button><button class="bz-btn" data-act="brief" type="button">Бриф</button><button class="bz-btn bz-btn-danger" data-act="remove-inst" type="button">Удалить</button></div>' +
+      '</div>';
+  }
+  function renderRecord(inst) {
+    var rec = inst.record;
+    if (!rec) return '<div class="bz-empty">Запись OPE отсутствует. Пересоберите позицию.</div>';
+    var counts = '<div class="bz-listline"><span>сущности</span><b>' + (rec.entities || []).length + '</b></div><div class="bz-listline"><span>состояния</span><b>' + (rec.states || []).length + '</b></div><div class="bz-listline"><span>причины</span><b>' + (rec.causes || []).length + '</b></div><div class="bz-listline"><span>нормы</span><b>' + (rec.norms || []).length + '</b></div><div class="bz-listline"><span>цели</span><b>' + (rec.goals || []).length + '</b></div><div class="bz-listline"><span>вмешательства</span><b>' + (rec.interventions || []).length + '</b></div>';
+    return '<div class="bz-section"><h3>Запись OPE</h3>' + counts + '<p style="color:var(--bz-dim);font-size:10.5px;margin:10px 0">Редактор записи. Изменения пересчитываются детерминированным ядром. Не выдумывайте факты: неизвестное оставляйте null.</p><textarea class="bz-textarea" id="rec-json" style="min-height:300px;font-family:var(--bz-mono);font-size:10px">' + esc(JSON.stringify(rec, null, 2)) + '</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="bz-btn bz-btn-accent" data-act="save-record" type="button">Пересчитать</button><button class="bz-btn" data-act="reposition" type="button">Сбросить к Атласу</button></div></div>';
+  }
+  function renderPosition(inst) {
+    var p = inst.positioning;
+    if (!p) return '<div class="bz-empty">Позиция не построена. <button class="bz-btn" data-act="reposition" type="button">Построить</button></div>';
+    var dims = p.signature.dims || {};
+    var dimHtml = '<div class="bz-grid3">' + Object.keys(dims).map(function (k) { return '<div class="bz-fact"><b>' + (dims[k] == null ? "—" : Math.round(dims[k] * 100) / 100) + '</b><span>' + esc(k) + '</span></div>'; }).join("") + '</div>';
+    var patterns = (p.alignment.patterns || []).filter(function (x) { return x.status !== "EXCLUDED"; }).slice(0, 8).map(function (x) { return '<div class="bz-theory"><b>' + esc(x.id) + '</b><span>' + esc(x.status) + ' · ' + esc(x.score) + '</span></div>'; }).join("");
+    var theories = (p.alignment.theories || []).filter(function (x) { return x.status !== "INCOMPATIBLE"; }).slice(0, 8).map(function (x) { return '<div class="bz-theory"><b>' + esc(x.id) + '</b><span>' + esc(x.status) + ' · ' + esc(x.score) + '</span></div>'; }).join("");
+    var ddd = (p.ddd.objects || []).map(function (o) {
+      var dec = inst.contradictionDecisions && inst.contradictionDecisions[o.id];
+      return '<div class="bz-question"><b>' + esc(o.type || "DDD") + '</b> ' + esc(o.name) + '<div style="margin-top:5px;display:flex;gap:4px;flex-wrap:wrap">' + ["accept", "resolve", "reject"].map(function (d) { return '<button class="bz-mini" data-act="ddd-decide" data-id="' + esc(o.id) + '" data-decision="' + d + '" data-on="' + (dec && dec.decision === d ? "1" : "0") + '">' + d + '</button>'; }).join("") + '</div></div>';
+    }).join("");
+    var qs = (p.questions.questions || []).slice(0, 14).map(function (q) {
+      var key = C.gapKey(q), dec = inst.gapDecisions && inst.gapDecisions[key];
+      return '<div class="bz-question"><b>P' + esc(q.priority) + '</b> ' + esc(q.text) + '<div style="margin-top:4px"><button class="bz-mini" data-act="gap-accept" data-key="' + esc(key) + '" data-on="' + (dec ? "1" : "0") + '">' + (dec ? "принято" : "принять") + '</button></div></div>';
+    }).join("");
+    var diag = (p.diagnostics || []).map(function (d) { return '<div class="bz-question"><b>' + esc(d.rule || d.code) + '</b> ' + esc(d.msg) + '</div>'; }).join("");
+    return '<div class="bz-section"><h3>Позиция · ' + esc(p.status) + '</h3><div class="bz-grid3"><div class="bz-fact"><b>' + esc(p.signature.klir == null ? "—" : p.signature.klir) + '</b><span>Клир</span></div><div class="bz-fact"><b>' + esc(p.signature.time || "—") + '</b><span>время</span></div><div class="bz-fact"><b>' + esc(p.questions.count) + '</b><span>вопросов</span></div></div><div style="margin-top:10px">' + dimHtml + '</div></div>' +
+      '<div class="bz-section"><h3>Паттерны</h3>' + (patterns || '<div class="bz-empty">—</div>') + '</div>' +
+      '<div class="bz-section"><h3>Теории</h3>' + (theories || '<div class="bz-empty">—</div>') + '</div>' +
+      (ddd ? '<div class="bz-section"><h3>Противоречия</h3>' + ddd + '</div>' : '') +
+      '<div class="bz-section"><h3>Вопросы</h3>' + (qs || '<div class="bz-empty">—</div>') + '</div>' +
+      '<div class="bz-section"><h3>Диагностика</h3>' + (diag || '<div class="bz-empty">Ошибок нет.</div>') + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="bz-btn" data-act="copy-tz" type="button">Фрагмент ТЗ</button><button class="bz-btn" data-act="reposition" type="button">Пересчитать</button></div>';
+  }
+  function renderCorrespondences(inst) {
+    var p = inst.positioning;
+    if (!p) return '<div class="bz-empty">Соответствия не построены. <button class="bz-btn" data-act="reposition" type="button">Построить</button></div>';
+    var dims = p.signature.dims || {};
+    var meta = {};
+    ((S.reg && S.reg.prb && S.reg.prb.dimensions) || []).concat((S.reg && S.reg.prb && (S.reg.prb.transversal || S.reg.prb.transversals)) || []).forEach(function (d) { meta[d.id] = d; });
+    var famMeta = {};
+    ((S.reg && S.reg.ufkb && S.reg.ufkb.families) || []).forEach(function (f) { famMeta[f[0]] = f[1]; });
+    var dimRows = Object.keys(dims).map(function (k) {
+      var d = meta[k] || { name: k }, v = dims[k];
+      return '<div class="bz-listline"><span><b>' + esc(k) + '</b> · ' + esc(d.name || k) + '</span><b>' + (v == null ? "—" : Math.round(v * 100) + "%") + '</b></div>';
+    }).join("");
+    var fam = {};
+    (p.alignment.theories || []).forEach(function (t) {
+      var codes = String(t.families || (t.id || "").split(".")[0] || "—").split("");
+      codes.forEach(function (f) {
+        var x = fam[f] || (fam[f] = { n: 0, reach: 0, best: 0, ids: [] });
+        x.n++;
+        if (t.status && t.status !== "EXCLUDED" && t.status !== "INCOMPATIBLE") x.reach++;
+        var sc = Number(t.score) || 0; if (sc > x.best) x.best = sc;
+        if (x.ids.length < 4 && x.ids.indexOf(t.id) < 0) x.ids.push(t.id);
+      });
+    });
+    var famRows = Object.keys(fam).sort(function (a, b) { return fam[b].best - fam[a].best; }).map(function (f) {
+      var x = fam[f];
+      return '<div class="bz-theory"><b>' + esc(f) + ' · ' + esc(famMeta[f] || "—") + '</b><span>' + x.reach + '/' + x.n + ' · ' + x.best.toFixed(2) + ' · ' + esc(x.ids.join(", ")) + '</span></div>';
+    }).join("");
+    var pats = (p.alignment.patterns || []).filter(function (x) { return x.status === "MATCHED"; }).length;
+    var total = (p.alignment.theories || []).length;
+    var reach = (p.alignment.theories || []).filter(function (t) { return t.status && t.status !== "EXCLUDED" && t.status !== "INCOMPATIBLE"; }).length;
+    var stages = [
+      ["01 · Реконструкция", (inst.record ? (inst.record.entities || []).length + " носителей · " + (inst.record.causes || []).length + " причин" : "запись отсутствует")],
+      ["02 · Подпись PRB", Object.keys(dims).length + " измерений · Клир " + (p.signature.klir == null ? "—" : p.signature.klir)],
+      ["03 · Согласование PFSAE", pats + " паттернов · " + reach + "/" + total + " теорий достижимо"],
+      ["04 · Вопросы", (p.questions.count || 0) + " вопросов к инженеру"],
+      ["05 · ТЗ", "фрагмент формируется из записи и позиции"]
+    ].map(function (s) { return '<div class="bz-listline"><span>' + esc(s[0]) + '</span><b>' + esc(s[1]) + '</b></div>'; }).join("");
+    return '<div class="bz-section"><h3>Пространство соответствий · PRB → UFKB</h3>' + stages + '</div>' +
+      '<div class="bz-section"><h3>PRB · измерения экземпляра</h3>' + (dimRows || '<div class="bz-empty">—</div>') + '</div>' +
+      '<div class="bz-section"><h3>UFKB · семейства теорий</h3>' + (famRows || '<div class="bz-empty">—</div>') + '</div>' +
+      '<div class="bz-section"><h3>Действие</h3><button class="bz-btn" data-act="copy-tz" type="button">Фрагмент ТЗ</button> <button class="bz-btn" data-act="reposition" type="button">Пересчитать</button></div>';
+  }
+  function renderNeighbours(inst) {
+    var cands = inst.neighbourCandidates || [];
+    var rows = cands.map(function (c) {
+      var d = inst.neighbours && inst.neighbours[c.nodeId];
+      return '<div class="bz-neigh"><div class="bz-neigh-top"><div class="bz-neigh-title">' + esc(c.label) + '</div><span class="bz-chip">' + esc(c.score) + '</span></div>' +
+        '<div class="bz-neigh-reasons">' + (c.reasons || []).map(function (r) { return '<span class="bz-reason">' + esc(r) + '</span>'; }).join("") + '</div>' +
+        '<div class="bz-neigh-actions">' + ["add", "reject", "defer", "request-data"].map(function (s) { return '<button class="bz-mini" data-act="neigh" data-node="' + esc(c.nodeId) + '" data-state="' + esc(s) + '" data-on="' + (d && d.state === s ? s : "0") + '">' + esc(s) + '</button>'; }).join("") + '</div>' +
+        (d && d.reason ? '<div style="color:var(--bz-dim);font-size:10px;margin-top:5px">' + esc(d.reason) + '</div>' : '') + '</div>';
+    }).join("");
+    return '<div class="bz-section"><h3>Соседи · фронтир</h3>' +
+      (inst.neighboursExploredAt ? '<div class="bz-listline"><span>исследовано</span><b>' + esc(inst.neighboursExploredAt) + '</b></div>' : '<div class="bz-callout">Соседи ещё не исследованы. Это блокирует <b>B-CLOSURE</b>.</div>') +
+      '<button class="bz-btn" data-act="find-neigh" type="button" style="margin:8px 0">' + (cands.length ? "Пересобрать соседей" : "Найти соседей") + '</button>' +
+      (rows || '<div class="bz-empty">Кандидатов нет.</div>') + '</div>';
+  }
+  function renderPorts(inst) {
+    var rows = (inst.ports || []).map(function (p) {
+      return '<div class="bz-port-row"><span class="bz-port-dir">' + esc(p.direction) + '</span><span>' + esc(p.symbol || "—") + ' · ' + esc(p.name || "") + '</span><span class="bz-port-unit">' + esc(p.unit || "—") + '</span><span class="bz-t-sub">' + esc(p.scale) + '</span><button class="bz-x" data-act="remove-port" data-id="' + esc(p.id) + '" type="button" aria-label="Удалить порт">×</button></div>';
+    }).join("");
+    return '<div class="bz-section"><h3>Порты</h3>' + (rows || '<div class="bz-empty">Портов нет.</div>') + '<button class="bz-btn" data-act="add-port" type="button" style="margin-top:8px">Добавить порт</button></div>';
+  }
+  function renderGates(inst) {
+    var g = inst.gates && inst.gates.items || [];
+    var b = S.gates || [];
+    function row(x) { return '<div class="bz-gate"><b>' + esc(x.id) + '</b><span data-s="' + esc(x.state) + '">' + esc(x.state) + '</span><div>' + esc(x.detail) + (x.fix ? '<em>' + esc(x.fix) + '</em>' : '') + '</div></div>'; }
+    return '<div class="bz-section"><h3>Гейты экземпляра · ' + esc(inst.gates && inst.gates.mr || "MR-0") + '</h3>' + g.map(row).join("") + '</div>' +
+      '<div class="bz-section"><h3>Гейты базиса</h3>' + b.map(row).join("") + '</div>';
+  }
+  function renderTrace(inst) {
+    var reqs = S.basket.requirements || [];
+    var rows = reqs.map(function (r) {
+      var linked = (inst.requirements || []).indexOf(r.id) >= 0;
+      return '<div class="bz-listline"><span>' + esc(r.id) + ' · ' + esc(r.text) + '</span><button class="bz-mini" data-act="toggle-req" data-req="' + esc(r.id) + '" data-on="' + (linked ? "1" : "0") + '">' + (linked ? "связано" : "связать") + '</button></div>';
+    }).join("");
+    var ev = (inst.evidence || []).map(function (e) { return '<div class="bz-listline"><span>' + esc(e.kind || e.schema) + '</span><b>' + esc(short(e.digest || e.modelRef || "—", 24)) + '</b></div>'; }).join("");
+    return '<div class="bz-section"><h3>Требования</h3>' + (rows || '<div class="bz-empty">Требований нет.</div>') + '<button class="bz-btn" data-act="add-req" type="button" style="margin-top:8px">Добавить требование</button></div>' +
+      '<div class="bz-section"><h3>Доказательства</h3>' + (ev || '<div class="bz-empty">Доказательств нет. МР-3 недостижим без сертификата.</div>') +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="bz-btn" data-act="to-solver" type="button">В Солвер</button><button class="bz-btn" data-act="import-evidence" type="button">Импорт доказательства</button><button class="bz-btn" data-act="import-local-evidence" type="button">Из браузера</button></div></div>';
+  }
+  function renderHistory(inst) {
+    var rows = (S.basket.audit || []).filter(function (a) { return a.target === inst.id || String(a.detail || "").indexOf(inst.id) >= 0; }).slice(-40).reverse().map(function (a) { return '<div class="bz-audit"><b>' + esc(a.at || "—") + '</b> · ' + esc(a.action) + ' · ' + esc(a.detail) + '</div>'; }).join("");
+    return '<div class="bz-section"><h3>История</h3>' + (rows || '<div class="bz-empty">Записей нет.</div>') + '</div>';
+  }
+
+  /* ---------------- basis ---------------- */
+  function renderBasis() {
+    if (!S.eval) S.eval = C.evaluateBasket(S.basket, { catalogIndex: S.index });
+    var an = S.eval.analytics, active = activeInstances();
+    var mrCounts = { "MR-0": 0, "MR-1": 0, "MR-2": 0, "MR-3": 0 };
+    active.forEach(function (x) { mrCounts[x.gates && x.gates.mr || "MR-0"]++; });
+    var targetBlocks = S.basket.policy.targetBlocks || [];
+    var covered = targetBlocks.filter(function (b) { return an.byBlock[b]; }).length;
+    var blocks = uniq(active.map(function (x) { return x.canonical.block || "—"; })).sort();
+    var layers = uniq(active.map(function (x) { return x.canonical.layer || "—"; })).sort();
+    var heat = '<div class="bz-heat"><div class="bz-heat-h">блок \\ слой</div>' + layers.map(function (l) { return '<div class="bz-heat-h">' + esc(l) + '</div>'; }).join("") + '</div>' +
+      blocks.map(function (b) { return '<div class="bz-heat"><div class="bz-heat-h" style="color:var(--bz-muted)">' + esc(b) + '</div>' + layers.map(function (l) { var n = active.filter(function (x) { return (x.canonical.block || "—") === b && (x.canonical.layer || "—") === l; }).length; return '<div class="bz-heat-c" data-n="' + Math.min(4, n) + '">' + (n || "·") + '</div>'; }).join("") + '</div>'; }).join("");
+    var gates = (S.gates || []).map(function (g) { return '<div class="bz-gate"><b>' + esc(g.id) + '</b><span data-s="' + esc(g.state) + '">' + esc(g.state) + '</span><div>' + esc(g.detail) + (g.fix ? '<em>' + esc(g.fix) + '</em>' : '') + '</div></div>'; }).join("");
+    var patterns = Object.keys(an.patterns || {}).slice(0, 8).map(function (k) { var p = an.patterns[k]; return '<div class="bz-listline"><span>' + esc(k) + '</span><b>' + p.matched + ' / ' + p.partial + '</b></div>'; }).join("");
+    var theories = Object.keys(an.theories || {}).slice(0, 8).map(function (k) { return '<div class="bz-listline"><span>' + esc(k) + '</span><b>' + an.theories[k] + '</b></div>'; }).join("");
+    var tensions = (an.tension || []).map(function (x) { return '<div class="bz-listline"><span>' + esc(x.type) + ' · ' + esc(x.key || (x.a + " ↔ " + x.b)) + '</span><b>' + esc(x.detail) + '</b></div>'; }).join("");
+    var overlaps = (an.overlaps || []).map(function (x) { return '<div class="bz-listline"><span>' + esc(x.a) + ' ↔ ' + esc(x.b) + '</span><b>J ' + esc(x.jaccard) + '</b></div>'; }).join("");
+    var html = '<div class="bz-grid3">' +
+      '<div class="bz-card"><h2>Состав</h2><p>Несколько узлов, не один.</p><div class="bz-metric"><b>' + active.length + '</b><span>экземпляров</span></div>' + Object.keys(mrCounts).map(function (k) { return '<div class="bz-listline"><span>' + k + '</span><b>' + mrCounts[k] + '</b></div>'; }).join("") + '</div>' +
+      '<div class="bz-card"><h2>Покрытие</h2><p>Целевые блоки и слои.</p><div class="bz-metric"><b>' + (targetBlocks.length ? Math.round(covered / targetBlocks.length * 100) + "%" : "—") + '</b><span>блоков</span></div>' + targetBlocks.map(function (b) { return '<div class="bz-listline"><span>' + esc(b) + '</span><b>' + (an.byBlock[b] || 0) + '</b></div>'; }).join("") + '</div>' +
+      '<div class="bz-card"><h2>Замыкание</h2><p>Соседи без решения — фронтир.</p><div class="bz-metric"><b>' + pct(an.closure.pct) + '</b><span>закрыто</span></div><div class="bz-listline"><span>обнаружено</span><b>' + an.closure.discovered + '</b></div><div class="bz-listline"><span>решение</span><b>' + an.closure.decided + '</b></div><div class="bz-listline"><span>отклонено</span><b>' + an.closure.rejected + '</b></div></div>' +
+      '</div>' +
+      '<div class="bz-grid3" style="margin-top:14px">' +
+      '<div class="bz-card"><h2>Трассировка</h2><p>Требование → экземпляр → модель.</p><div class="bz-metric"><b>' + an.trace.reqCovered + '/' + an.trace.reqTotal + '</b><span>требований</span></div><div class="bz-listline"><span>сироты-требования</span><b>' + an.trace.orphanRequirements.length + '</b></div><div class="bz-listline"><span>сироты-экземпляры</span><b>' + an.trace.orphanInstances.length + '</b></div><div class="bz-listline"><span>доказательства</span><b>' + an.trace.models + '</b></div></div>' +
+      '<div class="bz-card"><h2>Избыточность</h2><p>Дубли и близкие пары.</p><div class="bz-metric"><b>' + (an.overlaps || []).length + '</b><span>пар</span></div>' + (overlaps || '<div class="bz-empty">Нет близких пар.</div>') + '</div>' +
+      '<div class="bz-card"><h2>Противоречия</h2><p>Конфликты портов и связей.</p><div class="bz-metric"><b>' + (an.tension || []).length + '</b><span>конфликтов</span></div>' + (tensions || '<div class="bz-empty">Конфликтов нет.</div>') + '</div>' +
+      '</div>' +
+      '<div class="bz-grid2" style="margin-top:14px"><div class="bz-card"><h2>Гейты базиса</h2><p>Печать возможна только при отсутствии fail.</p>' + (gates || '<div class="bz-empty">—</div>') + '</div><div class="bz-card"><h2>Матрица блок × слой</h2><p>Покрытие пространства проблем.</p>' + heat + '</div></div>' +
+      '<div class="bz-grid2" style="margin-top:14px"><div class="bz-card"><h2>Паттерны</h2><p>MATCHED / PARTIAL по экземплярам.</p>' + (patterns || '<div class="bz-empty">—</div>') + '</div><div class="bz-card"><h2>Теории</h2><p>Кандидаты не ниже POTENTIAL_MATCH.</p>' + (theories || '<div class="bz-empty">—</div>') + '</div></div>' +
+      '<div class="bz-card" style="margin-top:14px"><h2>Печать</h2><p>Ревизия и дайджест фиксируют базис. После печати редактирование требует распечатывания.</p><div class="bz-listline"><span>статус</span><b>' + esc(S.basket.status) + '</b></div><div class="bz-listline"><span>ревизия</span><b>' + esc(S.basket.revision) + '</b></div><div class="bz-listline"><span>дайджест</span><b style="font-family:var(--bz-mono);font-size:10px">' + esc(S.basket.digest || "—") + '</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="bz-btn bz-btn-accent" data-act="seal" type="button">' + (S.basket.status === "sealed" ? "Распечатать" : "Запечатать базис") + '</button><button class="bz-btn" data-act="export-portfolio" type="button">Экспорт в Атлас</button></div>' + (S.eval.sealable ? '<div class="bz-callout" style="margin-top:10px"><b>Готово к печати.</b> Все блокирующие гейты пройдены.</div>' : '<div class="bz-callout" style="margin-top:10px"><b>Печать заблокирована.</b> Исправьте fail-гейты выше.</div>') + '</div>';
+    $("#basis-content").innerHTML = html;
+  }
+
+  /* ---------------- registries ---------------- */
+  function renderRegistries() {
+    var r = S.reg || {}, prb = r.prb || {}, ufkb = r.ufkb || {};
+    var cards = [
+      { n: "PRB", t: "Problem Reality Basis", d: "16 категорий, 8 измерений, 2 трансверсали.", v: Object.keys(prb.categories16_map || {}).length + " категорий" },
+      { n: "GRAMMAR", t: "Problem Grammar", d: "Исполнимые правила типизации и запреты.", v: ((prb.typing_rules_executable || prb.typing_rules || []).length) + " правил" },
+      { n: "UFKB", t: "Universal Formal Knowledge Basis", d: "Семьи теорий, уровни Клира, паспорта.", v: (ufkb.theories || []).length + " теорий" },
+      { n: "PATTERNS", t: "Formal Pattern Registry", d: "Предикаты, запреты, теории, вопросы.", v: (r.patterns || []).length + " паттернов" },
+      { n: "ALIGNMENT", t: "Alignment Registry", d: "20 L1-соответствий, 7 критериев, 6 несовместимостей.", v: (r.alignment_L1 || []).length + " соответствий" },
+      { n: "OPERATORS", t: "Operator Registry", d: "ОП-1…ОП-7 и операторы корзины.", v: (r.tools || []).length + " операторов" }
+    ];
+    var html = '<div class="bz-grid3">' + cards.map(function (c) { return '<div class="bz-card"><div class="bz-eyebrow">' + esc(c.n) + '</div><h2>' + esc(c.t) + '</h2><p>' + esc(c.d) + '</p><div class="bz-metric"><b style="font-size:22px">' + esc(c.v) + '</b></div></div>'; }).join("") + '</div>' +
+      '<div class="bz-card" style="margin-top:14px"><h2>Что корзина добавляет</h2><p>Шесть реестров уже есть в ОП-0.3. Корзина добавляет седьмой слой — Alignment Registry экземпляров.</p><div class="bz-listline"><span>PRB Registry</span><b>dual_basis_registry_v02.json → prb</b></div><div class="bz-listline"><span>Problem Grammar</span><b>OPE.validate + G-*</b></div><div class="bz-listline"><span>UFKB Registry</span><b>70 теорий</b></div><div class="bz-listline"><span>Formal Patterns</span><b>27 паттернов</b></div><div class="bz-listline"><span>Alignment Registry</span><b>instance.positioning + links + scores</b></div><div class="bz-listline"><span>Operator Registry</span><b>ОП-1…ОП-7 + add/reject/defer/request-data/seal/export</b></div></div>' +
+      '<div class="bz-callout" style="margin-top:14px"><b>Инвариант.</b> Корзина не меняет канонические узлы. Она хранит ссылку, снимок паспорта и свои оценки.</div>';
+    $("#registries-content").innerHTML = html;
+  }
+
+  /* ---------------- rejections ---------------- */
+  function renderRejections() {
+    var rows = S.basket.rejections || [];
+    if (!rows.length) { $("#rejections-content").innerHTML = '<div class="bz-empty">Отклонений нет. Это не значит, что соседи закрыты: проверьте фронтир в корзине.</div>'; return; }
+    var html = '<div class="bz-table-wrap"><table class="bz-table" style="min-width:760px"><thead><tr><th>Узел</th><th>Причина</th><th>От</th><th>Дата</th><th>Статус</th><th></th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><td><div class="bz-t-title">' + esc(r.nodeLabel || r.nodeId) + '</div><div class="bz-t-sub">' + esc(r.nodeId) + '</div></td><td>' + esc(r.reason) + '</td><td>' + esc(r.fromInstanceId) + '</td><td class="bz-t-sub">' + esc(r.at || "—") + '</td><td><span class="bz-chip">' + esc(r.state || "rejected") + '</span></td><td>' + (r.state !== "reconsidered" ? '<button class="bz-btn" data-act="reconsider" data-id="' + esc(r.id) + '" type="button">Пересмотреть</button>' : '<span class="bz-t-sub">история</span>') + '</td></tr>'; }).join("") + '</tbody></table></div>';
+    $("#rejections-content").innerHTML = html;
+  }
+
+  /* ---------------- modals ---------------- */
+  function openModal(html, mount) {
+    $("#modal-root").innerHTML = '<div class="bz-modal-back" data-close-backdrop="1"><div class="bz-modal" role="dialog" aria-modal="true">' + html + '</div></div>';
+    document.body.style.overflow = "hidden";
+    if (mount) mount();
+  }
+  function closeModal() { $("#modal-root").innerHTML = ""; document.body.style.overflow = ""; }
+  function openScoreModal(inst) {
+    var draft = {};
+    C.AXES.forEach(function (a) { draft[a] = { value: inst.scores[a] ? inst.scores[a].value : null, basis: inst.scores[a] ? inst.scores[a].basis : "" }; });
+    var rows = C.AXES.map(function (a) {
+      var meta = C.AXIS_META[a];
+      return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:10px"><b style="font-size:12px">' + esc(meta[S.lang] || a) + '</b><span style="color:var(--bz-dim);font-size:10px">' + esc(meta.question) + '</span></div>' +
+        '<div style="display:flex;gap:4px;margin:6px 0">' + [0, 1, 2, 3, 4, 5].map(function (v) { return '<button class="bz-dot-btn" data-score-axis="' + esc(a) + '" data-score-value="' + v + '" type="button">' + v + '</button>'; }).join("") + '<button class="bz-dot-btn" data-score-axis="' + esc(a) + '" data-score-value="null" type="button" style="width:28px">?</button></div>' +
+        '<input class="bz-input" data-score-basis="' + esc(a) + '" placeholder="Основание (обязательно для 4–5)" value="' + esc(draft[a].basis || "") + '"/></div>';
+    }).join("");
+    openModal('<div class="bz-eyebrow">ВЕКТОР · 8 ОСЕЙ</div><h2>' + esc(inst.title) + '</h2><p>Оценки не сворачиваются в один балл. Для 4–5 нужно основание.</p>' + rows +
+      '<div class="bz-modal-actions"><button class="bz-btn" data-close="1" type="button">Отмена</button><button class="bz-btn bz-btn-accent" id="score-save" type="button">Сохранить</button></div>',
+      function () {
+        $$("[data-score-axis]").forEach(function (b) {
+          var a = b.dataset.scoreAxis, v = b.dataset.scoreValue === "null" ? null : Number(b.dataset.scoreValue);
+          if (draft[a].value === v) b.dataset.on = "1";
+          b.addEventListener("click", function () {
+            draft[a].value = v;
+            $$('[data-score-axis="' + a + '"]').forEach(function (x) { x.dataset.on = x === b ? "1" : "0"; });
+          });
+        });
+        $("#score-save").addEventListener("click", function () {
+          $$("[data-score-basis]").forEach(function (inp) { draft[inp.dataset.scoreBasis].basis = inp.value; });
+          var bad = null;
+          C.AXES.forEach(function (a) { var r = C.setScore(inst, a, draft[a].value, draft[a].basis, now(), S.basket.policy); if (!r.ok) bad = r; });
+          if (bad) { toast(bad.message, "error"); return; }
+          closeModal(); refresh(); toast("Оценки сохранены.");
+        });
+      });
+  }
+  function openReasonModal(title, hint, cb) {
+    openModal('<div class="bz-eyebrow">РЕШЕНИЕ</div><h2>' + esc(title) + '</h2><p>' + esc(hint) + '</p><label class="bz-label" for="reason-text">Причина</label><textarea class="bz-textarea" id="reason-text"></textarea><div class="bz-modal-actions"><button class="bz-btn" data-close="1" type="button">Отмена</button><button class="bz-btn bz-btn-accent" id="reason-ok" type="button">Сохранить</button></div>',
+      function () { $("#reason-ok").addEventListener("click", function () { var v = $("#reason-text").value.trim(); if (!v) { toast("Причина обязательна.", "error"); return; } closeModal(); cb(v); }); });
+  }
+  function openRequirementModal() {
+    var next = "REQ-" + ("00" + ((S.basket.requirements || []).length + 1)).slice(-3);
+    openModal('<div class="bz-eyebrow">ТРАССИРОВКА</div><h2>Новое требование</h2><p>Требование связывает экземпляр с ТЗ и моделью.</p><label class="bz-label" for="req-id">ID</label><input class="bz-input" id="req-id" value="' + esc(next) + '"/><label class="bz-label" for="req-text">Текст</label><textarea class="bz-textarea" id="req-text"></textarea><label class="bz-label" for="req-src">Источник</label><input class="bz-input" id="req-src" placeholder="TZ §…"/><label class="bz-label" for="req-prio">Приоритет</label><select class="bz-select" id="req-prio" style="width:100%"><option value="must">must</option><option value="should" selected>should</option><option value="could">could</option></select><div class="bz-modal-actions"><button class="bz-btn" data-close="1" type="button">Отмена</button><button class="bz-btn bz-btn-accent" id="req-save" type="button">Добавить</button></div>',
+      function () { $("#req-save").addEventListener("click", function () { var text = $("#req-text").value.trim(); if (!text) { toast("Текст обязателен.", "error"); return; } var req = C.newRequirement({ id: $("#req-id").value.trim() || next, text: text, source: $("#req-src").value.trim(), priority: $("#req-prio").value, now: now() }); var r = C.addRequirement(S.basket, req, { now: now(), actor: "engineer" }); if (!r.ok) { toast(r.message, "error"); return; } if (S.selected) C.linkRequirement(S.basket, S.selected, r.requirement.id, { now: now(), actor: "engineer" }); closeModal(); refresh(); toast("Требование добавлено."); }); });
+  }
+  function openPortModal(inst) {
+    openModal('<div class="bz-eyebrow">ПОРТ</div><h2>Новый порт</h2><p>Порт — типизированный вход, выход, управление или ограничение.</p><div class="bz-modal-grid"><div><label class="bz-label" for="port-dir">Направление</label><select class="bz-select" id="port-dir" style="width:100%">' + C.PORT_DIRECTIONS.map(function (d) { return '<option value="' + d + '">' + d + '</option>'; }).join("") + '</select></div><div><label class="bz-label" for="port-scale">Шкала</label><select class="bz-select" id="port-scale" style="width:100%"><option value="numeric">numeric</option><option value="ordinal">ordinal</option><option value="binary">binary</option></select></div><div><label class="bz-label" for="port-name">Имя</label><input class="bz-input" id="port-name"/></div><div><label class="bz-label" for="port-symbol">Символ</label><input class="bz-input" id="port-symbol"/></div><div><label class="bz-label" for="port-unit">Единица</label><input class="bz-input" id="port-unit" placeholder="MW, MWh, EUR/MWh, 1"/></div><div><label class="bz-label" for="port-op">Ограничение: op</label><input class="bz-input" id="port-op" placeholder="&lt;=, &gt;=, ="/></div><div><label class="bz-label" for="port-value">Ограничение: value</label><input class="bz-input" id="port-value" type="number"/></div><div><label class="bz-label" for="port-bounds">Управление: bounds</label><input class="bz-input" id="port-bounds" placeholder="0, 100"/></div></div><div class="bz-modal-actions"><button class="bz-btn" data-close="1" type="button">Отмена</button><button class="bz-btn bz-btn-accent" id="port-save" type="button">Добавить</button></div>',
+      function () { $("#port-save").addEventListener("click", function () { var dir = $("#port-dir").value; var bv = $("#port-bounds").value.split(",").map(function (x) { return Number(x.trim()); }); var bounds = bv.length === 2 && isFinite(bv[0]) && isFinite(bv[1]) ? bv : null; var port = C.newPort({ direction: dir, name: $("#port-name").value, symbol: $("#port-symbol").value, unit: $("#port-unit").value, scale: $("#port-scale").value, op: $("#port-op").value, value: $("#port-value").value === "" ? null : Number($("#port-value").value), bounds: bounds }); var r = C.addPort(S.basket, inst.id, port, { now: now(), actor: "engineer" }); if (!r.ok) { toast(r.message, "error"); return; } closeModal(); refresh(); toast("Порт добавлен."); }); });
+  }
+  function openEvidenceModal(inst) {
+    openModal('<div class="bz-eyebrow">ДОКАЗАТЕЛЬСТВО</div><h2>Импорт доказательства</h2><p>Сертификат Солвера должен иметь дайджест и подтверждение. Без него МР-3 недостижим.</p><textarea class="bz-textarea" id="ev-json" style="min-height:220px;font-family:var(--bz-mono);font-size:10px" placeholder="Вставьте u3ve.solver.report/1.0 или u3ve.basis.evidence/1.0"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="bz-btn" id="ev-file" type="button">Из файла</button><button class="bz-btn" id="ev-local" type="button">Из браузера</button></div><div class="bz-modal-actions"><button class="bz-btn" data-close="1" type="button">Отмена</button><button class="bz-btn bz-btn-accent" id="ev-apply" type="button">Применить</button></div>',
+      function () {
+        $("#ev-apply").addEventListener("click", function () { var r = EX.importEvidenceText(S.basket, inst.id, $("#ev-json").value, { now: now() }); if (!r.ok) { toast(r.message || r.code, "error"); return; } closeModal(); refresh(); toast("Доказательство принято."); });
+        $("#ev-file").addEventListener("click", function () { $("#file-evidence").click(); });
+        $("#ev-local").addEventListener("click", function () { var r = EX.importLocalEvidence(S.basket, inst.id, { now: now() }); if (!r.ok) { toast(r.message || r.code, "error"); return; } closeModal(); refresh(); toast("Доказательство принято."); });
+      });
+  }
+  function confirmDialog(msg, cb) {
+    openModal('<div class="bz-eyebrow">ПОДТВЕРЖДЕНИЕ</div><h2>Вы уверены?</h2><p>' + esc(msg) + '</p><div class="bz-modal-actions"><button class="bz-btn" data-close="1" type="button">Отмена</button><button class="bz-btn bz-btn-danger" id="confirm-ok" type="button">Да</button></div>',
+      function () { $("#confirm-ok").addEventListener("click", function () { closeModal(); cb(); }); });
+  }
+
+  /* ---------------- actions ---------------- */
+  function exportBy(kind) {
+    if (kind === "basis") { EX.exportBasket(S.basket, S.store); return; }
+    if (kind === "portfolio") { EX.exportPortfolio(S.basket); return; }
+    var inst = S.selected ? findInst(S.selected) : null;
+    if (!inst) { toast("Выберите экземпляр.", "error"); return; }
+    if (kind === "brief") EX.exportBrief(S.basket, inst);
+    if (kind === "markdown") EX.exportMarkdown(S.basket, inst);
+  }
+  function doSeal() {
+    if (S.basket.status === "sealed") {
+      openReasonModal("Распечатать базис", "Печать фиксирует ревизию. Распечатывание — явный акт с причиной.", function (reason) {
+        var r = C.unsealBasket(S.basket, reason, { now: now(), actor: "engineer" });
+        if (!r.ok) { toast(r.message, "error"); return; }
+        S.basket = r.basket; refresh(); toast("Базис распечатан.");
+      });
+      return;
+    }
+    var r = C.sealBasket(S.basket, { now: now(), actor: "engineer", catalogIndex: S.index });
+    if (!r.ok) { toast("Печать заблокирована: " + (r.gates || []).filter(function (g) { return g.state === "fail"; }).map(function (g) { return g.id; }).join(", "), "error"); return; }
+    S.basket = r.basket; refresh(); toast("Базис запечатан. Ревизия " + S.basket.revision + ".");
+  }
+  function doFindNeighbours(inst) {
+    var node = nodeById(inst.canonical.nodeId);
+    if (!node) { toast("Узел не найден.", "error"); return; }
+    inst.neighbourCandidates = C.neighbourCandidates(node, S.catalog, { limit: 12 });
+    inst.neighboursExploredAt = now();
+    refresh(); toast("Найдено соседей: " + inst.neighbourCandidates.length + ".");
+  }
+  function doNeighbour(inst, nodeId, state) {
+    if (state === "add") { addNeighbour(nodeId); return; }
+    var label = (inst.neighbourCandidates || []).filter(function (c) { return c.nodeId === nodeId; })[0];
+    openReasonModal(state + " · " + (label ? label.label : nodeId), "Отклонение, отсрочка и запрос данных требуют причины. Она сохранится в реестре.", function (reason) {
+      var r = C.setNeighbourDecision(S.basket, inst.id, nodeId, state, reason, { now: now(), actor: "engineer", nodeLabel: label ? label.label : nodeId });
+      if (!r.ok) { toast(r.message, "error"); return; }
+      refresh(); toast("Решение сохранено.");
+    });
+  }
+  function doSaveRecord(inst) {
+    try { var rec = JSON.parse($("#rec-json").value); inst.record = rec; var pos = U.OPE.position(rec, S.reg); inst.positioning = O.compact(pos); refresh(); toast("Запись пересчитана."); }
+    catch (e) { toast("JSON не разобран: " + e.message, "error"); }
+  }
+  function doReposition(inst) {
+    var node = nodeById(inst.canonical.nodeId);
+    if (!node) { toast("Узел не найден.", "error"); return; }
+    var r = O.applyToInstance(inst, node, S.reg);
+    if (!r.ok) { toast(r.message, "error"); return; }
+    refresh(); toast("Позиция пересобрана.");
+  }
+  function doCopyTZ(inst) {
+    if (!inst.record) { toast("Записи нет.", "error"); return; }
+    var pos = U.OPE.position(inst.record, S.reg);
+    var r = EX.copy(U.OPE.toTZ(inst.record, pos));
+    toast(r.ok ? "Фрагмент ТЗ скопирован." : "Не удалось скопировать.", r.ok ? "ok" : "error");
+  }
+  function doToggleReq(inst, reqId) {
+    var linked = (inst.requirements || []).indexOf(reqId) >= 0;
+    if (linked) { inst.requirements = inst.requirements.filter(function (x) { return x !== reqId; }); var req = (S.basket.requirements || []).filter(function (r) { return r.id === reqId; })[0]; if (req) req.instanceIds = (req.instanceIds || []).filter(function (x) { return x !== inst.id; }); refresh(); return; }
+    var r = C.linkRequirement(S.basket, inst.id, reqId, { now: now(), actor: "engineer" });
+    if (!r.ok) { toast(r.message, "error"); return; }
+    refresh();
+  }
+
+  /* ---------------- events ---------------- */
+  function bind() {
+    document.addEventListener("click", function (e) {
+      var nav = e.target.closest("[data-view]"); if (nav) { selectView(nav.dataset.view); return; }
+      var node = e.target.closest("[data-node]"); if (node && !e.target.closest("[data-act]")) { selectNode(nodeById(node.dataset.node)); return; }
+      var inst = e.target.closest("[data-inst]"); if (inst && !e.target.closest("[data-act]")) { selectInstance(inst.dataset.inst); return; }
+      var tab = e.target.closest("[data-tab]"); if (tab) { S.tab = tab.dataset.tab; renderInspector(); return; }
+      var exp = e.target.closest("[data-export]"); if (exp) { $("#bz-export-menu").hidden = true; exportBy(exp.dataset.export); return; }
+      var back = e.target.closest("[data-close-backdrop]"); if (back && e.target === back) { closeModal(); return; }
+      var close = e.target.closest("[data-close]"); if (close) { closeModal(); return; }
+      var act = e.target.closest("[data-act]"); if (!act) return;
+      var a = act.dataset.act, cur = S.selected ? findInst(S.selected) : null;
+      if (a === "more") { S.catLimit += 120; renderCatalog(); return; }
+      if (a === "add-node") { addNode(S.node); return; }
+      if (a === "node-neighbours") { if (!S.node) return; var n = C.neighbourCandidates(S.node, S.catalog, { limit: 12 }); openModal('<div class="bz-eyebrow">СОСЕДИ УЗЛА</div><h2>' + esc(S.node.l) + '</h2><p>Кандидаты по блоку, тегам, рядам, паттернам и названию.</p>' + (n.map(function (x) { return '<div class="bz-listline"><span>' + esc(x.label) + '</span><b>' + esc(x.score) + '</b></div>'; }).join("") || '<div class="bz-empty">Нет кандидатов.</div>') + '<div class="bz-modal-actions"><button class="bz-btn" data-close="1" type="button">Закрыть</button></div>'); return; }
+      if (a === "open-processor") { if (S.node) EX.openProcessor(S.node.i || S.node.nodeId); return; }
+      if (a === "score-modal" && cur) { openScoreModal(cur); return; }
+      if (a === "save-summary" && cur) { cur.owner = $("#sum-owner").value; cur.comment = $("#sum-comment").value; cur.status = $("#sum-status").value; cur.outOfScope = $("#sum-oos").checked; cur.modelable = $("#sum-modelable").checked; cur.modelableReason = $("#sum-reason").value; refresh(); toast("Карточка сохранена."); return; }
+      if (a === "remove-inst" && cur) { confirmDialog("Удалить экземпляр " + cur.id + "? Это действие попадёт в аудит.", function () { var r = C.removeInstance(S.basket, cur.id, { now: now(), actor: "engineer" }); if (!r.ok) { toast(r.message, "error"); return; } S.selected = null; refresh(); toast("Экземпляр удалён."); }); return; }
+      if (a === "seal") { doSeal(); return; }
+      if (a === "export-portfolio") { EX.exportPortfolio(S.basket); return; }
+      if (a === "to-solver" && cur) { var r = EX.sendToSolver(S.basket, cur); toast(r.ok ? "Задача передана в Солвер." : (r.message || "Солвер недоступен."), r.ok ? "ok" : "error"); return; }
+      if (a === "brief" && cur) { EX.exportBrief(S.basket, cur); return; }
+      if (a === "find-neigh" && cur) { doFindNeighbours(cur); return; }
+      if (a === "neigh" && cur) { doNeighbour(cur, act.dataset.node, act.dataset.state); return; }
+      if (a === "save-record" && cur) { doSaveRecord(cur); return; }
+      if (a === "reposition" && cur) { doReposition(cur); return; }
+      if (a === "copy-tz" && cur) { doCopyTZ(cur); return; }
+      if (a === "gap-accept" && cur) { C.setGapDecision(S.basket, cur.id, act.dataset.key, "accepted", "Принято инженером.", { now: now() }); refresh(); return; }
+      if (a === "ddd-decide" && cur) { C.setContradictionDecision(S.basket, cur.id, act.dataset.id, act.dataset.decision, "", { now: now() }); refresh(); return; }
+      if (a === "add-port" && cur) { openPortModal(cur); return; }
+      if (a === "remove-port" && cur) { var rr = C.removePort(S.basket, cur.id, act.dataset.id, { now: now(), actor: "engineer" }); if (!rr.ok) { toast(rr.message, "error"); return; } refresh(); return; }
+      if (a === "toggle-req" && cur) { doToggleReq(cur, act.dataset.req); return; }
+      if (a === "add-req") { openRequirementModal(); return; }
+      if (a === "import-evidence" && cur) { openEvidenceModal(cur); return; }
+      if (a === "import-local-evidence" && cur) { var ir = EX.importLocalEvidence(S.basket, cur.id, { now: now() }); if (!ir.ok) { toast(ir.message || ir.code, "error"); return; } refresh(); toast("Доказательство принято."); return; }
+      if (a === "reconsider") { var rid = act.dataset.id; openReasonModal("Пересмотреть отклонение", "Вернуть узел во фронтир. История сохранится.", function (reason) { var rr = C.reconsiderRejection(S.basket, rid, { now: now(), actor: "engineer", reason: reason }); if (!rr.ok) { toast(rr.message, "error"); return; } refresh(); toast("Отклонение пересмотрено."); }); return; }
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
+    $("#cat-q").addEventListener("input", function (e) { clearTimeout(S._qT); S._qT = setTimeout(function () { S.q = e.target.value; S.catLimit = 120; renderCatalog(); }, 120); });
+    $("#cat-block").addEventListener("change", function (e) { S.block = e.target.value; S.catLimit = 120; renderCatalog(); });
+    $("#cat-layer").addEventListener("change", function (e) { S.layer = e.target.value; S.catLimit = 120; renderCatalog(); });
+    $("#cat-math").addEventListener("change", function (e) { S.math = e.target.checked; renderCatalog(); });
+    $("#cat-series").addEventListener("change", function (e) { S.series = e.target.checked; renderCatalog(); });
+    $("#basket-sort").addEventListener("change", function (e) { S.sort = e.target.value; renderBasket(); });
+    $("#basket-pareto").addEventListener("change", function (e) { S.pareto = e.target.checked; renderBasket(); });
+    $("#basket-status").addEventListener("change", function (e) { S.status = e.target.value; renderBasket(); });
+    $("#bz-save").addEventListener("click", function () { var r = S.store.save(S.basket); toast(r.ok ? "Сохранено (" + Math.round((r.bytes || 0) / 1024) + " КБ)." : (r.message || "Ошибка сохранения."), r.ok ? "ok" : "error"); });
+    $("#bz-export").addEventListener("click", function (e) { e.stopPropagation(); var m = $("#bz-export-menu"); m.hidden = !m.hidden; $("#bz-export").setAttribute("aria-expanded", m.hidden ? "false" : "true"); });
+    $("#bz-import").addEventListener("click", function () { $("#file-import").click(); });
+    $("#bz-seal").addEventListener("click", doSeal);
+    $("#bz-lang").addEventListener("change", function (e) { setLang(e.target.value); });
+    $("#file-import").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      EX.readFile(f, function (r) { if (!r.ok) { toast(r.message, "error"); return; } var imp = S.store.importText(r.text); if (!imp.ok) { toast(imp.message || imp.code, "error"); return; } S.basket = imp.basket; S.selected = activeInstances()[0] ? activeInstances()[0].id : null; refresh(); toast("Базис импортирован."); });
+      e.target.value = "";
+    });
+    $("#file-evidence").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f || !S.selected) return;
+      EX.readFile(f, function (r) { if (!r.ok) { toast(r.message, "error"); return; } var imp = EX.importEvidenceText(S.basket, S.selected, r.text, { now: now() }); if (!imp.ok) { toast(imp.message || imp.code, "error"); return; } closeModal(); refresh(); toast("Доказательство принято."); });
+      e.target.value = "";
+    });
+    document.addEventListener("click", function (e) { if (!e.target.closest("#bz-export") && !e.target.closest("#bz-export-menu")) { var m = $("#bz-export-menu"); if (m) m.hidden = true; } });
+  }
+
+  /* ---------------- boot ---------------- */
+  function afterCatalog() {
+    S.reg = U.BasisRegistryData || null;
+    var saved = S.store.load();
+    if (saved.ok) S.basket = saved.basket;
+    else {
+      var demo = DM.build(S.catalog, S.reg, { now: now() });
+      if (demo.ok) S.basket = demo.basket;
+    }
+    if (!S.basket) S.basket = C.newBasket({ id: "basis-1", title: "Новый базис", org: "", now: now() });
+    S.selected = activeInstances()[0] ? activeInstances()[0].id : null;
+    if (!S.node && S.catalog.length) S.node = S.catalog.filter(function (n) { return (n.i || n.nodeId) !== "ROOT"; })[0] || S.catalog[0];
+    S.eval = C.evaluateBasket(S.basket, { catalogIndex: S.index });
+    Object.keys(S.eval.perInstance || {}).forEach(function (id) { var inst = findInst(id); if (inst) inst.gates = S.eval.perInstance[id]; });
+    S.gates = S.eval.items || [];
+    applyI18n();
+    updateHeader();
+    selectView("cat");
+    toast(saved.ok ? "Базис загружен из браузера." : "Демо-базис: 3 узла, 3 блока, МР-2.");
+  }
+  function boot() {
+    S.store = ST.create({});
+    try { S.lang = localStorage.getItem("u3ve.basis.lang") || "ru"; } catch (e) { S.lang = "ru"; }
+    $("#bz-lang").value = S.lang;
+    bind();
+    A.load(U.BasisCatalogData).then(function (data) { S.catalog = data.nodes || []; S.index = A.index(S.catalog); afterCatalog(); }).catch(function (err) { S.catalog = U.BasisCatalogFallback || []; S.index = A.index(S.catalog); toast("Каталог сжат: используется 3-узловой резерв. " + (err && err.message || ""), "error"); afterCatalog(); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+ })(typeof window !== "undefined" ? window : globalThis);

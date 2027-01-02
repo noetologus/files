@@ -1,0 +1,116 @@
+/* Basis export/import adapter — file download, clipboard, the Solver handoff
+   and the evidence return path. All product decisions stay in the core. */
+(function (global) {
+  "use strict";
+  var U = global.U3VE = global.U3VE || {};
+  var E = {};
+
+  function str(x) { return x == null ? "" : String(x); }
+  function safeName(s) { return str(s).replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "basis"; }
+  function download(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime || "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      return { ok: true, name: name };
+    } catch (e) { return { ok: false, message: str(e && e.message || e) }; }
+  }
+  E.download = download;
+
+  E.exportBasket = function (basket, store) {
+    var text = store ? store.exportText(basket) : JSON.stringify(basket, null, 2);
+    return download(safeName(basket.id) + "-r" + basket.revision + ".json", text, "application/json");
+  };
+  E.exportPortfolio = function (basket) {
+    var p = U.BasisCore.exportPortfolio(basket);
+    return download(safeName(basket.id) + "-portfolio.json", JSON.stringify(p, null, 2), "application/json");
+  };
+  E.exportBrief = function (basket, inst) {
+    var b = U.BasisCore.exportBrief(basket, inst);
+    return download(safeName(inst.id) + "-brief.json", JSON.stringify(b, null, 2), "application/json");
+  };
+  E.copy = function (text) {
+    try {
+      if (global.navigator && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text);
+        return { ok: true };
+      }
+      var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+      return { ok: true };
+    } catch (e) { return { ok: false, message: str(e && e.message || e) }; }
+  };
+
+  E.sendToSolver = function (basket, inst) {
+    if (!U.SolverHandoff) return { ok: false, message: "Solver handoff is not loaded" };
+    var text = U.BasisCore.solverText(basket, inst);
+    return U.SolverHandoff.offer(text, {
+      source: "atlas", node: inst.canonical.nodeId, title: inst.title,
+      instance: inst.id, mode: "solve"
+    });
+  };
+  E.solverPending = function () { return U.SolverHandoff && U.SolverHandoff.peek ? U.SolverHandoff.peek() : null; };
+
+  E.readFile = function (file, cb) {
+    if (!file) return cb({ ok: false, message: "No file" });
+    var reader = new FileReader();
+    reader.onload = function () { cb({ ok: true, text: String(reader.result || "") }); };
+    reader.onerror = function () { cb({ ok: false, message: "File read failed" }); };
+    reader.readAsText(file);
+  };
+
+  E.importEvidenceText = function (basket, instanceId, text, opts) {
+    var parsed;
+    try { parsed = JSON.parse(String(text || "")); } catch (e) { return { ok: false, code: "E-EVIDENCE", message: "Evidence is not JSON" }; }
+    if (parsed && parsed.schema === "u3ve.handoff/2.0") {
+      var read = U.Handoff && U.Handoff.read(parsed, Math.floor(Date.now() / 1000));
+      if (!read.ok) return { ok: false, code: read.code, message: read.message };
+      parsed = read.payload;
+    }
+    return U.BasisCore.applyEvidence(basket, instanceId, parsed, opts || {});
+  };
+  E.importLocalEvidence = function (basket, instanceId, opts) {
+    var raw = null;
+    try { raw = global.localStorage.getItem("u3ve.handoff.evidence"); } catch (e) {}
+    if (!raw) return { ok: false, code: "E-EVIDENCE", message: "No solver evidence is waiting in this browser" };
+    return E.importEvidenceText(basket, instanceId, raw, opts);
+  };
+  E.openProcessor = function (nodeId) {
+    var url = "Atlas_ontologicheskiy_protsessor.html?node=" + encodeURIComponent(str(nodeId));
+    try { global.open(url, "_blank", "noopener"); return { ok: true, url: url }; }
+    catch (e) { return { ok: false, message: str(e && e.message || e) }; }
+  };
+
+  E.markdownBrief = function (basket, inst) {
+    var b = U.BasisCore.exportBrief(basket, inst);
+    var L = [];
+    L.push("# " + b.instance.title, "");
+    L.push("- **Экземпляр:** `" + b.instance.id + "`");
+    L.push("- **Узел Атласа:** `" + b.canonical.nodeId + "` · " + b.canonical.label);
+    L.push("- **Блок:** " + b.canonical.block + " · **слой:** " + b.canonical.layer);
+    L.push("- **Зрелость:** " + b.instance.maturity);
+    L.push("");
+    L.push("## Постановка", "", b.instance.statement || "—", "");
+    L.push("## Оценки (вектор, не балл)", "", "| Ось | Значение |", "|---|---|");
+    U.BasisCore.AXES.forEach(function (a) { L.push("| " + a + " | " + (b.scores[a] == null ? "—" : b.scores[a]) + " |"); });
+    L.push("", "## Порты", "", "| Направление | Символ | Единица | Имя |", "|---|---|---|---|");
+    (b.ports || []).forEach(function (p) { L.push("| " + p.direction + " | " + (p.symbol || "—") + " | " + (p.unit || "—") + " | " + (p.name || "—") + " |"); });
+    L.push("", "## Требования", "");
+    (b.requirements || []).forEach(function (r) { L.push("- **" + r.id + "** (" + (r.priority || "—") + "): " + (r.text || "")); });
+    L.push("", "## Открытые вопросы", "");
+    (b.questions || []).slice(0, 12).forEach(function (q) { L.push("- " + q.text); });
+    L.push("", "## Трассировка", "");
+    L.push("- Модель: " + (b.trace.modelRef || "—"));
+    L.push("- Сертификат: " + (b.trace.certificate && b.trace.certificate.digest || "—"));
+    L.push("");
+    return L.join("\n");
+  };
+  E.exportMarkdown = function (basket, inst) {
+    return download(safeName(inst.id) + "-brief.md", E.markdownBrief(basket, inst), "text/markdown");
+  };
+
+  U.BasisExport = E;
+  if (typeof module !== "undefined" && module.exports) module.exports = E;
+})(typeof window !== "undefined" ? window : globalThis);

@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CORE_PAGES = ("index.html", "atlas.html", "synthesis.html", "nexus.html",
-              "mathesis.html", "solver.html", "universal-demo.html",
+              "mathesis.html", "solver.html", "basis.html", "universal-demo.html",
               "integration-demo.html", "data-demo.html")
 OPTIONAL_PAGES = ("u3ve-standalone.html", "u3ve-synthesis-standalone.html",
                   "u3ve-mathesis-standalone.html", "u3ve-nexus-standalone.html",

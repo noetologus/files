@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="midnight">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>ДаБазис · онтологическая корзина</title>
+  <meta name="theme-color" content="#071018"/>
+  <meta name="description" content="ДаБазис — онтологическая корзина проблем предприятия: несколько узлов Атласа, восемь осей, соседи, гейты и МР-1…МР-3."/>
+  <script src="assets/theme-boot.js?v=260"></script>
+  <link rel="stylesheet" href="assets/themes.css?v=260"/>
+  <link rel="stylesheet" href="assets/basis/basis.css?v=1"/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%203%2029%2027H3Z'%20fill='none'%20stroke='%2359e6ff'%20stroke-width='2'/%3E%3C/svg%3E"/>
+</head>
+<body>
+  <header class="bz-top">
+    <div class="bz-brand">
+      <svg class="bz-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 3 35 11.5v17L20 37 5 28.5v-17L20 3Z" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".8"/>
+        <path d="M20 9 29 14.2v10.4L20 30l-9-5.4V14.2L20 9Z" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+        <circle cx="20" cy="19.5" r="2.6" fill="currentColor"/>
+      </svg>
+      <div>
+        <div class="bz-word">ДАБАЗИС <span>·</span></div>
+        <div class="bz-tag" id="bz-tag">онтологическая корзина · базис проблем</div>
+      </div>
+    </div>
+    <div class="bz-status" id="bz-status" aria-live="polite">
+      <span class="bz-dot"></span>
+      <span id="bz-status-text">черновик</span>
+      <span class="bz-sep">/</span>
+      <span id="bz-rev">рев. 1</span>
+      <span class="bz-sep">/</span>
+      <span id="bz-digest" class="bz-mono">—</span>
+    </div>
+    <nav class="bz-actions" aria-label="Действия базиса">
+      <button class="bz-btn" id="bz-save" type="button" title="Сохранить в браузер">Сохранить</button>
+      <button class="bz-btn" id="bz-export" type="button" aria-haspopup="true" aria-expanded="false">Экспорт</button>
+      <button class="bz-btn" id="bz-import" type="button">Импорт</button>
+      <button class="bz-btn bz-btn-accent" id="bz-seal" type="button">Запечатать</button>
+      <select id="bz-theme" class="bz-select" data-theme-select aria-label="Тема"></select>
+      <select id="bz-lang" class="bz-select" aria-label="Язык">
+        <option value="ru">RU</option>
+        <option value="en">EN</option>
+        <option value="nl">NL</option>
+      </select>
+    </nav>
+    <div class="bz-menu" id="bz-export-menu" hidden>
+      <button type="button" data-export="basis">Базис · u3ve.basis/1.0</button>
+      <button type="button" data-export="portfolio">Атлас · atlas.portfolio/1.0</button>
+      <button type="button" data-export="brief">Бриф текущего экземпляра</button>
+      <button type="button" data-export="markdown">Бриф · Markdown</button>
+    </div>
+  </header>
+
+  <main class="bz-shel">
+    <aside class="bz-rail" aria-label="Разделы">
+      <button class="bz-nav" data-view="cat" aria-current="page"><span class="bz-nav-n">01</span><span data-i18n="nav.cat">Каталог</span></button>
+      <button class="bz-nav" data-view="basket"><span class="bz-nav-n">02</span><span data-i18n="nav.basket">Корзина</span><b id="bz-count-basket">0</b></button>
+      <button class="bz-nav" data-view="basis"><span class="bz-nav-n">03</span><span data-i18n="nav.basis">Базис</span></button>
+      <button class="bz-nav" data-view="registries"><span class="bz-nav-n">04</span><span data-i18n="nav.reg">Реестры</span></button>
+      <button class="bz-nav" data-view="reject"><span class="bz-nav-n">05</span><span data-i18n="nav.rej">Отклонения</span><b id="bz-count-rej">0</b></button>
+      <div class="bz-rail-foot">
+        <div class="bz-rail-line"></div>
+        <div class="bz-rail-note" data-i18n="rail.note">Вектор из 8 осей. Без свертки в один балл.</div>
+      </div>
+    </aside>
+
+    <section class="bz-main">
+      <!-- CATALOG -->
+      <div class="bz-view" id="view-cat">
+        <div class="bz-head">
+          <div>
+            <div class="bz-eyebrow" data-i18n="cat.eyebrow">АТЛАС · КАНОНИЧЕСКИЕ ТИПЫ</div>
+            <h1 data-i18n="cat.title">Каталог проблем</h1>
+            <p class="bz-lead" data-i18n="cat.lead">Выберите несколько узлов. Один узел — это точка, не базис.</p>
+          </div>
+          <div class="bz-head-stat"><b id="cat-count">2 274</b><span data-i18n="cat.nodes">узлов</span></div>
+        </div>
+        <div class="bz-tools">
+          <label class="bz-search"><span class="bz-sr" data-i18n="cat.search">Поиск</span><input id="cat-q" type="search" placeholder="Название, nodeId, тег, блок…" autocomplete="off"/></label>
+          <select id="cat-block" class="bz-select" aria-label="Блок"><option value="" data-i18n="cat.allBlocks">Все блоки</option></select>
+          <select id="cat-layer" class="bz-select" aria-label="Слой"><option value="" data-i18n="cat.allLayers">Все слои</option></select>
+          <label class="bz-check"><input id="cat-math" type="checkbox"/> <span data-i18n="cat.withMath">с формулами</span></label>
+          <label class="bz-check"><input id="cat-series" type="checkbox"/> <span data-i18n="cat.withSeries">с рядами</span></label>
+        </div>
+        <div class="bz-split">
+          <div class="bz-list" id="cat-list" role="list"></div>
+          <div class="bz-node" id="cat-node"><div class="bz-empty" data-i18n="cat.choose">Выберите узел.</div></div>
+        </div>
+      </div>
+
+      <!-- BASKET -->
+      <div class="bz-view" id="view-basket" hidden>
+        <div class="bz-head">
+          <div>
+            <div class="bz-eyebrow" data-i18n="basket.eyebrow">ОТБОР · ОЦЕНКА · ЗАМЫКАНИЕ</div>
+            <h1 data-i18n="basket.title">Корзина</h1>
+            <p class="bz-lead" data-i18n="basket.lead">Восемь независимых осей. Никакой свертки. Парето и лексекографика — только явные производные.</p>
+          </div>
+          <div class="bz-head-stat"><b id="basket-count">0</b><span data-i18n="basket.active">активных</span></div>
+        </div>
+        <div class="bz-tools">
+          <select id="basket-sort" class="bz-select" aria-label="Сортировка">
+            <option value="id" data-i18n="basket.sortId">по id</option>
+            <option value="mr" data-i18n="basket.sortMr">по МР</option>
+            <option value="block" data-i18n="basket.sortBlock">по блоку</option>
+            <option value="importance" data-i18n="basket.sortImp">по важности</option>
+            <option value="urgency" data-i18n="basket.sortUrg">по срочности</option>
+          </select>
+          <label class="bz-check"><input id="basket-pareto" type="checkbox"/> <span data-i18n="basket.pareto">только Парето-фронт</span></label>
+          <select id="basket-status" class="bz-select" aria-label="Статус">
+            <option value="" data-i18n="basket.all">все статусы</option>
+            <option value="in-basket">in-basket</option>
+            <option value="candidate">candidate</option>
+            <option value="deferred">deferred</option>
+            <option value="rejected">rejected</option>
+          </select>
+        </div>
+        <div class="bz-table-wrap" id="basket-table"></div>
+      </div>
+
+      <!-- BASIS -->
+      <div class="bz-view" id="view-basis" hidden>
+        <div class="bz-head">
+          <div>
+            <div class="bz-eyebrow" data-i18n="basis.eyebrow">ПОКРЫТИЕ · ИЗБЫТОЧНОСТЬ · ТРАСИРОВКА</div>
+            <h1 data-i18n="basis.title">Базис</h1>
+            <p class="bz-lead" data-i18n="basis.lead">Базис — это несколько узлов с покрытием, замыканием и трассировкой. Печать возможна только при зелёных гейтах.</p>
+          </div>
+          <div class="bz-head-stat"><b id="basis-mr">—</b><span data-i18n="basis.readiness">готовность</span></div>
+        </div>
+        <div id="basis-content"></div>
+      </div>
+
+      <!-- REGISTRIES -->
+      <div class="bz-view" id="view-registries" hidden>
+        <div class="bz-head">
+          <div>
+            <div class="bz-eyebrow" data-i18n="reg.eyebrow">ШЕСТЬ РЕЕСТРОВ</div>
+            <h1 data-i18n="reg.title">Реестры</h1>
+            <p class="bz-lead" data-i18n="reg.lead">PRB · Grammar · UFKB · Patterns · Alignment · Operators. Корзина добавляет Alignment-реестр экземпляров.</p>
+          </div>
+        </div>
+        <div id="registries-content"></div>
+      </div>
+
+      <!-- REJECTIONS -->
+      <div class="bz-view" id="view-reject" hidden>
+        <div class="bz-head">
+          <div>
+            <div class="bz-eyebrow" data-i18n="rej.eyebrow">ОТКЛОНЕНИЯ НЕ ПРЯЧУТСЯ</div>
+            <h1 data-i18n="rej.title">Отклонения</h1>
+            <p class="bz-lead" data-i18n="rej.lead">Отклонение — такой же полноправный акт, как добавление. Оно хранит причину, дату и автора.</p>
+          </div>
+          <div class="bz-head-stat"><b id="rej-count">0</b><span data-i18n="rej.count">отклонений</span></div>
+        </div>
+        <div id="rejections-content"></div>
+      </div>
+    </section>
+
+    <aside class="bz-inspector" id="inspector" aria-label="Инспектор экземпляра">
+      <div class="bz-empty" id="inspector-empty" data-i18n="insp.empty">Выберите экземпляр в корзине.</div>
+      <div id="inspector-body" hidden>
+        <div class="bz-insp-head">
+          <div class="bz-eyebrow" id="insp-id">—</div>
+          <h2 id="insp-title">—</h2>
+          <div class="bz-insp-sub"><span id="insp-block">—</span> · <span id="insp-layer">—</span></div>
+          <div class="bz-insp-badges"><span class="bz-badge" id="insp-mr">МР-0</span><span class="bz-badge bz-badge-mut" id="insp-status">in-basket</span></div>
+        </div>
+        <div class="bz-tabs" role="tablist" aria-label="Разделы экземпляра">
+          <button class="bz-tab" data-tab="summary" role="tab" aria-selected="true" data-i18n="tab.summary">Сводка</button>
+          <button class="bz-tab" data-tab="record" role="tab" aria-selected="false" data-i18n="tab.record">Запись</button>
+          <button class="bz-tab" data-tab="position" role="tab" aria-selected="false" data-i18n="tab.position">Позиция</button>
+          <button class="bz-tab" data-tab="correspondences" role="tab" aria-selected="false" data-i18n="tab.correspondences">Соответствия</button>
+          <button class="bz-tab" data-tab="neighbours" role="tab" aria-selected="false" data-i18n="tab.neighbours">Соседи</button>
+          <button class="bz-tab" data-tab="ports" role="tab" aria-selected="false" data-i18n="tab.ports">Порты</button>
+          <button class="bz-tab" data-tab="gates" role="tab" aria-selected="false" data-i18n="tab.gates">Гейты</button>
+          <button class="bz-tab" data-tab="trace" role="tab" aria-selected="false" data-i18n="tab.trace">Трассировка</button>
+          <button class="bz-tab" data-tab="history" role="tab" aria-selected="false" data-i18n="tab.history">История</button>
+        </div>
+        <div class="bz-insp-body" id="inspector-content"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="modal-root"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <input id="file-import" type="file" accept=".json,application/json" hidden/>
+  <input id="file-evidence" type="file" accept=".json,application/json" hidden/>
+
+  <script src="assets/theme.js?v=260"></script>
+  <script src="assets/domain/fnv1a.js?v=260"></script>
+  <script src="assets/domain/canonical-json.js?v=260"></script>
+  <script src="assets/domain/handoff.js?v=260"></script>
+  <script src="assets/adapters/storage-local.js?v=260"></script>
+  <script src="assets/adapters/transfer-local.js?v=260"></script>
+  <script src="assets/solver/solver-handoff.js?v=260"></script>
+  <script src="ope_engine_v03.js?v=1"></script>
+  <script src="assets/basis/registry-data.js?v=1"></script>
+  <script src="assets/basis/catalog-data.js?v=1"></script>
+  <script src="assets/basis/fallback-nodes.js?v=1"></script>
+  <script src="assets/basis/basis-core.js?v=1"></script>
+  <script src="assets/basis/basis-ope.js?v=1"></script>
+  <script src="assets/basis/basis-atlas.js?v=1"></script>
+  <script src="assets/basis/basis-store.js?v=1"></script>
+  <script src="assets/basis/basis-export.js?v=1"></script>
+  <script src="assets/basis/basis-demo.js?v=1"></script>
+  <script src="assets/basis/basis-ui.js?v=1"></script>
+  <script>U3VE.Theme.init();</script>
+</body>
+</html>

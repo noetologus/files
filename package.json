@@ -7,7 +7,8 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "node tests/run.js && node tools/solver-check.js && node tools/ident-check.js && node tools/mathesis-check.js",
+    "test": "node tests/run.js && node tools/solver-check.js && node tools/basis-check.js && node tools/ident-check.js && node tools/mathesis-check.js",
+    "test:basis": "node tools/basis-check.js",
     "test:py": "python -m pytest -q",
     "gate:anti-fixture": "node tools/gates/anti-fixture.js",
     "gate:all": "bash tools/gates.sh",

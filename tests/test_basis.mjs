@@ -1,0 +1,260 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+
+globalThis.window = globalThis;
+for (const file of [
+  "assets/domain/fnv1a.js",
+  "assets/domain/canonical-json.js",
+  "assets/domain/handoff.js",
+  "assets/adapters/storage-local.js",
+  "assets/adapters/transfer-local.js",
+  "assets/solver/solver-handoff.js",
+  "ope_engine_v03.js",
+  "assets/basis/registry-data.js",
+  "assets/basis/catalog-data.js",
+  "assets/basis/fallback-nodes.js",
+  "assets/basis/basis-core.js",
+  "assets/basis/basis-ope.js",
+  "assets/basis/basis-atlas.js",
+  "assets/basis/basis-store.js",
+  "assets/basis/basis-export.js",
+  "assets/basis/basis-demo.js"
+]) {
+  vm.runInThisContext(fs.readFileSync(file, "utf8"), { filename: file });
+}
+
+const C = globalThis.U3VE.BasisCore;
+const O = globalThis.U3VE.BasisOPE;
+const A = globalThis.U3VE.BasisAtlas;
+const ST = globalThis.U3VE.BasisStore;
+const DM = globalThis.U3VE.BasisDemo;
+const REG = globalThis.U3VE.BasisRegistryData;
+const NOW = "2027-01-02T10:00:00.000Z";
+
+let passed = 0;
+function test(name, fn) {
+  try { fn(); passed++; console.log("  ok  " + name); }
+  catch (e) { console.error("  FAIL " + name); throw e; }
+}
+function memStorage() {
+  const m = Object.create(null);
+  return {
+    getItem(k) { return k in m ? m[k] : null; },
+    setItem(k, v) { m[k] = String(v); },
+    removeItem(k) { delete m[k]; }
+  };
+}
+function basketWith(n) {
+  const b = C.newBasket({ id: "b-test", title: "Test", org: "Org", now: NOW, policy: { minInstances: 1 } });
+  for (let i = 0; i < n; i++) {
+    const node = { i: "N" + i, l: "Node " + i, b: "Block", y: "tech", t: "задача", tags: ["t" + i], series: [] };
+    const inst = C.newInstance(node, { id: "pi-" + i, now: NOW });
+    b.instances.push(inst);
+  }
+  return b;
+}
+function fillScores(inst) {
+  for (const a of C.AXES) assert.equal(C.setScore(inst, a, 3, "basis", NOW).ok, true);
+}
+
+console.log("basis: unit");
+
+test("eight axes", () => assert.equal(C.AXES.length, 8));
+test("score 4 requires a basis", () => {
+  const b = basketWith(1), i = b.instances[0];
+  assert.equal(C.setScore(i, "importance", 5, "", NOW).code, "E-SCORE-BASIS");
+  assert.equal(C.setScore(i, "importance", 5, "written", NOW).ok, true);
+  assert.equal(C.setScore(i, "importance", 6, "written", NOW).code, "E-SCORE-VALUE");
+});
+test("pareto front excludes dominated rows", () => {
+  const b = basketWith(3);
+  const [a, c, d] = b.instances;
+  for (const axis of C.AXES) { C.setScore(a, axis, 5, "x", NOW); C.setScore(c, axis, 3, "x", NOW); C.setScore(d, axis, 4, "x", NOW); }
+  assert.deepEqual(C.paretoFront(b.instances), [a.id]);
+});
+test("lexicographic puts null last", () => {
+  const b = basketWith(2);
+  C.setScore(b.instances[0], "importance", 2, "", NOW);
+  C.setScore(b.instances[1], "importance", 5, "x", NOW);
+  assert.equal(C.lexicographic(b.instances, ["importance"])[0].id, b.instances[1].id);
+});
+test("neighbour candidates are deterministic and explain themselves", () => {
+  const node = { i: "N1", l: "Offshore wind connection", b: "Grid", y: "tech", t: "задача", tags: ["wind", "grid"], series: ["s1"] };
+  const cat = [node,
+    { i: "N2", l: "Offshore wind grid", b: "Grid", y: "tech", t: "задача", tags: ["wind"], series: ["s1"] },
+    { i: "N3", l: "Retail tariff", b: "Market", y: "metric", t: "метрика", tags: ["price"], series: [] }];
+  const a = C.neighbourCandidates(node, cat, { limit: 12 });
+  const b = C.neighbourCandidates(node, cat, { limit: 12 });
+  assert.deepEqual(a, b);
+  assert.equal(a[0].nodeId, "N2");
+  assert.ok(a[0].reasons.length >= 2);
+});
+test("gap key is stable", () => {
+  const q = { trigger: "dimension_gap", target: "D8", text: "Need measurements" };
+  assert.equal(C.gapKey(q), C.gapKey(Object.assign({}, q)));
+});
+test("causal gate finds a path", () => {
+  const b = basketWith(1), i = b.instances[0];
+  i.record = { goals: [{ variable: "y" }], causes: [{ from: "x", to: "y", sign: 1 }], interventions: [{ affects: ["x"] }] };
+  assert.equal(C.causalCheck(i).state, "pass");
+  i.record.causes = [];
+  assert.equal(C.causalCheck(i).state, "fail");
+});
+
+console.log("basis: catalog & OPE");
+
+const catalogData = await A.load(globalThis.U3VE.BasisCatalogData);
+test("catalog decodes 2274 nodes", () => assert.equal(catalogData.nodes.length, 2274));
+test("catalog search finds flexibility", () => assert.ok(A.search(catalogData.nodes, "гибкость").length >= 1));
+test("OPE positions a real node", () => {
+  const node = catalogData.nodes.find((n) => n.i === "N2G04");
+  const r = O.positionNode(node, REG);
+  assert.equal(r.ok, true);
+  assert.ok(["POSITIONED", "NEEDS_RECONSTRUCTION"].includes(r.positioning.status));
+  assert.equal(r.positioning.alignment.theories.length, 70);
+  assert.ok(r.positioning.questions.count > 0);
+});
+
+console.log("basis: demo basket");
+
+const demo = DM.build(catalogData.nodes, REG, { now: NOW });
+test("demo builds three instances", () => assert.equal(demo.basket.instances.length, 3));
+test("demo instances reach MR-2", () => assert.deepEqual(demo.basket.instances.map((i) => i.gates.mr), ["MR-2", "MR-2", "MR-2"]));
+test("demo basket is sealable", () => assert.equal(demo.evaluation.sealable, true));
+test("demo closes 24 neighbours", () => assert.equal(demo.evaluation.analytics.closure.discovered, 24));
+test("demo has nine rejections", () => assert.equal(demo.basket.rejections.length, 9));
+test("demo covers three target blocks", () => assert.equal(Object.keys(demo.evaluation.analytics.byBlock).length, 3));
+
+console.log("basis: seal & export");
+
+const sealed = C.sealBasket(demo.basket, { now: NOW, actor: "test", catalogIndex: A.index(catalogData.nodes) });
+test("seal succeeds", () => assert.equal(sealed.ok, true));
+test("seal increments revision", () => assert.equal(sealed.basket.revision, 2));
+test("seal writes a verifiable digest", () => assert.equal(C.verifyDigest(sealed.basket), true));
+test("sealed basket refuses edits", () => {
+  const inst = C.newInstance({ i: "NX", l: "X" }, { now: NOW });
+  assert.equal(C.addInstance(sealed.basket, inst, { now: NOW }).code, "E-SEALED");
+});
+test("unseal requires a reason", () => assert.equal(C.unsealBasket(sealed.basket, "", { now: NOW }).code, "E-SEALED"));
+test("unseal restores draft", () => assert.equal(C.unsealBasket(sealed.basket, "review", { now: NOW }).basket.status, "draft"));
+
+const portfolio = C.exportPortfolio(sealed.basket);
+test("portfolio schema and items", () => {
+  assert.equal(portfolio.schema, "atlas.portfolio/1.0");
+  assert.equal(portfolio.items.length, 3);
+  assert.equal(portfolio.items[0].nodeId, "N2G04");
+  assert.ok(portfolio.items[0].ports.length >= 3);
+});
+const brief = C.exportBrief(sealed.basket, sealed.basket.instances[0]);
+test("brief schema, ports, requirements", () => {
+  assert.equal(brief.schema, "u3ve.basis.brief/1.0");
+  assert.ok(brief.ports.length >= 3);
+  assert.ok(brief.requirements.length >= 1);
+  assert.equal(brief.scores.importance, 5);
+});
+const text = C.solverText(sealed.basket, sealed.basket.instances[0]);
+test("solver text carries params and the problem", () => {
+  assert.ok(text.includes("@param P_demand"));
+  assert.ok(text.includes("Гибкость и управление"));
+  assert.ok(text.includes("Уравнения не построены"));
+});
+
+console.log("basis: evidence");
+
+const report = {
+  schema: "u3ve.solver.report/1.0",
+  payload: {
+    meta: { model: "synthesis:model-1" },
+    result: { status: "optimal", certificate: { digest: "fnv1a-64:0123456789abcdef", verified: true, ok: true, engine: { id: "builtin" } } }
+  }
+};
+test("solver report maps to evidence", () => {
+  const r = C.evidenceFromReport(report, { instanceId: "pi-001", now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(r.evidence.digest, "fnv1a-64:0123456789abcdef");
+  assert.equal(r.evidence.verified, true);
+});
+test("evidence without digest is rejected", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  const bad = { schema: "u3ve.basis.evidence/1.0", instanceId: "pi-001", verified: true };
+  assert.equal(C.applyEvidence(b, "pi-001", bad, { now: NOW }).code, "E-EVIDENCE");
+});
+test("verified evidence is accepted and gates recompute", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  const ev = C.evidenceFromReport(report, { instanceId: "pi-001", now: NOW }).evidence;
+  const r = C.applyEvidence(b, "pi-001", ev, { now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(r.instance.evidence.length, 1);
+  assert.equal(r.gates.items.find((g) => g.id === "G-EVID").state, "pass");
+});
+
+console.log("basis: gates & storage");
+
+test("a single-instance basket fails B-MULTI", () => {
+  const b = basketWith(1);
+  b.policy.minInstances = 2;
+  fillScores(b.instances[0]);
+  b.instances[0].neighboursExploredAt = NOW;
+  const ev = C.evaluateBasket(b, {});
+  assert.equal(ev.items.find((g) => g.id === "B-MULTI").state, "fail");
+});
+test("a numeric port without unit warns G-PORT", () => {
+  const b = basketWith(1), i = b.instances[0];
+  fillScores(i);
+  i.ports = [C.newPort({ direction: "in", symbol: "a", unit: "" }), C.newPort({ direction: "out", symbol: "b", unit: "" })];
+  const g = C.evaluateInstance(i, b, {}).items.find((x) => x.id === "G-PORT");
+  assert.equal(g.state, "warn");
+});
+test("reject without reason fails", () => {
+  const b = basketWith(2);
+  assert.equal(C.setNeighbourDecision(b, "pi-0", "N1", "reject", "", { now: NOW }).code, "E-NEIGH-REASON");
+});
+test("reject lands in the registry and reconsider restores the frontier", () => {
+  const b = basketWith(2);
+  assert.equal(C.setNeighbourDecision(b, "pi-0", "N1", "reject", "вне границ", { now: NOW, nodeLabel: "Node 1" }).ok, true);
+  assert.equal(b.rejections.length, 1);
+  assert.equal(b.instances[0].neighbours.N1.state, "reject");
+  const rej = b.rejections[0];
+  assert.equal(C.reconsiderRejection(b, rej.id, { now: NOW, reason: "вернули" }).ok, true);
+  assert.equal(rej.state, "reconsidered");
+  assert.equal(b.instances[0].neighbours.N1, undefined);
+});
+test("defer and request-data keep a reason", () => {
+  const b = basketWith(2);
+  assert.equal(C.setNeighbourDecision(b, "pi-0", "N1", "defer", "нужны данные", { now: NOW }).ok, true);
+  assert.equal(C.setNeighbourDecision(b, "pi-0", "N1", "request-data", "нет ряда", { now: NOW }).ok, true);
+  assert.equal(b.instances[0].neighbours.N1.state, "request-data");
+  assert.equal(b.instances[0].dataRequests.length, 1);
+});
+test("portfolio carries rejections and requirements", () => {
+  const p = C.exportPortfolio(sealed.basket);
+  assert.equal(p.rejections.length, demo.basket.rejections.length);
+  assert.equal(p.requirements.length, demo.basket.requirements.length);
+});
+test("storage round-trip preserves digest", () => {
+  const st = ST.create({ storage: memStorage(), now: () => NOW });
+  assert.equal(st.save(sealed.basket).ok, true);
+  const loaded = st.load();
+  assert.equal(loaded.ok, true);
+  assert.equal(loaded.basket.id, sealed.basket.id);
+  assert.equal(C.verifyDigest(loaded.basket), true);
+});
+test("storage refuses a corrupted digest", () => {
+  const mem = memStorage();
+  const st = ST.create({ storage: mem, now: () => NOW });
+  const bad = JSON.parse(JSON.stringify(sealed.basket));
+  bad.digest = "fnv1a-64:0000000000000000";
+  mem.setItem(st.key, JSON.stringify(bad));
+  assert.equal(st.load().code, "E-DIGEST");
+});
+test("shape validation accepts the demo", () => assert.equal(C.validateShape(demo.basket).ok, true));
+test("migration fills a v0 object", () => {
+  const old = { id: "old", instances: [{ id: "pi", canonical: { nodeId: "N1" } }] };
+  const r = C.migrate(old);
+  assert.equal(r.ok, true);
+  assert.equal(r.basket.schema, C.SCHEMA);
+  assert.equal(r.basket.instances[0].scores.importance.value, null);
+});
+
+console.log("basis: " + passed + " checks passed");

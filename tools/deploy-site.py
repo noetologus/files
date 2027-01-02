@@ -34,7 +34,8 @@ ROOT = Path(__file__).resolve().parent.parent
 # Страницы в корне релиза: тот же список, что TOP_HTML в tools/package.py, + atlas.
 PAGES = (
     "index.html", "integration-demo.html", "universal-demo.html", "data-demo.html",
-    "synthesis.html", "nexus.html", "mathesis.html", "solver.html", "atlas.html",
+    "synthesis.html", "nexus.html", "mathesis.html", "solver.html", "atlas.html", "basis.html",
+    "Atlas_ontologicheskiy_protsessor.html",
 )
 # Автономные артефакты: страница со встроенными модулями (работает и без assets/).
 ARTIFACTS = (
@@ -44,6 +45,8 @@ ARTIFACTS = (
 )
 # Каталог, целиком едущий в релиз (только индексируемое git).
 DIRS = ("assets", "data", "captain", "universal", "integration")
+# Root payloads the basket page loads directly (the OPE engine and its registry).
+ROOT_FILES = ("ope_engine_v03.js", "dual_basis_registry_v02.json")
 
 MD_LINK = re.compile('href="([A-Za-z0-9_./-]+\\.md)"')
 LOCAL_REF = re.compile('(?:href|src)=["\'](?!https?:|data:|#|mailto:)([^"\'#?\\s]{2,120})["\']')
@@ -100,6 +103,11 @@ def copy_tree(dest: Path) -> list[str]:
         if src.is_file():
             shutil.copy2(src, dest / page)
             copied.append(page)
+    for rel in ROOT_FILES:
+        src = ROOT / rel
+        if src.is_file() and tracked(rel):
+            shutil.copy2(src, dest / rel)
+            copied.append(rel)
     for directory in DIRS:
         for rel in tracked(directory):
             src = ROOT / rel
