@@ -683,6 +683,7 @@
     }
     if (pending) {
       state.handoff = pending.meta || null;
+      if (state.handoff && state.handoff.bundleId && $("solver-return")) $("solver-return").textContent = "Return to Stand";
       var nodeLabel = pending.meta && pending.meta.node ? " · node " + pending.meta.node : "";
       var bundleLabel = pending.meta && pending.meta.bundleId ? " · bundle " + pending.meta.bundleId : "";
       setStatus("model received · " + ((pending.meta && pending.meta.title) || "handoff") + nodeLabel + bundleLabel + " · review and press Run", "ok");
