@@ -86,7 +86,11 @@ DOCS = [
     "SOLVER_TZ.md", "SOLVER_PLUS_TZ.md", "ENGINE_LICENSES.md", "ENGINE_SBOM.json", "DELIVERY_V25.md", "DELIVERY_V28.md", "DELIVERY_V29.md", "ENTITY_EXTRACTION_V28.md", "ENTITY_POLICY_V29.md",
     "ROADMAP_V29.md", "AUDIT_ARCHIVE.md", "AUDIT_PRODUCT.md", "REMARKS_ANALYSIS.md", "SOLUTION_STRUCTURE.md",
     "TZ_IMPLEMENTATION_V4.md", "REPORT_V4.md", "UNIVERSAL.md", "REPORT_V5.md",
-    "ADR_018_PROBLEM_PORTFOLIO.md", "TZ_PROBLEM_ENGINEERING.md",
+    "ADR_018_PROBLEM_PORTFOLIO.md", "TZ_PROBLEM_ENGINEERING.md", "TZ_POCS.md",
+    "TZ_DUAL_BASIS.md", "TZ_FTP.md",
+    "IRMI_MIGRATION_MAP.md", "IRMI_DATA_CONTRACTS.md", "IRMI_ARCHITECTURE.md",
+    "IRMI_TEST_REPORT.md", "IRMI_REGRESSION_REPORT.md", "IRMI_UNRESOLVED_REPORT.md",
+    "IRMI_CHANGELOG.md", "IRMI_P0.2_TZ.md",
     "TZ_V6.md", "ANALYSIS_V6.md", "REPORT_V6.md", "INTEGRATION_EH3.md",
     "UI_AUDIT_V6.md", "LINT_GATES_V6.md", "INGEST_V7.md",
     "UI_RESEARCH_V9.md", "TZ_UI_V9.md", "REPORT_UI_V9.md",
@@ -144,7 +148,7 @@ TOOL_GLOBS = ("*.js", "*.py", "*.sh", "*.json")
 # gates but cannot reproduce a single number. "artifacts" ships the evidence those
 # gates produced (corpus measurement, D28 red/green logs).
 EXTRA_DIRS = ("server", "mathesis-library", "integration", "source-docs", "ui-audit-v9", "data", "captain", "research",
-              "deploy", "tests", "audits", "s2m_atlas", "fixtures", "artifacts", "lock", ".github")
+              "deploy", "tests", "audits", "s2m_atlas", "fixtures", "artifacts", "lock", ".github", "ftp")
 EXTRA_FILES = ("universal.config.json", "atlas.html", "llm-selftest.html", "workbench.html", "handoff-registry.json", "demo_v22.sh",
                # The gate suite reads these: the anti-fixture scope manifest, the pinned
                # environment and the CI definition are part of what a delivery claims.
@@ -153,9 +157,8 @@ EXTRA_FILES = ("universal.config.json", "atlas.html", "llm-selftest.html", "work
                "v22-synthesis.png", "v22-dist-synthesis.png", ".gitignore",
                "registry.json", "requirements.json", "version.json")
 TOP_HTML = ("index.html", "integration-demo.html", "universal-demo.html", "data-demo.html",
-            "synthesis.html", "nexus.html", "mathesis.html", "solver.html", "workbench.html")
-            "synthesis.html", "nexus.html", "mathesis.html", "solver.html", "problem.html")
-
+            "synthesis.html", "nexus.html", "mathesis.html", "solver.html", "workbench.html",
+            "problem.html", "irmi.html")
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

@@ -1,0 +1,8 @@
+-
+  id: "forecast_error_metric"
+  type: "scalar"
+  unit: "1"
+  scale: "static"
+  q: "Какая метрика ошибки и на каком периоде?"
+  derived_from: "point_forecast+holdout_split"
+  src: "output of FP.FORECAST.POINT"

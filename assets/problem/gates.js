@@ -21,6 +21,24 @@
     var order = { pass: 0, skip: 1, conditional: 2, blocked: 3 };
     return order[a] >= order[b] ? a : b;
   }
+  function stable(value) {
+    if (U.CanonicalJSON && typeof U.CanonicalJSON.stringify === "function") return U.CanonicalJSON.stringify(value);
+    function walk(v, seen) {
+      if (v === null || typeof v !== "object") return v;
+      if (seen.indexOf(v) >= 0) throw new Error("circular");
+      seen.push(v);
+      var out = Array.isArray(v) ? v.map(function (x) { return walk(x, seen); }) : Object.keys(v).sort().reduce(function (o, k) { o[k] = walk(v[k], seen); return o; }, {});
+      seen.pop();
+      return out;
+    }
+    return JSON.stringify(walk(value, []));
+  }
+  function digest(value) {
+    if (U.FNV1a && typeof U.FNV1a.hex64 === "function") return "fnv1a-64:" + U.FNV1a.hex64(stable(value));
+    var s = stable(value), h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return "fnv1a-32:" + (h >>> 0).toString(16);
+  }
 
   function traceability(pf) {
     var tr = pf.trace || {};
@@ -207,6 +225,125 @@
     return result("G-SPEC-PROTOTYPE", "Specification → Prototype", status, reasons, { components: comps.length, tests: tests.length });
   }
 
+
+  /* Readiness gates G1–G5 from the Atlas basket contract.  They are a compact
+     portfolio view; the seven engineering gates below are the stage contract.
+     Both are computed, neither is unlocked by a button. */
+  function readiness(pf, atlas, opts) {
+    opts = opts || {};
+    var list = active(pf), sum = PS.Portfolio.summary(pf);
+    var gaps = PS.Alignment.gaps(atlas, pf, opts), st = PS.Ensemble.structure(pf);
+    var n = list.length;
+    var avgProfile = function (k) { return n ? list.reduce(function (a, x) { return a + Number((x.profile && x.profile[k]) || 0); }, 0) / n / 10 : 0; };
+    var avgConf = avgProfile("confidence");
+    var posOk = list.filter(function (x) { return !!x.deviation || Number(x.profile && x.profile.similarity || 0) >= 0.9; }).length;
+    var confirmed = list.filter(function (x) { return x.status === "confirmed"; }).length;
+    var linked = list.filter(function (x) {
+      return (pf.relations || []).some(function (r) { return r.status === "confirmed" && (r.source === x.id || r.target === x.id); });
+    }).length;
+    var mr2 = list.filter(function (x) { return ["MR-2", "MR-3"].indexOf(x.mathReadiness) >= 0; }).length;
+    var mr3 = list.filter(function (x) { return x.mathReadiness === "MR-3"; }).length;
+    var evidence = list.filter(function (x) { return arr(x.evidence).length > 0; }).length;
+    var scoped = list.filter(function (x) { return !!x.scope; }).length;
+    var risks = st.cycles.length + st.conflicts.filter(function (c) {
+      var rel = (pf.relations || []).filter(function (r) { return r.id === c.relationId; })[0];
+      return !(rel && rel.rationale);
+    }).length;
+    var gapCount = gaps.filter(function (g) { return g.severity !== "info"; }).length;
+    function stOf(ok, warn) { return ok ? "pass" : warn ? "conditional" : "blocked"; }
+    function gate(id, label, ok, warn, rows, reasons) {
+      return { id: id, label: label, status: stOf(ok, warn), rows: rows, reasons: reasons || [], metrics: { ok: !!ok, warn: !!warn } };
+    }
+    var g1 = gate("G1", "Atlas → Портфель: проблемы позиционированы", n >= 3 && posOk === n && avgConf >= 0.5, n >= 1, [
+      ["экземпляров в портфеле", n + " (цель ≥ 3)"],
+      ["отличие описано либо сходство ≥ 90%", posOk + " / " + n],
+      ["средняя уверенность", Math.round(avgConf * 100) + "% (цель ≥ 50%)"],
+      ["средняя полнота сведений", Math.round(avgProfile("coverage") * 100) + "%"]
+    ], n < 1 ? ["Портфель пуст."] : []);
+    var g2 = gate("G2", "Портфель → Ансамбль: связи и противоречия", n > 0 && linked / n >= 0.6 && risks === 0, linked > 0, [
+      ["связанных проблем", linked + " / " + n + " (цель ≥ 60%)"],
+      ["рисков (циклы, конфликты без пояснения)", risks + " (цель 0)"],
+      ["неподтверждённых связей", (pf.relations || []).filter(function (r) { return r.status === "proposed"; }).length],
+      ["пробелов структуры", gapCount]
+    ], risks ? ["Есть причинные циклы или конфликты без обоснования."] : []);
+    var g3 = gate("G3", "Ансамбль → Математизация", n > 0 && mr2 / n >= 0.5, mr2 > 0, [
+      ["проблем с MR ≥ 2 (есть формулировка)", mr2 + " / " + n + " (цель ≥ 50%)"],
+      ["проверено на данных (MR-3)", mr3],
+      ["проблем с описанными данными", list.filter(function (x) { return arr(x.mathNeeds && x.mathNeeds.data).length; }).length],
+      ["проблем без данных", list.filter(function (x) { return !arr(x.mathNeeds && x.mathNeeds.data).length; }).length]
+    ], mr2 === 0 ? ["Ни одна проблема не формализована до MR-2."] : []);
+    var g4 = gate("G4", "Данные и доказательства", n > 0 && evidence / n >= 0.5, evidence > 0, [
+      ["проблем с описанными доказательствами", evidence + " / " + n + " (цель ≥ 50%)"],
+      ["со скоупом (подразделение/актив)", scoped],
+      ["отклонённых узлов (с причиной)", arr(pf.rejectedNodes).length],
+      ["отложенных", arr(pf.deferredNodes).length]
+    ], evidence === 0 ? ["Ни у одной проблемы нет доказательства."] : []);
+    var g5 = gate("G5", "→ ТЗ на прототип", n > 0 && confirmed === n && risks === 0 && gapCount === 0, confirmed > 0, [
+      ["подтверждённых экземпляров", confirmed + " / " + n],
+      ["незакрытых пробелов", gapCount + " (цель 0)"],
+      ["рисков", risks + " (цель 0)"],
+      ["готовность к передаче в Стенд", confirmed === n && risks === 0 ? (gapCount ? "предварительно (с гипотезами)" : "да") : "нет"]
+    ], confirmed < n ? ["Не все экземпляры подтверждены."] : []);
+    var gates = [g1, g2, g3, g4, g5];
+    return {
+      schema: "u3ve.problem-readiness/1.0", gates: gates,
+      passed: gates.filter(function (g) { return g.status === "pass"; }).length,
+      conditional: gates.filter(function (g) { return g.status === "conditional"; }).length,
+      blocked: gates.filter(function (g) { return g.status === "blocked"; }).length,
+      next: (gates.filter(function (g) { return g.status !== "pass"; })[0] || {}).id || null
+    };
+  }
+
+  /* Prototype eligibility is a bounded promise, not "perfect TZ".  It names
+     exactly which top problems, links and requirements are allowed into the
+     free prototype; everything outside the traced subgraph stays out. */
+  function prototypeEligibility(pf, atlas, opts) {
+    opts = opts || {};
+    var rank = PS.Ensemble.rank(pf, { stability: false, metric: opts.metric || "systemic" });
+    var topN = Math.max(1, Number(opts.top || 5));
+    var top = rank.rows.slice(0, topN);
+    var tr = pf.trace || {}, reqs = arr(tr.requirements), comps = arr(tr.components);
+    var checks = [];
+    function check(id, label, ok, detail) { checks.push({ id: id, label: label, ok: !!ok, detail: detail == null ? "" : String(detail) }); }
+    check("PE-01", "топ-" + topN + " проблем имеют MR ≥ 2", top.length > 0 && top.every(function (r) { return ["MR-2", "MR-3"].indexOf(r.mathReadiness) >= 0; }),
+      top.map(function (r) { return r.mathReadiness; }).join(", "));
+    var critical = PS.Ensemble.structure(pf).conflicts.filter(function (c) { return Number(c.weight) >= 0.7 && c.status === "confirmed"; });
+    check("PE-02", "нет неразрешённых критических противоречий", critical.length === 0, critical.length + " конфликт(ов)");
+    check("PE-03", "требования трассируются до экземпляров", reqs.length > 0 && reqs.every(function (r) { return arr(r.problemIds).length > 0; }), reqs.length + " требований");
+    check("PE-04", "у каждого требования есть критерий приёмки", reqs.length > 0 && reqs.every(function (r) { return arr(r.acceptance).length > 0; }), reqs.length + " требований");
+    check("PE-05", "подтверждённые проблемы имеют требование", confirmed(pf).length > 0 && confirmed(pf).every(function (x) {
+      return reqs.some(function (r) { return arr(r.problemIds).indexOf(x.id) >= 0; });
+    }), confirmed(pf).length + " подтверждено");
+    check("PE-06", "компоненты прототипа имеют тест", comps.length > 0 && comps.every(function (c) {
+      return arr(tr.tests).some(function (t) { return arr(t.componentIds).indexOf(c.id) >= 0; });
+    }), comps.length + " компонентов");
+    var eligible = checks.every(function (c) { return c.ok; });
+    return {
+      schema: "u3ve.problem-prototype-eligibility/1.0", gateId: "PROTOTYPE-ELIGIBILITY",
+      eligible: eligible, verdict: eligible ? "eligible" : "not-eligible", checks: checks,
+      topN: topN, portfolioHash: digest(pf),
+      evidenceRefs: (pf.instances || []).filter(function (x) { return x.status === "confirmed"; }).map(function (x) { return x.id; }),
+      signedBy: String(opts.signedBy || ""), at: O.nowIso(opts.clock) || ""
+    };
+  }
+
+  function auditArtifact(pf, atlas, opts) {
+    opts = opts || {};
+    var ready = readiness(pf, atlas, opts);
+    var engineering = runAll(pf, atlas, opts);
+    var eligibility = prototypeEligibility(pf, atlas, opts);
+    return {
+      schema: "u3ve.problem-audit/1.0", gateId: "PORTFOLIO-AUDIT",
+      portfolioHash: digest(pf), atlas: (pf.ontology && pf.ontology.atlasId || "atlas.emd.energy") + "@" + (pf.ontology && pf.ontology.version || ""),
+      checks: eligibility.checks,
+      engineering: engineering.gates.map(function (g) { return { id: g.id, status: g.status, reasons: g.reasons }; }),
+      readiness: ready.gates.map(function (g) { return { id: g.id, status: g.status }; }),
+      evidenceRefs: eligibility.evidenceRefs,
+      verdict: eligibility.eligible && engineering.ok ? "eligible" : "not-eligible",
+      signedBy: String(opts.signedBy || ""), at: O.nowIso(opts.clock) || ""
+    };
+  }
+
   var ORDER = ["G-ATLAS-PORTFOLIO", "G-PORTFOLIO-ENSEMBLE", "G-ENSEMBLE-MATH", "G-MATH-INTEGRATION",
     "G-INTEGRATION-ARCHITECTURE", "G-ARCHITECTURE-SPEC", "G-SPEC-PROTOTYPE"];
 
@@ -224,7 +361,8 @@
   }
 
   PS.Gates = {
-    ORDER: ORDER, traceability: traceability, skeleton: skeleton, runAll: runAll,
+    ORDER: ORDER, readiness: readiness, traceability: traceability, skeleton: skeleton, runAll: runAll,
+    prototypeEligibility: prototypeEligibility, auditArtifact: auditArtifact,
     gatePortfolio: gatePortfolio, gateEnsemble: gateEnsemble, gateMath: gateMath,
     gateIntegration: gateIntegration, gateArchitecture: gateArchitecture,
     gateSpec: gateSpec, gatePrototype: gatePrototype

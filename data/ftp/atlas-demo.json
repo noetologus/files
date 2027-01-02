@@ -1,0 +1,219 @@
+{
+  "schema": "u3ve.ftp-fixture/1.0",
+  "title": "Atlas demo · FTP/1.0 calibration fixture",
+  "note": "Разметка — реконструкция по текстам atlas-portfolio-demo.json, не факты предприятия. expected пересчитывается сертификатом.",
+  "instances": [
+    {
+      "id": "EP-001",
+      "title": "Прогноз нагрузки портфеля из 12 тыс. домохозяйств",
+      "pattern": "FP.FORECAST.POINT",
+      "bind": {
+        "target": "load_series_kW"
+      },
+      "emergence": true,
+      "node_mr": 1,
+      "node_has_inp_out": true,
+      "atoms": {
+        "load_series_kW": true,
+        "history_depth_months": 36,
+        "portfolio_size_n": 12400,
+        "series_aggregate_only": false
+      },
+      "claims": {},
+      "expected": {
+        "status": "UNDERDETERMINED",
+        "missing": 3,
+        "questions": 5,
+        "conditional": 0,
+        "mr": 1,
+        "patterns": [
+          "FP.FORECAST.POINT",
+          "FP.AGGREGATION.CORRELATED"
+        ]
+      }
+    },
+    {
+      "id": "EP-002",
+      "title": "Пропуски и выбросы в телеметрии P1",
+      "pattern": "FP.DATA.QUALITY",
+      "node_mr": 1,
+      "node_has_inp_out": true,
+      "atoms": {
+        "gap_mask": true
+      },
+      "claims": {},
+      "expected": {
+        "status": "UNDERDETERMINED",
+        "missing": 3,
+        "questions": 3,
+        "conditional": 1,
+        "mr": 1,
+        "patterns": [
+          "FP.DATA.QUALITY"
+        ]
+      }
+    },
+    {
+      "id": "EP-003",
+      "title": "Планирование батарей домохозяйств под FCR",
+      "pattern": "FP.STORAGE.SCHEDULE",
+      "node_mr": 1,
+      "node_has_inp_out": true,
+      "atoms": {
+        "capacity_kWh": true,
+        "power_kW": true
+      },
+      "claims": {
+        "authority_missing_within_boundary": false
+      },
+      "expected": {
+        "status": "UNDERDETERMINED",
+        "missing": 7,
+        "questions": 7,
+        "conditional": 1,
+        "mr": 1,
+        "patterns": [
+          "FP.STORAGE.SCHEDULE"
+        ]
+      }
+    },
+    {
+      "id": "EP-004",
+      "title": "Совместимость HEMS с устройствами разных производителей",
+      "pattern": "FP.INTEROP.CONFORMANCE",
+      "node_mr": 1,
+      "node_has_inp_out": true,
+      "atoms": {
+        "protocol_set": true
+      },
+      "claims": {},
+      "expected": {
+        "status": "UNDERDETERMINED",
+        "missing": 3,
+        "questions": 3,
+        "conditional": 1,
+        "mr": 1,
+        "patterns": [
+          "FP.INTEROP.CONFORMANCE"
+        ]
+      }
+    },
+    {
+      "id": "EP-005",
+      "title": "Единый шлюз Modbus / OCPP / MQTT",
+      "pattern": "FP.INTEROP.CONFORMANCE",
+      "node_mr": 1,
+      "node_has_inp_out": true,
+      "atoms": {},
+      "claims": {
+        "test_suite_version_not_in_firmware": false
+      },
+      "expected": {
+        "status": "UNDERDETERMINED",
+        "missing": 4,
+        "questions": 4,
+        "conditional": 0,
+        "mr": 1,
+        "patterns": [
+          "FP.INTEROP.CONFORMANCE"
+        ]
+      }
+    },
+    {
+      "id": "EP-006",
+      "title": "Доступ портфеля к FCR/aFRR",
+      "pattern": "FP.ELIGIBILITY.CHECK",
+      "node_mr": 1,
+      "node_has_inp_out": true,
+      "atoms": {},
+      "claims": {},
+      "expected": {
+        "status": "UNDERDETERMINED",
+        "missing": 5,
+        "questions": 5,
+        "conditional": 1,
+        "mr": 1,
+        "patterns": [
+          "FP.ELIGIBILITY.CHECK"
+        ]
+      }
+    },
+    {
+      "id": "EP-007",
+      "title": "Прогноз цен небаланса для портфеля",
+      "pattern": "FP.FORECAST.POINT",
+      "bind": {
+        "target": "price_series_EUR_MWh"
+      },
+      "node_mr": 1,
+      "node_has_inp_out": true,
+      "atoms": {},
+      "claims": {
+        "uses_season": false
+      },
+      "expected": {
+        "status": "UNDERDETERMINED",
+        "missing": 5,
+        "questions": 5,
+        "conditional": 0,
+        "mr": 1,
+        "patterns": [
+          "FP.FORECAST.POINT"
+        ]
+      }
+    },
+    {
+      "id": "EP-008",
+      "title": "Монетизация гибкости: тариф и выручка",
+      "pattern": "FP.MULTICRITERIA.CHOICE",
+      "node_mr": 1,
+      "node_has_inp_out": true,
+      "atoms": {},
+      "claims": {},
+      "expected": {
+        "status": "UNDERDETERMINED",
+        "missing": 4,
+        "questions": 4,
+        "conditional": 1,
+        "mr": 1,
+        "patterns": [
+          "FP.MULTICRITERIA.CHOICE"
+        ]
+      }
+    },
+    {
+      "id": "EP-009",
+      "title": "Интервалы прогноза для риска небаланса",
+      "pattern": "FP.FORECAST.INTERVAL",
+      "variant": "exchangeable",
+      "node_mr": 1,
+      "node_has_inp_out": true,
+      "atoms": {},
+      "claims": {},
+      "expected": {
+        "status": "UNDERDETERMINED",
+        "missing": 4,
+        "questions": 4,
+        "conditional": 1,
+        "mr": 1,
+        "patterns": [
+          "FP.FORECAST.INTERVAL"
+        ]
+      }
+    },
+    {
+      "id": "EP-010",
+      "title": "Симуляция, цифровые двойники, HIL",
+      "rejected": true,
+      "reason": "R1: METHOD",
+      "expected": {
+        "status": "REJECTED",
+        "missing": 0,
+        "questions": 0,
+        "conditional": 0,
+        "mr": 0,
+        "patterns": []
+      }
+    }
+  ]
+}

@@ -91,6 +91,8 @@ check("graph pagerank is finite", () => graph.nodes.every((id) => isFinite(graph
 check("graph matrix nnz matches edges", () => graph.matrix.nnz === graph.edges.length);
 
 check("causal edges are signed", () => causal.edges.some((e) => e.sign < 0) && causal.edges.some((e) => e.sign > 0));
+check("unknown polarity stays unsigned instead of +1", () => U.MathesisCausal.signOf({ mechanism: "influence", polarity: 0 }) === 0);
+check("negated prose does not invent a positive causal sign", () => U.MathesisCausal.signOf({ mechanism: "influence", polarity: 1, sentence: "A не увеличивает B" }) === 0);
 check("causal loop detector finds a balancing loop", () => U.MathesisCausal.build(onto, graph).counts.loops >= 0 && U.MathesisCausal.build(U.MathesisOntology.build(U.MathesisLexicon.analyze(LOOP)), U.MathesisGraph.build(U.MathesisOntology.build(U.MathesisLexicon.analyze(LOOP)))).counts.loops >= 1);
 check("causal exposes leverage points", () => causal.leverage.length > 0);
 

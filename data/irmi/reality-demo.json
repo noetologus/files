@@ -1,0 +1,5550 @@
+{
+  "schema": "irmi.reality-demo/0.2",
+  "at": "2027-01-02T00:00:00Z",
+  "record": {
+    "schema": "irmi.reality/0.2",
+    "id": "demo.reality.hosting",
+    "title": "Hosting capacity LV feeder",
+    "lang": "ru",
+    "source": {
+      "kind": "manual",
+      "ref": "atlas:demo",
+      "generated": "demo.reality.hosting",
+      "notes": []
+    },
+    "boundary": {
+      "scope": "LV feeder",
+      "within": [],
+      "environment": [],
+      "levels": [
+        "feeder",
+        "substation"
+      ],
+      "spatial": true,
+      "note": ""
+    },
+    "entities": [
+      {
+        "id": "e1",
+        "label": "LV feeder",
+        "kind": "AGENT",
+        "roles": [
+          "system",
+          "party"
+        ],
+        "status": "reported",
+        "src": "atlas:title"
+      },
+      {
+        "id": "e2",
+        "label": "solar feed-in",
+        "kind": "PROCESS",
+        "roles": [
+          "resource"
+        ],
+        "status": "reported",
+        "src": "atlas:tag"
+      },
+      {
+        "id": "e3",
+        "label": "transformer",
+        "kind": "RESOURCE",
+        "roles": [
+          "resource"
+        ],
+        "status": "reported",
+        "src": "atlas:input"
+      }
+    ],
+    "states": [
+      {
+        "id": "s1",
+        "label": "active power",
+        "of": "e1",
+        "variable": "P",
+        "scale": "numeric",
+        "unit": "MW",
+        "value": null,
+        "t": {
+          "kind": "discrete"
+        },
+        "status": "reported",
+        "src": "atlas:math"
+      },
+      {
+        "id": "s2",
+        "label": "voltage",
+        "of": "e1",
+        "variable": "V",
+        "scale": "numeric",
+        "unit": "kV",
+        "value": null,
+        "t": {
+          "kind": "discrete"
+        },
+        "status": "measured",
+        "src": "atlas:series"
+      },
+      {
+        "id": "s3",
+        "label": "thermal loading",
+        "of": "e3",
+        "variable": "T",
+        "scale": "numeric",
+        "unit": "degC",
+        "value": null,
+        "t": {
+          "kind": "discrete"
+        },
+        "status": "reported",
+        "src": "atlas:math"
+      }
+    ],
+    "relations": [
+      {
+        "id": "r1",
+        "kind": "FLOW",
+        "from": "e2",
+        "to": "e1",
+        "sign": 1,
+        "time": "discrete",
+        "status": "reported",
+        "src": "atlas:math",
+        "nonlinear": false
+      },
+      {
+        "id": "r2",
+        "kind": "PART_OF",
+        "from": "e3",
+        "to": "e1",
+        "sign": 0,
+        "time": "none",
+        "status": "reported",
+        "src": "atlas:links",
+        "nonlinear": false
+      }
+    ],
+    "causes": [
+      {
+        "id": "c1",
+        "from": "e2",
+        "to": "s1",
+        "sign": 1,
+        "mechanism": "feed-in",
+        "evidence": "literature",
+        "status": "reported",
+        "src": "atlas:drv",
+        "phrase": "solar feed-in increases active power",
+        "conditions": []
+      },
+      {
+        "id": "c2",
+        "from": "s1",
+        "to": "s2",
+        "sign": -1,
+        "mechanism": "voltage drop",
+        "evidence": "literature",
+        "status": "reported",
+        "src": "atlas:drv",
+        "phrase": "power flow lowers voltage",
+        "conditions": []
+      },
+      {
+        "id": "c3",
+        "from": "s2",
+        "to": "e2",
+        "sign": 0,
+        "mechanism": "protection",
+        "evidence": "hypothesis",
+        "status": "unknown",
+        "src": "atlas:openq",
+        "phrase": "voltage may limit feed-in",
+        "conditions": [
+          "reverse flow"
+        ]
+      }
+    ],
+    "interventions": [
+      {
+        "id": "i1",
+        "what": "increase transformer capacity",
+        "affects": [
+          "s1",
+          "s3"
+        ],
+        "evidence": "intervention",
+        "structural": true,
+        "regime": false,
+        "status": "reported",
+        "src": "atlas:cons"
+      }
+    ],
+    "scenarios": [],
+    "norms": [
+      {
+        "id": "n1",
+        "variable": "s2",
+        "op": "<=",
+        "value": 1.1,
+        "unit": "kV",
+        "deontic": "must",
+        "issuer": "grid code",
+        "status": "reported",
+        "src": "atlas:reg",
+        "critical": true
+      }
+    ],
+    "goals": [
+      {
+        "id": "g1",
+        "phrase": "maximize hosting capacity",
+        "variable": "s1",
+        "direction": "max",
+        "target": null,
+        "horizon": "2030",
+        "stakeholder": "DSO",
+        "status": "reported",
+        "src": "atlas:prob"
+      }
+    ],
+    "time": {
+      "kind": "discrete",
+      "horizon": "2030",
+      "resolution": "",
+      "scales": [],
+      "data_kind": "discrete",
+      "note": "hourly SCADA + formula time"
+    },
+    "epistemics": {
+      "data": [
+        {
+          "id": "d1",
+          "series": "SCADA active power",
+          "coverage": 0.9,
+          "unit": "MW",
+          "status": "measured",
+          "src": "atlas:series"
+        }
+      ],
+      "uncertainty": [
+        "forecast",
+        "parameter"
+      ],
+      "observer": "",
+      "trl": null,
+      "risks": [],
+      "antithesis": []
+    },
+    "contradictions": [],
+    "confirmations": {
+      "assumptions": {},
+      "models": {
+        "built": [],
+        "validated": [],
+        "context": []
+      }
+    },
+    "unknowns": [],
+    "ledger": []
+  },
+  "signature": {
+    "schema": "irmi.signature/0.2",
+    "features": {
+      "objects": {
+        "id": "objects",
+        "present": true,
+        "n": 3,
+        "level": 0.7,
+        "evidence": ""
+      },
+      "agents": {
+        "id": "agents",
+        "present": true,
+        "n": 1,
+        "level": 0.35,
+        "evidence": ""
+      },
+      "parties": {
+        "id": "parties",
+        "present": true,
+        "n": 1,
+        "level": 0.35,
+        "evidence": ""
+      },
+      "resources": {
+        "id": "resources",
+        "present": true,
+        "n": 2,
+        "level": 0.7,
+        "evidence": ""
+      },
+      "terms": {
+        "id": "terms",
+        "present": false,
+        "n": 0,
+        "level": 0,
+        "evidence": ""
+      },
+      "states": {
+        "id": "states",
+        "present": true,
+        "n": 3,
+        "level": 0.8,
+        "evidence": ""
+      },
+      "measures": {
+        "id": "measures",
+        "present": true,
+        "n": 3,
+        "level": 0.8,
+        "evidence": ""
+      },
+      "money": {
+        "id": "money",
+        "present": false,
+        "n": 0,
+        "level": 0,
+        "evidence": ""
+      },
+      "relations": {
+        "id": "relations",
+        "present": true,
+        "n": 2,
+        "level": 0.7,
+        "evidence": ""
+      },
+      "hierarchy": {
+        "id": "hierarchy",
+        "present": true,
+        "n": 1,
+        "level": 0.35,
+        "evidence": ""
+      },
+      "contributions": {
+        "id": "contributions",
+        "present": false,
+        "n": 0,
+        "level": 0,
+        "evidence": ""
+      },
+      "structure_model": {
+        "id": "structure_model",
+        "present": false,
+        "n": 0,
+        "level": 0,
+        "evidence": ""
+      },
+      "multiple_models": {
+        "id": "multiple_models",
+        "present": false,
+        "n": 0,
+        "level": 0,
+        "evidence": ""
+      },
+      "network": {
+        "id": "network",
+        "present": false,
+        "n": 1,
+        "level": 0,
+        "evidence": ""
+      },
+      "transitions": {
+        "id": "transitions",
+        "present": true,
+        "n": 1,
+        "level": 0.8,
+        "evidence": "discrete"
+      },
+      "series": {
+        "id": "series",
+        "present": true,
+        "n": 1,
+        "level": 0.5,
+        "evidence": ""
+      },
+      "events": {
+        "id": "events",
+        "present": false,
+        "n": 0,
+        "level": 0,
+        "evidence": ""
+      },
+      "failures": {
+        "id": "failures",
+        "present": false,
+        "n": 0,
+        "level": 0,
+        "evidence": ""
+      },
+      "requests": {
+        "id": "requests",
+        "present": false,
+        "n": 0,
+        "level": 0,
+        "evidence": ""
+      },
+      "causal_claims": {
+        "id": "causal_claims",
+        "present": true,
+        "n": 3,
+        "level": 0.47,
+        "evidence": ""
+      },
+      "causality": {
+        "id": "causality",
+        "present": true,
+        "n": 2,
+        "level": 0.7,
+        "evidence": ""
+      },
+      "feedback": {
+        "id": "feedback",
+        "present": true,
+        "n": 1,
+        "level": 1,
+        "evidence": "balancing"
+      },
+      "choices": {
+        "id": "choices",
+        "present": true,
+        "n": 1,
+        "level": 0.35,
+        "evidence": ""
+      },
+      "limits": {
+        "id": "limits",
+        "present": true,
+        "n": 1,
+        "level": 0.35,
+        "evidence": ""
+      },
+      "interventions": {
+        "id": "interventions",
+        "present": true,
+        "n": 1,
+        "level": 0.35,
+        "evidence": ""
+      },
+      "norms": {
+        "id": "norms",
+        "present": true,
+        "n": 1,
+        "level": 0.35,
+        "evidence": ""
+      },
+      "objective": {
+        "id": "objective",
+        "present": true,
+        "n": 1,
+        "level": 0.35,
+        "evidence": ""
+      },
+      "evaluator": {
+        "id": "evaluator",
+        "present": true,
+        "n": 1,
+        "level": 0.35,
+        "evidence": ""
+      },
+      "stakes": {
+        "id": "stakes",
+        "present": false,
+        "n": 0,
+        "level": 0,
+        "evidence": ""
+      },
+      "conflicting_norms": {
+        "id": "conflicting_norms",
+        "present": false,
+        "n": 0,
+        "level": 0,
+        "evidence": ""
+      },
+      "interests": {
+        "id": "interests",
+        "present": false,
+        "n": 1,
+        "level": 0.35,
+        "evidence": ""
+      },
+      "problem_statement": {
+        "id": "problem_statement",
+        "present": true,
+        "n": 1,
+        "level": 0.7,
+        "evidence": ""
+      },
+      "data": {
+        "id": "data",
+        "present": true,
+        "n": 1,
+        "level": 0.5,
+        "evidence": ""
+      },
+      "observations": {
+        "id": "observations",
+        "present": true,
+        "n": 1,
+        "level": 0.5,
+        "evidence": ""
+      },
+      "uncertainty": {
+        "id": "uncertainty",
+        "present": true,
+        "n": 2,
+        "level": 1,
+        "evidence": "forecast, parameter"
+      },
+      "levels": {
+        "id": "levels",
+        "present": true,
+        "n": 2,
+        "level": 1,
+        "evidence": "feeder → substation"
+      },
+      "spatial": {
+        "id": "spatial",
+        "present": true,
+        "n": 1,
+        "level": 1,
+        "evidence": ""
+      },
+      "contradictions": {
+        "id": "contradictions",
+        "present": false,
+        "n": 0,
+        "level": 0,
+        "evidence": ""
+      }
+    },
+    "dims": {
+      "D1": 0.7,
+      "D2": 0.8,
+      "D3": 0.47,
+      "D5": 0.47,
+      "D4": 1,
+      "D6": 0.7,
+      "D7": 0.7,
+      "D8": 1,
+      "X1": 1,
+      "X2": 0
+    },
+    "klir": 3,
+    "time": "discrete",
+    "uncertainty": "prob",
+    "loops": {
+      "reinforcing": 0,
+      "balancing": 1,
+      "unsigned": 2
+    }
+  },
+  "diagnostics": [],
+  "ddd": {
+    "schema": "irmi.ddd/0.2",
+    "objects": [
+      {
+        "id": "ddd:trade_off:1",
+        "rule": "DDD-R2",
+        "type": "TRADE_OFF",
+        "name": "Балансирующий цикл",
+        "participants": [
+          "e2",
+          "s1",
+          "s2"
+        ],
+        "status": "detected",
+        "mechanism": "product of signs = -1",
+        "evidence": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "id": "ddd:unsigned_loop:2",
+        "rule": "DDD-R11",
+        "type": "UNSIGNED_LOOP",
+        "name": "Цикл с неизвестными знаками",
+        "participants": [
+          "s1",
+          "s2",
+          "e2"
+        ],
+        "status": "detected",
+        "mechanism": "unknown sign makes the loop unsigned",
+        "evidence": [
+          "c2",
+          "c3"
+        ]
+      },
+      {
+        "id": "ddd:unsigned_loop:3",
+        "rule": "DDD-R11",
+        "type": "UNSIGNED_LOOP",
+        "name": "Цикл с неизвестными знаками",
+        "participants": [
+          "s2",
+          "e2",
+          "s1"
+        ],
+        "status": "detected",
+        "mechanism": "unknown sign makes the loop unsigned",
+        "evidence": [
+          "c3",
+          "c1"
+        ]
+      },
+      {
+        "id": "ddd:threshold:4",
+        "rule": "DDD-R6",
+        "type": "THRESHOLD",
+        "name": "Критическая норма",
+        "participants": [
+          "s2"
+        ],
+        "status": "detected",
+        "mechanism": "critical norm",
+        "evidence": [
+          "n1"
+        ]
+      },
+      {
+        "id": "ddd:threshold:5",
+        "rule": "DDD-R6",
+        "type": "THRESHOLD",
+        "name": "Условная причинная связь",
+        "participants": [
+          "s2",
+          "e2"
+        ],
+        "status": "detected",
+        "mechanism": "conditions: reverse flow",
+        "evidence": [
+          "c3"
+        ]
+      },
+      {
+        "id": "ddd:transformation:6",
+        "rule": "DDD-R8",
+        "type": "TRANSFORMATION",
+        "name": "Структурная перестройка",
+        "participants": [
+          "s1",
+          "s3"
+        ],
+        "status": "detected",
+        "mechanism": "structural intervention",
+        "evidence": [
+          "i1"
+        ]
+      }
+    ],
+    "loops": {
+      "reinforcing": 0,
+      "balancing": 1,
+      "unsigned": 2
+    },
+    "by_type": {
+      "TRADE_OFF": 1,
+      "UNSIGNED_LOOP": 2,
+      "THRESHOLD": 2,
+      "TRANSFORMATION": 1
+    }
+  },
+  "alignment": {
+    "schema": "irmi.alignment/0.2",
+    "maxKlir": 3,
+    "patterns": [
+      {
+        "id": "AGG",
+        "name": "Переход микро→макро",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "A.LA",
+          "M.STAT",
+          "T.DYN"
+        ],
+        "klir_min": 1,
+        "questions": "Что агрегируется? Сохраняются ли законы при агрегации?",
+        "atlas_share": 0.2
+      },
+      {
+        "id": "CAPACITY",
+        "name": "Предел возможности",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "O.LP",
+          "S.TOC",
+          "L.MODAL",
+          "T.CONVEXGEO"
+        ],
+        "klir_min": 1,
+        "questions": "Что ограничивает? На сколько? Какой ресурс связывающий?",
+        "atlas_share": 0
+      },
+      {
+        "id": "CAUSAL",
+        "name": "Причинный вопрос",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "S.CAUSAL",
+          "T.GRAPH",
+          "M.STAT"
+        ],
+        "klir_min": 1,
+        "questions": "Что будет, если вмешаться? Какие конфаундеры возможны? Можно ли экспериментировать?",
+        "atlas_share": 0
+      },
+      {
+        "id": "COMPUTE",
+        "name": "Разрешимость и стоимость вычислений",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "C.COMPLEX",
+          "A.BOOL",
+          "O.MILP"
+        ],
+        "klir_min": 0,
+        "questions": "Каков размер задачи? Известна ли сложность класса?",
+        "atlas_share": 0
+      },
+      {
+        "id": "CONTROL",
+        "name": "Управление с обратной связью",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "S.CTRL",
+          "O.DYNPROG",
+          "S.CYB",
+          "M.RELIAB"
+        ],
+        "klir_min": 2,
+        "questions": "Какие воздействия доступны? Что наблюдаемо? Какие ограничения на управление?",
+        "atlas_share": 2.3
+      },
+      {
+        "id": "DECISION",
+        "name": "Выбор при нескольких исходах",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "O.DECISION",
+          "O.MCDA",
+          "O.MULTI",
+          "S.SSM"
+        ],
+        "klir_min": 1,
+        "questions": "Кто выбирает? По каким критериям? Насколько «злостная» проблема?",
+        "atlas_share": 4.9
+      },
+      {
+        "id": "DYN",
+        "name": "Эволюция состояния во времени",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "T.ODE",
+          "T.DYN",
+          "T.SDE",
+          "S.SD",
+          "C.PETRI",
+          "C.HYBRID"
+        ],
+        "klir_min": 2,
+        "questions": "Что накапливается? Что перетекает? Какова задержка? Дискретно или непрерывно?",
+        "atlas_share": 8
+      },
+      {
+        "id": "FORECAST",
+        "name": "Прогноз ряда",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "M.TIMESEQ",
+          "C.ML",
+          "M.BAYES",
+          "M.PROB"
+        ],
+        "klir_min": 1,
+        "questions": "Каков горизонт? Нужен интервал или точка? Есть ли дрейф?",
+        "atlas_share": 0.5
+      },
+      {
+        "id": "GRAPH",
+        "name": "Структура связей",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "T.GRAPH",
+          "T.HYPER",
+          "T.METRIC"
+        ],
+        "klir_min": 0,
+        "questions": "Что вершины и рёбра? Направлены ли связи?",
+        "atlas_share": 0.1
+      },
+      {
+        "id": "INFO",
+        "name": "Информация и сложность",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "M.INFO",
+          "A.DIM",
+          "C.ML"
+        ],
+        "klir_min": 1,
+        "questions": "Сколько информации нужно? Какова сложность модели?",
+        "atlas_share": 0
+      },
+      {
+        "id": "METRIC",
+        "name": "Определение показателя",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "A.MEASURE",
+          "A.DIM",
+          "T.ANALYSIS",
+          "A.FCA"
+        ],
+        "klir_min": 0,
+        "questions": "Какая шкала? Осмысленна ли операция? Для кого показатель?",
+        "atlas_share": 8.4
+      },
+      {
+        "id": "NORM",
+        "name": "Формализация требований и соответствия",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "L.DEONTIC",
+          "L.FOL",
+          "C.VERIF"
+        ],
+        "klir_min": 0,
+        "questions": "Кто источник нормы? Как проверить соответствие?",
+        "atlas_share": 0
+      },
+      {
+        "id": "OPT",
+        "name": "Выбор лучшего допустимого решения",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "O.LP",
+          "O.MILP",
+          "O.CONVEX",
+          "O.NLP",
+          "O.STOCH",
+          "O.ROBUST",
+          "O.MULTI"
+        ],
+        "klir_min": 1,
+        "questions": "Что можно выбирать? Кто и как оценивает исход? Какие ограничения от физики, какие от норм, какие от ресурсов?",
+        "atlas_share": 28.1
+      },
+      {
+        "id": "PHYS",
+        "name": "Физический закон / баланс / соотношение",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "A.DIM",
+          "T.ODE",
+          "T.PDE",
+          "T.NUME",
+          "A.LA"
+        ],
+        "klir_min": 1,
+        "questions": "В каких единицах величины? Какие законы сохранения действуют?",
+        "atlas_share": 10.1
+      },
+      {
+        "id": "STAB",
+        "name": "Устойчивость и смена режима",
+        "status": "MATCHED",
+        "score": 1,
+        "missing": [],
+        "forbidden_hit": [],
+        "theories": [
+          "T.STAB",
+          "T.DYN",
+          "L.MODAL"
+        ],
+        "klir_min": 2,
+        "questions": "Что является равновесием? При каком параметре меняется режим?",
+        "atlas_share": 8
+      },
+      {
+        "id": "GAME",
+        "name": "Стратегическое взаимодействие",
+        "status": "PARTIAL",
+        "score": 0.67,
+        "missing": [
+          "interests"
+        ],
+        "forbidden_hit": [],
+        "theories": [
+          "O.GAME",
+          "O.MECH",
+          "O.ALLOC"
+        ],
+        "klir_min": 2,
+        "questions": "Кто игроки? Какие стратегии? Что равновесие?",
+        "atlas_share": 0
+      },
+      {
+        "id": "ALLOC",
+        "name": "Распределение ресурсов и затрат",
+        "status": "PARTIAL",
+        "score": 0.5,
+        "missing": [
+          "contributions"
+        ],
+        "forbidden_hit": [],
+        "theories": [
+          "O.ALLOC",
+          "O.MECH",
+          "O.GAME",
+          "O.LP"
+        ],
+        "klir_min": 1,
+        "questions": "Кто участники? Как измерить вклад? Какое понятие справедливости?",
+        "atlas_share": 0.2
+      },
+      {
+        "id": "COMPOSE",
+        "name": "Согласование нескольких моделей",
+        "status": "PARTIAL",
+        "score": 0.5,
+        "missing": [
+          "multiple_models"
+        ],
+        "forbidden_hit": [],
+        "theories": [
+          "A.CAT",
+          "A.DIM",
+          "S.GST",
+          "O.CONVEX"
+        ],
+        "klir_min": 2,
+        "questions": "Общие переменные? Единицы? Временные шаги? Причинные допущения?",
+        "atlas_share": 0
+      },
+      {
+        "id": "ECON",
+        "name": "Экономическая оценка во времени",
+        "status": "PARTIAL",
+        "score": 0.5,
+        "missing": [
+          "money"
+        ],
+        "forbidden_hit": [],
+        "theories": [
+          "T.ANALYSIS",
+          "O.DECISION",
+          "T.STAB"
+        ],
+        "klir_min": 1,
+        "questions": "Какая ставка и почему? Какие потоки учтены, какие пропущены (внешние издержки)?",
+        "atlas_share": 11.2
+      },
+      {
+        "id": "EST",
+        "name": "Оценка скрытого состояния по наблюдениям",
+        "status": "PARTIAL",
+        "score": 0.5,
+        "missing": [
+          "structure_model"
+        ],
+        "forbidden_hit": [],
+        "theories": [
+          "M.BAYES",
+          "M.STAT",
+          "A.LA",
+          "M.TIMESEQ"
+        ],
+        "klir_min": 1,
+        "questions": "Насколько избыточны измерения? Какова погрешность датчиков?",
+        "atlas_share": 5.2
+      },
+      {
+        "id": "IDENT",
+        "name": "Неизвестные параметры по данным вход–выход",
+        "status": "PARTIAL",
+        "score": 0.5,
+        "missing": [
+          "structure_model"
+        ],
+        "forbidden_hit": [],
+        "theories": [
+          "S.IDENT",
+          "M.STAT",
+          "S.CTRL"
+        ],
+        "klir_min": 1,
+        "questions": "Достаточно ли вариативны данные (постоянное возбуждение)? Все ли параметры различимы?",
+        "atlas_share": 0
+      },
+      {
+        "id": "ONTO",
+        "name": "Формализация понятий и непротиворечивость",
+        "status": "PARTIAL",
+        "score": 0.5,
+        "missing": [
+          "terms"
+        ],
+        "forbidden_hit": [],
+        "theories": [
+          "L.ONTO",
+          "L.FOL",
+          "L.TYPE",
+          "A.FCA"
+        ],
+        "klir_min": 0,
+        "questions": "Что есть что? Какие термины двусмысленны?",
+        "atlas_share": 0.8
+      },
+      {
+        "id": "PROCESS",
+        "name": "Параллельность, синхронизация, ресурсы",
+        "status": "PARTIAL",
+        "score": 0.5,
+        "missing": [
+          "events"
+        ],
+        "forbidden_hit": [],
+        "theories": [
+          "C.PETRI",
+          "C.AUTO",
+          "C.HYBRID",
+          "C.VERIF"
+        ],
+        "klir_min": 1,
+        "questions": "Что может происходить одновременно? Что синхронизирует?",
+        "atlas_share": 0
+      },
+      {
+        "id": "QUEUE",
+        "name": "Ожидание и загрузка",
+        "status": "PARTIAL",
+        "score": 0.5,
+        "missing": [
+          "requests"
+        ],
+        "forbidden_hit": [],
+        "theories": [
+          "M.QUEUE",
+          "C.SIM"
+        ],
+        "klir_min": 2,
+        "questions": "Как распределены интервалы заявок и обслуживание?",
+        "atlas_share": 2.1
+      },
+      {
+        "id": "RELIAB",
+        "name": "Отказы и надёжность",
+        "status": "PARTIAL",
+        "score": 0.5,
+        "missing": [
+          "failures"
+        ],
+        "forbidden_hit": [],
+        "theories": [
+          "M.RELIAB",
+          "M.POINT",
+          "T.GRAPH",
+          "M.QUEUE"
+        ],
+        "klir_min": 2,
+        "questions": "Каковы интенсивности? Есть ли общие причины? Какова структура резерва?",
+        "atlas_share": 5.2
+      },
+      {
+        "id": "RISK",
+        "name": "Решение при неопределённости с потерями",
+        "status": "PARTIAL",
+        "score": 0.5,
+        "missing": [
+          "stakes"
+        ],
+        "forbidden_hit": [],
+        "theories": [
+          "M.PROB",
+          "M.RISK",
+          "O.STOCH",
+          "O.ROBUST",
+          "O.DECISION"
+        ],
+        "klir_min": 1,
+        "questions": "Какого вида неопределённость? Где хвосты? Какая мера риска?",
+        "atlas_share": 8.1
+      },
+      {
+        "id": "CONFLICT",
+        "name": "Несовместные требования",
+        "status": "PARTIAL",
+        "score": 0,
+        "missing": [
+          "conflicting_norms"
+        ],
+        "forbidden_hit": [],
+        "theories": [
+          "O.LP",
+          "O.MULTI",
+          "S.TRIZ",
+          "O.SOCIAL"
+        ],
+        "klir_min": 1,
+        "questions": "Что с чем конфликтует? При каких ресурсах? Проверена ли допустимость?",
+        "atlas_share": 4.9
+      }
+    ],
+    "theories": [
+      {
+        "id": "A.DIM",
+        "name": "Анализ размерностей (Π-теорема Бакингема)",
+        "pattern": "PHYS",
+        "families": "A",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D2"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 1,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Величины имеют размерности",
+        "limitations": "Не ловит безразмерные ошибки",
+        "answers": "Проверить однородность формул и сократить число переменных",
+        "composable_with": [
+          "A.MEASURE",
+          "T.ANALYSIS"
+        ]
+      },
+      {
+        "id": "A.MEASURE",
+        "name": "Теория измерений (типы шкал)",
+        "pattern": "METRIC",
+        "families": "A",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D2"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 1,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Тип шкалы известен",
+        "limitations": "Не определяет, какая шкала уместна",
+        "answers": "Проверить осмысленность операций над величинами",
+        "composable_with": [
+          "A.DIM",
+          "M.STAT"
+        ]
+      },
+      {
+        "id": "M.TIMESEQ",
+        "name": "Анализ временных рядов (ARIMA, state-space)",
+        "pattern": "FORECAST",
+        "families": "AMT",
+        "time": "discrete",
+        "uncertainty": "prob",
+        "klir_min": 1,
+        "requires": [
+          "D4",
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 1,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "time classes match"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Стационарность или явное тренды",
+        "limitations": "Разрушение структуры",
+        "answers": "Прогноз по истории",
+        "composable_with": [
+          "M.STAT",
+          "O.DYNPROG"
+        ]
+      },
+      {
+        "id": "O.DYNPROG",
+        "name": "Динамическое программирование и оптимальное управление",
+        "pattern": "CONTROL",
+        "families": "AOT",
+        "time": "discrete",
+        "uncertainty": "det",
+        "klir_min": 2,
+        "requires": [
+          "D4",
+          "D6",
+          "D7"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.96,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.99,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "time classes match"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Задана динамика и критерий",
+        "limitations": "Проклятие размерности",
+        "answers": "Оптимальные траектории: принцип Беллмана, Понтрягин, HJB",
+        "composable_with": [
+          "S.CTRL",
+          "O.CONVEX"
+        ]
+      },
+      {
+        "id": "O.MILP",
+        "name": "Смешанно-целочисленное программирование",
+        "pattern": "OPT",
+        "families": "AOC",
+        "time": "discrete",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D2",
+          "D6",
+          "D7"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.96,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.99,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "time classes match"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          },
+          {
+            "id": "H6",
+            "name": "unknown evaluator",
+            "ok": true,
+            "detail": "goal has a stakeholder"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Линейность при целых переменных",
+        "limitations": "NP-трудно; размеры ограничены",
+        "answers": "Решения с включением/отключением, расписания, состав агрегатов",
+        "composable_with": [
+          "O.LP",
+          "C.COMPLEX"
+        ]
+      },
+      {
+        "id": "S.CTRL",
+        "name": "Теория управления (управляемость, наблюдаемость, LQG, MPC)",
+        "pattern": "CONTROL",
+        "families": "AOT",
+        "time": "discrete",
+        "uncertainty": "det",
+        "klir_min": 2,
+        "requires": [
+          "D4",
+          "D6",
+          "D7",
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.99,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "time classes match"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Задана модель объекта",
+        "limitations": "Модельные ошибки",
+        "answers": "Достижимы ли цели воздействием; видно ли состояние",
+        "composable_with": [
+          "O.DYNPROG",
+          "S.IDENT"
+        ]
+      },
+      {
+        "id": "S.CYB",
+        "name": "Кибернетика (Эшби): необходимое разнообразие",
+        "pattern": "CONTROL",
+        "families": "AM",
+        "time": "discrete",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D6",
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.99,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "time classes match"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Регулятор и возмущения определены",
+        "limitations": "Разнообразие трудно измерить",
+        "answers": "Достаточно ли богат набор воздействий для компенсации возмущений",
+        "composable_with": [
+          "S.CTRL",
+          "M.INFO"
+        ]
+      },
+      {
+        "id": "S.SSM",
+        "name": "Мягкие системы (CATWOE), фреймы Джексона, «злостные» проблемы",
+        "pattern": "DECISION",
+        "families": "L",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D7",
+          "X1"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.99,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          },
+          {
+            "id": "H6",
+            "name": "unknown evaluator",
+            "ok": true,
+            "detail": "goal has a stakeholder"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Участники интервьюированы",
+        "limitations": "Интерпретативность",
+        "answers": "Чья проблема; какие домены надёжны для машины; что неформализуемо",
+        "composable_with": [
+          "O.SOCIAL",
+          "L.DEONTIC"
+        ]
+      },
+      {
+        "id": "C.COMPLEX",
+        "name": "Теория вычислимости и сложности",
+        "pattern": "COMPUTE",
+        "families": "C",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D6"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.93,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.98,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Формальная постановка",
+        "limitations": "Асимптотика",
+        "answers": "Разрешимость и стоимость вычислений задачи",
+        "composable_with": [
+          "O.MILP",
+          "A.BOOL"
+        ]
+      },
+      {
+        "id": "L.DEONTIC",
+        "name": "Деонтическая логика (нормы)",
+        "pattern": "NORM",
+        "families": "L",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D7"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.93,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.98,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Источник нормы указан",
+        "limitations": "Парадоксы деонтической логики; нет количеств",
+        "answers": "Формализовать «должно», «запрещено», «разрешено» и конфликты норм",
+        "composable_with": [
+          "L.FOL",
+          "O.MULTI"
+        ]
+      },
+      {
+        "id": "L.MODAL",
+        "name": "Модальная логика (возможность, необходимость)",
+        "pattern": "CAPACITY",
+        "families": "L",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D6"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.93,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.98,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Задано отношение достижимости",
+        "limitations": "Семантика достижимости должна быть обоснована",
+        "answers": "Выразить, что возможно и необходимо; контрфакты",
+        "composable_with": [
+          "O.DYNPROG",
+          "S.CTRL"
+        ]
+      },
+      {
+        "id": "O.SOCIAL",
+        "name": "Теория социального выбора (Эрроу)",
+        "pattern": "DECISION",
+        "families": "O",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D7"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.93,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.98,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          },
+          {
+            "id": "H6",
+            "name": "unknown evaluator",
+            "ok": true,
+            "detail": "goal has a stakeholder"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Несколько оценивателей",
+        "limitations": "Теоремы невозможности",
+        "answers": "Согласование нескольких оценивателей; пределы агрегации предпочтений",
+        "composable_with": [
+          "O.MULTI",
+          "O.DECISION"
+        ]
+      },
+      {
+        "id": "C.ML",
+        "name": "Машинное обучение как теория приближений",
+        "pattern": "FORECAST",
+        "families": "AMT",
+        "time": "static",
+        "uncertainty": "prob",
+        "klir_min": 1,
+        "requires": [
+          "D8",
+          "D2"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.94,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Данные представительны; есть метрика",
+        "limitations": "Не даёт причинности и объяснений сам по себе",
+        "answers": "Аппроксимация неизвестных зависимостей по данным",
+        "composable_with": [
+          "M.STAT",
+          "M.INFO"
+        ]
+      },
+      {
+        "id": "M.INFO",
+        "name": "Теория информации (Шеннон, KL, MDL)",
+        "pattern": "INFO",
+        "families": "M",
+        "time": "static",
+        "uncertainty": "prob",
+        "klir_min": 1,
+        "requires": [
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.94,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Задано распределение",
+        "limitations": "Не про смысл",
+        "answers": "Сколько информации несут данные; сложность модели; сжатие",
+        "composable_with": [
+          "M.PROB",
+          "C.ML"
+        ]
+      },
+      {
+        "id": "T.ANALYSIS",
+        "name": "Математический анализ и приближения",
+        "pattern": "METRIC",
+        "families": "T",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D2"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.94,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Сходимость",
+        "limitations": "—",
+        "answers": "Пределы, ряды, аппроксимация, чувствительность",
+        "composable_with": [
+          "A.DIM",
+          "T.ODE"
+        ]
+      },
+      {
+        "id": "T.METRIC",
+        "name": "Метрические и топологические пространства",
+        "pattern": "METRIC",
+        "families": "T",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D3",
+          "D2"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.81,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.94,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Задана метрика или топология",
+        "limitations": "—",
+        "answers": "Связность, непрерывность, близость, компактность",
+        "composable_with": [
+          "T.GRAPH",
+          "A.LA"
+        ]
+      },
+      {
+        "id": "T.NUME",
+        "name": "Численные методы (Ньютон, МКЭ, Монте-Карло)",
+        "pattern": "PHYS",
+        "families": "ACT",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D2",
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.94,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Сходимость схемы",
+        "limitations": "Ошибки дискретизации",
+        "answers": "Численно решить уравнения модели",
+        "composable_with": [
+          "T.ODE",
+          "M.PROB"
+        ]
+      },
+      {
+        "id": "A.ALG",
+        "name": "Универсальная алгебра: группы, кольца, решётки",
+        "pattern": "PHYS",
+        "families": "A",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D1",
+          "D3"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.78,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.93,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Операции и законы заданы",
+        "limitations": "Абстрактна",
+        "answers": "Композиция и преобразования с законами",
+        "composable_with": [
+          "A.LA",
+          "O.ORDER"
+        ]
+      },
+      {
+        "id": "A.SET",
+        "name": "Теория множеств и отношений",
+        "pattern": "METRIC",
+        "families": "A",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D1",
+          "D3"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.78,
+          "struct": 1,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.93,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Нет",
+        "limitations": "Бессодержательна без структуры",
+        "answers": "Области, классы, выборки, отношения как множества кортежей",
+        "composable_with": [
+          "L.FOL",
+          "T.GRAPH"
+        ]
+      },
+      {
+        "id": "C.SIM",
+        "name": "Имитационное моделирование (DES, системная динамика)",
+        "pattern": "DYN",
+        "families": "ACT",
+        "time": "hybrid",
+        "uncertainty": "prob",
+        "klir_min": 1,
+        "requires": [
+          "D1",
+          "D4",
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.98,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.93,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Модель взаимодействий задана",
+        "limitations": "Стоимость; достоверность калибровки",
+        "answers": "Что будет при сложных взаимодействиях без аналитики",
+        "composable_with": [
+          "M.QUEUE",
+          "S.SD"
+        ]
+      },
+      {
+        "id": "O.CONVEX",
+        "name": "Выпуклая оптимизация (KKT)",
+        "pattern": "OPT",
+        "families": "AOT",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D2",
+          "D6",
+          "D7"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.96,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.93,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          },
+          {
+            "id": "H6",
+            "name": "unknown evaluator",
+            "ok": true,
+            "detail": "goal has a stakeholder"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Выпуклость",
+        "limitations": "Требует проверки выпуклости",
+        "answers": "Глобальный оптимум и условия оптимальности",
+        "composable_with": [
+          "O.NLP",
+          "A.LA"
+        ]
+      },
+      {
+        "id": "O.DECISION",
+        "name": "Теория статистических решений и полезность",
+        "pattern": "DECISION",
+        "families": "MO",
+        "time": "static",
+        "uncertainty": "prob",
+        "klir_min": 2,
+        "requires": [
+          "D7",
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.93,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          },
+          {
+            "id": "H6",
+            "name": "unknown evaluator",
+            "ok": true,
+            "detail": "goal has a stakeholder"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Задана полезность оценивателя",
+        "limitations": "Парадоксы полезности",
+        "answers": "Выбор при неопределённости; ценность информации",
+        "composable_with": [
+          "M.BAYES",
+          "O.STOCH"
+        ]
+      },
+      {
+        "id": "O.LP",
+        "name": "Линейное программирование и двойственность",
+        "pattern": "OPT",
+        "families": "AO",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D2",
+          "D6",
+          "D7"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.96,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.93,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          },
+          {
+            "id": "H6",
+            "name": "unknown evaluator",
+            "ok": true,
+            "detail": "goal has a stakeholder"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Линейность; непрерывные переменные",
+        "limitations": "Целочисленность и нелинейность вне области",
+        "answers": "Что допустимо и оптимально; теневые цены ограничений",
+        "composable_with": [
+          "A.LA",
+          "O.MILP",
+          "O.STOCH"
+        ]
+      },
+      {
+        "id": "O.MCDA",
+        "name": "Многокритериальный анализ (AHP, TOPSIS, MAUT)",
+        "pattern": "DECISION",
+        "families": "O",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D2",
+          "D7"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.93,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          },
+          {
+            "id": "H6",
+            "name": "unknown evaluator",
+            "ok": true,
+            "detail": "goal has a stakeholder"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Критерии сравнимы",
+        "limitations": "Веса субъективны; компенсаторность",
+        "answers": "Ранжирование альтернатив по взвешенным критериям",
+        "composable_with": [
+          "O.MULTI",
+          "A.MEASURE"
+        ]
+      },
+      {
+        "id": "O.MULTI",
+        "name": "Многокритериальная оптимизация и Парето-фронт",
+        "pattern": "DECISION",
+        "families": "AO",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D7",
+          "D2"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.93,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          },
+          {
+            "id": "H6",
+            "name": "unknown evaluator",
+            "ok": true,
+            "detail": "goal has a stakeholder"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Заданы критерии и их шкалы",
+        "limitations": "Не выбирает за оценивателя",
+        "answers": "Компромиссы между критериями; ДДД: trade-off",
+        "composable_with": [
+          "O.CONVEX",
+          "O.MCDA",
+          "S.TRIZ"
+        ]
+      },
+      {
+        "id": "O.NLP",
+        "name": "Нелинейное программирование",
+        "pattern": "PHYS",
+        "families": "AT",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D2",
+          "D6"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.93,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Дифференцируемость",
+        "limitations": "Локальность; чувствительность к старту",
+        "answers": "Локальные оптимумы нелинейных задач (OPF)",
+        "composable_with": [
+          "O.CONVEX",
+          "T.NUME"
+        ]
+      },
+      {
+        "id": "T.DIFFGEO",
+        "name": "Дифференциальная геометрия (многообразия)",
+        "pattern": "PHYS",
+        "families": "AT",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 2,
+        "requires": [
+          "D2",
+          "D6"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.93,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Гладкость",
+        "limitations": "Требует дифференцируемой структуры",
+        "answers": "Ограничения как многообразия; локальные координаты состояний",
+        "composable_with": [
+          "T.ODE",
+          "A.LA"
+        ]
+      },
+      {
+        "id": "T.CONVEXGEO",
+        "name": "Выпуклая геометрия и многогранники",
+        "pattern": "OPT",
+        "families": "AT",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D6"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.93,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.92,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          },
+          {
+            "id": "H6",
+            "name": "unknown evaluator",
+            "ok": true,
+            "detail": "goal has a stakeholder"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Выпуклость",
+        "limitations": "—",
+        "answers": "Допустимые множества и их вершины; геометрия ЛП",
+        "composable_with": [
+          "O.LP",
+          "O.CONVEX"
+        ]
+      },
+      {
+        "id": "S.CAUSAL",
+        "name": "Причинный вывод (SCM, do-исчисление, DAG)",
+        "pattern": "CAUSAL",
+        "families": "AM",
+        "time": "static",
+        "uncertainty": "prob",
+        "klir_min": 1,
+        "requires": [
+          "D5",
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.81,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.88,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H2",
+            "name": "causal question without do-semantics",
+            "ok": true,
+            "detail": "intervention evidence exists"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Допущения идентификации (нет скрытых конфаундеров)",
+        "limitations": "Допущения непроверяемы по данным полностью",
+        "answers": "Что будет при вмешательстве; какие эффекты причинны",
+        "composable_with": [
+          "T.GRAPH",
+          "M.STAT",
+          "O.DECISION"
+        ]
+      },
+      {
+        "id": "S.TOC",
+        "name": "Теория ограничений; сетевые потоки (макс-поток/мин-сечение)",
+        "pattern": "OPT",
+        "families": "AO",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D6",
+          "D3"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.78,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.87,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          },
+          {
+            "id": "H6",
+            "name": "unknown evaluator",
+            "ok": true,
+            "detail": "goal has a stakeholder"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Задана сеть и пропускные способности",
+        "limitations": "Статичность",
+        "answers": "Где узкое место; сертификат связывающего ограничения",
+        "composable_with": [
+          "O.LP",
+          "T.GRAPH"
+        ]
+      },
+      {
+        "id": "T.GRAPH",
+        "name": "Теория графов и сетей",
+        "pattern": "GRAPH",
+        "families": "AT",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D3"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.63,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.83,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Заданы вершины и рёбра",
+        "limitations": "Не доказывает причинность",
+        "answers": "Структура связей, пути, кластеры, центральность, связность",
+        "composable_with": [
+          "T.HYPER",
+          "S.TOC",
+          "M.PROB"
+        ]
+      },
+      {
+        "id": "T.HYPER",
+        "name": "Гиперграфы, симплициальные комплексы, матроиды",
+        "pattern": "GRAPH",
+        "families": "AT",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D3"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.63,
+          "struct": 1,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.83,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "STRUCTURALLY_MATCHED",
+        "rank": 1,
+        "assumptions": "Заданы гиперребра/множества",
+        "limitations": "Сложность визуализации",
+        "answers": "Отношения многих участников; независимость и избыточность (ранг измерений)",
+        "composable_with": [
+          "T.GRAPH",
+          "A.LA"
+        ]
+      },
+      {
+        "id": "A.FCA",
+        "name": "Формальный концептуальный анализ",
+        "pattern": "ONTO",
+        "families": "A",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D1",
+          "D2"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.87,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Есть бинарная таблица",
+        "limitations": "Комбинаторный рост",
+        "answers": "Построить решётку понятий из таблицы объекты×признаки; проверить избыточность категорий",
+        "composable_with": [
+          "A.ALG",
+          "L.ONTO"
+        ]
+      },
+      {
+        "id": "C.AUTO",
+        "name": "Теория автоматов и формальных языков",
+        "pattern": "PROCESS",
+        "families": "AC",
+        "time": "discrete",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D4",
+          "D1"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.87,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "time classes match"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Конечное число состояний",
+        "limitations": "Не непрерывно",
+        "answers": "Допустимые последовательности событий, протоколы",
+        "composable_with": [
+          "L.TEMPORAL",
+          "C.HYBRID"
+        ]
+      },
+      {
+        "id": "C.PETRI",
+        "name": "Сети Петри",
+        "pattern": "PROCESS",
+        "families": "AC",
+        "time": "discrete",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D1",
+          "D4",
+          "D2"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.98,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.87,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "time classes match"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Заданы переходы и условия срабатывания",
+        "limitations": "Взрыв состояний",
+        "answers": "Параллельность, синхронизация, ресурсы, взаимные блокировки",
+        "composable_with": [
+          "C.AUTO",
+          "C.SIM"
+        ]
+      },
+      {
+        "id": "L.EPISTEMIC",
+        "name": "Эпистемическая логика (знание)",
+        "pattern": "EST",
+        "families": "L",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.87,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          },
+          {
+            "id": "H5",
+            "name": "identifiability",
+            "ok": null,
+            "detail": "checked by the synthesis kernel (Jacobian rank), not by this layer"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Агенты знания идентифицированы",
+        "limitations": "Не измеряет степень уверенности",
+        "answers": "Выразить, кто что знает и что лишь предполагается",
+        "composable_with": [
+          "M.BAYES"
+        ]
+      },
+      {
+        "id": "L.TEMPORAL",
+        "name": "Временные логики LTL/CTL/STL и алгебра интервалов Аллена",
+        "pattern": "PROCESS",
+        "families": "L",
+        "time": "discrete",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D4"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.87,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "time classes match"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Дискретное или интервальное время",
+        "limitations": "Не даёт количественных величин",
+        "answers": "Проверить временные свойства: всегда, в конце, до, во время",
+        "composable_with": [
+          "C.AUTO",
+          "C.HYBRID"
+        ]
+      },
+      {
+        "id": "S.GST",
+        "name": "Общая теория систем; CESM; Месарович–Такахара; Клир",
+        "pattern": "ONTO",
+        "families": "L",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "X1",
+          "D1"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.87,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Система выделена",
+        "limitations": "Концептуальность",
+        "answers": "Определить систему, среду, структуру, механизм; уровень знания",
+        "composable_with": [
+          "L.ONTO",
+          "S.CYB"
+        ]
+      },
+      {
+        "id": "S.IDENT",
+        "name": "Идентификация систем и обратные задачи",
+        "pattern": "IDENT",
+        "families": "AMT",
+        "time": "discrete",
+        "uncertainty": "prob",
+        "klir_min": 1,
+        "requires": [
+          "D8",
+          "D2"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.87,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "time classes match"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          },
+          {
+            "id": "H5",
+            "name": "identifiability",
+            "ok": null,
+            "detail": "checked by the synthesis kernel (Jacobian rank), not by this layer"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Данные информативны (постоянное возбуждение)",
+        "limitations": "Неидентифицируемость",
+        "answers": "Найти параметры/структуру по данным вход–выход",
+        "composable_with": [
+          "M.STAT",
+          "S.CTRL"
+        ]
+      },
+      {
+        "id": "C.VERIF",
+        "name": "Формальная верификация (model checking)",
+        "pattern": "PROCESS",
+        "families": "LC",
+        "time": "discrete",
+        "uncertainty": "det",
+        "klir_min": 2,
+        "requires": [
+          "D4",
+          "D6",
+          "D7"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.96,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.86,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "time classes match"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Конечная модель",
+        "limitations": "Взрыв состояний",
+        "answers": "Доказать свойства дискретной модели",
+        "composable_with": [
+          "L.TEMPORAL",
+          "C.AUTO"
+        ]
+      },
+      {
+        "id": "O.STOCH",
+        "name": "Стохастическое программирование",
+        "pattern": "RISK",
+        "families": "AOM",
+        "time": "discrete",
+        "uncertainty": "prob",
+        "klir_min": 2,
+        "requires": [
+          "D8",
+          "D6",
+          "D7"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.96,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.86,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "time classes match"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Распределение известно или есть сценарии",
+        "limitations": "Ошибки спецификации распределения",
+        "answers": "Решения при известных распределениях (сценарии)",
+        "composable_with": [
+          "O.LP",
+          "M.PROB"
+        ]
+      },
+      {
+        "id": "A.BOOL",
+        "name": "Булева алгебра и логика ограничений (SAT/CSP)",
+        "pattern": "PROCESS",
+        "families": "A",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D6",
+          "D7"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.93,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.85,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Конечное множество вариантов",
+        "limitations": "Экспоненциальная сложность",
+        "answers": "Выполнимость логических условий, расписание, конфигурация",
+        "composable_with": [
+          "O.MILP",
+          "C.VERIF"
+        ]
+      },
+      {
+        "id": "L.TYPE",
+        "name": "Теория типов (зависимые типы)",
+        "pattern": "ONTO",
+        "families": "L",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D1"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.93,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.85,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "У каждого терма есть тип",
+        "limitations": "Не говорит, какой тип правильный в мире",
+        "answers": "Предотвратить категориальные ошибки в описании проблемы",
+        "composable_with": [
+          "L.FOL",
+          "L.ONTO"
+        ]
+      },
+      {
+        "id": "O.GAME",
+        "name": "Теория игр (Нэш, Штакельберг)",
+        "pattern": "GAME",
+        "families": "AO",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 2,
+        "requires": [
+          "D1",
+          "D7",
+          "D6"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.93,
+          "struct": 0.67,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.84,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          },
+          {
+            "id": "H6",
+            "name": "unknown evaluator",
+            "ok": true,
+            "detail": "goal has a stakeholder"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Рациональные игроки; заданы стратегии",
+        "limitations": "Предположения рациональности",
+        "answers": "Равновесия при взаимодействии нескольких решений",
+        "composable_with": [
+          "O.CONVEX",
+          "O.MECH"
+        ]
+      },
+      {
+        "id": "O.MECH",
+        "name": "Дизайн механизмов и аукционы",
+        "pattern": "GAME",
+        "families": "AO",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 2,
+        "requires": [
+          "D7",
+          "D1"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.93,
+          "struct": 0.67,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.84,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          },
+          {
+            "id": "H6",
+            "name": "unknown evaluator",
+            "ok": true,
+            "detail": "goal has a stakeholder"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Заданы функции выигрышей",
+        "limitations": "Уязвим к стратегическому поведению",
+        "answers": "Правила рынка, дающие нужные стимулы",
+        "composable_with": [
+          "O.GAME",
+          "O.DECISION"
+        ]
+      },
+      {
+        "id": "A.LA",
+        "name": "Линейная алгебра и функциональный анализ",
+        "pattern": "EST",
+        "families": "A",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D2"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 0.5,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.82,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          },
+          {
+            "id": "H5",
+            "name": "identifiability",
+            "ok": null,
+            "detail": "checked by the synthesis kernel (Jacobian rank), not by this layer"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Линейность или линеаризация допустима",
+        "limitations": "Нелинейность теряется при линеаризации",
+        "answers": "Операторы, спектры, чувствительность, решение систем",
+        "composable_with": [
+          "T.ODE",
+          "O.LP"
+        ]
+      },
+      {
+        "id": "M.BAYES",
+        "name": "Байесовский вывод",
+        "pattern": "EST",
+        "families": "M",
+        "time": "static",
+        "uncertainty": "prob",
+        "klir_min": 1,
+        "requires": [
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 0.5,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.82,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          },
+          {
+            "id": "H5",
+            "name": "identifiability",
+            "ok": null,
+            "detail": "checked by the synthesis kernel (Jacobian rank), not by this layer"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Априорные распределения",
+        "limitations": "Чувствительность к априору",
+        "answers": "Пересчитывать уверенность по данным; включать априорные знания",
+        "composable_with": [
+          "M.STAT",
+          "L.EPISTEMIC"
+        ]
+      },
+      {
+        "id": "M.EVT",
+        "name": "Теория экстремальных значений",
+        "pattern": "RISK",
+        "families": "M",
+        "time": "static",
+        "uncertainty": "prob",
+        "klir_min": 2,
+        "requires": [
+          "D8",
+          "D4"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 0.5,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.82,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Стационарность хвостов",
+        "limitations": "Мало данных о хвостах",
+        "answers": "Хвосты: редкие катастрофические события",
+        "composable_with": [
+          "M.RISK",
+          "M.PROB"
+        ]
+      },
+      {
+        "id": "M.STAT",
+        "name": "Математическая статистика (оценки, тесты, CRLB)",
+        "pattern": "EST",
+        "families": "M",
+        "time": "static",
+        "uncertainty": "prob",
+        "klir_min": 1,
+        "requires": [
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 0.5,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.82,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          },
+          {
+            "id": "H5",
+            "name": "identifiability",
+            "ok": null,
+            "detail": "checked by the synthesis kernel (Jacobian rank), not by this layer"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Модель данных",
+        "limitations": "Модель может быть неверна",
+        "answers": "Что можно сказать по данным и с какой точностью (предел)",
+        "composable_with": [
+          "M.BAYES",
+          "S.IDENT"
+        ]
+      },
+      {
+        "id": "S.PHILSC",
+        "name": "Философия науки: объяснение, идеализация, модели-посредники",
+        "pattern": "ONTO",
+        "families": "L",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D8",
+          "D5"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.81,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.82,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "—",
+        "limitations": "Не алгоритмична",
+        "answers": "Что считается объяснением; где границы применимости модели",
+        "composable_with": [
+          "L.ONTO",
+          "M.STAT"
+        ]
+      },
+      {
+        "id": "C.HYBRID",
+        "name": "Гибридные и событийно-управляемые системы",
+        "pattern": "PROCESS",
+        "families": "ACT",
+        "time": "hybrid",
+        "uncertainty": "det",
+        "klir_min": 2,
+        "requires": [
+          "D4",
+          "D1"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 0.5,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.81,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Заданы режимы и условия переключения",
+        "limitations": "Сложность анализа",
+        "answers": "Смена непрерывной динамики дискретными событиями (ДДД: переходы)",
+        "composable_with": [
+          "T.ODE",
+          "C.AUTO",
+          "L.TEMPORAL"
+        ]
+      },
+      {
+        "id": "L.FOL",
+        "name": "Логика первого порядка и дескрипционные логики (OWL 2)",
+        "pattern": "ONTO",
+        "families": "L",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D1",
+          "D3"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.78,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.81,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Смысл терминов зафиксирован (онтология)",
+        "limitations": "Не даёт чисел и причин; открытый мир vs закрытый мир",
+        "answers": "Формализовать утверждения и проверить непротиворечивость",
+        "composable_with": [
+          "L.ONTO",
+          "L.DEONTIC"
+        ]
+      },
+      {
+        "id": "L.ONTO",
+        "name": "Онтологии верхнего уровня: BFO, DOLCE, UFO, мереология",
+        "pattern": "ONTO",
+        "families": "L",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D1",
+          "D3"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.78,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.81,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Принята одна верхняя онтология",
+        "limitations": "Требует обучения; споры о границах категорий",
+        "answers": "Дать дисциплину сущностей: константы/оккуренты, диспозиции, части",
+        "composable_with": [
+          "L.FOL",
+          "A.FCA"
+        ]
+      },
+      {
+        "id": "M.RISK",
+        "name": "Меры риска (VaR, CVaR), робастная статистика",
+        "pattern": "RISK",
+        "families": "MO",
+        "time": "static",
+        "uncertainty": "prob",
+        "klir_min": 1,
+        "requires": [
+          "D8",
+          "D7"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 0.5,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.81,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Задана мера",
+        "limitations": "Не покрывает неизвестные риски",
+        "answers": "Квантифицировать потери и устойчивость к выбросам",
+        "composable_with": [
+          "O.STOCH",
+          "M.EVT"
+        ]
+      },
+      {
+        "id": "M.FUZZY",
+        "name": "Нечёткие множества, возможности, Демпстер–Шейфер",
+        "pattern": "EST",
+        "families": "M",
+        "time": "static",
+        "uncertainty": "poss",
+        "klir_min": 0,
+        "requires": [
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 0.5,
+          "time": 0.6,
+          "unc": 0.75,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.79,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          },
+          {
+            "id": "H5",
+            "name": "identifiability",
+            "ok": null,
+            "detail": "checked by the synthesis kernel (Jacobian rank), not by this layer"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Функции принадлежности заданы",
+        "limitations": "Субъективность принадлежностей",
+        "answers": "Работать с размытыми и неполными качественными суждениями",
+        "composable_with": [
+          "M.PROB",
+          "O.ROBUST"
+        ]
+      },
+      {
+        "id": "O.ALLOC",
+        "name": "Паросочетания, распределение, Шепли, ядро",
+        "pattern": "ALLOC",
+        "families": "AOC",
+        "time": "static",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D1",
+          "D7"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.93,
+          "struct": 0.5,
+          "time": 0.6,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.79,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          },
+          {
+            "id": "H6",
+            "name": "unknown evaluator",
+            "ok": true,
+            "detail": "goal has a stakeholder"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Заданы коалиции и вклады",
+        "limitations": "Вычислительная сложность",
+        "answers": "Справедливое распределение затрат и выгод",
+        "composable_with": [
+          "O.LP",
+          "O.GAME"
+        ]
+      },
+      {
+        "id": "O.ROBUST",
+        "name": "Робастная оптимизация и интервальный анализ",
+        "pattern": "RISK",
+        "families": "AO",
+        "time": "static",
+        "uncertainty": "set",
+        "klir_min": 1,
+        "requires": [
+          "D8",
+          "D6"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 0.5,
+          "time": 0.6,
+          "unc": 0.75,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.78,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": null,
+            "detail": "time classes are adjacent; an interface is required"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Множество неопределённости задано",
+        "limitations": "Консервативность",
+        "answers": "Решения при ограниченной неизвестности параметров",
+        "composable_with": [
+          "O.CONVEX",
+          "O.STOCH"
+        ]
+      },
+      {
+        "id": "A.CAT",
+        "name": "Теория категорий",
+        "pattern": "COMPOSE",
+        "families": "A",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D3"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.63,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.76,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Заданы объекты и морфизмы",
+        "limitations": "Высокий порог; редко нужен явно",
+        "answers": "Структуросохраняющие переводы между моделями; композиция",
+        "composable_with": [
+          "A.ALG",
+          "L.ONTO"
+        ]
+      },
+      {
+        "id": "O.ORDER",
+        "name": "Теория порядков и решёток; неподвижные точки",
+        "pattern": "COMPOSE",
+        "families": "O",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 0,
+        "requires": [
+          "D3"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.63,
+          "struct": 0.5,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.76,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 0"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Задан порядок",
+        "limitations": "—",
+        "answers": "Иерархии, уточнения, замыкания, рекурсия",
+        "composable_with": [
+          "A.ALG",
+          "T.GRAPH"
+        ]
+      },
+      {
+        "id": "S.TRIZ",
+        "name": "ТРИЗ: технические и физические противоречия",
+        "pattern": "CONFLICT",
+        "families": "O",
+        "time": "none",
+        "uncertainty": "det",
+        "klir_min": 1,
+        "requires": [
+          "D7",
+          "D6"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.93,
+          "struct": 0,
+          "time": 1,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.73,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": true,
+            "detail": "theory is time-independent"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "POTENTIAL_MATCH",
+        "rank": 0,
+        "assumptions": "Противоречие сформулировано",
+        "limitations": "Эвристичность",
+        "answers": "Разрешить противоречие требований изобретательскими принципами",
+        "composable_with": [
+          "O.MULTI",
+          "S.TOC"
+        ]
+      },
+      {
+        "id": "T.DYN",
+        "name": "Динамические системы (потоки, аттракторы)",
+        "pattern": "DYN",
+        "families": "AT",
+        "time": "continuous",
+        "uncertainty": "det",
+        "klir_min": 2,
+        "requires": [
+          "D4"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 1,
+          "time": 0,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.85,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": false,
+            "detail": "H1: record discrete, theory continuous"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "INCOMPATIBLE",
+        "rank": -1,
+        "assumptions": "Задан закон эволюции",
+        "limitations": "Хаос ограничивает прогноз",
+        "answers": "Режимы, аттракторы, чувствительность к начальным условиям",
+        "composable_with": [
+          "T.STAB",
+          "T.ODE"
+        ]
+      },
+      {
+        "id": "T.ODE",
+        "name": "Обыкновенные дифференциальные уравнения",
+        "pattern": "DYN",
+        "families": "AT",
+        "time": "continuous",
+        "uncertainty": "det",
+        "klir_min": 2,
+        "requires": [
+          "D4",
+          "D2"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 1,
+          "time": 0,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.85,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": false,
+            "detail": "H1: record discrete, theory continuous"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "INCOMPATIBLE",
+        "rank": -1,
+        "assumptions": "Правая часть известна и гладка",
+        "limitations": "Жёсткость; нужен закон",
+        "answers": "Эволюция состояния при непрерывном времени",
+        "composable_with": [
+          "T.STAB",
+          "T.NUME"
+        ]
+      },
+      {
+        "id": "T.SDE",
+        "name": "Стохастические дифференциальные уравнения",
+        "pattern": "DYN",
+        "families": "AMT",
+        "time": "continuous",
+        "uncertainty": "prob",
+        "klir_min": 2,
+        "requires": [
+          "D4",
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 1,
+          "time": 0,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.85,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": false,
+            "detail": "H1: record discrete, theory continuous"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "INCOMPATIBLE",
+        "rank": -1,
+        "assumptions": "Задан шум",
+        "limitations": "Сложность идентификации",
+        "answers": "Эволюция при непрерывных случайных возмущениях",
+        "composable_with": [
+          "M.PROB",
+          "T.ODE"
+        ]
+      },
+      {
+        "id": "T.STAB",
+        "name": "Устойчивость (Ляпунов), бифуркации, катастрофы",
+        "pattern": "STAB",
+        "families": "AT",
+        "time": "continuous",
+        "uncertainty": "det",
+        "klir_min": 2,
+        "requires": [
+          "D4",
+          "D6"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.97,
+          "struct": 1,
+          "time": 0,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.84,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": false,
+            "detail": "H1: record discrete, theory continuous"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "INCOMPATIBLE",
+        "rank": -1,
+        "assumptions": "Известна динамика вблизи равновесия",
+        "limitations": "Локальность",
+        "answers": "Возвращается ли система в режим; где порог смены режима",
+        "composable_with": [
+          "T.DYN",
+          "L.MODAL"
+        ]
+      },
+      {
+        "id": "S.SD",
+        "name": "Системная динамика (накопители–потоки, архетипы)",
+        "pattern": "DYN",
+        "families": "AT",
+        "time": "continuous",
+        "uncertainty": "det",
+        "klir_min": 2,
+        "requires": [
+          "D4",
+          "D5"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.81,
+          "struct": 1,
+          "time": 0,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.79,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": false,
+            "detail": "H1: record discrete, theory continuous"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "INCOMPATIBLE",
+        "rank": -1,
+        "assumptions": "Структура петель известна",
+        "limitations": "Калибровка",
+        "answers": "Петли обратной связи, задержки, архетипы (пределы роста)",
+        "composable_with": [
+          "T.ODE",
+          "S.GST"
+        ]
+      },
+      {
+        "id": "T.PDE",
+        "name": "Уравнения в частных производных",
+        "pattern": "PHYS",
+        "families": "T",
+        "time": "continuous",
+        "uncertainty": "det",
+        "klir_min": 2,
+        "requires": [
+          "D4",
+          "D3"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.81,
+          "struct": 1,
+          "time": 0,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.79,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": false,
+            "detail": "H1: record discrete, theory continuous"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "INCOMPATIBLE",
+        "rank": -1,
+        "assumptions": "Граничные условия",
+        "limitations": "Вычислительная стоимость",
+        "answers": "Распределённые системы: тепло, течения, поля",
+        "composable_with": [
+          "T.NUME",
+          "T.ODE"
+        ]
+      },
+      {
+        "id": "M.POINT",
+        "name": "Точечные процессы (отказы, события)",
+        "pattern": "RELIAB",
+        "families": "M",
+        "time": "continuous",
+        "uncertainty": "prob",
+        "klir_min": 2,
+        "requires": [
+          "D4",
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 0.5,
+          "time": 0,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.73,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": false,
+            "detail": "H1: record discrete, theory continuous"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "INCOMPATIBLE",
+        "rank": -1,
+        "assumptions": "Пуассоновость или интенсивность",
+        "limitations": "—",
+        "answers": "Когда происходят события во времени",
+        "composable_with": [
+          "M.RELIAB",
+          "C.HYBRID"
+        ]
+      },
+      {
+        "id": "M.PROB",
+        "name": "Теория вероятностей и случайные процессы",
+        "pattern": "RISK",
+        "families": "M",
+        "time": "continuous",
+        "uncertainty": "prob",
+        "klir_min": 1,
+        "requires": [
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 0.5,
+          "time": 0,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.73,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": false,
+            "detail": "H1: record discrete, theory continuous"
+          },
+          {
+            "id": "H3",
+            "name": "dimensional heterogeneity",
+            "ok": true,
+            "detail": "all numeric states have units"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 1"
+          }
+        ],
+        "status": "INCOMPATIBLE",
+        "rank": -1,
+        "assumptions": "Вероятностная интерпретация принята",
+        "limitations": "Не отличает алеторную и эпистемическую неопределённость",
+        "answers": "Распределения, моменты, марковость, пуассоновость",
+        "composable_with": [
+          "M.STAT",
+          "O.STOCH"
+        ]
+      },
+      {
+        "id": "M.QUEUE",
+        "name": "Теория массового обслуживания",
+        "pattern": "QUEUE",
+        "families": "MA",
+        "time": "continuous",
+        "uncertainty": "prob",
+        "klir_min": 2,
+        "requires": [
+          "D4",
+          "D8"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 1,
+          "struct": 0.5,
+          "time": 0,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.73,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": false,
+            "detail": "H1: record discrete, theory continuous"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "INCOMPATIBLE",
+        "rank": -1,
+        "assumptions": "Пуассоновский поток, экспоненциальное обслуживание",
+        "limitations": "Чувствительность к распределениям",
+        "answers": "Ожидание, длина очереди, загрузка при случайных заявках",
+        "composable_with": [
+          "M.PROB",
+          "C.SIM"
+        ]
+      },
+      {
+        "id": "M.RELIAB",
+        "name": "Теория надёжности (Вейбулл, цепи Маркова)",
+        "pattern": "RELIAB",
+        "families": "MA",
+        "time": "continuous",
+        "uncertainty": "prob",
+        "klir_min": 2,
+        "requires": [
+          "D4",
+          "D8",
+          "D1"
+        ],
+        "missing_dims": [],
+        "fits": {
+          "onto": 0.98,
+          "struct": 0.5,
+          "time": 0,
+          "unc": 1,
+          "klir": 1,
+          "data": 1
+        },
+        "score": 0.72,
+        "hard": [
+          {
+            "id": "H1",
+            "name": "time class mismatch",
+            "ok": false,
+            "detail": "H1: record discrete, theory continuous"
+          },
+          {
+            "id": "H4",
+            "name": "insufficient Klir level",
+            "ok": true,
+            "detail": "record 3, theory needs >= 2"
+          }
+        ],
+        "status": "INCOMPATIBLE",
+        "rank": -1,
+        "assumptions": "Независимость отказов или заданная структура",
+        "limitations": "Скрытые отказы; общие причины",
+        "answers": "Вероятность безотказной работы, интенсивность отказов, резервирование",
+        "composable_with": [
+          "M.POINT",
+          "T.GRAPH"
+        ]
+      }
+    ],
+    "composition": {
+      "selected": [
+        "O.MILP",
+        "A.DIM",
+        "A.MEASURE",
+        "O.STOCH",
+        "C.SIM"
+      ],
+      "conflicts": [],
+      "reconciliations": [
+        {
+          "kind": "UNCERTAINTY",
+          "a": "O.MILP",
+          "b": "O.STOCH",
+          "detail": "det vs prob: a transfer scheme is required"
+        },
+        {
+          "kind": "TIME",
+          "a": "O.MILP",
+          "b": "C.SIM",
+          "detail": "discrete vs hybrid: an interface is required"
+        },
+        {
+          "kind": "UNCERTAINTY",
+          "a": "O.MILP",
+          "b": "C.SIM",
+          "detail": "det vs prob: a transfer scheme is required"
+        },
+        {
+          "kind": "UNCERTAINTY",
+          "a": "A.DIM",
+          "b": "O.STOCH",
+          "detail": "det vs prob: a transfer scheme is required"
+        },
+        {
+          "kind": "UNCERTAINTY",
+          "a": "A.DIM",
+          "b": "C.SIM",
+          "detail": "det vs prob: a transfer scheme is required"
+        },
+        {
+          "kind": "UNCERTAINTY",
+          "a": "A.MEASURE",
+          "b": "O.STOCH",
+          "detail": "det vs prob: a transfer scheme is required"
+        },
+        {
+          "kind": "UNCERTAINTY",
+          "a": "A.MEASURE",
+          "b": "C.SIM",
+          "detail": "det vs prob: a transfer scheme is required"
+        },
+        {
+          "kind": "TIME",
+          "a": "O.STOCH",
+          "b": "C.SIM",
+          "detail": "discrete vs hybrid: an interface is required"
+        }
+      ],
+      "undeclared": [
+        {
+          "kind": "UNDECLARED",
+          "a": "O.MILP",
+          "b": "A.DIM",
+          "detail": "compatibility is not declared in either passport"
+        },
+        {
+          "kind": "UNDECLARED",
+          "a": "O.MILP",
+          "b": "A.MEASURE",
+          "detail": "compatibility is not declared in either passport"
+        },
+        {
+          "kind": "UNDECLARED",
+          "a": "O.MILP",
+          "b": "O.STOCH",
+          "detail": "compatibility is not declared in either passport"
+        },
+        {
+          "kind": "UNDECLARED",
+          "a": "O.MILP",
+          "b": "C.SIM",
+          "detail": "compatibility is not declared in either passport"
+        },
+        {
+          "kind": "UNDECLARED",
+          "a": "A.DIM",
+          "b": "O.STOCH",
+          "detail": "compatibility is not declared in either passport"
+        },
+        {
+          "kind": "UNDECLARED",
+          "a": "A.DIM",
+          "b": "C.SIM",
+          "detail": "compatibility is not declared in either passport"
+        },
+        {
+          "kind": "UNDECLARED",
+          "a": "A.MEASURE",
+          "b": "O.STOCH",
+          "detail": "compatibility is not declared in either passport"
+        },
+        {
+          "kind": "UNDECLARED",
+          "a": "A.MEASURE",
+          "b": "C.SIM",
+          "detail": "compatibility is not declared in either passport"
+        },
+        {
+          "kind": "UNDECLARED",
+          "a": "O.STOCH",
+          "b": "C.SIM",
+          "detail": "compatibility is not declared in either passport"
+        }
+      ],
+      "status": "COMPOSED",
+      "note": "composition proposed; 8 time/uncertainty reconciliations need justification"
+    },
+    "ladder": {
+      "max": "STRUCTURALLY_MATCHED",
+      "counts": [
+        [
+          "POTENTIAL_MATCH",
+          28
+        ],
+        [
+          "STRUCTURALLY_MATCHED",
+          32
+        ],
+        [
+          "ASSUMPTIONS_CHECKED",
+          0
+        ],
+        [
+          "DATA_READY",
+          0
+        ],
+        [
+          "MODEL_CONSTRUCTED",
+          0
+        ],
+        [
+          "MODEL_VALIDATED",
+          0
+        ],
+        [
+          "CONTEXT_VALIDATED",
+          0
+        ]
+      ]
+    },
+    "summary": {
+      "incompatible": 10,
+      "candidates": 60,
+      "patterns_matched": 15,
+      "patterns_partial": 12
+    }
+  },
+  "questions": {
+    "schema": "irmi.questions/0.2",
+    "questions": [
+      {
+        "id": "q10",
+        "trigger": "predicate_missing",
+        "text": "Нет признака «Ставки» (сущности-издержки/потери ≥ 1). Паттерн «Решение при неопределённости с потерями» откроет: M.PROB, M.RISK, O.STOCH, O.ROBUST, O.DECISION. Какого вида неопределённость? Где хвосты? Какая мера риска?",
+        "target": "stakes",
+        "unlocks": [
+          "M.PROB",
+          "M.RISK",
+          "O.DECISION",
+          "O.ROBUST",
+          "O.STOCH"
+        ],
+        "priority": 4.11,
+        "rule": "сущности-издержки/потери ≥ 1",
+        "dim": "D7"
+      },
+      {
+        "id": "q3",
+        "trigger": "predicate_missing",
+        "text": "Нет признака «Несколько моделей» (отношений-определений/механизмов ≥ 2). Паттерн «Согласование нескольких моделей» откроет: A.CAT, A.DIM, S.GST, O.CONVEX. Общие переменные? Единицы? Временные шаги? Причинные допущения?",
+        "target": "multiple_models",
+        "unlocks": [
+          "A.CAT",
+          "A.DIM",
+          "O.CONVEX",
+          "S.GST"
+        ],
+        "priority": 3.56,
+        "rule": "отношений-определений/механизмов ≥ 2",
+        "dim": "D3"
+      },
+      {
+        "id": "q5",
+        "trigger": "predicate_missing",
+        "text": "Нет признака «Модель структуры» (отношения-определения или механизмы ≥ 1). Паттерн «Оценка скрытого состояния по наблюдениям» откроет: M.BAYES, M.STAT, A.LA, M.TIMESEQ. Насколько избыточны измерения? Какова погрешность датчиков?",
+        "target": "structure_model",
+        "unlocks": [
+          "A.LA",
+          "M.BAYES",
+          "M.STAT",
+          "M.TIMESEQ"
+        ],
+        "priority": 3.46,
+        "rule": "отношения-определения или механизмы ≥ 1",
+        "dim": "D3"
+      },
+      {
+        "id": "q7",
+        "trigger": "predicate_missing",
+        "text": "Нет признака «События» (сущности-события ≥ 1). Паттерн «Параллельность, синхронизация, ресурсы» откроет: C.PETRI, C.AUTO, C.HYBRID, C.VERIF. Что может происходить одновременно? Что синхронизирует?",
+        "target": "events",
+        "unlocks": [
+          "C.AUTO",
+          "C.HYBRID",
+          "C.PETRI",
+          "C.VERIF"
+        ],
+        "priority": 3.41,
+        "rule": "сущности-события ≥ 1",
+        "dim": "D4"
+      },
+      {
+        "id": "q2",
+        "trigger": "predicate_missing",
+        "text": "Нет признака «Вклады» (отношения «вносит/поставляет» ≥ 1). Паттерн «Распределение ресурсов и затрат» откроет: O.ALLOC, O.MECH, O.GAME, O.LP. Кто участники? Как измерить вклад? Какое понятие справедливости?",
+        "target": "contributions",
+        "unlocks": [
+          "O.ALLOC",
+          "O.GAME",
+          "O.LP",
+          "O.MECH"
+        ],
+        "priority": 3.4,
+        "rule": "отношения «вносит/поставляет» ≥ 1",
+        "dim": "D3"
+      },
+      {
+        "id": "q6",
+        "trigger": "predicate_missing",
+        "text": "Нет признака «Подтверждённые термины» (сущности со статусом confirmed ≥ 1). Паттерн «Формализация понятий и непротиворечивость» откроет: L.ONTO, L.FOL, L.TYPE, A.FCA. Что есть что? Какие термины двусмысленны?",
+        "target": "terms",
+        "unlocks": [
+          "A.FCA",
+          "L.FOL",
+          "L.ONTO",
+          "L.TYPE"
+        ],
+        "priority": 3.34,
+        "rule": "сущности со статусом confirmed ≥ 1",
+        "dim": "D1"
+      },
+      {
+        "id": "q9",
+        "trigger": "predicate_missing",
+        "text": "Нет признака «Отказы» (события с ролью «отказ» ≥ 1). Паттерн «Отказы и надёжность» откроет: M.RELIAB, M.POINT, T.GRAPH, M.QUEUE. Каковы интенсивности? Есть ли общие причины? Какова структура резерва?",
+        "target": "failures",
+        "unlocks": [
+          "M.POINT",
+          "M.QUEUE",
+          "M.RELIAB",
+          "T.GRAPH"
+        ],
+        "priority": 3.01,
+        "rule": "события с ролью «отказ» ≥ 1",
+        "dim": "D4"
+      },
+      {
+        "id": "q4",
+        "trigger": "predicate_missing",
+        "text": "Нет признака «Денежная шкала» (состояния с денежной единицей ≥ 1). Паттерн «Экономическая оценка во времени» откроет: T.ANALYSIS, O.DECISION, T.STAB. Какая ставка и почему? Какие потоки учтены, какие пропущены (внешние издержки)?",
+        "target": "money",
+        "unlocks": [
+          "O.DECISION",
+          "T.ANALYSIS",
+          "T.STAB"
+        ],
+        "priority": 2.71,
+        "rule": "состояния с денежной единицей ≥ 1",
+        "dim": "D2"
+      },
+      {
+        "id": "q1",
+        "trigger": "predicate_missing",
+        "text": "Нет признака «Разные интересы» (различных сторон у целей ≥ 2). Паттерн «Стратегическое взаимодействие» откроет: O.GAME, O.MECH, O.ALLOC. Кто игроки? Какие стратегии? Что равновесие?",
+        "target": "interests",
+        "unlocks": [
+          "O.ALLOC",
+          "O.GAME",
+          "O.MECH"
+        ],
+        "priority": 2.47,
+        "rule": "различных сторон у целей ≥ 2",
+        "dim": "D7"
+      },
+      {
+        "id": "q58",
+        "trigger": "composition_undeclared",
+        "text": "Теории O.MILP и A.DIM: compatibility is not declared in either passport. Как они соединяются?",
+        "target": "UNDECLARED",
+        "unlocks": [
+          "A.DIM",
+          "O.MILP"
+        ],
+        "priority": 1.99
+      },
+      {
+        "id": "q59",
+        "trigger": "composition_undeclared",
+        "text": "Теории O.MILP и A.MEASURE: compatibility is not declared in either passport. Как они соединяются?",
+        "target": "UNDECLARED",
+        "unlocks": [
+          "A.MEASURE",
+          "O.MILP"
+        ],
+        "priority": 1.99
+      },
+      {
+        "id": "q54",
+        "trigger": "composition_uncertainty",
+        "text": "Теории A.DIM и C.SIM: det vs prob: a transfer scheme is required. Как они соединяются?",
+        "target": "UNCERTAINTY",
+        "unlocks": [
+          "A.DIM",
+          "C.SIM"
+        ],
+        "priority": 1.93
+      },
+      {
+        "id": "q56",
+        "trigger": "composition_uncertainty",
+        "text": "Теории A.MEASURE и C.SIM: det vs prob: a transfer scheme is required. Как они соединяются?",
+        "target": "UNCERTAINTY",
+        "unlocks": [
+          "A.MEASURE",
+          "C.SIM"
+        ],
+        "priority": 1.93
+      },
+      {
+        "id": "q63",
+        "trigger": "composition_undeclared",
+        "text": "Теории A.DIM и C.SIM: compatibility is not declared in either passport. Как они соединяются?",
+        "target": "UNDECLARED",
+        "unlocks": [
+          "A.DIM",
+          "C.SIM"
+        ],
+        "priority": 1.93
+      },
+      {
+        "id": "q65",
+        "trigger": "composition_undeclared",
+        "text": "Теории A.MEASURE и C.SIM: compatibility is not declared in either passport. Как они соединяются?",
+        "target": "UNDECLARED",
+        "unlocks": [
+          "A.MEASURE",
+          "C.SIM"
+        ],
+        "priority": 1.93
+      },
+      {
+        "id": "q51",
+        "trigger": "composition_time",
+        "text": "Теории O.MILP и C.SIM: discrete vs hybrid: an interface is required. Как они соединяются?",
+        "target": "TIME",
+        "unlocks": [
+          "C.SIM",
+          "O.MILP"
+        ],
+        "priority": 1.92
+      },
+      {
+        "id": "q52",
+        "trigger": "composition_uncertainty",
+        "text": "Теории O.MILP и C.SIM: det vs prob: a transfer scheme is required. Как они соединяются?",
+        "target": "UNCERTAINTY",
+        "unlocks": [
+          "C.SIM",
+          "O.MILP"
+        ],
+        "priority": 1.92
+      },
+      {
+        "id": "q61",
+        "trigger": "composition_undeclared",
+        "text": "Теории O.MILP и C.SIM: compatibility is not declared in either passport. Как они соединяются?",
+        "target": "UNDECLARED",
+        "unlocks": [
+          "C.SIM",
+          "O.MILP"
+        ],
+        "priority": 1.92
+      },
+      {
+        "id": "q53",
+        "trigger": "composition_uncertainty",
+        "text": "Теории A.DIM и O.STOCH: det vs prob: a transfer scheme is required. Как они соединяются?",
+        "target": "UNCERTAINTY",
+        "unlocks": [
+          "A.DIM",
+          "O.STOCH"
+        ],
+        "priority": 1.86
+      },
+      {
+        "id": "q55",
+        "trigger": "composition_uncertainty",
+        "text": "Теории A.MEASURE и O.STOCH: det vs prob: a transfer scheme is required. Как они соединяются?",
+        "target": "UNCERTAINTY",
+        "unlocks": [
+          "A.MEASURE",
+          "O.STOCH"
+        ],
+        "priority": 1.86
+      },
+      {
+        "id": "q62",
+        "trigger": "composition_undeclared",
+        "text": "Теории A.DIM и O.STOCH: compatibility is not declared in either passport. Как они соединяются?",
+        "target": "UNDECLARED",
+        "unlocks": [
+          "A.DIM",
+          "O.STOCH"
+        ],
+        "priority": 1.86
+      },
+      {
+        "id": "q64",
+        "trigger": "composition_undeclared",
+        "text": "Теории A.MEASURE и O.STOCH: compatibility is not declared in either passport. Как они соединяются?",
+        "target": "UNDECLARED",
+        "unlocks": [
+          "A.MEASURE",
+          "O.STOCH"
+        ],
+        "priority": 1.86
+      },
+      {
+        "id": "q50",
+        "trigger": "composition_uncertainty",
+        "text": "Теории O.MILP и O.STOCH: det vs prob: a transfer scheme is required. Как они соединяются?",
+        "target": "UNCERTAINTY",
+        "unlocks": [
+          "O.MILP",
+          "O.STOCH"
+        ],
+        "priority": 1.85
+      },
+      {
+        "id": "q60",
+        "trigger": "composition_undeclared",
+        "text": "Теории O.MILP и O.STOCH: compatibility is not declared in either passport. Как они соединяются?",
+        "target": "UNDECLARED",
+        "unlocks": [
+          "O.MILP",
+          "O.STOCH"
+        ],
+        "priority": 1.85
+      },
+      {
+        "id": "q57",
+        "trigger": "composition_time",
+        "text": "Теории O.STOCH и C.SIM: discrete vs hybrid: an interface is required. Как они соединяются?",
+        "target": "TIME",
+        "unlocks": [
+          "C.SIM",
+          "O.STOCH"
+        ],
+        "priority": 1.79
+      },
+      {
+        "id": "q66",
+        "trigger": "composition_undeclared",
+        "text": "Теории O.STOCH и C.SIM: compatibility is not declared in either passport. Как они соединяются?",
+        "target": "UNDECLARED",
+        "unlocks": [
+          "C.SIM",
+          "O.STOCH"
+        ],
+        "priority": 1.79
+      },
+      {
+        "id": "q8",
+        "trigger": "predicate_missing",
+        "text": "Нет признака «Заявки» (сущности с ролью «заявка/запрос» ≥ 1). Паттерн «Ожидание и загрузка» откроет: M.QUEUE, C.SIM. Как распределены интервалы заявок и обслуживание?",
+        "target": "requests",
+        "unlocks": [
+          "C.SIM",
+          "M.QUEUE"
+        ],
+        "priority": 1.66,
+        "rule": "сущности с ролью «заявка/запрос» ≥ 1",
+        "dim": "D4"
+      },
+      {
+        "id": "q17",
+        "trigger": "assumption",
+        "text": "Предпосылки A.DIM: Величины имеют размерности. Подтверждаются ли они?",
+        "target": "A.DIM",
+        "unlocks": [
+          "A.DIM"
+        ],
+        "priority": 1
+      },
+      {
+        "id": "q18",
+        "trigger": "assumption",
+        "text": "Предпосылки A.MEASURE: Тип шкалы известен. Подтверждаются ли они?",
+        "target": "A.MEASURE",
+        "unlocks": [
+          "A.MEASURE"
+        ],
+        "priority": 1
+      },
+      {
+        "id": "q19",
+        "trigger": "assumption",
+        "text": "Предпосылки M.TIMESEQ: Стационарность или явное тренды. Подтверждаются ли они?",
+        "target": "M.TIMESEQ",
+        "unlocks": [
+          "M.TIMESEQ"
+        ],
+        "priority": 1
+      },
+      {
+        "id": "q20",
+        "trigger": "assumption",
+        "text": "Предпосылки O.DYNPROG: Задана динамика и критерий. Подтверждаются ли они?",
+        "target": "O.DYNPROG",
+        "unlocks": [
+          "O.DYNPROG"
+        ],
+        "priority": 0.99
+      },
+      {
+        "id": "q21",
+        "trigger": "assumption",
+        "text": "Предпосылки O.MILP: Линейность при целых переменных. Подтверждаются ли они?",
+        "target": "O.MILP",
+        "unlocks": [
+          "O.MILP"
+        ],
+        "priority": 0.99
+      },
+      {
+        "id": "q22",
+        "trigger": "assumption",
+        "text": "Предпосылки S.CTRL: Задана модель объекта. Подтверждаются ли они?",
+        "target": "S.CTRL",
+        "unlocks": [
+          "S.CTRL"
+        ],
+        "priority": 0.99
+      },
+      {
+        "id": "q23",
+        "trigger": "assumption",
+        "text": "Предпосылки S.CYB: Регулятор и возмущения определены. Подтверждаются ли они?",
+        "target": "S.CYB",
+        "unlocks": [
+          "S.CYB"
+        ],
+        "priority": 0.99
+      },
+      {
+        "id": "q24",
+        "trigger": "assumption",
+        "text": "Предпосылки S.SSM: Участники интервьюированы. Подтверждаются ли они?",
+        "target": "S.SSM",
+        "unlocks": [
+          "S.SSM"
+        ],
+        "priority": 0.99
+      },
+      {
+        "id": "q25",
+        "trigger": "assumption",
+        "text": "Предпосылки C.COMPLEX: Формальная постановка. Подтверждаются ли они?",
+        "target": "C.COMPLEX",
+        "unlocks": [
+          "C.COMPLEX"
+        ],
+        "priority": 0.98
+      },
+      {
+        "id": "q26",
+        "trigger": "assumption",
+        "text": "Предпосылки L.DEONTIC: Источник нормы указан. Подтверждаются ли они?",
+        "target": "L.DEONTIC",
+        "unlocks": [
+          "L.DEONTIC"
+        ],
+        "priority": 0.98
+      },
+      {
+        "id": "q27",
+        "trigger": "assumption",
+        "text": "Предпосылки L.MODAL: Задано отношение достижимости. Подтверждаются ли они?",
+        "target": "L.MODAL",
+        "unlocks": [
+          "L.MODAL"
+        ],
+        "priority": 0.98
+      },
+      {
+        "id": "q28",
+        "trigger": "assumption",
+        "text": "Предпосылки O.SOCIAL: Несколько оценивателей. Подтверждаются ли они?",
+        "target": "O.SOCIAL",
+        "unlocks": [
+          "O.SOCIAL"
+        ],
+        "priority": 0.98
+      },
+      {
+        "id": "q29",
+        "trigger": "assumption",
+        "text": "Предпосылки C.ML: Данные представительны; есть метрика. Подтверждаются ли они?",
+        "target": "C.ML",
+        "unlocks": [
+          "C.ML"
+        ],
+        "priority": 0.94
+      },
+      {
+        "id": "q30",
+        "trigger": "assumption",
+        "text": "Предпосылки M.INFO: Задано распределение. Подтверждаются ли они?",
+        "target": "M.INFO",
+        "unlocks": [
+          "M.INFO"
+        ],
+        "priority": 0.94
+      },
+      {
+        "id": "q31",
+        "trigger": "assumption",
+        "text": "Предпосылки T.ANALYSIS: Сходимость. Подтверждаются ли они?",
+        "target": "T.ANALYSIS",
+        "unlocks": [
+          "T.ANALYSIS"
+        ],
+        "priority": 0.94
+      },
+      {
+        "id": "q32",
+        "trigger": "assumption",
+        "text": "Предпосылки T.METRIC: Задана метрика или топология. Подтверждаются ли они?",
+        "target": "T.METRIC",
+        "unlocks": [
+          "T.METRIC"
+        ],
+        "priority": 0.94
+      },
+      {
+        "id": "q33",
+        "trigger": "assumption",
+        "text": "Предпосылки T.NUME: Сходимость схемы. Подтверждаются ли они?",
+        "target": "T.NUME",
+        "unlocks": [
+          "T.NUME"
+        ],
+        "priority": 0.94
+      },
+      {
+        "id": "q34",
+        "trigger": "assumption",
+        "text": "Предпосылки A.ALG: Операции и законы заданы. Подтверждаются ли они?",
+        "target": "A.ALG",
+        "unlocks": [
+          "A.ALG"
+        ],
+        "priority": 0.93
+      },
+      {
+        "id": "q35",
+        "trigger": "assumption",
+        "text": "Предпосылки A.SET: Нет. Подтверждаются ли они?",
+        "target": "A.SET",
+        "unlocks": [
+          "A.SET"
+        ],
+        "priority": 0.93
+      },
+      {
+        "id": "q36",
+        "trigger": "assumption",
+        "text": "Предпосылки C.SIM: Модель взаимодействий задана. Подтверждаются ли они?",
+        "target": "C.SIM",
+        "unlocks": [
+          "C.SIM"
+        ],
+        "priority": 0.93
+      },
+      {
+        "id": "q37",
+        "trigger": "assumption",
+        "text": "Предпосылки O.CONVEX: Выпуклость. Подтверждаются ли они?",
+        "target": "O.CONVEX",
+        "unlocks": [
+          "O.CONVEX"
+        ],
+        "priority": 0.93
+      },
+      {
+        "id": "q38",
+        "trigger": "assumption",
+        "text": "Предпосылки O.DECISION: Задана полезность оценивателя. Подтверждаются ли они?",
+        "target": "O.DECISION",
+        "unlocks": [
+          "O.DECISION"
+        ],
+        "priority": 0.93
+      },
+      {
+        "id": "q39",
+        "trigger": "assumption",
+        "text": "Предпосылки O.LP: Линейность; непрерывные переменные. Подтверждаются ли они?",
+        "target": "O.LP",
+        "unlocks": [
+          "O.LP"
+        ],
+        "priority": 0.93
+      },
+      {
+        "id": "q40",
+        "trigger": "assumption",
+        "text": "Предпосылки O.MCDA: Критерии сравнимы. Подтверждаются ли они?",
+        "target": "O.MCDA",
+        "unlocks": [
+          "O.MCDA"
+        ],
+        "priority": 0.93
+      },
+      {
+        "id": "q41",
+        "trigger": "assumption",
+        "text": "Предпосылки O.MULTI: Заданы критерии и их шкалы. Подтверждаются ли они?",
+        "target": "O.MULTI",
+        "unlocks": [
+          "O.MULTI"
+        ],
+        "priority": 0.93
+      },
+      {
+        "id": "q42",
+        "trigger": "assumption",
+        "text": "Предпосылки O.NLP: Дифференцируемость. Подтверждаются ли они?",
+        "target": "O.NLP",
+        "unlocks": [
+          "O.NLP"
+        ],
+        "priority": 0.93
+      },
+      {
+        "id": "q43",
+        "trigger": "assumption",
+        "text": "Предпосылки T.DIFFGEO: Гладкость. Подтверждаются ли они?",
+        "target": "T.DIFFGEO",
+        "unlocks": [
+          "T.DIFFGEO"
+        ],
+        "priority": 0.93
+      },
+      {
+        "id": "q44",
+        "trigger": "assumption",
+        "text": "Предпосылки T.CONVEXGEO: Выпуклость. Подтверждаются ли они?",
+        "target": "T.CONVEXGEO",
+        "unlocks": [
+          "T.CONVEXGEO"
+        ],
+        "priority": 0.92
+      },
+      {
+        "id": "q45",
+        "trigger": "assumption",
+        "text": "Предпосылки S.CAUSAL: Допущения идентификации (нет скрытых конфаундеров). Подтверждаются ли они?",
+        "target": "S.CAUSAL",
+        "unlocks": [
+          "S.CAUSAL"
+        ],
+        "priority": 0.88
+      },
+      {
+        "id": "q46",
+        "trigger": "assumption",
+        "text": "Предпосылки S.TOC: Задана сеть и пропускные способности. Подтверждаются ли они?",
+        "target": "S.TOC",
+        "unlocks": [
+          "S.TOC"
+        ],
+        "priority": 0.87
+      },
+      {
+        "id": "q16",
+        "trigger": "h1_blocked",
+        "text": "Проверка «time class mismatch» блокирует T.DYN: H1: record discrete, theory continuous.",
+        "target": "H1",
+        "unlocks": [
+          "T.DYN"
+        ],
+        "priority": 0.85,
+        "rule": "H1"
+      },
+      {
+        "id": "q47",
+        "trigger": "assumption",
+        "text": "Предпосылки T.GRAPH: Заданы вершины и рёбра. Подтверждаются ли они?",
+        "target": "T.GRAPH",
+        "unlocks": [
+          "T.GRAPH"
+        ],
+        "priority": 0.83
+      },
+      {
+        "id": "q48",
+        "trigger": "assumption",
+        "text": "Предпосылки T.HYPER: Заданы гиперребра/множества. Подтверждаются ли они?",
+        "target": "T.HYPER",
+        "unlocks": [
+          "T.HYPER"
+        ],
+        "priority": 0.83
+      },
+      {
+        "id": "q1",
+        "trigger": "dimension_gap",
+        "text": "Измерение X2 («противоречия и развитие») заполнено на уровне 0. Что известно о противоречия и развитие?",
+        "target": "X2",
+        "unlocks": [],
+        "priority": 0,
+        "dim": "X2"
+      },
+      {
+        "id": "q2",
+        "trigger": "ddd_confirm",
+        "text": "DDD «TRADE_OFF»: Балансирующий цикл. Подтвердите, отвергните или уточните участников.",
+        "target": "TRADE_OFF",
+        "unlocks": [],
+        "priority": 0,
+        "ddd": "ddd:trade_off:1"
+      },
+      {
+        "id": "q3",
+        "trigger": "ddd_confirm",
+        "text": "DDD «UNSIGNED_LOOP»: Цикл с неизвестными знаками. Подтвердите, отвергните или уточните участников.",
+        "target": "UNSIGNED_LOOP",
+        "unlocks": [],
+        "priority": 0,
+        "ddd": "ddd:unsigned_loop:2"
+      },
+      {
+        "id": "q4",
+        "trigger": "ddd_confirm",
+        "text": "DDD «THRESHOLD»: Критическая норма. Подтвердите, отвергните или уточните участников.",
+        "target": "THRESHOLD",
+        "unlocks": [],
+        "priority": 0,
+        "ddd": "ddd:threshold:4"
+      },
+      {
+        "id": "q49",
+        "trigger": "ddd_confirm",
+        "text": "DDD «THRESHOLD»: Условная причинная связь. Подтвердите, отвергните или уточните участников.",
+        "target": "THRESHOLD",
+        "unlocks": [],
+        "priority": 0,
+        "ddd": "ddd:threshold:5"
+      },
+      {
+        "id": "q5",
+        "trigger": "ddd_confirm",
+        "text": "DDD «TRANSFORMATION»: Структурная перестройка. Подтвердите, отвергните или уточните участников.",
+        "target": "TRANSFORMATION",
+        "unlocks": [],
+        "priority": 0,
+        "ddd": "ddd:transformation:6"
+      }
+    ],
+    "count": 66
+  },
+  "counterfactual": {
+    "schema": "irmi.counterfactual/0.2",
+    "dimensions": [
+      {
+        "dim": "X2",
+        "nodes": 1,
+        "opened": 0,
+        "mean_opened": 0,
+        "baseline": 60,
+        "mean_baseline": 60
+      },
+      {
+        "dim": "D1",
+        "nodes": 0,
+        "opened": 0,
+        "mean_opened": 0,
+        "baseline": 0,
+        "mean_baseline": 0
+      },
+      {
+        "dim": "D2",
+        "nodes": 0,
+        "opened": 0,
+        "mean_opened": 0,
+        "baseline": 0,
+        "mean_baseline": 0
+      },
+      {
+        "dim": "D3",
+        "nodes": 0,
+        "opened": 0,
+        "mean_opened": 0,
+        "baseline": 0,
+        "mean_baseline": 0
+      },
+      {
+        "dim": "D4",
+        "nodes": 0,
+        "opened": 0,
+        "mean_opened": 0,
+        "baseline": 0,
+        "mean_baseline": 0
+      },
+      {
+        "dim": "D5",
+        "nodes": 0,
+        "opened": 0,
+        "mean_opened": 0,
+        "baseline": 0,
+        "mean_baseline": 0
+      },
+      {
+        "dim": "D6",
+        "nodes": 0,
+        "opened": 0,
+        "mean_opened": 0,
+        "baseline": 0,
+        "mean_baseline": 0
+      },
+      {
+        "dim": "D7",
+        "nodes": 0,
+        "opened": 0,
+        "mean_opened": 0,
+        "baseline": 0,
+        "mean_baseline": 0
+      },
+      {
+        "dim": "D8",
+        "nodes": 0,
+        "opened": 0,
+        "mean_opened": 0,
+        "baseline": 0,
+        "mean_baseline": 0
+      },
+      {
+        "dim": "X1",
+        "nodes": 0,
+        "opened": 0,
+        "mean_opened": 0,
+        "baseline": 0,
+        "mean_baseline": 0
+      }
+    ],
+    "note": "raising one empty dimension to 0.75 is a sensitivity test, not evidence"
+  },
+  "fragment": "# Фрагмент ТЗ · Hosting capacity LV feeder\n\n## Проблемное ядро\n- запись: `demo.reality.hosting`; источник: `atlas:demo`\n- время: **discrete**; уровень Клира: **3**\n\n## Кандидатные формальные теории\n- **O.MILP** — Смешанно-целочисленное программирование; score 0.99; Линейность при целых переменных\n- **A.DIM** — Анализ размерностей (Π-теорема Бакингема); score 1; Величины имеют размерности\n- **A.MEASURE** — Теория измерений (типы шкал); score 1; Тип шкалы известен\n- **O.STOCH** — Стохастическое программирование; score 0.86; Распределение известно или есть сценарии\n- **C.SIM** — Имитационное моделирование (DES, системная динамика); score 0.93; Модель взаимодействий задана\n\n## Обязательные вопросы до модели\n1. [predicate_missing] Нет признака «Ставки» (сущности-издержки/потери ≥ 1). Паттерн «Решение при неопределённости с потерями» откроет: M.PROB, M.RISK, O.STOCH, O.ROBUST, O.DECISION. Какого вида неопределённость? Где хвосты? Какая мера риска? → M.PROB, M.RISK, O.DECISION, O.ROBUST, O.STOCH\n2. [predicate_missing] Нет признака «Несколько моделей» (отношений-определений/механизмов ≥ 2). Паттерн «Согласование нескольких моделей» откроет: A.CAT, A.DIM, S.GST, O.CONVEX. Общие переменные? Единицы? Временные шаги? Причинные допущения? → A.CAT, A.DIM, O.CONVEX, S.GST\n3. [predicate_missing] Нет признака «Модель структуры» (отношения-определения или механизмы ≥ 1). Паттерн «Оценка скрытого состояния по наблюдениям» откроет: M.BAYES, M.STAT, A.LA, M.TIMESEQ. Насколько избыточны измерения? Какова погрешность датчиков? → A.LA, M.BAYES, M.STAT, M.TIMESEQ\n4. [predicate_missing] Нет признака «События» (сущности-события ≥ 1). Паттерн «Параллельность, синхронизация, ресурсы» откроет: C.PETRI, C.AUTO, C.HYBRID, C.VERIF. Что может происходить одновременно? Что синхронизирует? → C.AUTO, C.HYBRID, C.PETRI, C.VERIF\n5. [predicate_missing] Нет признака «Вклады» (отношения «вносит/поставляет» ≥ 1). Паттерн «Распределение ресурсов и затрат» откроет: O.ALLOC, O.MECH, O.GAME, O.LP. Кто участники? Как измерить вклад? Какое понятие справедливости? → O.ALLOC, O.GAME, O.LP, O.MECH\n6. [predicate_missing] Нет признака «Подтверждённые термины» (сущности со статусом confirmed ≥ 1). Паттерн «Формализация понятий и непротиворечивость» откроет: L.ONTO, L.FOL, L.TYPE, A.FCA. Что есть что? Какие термины двусмысленны? → A.FCA, L.FOL, L.ONTO, L.TYPE\n7. [predicate_missing] Нет признака «Отказы» (события с ролью «отказ» ≥ 1). Паттерн «Отказы и надёжность» откроет: M.RELIAB, M.POINT, T.GRAPH, M.QUEUE. Каковы интенсивности? Есть ли общие причины? Какова структура резерва? → M.POINT, M.QUEUE, M.RELIAB, T.GRAPH\n8. [predicate_missing] Нет признака «Денежная шкала» (состояния с денежной единицей ≥ 1). Паттерн «Экономическая оценка во времени» откроет: T.ANALYSIS, O.DECISION, T.STAB. Какая ставка и почему? Какие потоки учтены, какие пропущены (внешние издержки)? → O.DECISION, T.ANALYSIS, T.STAB\n9. [predicate_missing] Нет признака «Разные интересы» (различных сторон у целей ≥ 2). Паттерн «Стратегическое взаимодействие» откроет: O.GAME, O.MECH, O.ALLOC. Кто игроки? Какие стратегии? Что равновесие? → O.ALLOC, O.GAME, O.MECH\n10. [composition_undeclared] Теории O.MILP и A.DIM: compatibility is not declared in either passport. Как они соединяются? → A.DIM, O.MILP\n11. [composition_undeclared] Теории O.MILP и A.MEASURE: compatibility is not declared in either passport. Как они соединяются? → A.MEASURE, O.MILP\n12. [composition_uncertainty] Теории A.DIM и C.SIM: det vs prob: a transfer scheme is required. Как они соединяются? → A.DIM, C.SIM\n\n## Статус\nЭто фрагмент исследования, а не подтверждённая модель. Статус теории не выше `STRUCTURALLY_MATCHED`; неизвестное не заменяется нулём."
+}

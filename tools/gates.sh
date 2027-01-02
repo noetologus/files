@@ -177,6 +177,14 @@ node_gate "problem"     problem-check.js
 # poee: problem ontology engineering environment — synthetic atlas, typed relations, sparse
 # tensor projection, ranking, seven engineering gates, traceability and AI-proposes-only.
 node_gate "poee"        poee-check.js
+# irmi: contracts, Linker, Runner, Lens and the 16 P0.1 mutants + scenarios.
+node_gate "irmi"        ../tests/test_irmi.js
+# irmi-reality: P0.2 typed record, signature, DDD, formal alignment and questions.
+node_gate "irmi-reality" ../tests/test_irmi_reality.js
+# ftp: side-B registry — 76 atoms, 20 formal passports, 12 operators, Kleene vetoes,
+# composition adapters and the 40-question demo certificate.
+py_gate "ftp"           ftp/run_checks.py
+node_gate "ftp-ui"      ftp-check.js
 # unify: the u3ve.system/1.0 layer (TZ V20 §3–4) — glued systems from scattered records,
 # coverage closes over every author row, contradictions and index-open goals are named, and
 # the layer owns no second solver (INV-3 checked by counting call sites).

@@ -1,0 +1,130 @@
+{
+  "id": "demo.hosting",
+  "intent": "OPTIMIZE",
+  "plan": {
+    "schema": "irmi.p0.1/1.0",
+    "problem_ref": "demo.hosting",
+    "models": [
+      {
+        "id": "model.network.flow",
+        "version": "1.0.0"
+      },
+      {
+        "id": "model.economics",
+        "version": "1.0.0"
+      },
+      {
+        "id": "model.hosting.optimization",
+        "version": "1.0.0"
+      }
+    ],
+    "adapters": [],
+    "edges": [
+      {
+        "from": {
+          "model": "model.network.flow",
+          "port": "served"
+        },
+        "to": {
+          "model": "model.economics",
+          "port": "served"
+        },
+        "kind": "FLOW",
+        "adapter": null,
+        "lossy": false
+      },
+      {
+        "from": {
+          "model": "model.network.flow",
+          "port": "constraint"
+        },
+        "to": {
+          "model": "model.hosting.optimization",
+          "port": "limit"
+        },
+        "kind": "CONSTRAINT",
+        "adapter": null,
+        "lossy": false
+      },
+      {
+        "from": {
+          "model": "model.economics",
+          "port": "objective"
+        },
+        "to": {
+          "model": "model.hosting.optimization",
+          "port": "objective"
+        },
+        "kind": "OBJECTIVE",
+        "adapter": null,
+        "lossy": false
+      }
+    ],
+    "unresolved": [],
+    "partial": false,
+    "valid": true,
+    "strategy": "OPTIMIZATION",
+    "intent": "OPTIMIZE",
+    "inputs": {
+      "model.network.flow.demand": 100,
+      "model.network.flow.capacity": 80,
+      "model.economics.price": 50
+    },
+    "hash": "fnv64:8475647707b0ace6"
+  },
+  "run": {
+    "schema": "irmi.run-record/1.0",
+    "plan_hash": "fnv64:8475647707b0ace6",
+    "stand_run_id": "irmi:run:475647707b0a",
+    "inputs_hash": "fnv64:758bd0f8a8d34d34",
+    "results": [
+      {
+        "model": "model.network.flow",
+        "port": "served",
+        "value": 80,
+        "unit": "MW"
+      },
+      {
+        "model": "model.network.flow",
+        "port": "unserved",
+        "value": 20,
+        "unit": "MW"
+      },
+      {
+        "model": "model.network.flow",
+        "port": "constraint",
+        "value": 80,
+        "unit": "MW"
+      },
+      {
+        "model": "model.economics",
+        "port": "cost",
+        "value": 4000,
+        "unit": "EUR/h"
+      },
+      {
+        "model": "model.economics",
+        "port": "objective",
+        "value": 4000,
+        "unit": "EUR/h"
+      },
+      {
+        "model": "model.hosting.optimization",
+        "port": "plan",
+        "value": 1,
+        "unit": "1"
+      }
+    ],
+    "residuals": [],
+    "verdict": "COMPLETED",
+    "unresolved": [],
+    "conflicts": [],
+    "diagnostics": [],
+    "solver": {
+      "engine": "irmi.deterministic",
+      "version": "irmi.p0.1/1.0",
+      "seed": null
+    },
+    "at": ""
+  }
+}

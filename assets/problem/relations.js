@@ -33,7 +33,30 @@
     ADDRESSED_BY:{ family: "solution", label: "адресуется", inverse: "ADDRESSES" },
     SOLVED_BY:   { family: "solution", label: "решается", inverse: "SOLVES" },
     SOLVES:      { family: "solution", label: "решает", inverse: "SOLVED_BY" },
-    ASSOCIATED_WITH:{ family: "affinity", label: "связана", inverse: "ASSOCIATED_WITH" }
+    ASSOCIATED_WITH:{ family: "affinity", label: "связана", inverse: "ASSOCIATED_WITH" },
+    SAME_AS:     { family: "identity", label: "та же проблема", inverse: "SAME_AS" },
+    INSTANCE_OF: { family: "taxonomy", label: "является экземпляром", inverse: "HAS_INSTANCE" },
+    ALIGNED_TO:  { family: "taxonomy", label: "сопоставлена с", inverse: "ALIGNED_TO" },
+    SPECIALIZES: { family: "taxonomy", label: "специализирует", inverse: "SPECIALIZED_BY" },
+    REALIZES:    { family: "taxonomy", label: "реализует", inverse: "REALIZED_BY" },
+    HAS_PROPERTY:{ family: "taxonomy", label: "имеет свойство", inverse: "PROPERTY_OF" },
+    CONTRIBUTES_TO:{ family: "causal", label: "вносит вклад", inverse: "CONTRIBUTED_BY" },
+    ENABLES:     { family: "causal", label: "делает возможным", inverse: "ENABLED_BY" },
+    IMPAIRS:     { family: "causal", label: "нарушает функцию", inverse: "IMPAIRED_BY" },
+    PRECEDES:    { family: "temporal", label: "предшествует", inverse: "FOLLOWS" },
+    OVERLAPS:    { family: "temporal", label: "пересекается во времени", inverse: "OVERLAPS" },
+    PERSISTS_DURING:{ family: "temporal", label: "длится в течение", inverse: "CONTAINS_PERIOD" },
+    INTERACTS_WITH:{ family: "structural", label: "взаимодействует с", inverse: "INTERACTS_WITH" },
+    INCOMPATIBLE_WITH:{ family: "constraint", label: "несовместима с", inverse: "INCOMPATIBLE_WITH" },
+    EXPLAINS:    { family: "explanatory", label: "объясняет", inverse: "EXPLAINED_BY" },
+    EVIDENCES:   { family: "evidence", label: "подтверждает", inverse: "EVIDENCED_BY" },
+    CONTRADICTS: { family: "evidence", label: "противоречит", inverse: "CONTRADICTED_BY" },
+    MODELED_BY:  { family: "mathematical", label: "моделируется", inverse: "MODELS" },
+    SHARES_VARIABLE:{ family: "mathematical", label: "делит переменную", inverse: "SHARES_VARIABLE" },
+    COUPLED_WITH:{ family: "mathematical", label: "связана математически", inverse: "COUPLED_WITH" },
+    HAS_CAUSE:   { family: "causal", label: "имеет причину", inverse: "CAUSES" },
+    HAS_SYMPTOM: { family: "causal", label: "имеет проявление", inverse: "SYMPTOM_OF" },
+    REQUIRES_DATA:{ family: "evidence", label: "требует данных", inverse: "DATA_FOR" }
   };
 
   var STATUS = { proposed: 1, confirmed: 1, rejected: 1 };
@@ -46,9 +69,11 @@
   function isCausal(id) { return familyOf(id) === "causal"; }
   function isStructural(id) {
     var f = familyOf(id);
-    return f === "causal" || f === "dependency" || f === "constraint";
+    return f === "causal" || f === "dependency" || f === "constraint" || f === "temporal" || f === "mathematical";
   }
-  function isSymmetric(id) { return id === "CONFLICTS_WITH" || id === "ASSOCIATED_WITH"; }
+  function isSymmetric(id) {
+    return ["CONFLICTS_WITH", "ASSOCIATED_WITH", "SAME_AS", "ALIGNED_TO", "INTERACTS_WITH", "INCOMPATIBLE_WITH", "SHARES_VARIABLE", "COUPLED_WITH", "OVERLAPS"].indexOf(id) >= 0;
+  }
 
   function weightOf(rel, opts) {
     opts = opts || {};

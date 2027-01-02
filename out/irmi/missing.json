@@ -1,0 +1,97 @@
+{
+  "id": "demo.missing",
+  "intent": "PREDICT",
+  "plan": {
+    "schema": "irmi.p0.1/1.0",
+    "problem_ref": "demo.missing",
+    "models": [
+      {
+        "id": "model.network.flow",
+        "version": "1.0.0"
+      }
+    ],
+    "adapters": [],
+    "edges": [],
+    "unresolved": [
+      {
+        "type": "NO_PATH",
+        "locus": "intent:PREDICT",
+        "next_action": "CREATE_ADAPTER_CANDIDATE",
+        "description": "PREDICT needs an input path to the target",
+        "blocking": true,
+        "source_refs": [
+          "demo.missing"
+        ],
+        "status": "OPEN"
+      },
+      {
+        "type": "MISSING_PARAM",
+        "locus": "model.network.flow.capacity",
+        "next_action": "REQUEST_PARAMETER",
+        "description": "Required input is unavailable; do not substitute zero",
+        "blocking": true,
+        "source_refs": [
+          "model.network.flow",
+          "capacity"
+        ],
+        "status": "OPEN"
+      }
+    ],
+    "partial": true,
+    "valid": false,
+    "strategy": "COEXISTENCE",
+    "intent": "PREDICT",
+    "inputs": {
+      "model.network.flow.demand": 50
+    },
+    "hash": "fnv64:87563d1e5723b9b3"
+  },
+  "run": {
+    "schema": "irmi.run-record/1.0",
+    "plan_hash": "fnv64:87563d1e5723b9b3",
+    "stand_run_id": "irmi:run:7563d1e5723b",
+    "inputs_hash": "fnv64:a694c5a4bd513d82",
+    "results": [],
+    "residuals": [],
+    "verdict": "INCONCLUSIVE",
+    "unresolved": [
+      {
+        "type": "NO_PATH",
+        "locus": "intent:PREDICT",
+        "next_action": "CREATE_ADAPTER_CANDIDATE",
+        "description": "PREDICT needs an input path to the target",
+        "blocking": true,
+        "source_refs": [
+          "demo.missing"
+        ],
+        "status": "OPEN"
+      },
+      {
+        "type": "MISSING_PARAM",
+        "locus": "model.network.flow.capacity",
+        "next_action": "REQUEST_PARAMETER",
+        "description": "Required input is unavailable; do not substitute zero",
+        "blocking": true,
+        "source_refs": [
+          "model.network.flow",
+          "capacity"
+        ],
+        "status": "OPEN"
+      }
+    ],
+    "conflicts": [],
+    "diagnostics": [
+      {
+        "code": "PLAN-PARTIAL",
+        "severity": "warn",
+        "message": "BuildPlan has blocking unresolved entries; no numeric execution was attempted"
+      }
+    ],
+    "solver": {
+      "engine": "irmi.deterministic",
+      "version": "irmi.p0.1/1.0",
+      "seed": null
+    },
+    "at": ""
+  }
+}

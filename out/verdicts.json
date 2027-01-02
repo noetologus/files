@@ -1,0 +1,660 @@
+[
+  {
+    "instance_id": "EP-001",
+    "title": "Прогноз нагрузки портфеля из 12 тыс. домохозяйств",
+    "status": "UNDERDETERMINED",
+    "patterns": [
+      "FP.FORECAST.POINT",
+      "FP.AGGREGATION.CORRELATED"
+    ],
+    "missing": [
+      "gap_mask",
+      "calendar_features",
+      "holdout_split"
+    ],
+    "conditional": [],
+    "violated": [],
+    "mr": 1,
+    "questions": [
+      {
+        "instance_id": "EP-001",
+        "atom_id": "gap_mask",
+        "unit": "1",
+        "scale": "min15",
+        "pattern_id": "FP.FORECAST.POINT",
+        "question": "Есть маска пропусков по времени и по объектам?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-001",
+        "atom_id": "calendar_features",
+        "unit": "-",
+        "scale": "day",
+        "pattern_id": "FP.FORECAST.POINT",
+        "question": "Какие календарные признаки используются?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-001",
+        "atom_id": "holdout_split",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.FORECAST.POINT",
+        "question": "Как разделены обучение/калибровка/тест?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-001",
+        "atom_id": "unit_error_series",
+        "unit": "1",
+        "scale": "h",
+        "pattern_id": "FP.AGGREGATION.CORRELATED",
+        "question": "Есть ряд ошибок по отдельным объектам, не по портфелю?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-001",
+        "atom_id": "error_corr_rho",
+        "unit": "1",
+        "scale": "static",
+        "pattern_id": "FP.AGGREGATION.CORRELATED",
+        "question": "Какова корреляция ошибок/пропусков между объектами одного шлюза?",
+        "blocking": true
+      }
+    ],
+    "forced": [
+      {
+        "instanceId": "EP-001",
+        "patternId": "FP.AGGREGATION.CORRELATED",
+        "status": "UNDERDETERMINED",
+        "violated": [],
+        "conditional": [],
+        "missing": [
+          "unit_error_series",
+          "error_corr_rho"
+        ],
+        "questions": [
+          {
+            "instance_id": "EP-001",
+            "atom_id": "unit_error_series",
+            "unit": "1",
+            "scale": "h",
+            "pattern_id": "FP.AGGREGATION.CORRELATED",
+            "question": "Есть ряд ошибок по отдельным объектам, не по портфелю?",
+            "blocking": true
+          },
+          {
+            "instance_id": "EP-001",
+            "atom_id": "error_corr_rho",
+            "unit": "1",
+            "scale": "static",
+            "pattern_id": "FP.AGGREGATION.CORRELATED",
+            "question": "Какова корреляция ошибок/пропусков между объектами одного шлюза?",
+            "blocking": true
+          }
+        ],
+        "mr": 1,
+        "ports": [
+          {
+            "name": "units",
+            "unit": "1",
+            "scale": "h",
+            "role": "in",
+            "atom": "unit_error_series"
+          },
+          {
+            "name": "portfolio",
+            "unit": "1",
+            "scale": "h",
+            "role": "out"
+          }
+        ],
+        "operators": [
+          "AGGREGATE",
+          "VERIFY"
+        ],
+        "forced": []
+      }
+    ]
+  },
+  {
+    "instance_id": "EP-002",
+    "title": "Пропуски и выбросы в телеметрии P1",
+    "status": "UNDERDETERMINED",
+    "patterns": [
+      "FP.DATA.QUALITY"
+    ],
+    "missing": [
+      "outlier_rule",
+      "clock_sync_error_s",
+      "telemetry_latency_s"
+    ],
+    "conditional": [
+      {
+        "id": "V.DATA.AGG",
+        "when": "has(gap_mask) && gap_mask.resolution=='aggregate_only'",
+        "alt": [
+          "FP.AGGREGATION.CORRELATED"
+        ]
+      }
+    ],
+    "violated": [],
+    "mr": 1,
+    "questions": [
+      {
+        "instance_id": "EP-002",
+        "atom_id": "outlier_rule",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.DATA.QUALITY",
+        "question": "Каким правилом отсеиваются выбросы?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-002",
+        "atom_id": "clock_sync_error_s",
+        "unit": "s",
+        "scale": "static",
+        "pattern_id": "FP.DATA.QUALITY",
+        "question": "Какова рассинхронизация меток времени?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-002",
+        "atom_id": "telemetry_latency_s",
+        "unit": "s",
+        "scale": "static",
+        "pattern_id": "FP.DATA.QUALITY",
+        "question": "Какова задержка доставки телеметрии?",
+        "blocking": true
+      }
+    ],
+    "forced": []
+  },
+  {
+    "instance_id": "EP-003",
+    "title": "Планирование батарей домохозяйств под FCR",
+    "status": "UNDERDETERMINED",
+    "patterns": [
+      "FP.STORAGE.SCHEDULE"
+    ],
+    "missing": [
+      "soc_series_pct",
+      "round_trip_eff",
+      "degradation_cost_EUR_kWh",
+      "price_or_reserve_signal",
+      "availability_mask",
+      "activation_latency_s",
+      "accuracy_target"
+    ],
+    "conditional": [
+      {
+        "id": "V.STORAGE.CONF",
+        "when": "has(protocol_conformance_result) && claim(conformance_fail_share>0) && claim(shares_asset_population)",
+        "alt": [
+          "FP.INTEROP.CONFORMANCE"
+        ]
+      }
+    ],
+    "violated": [],
+    "mr": 1,
+    "questions": [
+      {
+        "instance_id": "EP-003",
+        "atom_id": "soc_series_pct",
+        "unit": "1",
+        "scale": "min",
+        "pattern_id": "FP.STORAGE.SCHEDULE",
+        "question": "Есть ряд SOC по каждому активу?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-003",
+        "atom_id": "round_trip_eff",
+        "unit": "1",
+        "scale": "static",
+        "pattern_id": "FP.STORAGE.SCHEDULE",
+        "question": "Каков КПД полного цикла?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-003",
+        "atom_id": "degradation_cost_EUR_kWh",
+        "unit": "EUR/kWh",
+        "scale": "static",
+        "pattern_id": "FP.STORAGE.SCHEDULE",
+        "question": "Какова стоимость деградации на кВт·ч оборота?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-003",
+        "atom_id": "price_or_reserve_signal",
+        "unit": "EUR/MWh",
+        "scale": "min15",
+        "pattern_id": "FP.STORAGE.SCHEDULE",
+        "question": "Есть сигнал цены/резерва для планирования?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-003",
+        "atom_id": "availability_mask",
+        "unit": "1",
+        "scale": "min15",
+        "pattern_id": "FP.STORAGE.SCHEDULE",
+        "question": "Есть маска доступности активов по времени?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-003",
+        "atom_id": "activation_latency_s",
+        "unit": "s",
+        "scale": "static",
+        "pattern_id": "FP.STORAGE.SCHEDULE",
+        "question": "За сколько секунд актив исполняет команду?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-003",
+        "atom_id": "accuracy_target",
+        "unit": "1",
+        "scale": "static",
+        "pattern_id": "FP.STORAGE.SCHEDULE",
+        "question": "Какая целевая полнота наблюдения?",
+        "blocking": true
+      }
+    ],
+    "forced": []
+  },
+  {
+    "instance_id": "EP-004",
+    "title": "Совместимость HEMS с устройствами разных производителей",
+    "status": "UNDERDETERMINED",
+    "patterns": [
+      "FP.INTEROP.CONFORMANCE"
+    ],
+    "missing": [
+      "device_model_matrix",
+      "conformance_test_suite",
+      "protocol_conformance_result"
+    ],
+    "conditional": [
+      {
+        "id": "V.INTEROP.SUITE",
+        "when": "has(conformance_test_suite) && claim(test_suite_version_not_in_firmware)",
+        "alt": [
+          "update-suite"
+        ]
+      }
+    ],
+    "violated": [],
+    "mr": 1,
+    "questions": [
+      {
+        "instance_id": "EP-004",
+        "atom_id": "device_model_matrix",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.INTEROP.CONFORMANCE",
+        "question": "Какие модели устройств и версии прошивок в парке?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-004",
+        "atom_id": "conformance_test_suite",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.INTEROP.CONFORMANCE",
+        "question": "Каким набором тестов проверяется соответствие?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-004",
+        "atom_id": "protocol_conformance_result",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.INTEROP.CONFORMANCE",
+        "question": "Каковы результаты conformance по каждому устройству?",
+        "blocking": true
+      }
+    ],
+    "forced": []
+  },
+  {
+    "instance_id": "EP-005",
+    "title": "Единый шлюз Modbus / OCPP / MQTT",
+    "status": "UNDERDETERMINED",
+    "patterns": [
+      "FP.INTEROP.CONFORMANCE"
+    ],
+    "missing": [
+      "protocol_set",
+      "device_model_matrix",
+      "conformance_test_suite",
+      "protocol_conformance_result"
+    ],
+    "conditional": [],
+    "violated": [],
+    "mr": 1,
+    "questions": [
+      {
+        "instance_id": "EP-005",
+        "atom_id": "protocol_set",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.INTEROP.CONFORMANCE",
+        "question": "Какие протоколы используются?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-005",
+        "atom_id": "device_model_matrix",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.INTEROP.CONFORMANCE",
+        "question": "Какие модели устройств и версии прошивок в парке?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-005",
+        "atom_id": "conformance_test_suite",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.INTEROP.CONFORMANCE",
+        "question": "Каким набором тестов проверяется соответствие?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-005",
+        "atom_id": "protocol_conformance_result",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.INTEROP.CONFORMANCE",
+        "question": "Каковы результаты conformance по каждому устройству?",
+        "blocking": true
+      }
+    ],
+    "forced": []
+  },
+  {
+    "instance_id": "EP-006",
+    "title": "Доступ портфеля к FCR/aFRR",
+    "status": "UNDERDETERMINED",
+    "patterns": [
+      "FP.ELIGIBILITY.CHECK"
+    ],
+    "missing": [
+      "market_rulebook_version",
+      "portfolio_capacity_kW",
+      "metering_class",
+      "prequalification_test_result",
+      "legal_entity_status"
+    ],
+    "conditional": [
+      {
+        "id": "V.ELIG.REG",
+        "when": "has(norm_ref) && claim(norm_type_is_regulative)",
+        "alt": [
+          "FP.COMPLIANCE.CHECK"
+        ]
+      }
+    ],
+    "violated": [],
+    "mr": 1,
+    "questions": [
+      {
+        "instance_id": "EP-006",
+        "atom_id": "market_rulebook_version",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.ELIGIBILITY.CHECK",
+        "question": "Какая версия правил рынка применима?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-006",
+        "atom_id": "portfolio_capacity_kW",
+        "unit": "kW",
+        "scale": "static",
+        "pattern_id": "FP.ELIGIBILITY.CHECK",
+        "question": "Какова подтверждаемая мощность портфеля?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-006",
+        "atom_id": "metering_class",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.ELIGIBILITY.CHECK",
+        "question": "Какой класс учёта у портфеля?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-006",
+        "atom_id": "prequalification_test_result",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.ELIGIBILITY.CHECK",
+        "question": "Пройдена ли преквалификация?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-006",
+        "atom_id": "legal_entity_status",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.ELIGIBILITY.CHECK",
+        "question": "Каков юридический статус участника?",
+        "blocking": true
+      }
+    ],
+    "forced": []
+  },
+  {
+    "instance_id": "EP-007",
+    "title": "Прогноз цен небаланса для портфеля",
+    "status": "UNDERDETERMINED",
+    "patterns": [
+      "FP.FORECAST.POINT"
+    ],
+    "missing": [
+      "price_series_EUR_MWh",
+      "history_depth_months",
+      "gap_mask",
+      "calendar_features",
+      "holdout_split"
+    ],
+    "conditional": [],
+    "violated": [],
+    "mr": 1,
+    "questions": [
+      {
+        "instance_id": "EP-007",
+        "atom_id": "price_series_EUR_MWh",
+        "unit": "EUR/MWh",
+        "scale": "min15",
+        "pattern_id": "FP.FORECAST.POINT",
+        "question": "Есть ряд цен и по какому рынку (DA/ID/небаланс)?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-007",
+        "atom_id": "history_depth_months",
+        "unit": "mo",
+        "scale": "static",
+        "pattern_id": "FP.FORECAST.POINT",
+        "question": "За сколько месяцев есть данные?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-007",
+        "atom_id": "gap_mask",
+        "unit": "1",
+        "scale": "min15",
+        "pattern_id": "FP.FORECAST.POINT",
+        "question": "Есть маска пропусков по времени и по объектам?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-007",
+        "atom_id": "calendar_features",
+        "unit": "-",
+        "scale": "day",
+        "pattern_id": "FP.FORECAST.POINT",
+        "question": "Какие календарные признаки используются?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-007",
+        "atom_id": "holdout_split",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.FORECAST.POINT",
+        "question": "Как разделены обучение/калибровка/тест?",
+        "blocking": true
+      }
+    ],
+    "forced": []
+  },
+  {
+    "instance_id": "EP-008",
+    "title": "Монетизация гибкости: тариф и выручка",
+    "status": "UNDERDETERMINED",
+    "patterns": [
+      "FP.MULTICRITERIA.CHOICE"
+    ],
+    "missing": [
+      "criteria_set",
+      "objective_weights",
+      "alternative_set",
+      "decision_owner"
+    ],
+    "conditional": [
+      {
+        "id": "V.MULTI.OWNER",
+        "when": "has(decision_owner) && claim(owner_scope_disjoint_from_criteria)",
+        "alt": [
+          "FP.INCENTIVE.CONFLICT"
+        ]
+      }
+    ],
+    "violated": [],
+    "mr": 1,
+    "questions": [
+      {
+        "instance_id": "EP-008",
+        "atom_id": "criteria_set",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.MULTICRITERIA.CHOICE",
+        "question": "Какие критерии выбора?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-008",
+        "atom_id": "objective_weights",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.MULTICRITERIA.CHOICE",
+        "question": "Каковы веса критериев и кем утверждены?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-008",
+        "atom_id": "alternative_set",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.MULTICRITERIA.CHOICE",
+        "question": "Какие альтернативы рассматриваются?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-008",
+        "atom_id": "decision_owner",
+        "unit": "-",
+        "scale": "static",
+        "pattern_id": "FP.MULTICRITERIA.CHOICE",
+        "question": "Кто полномочен решать при конфликте критериев?",
+        "blocking": true
+      }
+    ],
+    "forced": []
+  },
+  {
+    "instance_id": "EP-009",
+    "title": "Интервалы прогноза для риска небаланса",
+    "status": "UNDERDETERMINED",
+    "patterns": [
+      "FP.FORECAST.INTERVAL"
+    ],
+    "missing": [
+      "base_forecast_model",
+      "calibration_set",
+      "gap_mask",
+      "regime_labels"
+    ],
+    "conditional": [
+      {
+        "id": "V.FINT.EXCH",
+        "when": "has(regime_labels) && claim(regime_shift_confirmed) && variant=='exchangeable'",
+        "alt": [
+          "variant:weighted",
+          "variant:adaptive",
+          "variant:block_bootstrap"
+        ]
+      }
+    ],
+    "violated": [],
+    "mr": 1,
+    "questions": [
+      {
+        "instance_id": "EP-009",
+        "atom_id": "base_forecast_model",
+        "unit": "-",
+        "scale": "min15",
+        "pattern_id": "FP.FORECAST.INTERVAL",
+        "question": "Есть базовая модель прогноза?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-009",
+        "atom_id": "calibration_set",
+        "unit": "-",
+        "scale": "h",
+        "pattern_id": "FP.FORECAST.INTERVAL",
+        "question": "Есть отдельный калибровочный набор?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-009",
+        "atom_id": "gap_mask",
+        "unit": "1",
+        "scale": "min15",
+        "pattern_id": "FP.FORECAST.INTERVAL",
+        "question": "Есть маска пропусков по времени и по объектам?",
+        "blocking": true
+      },
+      {
+        "instance_id": "EP-009",
+        "atom_id": "regime_labels",
+        "unit": "-",
+        "scale": "h",
+        "pattern_id": "FP.FORECAST.INTERVAL",
+        "question": "Есть метки режимов (сезон, тип дня, аномалия)?",
+        "blocking": true
+      }
+    ],
+    "forced": []
+  },
+  {
+    "instance_id": "EP-010",
+    "title": "Симуляция, цифровые двойники, HIL",
+    "status": "REJECTED",
+    "reason": "R1: METHOD",
+    "patterns": [],
+    "missing": [],
+    "conditional": [],
+    "violated": [],
+    "mr": 0,
+    "questions": []
+  }
+]

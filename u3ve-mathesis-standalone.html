@@ -8993,6 +8993,7 @@ var U = global.U3VE = global.U3VE || {};
 function signOf(rel) {
 if (["definition","composition"].includes(rel.mechanism)) return 0;
 if (rel.mechanism === "constraint") return -1;
+if (!rel.warrant && /(^|\s)(не|not|no)\s+\S/i.test(String(rel.sentence || ""))) return 0;
 if (rel.polarity > 0) return 1;
 if (rel.polarity < 0) return -1;
 return 0;

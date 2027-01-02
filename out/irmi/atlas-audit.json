@@ -1,0 +1,225 @@
+{
+  "schema": "irmi.atlas-audit/0.2",
+  "at": "2027-01-02T00:00:00Z",
+  "source": {
+    "url": "https://atlas.emd.energy/",
+    "title": "Atlas of Dutch energy-system problems",
+    "generated": "2026-12-02",
+    "note": "Compact problem-layer slice. Affinity links are navigation evidence, not causal claims.",
+    "core_nodes": 2274
+  },
+  "counts": {
+    "nodes": 2274,
+    "links": 12342
+  },
+  "dims": {
+    "schema": "irmi.audit/0.2",
+    "records": 2274,
+    "mean": {
+      "D1": 0.23,
+      "D2": 0.64,
+      "D3": 0.64,
+      "D4": 0.4,
+      "D5": 0,
+      "D6": 0,
+      "D7": 0.7,
+      "D8": 0.48,
+      "X1": 0.31,
+      "X2": 0
+    },
+    "empty": {
+      "D1": 2274,
+      "D2": 87,
+      "D3": 87,
+      "D4": 437,
+      "D5": 2274,
+      "D6": 2274,
+      "D7": 0,
+      "D8": 437,
+      "X1": 858,
+      "X2": 2274
+    },
+    "samples": {
+      "D1": [
+        "atlas:ROOT",
+        "atlas:NBLK06",
+        "atlas:NBLK05",
+        "atlas:NBLK07",
+        "atlas:NBLK08"
+      ],
+      "D2": [
+        "atlas:ROOT",
+        "atlas:NBLK08",
+        "atlas:N2G07",
+        "atlas:ND0001",
+        "atlas:ND3001"
+      ],
+      "D3": [
+        "atlas:ROOT",
+        "atlas:NBLK08",
+        "atlas:N2G07",
+        "atlas:ND0001",
+        "atlas:ND3001"
+      ],
+      "D4": [
+        "atlas:ROOT",
+        "atlas:NBLK06",
+        "atlas:NBLK07",
+        "atlas:NBLK08",
+        "atlas:NBLK02"
+      ],
+      "D5": [
+        "atlas:ROOT",
+        "atlas:NBLK06",
+        "atlas:NBLK05",
+        "atlas:NBLK07",
+        "atlas:NBLK08"
+      ],
+      "D6": [
+        "atlas:ROOT",
+        "atlas:NBLK06",
+        "atlas:NBLK05",
+        "atlas:NBLK07",
+        "atlas:NBLK08"
+      ],
+      "D7": [],
+      "D8": [
+        "atlas:ROOT",
+        "atlas:NBLK06",
+        "atlas:NBLK07",
+        "atlas:NBLK08",
+        "atlas:NBLK02"
+      ],
+      "X1": [
+        "atlas:ROOT",
+        "atlas:NBLK06",
+        "atlas:NBLK05",
+        "atlas:NBLK07",
+        "atlas:NBLK08"
+      ],
+      "X2": [
+        "atlas:ROOT",
+        "atlas:NBLK06",
+        "atlas:NBLK05",
+        "atlas:NBLK07",
+        "atlas:NBLK08"
+      ]
+    },
+    "note": "empty level < 0.3; this is a priority input, not a truth claim"
+  },
+  "layers": [
+    {
+      "layer": "information",
+      "nodes": 107,
+      "mean": {
+        "D1": 0.23,
+        "D2": 0.6567,
+        "D3": 0.6567,
+        "D4": 0.3551,
+        "D5": 0,
+        "D6": 0,
+        "D7": 0.7,
+        "D8": 0.4645,
+        "X1": 0.014,
+        "X2": 0
+      }
+    },
+    {
+      "layer": "meta",
+      "nodes": 20,
+      "mean": {
+        "D1": 0.23,
+        "D2": 0.5255,
+        "D3": 0.5255,
+        "D4": 0.3,
+        "D5": 0,
+        "D6": 0,
+        "D7": 0.7,
+        "D8": 0.3675,
+        "X1": 0,
+        "X2": 0
+      }
+    },
+    {
+      "layer": "organizational",
+      "nodes": 371,
+      "mean": {
+        "D1": 0.23,
+        "D2": 0.6235,
+        "D3": 0.6235,
+        "D4": 0.3693,
+        "D5": 0,
+        "D6": 0,
+        "D7": 0.7,
+        "D8": 0.4349,
+        "X1": 0.217,
+        "X2": 0
+      }
+    },
+    {
+      "layer": "physical",
+      "nodes": 549,
+      "mean": {
+        "D1": 0.23,
+        "D2": 0.6186,
+        "D3": 0.6186,
+        "D4": 0.459,
+        "D5": 0,
+        "D6": 0,
+        "D7": 0.7,
+        "D8": 0.5189,
+        "X1": 0.4226,
+        "X2": 0
+      }
+    },
+    {
+      "layer": "regulatory",
+      "nodes": 535,
+      "mean": {
+        "D1": 0.23,
+        "D2": 0.6646,
+        "D3": 0.6646,
+        "D4": 0.4019,
+        "D5": 0,
+        "D6": 0,
+        "D7": 0.7,
+        "D8": 0.4691,
+        "X1": 0.4056,
+        "X2": 0
+      }
+    },
+    {
+      "layer": "risk",
+      "nodes": 208,
+      "mean": {
+        "D1": 0.23,
+        "D2": 0.6562,
+        "D3": 0.6562,
+        "D4": 0.363,
+        "D5": 0,
+        "D6": 0,
+        "D7": 0.7,
+        "D8": 0.419,
+        "X1": 0.4063,
+        "X2": 0
+      }
+    },
+    {
+      "layer": "technological",
+      "nodes": 484,
+      "mean": {
+        "D1": 0.23,
+        "D2": 0.6493,
+        "D3": 0.6493,
+        "D4": 0.4039,
+        "D5": 0,
+        "D6": 0,
+        "D7": 0.7,
+        "D8": 0.5163,
+        "X1": 0.1911,
+        "X2": 0
+      }
+    }
+  ],
+  "note": "a zero dimension is missing evidence, not a measured zero; no default is substituted"
+}

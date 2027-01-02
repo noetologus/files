@@ -1,0 +1,592 @@
+{
+  "schema": "u3ve.ftp-ports/1.0",
+  "nodes": [
+    {
+      "id": "FP.FORECAST.POINT",
+      "label": "Точечный прогноз",
+      "ports": [
+        {
+          "name": "history",
+          "unit": "mo",
+          "scale": "static",
+          "role": "in",
+          "atom": "history_depth_months"
+        },
+        {
+          "name": "forecast",
+          "unit": "kW",
+          "scale": "min15",
+          "role": "out"
+        },
+        {
+          "name": "error",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.FORECAST.INTERVAL",
+      "label": "Интервальный прогноз с гарантией покрытия",
+      "ports": [
+        {
+          "name": "point_forecast",
+          "unit": "kW",
+          "scale": "min15",
+          "role": "in"
+        },
+        {
+          "name": "interval",
+          "unit": "kW",
+          "scale": "min15",
+          "role": "out"
+        },
+        {
+          "name": "coverage",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.STATE.ESTIMATION",
+      "label": "Оценка состояния",
+      "ports": [
+        {
+          "name": "topology",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "topology_graph"
+        },
+        {
+          "name": "state",
+          "unit": "1",
+          "scale": "min15",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.OBSERVABILITY.ANALYSIS",
+      "label": "Наблюдаемость",
+      "ports": [
+        {
+          "name": "topology",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "topology_graph"
+        },
+        {
+          "name": "islands",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.SENSOR.PLACEMENT",
+      "label": "Размещение измерений",
+      "ports": [
+        {
+          "name": "budget",
+          "unit": "EUR",
+          "scale": "static",
+          "role": "in",
+          "atom": "budget_EUR"
+        },
+        {
+          "name": "placement",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.DATA.QUALITY",
+      "label": "Качество данных и пропуски",
+      "ports": [
+        {
+          "name": "gaps",
+          "unit": "1",
+          "scale": "min15",
+          "role": "in",
+          "atom": "gap_mask"
+        },
+        {
+          "name": "clean",
+          "unit": "kW",
+          "scale": "min15",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.NETWORK.FLOW",
+      "label": "Потоки и пропускная способность",
+      "ports": [
+        {
+          "name": "thermal",
+          "unit": "kW",
+          "scale": "static",
+          "role": "in",
+          "atom": "thermal_limit_kW"
+        },
+        {
+          "name": "hosting",
+          "unit": "kW",
+          "scale": "static",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.STORAGE.SCHEDULE",
+      "label": "Планирование заряда/разряда накопителей",
+      "ports": [
+        {
+          "name": "power",
+          "unit": "kW",
+          "scale": "min15",
+          "role": "out"
+        },
+        {
+          "name": "energy",
+          "unit": "kWh",
+          "scale": "min15",
+          "role": "in"
+        },
+        {
+          "name": "price",
+          "unit": "EUR/MWh",
+          "scale": "min15",
+          "role": "in",
+          "atom": "price_or_reserve_signal"
+        },
+        {
+          "name": "availability",
+          "unit": "1",
+          "scale": "min15",
+          "role": "in",
+          "atom": "availability_mask"
+        }
+      ]
+    },
+    {
+      "id": "FP.RESOURCE.ALLOCATION",
+      "label": "Распределение ограниченного ресурса",
+      "ports": [
+        {
+          "name": "pool",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "resource_pool"
+        },
+        {
+          "name": "allocation",
+          "unit": "-",
+          "scale": "static",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.ELIGIBILITY.CHECK",
+      "label": "Квалификация / допуск",
+      "ports": [
+        {
+          "name": "rulebook",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "market_rulebook_version"
+        },
+        {
+          "name": "eligible",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.COMPLIANCE.CHECK",
+      "label": "Соответствие норме",
+      "ports": [
+        {
+          "name": "norm",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "norm_ref"
+        },
+        {
+          "name": "compliant",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.MULTICRITERIA.CHOICE",
+      "label": "Многокритериальный выбор",
+      "ports": [
+        {
+          "name": "criteria",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "criteria_set"
+        },
+        {
+          "name": "choice",
+          "unit": "-",
+          "scale": "static",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.ANOMALY.DETECT",
+      "label": "Обнаружение аномалий",
+      "ports": [
+        {
+          "name": "alarms",
+          "unit": "-",
+          "scale": "h",
+          "role": "in",
+          "atom": "alarm_labels"
+        },
+        {
+          "name": "alerts",
+          "unit": "-",
+          "scale": "h",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.PARAM.IDENTIFY",
+      "label": "Идентификация параметров",
+      "ports": [
+        {
+          "name": "equations",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "model_equations"
+        },
+        {
+          "name": "params",
+          "unit": "-",
+          "scale": "static",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.STABILITY.THRESHOLD",
+      "label": "Устойчивость и пороги",
+      "ports": [
+        {
+          "name": "transition",
+          "unit": "-",
+          "scale": "min15",
+          "role": "in",
+          "atom": "state_transition_model"
+        },
+        {
+          "name": "margin",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.QUEUE.LATENCY",
+      "label": "Очереди и задержки",
+      "ports": [
+        {
+          "name": "arrival",
+          "unit": "1/h",
+          "scale": "h",
+          "role": "in",
+          "atom": "arrival_rate_1_h"
+        },
+        {
+          "name": "wait",
+          "unit": "h",
+          "scale": "h",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.SCHEDULE.ALIGN",
+      "label": "Согласование расписаний",
+      "ports": [
+        {
+          "name": "requests",
+          "unit": "kW",
+          "scale": "min15",
+          "role": "in",
+          "atom": "flex_request_series_kW"
+        },
+        {
+          "name": "schedule",
+          "unit": "-",
+          "scale": "min15",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.INCENTIVE.CONFLICT",
+      "label": "Конфликт стимулов",
+      "ports": [
+        {
+          "name": "incentives",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "incentive_scheme"
+        },
+        {
+          "name": "equilibrium",
+          "unit": "-",
+          "scale": "static",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.AGGREGATION.CORRELATED",
+      "label": "Агрегация с корреляцией",
+      "ports": [
+        {
+          "name": "units",
+          "unit": "1",
+          "scale": "h",
+          "role": "in",
+          "atom": "unit_error_series"
+        },
+        {
+          "name": "portfolio",
+          "unit": "1",
+          "scale": "h",
+          "role": "out"
+        }
+      ]
+    },
+    {
+      "id": "FP.INTEROP.CONFORMANCE",
+      "label": "Конформность / интероперабельность",
+      "ports": [
+        {
+          "name": "protocols",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "protocol_set"
+        },
+        {
+          "name": "conformance",
+          "unit": "-",
+          "scale": "static",
+          "role": "out"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "FP.FORECAST.POINT",
+      "target": "FP.STORAGE.SCHEDULE",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.FORECAST.INTERVAL",
+      "target": "FP.FORECAST.POINT",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.FORECAST.INTERVAL",
+      "target": "FP.RESOURCE.ALLOCATION",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.FORECAST.INTERVAL",
+      "target": "FP.STORAGE.SCHEDULE",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.STATE.ESTIMATION",
+      "target": "FP.STORAGE.SCHEDULE",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.OBSERVABILITY.ANALYSIS",
+      "target": "FP.SENSOR.PLACEMENT",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.OBSERVABILITY.ANALYSIS",
+      "target": "FP.STATE.ESTIMATION",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.SENSOR.PLACEMENT",
+      "target": "FP.STATE.ESTIMATION",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.DATA.QUALITY",
+      "target": "FP.FORECAST.INTERVAL",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.DATA.QUALITY",
+      "target": "FP.FORECAST.POINT",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.NETWORK.FLOW",
+      "target": "FP.SENSOR.PLACEMENT",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.NETWORK.FLOW",
+      "target": "FP.STABILITY.THRESHOLD",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.NETWORK.FLOW",
+      "target": "FP.STATE.ESTIMATION",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.RESOURCE.ALLOCATION",
+      "target": "FP.SCHEDULE.ALIGN",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.RESOURCE.ALLOCATION",
+      "target": "FP.STORAGE.SCHEDULE",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.ELIGIBILITY.CHECK",
+      "target": "FP.INTEROP.CONFORMANCE",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.ELIGIBILITY.CHECK",
+      "target": "FP.STORAGE.SCHEDULE",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.COMPLIANCE.CHECK",
+      "target": "FP.ELIGIBILITY.CHECK",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.COMPLIANCE.CHECK",
+      "target": "FP.MULTICRITERIA.CHOICE",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.MULTICRITERIA.CHOICE",
+      "target": "FP.RESOURCE.ALLOCATION",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.ANOMALY.DETECT",
+      "target": "FP.DATA.QUALITY",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.ANOMALY.DETECT",
+      "target": "FP.FORECAST.POINT",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.PARAM.IDENTIFY",
+      "target": "FP.SENSOR.PLACEMENT",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.PARAM.IDENTIFY",
+      "target": "FP.STABILITY.THRESHOLD",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.PARAM.IDENTIFY",
+      "target": "FP.STATE.ESTIMATION",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.QUEUE.LATENCY",
+      "target": "FP.SCHEDULE.ALIGN",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.QUEUE.LATENCY",
+      "target": "FP.STABILITY.THRESHOLD",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.SCHEDULE.ALIGN",
+      "target": "FP.STORAGE.SCHEDULE",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.INCENTIVE.CONFLICT",
+      "target": "FP.MULTICRITERIA.CHOICE",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.INCENTIVE.CONFLICT",
+      "target": "FP.SCHEDULE.ALIGN",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.AGGREGATION.CORRELATED",
+      "target": "FP.DATA.QUALITY",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.AGGREGATION.CORRELATED",
+      "target": "FP.FORECAST.INTERVAL",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.AGGREGATION.CORRELATED",
+      "target": "FP.FORECAST.POINT",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.AGGREGATION.CORRELATED",
+      "target": "FP.STORAGE.SCHEDULE",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.INTEROP.CONFORMANCE",
+      "target": "FP.SCHEDULE.ALIGN",
+      "kind": "COMPOSABLE"
+    },
+    {
+      "source": "FP.INTEROP.CONFORMANCE",
+      "target": "FP.STORAGE.SCHEDULE",
+      "kind": "COMPOSABLE"
+    }
+  ],
+  "note": "composable_with — структурная совместимость; конкретная композиция проверяется compose()."
+}

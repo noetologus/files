@@ -13,6 +13,7 @@
     accept: 0.45,
     review: 0.25,
     ambiguityGap: 0.07,
+    kinds: ["problem"],
     weights: { title: 0.30, body: 0.25, tags: 0.15, io: 0.12, path: 0.08, concept: 0.05, kind: 0.05 }
   };
   var KIND_FACTOR = { problem: 1, section: 0.55, domain: 0.35, block: 0.22, root: 0.1 };
@@ -62,6 +63,19 @@
     };
   }
 
+  function facetBreakdown(q, n) {
+    function ov(qs, ds) { return Object.keys(qs).length ? T.round(T.overlap(qs, ds), 4) : 0; }
+    return {
+      object: ov(q.facets.object, T.set(n.title)),
+      symptom: ov(q.facets.symptom, T.set([n.problem, asText(n.failureModes)].join(" "))),
+      cause: ov(q.facets.cause, T.set([n.problem, asText(n.tags)].join(" "))),
+      process: ov(q.facets.process, T.set([asText(n.path), n.title].join(" "))),
+      consequence: ov(q.facets.consequence, T.set([asText(n.outputs), asText(n.failureModes), asText(n.metrics)].join(" "))),
+      conditions: ov(q.facets.conditions, T.set([asText(n.constraints), asText(n.tags)].join(" "))),
+      scale: ov(q.facets.scale, T.set([asText(n.tags), asText(n.path), asText(n.metrics)].join(" ")))
+    };
+  }
+
   function facetScore(q, f, n) {
     var parts = [], weights = [];
     /* field-wise overlap is more honest than one bag: a symptom should meet the
@@ -103,13 +117,14 @@
     var textScore = 0;
     Object.keys(w).forEach(function (k) { textScore += (components[k] || 0) * w[k]; });
     var facets = facetScore(q, f, n);
+    var breakdown = facetBreakdown(q, n);
     var score = textScore * 0.72 + facets * 0.28;
     if (q.wantsOpen && n.state === "open") score += 0.04;
     if (q.wantsSolved && n.state === "solved") score += 0.04;
     if (q.wantsOpen && n.state === "solved") score -= 0.03;
     components.text = T.round(textScore);
     components.facets = T.round(facets);
-    return { score: Math.max(0, Math.min(1, score)), components: components };
+    return { score: Math.max(0, Math.min(1, score)), components: components, facets: breakdown };
   }
 
   function position(index, node) {
@@ -134,19 +149,39 @@
     return d;
   }
 
+  function decisionFor(score, opts) {
+    if (score < (opts.review == null ? DEFAULT.review : opts.review)) return "new-node";
+    return score < (opts.accept == null ? DEFAULT.accept : opts.accept) ? "review" : "accept";
+  }
+
+  function mappingTypeOf(node, decision, opts) {
+    if (decision === "new-node") return "NEW_NODE_PROPOSAL";
+    if (!node || node.kind !== "problem") return "PARTIAL_MATCH";
+    var childProblems = (opts.index && opts.index.children && opts.index.children[node.id] || [])
+      .map(function (id) { return opts.index.byId[id]; })
+      .filter(function (n) { return n && n.kind === "problem"; });
+    if (childProblems.length) return opts.split ? "SPLITS" : "PARTIAL_MATCH";
+    return "INSTANCE_OF";
+  }
+
   function align(index, input, opts) {
     opts = opts || {};
     var prepared = opts.prepared || prepare(index, opts);
     var q = query(input);
-    var rows = index.nodes.map(function (n) {
+    var kinds = opts.kinds || DEFAULT.kinds;
+    var pool = kinds.length ? index.nodes.filter(function (n) { return kinds.indexOf(n.kind) >= 0; }) : index.nodes;
+    var rows = pool.map(function (n) {
       var s = scoreNode(q, n, prepared.features, prepared.idf, opts);
-      return { nodeId: n.id, node: n, score: T.round(s.score, 4), components: s.components };
+      return { nodeId: n.id, node: n, score: T.round(s.score, 4), components: s.components, facets: s.facets };
     }).sort(function (a, b) { return b.score - a.score; });
     var topK = Math.max(1, opts.topK || DEFAULT.topK);
     var candidates = rows.slice(0, topK).map(function (r) {
       return { nodeId: r.nodeId, title: r.node.title, kind: r.node.kind, layer: r.node.layer,
         state: r.node.state, criticality: r.node.criticality, trl: r.node.trl,
-        score: r.score, components: r.components, position: position(index, r.node), node: r.node };
+        score: r.score, components: r.components, facets: r.facets,
+        coverage: PS.Basis ? T.round(PS.Basis.coverage(r.node), 4) : 0,
+        mappingType: mappingTypeOf(r.node, decisionFor(r.score, opts), { index: index, split: opts.split }),
+        position: position(index, r.node), node: r.node };
     });
     var best = candidates[0] || null;
     var second = candidates[1] || null;
@@ -165,6 +200,12 @@
       if (["section", "domain", "block", "root"].indexOf(best.kind) >= 0) {
         diagnostics.push(diag("A-03", "warning", "The best match is a container, not a problem node. Position the instance deeper or explain why the container is the right level.",
           { nodeId: best.nodeId, kind: best.kind }));
+      }
+      var childProblems = (index.children[best.nodeId] || []).map(function (id) { return index.byId[id]; })
+        .filter(function (n) { return n && n.kind === "problem"; });
+      if (childProblems.length && !opts.split) {
+        diagnostics.push(diag("A-10", "warning", "The node is a bundle of sub-problems. Choose the sub-problem or declare SPLITS explicitly.",
+          { nodeId: best.nodeId, splitCandidates: childProblems.slice(0, 8).map(function (n) { return { id: n.id, title: n.title }; }) }));
       }
       if (q.causeCue && /последств|риск|следств|effect/i.test(bestNode.title + " " + bestNode.problem)) {
         diagnostics.push(diag("A-05", "warning", "Cause/consequence may be swapped: the text names a cause, the node reads like a consequence.", { nodeId: best.nodeId }));
@@ -195,7 +236,8 @@
       var parents = index.nodes.filter(function (n) { return ["section", "domain"].indexOf(n.kind) >= 0; })
         .map(function (n) { var s = scoreNode(q, n, prepared.features, prepared.idf, opts); return { nodeId: n.id, title: n.title, kind: n.kind, score: T.round(s.score, 4) }; })
         .sort(function (a, b) { return b.score - a.score; }).slice(0, 3);
-      proposal = { kind: "new-node", nearestParents: parents, reason: "No existing node carries the stated object + symptom + consequence at the required specificity." };
+      proposal = { kind: "new-node", mappingType: "NEW_NODE_PROPOSAL", title: q.text, nearestParents: parents,
+        reason: "No existing node carries the stated object + symptom + consequence at the required specificity." };
     }
     return {
       schema: "u3ve.problem-alignment/1.0", query: q.text, facets: Object.keys(q.facets).filter(function (k) { return Object.keys(q.facets[k]).length; }),
@@ -226,6 +268,7 @@
 
   function neighbors(index, portfolio, instanceId, opts) {
     opts = opts || {};
+    var kinds = opts.kinds || DEFAULT.kinds;
     var instance = (portfolio.instances || []).filter(function (x) { return x.id === instanceId; })[0];
     if (!instance) return { ok: false, error: "instance not found", candidates: [] };
     var canonical = (instance.canonicalNodeIds || []).slice();
@@ -245,9 +288,12 @@
     (portfolio.decisions || []).forEach(function (d) {
       if (d.action === "reject" && d.canonicalNodeId) rejected[d.canonicalNodeId] = d.reason || "rejected";
     });
+    (portfolio.rejectedNodes || []).forEach(function (r) { rejected[r.node] = r.reason || "rejected"; });
+    (portfolio.deferredNodes || []).forEach(function (r) { rejected[r.node] = r.reason || "deferred"; });
     var scores = Object.create(null);
     function touch(id, parts) {
       if (!index.byId[id] || used[id] || rejected[id]) return;
+      if (kinds.length && kinds.indexOf(index.byId[id].kind) < 0) return;
       var s = scores[id] = scores[id] || { nodeId: id, components: {}, reasons: [] };
       Object.keys(parts).forEach(function (k) {
         if (parts[k] > (s.components[k] || 0)) s.components[k] = parts[k];
@@ -257,13 +303,22 @@
     canonical.forEach(function (cid) {
       var n = index.byId[cid];
       if (!n) return;
-      (index.children[cid] || []).forEach(function (kid) { touch(kid, { relation: 0.95, reason: "дочерний узел выбранного" }); });
+      (index.children[cid] || []).forEach(function (kid) { touch(kid, { relation: 0.66, reason: "подузел — уточнение этой проблемы" }); });
       if (n.parent) {
-        touch(n.parent, { relation: 0.9, reason: "родительский узел" });
-        (index.children[n.parent] || []).forEach(function (sib) { if (sib !== cid) touch(sib, { relation: 0.78, reason: "смежный узел того же раздела" }); });
+        touch(n.parent, { relation: 0.4, reason: "родительский раздел" });
+        (index.children[n.parent] || []).forEach(function (sib) { if (sib !== cid) touch(sib, { relation: 0.5, reason: "сосед по разделу" }); });
       }
       (index.adjacency[cid] || []).slice(0, 24).forEach(function (a) {
-        touch(a.id, { relation: a.weight, reason: "связь атласа (" + a.kind + ")" });
+        touch(a.id, { relation: 0.45 + 0.55 * Number(a.weight || 0), reason: "связь графа (" + a.kind + ")" });
+      });
+      var mine = Object.create(null);
+      (n.tags || []).forEach(function (t) { mine[String(t).toLowerCase()] = 1; });
+      var scanned = 0;
+      (index.nodes || []).forEach(function (cand) {
+        if (scanned++ > 4000 || cand.id === cid || cand.kind !== "problem") return;
+        var overlap = [];
+        (cand.tags || []).forEach(function (t) { if (mine[String(t).toLowerCase()]) overlap.push(t); });
+        if (overlap.length >= 2 && !scores[cand.id]) touch(cand.id, { relation: 0.2 + 0.1 * overlap.length, reason: "общие теги: " + overlap.slice(0, 3).join(", ") });
       });
       (instancesOf[cid] || []).forEach(function (iid) {
         (portfolio.relations || []).forEach(function (r) {
@@ -295,6 +350,8 @@
       return {
         nodeId: id, title: n.title, kind: n.kind, layer: n.layer, criticality: n.criticality, state: n.state,
         score: T.round(score, 3), components: { relation: T.round(relation, 3), semantic: T.round(sem, 3), impact: T.round(impact, 3), gap: T.round(gap, 3), novelty: T.round(novelty, 3) },
+        coverage: PS.Basis ? T.round(PS.Basis.coverage(n), 4) : 0,
+        mappingType: "PARTIAL_MATCH",
         why: s.reasons.slice(0, 3), suggestedRelationType: s.components.relation >= 0.9 ? "PART_OF" : "ASSOCIATED_WITH",
         status: "proposed"
       };

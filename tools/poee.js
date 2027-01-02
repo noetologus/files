@@ -7,7 +7,8 @@
      node tools/poee.js init    --atlas data/atlas/problem-slice.json --out pf.json --title "..." --enterprise "..."
      node tools/poee.js add     --portfolio pf.json --atlas ... --query "..." [--node ID] --title "..." --importance 6 --confirm
      node tools/poee.js relate --portfolio pf.json --from ep-... --to ep-... --type CAUSES --weight 0.8 --status proposed
-     node tools/poee.js rank    --portfolio pf.json [--metric systemic]
+     node tools/poee.js rank    --portfolio pf.json [--metric systemic|local|effect|confidenceRank]
+     node tools/poee.js basis   --portfolio pf.json --atlas ...
      node tools/poee.js report  --portfolio pf.json --atlas ... --out report.md
 */
 "use strict";
@@ -15,8 +16,8 @@ var fs = require("fs"), path = require("path"), vm = require("vm");
 var ROOT = path.resolve(__dirname, "..");
 global.window = global;
 ["assets/problem/text.js", "assets/problem/relations.js", "assets/problem/ontology.js",
- "assets/problem/alignment.js", "assets/problem/portfolio.js", "assets/problem/ensemble.js",
- "assets/problem/gates.js", "assets/problem/export.js", "assets/problem/ai.js"].forEach(function (rel) {
+ "assets/problem/basis.js", "assets/problem/alignment.js", "assets/problem/portfolio.js", "assets/problem/ensemble.js",
+ "assets/problem/gates.js", "assets/problem/export.js", "assets/problem/import.js", "assets/problem/ai.js"].forEach(function (rel) {
   vm.runInThisContext(fs.readFileSync(path.join(ROOT, rel), "utf8"), { filename: rel });
 });
 var U = global.U3VE, PS = U.ProblemSpace;
@@ -116,7 +117,7 @@ function cmdAdd(o) {
     mathReadiness: o["math-readiness"] || "MR-0",
     mathNeeds: { variables: (o.variables || "").split(",").filter(Boolean), data: (o.data || "").split(",").filter(Boolean), models: (o.models || "").split(",").filter(Boolean) },
     evidence: (o.evidence || "").split("|").filter(Boolean).map(function (t) { return { title: t }; }),
-    alignments: alignments, canonicalNodeIds: requested, confirm: !!o.confirm
+    node: first, alignments: alignments, canonicalNodeIds: requested, confirm: !!o.confirm
   };
   var r = PS.Portfolio.addInstance(pf, instance, { at: o.at || new Date().toISOString() });
   writeJson(o.portfolio, r.portfolio);
@@ -153,7 +154,13 @@ function cmdGaps(o) {
 }
 function cmdGates(o) {
   var idx = loadAtlas(o.atlas), pf = loadPortfolio(o.portfolio);
-  print(PS.Gates.runAll(pf, idx), true);
+  var result = PS.Gates.runAll(pf, idx);
+  result.readiness = PS.Gates.readiness(pf, idx);
+  print(result, true);
+}
+function cmdBasis(o) {
+  var idx = loadAtlas(o.atlas), pf = loadPortfolio(o.portfolio);
+  print({ ok: true, basis: PS.Basis.matrix(pf, idx), map: PS.Basis.map(pf, idx), gaps: PS.Basis.gaps(pf, idx) }, true);
 }
 function cmdTrace(o) { print(PS.Gates.traceability(loadPortfolio(o.portfolio)), true); }
 function cmdSkeleton(o) {
@@ -202,7 +209,7 @@ function cmdDemo(o) {
       profile: { similarity: a.best.score, applicability: s.applicability, importance: s.importance, impact: s.impact, urgency: s.urgency, frequency: s.frequency, confidence: s.confidence, coverage: s.coverage },
       mathReadiness: s.math, mathNeeds: { variables: s.vars.split(","), data: s.data.split(","), models: [] },
       evidence: [{ title: "demo assumption — replace with enterprise evidence" }],
-      alignment: a.best, canonicalNodeIds: [a.best.nodeId], confirm: true
+      node: idx.byId[a.best.nodeId], alignment: a.best, canonicalNodeIds: [a.best.nodeId], confirm: true
     }, { at: "2027-01-01T00:00:00Z" });
     pf = r.portfolio;
   });
@@ -218,7 +225,7 @@ function cmdDemo(o) {
 
 var o = parser();
 var commands = { search: cmdSearch, init: cmdInit, add: cmdAdd, relate: cmdRelate, neighbors: cmdNeighbors,
-  rank: cmdRank, structure: cmdStructure, gaps: cmdGaps, gates: cmdGates, trace: cmdTrace,
+  rank: cmdRank, structure: cmdStructure, gaps: cmdGaps, gates: cmdGates, basis: cmdBasis, trace: cmdTrace,
   skeleton: cmdSkeleton, report: cmdReport, export: cmdExport, brief: cmdBrief, ai: cmdAi, demo: cmdDemo };
 if (!commands[o._command]) fail("unknown command: " + (o._command || "—") + "\n" + Object.keys(commands).join(", "));
 commands[o._command](o);

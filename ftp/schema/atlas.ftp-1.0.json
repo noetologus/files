@@ -1,0 +1,278 @@
+{
+  "$id": "atlas.ftp/1.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "atoms",
+    "patterns",
+    "operators"
+  ],
+  "properties": {
+    "schema": {
+      "const": "atlas.ftp/1.0"
+    },
+    "version": {
+      "const": "FTP/1.0"
+    },
+    "basis": {
+      "const": "PB/2.0"
+    },
+    "atoms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Atom"
+      }
+    },
+    "derived_atoms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Atom"
+      }
+    },
+    "patterns": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Pattern"
+      }
+    },
+    "operators": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Operator"
+      }
+    }
+  },
+  "$defs": {
+    "Scale": {
+      "enum": [
+        "static",
+        "ms",
+        "s",
+        "min",
+        "min15",
+        "h",
+        "day",
+        "week",
+        "season",
+        "year"
+      ]
+    },
+    "Atom": {
+      "required": [
+        "id",
+        "type",
+        "unit",
+        "scale",
+        "q"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "type": {
+          "enum": [
+            "series",
+            "scalar",
+            "set",
+            "mask",
+            "enum",
+            "bool",
+            "doc",
+            "model",
+            "graph",
+            "norm",
+            "goal",
+            "claim",
+            "mechanism",
+            "boundary"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "scale": {
+          "$ref": "#/$defs/Scale"
+        },
+        "q": {
+          "type": "string"
+        },
+        "src": {
+          "type": "string"
+        },
+        "derived_from": {
+          "type": "string"
+        }
+      }
+    },
+    "Pattern": {
+      "required": [
+        "id",
+        "l",
+        "lens",
+        "requires",
+        "provides",
+        "premises",
+        "vetoes",
+        "operators",
+        "ports",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^FP\\.[A-Z_]+\\.[A-Z_]+$"
+        },
+        "lens": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "LOOP",
+              "FLOW",
+              "CONTRACT",
+              "ACTOR"
+            ]
+          }
+        },
+        "bind": {
+          "type": "object"
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "optional": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "premises": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "vetoes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Veto"
+          }
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "operators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Port"
+          }
+        },
+        "composable_with": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "limitations": {
+          "type": "string"
+        },
+        "atlas_hint": {
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "std",
+            "hypo"
+          ]
+        }
+      }
+    },
+    "Veto": {
+      "required": [
+        "id",
+        "when",
+        "alt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string"
+        },
+        "alt": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Port": {
+      "required": [
+        "name",
+        "unit",
+        "scale",
+        "role"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "scale": {
+          "$ref": "#/$defs/Scale"
+        },
+        "role": {
+          "enum": [
+            "in",
+            "out"
+          ]
+        },
+        "atom": {
+          "type": "string"
+        }
+      }
+    },
+    "Operator": {
+      "required": [
+        "id",
+        "pre",
+        "post"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "pre": {
+          "type": "string"
+        },
+        "post": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

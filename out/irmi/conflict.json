@@ -1,0 +1,111 @@
+{
+  "id": "demo.conflict",
+  "intent": "COMPARE",
+  "plan": {
+    "schema": "irmi.p0.1/1.0",
+    "problem_ref": "demo.conflict",
+    "models": [
+      {
+        "id": "model.degradation.a",
+        "version": "1.0.0"
+      },
+      {
+        "id": "model.degradation.b",
+        "version": "1.0.0"
+      }
+    ],
+    "adapters": [],
+    "edges": [],
+    "unresolved": [],
+    "partial": false,
+    "valid": true,
+    "strategy": "COEXISTENCE",
+    "intent": "COMPARE",
+    "inputs": {
+      "model.degradation.a.hotspot_temp": 80,
+      "model.degradation.b.cycles": 100
+    },
+    "hash": "fnv64:d0aabd425f59ea18"
+  },
+  "run": {
+    "schema": "irmi.run-record/1.0",
+    "plan_hash": "fnv64:d0aabd425f59ea18",
+    "stand_run_id": "irmi:run:0aabd425f59e",
+    "inputs_hash": "fnv64:41cfac4d78fa955e",
+    "results": [
+      {
+        "model": "model.degradation.a",
+        "port": "health",
+        "value": 0.25283959580474646,
+        "unit": "1"
+      },
+      {
+        "model": "model.degradation.b",
+        "port": "health",
+        "value": 0.9801986733067553,
+        "unit": "1"
+      }
+    ],
+    "residuals": [],
+    "verdict": "INCONCLUSIVE",
+    "unresolved": [
+      {
+        "type": "MODEL_UNIDENTIFIABLE",
+        "locus": "compare:irmi:Health",
+        "next_action": "RESOLVE_CONFLICT",
+        "description": "Conflicting irmi:Health predictions differ by 0.727359; both retained, not averaged",
+        "blocking": true,
+        "source_refs": [
+          "model.degradation.a",
+          "model.degradation.b"
+        ],
+        "status": "OPEN",
+        "conflict": [
+          {
+            "model": "model.degradation.a",
+            "port": "health",
+            "value": 0.25283959580474646
+          },
+          {
+            "model": "model.degradation.b",
+            "port": "health",
+            "value": 0.9801986733067553
+          }
+        ]
+      }
+    ],
+    "conflicts": [
+      {
+        "type": "MODEL_UNIDENTIFIABLE",
+        "locus": "compare:irmi:Health",
+        "next_action": "RESOLVE_CONFLICT",
+        "description": "Conflicting irmi:Health predictions differ by 0.727359; both retained, not averaged",
+        "blocking": true,
+        "source_refs": [
+          "model.degradation.a",
+          "model.degradation.b"
+        ],
+        "status": "OPEN",
+        "conflict": [
+          {
+            "model": "model.degradation.a",
+            "port": "health",
+            "value": 0.25283959580474646
+          },
+          {
+            "model": "model.degradation.b",
+            "port": "health",
+            "value": 0.9801986733067553
+          }
+        ]
+      }
+    ],
+    "diagnostics": [],
+    "solver": {
+      "engine": "irmi.deterministic",
+      "version": "irmi.p0.1/1.0",
+      "seed": null
+    },
+    "at": ""
+  }
+}

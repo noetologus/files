@@ -8,7 +8,7 @@
   var R = PS.Relations, O = PS.Ontology;
 
   var DEFAULT_WEIGHTS = { importance: 0.25, impact: 0.20, urgency: 0.20, frequency: 0.15, applicability: 0.20 };
-  var LAMBDA = 0.35;
+  var LAMBDA = 0.30;
 
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -112,14 +112,14 @@
     E.forEach(function (e) {
       var a = idx[e.from], b = idx[e.to];
       if (a == null || b == null) return;
-      one[b] += lambda * e.weight * L[a];
+      one[b] += lambda * e.weight * L[a] / 10;
     });
     for (var it = 0; it < (opts.cascadeSteps || 6); it++) {
       var next = L.slice();
       E.forEach(function (e) {
         var a = idx[e.from], b = idx[e.to];
         if (a == null || b == null) return;
-        next[b] += lambda * e.weight * cascade[a];
+        next[b] += lambda * e.weight * cascade[a] / 10;
       });
       cascade = next;
     }
@@ -136,19 +136,28 @@
     var sl = systemicLocal(pf, w, opts), matrix = influenceMatrix(pf, opts);
     var pr = pageRank(matrix, matrix.ids, opts);
     var rows = list.map(function (x) {
-      var i = idx[x.id], lev = 0, elim = 0;
+      var i = idx[x.id], lev = sl[x.id].local, elim = 0; /* leverage includes the problem's own pain */
       for (var j = 0; j < matrix.matrix[i].length; j++) {
         var wt = matrix.matrix[i][j];
         if (wt === 0) continue;
-        lev += Math.abs(wt) * sl[list[j].id].local;
+        lev += Math.abs(wt) * sl[list[j].id].local / 10;
         if (wt > 0) elim += wt * sl[list[j].id].local; /* solving i removes part of j's driver */
       }
+      var conf = Number(x.profile && x.profile.confidence || 0) / 10;
+      var pressure = Math.max(0, sl[x.id].systemic - sl[x.id].local);
+      var pocs = PS.POCS && opts.index ? PS.POCS.position(x, PS.POCS.nodeOf(opts.index, x), { portfolio: pf }) : null;
       return {
         instanceId: x.id, title: x.title, status: x.status, layer: x.layer,
         profile: clone(x.profile), local: round(sl[x.id].local, 3), systemic: round(sl[x.id].systemic, 3),
+        pressure: round(pressure, 3), leverage: round(clamp(lev, 0, 10), 3),
         cascade: round(sl[x.id].cascade, 3), centrality: round(pr[x.id] || 0, 4),
-        leverage: round(lev, 3), eliminationEffect: round(elim, 3),
-        mathReadiness: x.mathReadiness
+        eliminationEffect: round(elim, 3),
+        effect: round(clamp(sl[x.id].local + elim / 10, 0, 10), 3),
+        confidenceRank: round(clamp(sl[x.id].local * (0.5 + 0.5 * conf), 0, 10), 3),
+        mathReadiness: x.mathReadiness,
+        pocsCoverage: pocs ? (12 - pocs.unknowns.length) / 12 : null,
+        pocsUnknowns: pocs ? pocs.unknowns : [],
+        pocsStructures: pocs ? pocs.mathStructures : []
       };
     });
     var metric = opts.metric || "systemic";
@@ -190,7 +199,7 @@
     return {
       schema: "u3ve.problem-ranking/1.0", metric: metric, weights: w,
       lambda: opts.lambda == null ? LAMBDA : Number(opts.lambda),
-      rows: rows, method: "local profile + influence propagation; rank band is a sensitivity probe, not a confidence interval"
+      rows: rows, method: "local profile + directional influence: pressure is incoming, leverage is outgoing; rank band is a sensitivity probe, not a confidence interval"
     };
   }
 

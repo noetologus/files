@@ -1,0 +1,2083 @@
+{
+  "schema": "atlas.ftp/1.0",
+  "version": "FTP/1.0",
+  "basis": "PB/2.0",
+  "meta": {
+    "title": "FTP — формальные паспорта, атомы и операторы",
+    "atom_count": 76,
+    "pattern_count": 20,
+    "operator_count": 12,
+    "derived_count": 1,
+    "note": "76 primary atoms; forecast_error_metric is a derived output of FP.FORECAST.POINT. The source table has 77 lines."
+  },
+  "atoms": [
+    {
+      "id": "load_series_kW",
+      "type": "series",
+      "unit": "kW",
+      "scale": "min15",
+      "q": "Есть ряд нагрузки, за какой период, с каким шагом?",
+      "group": "series"
+    },
+    {
+      "id": "pv_series_kW",
+      "type": "series",
+      "unit": "kW",
+      "scale": "min15",
+      "q": "Есть ряд генерации PV?",
+      "group": "series"
+    },
+    {
+      "id": "price_series_EUR_MWh",
+      "type": "series",
+      "unit": "EUR/MWh",
+      "scale": "min15",
+      "q": "Есть ряд цен и по какому рынку (DA/ID/небаланс)?",
+      "group": "series"
+    },
+    {
+      "id": "flex_request_series_kW",
+      "type": "series",
+      "unit": "kW",
+      "scale": "min15",
+      "q": "Есть ряд запросов гибкости от оператора?",
+      "group": "series"
+    },
+    {
+      "id": "soc_series_pct",
+      "type": "series",
+      "unit": "1",
+      "scale": "min",
+      "q": "Есть ряд SOC по каждому активу?",
+      "group": "series"
+    },
+    {
+      "id": "unit_error_series",
+      "type": "series",
+      "unit": "1",
+      "scale": "h",
+      "q": "Есть ряд ошибок по отдельным объектам, не по портфелю?",
+      "group": "series"
+    },
+    {
+      "id": "input_output_series",
+      "type": "set",
+      "unit": "-",
+      "scale": "min15",
+      "q": "Есть синхронные ряды входов и выходов объекта?",
+      "group": "series"
+    },
+    {
+      "id": "history_depth_months",
+      "type": "scalar",
+      "unit": "mo",
+      "scale": "static",
+      "q": "За сколько месяцев есть данные?",
+      "group": "quality"
+    },
+    {
+      "id": "gap_mask",
+      "type": "mask",
+      "unit": "1",
+      "scale": "min15",
+      "q": "Есть маска пропусков по времени и по объектам?",
+      "group": "quality"
+    },
+    {
+      "id": "error_corr_rho",
+      "type": "scalar",
+      "unit": "1",
+      "scale": "static",
+      "q": "Какова корреляция ошибок/пропусков между объектами одного шлюза?",
+      "group": "quality"
+    },
+    {
+      "id": "outlier_rule",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Каким правилом отсеиваются выбросы?",
+      "group": "quality"
+    },
+    {
+      "id": "clock_sync_error_s",
+      "type": "scalar",
+      "unit": "s",
+      "scale": "static",
+      "q": "Какова рассинхронизация меток времени?",
+      "group": "quality"
+    },
+    {
+      "id": "telemetry_latency_s",
+      "type": "scalar",
+      "unit": "s",
+      "scale": "static",
+      "q": "Какова задержка доставки телеметрии?",
+      "group": "quality"
+    },
+    {
+      "id": "metering_class",
+      "type": "enum",
+      "unit": "-",
+      "scale": "static",
+      "q": "Какой класс учёта у портфеля?",
+      "group": "quality"
+    },
+    {
+      "id": "measurement_accuracy",
+      "type": "scalar",
+      "unit": "1",
+      "scale": "static",
+      "q": "Какова погрешность измерений?",
+      "group": "quality"
+    },
+    {
+      "id": "topology_graph",
+      "type": "graph",
+      "unit": "-",
+      "scale": "static",
+      "q": "Есть схема соединений с ID элементов?",
+      "group": "network"
+    },
+    {
+      "id": "measurement_map",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Какие измерения в каких точках стоят?",
+      "group": "network"
+    },
+    {
+      "id": "pmu_available",
+      "type": "bool",
+      "unit": "-",
+      "scale": "static",
+      "q": "Есть синхрофазорные измерения?",
+      "group": "network"
+    },
+    {
+      "id": "thermal_limit_kW",
+      "type": "scalar",
+      "unit": "kW",
+      "scale": "static",
+      "q": "Каковы тепловые пределы элементов?",
+      "group": "network"
+    },
+    {
+      "id": "voltage_limits_pu",
+      "type": "set",
+      "unit": "1",
+      "scale": "static",
+      "q": "Каковы допустимые пределы напряжения?",
+      "group": "network"
+    },
+    {
+      "id": "injection_series_kW",
+      "type": "series",
+      "unit": "kW",
+      "scale": "min15",
+      "q": "Есть ряды инъекций по узлам?",
+      "group": "network"
+    },
+    {
+      "id": "portfolio_size_n",
+      "type": "scalar",
+      "unit": "1",
+      "scale": "static",
+      "q": "Сколько объектов в портфеле?",
+      "group": "network"
+    },
+    {
+      "id": "budget_EUR",
+      "type": "scalar",
+      "unit": "EUR",
+      "scale": "static",
+      "q": "Каков бюджет на измерения?",
+      "group": "network"
+    },
+    {
+      "id": "capacity_kWh",
+      "type": "scalar",
+      "unit": "kWh",
+      "scale": "static",
+      "q": "Какова ёмкость активов?",
+      "group": "storage"
+    },
+    {
+      "id": "power_kW",
+      "type": "scalar",
+      "unit": "kW",
+      "scale": "static",
+      "q": "Какова мощность активов?",
+      "group": "storage"
+    },
+    {
+      "id": "round_trip_eff",
+      "type": "scalar",
+      "unit": "1",
+      "scale": "static",
+      "q": "Каков КПД полного цикла?",
+      "group": "storage"
+    },
+    {
+      "id": "degradation_cost_EUR_kWh",
+      "type": "scalar",
+      "unit": "EUR/kWh",
+      "scale": "static",
+      "q": "Какова стоимость деградации на кВт·ч оборота?",
+      "group": "storage"
+    },
+    {
+      "id": "availability_mask",
+      "type": "mask",
+      "unit": "1",
+      "scale": "min15",
+      "q": "Есть маска доступности активов по времени?",
+      "group": "storage"
+    },
+    {
+      "id": "activation_latency_s",
+      "type": "scalar",
+      "unit": "s",
+      "scale": "static",
+      "q": "За сколько секунд актив исполняет команду?",
+      "group": "storage"
+    },
+    {
+      "id": "authority_per_asset",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Есть ли полномочие управлять каждым активом?",
+      "group": "storage"
+    },
+    {
+      "id": "activation_chain",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Замкнута ли цепочка полномочие→протокол→устройство→подтверждение?",
+      "group": "storage"
+    },
+    {
+      "id": "accuracy_target",
+      "type": "scalar",
+      "unit": "1",
+      "scale": "static",
+      "q": "Какая целевая полнота наблюдения?",
+      "group": "storage"
+    },
+    {
+      "id": "protocol_set",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Какие протоколы используются?",
+      "group": "protocol"
+    },
+    {
+      "id": "device_model_matrix",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Какие модели устройств и версии прошивок в парке?",
+      "group": "protocol"
+    },
+    {
+      "id": "conformance_test_suite",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Каким набором тестов проверяется соответствие?",
+      "group": "protocol"
+    },
+    {
+      "id": "protocol_conformance_result",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Каковы результаты conformance по каждому устройству?",
+      "group": "protocol"
+    },
+    {
+      "id": "market_rulebook_version",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Какая версия правил рынка применима?",
+      "group": "market"
+    },
+    {
+      "id": "reserve_product_spec",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Каковы требования продукта резерва?",
+      "group": "market"
+    },
+    {
+      "id": "min_bid_kW",
+      "type": "scalar",
+      "unit": "kW",
+      "scale": "static",
+      "q": "Каков минимальный объём заявки?",
+      "group": "market"
+    },
+    {
+      "id": "portfolio_capacity_kW",
+      "type": "scalar",
+      "unit": "kW",
+      "scale": "static",
+      "q": "Какова подтверждаемая мощность портфеля?",
+      "group": "market"
+    },
+    {
+      "id": "prequalification_test_result",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Пройдена ли преквалификация?",
+      "group": "market"
+    },
+    {
+      "id": "legal_entity_status",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Каков юридический статус участника?",
+      "group": "market"
+    },
+    {
+      "id": "price_or_reserve_signal",
+      "type": "series",
+      "unit": "EUR/MWh",
+      "scale": "min15",
+      "q": "Есть сигнал цены/резерва для планирования?",
+      "group": "market"
+    },
+    {
+      "id": "settlement_rule",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Как считается расчёт и штраф за небаланс?",
+      "group": "market"
+    },
+    {
+      "id": "norm_ref",
+      "type": "norm",
+      "unit": "-",
+      "scale": "static",
+      "q": "Относительно какой нормы, допуск, чей владелец, конститутивная/регулятивная?",
+      "group": "decision"
+    },
+    {
+      "id": "measured_fact",
+      "type": "claim",
+      "unit": "-",
+      "scale": "static",
+      "q": "Каким фактом измеряется соблюдение?",
+      "group": "decision"
+    },
+    {
+      "id": "test_procedure",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Каким тестом проверяется соответствие?",
+      "group": "decision"
+    },
+    {
+      "id": "objective_ref",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Что именно оптимизируется и кто утвердил?",
+      "group": "decision"
+    },
+    {
+      "id": "criteria_set",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Какие критерии выбора?",
+      "group": "decision"
+    },
+    {
+      "id": "objective_weights",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Каковы веса критериев и кем утверждены?",
+      "group": "decision"
+    },
+    {
+      "id": "alternative_set",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Какие альтернативы рассматриваются?",
+      "group": "decision"
+    },
+    {
+      "id": "decision_owner",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Кто полномочен решать при конфликте критериев?",
+      "group": "decision"
+    },
+    {
+      "id": "value_model",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Есть финансовая модель выручки/затрат?",
+      "group": "decision"
+    },
+    {
+      "id": "constraint_set",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Какие ограничения допустимости?",
+      "group": "decision"
+    },
+    {
+      "id": "resource_pool",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Каков пул распределяемого ресурса?",
+      "group": "decision"
+    },
+    {
+      "id": "demand_set",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Какие заявки на ресурс?",
+      "group": "decision"
+    },
+    {
+      "id": "base_forecast_model",
+      "type": "model",
+      "unit": "-",
+      "scale": "min15",
+      "q": "Есть базовая модель прогноза?",
+      "group": "model"
+    },
+    {
+      "id": "calibration_set",
+      "type": "set",
+      "unit": "-",
+      "scale": "h",
+      "q": "Есть отдельный калибровочный набор?",
+      "group": "model"
+    },
+    {
+      "id": "holdout_split",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Как разделены обучение/калибровка/тест?",
+      "group": "model"
+    },
+    {
+      "id": "calendar_features",
+      "type": "set",
+      "unit": "-",
+      "scale": "day",
+      "q": "Какие календарные признаки используются?",
+      "group": "model"
+    },
+    {
+      "id": "regime_labels",
+      "type": "set",
+      "unit": "-",
+      "scale": "h",
+      "q": "Есть метки режимов (сезон, тип дня, аномалия)?",
+      "group": "model"
+    },
+    {
+      "id": "model_equations",
+      "type": "model",
+      "unit": "-",
+      "scale": "static",
+      "q": "Записаны ли уравнения объекта?",
+      "group": "model"
+    },
+    {
+      "id": "param_prior",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Есть априорные оценки параметров?",
+      "group": "model"
+    },
+    {
+      "id": "excitation_check",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Достаточно ли возбуждения в данных для идентификации?",
+      "group": "model"
+    },
+    {
+      "id": "state_transition_model",
+      "type": "model",
+      "unit": "-",
+      "scale": "min15",
+      "q": "Есть модель переходов состояний?",
+      "group": "model"
+    },
+    {
+      "id": "threshold_ref",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Где порог смены режима и чем подтверждён?",
+      "group": "model"
+    },
+    {
+      "id": "disturbance_set",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Какие сценарии возмущений рассматриваются?",
+      "group": "model"
+    },
+    {
+      "id": "alarm_labels",
+      "type": "set",
+      "unit": "-",
+      "scale": "h",
+      "q": "Есть размеченные инциденты?",
+      "group": "incident"
+    },
+    {
+      "id": "detection_threshold",
+      "type": "scalar",
+      "unit": "1",
+      "scale": "static",
+      "q": "Каков порог срабатывания?",
+      "group": "incident"
+    },
+    {
+      "id": "arrival_rate_1_h",
+      "type": "scalar",
+      "unit": "1/h",
+      "scale": "h",
+      "q": "Какова интенсивность поступления заявок/команд?",
+      "group": "incident"
+    },
+    {
+      "id": "service_rate_1_h",
+      "type": "scalar",
+      "unit": "1/h",
+      "scale": "h",
+      "q": "Какова скорость обработки?",
+      "group": "incident"
+    },
+    {
+      "id": "sla_deadline_s",
+      "type": "scalar",
+      "unit": "s",
+      "scale": "static",
+      "q": "Каков дедлайн по SLA?",
+      "group": "incident"
+    },
+    {
+      "id": "counterparty_set",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Кто стороны взаимодействия?",
+      "group": "incident"
+    },
+    {
+      "id": "incentive_scheme",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Как устроены стимулы сторон?",
+      "group": "incident"
+    },
+    {
+      "id": "private_objective_set",
+      "type": "set",
+      "unit": "-",
+      "scale": "static",
+      "q": "Каковы частные цели сторон?",
+      "group": "incident"
+    },
+    {
+      "id": "information_structure",
+      "type": "doc",
+      "unit": "-",
+      "scale": "static",
+      "q": "Кто что знает и когда?",
+      "group": "incident"
+    }
+  ],
+  "derived_atoms": [
+    {
+      "id": "forecast_error_metric",
+      "type": "scalar",
+      "unit": "1",
+      "scale": "static",
+      "q": "Какая метрика ошибки и на каком периоде?",
+      "derived_from": "point_forecast+holdout_split",
+      "src": "output of FP.FORECAST.POINT"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "FP.FORECAST.POINT",
+      "l": "Точечный прогноз",
+      "lens": [
+        "LOOP"
+      ],
+      "requires": [
+        "bind.target",
+        "history_depth_months",
+        "gap_mask",
+        "calendar_features",
+        "holdout_split"
+      ],
+      "optional": [
+        "regime_labels",
+        "base_forecast_model"
+      ],
+      "provides": [
+        "point_forecast",
+        "error_metric"
+      ],
+      "premises": [
+        "≥2 сезонных цикла либо сезонность не используется"
+      ],
+      "vetoes": [
+        {
+          "id": "V.FPOINT.SEASON",
+          "when": "has(history_depth_months) && history_depth_months<24 && uses_season",
+          "alt": [
+            "variant:no_season"
+          ]
+        }
+      ],
+      "variants": [
+        "seasonal",
+        "no_season"
+      ],
+      "operators": [
+        "ESTIMATE",
+        "PREDICT",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "history",
+          "unit": "mo",
+          "scale": "static",
+          "role": "in",
+          "atom": "history_depth_months"
+        },
+        {
+          "name": "forecast",
+          "unit": "kW",
+          "scale": "min15",
+          "role": "out"
+        },
+        {
+          "name": "error",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.AGGREGATION.CORRELATED",
+        "FP.ANOMALY.DETECT",
+        "FP.DATA.QUALITY",
+        "FP.FORECAST.INTERVAL",
+        "FP.STORAGE.SCHEDULE"
+      ],
+      "limitations": "точечный прогноз не даёт гарантии покрытия; сезонность требует истории",
+      "atlas_hint": {
+        "tags": [
+          "прогноз",
+          "нагрузка"
+        ]
+      },
+      "status": "std",
+      "bind": {
+        "target": [
+          "load_series_kW",
+          "pv_series_kW",
+          "price_series_EUR_MWh"
+        ]
+      }
+    },
+    {
+      "id": "FP.FORECAST.INTERVAL",
+      "l": "Интервальный прогноз с гарантией покрытия",
+      "lens": [
+        "LOOP"
+      ],
+      "requires": [
+        "base_forecast_model",
+        "calibration_set",
+        "gap_mask",
+        "regime_labels"
+      ],
+      "optional": [
+        "holdout_split"
+      ],
+      "provides": [
+        "prediction_interval",
+        "coverage_guarantee"
+      ],
+      "premises": [
+        "для variant=exchangeable: обменяемость калибровки и теста"
+      ],
+      "vetoes": [
+        {
+          "id": "V.FINT.EXCH",
+          "when": "has(regime_labels) && claim(regime_shift_confirmed) && variant=='exchangeable'",
+          "alt": [
+            "variant:weighted",
+            "variant:adaptive",
+            "variant:block_bootstrap"
+          ]
+        }
+      ],
+      "variants": [
+        "exchangeable",
+        "weighted",
+        "adaptive",
+        "block_bootstrap"
+      ],
+      "operators": [
+        "ESTIMATE",
+        "PREDICT",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "point_forecast",
+          "unit": "kW",
+          "scale": "min15",
+          "role": "in"
+        },
+        {
+          "name": "interval",
+          "unit": "kW",
+          "scale": "min15",
+          "role": "out"
+        },
+        {
+          "name": "coverage",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.AGGREGATION.CORRELATED",
+        "FP.DATA.QUALITY",
+        "FP.FORECAST.POINT",
+        "FP.RESOURCE.ALLOCATION",
+        "FP.STORAGE.SCHEDULE"
+      ],
+      "limitations": "гарантия покрытия marginal, не условная по режиму; при сдвиге режима нужен weighted/adaptive",
+      "atlas_hint": {
+        "tags": [
+          "прогноз",
+          "неопределённость",
+          "conformal"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.STATE.ESTIMATION",
+      "l": "Оценка состояния",
+      "lens": [
+        "LOOP"
+      ],
+      "requires": [
+        "topology_graph",
+        "measurement_map",
+        "measurement_accuracy",
+        "model_equations"
+      ],
+      "optional": [
+        "state_transition_model",
+        "pmu_available"
+      ],
+      "provides": [
+        "state_estimate",
+        "residual"
+      ],
+      "premises": [
+        "измерения связывают состояния"
+      ],
+      "vetoes": [
+        {
+          "id": "V.STATE.RANK",
+          "when": "has(measurement_map) && claim(observable_rank_is_deficient)",
+          "alt": [
+            "FP.OBSERVABILITY.ANALYSIS",
+            "FP.SENSOR.PLACEMENT"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "IDENTIFY",
+        "ESTIMATE",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "topology",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "topology_graph"
+        },
+        {
+          "name": "state",
+          "unit": "1",
+          "scale": "min15",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.NETWORK.FLOW",
+        "FP.OBSERVABILITY.ANALYSIS",
+        "FP.PARAM.IDENTIFY",
+        "FP.SENSOR.PLACEMENT",
+        "FP.STORAGE.SCHEDULE"
+      ],
+      "limitations": "наблюдаемость и модель измерений обязательны; оценка не заменяет физическую модель",
+      "atlas_hint": {
+        "tags": [
+          "state estimation",
+          "наблюдаемость"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.OBSERVABILITY.ANALYSIS",
+      "l": "Наблюдаемость",
+      "lens": [
+        "LOOP"
+      ],
+      "requires": [
+        "topology_graph",
+        "measurement_map"
+      ],
+      "optional": [
+        "measurement_accuracy"
+      ],
+      "provides": [
+        "observable_islands",
+        "rank_deficit"
+      ],
+      "premises": [
+        "топология стационарна на горизонте"
+      ],
+      "vetoes": [
+        {
+          "id": "V.OBS.STALE",
+          "when": "has(topology_graph) && claim(topology_stale)",
+          "alt": [
+            "FP.PARAM.IDENTIFY"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "DECOMPOSE",
+        "INFER"
+      ],
+      "ports": [
+        {
+          "name": "topology",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "topology_graph"
+        },
+        {
+          "name": "islands",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.SENSOR.PLACEMENT",
+        "FP.STATE.ESTIMATION"
+      ],
+      "limitations": "ранг считается по модели измерений; статическая топология — предпосылка",
+      "atlas_hint": {
+        "tags": [
+          "наблюдаемость",
+          "топология"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.SENSOR.PLACEMENT",
+      "l": "Размещение измерений",
+      "lens": [
+        "LOOP"
+      ],
+      "requires": [
+        "topology_graph",
+        "measurement_map",
+        "budget_EUR",
+        "accuracy_target"
+      ],
+      "optional": [
+        "pmu_available"
+      ],
+      "provides": [
+        "placement_plan"
+      ],
+      "premises": [
+        "бюджет положителен"
+      ],
+      "vetoes": [
+        {
+          "id": "V.SENSOR.BUDGET",
+          "when": "has(budget_EUR) && budget_EUR<=0",
+          "alt": [
+            "FP.OBSERVABILITY.ANALYSIS"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "OPTIMIZE",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "budget",
+          "unit": "EUR",
+          "scale": "static",
+          "role": "in",
+          "atom": "budget_EUR"
+        },
+        {
+          "name": "placement",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.NETWORK.FLOW",
+        "FP.OBSERVABILITY.ANALYSIS",
+        "FP.PARAM.IDENTIFY",
+        "FP.STATE.ESTIMATION"
+      ],
+      "limitations": "план не гарантирует наблюдаемость без проверки ранга",
+      "atlas_hint": {
+        "tags": [
+          "измерения",
+          "оптимизация"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.DATA.QUALITY",
+      "l": "Качество данных и пропуски",
+      "lens": [
+        "LOOP"
+      ],
+      "requires": [
+        "gap_mask",
+        "outlier_rule",
+        "clock_sync_error_s",
+        "telemetry_latency_s"
+      ],
+      "optional": [
+        "measurement_accuracy"
+      ],
+      "provides": [
+        "clean_series",
+        "quality_report"
+      ],
+      "premises": [
+        "пропуски различимы по объектам"
+      ],
+      "vetoes": [
+        {
+          "id": "V.DATA.AGG",
+          "when": "has(gap_mask) && gap_mask.resolution=='aggregate_only'",
+          "alt": [
+            "FP.AGGREGATION.CORRELATED"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "DECOMPOSE",
+        "ESTIMATE",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "gaps",
+          "unit": "1",
+          "scale": "min15",
+          "role": "in",
+          "atom": "gap_mask"
+        },
+        {
+          "name": "clean",
+          "unit": "kW",
+          "scale": "min15",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.AGGREGATION.CORRELATED",
+        "FP.ANOMALY.DETECT",
+        "FP.FORECAST.INTERVAL",
+        "FP.FORECAST.POINT"
+      ],
+      "limitations": "агрегированная маска не позволяет разделить объекты",
+      "atlas_hint": {
+        "tags": [
+          "данные",
+          "пропуски",
+          "качество"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.NETWORK.FLOW",
+      "l": "Потоки и пропускная способность",
+      "lens": [
+        "FLOW"
+      ],
+      "requires": [
+        "topology_graph",
+        "thermal_limit_kW",
+        "voltage_limits_pu",
+        "injection_series_kW"
+      ],
+      "optional": [
+        "measurement_map"
+      ],
+      "provides": [
+        "hosting_capacity_kW",
+        "bottleneck"
+      ],
+      "premises": [
+        "пределы в тех же единицах и той же топологии"
+      ],
+      "vetoes": [
+        {
+          "id": "V.FLOW.UNIT",
+          "when": "claim(unit_mismatch_thermal_injection) || claim(topology_id_mismatch)",
+          "alt": [
+            "FP.PARAM.IDENTIFY"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "COMPOSE",
+        "OPTIMIZE",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "thermal",
+          "unit": "kW",
+          "scale": "static",
+          "role": "in",
+          "atom": "thermal_limit_kW"
+        },
+        {
+          "name": "hosting",
+          "unit": "kW",
+          "scale": "static",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.SENSOR.PLACEMENT",
+        "FP.STABILITY.THRESHOLD",
+        "FP.STATE.ESTIMATION"
+      ],
+      "limitations": "статические пределы не описывают динамику; единицы должны совпадать",
+      "atlas_hint": {
+        "tags": [
+          "сеть",
+          "потоки",
+          "hosting capacity"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.STORAGE.SCHEDULE",
+      "l": "Планирование заряда/разряда накопителей",
+      "lens": [
+        "LOOP",
+        "FLOW"
+      ],
+      "requires": [
+        "soc_series_pct",
+        "capacity_kWh",
+        "power_kW",
+        "round_trip_eff",
+        "degradation_cost_EUR_kWh",
+        "price_or_reserve_signal",
+        "availability_mask",
+        "activation_latency_s",
+        "accuracy_target"
+      ],
+      "optional": [
+        "reserve_product_spec",
+        "min_bid_kW"
+      ],
+      "provides": [
+        "charge_schedule_kW",
+        "expected_revenue_EUR",
+        "available_flex_kW"
+      ],
+      "premises": [
+        "каждый актив в границе управляем: полномочие + протокол + подтверждение"
+      ],
+      "vetoes": [
+        {
+          "id": "V.STORAGE.AUTH",
+          "when": "claim(authority_missing_within_boundary)",
+          "alt": [
+            "FP.RESOURCE.ALLOCATION",
+            "FP.INTEROP.CONFORMANCE"
+          ]
+        },
+        {
+          "id": "V.STORAGE.CONF",
+          "when": "has(protocol_conformance_result) && claim(conformance_fail_share>0) && claim(shares_asset_population)",
+          "alt": [
+            "FP.INTEROP.CONFORMANCE"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "IDENTIFY",
+        "ESTIMATE",
+        "PREDICT",
+        "OPTIMIZE",
+        "CONTROL",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "power",
+          "unit": "kW",
+          "scale": "min15",
+          "role": "out"
+        },
+        {
+          "name": "energy",
+          "unit": "kWh",
+          "scale": "min15",
+          "role": "in"
+        },
+        {
+          "name": "price",
+          "unit": "EUR/MWh",
+          "scale": "min15",
+          "role": "in",
+          "atom": "price_or_reserve_signal"
+        },
+        {
+          "name": "availability",
+          "unit": "1",
+          "scale": "min15",
+          "role": "in",
+          "atom": "availability_mask"
+        }
+      ],
+      "composable_with": [
+        "FP.AGGREGATION.CORRELATED",
+        "FP.ELIGIBILITY.CHECK",
+        "FP.FORECAST.INTERVAL",
+        "FP.FORECAST.POINT",
+        "FP.INTEROP.CONFORMANCE",
+        "FP.RESOURCE.ALLOCATION",
+        "FP.SCHEDULE.ALIGN",
+        "FP.STATE.ESTIMATION"
+      ],
+      "limitations": "не доказывает экономическую оптимальность без модели деградации; потенциал ≤ min по цепочке активации",
+      "atlas_hint": {
+        "tags": [
+          "батарея",
+          "накопление",
+          "FCR"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.RESOURCE.ALLOCATION",
+      "l": "Распределение ограниченного ресурса",
+      "lens": [
+        "FLOW"
+      ],
+      "requires": [
+        "resource_pool",
+        "demand_set",
+        "objective_ref",
+        "constraint_set"
+      ],
+      "optional": [
+        "objective_weights"
+      ],
+      "provides": [
+        "allocation_plan"
+      ],
+      "premises": [
+        "одна цель, непустое допустимое множество"
+      ],
+      "vetoes": [
+        {
+          "id": "V.ALLOC.MULTI",
+          "when": "claim(feasible_empty) || (claim(criteria_count>1) && !has(objective_weights))",
+          "alt": [
+            "FP.MULTICRITERIA.CHOICE"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "OPTIMIZE",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "pool",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "resource_pool"
+        },
+        {
+          "name": "allocation",
+          "unit": "-",
+          "scale": "static",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.FORECAST.INTERVAL",
+        "FP.MULTICRITERIA.CHOICE",
+        "FP.SCHEDULE.ALIGN",
+        "FP.STORAGE.SCHEDULE"
+      ],
+      "limitations": "пустое допустимое множество не оптимизируется; несколько критериев требуют весов",
+      "atlas_hint": {
+        "tags": [
+          "распределение",
+          "оптимизация"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.ELIGIBILITY.CHECK",
+      "l": "Квалификация / допуск",
+      "lens": [
+        "CONTRACT"
+      ],
+      "requires": [
+        "market_rulebook_version",
+        "portfolio_capacity_kW",
+        "metering_class",
+        "prequalification_test_result",
+        "legal_entity_status"
+      ],
+      "optional": [],
+      "provides": [
+        "eligible",
+        "blocking"
+      ],
+      "premises": [
+        "норма конститутивная"
+      ],
+      "vetoes": [
+        {
+          "id": "V.ELIG.REG",
+          "when": "has(norm_ref) && claim(norm_type_is_regulative)",
+          "alt": [
+            "FP.COMPLIANCE.CHECK"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "INFER",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "rulebook",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "market_rulebook_version"
+        },
+        {
+          "name": "eligible",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.COMPLIANCE.CHECK",
+        "FP.INTEROP.CONFORMANCE",
+        "FP.STORAGE.SCHEDULE"
+      ],
+      "limitations": "допуск зависит от версии правил и подтверждённой мощности",
+      "atlas_hint": {
+        "tags": [
+          "FCR",
+          "квалификация",
+          "рынок"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.COMPLIANCE.CHECK",
+      "l": "Соответствие норме",
+      "lens": [
+        "CONTRACT"
+      ],
+      "requires": [
+        "norm_ref",
+        "measured_fact",
+        "test_procedure"
+      ],
+      "optional": [],
+      "provides": [
+        "compliant",
+        "deviation"
+      ],
+      "premises": [
+        "норма регулятивная"
+      ],
+      "vetoes": [
+        {
+          "id": "V.COMP.CONS",
+          "when": "has(norm_ref) && claim(norm_type_is_constitutive)",
+          "alt": [
+            "FP.ELIGIBILITY.CHECK"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "norm",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "norm_ref"
+        },
+        {
+          "name": "compliant",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.ELIGIBILITY.CHECK",
+        "FP.MULTICRITERIA.CHOICE"
+      ],
+      "limitations": "без измеряемого факта и теста соответствие не проверяется",
+      "atlas_hint": {
+        "tags": [
+          "норма",
+          "соответствие"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.MULTICRITERIA.CHOICE",
+      "l": "Многокритериальный выбор",
+      "lens": [
+        "ACTOR"
+      ],
+      "requires": [
+        "criteria_set",
+        "objective_weights",
+        "alternative_set",
+        "decision_owner"
+      ],
+      "optional": [
+        "value_model"
+      ],
+      "provides": [
+        "pareto_set",
+        "choice_record"
+      ],
+      "premises": [
+        "владелец полномочен по всем критериям"
+      ],
+      "vetoes": [
+        {
+          "id": "V.MULTI.OWNER",
+          "when": "has(decision_owner) && claim(owner_scope_disjoint_from_criteria)",
+          "alt": [
+            "FP.INCENTIVE.CONFLICT"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "PROJECT",
+        "OPTIMIZE",
+        "INFER"
+      ],
+      "ports": [
+        {
+          "name": "criteria",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "criteria_set"
+        },
+        {
+          "name": "choice",
+          "unit": "-",
+          "scale": "static",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.COMPLIANCE.CHECK",
+        "FP.INCENTIVE.CONFLICT",
+        "FP.RESOURCE.ALLOCATION"
+      ],
+      "limitations": "выбор весов — политическое решение, не свойство модели",
+      "atlas_hint": {
+        "tags": [
+          "решение",
+          "критерии",
+          "Pareto"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.ANOMALY.DETECT",
+      "l": "Обнаружение аномалий",
+      "lens": [
+        "LOOP"
+      ],
+      "requires": [
+        "bind.target",
+        "alarm_labels",
+        "detection_threshold"
+      ],
+      "optional": [
+        "gap_mask"
+      ],
+      "provides": [
+        "alerts",
+        "precision_recall"
+      ],
+      "premises": [
+        "разметка непротиворечива"
+      ],
+      "vetoes": [
+        {
+          "id": "V.ANOM.LABEL",
+          "when": "has(alarm_labels) && claim(label_quality_is_contradictory)",
+          "alt": [
+            "FP.DATA.QUALITY",
+            "variant:unsupervised"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "ESTIMATE",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "alarms",
+          "unit": "-",
+          "scale": "h",
+          "role": "in",
+          "atom": "alarm_labels"
+        },
+        {
+          "name": "alerts",
+          "unit": "-",
+          "scale": "h",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.DATA.QUALITY",
+        "FP.FORECAST.POINT"
+      ],
+      "limitations": "разметка и порог задают качество; аномалия не равна причине",
+      "atlas_hint": {
+        "tags": [
+          "аномалии",
+          "инциденты"
+        ]
+      },
+      "status": "std",
+      "bind": {
+        "target": [
+          "load_series_kW",
+          "pv_series_kW",
+          "price_series_EUR_MWh"
+        ]
+      }
+    },
+    {
+      "id": "FP.PARAM.IDENTIFY",
+      "l": "Идентификация параметров",
+      "lens": [
+        "LOOP"
+      ],
+      "requires": [
+        "model_equations",
+        "input_output_series",
+        "excitation_check",
+        "param_prior"
+      ],
+      "optional": [],
+      "provides": [
+        "params",
+        "identifiability"
+      ],
+      "premises": [
+        "возбуждение ≥ числа параметров"
+      ],
+      "vetoes": [
+        {
+          "id": "V.PARAM.EXCITE",
+          "when": "has(excitation_check) && claim(excitation_rank_deficient)",
+          "alt": [
+            "FP.SENSOR.PLACEMENT",
+            "variant:design_of_experiment"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "IDENTIFY",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "equations",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "model_equations"
+        },
+        {
+          "name": "params",
+          "unit": "-",
+          "scale": "static",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.SENSOR.PLACEMENT",
+        "FP.STABILITY.THRESHOLD",
+        "FP.STATE.ESTIMATION"
+      ],
+      "limitations": "параметры с интервалами; без возбуждения идентификация невалидна",
+      "atlas_hint": {
+        "tags": [
+          "идентификация",
+          "параметры"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.STABILITY.THRESHOLD",
+      "l": "Устойчивость и пороги",
+      "lens": [
+        "FLOW"
+      ],
+      "requires": [
+        "state_transition_model",
+        "disturbance_set",
+        "threshold_ref"
+      ],
+      "optional": [
+        "model_equations"
+      ],
+      "provides": [
+        "critical_conditions",
+        "margin"
+      ],
+      "premises": [
+        "порог внутри области модели"
+      ],
+      "vetoes": [
+        {
+          "id": "V.STAB.DOMAIN",
+          "when": "has(threshold_ref) && claim(threshold_outside_model_domain)",
+          "alt": [
+            "variant:regime",
+            "FP.STABILITY.THRESHOLD"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "SIMULATE",
+        "INFER"
+      ],
+      "ports": [
+        {
+          "name": "transition",
+          "unit": "-",
+          "scale": "min15",
+          "role": "in",
+          "atom": "state_transition_model"
+        },
+        {
+          "name": "margin",
+          "unit": "1",
+          "scale": "static",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.NETWORK.FLOW",
+        "FP.PARAM.IDENTIFY",
+        "FP.QUEUE.LATENCY"
+      ],
+      "limitations": "порог вне области модели не доказывает устойчивость",
+      "atlas_hint": {
+        "tags": [
+          "устойчивость",
+          "порог"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.QUEUE.LATENCY",
+      "l": "Очереди и задержки",
+      "lens": [
+        "FLOW"
+      ],
+      "requires": [
+        "arrival_rate_1_h",
+        "service_rate_1_h",
+        "sla_deadline_s"
+      ],
+      "optional": [
+        "counterparty_set"
+      ],
+      "provides": [
+        "wait_time",
+        "rho",
+        "capacity_need"
+      ],
+      "premises": [
+        "стационарность, ρ<1"
+      ],
+      "vetoes": [
+        {
+          "id": "V.QUEUE.RHO",
+          "when": "has(arrival_rate_1_h) && has(service_rate_1_h) && claim(arrival_ge_service)",
+          "alt": [
+            "FP.STABILITY.THRESHOLD"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "ESTIMATE",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "arrival",
+          "unit": "1/h",
+          "scale": "h",
+          "role": "in",
+          "atom": "arrival_rate_1_h"
+        },
+        {
+          "name": "wait",
+          "unit": "h",
+          "scale": "h",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.SCHEDULE.ALIGN",
+        "FP.STABILITY.THRESHOLD"
+      ],
+      "limitations": "ρ≥1 означает нестационарную очередь; требуется изменение мощности",
+      "atlas_hint": {
+        "tags": [
+          "очередь",
+          "latency",
+          "SLA"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.SCHEDULE.ALIGN",
+      "l": "Согласование расписаний",
+      "lens": [
+        "ACTOR",
+        "FLOW"
+      ],
+      "requires": [
+        "counterparty_set",
+        "flex_request_series_kW",
+        "settlement_rule",
+        "activation_chain"
+      ],
+      "optional": [],
+      "provides": [
+        "agreed_schedule"
+      ],
+      "premises": [
+        "цепочка активации замкнута"
+      ],
+      "vetoes": [
+        {
+          "id": "V.SCHED.CHAIN",
+          "when": "has(activation_chain) && claim(chain_open)",
+          "alt": [
+            "FP.INTEROP.CONFORMANCE",
+            "FP.INCENTIVE.CONFLICT"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "COMPOSE",
+        "OPTIMIZE",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "requests",
+          "unit": "kW",
+          "scale": "min15",
+          "role": "in",
+          "atom": "flex_request_series_kW"
+        },
+        {
+          "name": "schedule",
+          "unit": "-",
+          "scale": "min15",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.INCENTIVE.CONFLICT",
+        "FP.INTEROP.CONFORMANCE",
+        "FP.QUEUE.LATENCY",
+        "FP.RESOURCE.ALLOCATION",
+        "FP.STORAGE.SCHEDULE"
+      ],
+      "limitations": "согласование не делает физически недоступный ресурс доступным",
+      "atlas_hint": {
+        "tags": [
+          "расписание",
+          "гибкость",
+          "контракт"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.INCENTIVE.CONFLICT",
+      "l": "Конфликт стимулов",
+      "lens": [
+        "ACTOR"
+      ],
+      "requires": [
+        "counterparty_set",
+        "incentive_scheme",
+        "private_objective_set",
+        "information_structure"
+      ],
+      "optional": [],
+      "provides": [
+        "equilibrium",
+        "redesign"
+      ],
+      "premises": [
+        "цели сторон действительно расходятся"
+      ],
+      "vetoes": [
+        {
+          "id": "V.INC.COMPAT",
+          "when": "has(private_objective_set) && claim(objectives_compatible)",
+          "alt": [
+            "FP.SCHEDULE.ALIGN"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "INFER",
+        "OPTIMIZE"
+      ],
+      "ports": [
+        {
+          "name": "incentives",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "incentive_scheme"
+        },
+        {
+          "name": "equilibrium",
+          "unit": "-",
+          "scale": "static",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.MULTICRITERIA.CHOICE",
+        "FP.SCHEDULE.ALIGN"
+      ],
+      "limitations": "равновесие зависит от информационной структуры и модели поведения",
+      "atlas_hint": {
+        "tags": [
+          "стимулы",
+          "агенты",
+          "конфликт"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.AGGREGATION.CORRELATED",
+      "l": "Агрегация с корреляцией",
+      "lens": [
+        "FLOW"
+      ],
+      "requires": [
+        "portfolio_size_n",
+        "unit_error_series",
+        "error_corr_rho"
+      ],
+      "optional": [],
+      "provides": [
+        "portfolio_error",
+        "aggregation_gain"
+      ],
+      "premises": [
+        "ошибки измерены по единицам"
+      ],
+      "vetoes": [
+        {
+          "id": "V.AGG.ONLY",
+          "when": "has(unit_error_series) && claim(series_aggregate_only)",
+          "alt": [
+            "FP.DATA.QUALITY"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "AGGREGATE",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "units",
+          "unit": "1",
+          "scale": "h",
+          "role": "in",
+          "atom": "unit_error_series"
+        },
+        {
+          "name": "portfolio",
+          "unit": "1",
+          "scale": "h",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.DATA.QUALITY",
+        "FP.FORECAST.INTERVAL",
+        "FP.FORECAST.POINT",
+        "FP.STORAGE.SCHEDULE"
+      ],
+      "limitations": "σ_port=σ·sqrt((1+(n−1)ρ)/n); при ρ=0.01 ошибка не ниже 10% индивидуальной",
+      "atlas_hint": {
+        "tags": [
+          "агрегация",
+          "корреляция",
+          "портфель"
+        ]
+      },
+      "status": "std"
+    },
+    {
+      "id": "FP.INTEROP.CONFORMANCE",
+      "l": "Конформность / интероперабельность",
+      "lens": [
+        "CONTRACT",
+        "LOOP"
+      ],
+      "requires": [
+        "protocol_set",
+        "device_model_matrix",
+        "conformance_test_suite",
+        "protocol_conformance_result"
+      ],
+      "optional": [],
+      "provides": [
+        "conformance_matrix",
+        "blockers"
+      ],
+      "premises": [
+        "набор тестов покрывает версии прошивок"
+      ],
+      "vetoes": [
+        {
+          "id": "V.INTEROP.SUITE",
+          "when": "has(conformance_test_suite) && claim(test_suite_version_not_in_firmware)",
+          "alt": [
+            "update-suite"
+          ]
+        }
+      ],
+      "variants": [],
+      "operators": [
+        "DECOMPOSE",
+        "VERIFY"
+      ],
+      "ports": [
+        {
+          "name": "protocols",
+          "unit": "-",
+          "scale": "static",
+          "role": "in",
+          "atom": "protocol_set"
+        },
+        {
+          "name": "conformance",
+          "unit": "-",
+          "scale": "static",
+          "role": "out"
+        }
+      ],
+      "composable_with": [
+        "FP.ELIGIBILITY.CHECK",
+        "FP.SCHEDULE.ALIGN",
+        "FP.STORAGE.SCHEDULE"
+      ],
+      "limitations": "матрица conformance не гарантирует управляемость без цепочки активации",
+      "atlas_hint": {
+        "tags": [
+          "протокол",
+          "интероперабельность",
+          "HEMS"
+        ]
+      },
+      "status": "std"
+    }
+  ],
+  "operators": [
+    {
+      "id": "DECOMPOSE",
+      "pre": "объект составной",
+      "post": "части с типами и границами"
+    },
+    {
+      "id": "COMPOSE",
+      "pre": "порты согласованы",
+      "post": "связная структура"
+    },
+    {
+      "id": "PROJECT",
+      "pre": "задан аспект",
+      "post": "проекция без потери единиц"
+    },
+    {
+      "id": "AGGREGATE",
+      "pre": "известна корреляция",
+      "post": "агрегат + оценка ошибки агрегации"
+    },
+    {
+      "id": "IDENTIFY",
+      "pre": "есть возбуждение",
+      "post": "параметры с интервалами"
+    },
+    {
+      "id": "ESTIMATE",
+      "pre": "есть модель измерений",
+      "post": "оценка состояния + остаток"
+    },
+    {
+      "id": "PREDICT",
+      "pre": "есть история и holdout",
+      "post": "прогноз + метрика"
+    },
+    {
+      "id": "OPTIMIZE",
+      "pre": "одна цель, непустое множество",
+      "post": "допустимый план"
+    },
+    {
+      "id": "CONTROL",
+      "pre": "полномочие + латентность",
+      "post": "исполнимая команда"
+    },
+    {
+      "id": "VERIFY",
+      "pre": "есть критерий и тест",
+      "post": "вердикт с основанием"
+    },
+    {
+      "id": "SIMULATE",
+      "pre": "есть модель переходов",
+      "post": "траектории сценариев"
+    },
+    {
+      "id": "INFER",
+      "pre": "есть посылки и правила",
+      "post": "вывод со статусом"
+    }
+  ]
+}

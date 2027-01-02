@@ -26,8 +26,9 @@ risk, meta) should be connected.
 ### 1. Two layers, never merged
 
 - **Canonical layer** — `u3ve.problem-atlas/1.0`, immutable in the workspace. It is a hierarchy
-  (`root → block → domain → section → problem`) plus weighted affinity links. The demo slice
-  carries 286 nodes and 929 links; the full Atlas is loaded only by an explicit importer.
+  (`root → block → domain → section → problem`) plus weighted affinity links. The shipped
+  engineering-core slice carries 2,274 nodes and 12,342 links; the full Atlas (61,010 nodes)
+  is loaded only by an explicit importer.
 - **Instance layer** — `u3ve.problem-portfolio/1.0`. Every enterprise problem is an **instance**
   with its own title, statement, scope, deviation, profile, evidence, layer set and math
   readiness. An instance points at one or more canonical nodes through alignment records.
@@ -63,17 +64,27 @@ A relation is a record, not an edge attribute:
 }
 ```
 
-The relation type set is closed: taxonomy (`IS_A`, `PART_OF`), causal (`CAUSES`, `AMPLIFIES`,
-`MITIGATES`), dependency (`DEPENDS_ON`, `REQUIRES`), constraint (`CONSTRAINS`,
-`CONFLICTS_WITH`), evidence (`MEASURED_BY`, `EVIDENCED_BY`), solution (`ADDRESSES`,
-`SOLVED_BY`) and affinity (`ASSOCIATED_WITH`). Unknown types fail validation.
+The relation type set is closed: identity (`SAME_AS`), taxonomy (`IS_A`, `PART_OF`), causal
+(`CAUSES`, `AMPLIFIES`, `MITIGATES`), dependency (`DEPENDS_ON`, `REQUIRES`), constraint
+(`CONSTRAINS`, `CONFLICTS_WITH`), evidence (`MEASURED_BY`, `EVIDENCED_BY`), solution
+(`ADDRESSES`, `SOLVED_BY`) and affinity (`ASSOCIATED_WITH`). Unknown types fail validation.
 
 **Why a graph and not a tensor as storage:** a tensor cell cannot carry `origin`, `status`,
 `evidence`, `rationale`, a decision history or a refusal reason. Those are exactly the fields
 that make the basket auditable. A graph also represents missing edges honestly: absence is not
 a zero claim, it is an open question.
 
-### 3. Tensors and matrices are derived, disposable projections
+### 3. Two derived projections: basis B and relations A
+
+The basket has two disposable views, never a second source of truth:
+
+- **Basis tensor B** — `(instance × 11 axes)`: layer, task kind, time scale, TRL, branch scale,
+  tags, tools, protocols, regulation, mathematical apparatus, role. `assets/problem/basis.js`
+  computes it from the canonical node plus instance corrections (`basisTime`, `irrelevant[]`).
+  B powers the basis map, the empty-zone report and cross-enterprise comparison.
+- **Relation tensor A(k)** — `(instance × instance × relation type)`, rebuilt from confirmed
+  and proposed graph edges. A powers systemic priority, centrality, clusters and what-if
+  scenarios.
 
 For algorithms, the engine builds a sparse COO tensor on demand:
 
@@ -134,8 +145,8 @@ records rejected nodes so the assistant does not suggest them again.
 - A tensor view is one function call away, but cannot drift from the graph.
 - Cross-layer coupling is visible; layer coverage is a gap, not a hard partition.
 - The system can say “not enough data for a model” and name what to measure.
-- The graph is larger than a matrix; for 286 nodes this is irrelevant, for 61k canonical nodes
-  the portfolio stays small because only enterprise instances enter it.
+- The graph is larger than a matrix; for 2,274 core nodes this is still small, and for 61k
+  canonical nodes the portfolio stays small because only enterprise instances enter it.
 - The canonical slice is versioned (`atlasId`, `version`, `source`); a new Atlas import must
   re-run alignment, not silently remap instance IDs.
 
@@ -150,3 +161,39 @@ records rejected nodes so the assistant does not suggest them again.
 | One score = similarity × importance | Conflates quality of match with business priority; hides uncertainty. |
 | LLM writes the portfolio directly | No audit trail; a hallucinated relation becomes a fact. |
 | Force one connected component | Disconnected clusters are a finding (portfolio fragmentation), not a defect to hide. |
+
+## Amendment after Reconnaissance.docx
+
+The live Atlas reconnaissance changes four implementation details without changing the
+core decision (graph is truth, tensor is projection):
+
+1. **Mapping is an edge, not an instance field.** `alignments[]` carries `mappingType`,
+   per-facet similarity, `atlasVersion` and `nodeHash`. This supports many-to-many mappings,
+   `SPLITS` for bundle nodes and `NEW_NODE_PROPOSAL` for Atlas gaps.
+2. **Default candidate pool is `kind=problem`.** Data nodes and sections are resources or
+   context, not portfolio problems; they are opt-in via `kinds: []`.
+3. **Pressure and leverage are separate directions.** `P` is incoming influence (what
+   explains the problem); `Lev` is outgoing influence (what fixing it releases). The old
+   single systemic term mixed the narrative and the formula.
+4. **The free-prototype boundary is a traced subgraph.** `Gates.prototypeEligibility` and
+   `Gates.auditArtifact` replace the unattainable “perfect TZ” threshold with explicit,
+   machine-checked checks, a portfolio hash and a signed audit object.
+
+Atlas drift is explicit: `atlasPins{}` stores the version and fingerprint of each canonical
+node used; `Portfolio.checkDrift()` fills `revalidation[]` when the next slice changes.
+
+## POCS / PBS extension (v26)
+
+The portfolio remains a typed graph, but now carries a `basis` record
+(`u3ve.problem-basis-space/1.0`, `ontology:"POCS-0.1"`). Each enterprise problem
+may carry a **partial** `pocs.coordinates` correction over 12 axes. The
+canonical Atlas node is never edited. `POCS.position()` merges inference with
+the correction; `Portfolio.updatePocs()` stores only corrected axes.
+
+The 12-axis coordinate space is deliberately not a dense tensor and not a
+single Euclidean space. Similarity, model compatibility and causal claims are
+separate computations. `MathStructures` is a separate 10-coordinate space.
+Quality is a 12-criterion profile with recommendations, not one score.
+
+Implementation: `assets/problem/pocs.js`, `assets/problem/math-structures.js`,
+`tools/poee-check.js` (189 checks), `TZ_POCS.md`.

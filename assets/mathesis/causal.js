@@ -10,12 +10,14 @@
   function signOf(rel) {
     if (["definition","composition"].includes(rel.mechanism)) return 0;
     if (rel.mechanism === "constraint") return -1;
+    // A negated sentence is not a reliable polarity cue: keep the edge unsigned
+    // unless a caller supplies an explicit non-prose warrant.
+    if (!rel.warrant && /(^|\s)(не|not|no)\s+\S/i.test(String(rel.sentence || ""))) return 0;
     if (rel.polarity > 0) return 1;
     if (rel.polarity < 0) return -1;
     /* An association is not a sign. The old default of +1 turned every
        "relates" edge into evidence for L4, which made the gate look passed on
-       text that never stated a direction. */
-    return 0;
+       text that never stated a direction. */    return 0;
   }
   function roleOf(cls) {
     if (!cls) return "entity";

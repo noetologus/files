@@ -1056,23 +1056,139 @@ network at runtime. Three pages share one runtime:
 - `problem.html` is the engineer workspace: Atlas explorer, node passport, enterprise problem
   portfolio and engineering lab. It is offline-first and needs no server.
 - `assets/problem/` is the engine: `text.js` (deterministic features), `relations.js` (closed
-  typed-relation set), `ontology.js` (canonical + portfolio schemas), `alignment.js` (POAE),
-  `portfolio.js` (mutations), `ensemble.js` (PES, ranking, tensor, scenarios), `gates.js`
-  (seven engineering gates + traceability), `export.js` (JSON/Markdown), `ai.js` (propose-only
-  contract), `ui.js` (presentation).
+  typed-relation set, including `SAME_AS`), `ontology.js` (canonical + portfolio schemas),
+  `basis.js` (11 descriptive axes, B vector, basis map, fingerprint, coverage, boilerplate),
+  `alignment.js` (POAE), `portfolio.js` (mutations and rejected/deferred node registry),
+  `ensemble.js` (PES, four ranking views L/P/E/R, relations tensor, scenarios), `gates.js`
+  (seven engineering gates, G1–G5 readiness, traceability), `export.js` (JSON/Markdown),
+  `import.js` (`atlas.portfolio/0.1` adapter), `ai.js` (propose-only contract), `ui.js`
+  (presentation).
 - Architecture rule: the portfolio is a typed directed multigraph and the single source of
-  truth. `Ensemble.tensor()` is a disposable sparse COO projection over
-  `(problem, problem, relation type)`; never store the tensor as the portfolio and never score
-  from a tensor that cannot be traced back to a relation record.
+  truth. There are two disposable projections: `Basis.matrix()` is `(instance × 11 axes)` and
+  `Ensemble.tensor()` is the sparse COO `(problem, problem, relation type)` view. Never store
+  either tensor as the portfolio and never score from a tensor that cannot be traced back to a
+  relation or instance record.
 - Canonical Atlas nodes are immutable. Enterprise differences live in `instances[]` and
   many-to-many `alignments[]`. `similarity` is a match quality in `[0,1]` and never enters the
   local priority; importance/impact/urgency/frequency/applicability are separate 0–10 axes.
 - AI proposes only: every proposal is `status:"proposed"`, `origin:"ai"` and must be confirmed
-  by an engineer. Rejected canonical nodes are remembered and not suggested again.
-- Gate: `node tools/poee-check.js` (63 checks, synthetic atlas). It is registered as `poee` in
-  `tools/gates.sh`. CLI: `node tools/poee.js search|init|add|relate|neighbors|rank|gates|report`.
-- Demo data: `data/atlas/problem-slice.json` (286 nodes, 929 links) and
-  `data/atlas/problem-demo-portfolio.json` (3 instances, 2 proposed relations). The slice is
-  evidence, not the whole Atlas and not enterprise data.
-- Docs: `TZ_PROBLEM_ENGINEERING.md`, `ADR_018_PROBLEM_PORTFOLIO.md`; the original concept note
-  is `ГПТКорзина.docx`.
+  by an engineer. Rejected and deferred canonical nodes are stored in `rejectedNodes[]` /
+  `deferredNodes[]` with a reason and are not suggested again.
+- Each instance carries `fingerprint` (Atlas re-resolution), `basis` (11 axes), optional
+  `basisTime` correction and `irrelevant[]` passport blocks. Corrections live on the instance,
+  never on the canonical node.
+- Ranking exposes L (local), P (systemic pressure), Leverage (outgoing influence), E
+  (elimination effect) and R (confidence-adjusted). Pressure and leverage are different
+  directions; `systemic` is incoming pressure, `leverage` includes the problem's own pain.
+- Alignment is a reified mapping edge (`mappingType`, `facets`, `atlasVersion`, `nodeHash`);
+  similarity lives on the edge, not in the instance passport. Default alignment filters
+  `kind=problem`; containers and data nodes are opt-in.
+- Enterprise `profile` (domain, scale, assets, processes, data sources) is first-class.
+  `proposals[]` carries `NEW_NODE_PROPOSAL`; `atlasPins{}` + `checkDrift` fill `revalidation[]`.
+  `MR-BLOCKED` is a valid readiness state. `Gates.prototypeEligibility` and
+  `Gates.auditArtifact` define the free-prototype boundary as a traced subgraph.
+- Gate: `node tools/poee-check.js` (115 checks, synthetic atlas + demo interoperability). It is
+  registered as `poee` in `tools/gates.sh`. CLI: `node tools/poee.js search|init|add|relate|neighbors|rank|gates|report`.
+- Demo data: `data/atlas/problem-slice.json` (2 274 core nodes, 12 342 links, from the
+  prototype's embedded engineering core) and `data/atlas/problem-demo-portfolio.json`
+  (10 instances, 7 relations, 1 rejected node, 1 deferred). The original
+  `atlas.portfolio/0.1` fixture is `data/atlas/atlas-portfolio-demo.json`; `import.js`
+  converts it. The slice is evidence, not the whole Atlas (61 010 nodes) and not enterprise data.
+- `python3 tools/build-problem-slice.py source-docs/prototypes/Atlas_korzina_prototip.html data/atlas/problem-slice.json --all --max-degree 24 --compact`
+  rebuilds the core slice from the prototype's embedded `atlas-data` block.
+- Docs: `TZ_PROBLEM_ENGINEERING.md`, `ADR_018_PROBLEM_PORTFOLIO.md`; source notes
+  `source-docs/ГПТКорзина.docx`, `source-docs/Atlas_korzina_arhitektura_v01.docx`,
+  `source-docs/Reconnaissance.docx`, `source-docs/ОнтологияГпт.docx`,
+  `source-docs/Онтологический базис корзины проблем.docx`.
+
+## POCS / PBS: ontological basis v26
+- The basket is a **Problem Basis Space (PBS)**, not a flat selection of Atlas
+  nodes. `assets/problem/pocs.js` defines `POCS-0.1`: 12 typed axes
+  (`ontic`, `system`, `phenomenon`, `causal`, `dynamic`, `context`, `function`,
+  `constraint`, `epistemic`, `mathematical`, `value`, `transform`), 12
+  metaphysical categories and six foundations.
+- Coordinates are **partial and typed**: a missing axis is `UNKNOWN`, never
+  zero; categorical IDs are never ordinal numbers. Numeric vectors are
+  disposable projections for a named task.
+- `assets/problem/math-structures.js` is a separate Mathematical Structure
+  Space (10 coordinates, 21 structure records). It is not a 13th POCS axis.
+  Similarity, compatibility and causality are independent results.
+- `POCS.position(instance,node)` infers coordinates from the Atlas passport and
+  overlays `instance.pocs.coordinates` as the engineer's correction.
+  `Portfolio.updatePocs()` stores only corrected axes; saving one coordinate
+  must not freeze the inferred ones.
+- Quality is a 12-criterion profile (`POCS.quality`), not one truth.
+  `POCS.analogies` marks every structural analogy `notCausality:true`.
+- `createPortfolio` writes `basis` (`u3ve.problem-basis-space/1.0`,
+  `ontology:"POCS-0.1"`). Export carries `pocs.matrix`, `quality`, `gaps`,
+  `analogies` and `structures`.
+- `problem.html` has the **POCS-базис** tab, passport preview and a per-instance
+  POCS editor. Deep links: `?view=basis&demo=1`.
+- Tests: `node tools/poee-check.js` (189 checks). TZ: `TZ_POCS.md` (§17 maps
+  Aristotle, Kant, Hegel, Whitehead, Ashby, Meadows, Goldratt, Pearl, CATWOE,
+  OPM, BFO/DOLCE, OWL/SHACL, PROV-O, TRIZ, OR, category theory and topology).
+- Do not collapse POCS to a dense tensor, do not treat out-degree as root cause,
+  do not treat model existence as model applicability.
+
+## Dual problem basis: PRB × UFKB × PFSAE (v26.1)
+- `assets/problem/prb.js` is the ontological side: 16 fundamental categories,
+  `P=<Sa,Sd,Δ,G,N,C,B,T,E>`, 10 DDD constructs and 10 machine-checkable
+  distinctions. `UNKNOWN` is a legal component status; it is never zero.
+- `assets/problem/ufkb.js` is the formal side: 8 levels L0–L7, 61 Formal
+  Theory Passports, 16 formal structural patterns, 21 operators, 28 primitives,
+  7 fit criteria, hard incompatibilities and the status ladder
+  `POTENTIAL_MATCH … CONTEXT_VALIDATED`.
+- `assets/problem/pfsae.js` is the deterministic alignment engine: PRB
+  reconstruction → 14-group structural signature → pattern retrieval → seven-fit
+  alignment → composition proposal → gaps → B→A feedback. It never calls `eval`
+  and never presents a candidate as a constructed model.
+- The basket is a hybrid: `PRB` is reality, `POCS` is the enterprise coordinate
+  projection, `UFKB` is formal knowledge, `PFSAE` is the alignment mechanism and
+  `PBS` is the typed portfolio. Do not collapse these layers into one score.
+- Deep-link: `problem.html?view=dual&demo=1`. Engineer acceptance/rejection is
+  stored in `instance.pfsae` and exported under `artifact.dualBasis`.
+- Gate: `node tools/poee-check.js` (189 checks). TZ: `TZ_DUAL_BASIS.md`.
+- FTP v1.0 is the executable side B: 76 atoms, 20 patterns, 12 operators,
+  `python3 ftp/run_checks.py`; TZ: `TZ_FTP.md`.
+
+## FTP v1.0: side B as executable registry (v26.1)
+- Registry `atlas.ftp/1.0` / basis `PB/2.0` lives in `ftp/` and `data/ftp/`; 76 primary atoms,
+  1 derived atom (`forecast_error_metric`), 20 formal passports, 12 operators.
+- `ftp/engine.py` is pure: Kleene `ev3`, `align`, `mr`, `compose`; no eval, no LLM, no I/O.
+- A missing atom is `UNKNOWN`, never `FALSE`; a veto fires only on `TRUE`.
+- `problem.html?view=ftp&demo=1` renders the registry, passport, addressed questions and
+  conditional vetoes; `artifact.ftp` carries the snapshot.
+- Demo certificate: 40 questions, 0 strict vetoes, 6 conditional, MR-2 0/9, EP-010 rejected.
+- Gate: `python3 ftp/run_checks.py` (I1–I11 + certificate + unittest); `bash tools/gates.sh --fast`.
+- TZ: `TZ_FTP.md`. The source table has 77 atom lines while the contract says 76; the one
+  derived output is recorded in `derived_atoms` instead of being silently dropped.
+
+## IRMI P0.1 (typed model core, additive)
+- `assets/irmi/` is the typed core: `contracts.js` (ModelSpec, Port, Adapter, Problem,
+  BuildPlan, RunRecord), `units.js`, `registry.js`, `linker.js`, `runner.js`, `lens.js`,
+  `guarantees.js`, `pes.js`.
+- `irmi.html` is a read-only demo linked from `problem.html`; it renders `data/irmi/demo.json`
+  and never recomputes verdicts. `tools/build-irmi-demo.js` regenerates the four demo records.
+- Invariants: no second Atlas graph, compatibility computed per BuildPlan, no stored
+  `integration_level`, no zero substitution, mixed uncertainty is not merged, conflicts are
+  retained, and U3VE remains the heavy executor.
+- Gate: `node tests/test_irmi.js` (23 checks, including the 16 required mutants and four
+  scenarios). `bash tools/gates.sh --fast` registers it as `[PASS] irmi`.
+- Reports: `IRMI_MIGRATION_MAP.md`, `IRMI_DATA_CONTRACTS.md`, `IRMI_ARCHITECTURE.md`,
+  `IRMI_TEST_REPORT.md`, `IRMI_REGRESSION_REPORT.md`, `IRMI_UNRESOLVED_REPORT.md`,
+  `IRMI_CHANGELOG.md`.
+
+
+## IRMI P0.2 — Reality Basis and formal alignment (current)
+- `assets/irmi/reality.js` is the typed record layer: 8 dimensions + 2 transversals,
+  per-element provenance/status, T1–T12/D4–D10/REF validator, 38-feature signature,
+  Klir level, DDD R1–R11, gap questions and batch Atlas audit. Unknown is never zero.
+- `assets/irmi/formal.js` reads `data/irmi/formal-registry.json` (27 patterns, 70 theories,
+  38 features); computes six fit components and H1–H6; promotes status only through
+  `confirmations`; emits composition, prioritized questions and a TZ fragment.
+- `assets/mathesis/causal.js` now keeps unknown polarity at `0` and leaves negated
+  sentences unsigned unless a warrant exists. This is a deliberate conservative fix.
+- `irmi.html` renders `data/irmi/reality-demo.json`; it is read-only.
+- Gate: `node tests/test_irmi_reality.js` (16 checks). `bash tools/gates.sh --fast`
+  registers it as `irmi-reality`.
+- TZ: `IRMI_P0.2_TZ.md`; unresolved: `IRMI_UNRESOLVED_REPORT.md`.

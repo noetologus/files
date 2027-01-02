@@ -1,0 +1,426 @@
+{
+  "schema": "irmi.demo/1.0",
+  "version": "irmi.p0.1/1.0",
+  "at": "2027-01-02T00:00:00Z",
+  "scenarios": [
+    {
+      "id": "demo.thermal",
+      "intent": "ASSESS",
+      "plan": {
+        "schema": "irmi.p0.1/1.0",
+        "problem_ref": "demo.thermal",
+        "models": [
+          {
+            "id": "model.thermal",
+            "version": "1.0.0"
+          },
+          {
+            "id": "model.degradation.a",
+            "version": "1.0.0"
+          }
+        ],
+        "adapters": [],
+        "edges": [
+          {
+            "from": {
+              "model": "model.thermal",
+              "port": "hotspot_temp"
+            },
+            "to": {
+              "model": "model.degradation.a",
+              "port": "hotspot_temp"
+            },
+            "kind": "FLOW",
+            "adapter": null,
+            "lossy": false
+          }
+        ],
+        "unresolved": [],
+        "partial": false,
+        "valid": true,
+        "strategy": "COMPOSITION",
+        "intent": "ASSESS",
+        "inputs": {
+          "model.thermal.electrical_power": 1000,
+          "model.thermal.ambient_temp": 25
+        },
+        "hash": "fnv64:8615e4b25e7a5259"
+      },
+      "run": {
+        "schema": "irmi.run-record/1.0",
+        "plan_hash": "fnv64:8615e4b25e7a5259",
+        "stand_run_id": "irmi:run:615e4b25e7a5",
+        "inputs_hash": "fnv64:9bc875126cf93b0c",
+        "results": [
+          {
+            "model": "model.thermal",
+            "port": "hotspot_temp",
+            "value": 50,
+            "unit": "degC"
+          },
+          {
+            "model": "model.thermal",
+            "port": "heat_loss",
+            "value": 30,
+            "unit": "kW"
+          },
+          {
+            "model": "model.degradation.a",
+            "port": "health",
+            "value": 0.5352614285189903,
+            "unit": "1"
+          }
+        ],
+        "residuals": [],
+        "verdict": "COMPLETED",
+        "unresolved": [],
+        "conflicts": [],
+        "diagnostics": [],
+        "solver": {
+          "engine": "irmi.deterministic",
+          "version": "irmi.p0.1/1.0",
+          "seed": null
+        },
+        "at": ""
+      }
+    },
+    {
+      "id": "demo.missing",
+      "intent": "PREDICT",
+      "plan": {
+        "schema": "irmi.p0.1/1.0",
+        "problem_ref": "demo.missing",
+        "models": [
+          {
+            "id": "model.network.flow",
+            "version": "1.0.0"
+          }
+        ],
+        "adapters": [],
+        "edges": [],
+        "unresolved": [
+          {
+            "type": "NO_PATH",
+            "locus": "intent:PREDICT",
+            "next_action": "CREATE_ADAPTER_CANDIDATE",
+            "description": "PREDICT needs an input path to the target",
+            "blocking": true,
+            "source_refs": [
+              "demo.missing"
+            ],
+            "status": "OPEN"
+          },
+          {
+            "type": "MISSING_PARAM",
+            "locus": "model.network.flow.capacity",
+            "next_action": "REQUEST_PARAMETER",
+            "description": "Required input is unavailable; do not substitute zero",
+            "blocking": true,
+            "source_refs": [
+              "model.network.flow",
+              "capacity"
+            ],
+            "status": "OPEN"
+          }
+        ],
+        "partial": true,
+        "valid": false,
+        "strategy": "COEXISTENCE",
+        "intent": "PREDICT",
+        "inputs": {
+          "model.network.flow.demand": 50
+        },
+        "hash": "fnv64:87563d1e5723b9b3"
+      },
+      "run": {
+        "schema": "irmi.run-record/1.0",
+        "plan_hash": "fnv64:87563d1e5723b9b3",
+        "stand_run_id": "irmi:run:7563d1e5723b",
+        "inputs_hash": "fnv64:a694c5a4bd513d82",
+        "results": [],
+        "residuals": [],
+        "verdict": "INCONCLUSIVE",
+        "unresolved": [
+          {
+            "type": "NO_PATH",
+            "locus": "intent:PREDICT",
+            "next_action": "CREATE_ADAPTER_CANDIDATE",
+            "description": "PREDICT needs an input path to the target",
+            "blocking": true,
+            "source_refs": [
+              "demo.missing"
+            ],
+            "status": "OPEN"
+          },
+          {
+            "type": "MISSING_PARAM",
+            "locus": "model.network.flow.capacity",
+            "next_action": "REQUEST_PARAMETER",
+            "description": "Required input is unavailable; do not substitute zero",
+            "blocking": true,
+            "source_refs": [
+              "model.network.flow",
+              "capacity"
+            ],
+            "status": "OPEN"
+          }
+        ],
+        "conflicts": [],
+        "diagnostics": [
+          {
+            "code": "PLAN-PARTIAL",
+            "severity": "warn",
+            "message": "BuildPlan has blocking unresolved entries; no numeric execution was attempted"
+          }
+        ],
+        "solver": {
+          "engine": "irmi.deterministic",
+          "version": "irmi.p0.1/1.0",
+          "seed": null
+        },
+        "at": ""
+      }
+    },
+    {
+      "id": "demo.hosting",
+      "intent": "OPTIMIZE",
+      "plan": {
+        "schema": "irmi.p0.1/1.0",
+        "problem_ref": "demo.hosting",
+        "models": [
+          {
+            "id": "model.network.flow",
+            "version": "1.0.0"
+          },
+          {
+            "id": "model.economics",
+            "version": "1.0.0"
+          },
+          {
+            "id": "model.hosting.optimization",
+            "version": "1.0.0"
+          }
+        ],
+        "adapters": [],
+        "edges": [
+          {
+            "from": {
+              "model": "model.network.flow",
+              "port": "served"
+            },
+            "to": {
+              "model": "model.economics",
+              "port": "served"
+            },
+            "kind": "FLOW",
+            "adapter": null,
+            "lossy": false
+          },
+          {
+            "from": {
+              "model": "model.network.flow",
+              "port": "constraint"
+            },
+            "to": {
+              "model": "model.hosting.optimization",
+              "port": "limit"
+            },
+            "kind": "CONSTRAINT",
+            "adapter": null,
+            "lossy": false
+          },
+          {
+            "from": {
+              "model": "model.economics",
+              "port": "objective"
+            },
+            "to": {
+              "model": "model.hosting.optimization",
+              "port": "objective"
+            },
+            "kind": "OBJECTIVE",
+            "adapter": null,
+            "lossy": false
+          }
+        ],
+        "unresolved": [],
+        "partial": false,
+        "valid": true,
+        "strategy": "OPTIMIZATION",
+        "intent": "OPTIMIZE",
+        "inputs": {
+          "model.network.flow.demand": 100,
+          "model.network.flow.capacity": 80,
+          "model.economics.price": 50
+        },
+        "hash": "fnv64:8475647707b0ace6"
+      },
+      "run": {
+        "schema": "irmi.run-record/1.0",
+        "plan_hash": "fnv64:8475647707b0ace6",
+        "stand_run_id": "irmi:run:475647707b0a",
+        "inputs_hash": "fnv64:758bd0f8a8d34d34",
+        "results": [
+          {
+            "model": "model.network.flow",
+            "port": "served",
+            "value": 80,
+            "unit": "MW"
+          },
+          {
+            "model": "model.network.flow",
+            "port": "unserved",
+            "value": 20,
+            "unit": "MW"
+          },
+          {
+            "model": "model.network.flow",
+            "port": "constraint",
+            "value": 80,
+            "unit": "MW"
+          },
+          {
+            "model": "model.economics",
+            "port": "cost",
+            "value": 4000,
+            "unit": "EUR/h"
+          },
+          {
+            "model": "model.economics",
+            "port": "objective",
+            "value": 4000,
+            "unit": "EUR/h"
+          },
+          {
+            "model": "model.hosting.optimization",
+            "port": "plan",
+            "value": 1,
+            "unit": "1"
+          }
+        ],
+        "residuals": [],
+        "verdict": "COMPLETED",
+        "unresolved": [],
+        "conflicts": [],
+        "diagnostics": [],
+        "solver": {
+          "engine": "irmi.deterministic",
+          "version": "irmi.p0.1/1.0",
+          "seed": null
+        },
+        "at": ""
+      }
+    },
+    {
+      "id": "demo.conflict",
+      "intent": "COMPARE",
+      "plan": {
+        "schema": "irmi.p0.1/1.0",
+        "problem_ref": "demo.conflict",
+        "models": [
+          {
+            "id": "model.degradation.a",
+            "version": "1.0.0"
+          },
+          {
+            "id": "model.degradation.b",
+            "version": "1.0.0"
+          }
+        ],
+        "adapters": [],
+        "edges": [],
+        "unresolved": [],
+        "partial": false,
+        "valid": true,
+        "strategy": "COEXISTENCE",
+        "intent": "COMPARE",
+        "inputs": {
+          "model.degradation.a.hotspot_temp": 80,
+          "model.degradation.b.cycles": 100
+        },
+        "hash": "fnv64:d0aabd425f59ea18"
+      },
+      "run": {
+        "schema": "irmi.run-record/1.0",
+        "plan_hash": "fnv64:d0aabd425f59ea18",
+        "stand_run_id": "irmi:run:0aabd425f59e",
+        "inputs_hash": "fnv64:41cfac4d78fa955e",
+        "results": [
+          {
+            "model": "model.degradation.a",
+            "port": "health",
+            "value": 0.25283959580474646,
+            "unit": "1"
+          },
+          {
+            "model": "model.degradation.b",
+            "port": "health",
+            "value": 0.9801986733067553,
+            "unit": "1"
+          }
+        ],
+        "residuals": [],
+        "verdict": "INCONCLUSIVE",
+        "unresolved": [
+          {
+            "type": "MODEL_UNIDENTIFIABLE",
+            "locus": "compare:irmi:Health",
+            "next_action": "RESOLVE_CONFLICT",
+            "description": "Conflicting irmi:Health predictions differ by 0.727359; both retained, not averaged",
+            "blocking": true,
+            "source_refs": [
+              "model.degradation.a",
+              "model.degradation.b"
+            ],
+            "status": "OPEN",
+            "conflict": [
+              {
+                "model": "model.degradation.a",
+                "port": "health",
+                "value": 0.25283959580474646
+              },
+              {
+                "model": "model.degradation.b",
+                "port": "health",
+                "value": 0.9801986733067553
+              }
+            ]
+          }
+        ],
+        "conflicts": [
+          {
+            "type": "MODEL_UNIDENTIFIABLE",
+            "locus": "compare:irmi:Health",
+            "next_action": "RESOLVE_CONFLICT",
+            "description": "Conflicting irmi:Health predictions differ by 0.727359; both retained, not averaged",
+            "blocking": true,
+            "source_refs": [
+              "model.degradation.a",
+              "model.degradation.b"
+            ],
+            "status": "OPEN",
+            "conflict": [
+              {
+                "model": "model.degradation.a",
+                "port": "health",
+                "value": 0.25283959580474646
+              },
+              {
+                "model": "model.degradation.b",
+                "port": "health",
+                "value": 0.9801986733067553
+              }
+            ]
+          }
+        ],
+        "diagnostics": [],
+        "solver": {
+          "engine": "irmi.deterministic",
+          "version": "irmi.p0.1/1.0",
+          "seed": null
+        },
+        "at": ""
+      }
+    }
+  ]
+}

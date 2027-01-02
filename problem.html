@@ -36,6 +36,7 @@
     <a class="btn ghost" href="atlas.html" style="text-decoration:none">Атлас</a>
     <a class="btn ghost" href="synthesis.html" style="text-decoration:none">Synthesis</a>
     <a class="btn ghost" href="solver.html" style="text-decoration:none">Solver</a>
+    <a class="btn ghost" href="irmi.html" style="text-decoration:none">IRMI</a>
   </div>
 </header>
 
@@ -44,7 +45,7 @@
     <section class="problem-card">
       <div class="problem-eyebrow">01 · Atlas explorer</div>
       <h2>Пространство проблем</h2>
-      <p class="problem-lead">Демонстрационный срез атласа <a href="https://atlas.emd.energy/" target="_blank" rel="noopener">atlas.emd.energy</a>: 286 узлов, 929 навигационных связей. Срез — не вся онтология; источник указан в паспорте.</p>
+      <p class="problem-lead">Инженерное ядро атласа <a href="https://atlas.emd.energy/" target="_blank" rel="noopener">atlas.emd.energy</a>: 2 274 узла, 12 342 навигационные связи. Полный Atlas — 61 010 узлов; он не грузится в браузер целиком.</p>
       <div class="problem-row">
         <input id="atlas-search" class="problem-input" type="search" placeholder="Опишите проблему: объект, симптом, причина, последствие" autocomplete="off" aria-label="Поиск по атласу"/>
       </div>
@@ -106,10 +107,14 @@
         </div>
       </div>
       <div class="problem-kpi" id="portfolio-kpi" style="margin-top:10px"></div>
+      <div id="portfolio-profile" style="margin-top:8px"></div>
       <div class="problem-tabs" role="tablist" aria-label="Режимы портфеля" style="margin-top:12px">
         <button class="problem-tab active" data-view="list" role="tab" aria-selected="true">Список</button>
         <button class="problem-tab" data-view="graph" role="tab" aria-selected="false">Граф</button>
         <button class="problem-tab" data-view="lab" role="tab" aria-selected="false">Лаборатория</button>
+        <button class="problem-tab" data-view="basis" role="tab" aria-selected="false">POCS-базис</button>
+        <button class="problem-tab" data-view="dual" role="tab" aria-selected="false">PRB × UFKB</button>
+        <button class="problem-tab" data-view="ftp" role="tab" aria-selected="false">FTP-реестр</button>
       </div>
       <div id="portfolio-view"></div>
     </section>
@@ -136,13 +141,21 @@
 <script src="assets/problem/text.js?v=1"></script>
 <script src="assets/problem/relations.js?v=1"></script>
 <script src="assets/problem/ontology.js?v=1"></script>
+<script src="assets/problem/basis.js?v=1"></script>
+<script src="assets/problem/math-structures.js?v=3"></script>
+<script src="assets/problem/pocs.js?v=3"></script>
+<script src="assets/problem/prb.js?v=1"></script>
+<script src="assets/problem/ufkb.js?v=1"></script>
+<script src="assets/problem/pfsae.js?v=1"></script>
+<script src="assets/problem/ftp.js?v=1"></script>
 <script src="assets/problem/alignment.js?v=1"></script>
 <script src="assets/problem/portfolio.js?v=1"></script>
 <script src="assets/problem/ensemble.js?v=1"></script>
 <script src="assets/problem/gates.js?v=1"></script>
 <script src="assets/problem/export.js?v=1"></script>
+<script src="assets/problem/import.js?v=1"></script>
 <script src="assets/problem/ai.js?v=1"></script>
-<script src="assets/problem/ui.js?v=1"></script>
+<script src="assets/problem/ui.js?v=3"></script>
 <script>U3VE.Theme.init(); U3VE.ProblemSpace.UI.start();</script>
 </body>
 </html>

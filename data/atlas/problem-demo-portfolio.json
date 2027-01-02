@@ -1,163 +1,795 @@
 {
   "schema": "u3ve.problem-portfolio/1.0",
-  "id": "pf-cycyx9",
-  "title": "Демонстрационный портфель",
-  "enterprise": "Demo DSO",
+  "id": "pf-demo-atlas-basket",
+  "title": "Демонстрационный портфель: энергетика Нидерландов",
+  "enterprise": "демо · не данные предприятия",
   "scope": "",
-  "createdAt": "2027-01-01T00:00:00Z",
-  "updatedAt": "2027-01-01T00:00:00Z",
+  "createdAt": "2027-01-02 03:29",
+  "updatedAt": "2027-01-02 03:29",
   "ontology": {
     "atlasId": "atlas.emd.energy",
-    "version": "1.0",
+    "version": "2026-12-02",
     "source": "https://atlas.emd.energy/"
   },
   "instances": [
     {
-      "id": "ep-11yaepq",
-      "title": "Неполнота телеметрии в распределительной сети",
-      "statement": "Недостаточная наблюдаемость распределительной сети из-за неполной телеметрии",
-      "scope": "LV/MV распределительная сеть",
-      "deviation": "",
+      "id": "EP-001",
+      "title": "Прогноз нагрузки портфеля из 12 тыс. домохозяйств",
+      "statement": "Прогноз нужен почасово на сутки вперёд для участия в балансировке.",
+      "scope": "портфель агрегатора, 12 400 домохозяйств",
+      "deviation": "В Атласе — одно домохозяйство; у нас — портфель, и данные P1 приходят с пропусками до 6 %.",
       "profile": {
-        "similarity": 0.2883,
-        "applicability": 8,
-        "importance": 8,
+        "similarity": 0.72,
+        "applicability": 7,
+        "importance": 7,
         "impact": 7,
         "urgency": 6,
-        "frequency": 7,
-        "confidence": 6,
-        "coverage": 5
-      },
-      "layer": "information",
-      "layers": [
-        "information"
-      ],
-      "status": "confirmed",
-      "mathReadiness": "MR-1",
-      "mathNeeds": {
-        "variables": [
-          "напряжение",
-          "ток",
-          "топология"
-        ],
-        "data": [
-          "PMU",
-          "SCADA",
-          "AMI"
-        ],
-        "models": []
-      },
-      "evidence": [
-        {
-          "id": "",
-          "kind": "note",
-          "title": "demo assumption — replace with enterprise evidence",
-          "url": "",
-          "note": "",
-          "strength": 0.5
-        }
-      ],
-      "origin": "engineer",
-      "canonicalNodeIds": [
-        "N3f08c5cd265"
-      ],
-      "createdAt": "",
-      "updatedAt": "",
-      "version": 1
-    },
-    {
-      "id": "ep-chgyus",
-      "title": "Ошибка прогноза нагрузки домохозяйств",
-      "statement": "Ошибка прогноза нагрузки домохозяйств",
-      "scope": "бытовой сектор",
-      "deviation": "",
-      "profile": {
-        "similarity": 0.4821,
-        "applicability": 7,
-        "importance": 6,
-        "impact": 6,
-        "urgency": 5,
-        "frequency": 6,
+        "frequency": 8,
         "confidence": 5,
-        "coverage": 5
+        "coverage": 10
       },
-      "layer": "technological",
+      "layer": "physical",
       "layers": [
-        "technological"
+        "physical"
       ],
-      "status": "confirmed",
-      "mathReadiness": "MR-1",
+      "status": "proposed",
+      "mathReadiness": "MR-2",
       "mathNeeds": {
-        "variables": [
-          "P_load"
-        ],
-        "data": [
-          "smart meter"
-        ],
+        "variables": [],
+        "data": [],
         "models": []
       },
       "evidence": [
         {
           "id": "",
-          "kind": "note",
-          "title": "demo assumption — replace with enterprise evidence",
+          "kind": "import",
+          "title": "MAE 9,4 % за 2025 г., отчёт по балансировке",
           "url": "",
           "note": "",
           "strength": 0.5
         }
       ],
-      "origin": "engineer",
+      "fingerprint": {
+        "l": "Прогноз нагрузки домохозяйства",
+        "p": "N12a3f67f1a",
+        "blk": "Данные и доказательная база"
+      },
+      "basis": {
+        "layer": "physical",
+        "layerLabel": "ядро",
+        "subtype": "задача",
+        "time": {
+          "r": 4,
+          "label": "5 мин–48 ч",
+          "date": false
+        },
+        "trl": 4,
+        "trlLabel": "4 / 5",
+        "scale": "13",
+        "tags": 3,
+        "tools": 7,
+        "protocols": 3,
+        "regulatory": 1,
+        "method": "стандарт, реальные данные",
+        "role": "—"
+      },
+      "basisTime": 4,
+      "irrelevant": [],
+      "origin": "import",
       "canonicalNodeIds": [
         "Nd45c672e58"
       ],
       "createdAt": "",
       "updatedAt": "",
-      "version": 1
+      "version": 1,
+      "pocs": {
+        "version": "POCS-0.1",
+        "coordinates": {
+          "ontic": {
+            "values": [
+              "STATE_DEVIATION"
+            ],
+            "source": "engineer",
+            "confidence": 0.9,
+            "unknown": false
+          },
+          "causal": {
+            "values": [
+              "MECHANISM",
+              "FORECAST"
+            ],
+            "source": "engineer",
+            "confidence": 0.8,
+            "unknown": false
+          },
+          "dynamic": {
+            "values": [
+              "SEASONAL",
+              "DAYS"
+            ],
+            "source": "engineer",
+            "confidence": 0.8,
+            "unknown": false
+          },
+          "mathematical": {
+            "values": [
+              "STOCHASTIC_OPT",
+              "DATA_AVAILABLE"
+            ],
+            "source": "engineer",
+            "confidence": 0.7,
+            "unknown": false
+          }
+        },
+        "observer": {
+          "role": "engineer",
+          "discipline": "energy systems analysis",
+          "goal": "problem basis",
+          "method": "pilot workshop",
+          "dataAccess": "portfolio load and prices",
+          "scale": "portfolio",
+          "assumptions": [
+            "historical load is representative"
+          ],
+          "boundary": "12k households, NL"
+        }
+      }
     },
     {
-      "id": "ep-86ux09",
-      "title": "Очередь на подключение из-за ограничения пропускной способности",
-      "statement": "Пропускная способность сети ограничивает подключение новых потребителей",
-      "scope": "MV сеть",
+      "id": "EP-002",
+      "title": "Пропуски и выбросы в телеметрии P1",
+      "statement": "До 6 % часов без данных по части домохозяйств.",
+      "scope": "телеметрия P1, шлюз данных",
       "deviation": "",
       "profile": {
-        "similarity": 0.2184,
-        "applicability": 6,
-        "importance": 7,
+        "similarity": 0.85,
+        "applicability": 8,
+        "importance": 8,
         "impact": 8,
         "urgency": 7,
-        "frequency": 5,
-        "confidence": 5,
-        "coverage": 4
+        "frequency": 9,
+        "confidence": 7,
+        "coverage": 10
       },
       "layer": "technological",
       "layers": [
         "technological"
       ],
       "status": "confirmed",
-      "mathReadiness": "MR-0",
+      "mathReadiness": "MR-2",
       "mathNeeds": {
-        "variables": [
-          "P_flow"
-        ],
-        "data": [
-          "load profiles"
-        ],
+        "variables": [],
+        "data": [],
         "models": []
       },
       "evidence": [
         {
           "id": "",
-          "kind": "note",
-          "title": "demo assumption — replace with enterprise evidence",
+          "kind": "import",
+          "title": "журнал приёма данных, январь–октябрь 2026",
           "url": "",
           "note": "",
           "strength": 0.5
         }
       ],
-      "origin": "engineer",
+      "fingerprint": {
+        "l": "Качество данных и обработка пропусков",
+        "p": "N11324aff18",
+        "blk": "Данные и доказательная база"
+      },
+      "basis": {
+        "layer": "technological",
+        "layerLabel": "технология",
+        "subtype": "задача",
+        "time": {
+          "r": 4,
+          "label": "мин–сутки",
+          "date": false
+        },
+        "trl": 3,
+        "trlLabel": "3 / 5",
+        "scale": "12",
+        "tags": 2,
+        "tools": 6,
+        "protocols": 5,
+        "regulatory": 4,
+        "method": "стандарт, реальные данные, гипотеза",
+        "role": "—"
+      },
+      "basisTime": 4,
+      "irrelevant": [],
+      "origin": "import",
       "canonicalNodeIds": [
-        "N351ee03cf57"
+        "N511a2ead60"
+      ],
+      "createdAt": "",
+      "updatedAt": "",
+      "version": 1,
+      "pocs": {
+        "version": "POCS-0.1",
+        "coordinates": {
+          "ontic": {
+            "values": [
+              "CAPABILITY_GAP"
+            ],
+            "source": "engineer",
+            "confidence": 0.9,
+            "unknown": false,
+            "facets": {
+              "carrier": "INFORMATION"
+            }
+          },
+          "causal": {
+            "values": [
+              "CONDITION",
+              "TELEMETRY",
+              "DATA"
+            ],
+            "source": "engineer",
+            "confidence": 0.8,
+            "unknown": false
+          },
+          "dynamic": {
+            "values": [
+              "STATIC",
+              "HOURS"
+            ],
+            "source": "engineer",
+            "confidence": 0.7,
+            "unknown": false
+          },
+          "constraint": {
+            "values": [
+              "INFORMATIONAL",
+              "TEMPORAL"
+            ],
+            "source": "engineer",
+            "confidence": 0.8,
+            "unknown": false
+          },
+          "epistemic": {
+            "values": [
+              "OBSERVED",
+              "EVIDENCE_3",
+              "MEASUREMENT"
+            ],
+            "source": "engineer",
+            "confidence": 0.85,
+            "unknown": false
+          },
+          "mathematical": {
+            "values": [
+              "STATE_ESTIMATION",
+              "DATA_AVAILABLE"
+            ],
+            "source": "engineer",
+            "confidence": 0.7,
+            "unknown": false
+          }
+        },
+        "observer": {
+          "role": "engineer",
+          "discipline": "data engineering",
+          "goal": "problem basis",
+          "method": "data quality audit",
+          "dataAccess": "SCADA/P1 sample",
+          "scale": "asset",
+          "assumptions": [
+            "missingness is not random"
+          ],
+          "boundary": "LV/MV telemetry"
+        }
+      }
+    },
+    {
+      "id": "EP-003",
+      "title": "Планирование батарей домохозяйств под FCR",
+      "statement": "Определить график заряда/разряда, максимизирующий ценность (экономия, пики, резервы) при ограничениях SOC, мощности и износа.",
+      "scope": "",
+      "deviation": "У нас батареи распределённые, 3–10 кВт·ч, а не контейнерные.",
+      "profile": {
+        "similarity": 0.7,
+        "applicability": 6,
+        "importance": 6,
+        "impact": 6,
+        "urgency": 4,
+        "frequency": 5,
+        "confidence": 6,
+        "coverage": 10
+      },
+      "layer": "physical",
+      "layers": [
+        "physical"
+      ],
+      "status": "proposed",
+      "mathReadiness": "MR-2",
+      "mathNeeds": {
+        "variables": [],
+        "data": [],
+        "models": []
+      },
+      "evidence": [],
+      "fingerprint": {
+        "l": "Планирование заряда/разряда батареи",
+        "p": "N89656471eb",
+        "blk": "Сети, активы и генерация"
+      },
+      "basis": {
+        "layer": "physical",
+        "layerLabel": "ядро",
+        "subtype": "задача",
+        "time": {
+          "r": 4,
+          "label": "15 мин–24 ч",
+          "date": false
+        },
+        "trl": 4,
+        "trlLabel": "4 / 5",
+        "scale": "14",
+        "tags": 3,
+        "tools": 7,
+        "protocols": 4,
+        "regulatory": 3,
+        "method": "стандарт, реальные данные, результат",
+        "role": "—"
+      },
+      "basisTime": 4,
+      "irrelevant": [],
+      "origin": "import",
+      "canonicalNodeIds": [
+        "N83b75ee07c"
+      ],
+      "createdAt": "",
+      "updatedAt": "",
+      "version": 1
+    },
+    {
+      "id": "EP-004",
+      "title": "Совместимость HEMS с устройствами разных производителей",
+      "statement": "NEN развивает NTA для HEMS, умных инверторов и батарей; без единых требований — vendor lock-in.",
+      "scope": "",
+      "deviation": "",
+      "profile": {
+        "similarity": 0.9,
+        "applicability": 6,
+        "importance": 7,
+        "impact": 6,
+        "urgency": 5,
+        "frequency": 6,
+        "confidence": 6,
+        "coverage": 10
+      },
+      "layer": "regulatory",
+      "layers": [
+        "regulatory"
+      ],
+      "status": "confirmed",
+      "mathReadiness": "MR-2",
+      "mathNeeds": {
+        "variables": [],
+        "data": [],
+        "models": []
+      },
+      "evidence": [
+        {
+          "id": "",
+          "kind": "import",
+          "title": "3 интеграции из 7 не прошли conformance-тест",
+          "url": "",
+          "note": "",
+          "strength": 0.5
+        }
+      ],
+      "fingerprint": {
+        "l": "NTA HEMS и стандарты интероперабельности",
+        "p": "N1d42dda4e9",
+        "blk": "Гибкость, стандарты, технологии"
+      },
+      "basis": {
+        "layer": "regulatory",
+        "layerLabel": "норма/физика",
+        "subtype": "стандарт",
+        "time": {
+          "r": 1,
+          "label": "статический",
+          "date": false
+        },
+        "trl": 3,
+        "trlLabel": "3 / 5",
+        "scale": "12",
+        "tags": 3,
+        "tools": 5,
+        "protocols": 7,
+        "regulatory": 4,
+        "method": "стандарт, результат, гипотеза",
+        "role": "—"
+      },
+      "basisTime": 1,
+      "irrelevant": [],
+      "origin": "import",
+      "canonicalNodeIds": [
+        "N7a3fdeaa29"
+      ],
+      "createdAt": "",
+      "updatedAt": "",
+      "version": 1
+    },
+    {
+      "id": "EP-005",
+      "title": "Единый шлюз Modbus / OCPP / MQTT",
+      "statement": "Устройства говорят на разных протоколах (Modbus, SunSpec, EEBUS, S2, MQTT, Matter, OCPP). Нужна унификация.",
+      "scope": "",
+      "deviation": "",
+      "profile": {
+        "similarity": 0.8,
+        "applicability": 5,
+        "importance": 6,
+        "impact": 5,
+        "urgency": 4,
+        "frequency": 4,
+        "confidence": 5,
+        "coverage": 10
+      },
+      "layer": "technological",
+      "layers": [
+        "technological"
+      ],
+      "status": "proposed",
+      "mathReadiness": "MR-2",
+      "mathNeeds": {
+        "variables": [],
+        "data": [],
+        "models": []
+      },
+      "evidence": [],
+      "fingerprint": {
+        "l": "Мультипротокольный шлюз",
+        "p": "N1d42dda4e9",
+        "blk": "Гибкость, стандарты, технологии"
+      },
+      "basis": {
+        "layer": "technological",
+        "layerLabel": "технология",
+        "subtype": "задача",
+        "time": {
+          "r": 0,
+          "label": "с",
+          "date": false
+        },
+        "trl": 3,
+        "trlLabel": "3 / 5",
+        "scale": "13",
+        "tags": 4,
+        "tools": 5,
+        "protocols": 7,
+        "regulatory": 4,
+        "method": "стандарт, результат, гипотеза",
+        "role": "—"
+      },
+      "basisTime": 0,
+      "irrelevant": [],
+      "origin": "import",
+      "canonicalNodeIds": [
+        "N169b4b841d"
+      ],
+      "createdAt": "",
+      "updatedAt": "",
+      "version": 1
+    },
+    {
+      "id": "EP-006",
+      "title": "Доступ портфеля к FCR/aFRR",
+      "statement": "Батареи могут продавать резервы, но требования по быстродействию, доступности и pre-qualification жёсткие.",
+      "scope": "",
+      "deviation": "",
+      "profile": {
+        "similarity": 0.5,
+        "applicability": 8,
+        "importance": 8,
+        "impact": 8,
+        "urgency": 7,
+        "frequency": 3,
+        "confidence": 4,
+        "coverage": 10
+      },
+      "layer": "organizational",
+      "layers": [
+        "organizational"
+      ],
+      "status": "proposed",
+      "mathReadiness": "MR-2",
+      "mathNeeds": {
+        "variables": [],
+        "data": [],
+        "models": []
+      },
+      "evidence": [],
+      "fingerprint": {
+        "l": "Участие в рынках резервов (FCR/aFRR/mFRR)",
+        "p": "N55ff782d3b",
+        "blk": "Рынки, финансы, регулирование"
+      },
+      "basis": {
+        "layer": "organizational",
+        "layerLabel": "рынок/коммуникация",
+        "subtype": "задача",
+        "time": {
+          "r": 6,
+          "label": "с–сутки",
+          "date": false
+        },
+        "trl": 3,
+        "trlLabel": "3 / 5",
+        "scale": "13",
+        "tags": 3,
+        "tools": 4,
+        "protocols": 4,
+        "regulatory": 4,
+        "method": "результат",
+        "role": "—"
+      },
+      "basisTime": 6,
+      "irrelevant": [],
+      "origin": "import",
+      "canonicalNodeIds": [
+        "N5028971167"
+      ],
+      "createdAt": "",
+      "updatedAt": "",
+      "version": 1
+    },
+    {
+      "id": "EP-007",
+      "title": "Прогноз цен небаланса для портфеля",
+      "statement": "Доход зависит от цен day-ahead, intraday и небаланса. Ошибки цен ведут к убыткам.",
+      "scope": "",
+      "deviation": "",
+      "profile": {
+        "similarity": 0.6,
+        "applicability": 6,
+        "importance": 6,
+        "impact": 6,
+        "urgency": 5,
+        "frequency": 7,
+        "confidence": 4,
+        "coverage": 10
+      },
+      "layer": "physical",
+      "layers": [
+        "physical"
+      ],
+      "status": "proposed",
+      "mathReadiness": "MR-2",
+      "mathNeeds": {
+        "variables": [],
+        "data": [],
+        "models": []
+      },
+      "evidence": [],
+      "fingerprint": {
+        "l": "Прогноз цен и небаланса",
+        "p": "N12a3f67f1a",
+        "blk": "Данные и доказательная база"
+      },
+      "basis": {
+        "layer": "physical",
+        "layerLabel": "ядро",
+        "subtype": "задача",
+        "time": {
+          "r": 4,
+          "label": "15 мин–сутки",
+          "date": false
+        },
+        "trl": 3,
+        "trlLabel": "3 / 5",
+        "scale": "13",
+        "tags": 2,
+        "tools": 7,
+        "protocols": 3,
+        "regulatory": 1,
+        "method": "реальные данные, результат, гипотеза",
+        "role": "—"
+      },
+      "basisTime": 4,
+      "irrelevant": [],
+      "origin": "import",
+      "canonicalNodeIds": [
+        "Nc6f57844ae"
+      ],
+      "createdAt": "",
+      "updatedAt": "",
+      "version": 1
+    },
+    {
+      "id": "EP-008",
+      "title": "Монетизация гибкости: тариф и выручка",
+      "statement": "Технически элегантное решение не монетизируется без правильной модели (SaaS, лицензия, revenue share, аудит).",
+      "scope": "",
+      "deviation": "",
+      "profile": {
+        "similarity": 0.65,
+        "applicability": 9,
+        "importance": 9,
+        "impact": 7,
+        "urgency": 6,
+        "frequency": 2,
+        "confidence": 5,
+        "coverage": 10
+      },
+      "layer": "organizational",
+      "layers": [
+        "organizational"
+      ],
+      "status": "confirmed",
+      "mathReadiness": "MR-2",
+      "mathNeeds": {
+        "variables": [],
+        "data": [],
+        "models": []
+      },
+      "evidence": [
+        {
+          "id": "",
+          "kind": "import",
+          "title": "финансовая модель v3",
+          "url": "",
+          "note": "",
+          "strength": 0.5
+        }
+      ],
+      "fingerprint": {
+        "l": "Бизнес-модели и монетизация",
+        "p": "N9fa07faacb",
+        "blk": "Безопасность и общество"
+      },
+      "basis": {
+        "layer": "organizational",
+        "layerLabel": "рынок/коммуникация",
+        "subtype": "задача",
+        "time": {
+          "r": 1,
+          "label": "статический",
+          "date": false
+        },
+        "trl": 3,
+        "trlLabel": "3 / 5",
+        "scale": "12",
+        "tags": 2,
+        "tools": 4,
+        "protocols": 1,
+        "regulatory": 3,
+        "method": "стандарт, реальные данные, гипотеза",
+        "role": "—"
+      },
+      "basisTime": 1,
+      "irrelevant": [],
+      "origin": "import",
+      "canonicalNodeIds": [
+        "Nedc04b6150"
+      ],
+      "createdAt": "",
+      "updatedAt": "",
+      "version": 1
+    },
+    {
+      "id": "EP-009",
+      "title": "Интервалы прогноза для риска небаланса",
+      "statement": "Планировщику и рынку нужна не точка, а гарантированное покрытие — иначе либо риск, либо избыточный консерватизм.",
+      "scope": "",
+      "deviation": "",
+      "profile": {
+        "similarity": 0.55,
+        "applicability": 5,
+        "importance": 5,
+        "impact": 5,
+        "urgency": 3,
+        "frequency": 4,
+        "confidence": 3,
+        "coverage": 10
+      },
+      "layer": "technological",
+      "layers": [
+        "technological"
+      ],
+      "status": "proposed",
+      "mathReadiness": "MR-2",
+      "mathNeeds": {
+        "variables": [],
+        "data": [],
+        "models": []
+      },
+      "evidence": [],
+      "fingerprint": {
+        "l": "Вероятностный прогноз и conformal prediction",
+        "p": "N12a3f67f1a",
+        "blk": "Данные и доказательная база"
+      },
+      "basis": {
+        "layer": "technological",
+        "layerLabel": "технология",
+        "subtype": "задача",
+        "time": {
+          "r": 4,
+          "label": "мин–сутки",
+          "date": false
+        },
+        "trl": 3,
+        "trlLabel": "3 / 5",
+        "scale": "13",
+        "tags": 2,
+        "tools": 7,
+        "protocols": 3,
+        "regulatory": 1,
+        "method": "результат, реальные данные",
+        "role": "—"
+      },
+      "basisTime": 4,
+      "irrelevant": [],
+      "origin": "import",
+      "canonicalNodeIds": [
+        "N982e84042e"
+      ],
+      "createdAt": "",
+      "updatedAt": "",
+      "version": 1
+    },
+    {
+      "id": "EP-010",
+      "title": "Симуляция, цифровые двойники, HIL",
+      "statement": "Опасно обучать и тестировать контроллеры на живой сети; нужна безопасная среда.",
+      "scope": "",
+      "deviation": "",
+      "profile": {
+        "similarity": 0.7,
+        "applicability": 5,
+        "importance": 6,
+        "impact": 6,
+        "urgency": 5,
+        "frequency": 5,
+        "confidence": 5,
+        "coverage": 10
+      },
+      "layer": "technological",
+      "layers": [
+        "technological"
+      ],
+      "status": "proposed",
+      "mathReadiness": "MR-2",
+      "mathNeeds": {
+        "variables": [],
+        "data": [],
+        "models": []
+      },
+      "evidence": [],
+      "fingerprint": {
+        "l": "Симуляция, цифровые двойники, HIL",
+        "p": "N2262bcd036",
+        "blk": "Данные и доказательная база"
+      },
+      "basis": {
+        "layer": "technological",
+        "layerLabel": "технология",
+        "subtype": "метод",
+        "time": {
+          "r": 1,
+          "label": "статический",
+          "date": false
+        },
+        "trl": 3,
+        "trlLabel": "3 / 5",
+        "scale": "12",
+        "tags": 3,
+        "tools": 7,
+        "protocols": 1,
+        "regulatory": 3,
+        "method": "стандарт, реальные данные, гипотеза",
+        "role": "—"
+      },
+      "basisTime": 1,
+      "irrelevant": [],
+      "origin": "import",
+      "canonicalNodeIds": [
+        "Ndc6f672900"
       ],
       "createdAt": "",
       "updatedAt": "",
@@ -166,109 +798,329 @@
   ],
   "alignments": [
     {
-      "id": "al-1rei42k",
-      "instanceId": "ep-11yaepq",
-      "canonicalNodeId": "N3f08c5cd265",
-      "similarity": 0,
-      "status": "confirmed",
-      "method": "engineer",
-      "rationale": "",
-      "deviation": "",
-      "evidence": [],
-      "components": {
-        "title": 0.3220191148137979,
-        "body": 0.7051314620694222,
-        "tags": 0,
-        "io": 0,
-        "path": 0.4330533534423484,
-        "concept": 0.8571428571428571,
-        "kind": 1,
-        "text": 0.4,
-        "facets": 0
-      },
-      "diagnostics": [],
-      "at": ""
-    },
-    {
-      "id": "al-173mtdb",
-      "instanceId": "ep-chgyus",
+      "id": "al-1k1j3hx",
+      "instanceId": "EP-001",
       "canonicalNodeId": "Nd45c672e58",
-      "similarity": 0,
-      "status": "confirmed",
-      "method": "engineer",
-      "rationale": "",
-      "deviation": "",
-      "evidence": [],
-      "components": {
-        "title": 0.9550795007304653,
-        "body": 0.5408631961252234,
-        "tags": 0.17910093872375538,
-        "io": 0.5408631961252234,
-        "path": 0.8250795007304653,
-        "concept": 0.8,
-        "kind": 1,
-        "text": 0.67,
-        "facets": 0
-      },
+      "similarity": 0.72,
+      "status": "proposed",
+      "method": "import",
+      "rationale": "atlas.portfolio/0.1",
+      "deviation": "В Атласе — одно домохозяйство; у нас — портфель, и данные P1 приходят с пропусками до 6 %.",
+      "evidence": [
+        {
+          "id": "",
+          "kind": "import",
+          "title": "MAE 9,4 % за 2025 г., отчёт по балансировке",
+          "url": "",
+          "note": "",
+          "strength": 0.5
+        }
+      ],
+      "components": {},
       "diagnostics": [],
       "at": ""
     },
     {
-      "id": "al-1q2zeg2",
-      "instanceId": "ep-86ux09",
-      "canonicalNodeId": "N351ee03cf57",
-      "similarity": 0,
+      "id": "al-1utjuy5",
+      "instanceId": "EP-002",
+      "canonicalNodeId": "N511a2ead60",
+      "similarity": 0.85,
       "status": "confirmed",
-      "method": "engineer",
-      "rationale": "",
+      "method": "import",
+      "rationale": "atlas.portfolio/0.1",
+      "deviation": "",
+      "evidence": [
+        {
+          "id": "",
+          "kind": "import",
+          "title": "журнал приёма данных, январь–октябрь 2026",
+          "url": "",
+          "note": "",
+          "strength": 0.5
+        }
+      ],
+      "components": {},
+      "diagnostics": [],
+      "at": ""
+    },
+    {
+      "id": "al-lj17u3",
+      "instanceId": "EP-003",
+      "canonicalNodeId": "N83b75ee07c",
+      "similarity": 0.7,
+      "status": "proposed",
+      "method": "import",
+      "rationale": "atlas.portfolio/0.1",
+      "deviation": "У нас батареи распределённые, 3–10 кВт·ч, а не контейнерные.",
+      "evidence": [],
+      "components": {},
+      "diagnostics": [],
+      "at": ""
+    },
+    {
+      "id": "al-1pdx3v2",
+      "instanceId": "EP-004",
+      "canonicalNodeId": "N7a3fdeaa29",
+      "similarity": 0.9,
+      "status": "confirmed",
+      "method": "import",
+      "rationale": "atlas.portfolio/0.1",
+      "deviation": "",
+      "evidence": [
+        {
+          "id": "",
+          "kind": "import",
+          "title": "3 интеграции из 7 не прошли conformance-тест",
+          "url": "",
+          "note": "",
+          "strength": 0.5
+        }
+      ],
+      "components": {},
+      "diagnostics": [],
+      "at": ""
+    },
+    {
+      "id": "al-kh0ugl",
+      "instanceId": "EP-005",
+      "canonicalNodeId": "N169b4b841d",
+      "similarity": 0.8,
+      "status": "proposed",
+      "method": "import",
+      "rationale": "atlas.portfolio/0.1",
       "deviation": "",
       "evidence": [],
-      "components": {
-        "title": 0.17883510956907567,
-        "body": 0.482729657511361,
-        "tags": 0,
-        "io": 0.38514454794228536,
-        "path": 0.09758510956907566,
-        "concept": 0.5,
-        "kind": 1,
-        "text": 0.303,
-        "facets": 0
-      },
+      "components": {},
+      "diagnostics": [],
+      "at": ""
+    },
+    {
+      "id": "al-mhaycl",
+      "instanceId": "EP-006",
+      "canonicalNodeId": "N5028971167",
+      "similarity": 0.5,
+      "status": "proposed",
+      "method": "import",
+      "rationale": "atlas.portfolio/0.1",
+      "deviation": "",
+      "evidence": [],
+      "components": {},
+      "diagnostics": [],
+      "at": ""
+    },
+    {
+      "id": "al-hncp7d",
+      "instanceId": "EP-007",
+      "canonicalNodeId": "Nc6f57844ae",
+      "similarity": 0.6,
+      "status": "proposed",
+      "method": "import",
+      "rationale": "atlas.portfolio/0.1",
+      "deviation": "",
+      "evidence": [],
+      "components": {},
+      "diagnostics": [],
+      "at": ""
+    },
+    {
+      "id": "al-ssk5up",
+      "instanceId": "EP-008",
+      "canonicalNodeId": "Nedc04b6150",
+      "similarity": 0.65,
+      "status": "confirmed",
+      "method": "import",
+      "rationale": "atlas.portfolio/0.1",
+      "deviation": "",
+      "evidence": [
+        {
+          "id": "",
+          "kind": "import",
+          "title": "финансовая модель v3",
+          "url": "",
+          "note": "",
+          "strength": 0.5
+        }
+      ],
+      "components": {},
+      "diagnostics": [],
+      "at": ""
+    },
+    {
+      "id": "al-1pru86v",
+      "instanceId": "EP-009",
+      "canonicalNodeId": "N982e84042e",
+      "similarity": 0.55,
+      "status": "proposed",
+      "method": "import",
+      "rationale": "atlas.portfolio/0.1",
+      "deviation": "",
+      "evidence": [],
+      "components": {},
+      "diagnostics": [],
+      "at": ""
+    },
+    {
+      "id": "al-14eryob",
+      "instanceId": "EP-010",
+      "canonicalNodeId": "Ndc6f672900",
+      "similarity": 0.7,
+      "status": "proposed",
+      "method": "import",
+      "rationale": "atlas.portfolio/0.1",
+      "deviation": "",
+      "evidence": [],
+      "components": {},
       "diagnostics": [],
       "at": ""
     }
   ],
   "relations": [
     {
-      "id": "r-1",
-      "source": "ep-11yaepq",
-      "target": "ep-chgyus",
+      "id": "RL-hutte",
+      "source": "EP-002",
+      "target": "EP-001",
       "type": "CAUSES",
       "weight": 0.8,
-      "confidence": 0.6,
-      "status": "proposed",
-      "origin": "example",
-      "evidence": [],
-      "rationale": "demo: incomplete telemetry degrades load forecast",
-      "at": "",
+      "confidence": 1,
+      "status": "confirmed",
+      "origin": "engineer",
+      "evidence": [
+        {
+          "title": "пропуски данных напрямую увеличивают ошибку прогноза",
+          "kind": "import"
+        }
+      ],
+      "rationale": "пропуски данных напрямую увеличивают ошибку прогноза",
+      "at": "2027-01-02 03:29",
       "version": 1
     },
     {
-      "id": "r-2",
-      "source": "ep-chgyus",
-      "target": "ep-86ux09",
+      "id": "RL-9hl52",
+      "source": "EP-001",
+      "target": "EP-003",
+      "type": "CAUSES",
+      "weight": 0.6,
+      "confidence": 1,
+      "status": "confirmed",
+      "origin": "engineer",
+      "evidence": [
+        {
+          "title": "ошибка прогноза → недозаряд/перегрузка",
+          "kind": "import"
+        }
+      ],
+      "rationale": "ошибка прогноза → недозаряд/перегрузка",
+      "at": "2027-01-02 03:29",
+      "version": 1
+    },
+    {
+      "id": "RL-a2cdj",
+      "source": "EP-004",
+      "target": "EP-005",
+      "type": "REQUIRES",
+      "weight": 0.9,
+      "confidence": 1,
+      "status": "confirmed",
+      "origin": "engineer",
+      "evidence": [
+        {
+          "title": "без единого шлюза нет интероперабельности",
+          "kind": "import"
+        }
+      ],
+      "rationale": "без единого шлюза нет интероперабельности",
+      "at": "2027-01-02 03:29",
+      "version": 1
+    },
+    {
+      "id": "RL-k8ky3",
+      "source": "EP-008",
+      "target": "EP-006",
+      "type": "REQUIRES",
+      "weight": 0.7,
+      "confidence": 1,
+      "status": "confirmed",
+      "origin": "engineer",
+      "evidence": [
+        {
+          "title": "выручка зависит от доступа к рынкам",
+          "kind": "import"
+        }
+      ],
+      "rationale": "выручка зависит от доступа к рынкам",
+      "at": "2027-01-02 03:29",
+      "version": 1
+    },
+    {
+      "id": "RL-17qt3",
+      "source": "EP-007",
+      "target": "EP-006",
       "type": "AMPLIFIES",
       "weight": 0.6,
       "confidence": 0.5,
       "status": "proposed",
-      "origin": "example",
+      "origin": "engine",
+      "evidence": [
+        {
+          "title": "точность прогноза цен усиливает эффективность участия",
+          "kind": "import"
+        }
+      ],
+      "rationale": "точность прогноза цен усиливает эффективность участия",
+      "at": "2027-01-02 03:29",
+      "version": 1
+    },
+    {
+      "id": "RL-91wmx",
+      "source": "EP-009",
+      "target": "EP-007",
+      "type": "MITIGATES",
+      "weight": 0.5,
+      "confidence": 0.5,
+      "status": "proposed",
+      "origin": "engine",
       "evidence": [],
-      "rationale": "demo: forecast error amplifies connection queue",
-      "at": "",
+      "rationale": "",
+      "at": "2027-01-02 03:29",
+      "version": 1
+    },
+    {
+      "id": "RL-7frn3",
+      "source": "EP-006",
+      "target": "EP-001",
+      "type": "CAUSES",
+      "weight": 0.5,
+      "confidence": 0.5,
+      "status": "proposed",
+      "origin": "engine",
+      "evidence": [
+        {
+          "title": "проверить направление: рынок не может быть причиной ошибки прогноза",
+          "kind": "import"
+        }
+      ],
+      "rationale": "проверить направление: рынок не может быть причиной ошибки прогноза",
+      "at": "2027-01-02 03:29",
       "version": 1
     }
   ],
   "decisions": [],
+  "rejectedNodes": [
+    {
+      "node": "N30d3dad725",
+      "reason": "не относится к нашей инфраструктуре",
+      "at": "2027-01-02 03:29",
+      "by": "import"
+    }
+  ],
+  "deferredNodes": [
+    {
+      "node": "Ndc6f672900",
+      "reason": "",
+      "at": "2027-01-02 03:29",
+      "by": "import"
+    }
+  ],
   "trace": {
     "models": [],
     "requirements": [],
@@ -278,50 +1130,187 @@
   },
   "journal": [
     {
-      "at": "",
-      "action": "add-instance",
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
       "detail": {
-        "instanceId": "ep-11yaepq",
-        "canonicalNodeIds": [
-          "N3f08c5cd265"
-        ]
+        "actor": "engineer",
+        "text": "загружен демо-портфель"
       }
     },
     {
-      "at": "",
-      "action": "add-instance",
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
       "detail": {
-        "instanceId": "ep-chgyus",
-        "canonicalNodeIds": [
-          "Nd45c672e58"
-        ]
+        "actor": "engine",
+        "text": "связь N5028971167 —CAUSES→ Nd45c672e58 (proposed)"
       }
     },
     {
-      "at": "",
-      "action": "add-instance",
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
       "detail": {
-        "instanceId": "ep-86ux09",
-        "canonicalNodeIds": [
-          "N351ee03cf57"
-        ]
+        "actor": "engine",
+        "text": "связь N982e84042e —MITIGATES→ Nc6f57844ae (proposed)"
       }
     },
     {
-      "at": "",
-      "action": "add-relation",
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
       "detail": {
-        "relationId": "r-1",
-        "type": "CAUSES"
+        "actor": "engine",
+        "text": "связь Nc6f57844ae —AMPLIFIES→ N5028971167 (proposed)"
       }
     },
     {
-      "at": "",
-      "action": "add-relation",
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
       "detail": {
-        "relationId": "r-2",
-        "type": "AMPLIFIES"
+        "actor": "engineer",
+        "text": "связь Nedc04b6150 —REQUIRES→ N5028971167 (confirmed)"
+      }
+    },
+    {
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
+      "detail": {
+        "actor": "engineer",
+        "text": "связь N7a3fdeaa29 —REQUIRES→ N169b4b841d (confirmed)"
+      }
+    },
+    {
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
+      "detail": {
+        "actor": "engineer",
+        "text": "связь Nd45c672e58 —CAUSES→ N83b75ee07c (confirmed)"
+      }
+    },
+    {
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
+      "detail": {
+        "actor": "engineer",
+        "text": "связь N511a2ead60 —CAUSES→ Nd45c672e58 (confirmed)"
+      }
+    },
+    {
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
+      "detail": {
+        "actor": "engineer",
+        "text": "добавлен экземпляр EP-010 ← Ndc6f672900"
+      }
+    },
+    {
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
+      "detail": {
+        "actor": "engineer",
+        "text": "добавлен экземпляр EP-009 ← N982e84042e"
+      }
+    },
+    {
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
+      "detail": {
+        "actor": "engineer",
+        "text": "добавлен экземпляр EP-008 ← Nedc04b6150"
+      }
+    },
+    {
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
+      "detail": {
+        "actor": "engineer",
+        "text": "добавлен экземпляр EP-007 ← Nc6f57844ae"
+      }
+    },
+    {
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
+      "detail": {
+        "actor": "engineer",
+        "text": "добавлен экземпляр EP-006 ← N5028971167"
+      }
+    },
+    {
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
+      "detail": {
+        "actor": "engineer",
+        "text": "добавлен экземпляр EP-005 ← N169b4b841d"
+      }
+    },
+    {
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
+      "detail": {
+        "actor": "engineer",
+        "text": "добавлен экземпляр EP-004 ← N7a3fdeaa29"
+      }
+    },
+    {
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
+      "detail": {
+        "actor": "engineer",
+        "text": "добавлен экземпляр EP-003 ← N83b75ee07c"
+      }
+    },
+    {
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
+      "detail": {
+        "actor": "engineer",
+        "text": "добавлен экземпляр EP-002 ← N511a2ead60"
+      }
+    },
+    {
+      "at": "2027-01-02 03:29",
+      "action": "import-log",
+      "detail": {
+        "actor": "engineer",
+        "text": "добавлен экземпляр EP-001 ← Nd45c672e58"
       }
     }
-  ]
+  ],
+  "importedFrom": "atlas.portfolio/0.1",
+  "importedAt": "2027-01-02 03:29",
+  "profile": {
+    "name": "Демо-энергетика Нидерландов",
+    "domain": "распределительная сеть и гибкость",
+    "scale": "портфель 12 тыс. домохозяйств, LV/MV",
+    "assets": [
+      "HEMS",
+      "батареи",
+      "P1-телеметрия"
+    ],
+    "processes": [
+      "прогноз",
+      "балансировка",
+      "тарифы"
+    ],
+    "divisions": [
+      "DSO",
+      "агрегатор"
+    ],
+    "dataSources": [
+      "P1",
+      "SCADA",
+      "рыночные цены"
+    ],
+    "constraints": [
+      "demo, не данные предприятия"
+    ],
+    "notes": "Пример для проверки механизма."
+  },
+  "basis": {
+    "schema": "u3ve.problem-basis-space/1.0",
+    "id": "pbs-demo-nl",
+    "version": "0.1",
+    "ontology": "POCS-0.1",
+    "createdAt": "2027-01-02 03:29",
+    "frozen": false,
+    "note": "PBS — конкретный базис предприятия; POCS — его координатная онтология."
+  }
 }

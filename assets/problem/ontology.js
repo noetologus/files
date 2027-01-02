@@ -16,7 +16,11 @@
   var KINDS = { root: 1, block: 1, domain: 1, section: 1, problem: 1 };
   var STATES = { solved: 1, solving: 1, open: 1, unknown: 1 };
   var INSTANCE_STATUS = { proposed: 1, confirmed: 1, rejected: 1, deferred: 1, "needs-evidence": 1 };
-  var MATH_READINESS = { "MR-0": 1, "MR-1": 1, "MR-2": 1, "MR-3": 1 };
+  var MATH_READINESS = { "MR-0": 1, "MR-1": 1, "MR-2": 1, "MR-3": 1, "MR-BLOCKED": 1 };
+  /* An alignment is a reified mapping edge, not a field on the instance.
+     A node may be an instance of several canonical nodes, a bundle may be
+     SPLITS into sub-problems, and a missing node becomes an explicit proposal. */
+  var MAPPING_TYPES = { INSTANCE_OF: 1, PARTIAL_MATCH: 1, AGGREGATES: 1, SPLITS: 1, NEW_NODE_PROPOSAL: 1 };
   var PROFILE = {
     similarity: { min: 0, max: 1, label: "сходство с узлом", kind: "quality" },
     applicability: { min: 0, max: 10, label: "применимость", kind: "profile" },
@@ -81,9 +85,14 @@
       criticality: clamp(num(raw.criticality, 0), 0, 5),
       trl: raw.trl == null || raw.trl === "" ? null : clamp(num(raw.trl, 0), 0, 9),
       depth: Math.max(0, num(raw.depth, 0)),
+      time: str(raw.time != null ? raw.time : raw.ts),
+      scale: raw.scale == null ? null : raw.scale,
       parent: raw.parent == null ? null : str(raw.parent),
       path: arr(raw.path).map(str),
       tags: uniq(arr(raw.tags).map(str)),
+      tools: uniq(arr(raw.tools).map(str)),
+      protocols: uniq(arr(raw.protocols || raw.proto).map(str)),
+      regulatory: uniq(arr(raw.regulatory || raw.reg).map(str)),
       problem: str(raw.problem || raw.prob),
       inputs: uniq(arr(raw.inputs || raw.inp).map(str)),
       outputs: uniq(arr(raw.outputs || raw.out).map(str)),
@@ -205,6 +214,21 @@
     return { ok: errors.length === 0, profile: out, errors: errors };
   }
 
+  function enterpriseProfile(input) {
+    input = input || {};
+    return {
+      name: str(input.name || ""),
+      domain: str(input.domain || ""),
+      scale: str(input.scale || ""),
+      assets: uniq(arr(input.assets).map(str)),
+      processes: uniq(arr(input.processes).map(str)),
+      divisions: uniq(arr(input.divisions).map(str)),
+      dataSources: uniq(arr(input.dataSources).map(str)),
+      constraints: uniq(arr(input.constraints).map(str)),
+      notes: str(input.notes || "")
+    };
+  }
+
   function createPortfolio(meta) {
     meta = meta || {};
     var ts = nowIso(meta.clock) || str(meta.at) || "";
@@ -222,10 +246,25 @@
         version: str(meta.version || "1.0"),
         source: str(meta.source || "https://atlas.emd.energy/")
       },
+      basis: {
+        schema: "u3ve.problem-basis-space/1.0",
+        id: str(meta.basisId || hashId("pbs", title + "|" + (meta.enterprise || "") + "|" + ts)),
+        version: "0.1",
+        ontology: "POCS-0.1",
+        createdAt: ts,
+        frozen: false,
+        note: "PBS — конкретный базис предприятия; POCS — его координатная онтология."
+      },
+      profile: enterpriseProfile(meta.profile || { name: meta.enterprise }),
       instances: [],
       alignments: [],
       relations: [],
       decisions: [],
+      rejectedNodes: [],
+      deferredNodes: [],
+      proposals: [],
+      revalidation: [],
+      atlasPins: {},
       trace: { models: [], requirements: [], components: [], tests: [], scenarios: [] },
       journal: []
     };
@@ -236,6 +275,11 @@
     var ts = nowIso(opts.clock) || str(input.at) || "";
     var title = str(input.title || "Проблема предприятия");
     var p = validateProfile(input.profile || {}).profile;
+    var node = input.node || null;
+    var canonical = uniq(arr(input.canonicalNodeIds).map(str));
+    if (node && node.id && canonical.indexOf(node.id) < 0) canonical.push(node.id);
+    var mr = input.mathReadiness;
+    if (!mr && node && node.math && num(node.math.items, 0) > 0) mr = "MR-2";
     return {
       id: str(input.id || hashId("ep", title + "|" + (input.scope || "") + "|" + ts)),
       title: title,
@@ -246,7 +290,7 @@
       layer: LAYERS.indexOf(input.layer) >= 0 ? input.layer : "technological",
       layers: uniq(arr(input.layers).concat(input.layer ? [input.layer] : [])).filter(function (x) { return LAYERS.indexOf(x) >= 0; }),
       status: INSTANCE_STATUS[input.status] ? input.status : "proposed",
-      mathReadiness: MATH_READINESS[input.mathReadiness] ? input.mathReadiness : "MR-0",
+      mathReadiness: MATH_READINESS[mr] ? mr : "MR-0",
       mathNeeds: {
         variables: uniq(arr(input.mathNeeds && input.mathNeeds.variables).map(str)),
         data: uniq(arr(input.mathNeeds && input.mathNeeds.data).map(str)),
@@ -256,8 +300,15 @@
         e = isObj(e) ? e : { title: str(e) };
         return { id: str(e.id), kind: str(e.kind || "note"), title: str(e.title), url: str(e.url), note: str(e.note), strength: num(e.strength, 0.5) };
       }).filter(function (e) { return e.title || e.note; }),
+      fingerprint: input.fingerprint || (node && PS.Basis ? PS.Basis.fingerprint(node) : null),
+      basis: input.basis || (node && PS.Basis ? PS.Basis.of(node) : null),
+      basisTime: input.basisTime == null || input.basisTime === "" ? null : clamp(num(input.basisTime, 0), 0, 11),
+      pocs: input.pocs && isObj(input.pocs) ? JSON.parse(JSON.stringify(input.pocs)) : null,
+      pfsae: input.pfsae && isObj(input.pfsae) ? JSON.parse(JSON.stringify(input.pfsae)) : null,
+      ftp: input.ftp && isObj(input.ftp) ? JSON.parse(JSON.stringify(input.ftp)) : null,
+      irrelevant: uniq(arr(input.irrelevant).map(str)),
       origin: str(input.origin || "engineer"),
-      canonicalNodeIds: uniq(arr(input.canonicalNodeIds).map(str)),
+      canonicalNodeIds: canonical,
       createdAt: ts,
       updatedAt: ts,
       version: 1
@@ -278,6 +329,11 @@
       deviation: str(input.deviation || ""),
       evidence: arr(input.evidence).slice(),
       components: isObj(input.components) ? input.components : {},
+      facets: isObj(input.facets) ? input.facets : {},
+      mappingType: MAPPING_TYPES[input.mappingType] ? input.mappingType : "INSTANCE_OF",
+      atlasVersion: str(input.atlasVersion || ""),
+      nodeHash: str(input.nodeHash || ""),
+      scope: str(input.scope || ""),
       diagnostics: arr(input.diagnostics).slice(),
       at: ts
     };
@@ -299,6 +355,19 @@
       var pv = validateProfile(x.profile || {});
       if (!pv.ok) pv.errors.forEach(function (e) { add("P-08", "error", "Profile: " + e, "instances[" + i + "].profile", x.id); });
       if (!x.title) add("P-09", "warning", "Instance has no title", "instances[" + i + "].title", x.id);
+      if (x.basis != null && !isObj(x.basis)) add("P-20", "warning", "Basis must be an object", "instances[" + i + "].basis", x.id);
+      if (x.basisTime != null && (Number(x.basisTime) < 0 || Number(x.basisTime) > 11)) add("P-21", "error", "Basis time must be in [0,11]", "instances[" + i + "].basisTime", x.id);
+      if (x.irrelevant != null && !Array.isArray(x.irrelevant)) add("P-22", "error", "irrelevant must be an array", "instances[" + i + "].irrelevant", x.id);
+      if (x.pocs != null && PS.POCS) {
+        var pocsV = PS.POCS.validate(x.pocs.coordinates || {});
+        pocsV.errors.forEach(function (e) { add("P-30", "error", "POCS: " + e, "instances[" + i + "].pocs", x.id); });
+        pocsV.warnings.forEach(function (e) { add("P-31", "warning", "POCS: " + e, "instances[" + i + "].pocs", x.id); });
+      }
+      if (x.pfsae != null && PS.PFSAE) {
+        var pfsV = PS.PFSAE.validatePatch(x.pfsae);
+        pfsV.errors.forEach(function (e) { add("P-32", "error", "PFSAE: " + e, "instances[" + i + "].pfsae", x.id); });
+        pfsV.warnings.forEach(function (e) { add("P-33", "warning", "PFSAE: " + e, "instances[" + i + "].pfsae", x.id); });
+      }
       arr(x.canonicalNodeIds).forEach(function (cid) {
         canonicalIds[cid] = (canonicalIds[cid] || 0) + 1;
         if (atlasIndex && !atlasIndex.byId[cid]) add("P-10", "error", "Canonical node not in atlas: " + cid, "instances[" + i + "].canonicalNodeIds", x.id);
@@ -312,12 +381,25 @@
       else if (atlasIndex && !atlasIndex.byId[a.canonicalNodeId]) add("P-14", "error", "Alignment canonical node not in atlas: " + a.canonicalNodeId, "alignments[" + i + "].canonicalNodeId");
       if (a.similarity != null && (Number(a.similarity) < 0 || Number(a.similarity) > 1)) add("P-15", "error", "Alignment similarity must be in [0,1]", "alignments[" + i + "].similarity");
       if (["proposed", "confirmed", "rejected"].indexOf(a.status) < 0) add("P-16", "error", "Unknown alignment status: " + a.status, "alignments[" + i + "].status");
+      if (a.mappingType != null && !MAPPING_TYPES[a.mappingType]) add("P-26", "error", "Unknown mapping type: " + a.mappingType, "alignments[" + i + "].mappingType");
+      if (a.facets != null && !isObj(a.facets)) add("P-27", "error", "Alignment facets must be an object", "alignments[" + i + "].facets");
+    });
+    arr(pf.proposals).forEach(function (p, i) {
+      if (!p.title) add("P-28", "warning", "Proposal has no title", "proposals[" + i + "].title");
+      if (!p.status) add("P-29", "warning", "Proposal has no status", "proposals[" + i + "].status");
     });
     var rels = arr(pf.relations);
     rels.forEach(function (r, i) {
       var rv = PS.Relations.validate(r, ids);
       rv.errors.forEach(function (e) { add("P-17", "error", "Relation: " + e, "relations[" + i + "]", r.id); });
       rv.warnings.forEach(function (e) { add("P-18", "warning", "Relation: " + e, "relations[" + i + "]", r.id); });
+    });
+    arr(pf.rejectedNodes).forEach(function (r, i) {
+      if (!r.node) add("P-23", "warning", "Rejected node record has no node id", "rejectedNodes[" + i + "].node");
+      else if (atlasIndex && !atlasIndex.byId[r.node]) add("P-24", "warning", "Rejected node is not in the atlas: " + r.node, "rejectedNodes[" + i + "].node");
+    });
+    arr(pf.deferredNodes).forEach(function (r, i) {
+      if (!r.node) add("P-25", "warning", "Deferred node record has no node id", "deferredNodes[" + i + "].node");
     });
     var combos = Object.create(null);
     pf.instances.forEach(function (x) {
@@ -334,8 +416,8 @@
 
   PS.Ontology = {
     ATLAS_SCHEMA: ATLAS_SCHEMA, PORTFOLIO_SCHEMA: PORTFOLIO_SCHEMA, LAYERS: LAYERS, KINDS: KINDS,
-    STATES: STATES, INSTANCE_STATUS: INSTANCE_STATUS, MATH_READINESS: MATH_READINESS,
-    PROFILE: PROFILE, PROFILE_FIELDS: PROFILE_FIELDS, DEFAULT_WEIGHTS: DEFAULT_WEIGHTS,
+    STATES: STATES, INSTANCE_STATUS: INSTANCE_STATUS, MATH_READINESS: MATH_READINESS, MAPPING_TYPES: MAPPING_TYPES,
+    PROFILE: PROFILE, PROFILE_FIELDS: PROFILE_FIELDS, DEFAULT_WEIGHTS: DEFAULT_WEIGHTS, enterpriseProfile: enterpriseProfile,
     nowIso: nowIso, hashId: hashId, normalizeNode: normalizeNode, validateAtlas: validateAtlas,
     buildIndex: buildIndex, lineage: lineage, ancestorIds: ancestorIds, descendants: descendants,
     depthDistance: depthDistance, validateProfile: validateProfile, createPortfolio: createPortfolio,
