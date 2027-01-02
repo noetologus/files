@@ -604,7 +604,8 @@
       embed: q.get("embed") === "1",
       catalog: q.get("catalog") === "1",
       locale: hp.get("locale") || q.get("locale") || "",
-      origin: q.get("origin") || ""
+      origin: q.get("origin") || "",
+      tab: hp.get("tab") || q.get("tab") || ""
     };
   }
 
@@ -1990,6 +1991,7 @@
     if (U.I18N) U.I18N.watchStorage(function (code) { setLocale(code, { persist: false, url: false }); });
     if (State.embed) document.body.classList.add("embed");
     if (route.catalog) document.body.classList.add("show-catalog");
+    if (route.tab && ["analysis", "plan", "spec", "validation", "dependencies", "experiments", "atlas", "bundle"].indexOf(route.tab) >= 0) State.tab = route.tab;
     if (U.Nodes && U.Nodes.byId[route.node]) State.nodeId = route.node;
     State.scene3d = new Scene3D($("#scene3d"), { auto: true });
     try { State.holo3d = window.Holo3D ? new Holo3D($("#holo3d"), { auto: true }) : null; }

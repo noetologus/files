@@ -6,9 +6,9 @@
       "sha256": "1ed17b6274e7c5f511d576a5563b282a773946421b986bff4e901a4911038020"
     },
     {
-      "bytes": 3629608,
+      "bytes": 3629808,
       "path": "u3ve-standalone.html",
-      "sha256": "ef26febc6e5fb518ee06668aa3891a181ddb79501b36418b54a0fcb32797c696"
+      "sha256": "627c9f4f62b83cf5af47d66c90167b7eeea0372e2819805a29ea4d393a988113"
     },
     {
       "bytes": 3820436,
@@ -272,12 +272,12 @@
       "artifacts": [
         "u3ve-standalone.html"
       ],
-      "bytes": 125068,
+      "bytes": 125278,
       "pages": [
         "index.html"
       ],
       "path": "assets/app.js",
-      "sha256": "23010b65bcf1505ab4a6804575025582bffa27abe5735aa30fd62069510edc44"
+      "sha256": "cd1b8a5081d94056d08d994e7cc3c48a3baba62351f7b9eb095521963a341cc0"
     },
     {
       "artifacts": [
