@@ -294,6 +294,41 @@ Bundle — манифест для Стенда. Он собирает топо�
 
 Вкладка «Топология» показывает модели, интерфейсы, группы, пробелы и план, а также экспорт топологии и bundle. Это ещё не импорт в Стенд: Стенд получит bundle отдельным слоем.
 
+## 4d. Приём bundle в Стенде
+
+Модуль: `assets/application/stand-bundle.js`.
+
+Стенд читает `u3ve.model.bundle/1.0` и показывает карту моделей, а не один bank.
+
+### API
+
+- `StandBundle.parse(text)` — JSON → проверенный bundle;
+- `StandBundle.ingest(bundle)` — проверка через `BasisBundle.validate`;
+- `StandBundle.read()` / `save()` / `clear()` — localStorage `u3ve.stand.bundle`;
+- `StandBundle.summary(bundle)`;
+- `StandBundle.models(bundle)` / `model()` / `group()` / `groupsFor()`;
+- `StandBundle.draft(model, memberId)`;
+- `StandBundle.solverMeta(bundle, model, draft)`.
+
+### UI
+
+Вкладка `Bundle` в `index.html`:
+
+- загрузка JSON-файла;
+- таблица моделей: MR, узлы, требования, черновики, группа;
+- карточки групп;
+- модальное окно черновика;
+- отправка **одного черновика** в Solver.
+
+### Инварианты
+
+1. Bundle без `u3ve.model.bundle/1.0` отклоняется.
+2. Стенд не строит уравнения из черновика.
+3. Один черновик — один вход в Solver; модель из нескольких членов не склеивается автоматически.
+4. `solverMeta` несёт `bundleId`, `topologyId`, `twinId`, `groupId`, `modelId`, `candidateId`, `memberId`, `atlasNodeIds`, `requirementIds`.
+5. Handoff идёт от страницы `index` с действием `send-to-solver`; `stand-bundle` как page/action запрещён закрытым реестром.
+6. Bundle сохраняется в `u3ve.stand.bundle` и переживает перезагрузку.
+
 ## 5. `u3ve.firm.twin/1.0`
 
 Модуль: `assets/basis/basis-twin.js`.
@@ -366,8 +401,8 @@ Bundle — манифест для Стенда. Он собирает топо�
 
 ## 7. Приёмка
 
-- `node tests/test_basis.mjs` — не менее 80 проверок;
-- `node tools/basis-check.js` — 175 статических проверок + runtime;
+- `node tests/test_basis.mjs` — не менее 81 проверки;
+- `node tools/basis-check.js` — 178 статических проверок + runtime;
 - `bash tools/gates.sh --fast` — все гейты;
 - пакет и `dist/` пересобраны, `deploy-fresh-check.py` проходит.
 

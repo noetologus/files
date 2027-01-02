@@ -29,6 +29,7 @@ for (const file of [
   "assets/basis/basis-candidate.js",
   "assets/basis/basis-topology.js",
   "assets/basis/basis-bundle.js",
+  "assets/application/stand-bundle.js",
   "assets/basis/basis-twin.js",
   "assets/basis/basis-demo.js",
   "assets/atlas/atlas-portfolio.js"
@@ -51,6 +52,7 @@ const CMP = globalThis.U3VE.BasisComposition;
 const CAND = globalThis.U3VE.BasisCandidate;
 const TP = globalThis.U3VE.BasisTopology;
 const BD = globalThis.U3VE.BasisBundle;
+const SB = globalThis.U3VE.StandBundle;
 const TW = globalThis.U3VE.BasisTwin;
 const REG = globalThis.U3VE.BasisRegistryData;
 const AP = globalThis.U3VE.AtlasPortfolio;
@@ -733,6 +735,24 @@ test("bundle packages drafts without inventing equations", () => {
   assert.equal(r.bundle.models[0].drafts.length, 2);
   assert.equal(r.bundle.summary.equations, "not-built");
   assert.ok(r.bundle.digest.startsWith("fnv1a-64:"));
+});
+test("Stand accepts a bundle without promoting drafts to equations", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "stand-bundle-unit";
+  b.status = "draft";
+  C.addRelation(b, POS.newRelation({ type: "DEPENDS_ON", sourceId: b.instances[0].id, targetId: b.instances[1].id, epistemicStatus: "reported", now: NOW }), { now: NOW });
+  const r = BD.build(b, { now: NOW });
+  assert.equal(r.ok, true);
+  const s = SB.ingest(r.bundle);
+  assert.equal(s.ok, true);
+  assert.equal(s.summary.equations, "not-built");
+  const m = SB.models(r.bundle)[0];
+  assert.equal(SB.draftText(m, m.drafts[0].memberId).length > 0, true);
+  const meta = SB.solverMeta(r.bundle, m, m.drafts[0]);
+  assert.equal(meta.equations, "not-built");
+  assert.equal(meta.modelId, m.id);
+  assert.equal(meta.atlasNodeIds.length > 0, true);
+  assert.equal(SB.ingest({ schema: "wrong" }).ok, false);
 });
 test("composition refuses a candidate below MR-2", () => {
   const b = JSON.parse(JSON.stringify(demo.basket));

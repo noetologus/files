@@ -61,6 +61,9 @@ ok(!/<link[^>]+rel=["']stylesheet["'][^>]+href=["']https?:/i.test(html), "no rem
 ok(!/\beval\s*\(/.test(html), "no eval in the page");
 ok(!/postMessage\([^)]*["']\*["']/.test(html), "no wildcard postMessage in the page");
 const ui = read("assets/basis/basis-ui.js");
+const stand = read("assets/app.js");
+const standBundle = read("assets/application/stand-bundle.js");
+const index = read("index.html");
 ok(/data-act="disc-decide"/.test(ui), "frontier candidates have explicit decisions");
 ok(/import-eprp-atlas/.test(ui), "EPRP can be imported back from Atlas");
 ok(/EPRP_HANDOFF_SCHEMA/.test(ui), "file import accepts EPRP handoff");
@@ -104,6 +107,9 @@ ok(/not-built/.test(bundle) && !/\beval\s*\(/.test(bundle), "bundle carries draf
 ok(/basis-bundle\.js/.test(html), "basis.html loads the bundle contract");
 ok(/data-reality-tab="topology"/.test(html), "basis.html exposes the topology tab");
 ok(/export-bundle/.test(ui), "UI exports the Stand bundle");
+ok(/StandBundle/.test(stand) && /data-tab="bundle"/.test(index), "Stand exposes the bundle tab");
+ok(/basis-bundle\.js/.test(index) && /stand-bundle\.js/.test(index), "Stand loads the bundle contracts");
+ok(/not-built/.test(standBundle) && !/\beval\s*\(/.test(standBundle), "Stand intake keeps drafts explicit");
 ok(/validateTwin/.test(read("assets/atlas/atlas-portfolio.js")), "Atlas receives the firm twin");
 ok(/sendTwinToAtlas/.test(read("assets/basis/basis-export.js")), "basis sends the twin to Atlas");
 ok(/candidate-model/.test(composition), "composition marks candidate models, not proofs");

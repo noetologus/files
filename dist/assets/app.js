@@ -41,7 +41,7 @@
     autoRotate: !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches), mode: "solid", tab: "analysis", advancedOpen: false,
     experiments: loadJSON(LS_EXP, []), compareA: null, compareB: null,
     scene3d: null, viewEls: [], timer: null, lastMs: 0, embed: false,
-    context: "", treeNode: "", atlasNodeId: "", dataStatus: null, origin: "",
+    context: "", treeNode: "", atlasNodeId: "", dataStatus: null, origin: "", bundle: null, bundleError: "",
     dataset: null, binding: null, stream: null, dataWindow: null, axisDomain: null,
     locale: "en", ui: { simCollapsed: false, controlsCollapsed: false, indicatorsCollapsed: false, planCollapsed: false, paramsFirst: false },
     catalog: loadCatalogState(),
@@ -1040,7 +1040,7 @@
       engine: isOpt ? "highs" : "builtin",
       title: model.title || model.id,
       modelId: model.id,
-      source: "stand"
+      source: "index"
     });
     if (!res.ok) { toast(res.message || "Could not open Solver."); return; }
     location.href = "solver.html?from=stand";
@@ -1052,6 +1052,79 @@
   }
   function hasAnalysis() { return !!(State.analysis && State.analysis.variables); }
 
+  function bundleStatus() {
+    if (!U.StandBundle) return null;
+    var r = State.bundle ? U.StandBundle.ingest(State.bundle) : null;
+    if (!r || !r.ok) { State.bundleError = r ? (r.message || r.code) : ""; return null; }
+    State.bundleError = "";
+    return { bundle: State.bundle, summary: r.summary };
+  }
+  function tabBundle() {
+    if (!U.StandBundle) return "<h3>Bundle</h3><p class='muted'>Bundle adapter is not loaded.</p>";
+    var st = bundleStatus();
+    if (!st) {
+      return "<h3>Bundle</h3><p class='muted'>Загрузите <code>u3ve.model.bundle/1.0</code> из ДаБазиса. Это карта моделей и черновиков, не готовый bank.</p>" +
+        (State.bundleError ? "<p class='muted'>" + esc(State.bundleError) + "</p>" : "") +
+        "<div style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn primary' data-act='bundle-load' type='button'>Load bundle JSON</button><input id='bundle-file' type='file' accept='application/json,.json' hidden></div>";
+    }
+    var b = st.bundle, sum = st.summary;
+    var rows = (b.models || []).map(function (m) {
+      var gs = U.StandBundle.groupsFor(b, m.id).map(function (g) { return g.id; }).join(", ");
+      return "<tr><td><b>" + esc(m.id) + "</b><div class='muted'>" + esc((m.members || []).join(" · ")) + "</div></td>" +
+        "<td>" + esc(m.mr) + "</td><td>" + (m.atlasNodeIds || []).length + "</td><td>" + (m.requirementIds || []).length + "</td>" +
+        "<td>" + (m.drafts || []).length + "</td><td>" + esc(gs || "—") + "</td>" +
+        "<td><button class='btn ghost' data-act='bundle-model' data-id='" + esc(m.id) + "' type='button'>Открыть черновик</button></td></tr>";
+    }).join("");
+    var groups = (b.groups || []).map(function (g) {
+      return "<div class='card' style='padding:12px;margin:8px 0'><div class='eyebrow'>" + esc(g.id) + " · " + esc(g.kind) + " · " + esc(g.status) + "</div><div><b>" + esc((g.modelIds || []).join(" · ")) + "</b></div><div class='muted'>" + esc(g.note || "") + "</div></div>";
+    }).join("");
+    return "<h3>Bundle</h3><p class='muted'>" + esc(sum.id) + " · топология " + esc(sum.topologyId || "—") + " · " + sum.models + " моделей · " + sum.drafts + " черновиков · уравнения не построены.</p>" +
+      "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'><button class='btn ghost' data-act='bundle-load' type='button'>Load another</button><button class='btn ghost' data-act='bundle-clear' type='button'>Clear</button><button class='btn ghost' data-act='bundle-export' type='button'>Export bundle</button><input id='bundle-file' type='file' accept='application/json,.json' hidden></div>" +
+      "<div class='card' style='padding:12px'><div class='eyebrow'>МОДЕЛИ</div><table class='table'><thead><tr><th>Модель / члены</th><th>MR</th><th>узлы</th><th>требования</th><th>черновики</th><th>группа</th><th></th></tr></thead><tbody>" + (rows || "<tr><td colspan='7' class='muted'>Моделей нет.</td></tr>") + "</tbody></table></div>" +
+      "<div class='card' style='padding:12px;margin-top:10px'><div class='eyebrow'>ГРУППЫ</div>" + (groups || "<div class='muted'>Групп нет.</div>") + "</div>" +
+      "<p class='muted' style='margin-top:10px'>Один черновик — один вход в Solver. Модель из нескольких членов не склеивается в один bank автоматически.</p>";
+  }
+  function loadBundleFile(file) {
+    if (!file || !U.StandBundle) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var r = U.StandBundle.parse(String(reader.result || ""));
+      if (!r.ok) { toast(r.message || r.code || "Bundle rejected."); return; }
+      State.bundle = r.bundle;
+      var save = U.StandBundle.save(r.bundle);
+      if (!save.ok) toast(save.message || save.code || "Bundle is loaded but not saved.");
+      else toast("Bundle loaded.");
+      State.tab = "bundle"; renderTab();
+    };
+    reader.onerror = function () { toast("Could not read bundle file."); };
+    reader.readAsText(file);
+  }
+  function openBundleModel(id) {
+    var st = bundleStatus(); if (!st) return;
+    var m = U.StandBundle.model(st.bundle, id); if (!m) return;
+    var groups = U.StandBundle.groupsFor(st.bundle, id);
+    var drafts = (m.drafts || []).map(function (d) {
+      return "<div class='card' style='padding:10px;margin:8px 0'><div class='eyebrow'>" + esc(d.memberId) + "</div>" +
+        "<pre style='white-space:pre-wrap;max-height:220px;overflow:auto'>" + esc(d.text || "") + "</pre>" +
+        "<button class='btn primary' data-act='bundle-send' data-id='" + esc(m.id) + "' data-member='" + esc(d.memberId) + "' type='button'>Send draft to Solver</button></div>";
+    }).join("");
+    var meta = "<div class='muted'>model " + esc(m.id) + " · candidate " + esc(m.candidateId) + " · " + esc(m.mr) + "</div>" +
+      "<div class='muted'>узлы: " + esc((m.atlasNodeIds || []).join(", ") || "—") + "</div>" +
+      "<div class='muted'>требования: " + esc((m.requirementIds || []).join(", ") || "—") + "</div>" +
+      "<div class='muted'>группы: " + esc(groups.map(function (g) { return g.id; }).join(", ") || "—") + "</div>";
+    openModal("Черновик модели", "BUNDLE · " + (m.mr || "MR-0"), meta + (drafts || "<p class='muted'>Черновиков нет.</p>"));
+  }
+  function sendBundleDraft(id, memberId) {
+    var st = bundleStatus(); if (!st) return;
+    var m = U.StandBundle.model(st.bundle, id); if (!m) return;
+    var d = U.StandBundle.draft(m, memberId);
+    var text = d && d.text || "";
+    if (!text.trim()) { toast("Draft is empty."); return; }
+    if (!U.SolverHandoff) { toast("Solver handoff is not loaded."); return; }
+    var res = U.SolverHandoff.offer(text, U.StandBundle.solverMeta(st.bundle, m, d));
+    if (!res.ok) { toast(res.message || "Could not open Solver."); return; }
+    location.href = "solver.html?from=stand-bundle";
+  }
   function renderTab() {
     $$("#tabs [data-tab]").forEach(function (b) {
       var on = b.dataset.tab === State.tab;
@@ -1067,6 +1140,7 @@
     else if (State.tab === "dependencies") html = tabDependencies();
     else if (State.tab === "experiments") html = tabExperiments();
     else if (State.tab === "atlas") html = tabAtlas();
+    else if (State.tab === "bundle") html = tabBundle();
     $("#tab-panel").innerHTML = html;
     if (State.tab === "spec") { var pre = $("#spec-pre"); if (pre) pre.textContent = JSON.stringify(buildSpec(), null, 2); }
   }
@@ -1604,6 +1678,9 @@
       State.tab = next.getAttribute("data-tab");
       renderTab();
     });
+    $("#tab-panel").addEventListener("change", function (e) {
+      if (e.target && e.target.id === "bundle-file") loadBundleFile(e.target.files && e.target.files[0]);
+    });
     $("#tab-panel").addEventListener("click", function (e) {
       var b = e.target.closest("[data-act]"); if (!b) return;
       var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
@@ -1617,6 +1694,11 @@
       else if (act === "copy-spec") { navigator.clipboard && navigator.clipboard.writeText($("#spec-pre").textContent); toast(T("experiments.copied")); }
       else if (act === "download-spec") download("u3ve-scene-" + State.modelId + ".json", JSON.stringify(buildSpec(), null, 2));
       else if (act === "open-atlas") openAtlasNode(id);
+      else if (act === "bundle-load") { var bf = $("#bundle-file"); if (bf) bf.click(); }
+      else if (act === "bundle-clear") { if (U.StandBundle) U.StandBundle.clear(); State.bundle = null; renderTab(); }
+      else if (act === "bundle-export") { var bs = bundleStatus(); if (bs) download("u3ve-model-bundle.json", JSON.stringify(bs.bundle, null, 2)); }
+      else if (act === "bundle-model") openBundleModel(id);
+      else if (act === "bundle-send") sendBundleDraft(id, b.getAttribute("data-member"));
     });
     $$("#stage-controls [data-mode]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1645,7 +1727,11 @@
     $("#btn-compose").addEventListener("click", function () { if (U.Composer) U.Composer.open(); });
     $("#btn-support").addEventListener("click", function () { if (U.Composer) U.Composer.support(); });
     $("#btn-arch").addEventListener("click", function () { if (U.Composer) U.Composer.architecture(); });
-    $("#modal").addEventListener("click", function (e) { if (e.target.closest("[data-close]")) closeModal(); });
+    $("#modal").addEventListener("click", function (e) {
+      if (e.target.closest("[data-close]")) { closeModal(); return; }
+      var b = e.target.closest("[data-act]");
+      if (b && b.getAttribute("data-act") === "bundle-send") sendBundleDraft(b.getAttribute("data-id"), b.getAttribute("data-member"));
+    });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         if (document.body.classList.contains("stage-focus")) { toggleFocus(false); return; }
@@ -1856,6 +1942,10 @@
         return { id: n.id, label: n.label, modelNode: n.modelNode, model: U.AtlasImport.resolveModel(n), status: n.status };
       }) : []
     });
+    if (U.StandBundle) {
+      var br = U.StandBundle.read();
+      if (br.ok) State.bundle = br.bundle;
+    }
     selectModel(id, { silent: true, node: State.nodeId });
     applyCardState(); renderBasisPanel();
   }
