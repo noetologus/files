@@ -674,13 +674,17 @@
         '<td>' + (cov.covered || []).length + '/' + (cov.total || 0) + '</td>' +
         '<td>' + esc(i.reality && i.reality.reality && i.reality.reality.status || "—") + '</td></tr>';
     }).join("");
+    var rd = tw.readiness || {}, dims = rd.dimensions || {};
+    var gateCounts = { ready: 0, partial: 0, blocked: 0, unknown: 0 };
+    Object.keys(dims).forEach(function (k) { var st = dims[k] && dims[k].status; if (gateCounts[st] != null) gateCounts[st]++; });
+    var blockedActions = Object.keys(dims).filter(function (k) { return dims[k] && dims[k].status === "blocked"; }).slice(0, 3).map(function (k) { return dims[k].action; }).filter(Boolean);
     var comp = tw.composition || {};
     var compRows = (comp.components || []).map(function (c) {
       return '<div class="bz-card"><div class="bz-eyebrow">' + esc(c.id) + ' · КАНДИДАТ В ОДНУ МОДЕЛЬ</div><h2>' + esc(c.members.join(" · ")) + '</h2><p>' + esc(c.note) + '</p><div class="bz-listline"><span>связи</span><b>' + esc(uniq(c.edges.map(function (e) { return e.reasons.join("/"); })).join("; ")) + '</b></div></div>';
     }).join("");
     var coexist = (comp.coexist || []).slice(0, 24).map(function (p) { return '<div class="bz-listline"><span>' + esc(p.a) + ' ↔ ' + esc(p.b) + '</span><b>' + esc((p.reasons || []).join(", ")) + '</b></div>'; }).join("");
     return '<div class="bz-grid3">' +
-      '<div class="bz-card"><h2>Двойник</h2><p>Фирма в пространстве проблем, не корзина с аналитикой.</p><div class="bz-listline"><span>id</span><b>' + esc(tw.identity && tw.identity.id || "—") + '</b></div><div class="bz-listline"><span>организация</span><b>' + esc(tw.identity && tw.identity.org || "—") + '</b></div><div class="bz-listline"><span>экземпляров</span><b>' + (tw.instances || []).length + '</b></div><div class="bz-listline"><span>дайджест</span><b>' + esc(short(tw.digest, 24)) + '</b></div></div>' +
+      '<div class="bz-card"><h2>Двойник</h2><p>Фирма в пространстве проблем, не корзина с аналитикой.</p><div class="bz-listline"><span>id</span><b>' + esc(tw.identity && tw.identity.id || "—") + '</b></div><div class="bz-listline"><span>организация</span><b>' + esc(tw.identity && tw.identity.org || "—") + '</b></div><div class="bz-listline"><span>экземпляров</span><b>' + (tw.instances || []).length + '</b></div><div class="bz-listline"><span>дайджест</span><b>' + esc(short(tw.digest, 24)) + '</b></div><div class="bz-listline"><span>гейты ready / partial / blocked</span><b>' + gateCounts.ready + ' / ' + gateCounts.partial + ' / ' + gateCounts.blocked + '</b></div>' + (blockedActions.length ? '<p class="bz-t-sub">' + esc(blockedActions.join(" ")) + '</p>' : '') + '</div>' +
       '<div class="bz-card"><h2>Общий базис</h2><p>Левая сторона и правая сторона.</p><div class="bz-listline"><span>измерений</span><b>' + (g.dimensions || 0) + '</b></div><div class="bz-listline"><span>теорий</span><b>' + (g.theories || 0) + '</b></div><div class="bz-listline"><span>паттернов</span><b>' + (g.patterns || 0) + '</b></div><div class="bz-listline"><span>дайджест</span><b>' + esc(short(g.digest || "—", 20)) + '</b></div></div>' +
       '<div class="bz-card"><h2>Взвешенный базис</h2><p>Восемь осей. Без свёртки.</p><div class="bz-listline"><span>экземпляров</span><b>' + (w.members || 0) + '</b></div>' + weightRows + '</div>' +
       '</div>' +

@@ -221,6 +221,9 @@
     var b = t.basis || {}, inst = t.instances || [];
     var sel = t.positions && t.positions.selected || {};
     var comp = b.composition && b.composition.summary || {};
+    var dims = t.readiness && t.readiness.dimensions || {};
+    var gates = { ready: 0, partial: 0, blocked: 0, unknown: 0 };
+    Object.keys(dims).forEach(function (k) { var st = dims[k] && dims[k].status; if (gates[st] != null) gates[st]++; });
     var status = Object.keys(sel).sort().map(function (k) { return '<span class="ap-chip">' + esc(k) + ' · ' + sel[k] + '</span>'; }).join("");
     var compRow = '<div class="ap-kv"><span>кандидатов в модель</span><b>' + fmt(comp.modelComponents) + '</b></div>' +
       '<div class="ap-kv"><span>только сосуществуют</span><b>' + fmt(comp.coexistPairs) + '</b></div>' +
@@ -233,6 +236,7 @@
       '<div class="ap-kv"><span>взвешенный базис</span><b class="ap-mono">' + esc(b.weights && b.weights.digest || "—") + '</b></div>' +
       '<div class="ap-kv"><span>агрегат</span><b class="ap-mono">' + esc(b.aggregate && b.aggregate.digest || "—") + '</b></div>' +
       compRow +
+      '<div class="ap-kv"><span>гейты ready / partial / blocked</span><b>' + gates.ready + ' / ' + gates.partial + ' / ' + gates.blocked + '</b></div>' +
       '<div class="ap-kv"><span>готовность</span><b>' + esc(t.readiness && t.readiness.mr || "MR-0") + '</b></div>' +
       (status ? '<div class="ap-chips" style="margin-top:8px">' + status + '</div>' : '') +
       '<p class="ap-note">Двойник — view над корзиной. Канонические узлы Атласа не изменены.</p></div>';

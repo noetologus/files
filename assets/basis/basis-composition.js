@@ -16,6 +16,7 @@
   CP.STRONG = { DEPENDS_ON: 1, CAUSES: 1, CONSTRAINS: 1, PART_OF: 1, FEEDBACK_TO: 1, REALIZES: 1, PRECEDES: 1 };
   CP.WEAK = { SIMILAR_TO: 1, CO_OCCURS: 1, SHARES_CONTEXT: 1 };
   CP.CONFLICT = { CONFLICTS_WITH: 1 };
+  CP.MR_RANK = { "MR-0": 0, "MR-1": 1, "MR-2": 2, "MR-3": 3 };
 
   function str(x) { return x == null ? "" : String(x); }
   function norm(x) { return str(x).replace(/\s+/g, " ").trim(); }
@@ -53,7 +54,18 @@
       return (r.sourceId === aId && r.targetId === bId) || (r.sourceId === bId && r.targetId === aId);
     }).map(function (r) { return { id: r.id, type: r.type, status: r.epistemicStatus, mechanism: r.mechanism || "", confidence: r.confidence == null ? null : r.confidence }; });
   }
-  function pairStatus(a, b, relations) {
+  function mrOf(inst) { return inst && inst.gates && inst.gates.mr || "MR-0"; }
+  function mrRank(inst) { return CP.MR_RANK[mrOf(inst)] == null ? 0 : CP.MR_RANK[mrOf(inst)]; }
+  function maturityGate(a, b, min) {
+    var floor = CP.MR_RANK[min] == null ? CP.MR_RANK["MR-2"] : CP.MR_RANK[min];
+    var bad = [];
+    if (mrRank(a) < floor) bad.push({ id: a.id, mr: mrOf(a), reason: "below-" + min });
+    if (mrRank(b) < floor) bad.push({ id: b.id, mr: mrOf(b), reason: "below-" + min });
+    if (a.modelable === false) bad.push({ id: a.id, mr: mrOf(a), reason: "not-modelable" });
+    if (b.modelable === false) bad.push({ id: b.id, mr: mrOf(b), reason: "not-modelable" });
+    return bad;
+  }
+  function pairStatus(a, b, relations, opts) {
     var rels = relationTypes(relations, a.id, b.id);
     var conflicts = rels.filter(function (r) { return CP.CONFLICT[r.type]; });
     var strong = rels.filter(function (r) { return CP.STRONG[r.type]; });
@@ -61,7 +73,11 @@
     var ports = portConflicts(a, b);
     if (conflicts.length) return { status: "conflict", reasons: ["CONFLICTS_WITH"], relations: rels, ports: ports };
     if (ports.length) return { status: "blocked", reasons: ports.map(function (p) { return p.kind + ":" + p.symbol; }), relations: rels, ports: ports };
-    if (strong.length) return { status: "composable", reasons: strong.map(function (r) { return r.type; }), relations: rels, ports: ports };
+    if (strong.length) {
+      var gate = opts.enforceMaturity === false ? [] : maturityGate(a, b, opts.minMaturity || "MR-2");
+      if (gate.length) return { status: "blocked", reasons: gate.map(function (g) { return g.reason + ":" + g.id; }), relations: rels, ports: ports, gates: gate };
+      return { status: "composable", reasons: strong.map(function (r) { return r.type; }), relations: rels, ports: ports };
+    }
     if (weak.length) return { status: "coexist", reasons: weak.map(function (r) { return r.type; }), relations: rels, ports: ports };
     return { status: "coexist", reasons: ["no-typed-composition-relation"], relations: rels, ports: ports };
   }
@@ -90,8 +106,8 @@
     insts.forEach(function (i) { parent[i.id] = i.id; });
     for (var i = 0; i < insts.length; i++) {
       for (var j = i + 1; j < insts.length; j++) {
-        var a = insts[i], b = insts[j], st = pairStatus(a, b, rels);
-        pairs.push({ a: a.id, b: b.id, status: st.status, reasons: st.reasons, relations: st.relations, ports: st.ports });
+        var a = insts[i], b = insts[j], st = pairStatus(a, b, rels, opts);
+        pairs.push({ a: a.id, b: b.id, status: st.status, reasons: st.reasons, relations: st.relations, ports: st.ports, gates: st.gates || [] });
         if (st.status === "composable") union(parent, a.id, b.id);
       }
     }
@@ -130,11 +146,14 @@
         weak: Object.keys(CP.WEAK),
         conflict: Object.keys(CP.CONFLICT),
         conservative: true,
-        note: "Слабая связь не склеивает проблемы в одну модель."
+        minMaturity: opts.minMaturity || "MR-2",
+        enforceMaturity: opts.enforceMaturity !== false,
+        note: "Слабая связь не склеивает проблемы в одну модель; кандидат требует MR-2+ и modelable."
       },
       members: insts.map(function (inst) {
         return {
           id: inst.id, title: inst.title, status: inst.status,
+          mr: mrOf(inst), modelable: inst.modelable !== false,
           weights: w && U.BasisWeights ? U.BasisWeights.vectorFor(w, inst.id) : null
         };
       }),
@@ -151,7 +170,9 @@
         standalone: standalone.length,
         coexistPairs: coexist.length,
         conflictPairs: conflicts.length,
-        blockedPairs: blocked.length
+        blockedPairs: blocked.length,
+        belowMaturity: insts.filter(function (i) { return mrRank(i) < (CP.MR_RANK[opts.minMaturity || "MR-2"] || 0); }).length,
+        notModelable: insts.filter(function (i) { return i.modelable === false; }).length
       },
       digest: ""
     };
@@ -184,7 +205,10 @@
       standalone: composition.summary.standalone,
       coexistPairs: composition.summary.coexistPairs,
       conflictPairs: composition.summary.conflictPairs,
-      blockedPairs: composition.summary.blockedPairs
+      blockedPairs: composition.summary.blockedPairs,
+      belowMaturity: composition.summary.belowMaturity,
+      notModelable: composition.summary.notModelable,
+      minMaturity: composition.policy && composition.policy.minMaturity
     };
   };
 

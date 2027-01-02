@@ -608,6 +608,19 @@ test("composition separates one-model candidates from coexistence", () => {
   assert.deepEqual(r.composition.components[0].members, [b.instances[0].id, b.instances[1].id].sort());
   assert.ok(r.composition.coexist.length >= 1);
 });
+test("composition refuses a candidate below MR-2", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "composition-mr-test";
+  b.status = "draft";
+  b.instances[1].gates = Object.assign({}, b.instances[1].gates, { mr: "MR-1" });
+  const rel = POS.newRelation({ type: "DEPENDS_ON", sourceId: b.instances[0].id, targetId: b.instances[1].id, epistemicStatus: "reported", now: NOW });
+  C.addRelation(b, rel, { now: NOW });
+  const r = CMP.build(b, { now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(r.composition.components.length, 0);
+  assert.ok(r.composition.blocked.some((p) => p.reasons.some((x) => x.startsWith("below-MR-2"))));
+  assert.equal(r.composition.summary.belowMaturity, 1);
+});
 test("firm twin binds all four contracts", () => {
   const r = TW.build(demo.basket, { now: NOW, registry: REG });
   assert.equal(r.ok, true);

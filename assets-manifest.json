@@ -359,12 +359,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 21494,
+      "bytes": 21900,
       "pages": [
         "atlas.html"
       ],
       "path": "assets/atlas/atlas-portfolio.js",
-      "sha256": "b33d6fc50f3c841c1099838b5135a2a88476e8c0f7e5e7c1999a199b8214870d"
+      "sha256": "f8c8fa41d2ff58598c985adfb278d194b61b5b5010837fe33f08d40c020ec3f0"
     },
     {
       "artifacts": [
@@ -404,10 +404,10 @@
     },
     {
       "artifacts": [],
-      "bytes": 11523,
+      "bytes": 13218,
       "pages": [],
       "path": "assets/basis/basis-composition.js",
-      "sha256": "6e0a3b7c7649a7c0ffa6ab12c9fb2caf676e04fcd134d4273f5eb0061896b7fd"
+      "sha256": "57f99074054eaa38cce63b33bda16b8c77d3dcfdde729f003b348edf800b55c6"
     },
     {
       "artifacts": [],
@@ -474,10 +474,10 @@
     },
     {
       "artifacts": [],
-      "bytes": 134657,
+      "bytes": 135381,
       "pages": [],
       "path": "assets/basis/basis-ui.js",
-      "sha256": "7174bc7df2d7547466ac8fc4c87203c4ee96975824cd0090cf148152e92b32a3"
+      "sha256": "31b0f4905d03656af4420117e0ef49bd7b3e3bbd3166e476f83d64a30b1ff799"
     },
     {
       "artifacts": [],

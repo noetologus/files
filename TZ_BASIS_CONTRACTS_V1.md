@@ -145,7 +145,8 @@
 1. есть типизированная сильная связь:
    `DEPENDS_ON`, `CAUSES`, `CONSTRAINS`, `PART_OF`, `FEEDBACK_TO`, `REALIZES`, `PRECEDES`;
 2. нет `CONFLICTS_WITH`;
-3. нет конфликта единиц или направлений по общим символам портов.
+3. нет конфликта единиц или направлений по общим символам портов;
+4. обе проблемы `MR-2+` и `modelable !== false`; иначе пара блокируется с `below-MR-2` / `not-modelable`, а не выдаётся за модель.
 
 Слабая связь (`SIMILAR_TO`, `CO_OCCURS`, `SHARES_CONTEXT`) или её отсутствие означает только сосуществование.
 
@@ -242,8 +243,8 @@
 
 ## 7. Приёмка
 
-- `node tests/test_basis.mjs` — не менее 73 проверок;
-- `node tools/basis-check.js` — 162 статических проверок + runtime;
+- `node tests/test_basis.mjs` — не менее 74 проверок;
+- `node tools/basis-check.js` — 163 статических проверок + runtime;
 - `bash tools/gates.sh --fast` — все гейты;
 - пакет и `dist/` пересобраны, `deploy-fresh-check.py` проходит.
 
