@@ -67,6 +67,18 @@
     if (!r.ok) return r;
     return download(safeName(basket.id) + "-composition.md", U.BasisComposition.toMarkdown(r.composition), "text/markdown");
   };
+  E.exportCandidates = function (basket) {
+    if (!U.BasisCandidate) return { ok: false, message: "Candidate layer is not loaded" };
+    var r = U.BasisCandidate.build(basket, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download(safeName(basket.id) + "-candidates.json", JSON.stringify(r.candidates, null, 2), "application/json");
+  };
+  E.exportCandidatesMarkdown = function (basket) {
+    if (!U.BasisCandidate) return { ok: false, message: "Candidate layer is not loaded" };
+    var r = U.BasisCandidate.build(basket, { now: new Date().toISOString() });
+    if (!r.ok) return r;
+    return download(safeName(basket.id) + "-candidates.md", U.BasisCandidate.toMarkdown(r.candidates), "text/markdown");
+  };
   E.exportTwin = function (basket) {
     if (!U.BasisTwin) return { ok: false, message: "Twin is not loaded" };
     var r = U.BasisTwin.build(basket, { now: new Date().toISOString() });

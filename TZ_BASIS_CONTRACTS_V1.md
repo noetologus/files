@@ -172,6 +172,22 @@
 - `BasisComposition.summary(composition)`;
 - `BasisComposition.toMarkdown(composition)`.
 
+## 4a. `u3ve.model.candidate/1.0`
+
+`BasisCandidate.build()` — узкий мост от структурной композиции к моделированию. Он не строит модель и не вызывает `eval`.
+
+Кандидат содержит:
+
+- `members[]`: id, nodeId, block, layer, MR, modelable, веса, порты, требования, вопросы, блокеры;
+- `edges[]`: сильные связи внутри компонента;
+- `ports`: входы, выходы, параметры и конфликты;
+- `requirements[]`, `questions[]`;
+- `blockers[]` из инженерных гейтов;
+- `modelDrafts[]` — черновой `solverText` по каждому члену, с явной пометкой «уравнения не построены»;
+- `proof: "structural-only"`.
+
+`BasisCandidate.validate()` запрещает кандидата без двух членов и без `structural-only`. `BasisCandidate.summary()` и `toMarkdown()` — для отчёта; `BasisExport.exportCandidates` / `exportCandidatesMarkdown` — для файла.
+
 ## 5. `u3ve.firm.twin/1.0`
 
 Модуль: `assets/basis/basis-twin.js`.
@@ -238,13 +254,14 @@
   - `exportWeights`;
   - `exportComposition` / `exportCompositionMarkdown`;
   - `exportTwin` / `exportTwinMarkdown`;
-  - `sendTwinToAtlas` — ключ `u3ve.atlas.twin` и `atlas.html?twin=1`.
+  - `sendTwinToAtlas` — ключ `u3ve.atlas.twin` и `atlas.html?twin=1`;
+  - `exportCandidates` / `exportCandidatesMarkdown` — `u3ve.model.candidate/1.0`.
 - Атлас принимает `u3ve.firm.twin/1.0` через `AtlasPortfolio.validateTwin` / `acceptTwin` и показывает панель двойника, не меняя узлы.
 
 ## 7. Приёмка
 
-- `node tests/test_basis.mjs` — не менее 74 проверок;
-- `node tools/basis-check.js` — 163 статических проверок + runtime;
+- `node tests/test_basis.mjs` — не менее 75 проверок;
+- `node tools/basis-check.js` — 165 статических проверок + runtime;
 - `bash tools/gates.sh --fast` — все гейты;
 - пакет и `dist/` пересобраны, `deploy-fresh-check.py` проходит.
 

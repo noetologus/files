@@ -26,6 +26,7 @@ for (const file of [
   "assets/basis/basis-positioning.js",
   "assets/basis/basis-discovery.js",
   "assets/basis/basis-composition.js",
+  "assets/basis/basis-candidate.js",
   "assets/basis/basis-twin.js",
   "assets/basis/basis-demo.js",
   "assets/atlas/atlas-portfolio.js"
@@ -45,6 +46,7 @@ const POS = globalThis.U3VE.BasisPositioning;
 const GEN = globalThis.U3VE.BasisGeneral;
 const WT = globalThis.U3VE.BasisWeights;
 const CMP = globalThis.U3VE.BasisComposition;
+const CAND = globalThis.U3VE.BasisCandidate;
 const TW = globalThis.U3VE.BasisTwin;
 const REG = globalThis.U3VE.BasisRegistryData;
 const AP = globalThis.U3VE.AtlasPortfolio;
@@ -607,6 +609,23 @@ test("composition separates one-model candidates from coexistence", () => {
   assert.equal(r.composition.components.length, 1);
   assert.deepEqual(r.composition.components[0].members, [b.instances[0].id, b.instances[1].id].sort());
   assert.ok(r.composition.coexist.length >= 1);
+});
+test("model candidates carry ports, blockers and no equations", () => {
+  const b = JSON.parse(JSON.stringify(demo.basket));
+  b.id = "candidate-test";
+  b.status = "draft";
+  const rel = POS.newRelation({ type: "DEPENDS_ON", sourceId: b.instances[0].id, targetId: b.instances[1].id, epistemicStatus: "reported", now: NOW });
+  C.addRelation(b, rel, { now: NOW });
+  const r = CAND.build(b, { now: NOW });
+  assert.equal(r.ok, true);
+  assert.equal(CAND.validate(r.candidates).ok, true);
+  assert.equal(r.candidates.candidates.length, 1);
+  const c = r.candidates.candidates[0];
+  assert.equal(c.members.length, 2);
+  assert.equal(c.proof, "structural-only");
+  assert.ok(c.modelDrafts.every((d) => d.text.includes("Уравнения не построены")));
+  assert.equal(r.candidates.summary.candidates, 1);
+  assert.ok(r.candidates.summary.ports >= 0);
 });
 test("composition refuses a candidate below MR-2", () => {
   const b = JSON.parse(JSON.stringify(demo.basket));
