@@ -101,7 +101,7 @@
 .problem-item b { display: block; font-size: 12.5px; line-height: 1.35; }
 .problem-item .meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
 .problem-item .actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.problem-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line, #26313d); margin-bottom: 10px; }
+.problem-tabs { display: flex; flex-wrap: wrap; gap: 4px 2px; border-bottom: 1px solid var(--line, #26313d); margin-bottom: 10px; }
 .problem-tab { background: none; border: 0; color: var(--muted, #8fa0b1); padding: 7px 9px; cursor: pointer; font: inherit; font-size: 12px; border-bottom: 2px solid transparent; }
 .problem-tab.active { color: var(--cyan, #5ef2ff); border-bottom-color: var(--cyan, #5ef2ff); }
 .problem-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }

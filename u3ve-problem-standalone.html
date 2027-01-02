@@ -8,6 +8,20 @@
 <meta name="theme-color" content="#071018"/>
 <meta name="description" content="Problem Ontology Engineering Environment: canonical atlas nodes, enterprise problem instances, typed portfolio graph, ranking, engineering gates and traceability."/>
 <script>
+/* Single runtime version for every page and bundle.
+ *
+ * tools/set_version.py rewrites the two literals below.  Anything that reports
+ * provenance (handoff envelopes, solver engine records, reports) reads this
+ * object instead of carrying a version of its own, so a release bump cannot
+ * leave a stale number in a delivered artifact. */
+(function (root) {
+  "use strict";
+  var U = root.U3VE = root.U3VE || {};
+  U.VERSION = { text: "32.6", full: "32.6.0" };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
 /* Runs before the stylesheet: choose a valid theme without a flash. */
 (function () {
   "use strict";
@@ -1642,7 +1656,7 @@ pre.spec{font-size:12px;line-height:1.55;color:var(--code-ink)}
 .problem-item b { display: block; font-size: 12.5px; line-height: 1.35; }
 .problem-item .meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
 .problem-item .actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.problem-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line, #26313d); margin-bottom: 10px; }
+.problem-tabs { display: flex; flex-wrap: wrap; gap: 4px 2px; border-bottom: 1px solid var(--line, #26313d); margin-bottom: 10px; }
 .problem-tab { background: none; border: 0; color: var(--muted, #8fa0b1); padding: 7px 9px; cursor: pointer; font: inherit; font-size: 12px; border-bottom: 2px solid transparent; }
 .problem-tab.active { color: var(--cyan, #5ef2ff); border-bottom-color: var(--cyan, #5ef2ff); }
 .problem-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
@@ -1734,7 +1748,7 @@ pre.spec{font-size:12px;line-height:1.55;color:var(--code-ink)}
       </svg>
     </div>
     <div class="brand-text">
-      <div class="wordmark">U3VE <span>PROBLEM SPACE</span> <em>v26.0</em></div>
+      <div class="wordmark">U3VE <span>v32.6</span> <em>PROBLEM SPACE</em></div>
       <div class="tagline">онтологизация проблем · портфель · типизированный граф · ТЗ</div>
     </div>
   </div>
@@ -1819,13 +1833,13 @@ pre.spec{font-size:12px;line-height:1.55;color:var(--code-ink)}
       <div id="portfolio-profile" style="margin-top:8px"></div>
       <div class="problem-tabs" role="tablist" aria-label="Режимы портфеля" style="margin-top:12px">
         <button class="problem-tab active" data-view="list" role="tab" aria-selected="true">Список</button>
-        <button class="problem-tab" data-view="graph" role="tab" aria-selected="false">Граф</button>
-        <button class="problem-tab" data-view="lab" role="tab" aria-selected="false">Лаборатория</button>
-        <button class="problem-tab" data-view="basis" role="tab" aria-selected="false">POCS-базис</button>
-        <button class="problem-tab" data-view="dual" role="tab" aria-selected="false">PRB × UFKB</button>
-        <button class="problem-tab" data-view="ftp" role="tab" aria-selected="false">FTP-реестр</button>
-        <button class="problem-tab" data-view="ports" role="tab" aria-selected="false">Порты</button>
-        <button class="problem-tab" data-view="category" role="tab" aria-selected="false">Категории</button>
+        <button class="problem-tab" data-view="graph" role="tab" aria-selected="false" tabindex="-1">Граф</button>
+        <button class="problem-tab" data-view="lab" role="tab" aria-selected="false" tabindex="-1">Лаборатория</button>
+        <button class="problem-tab" data-view="basis" role="tab" aria-selected="false" tabindex="-1">POCS-базис</button>
+        <button class="problem-tab" data-view="dual" role="tab" aria-selected="false" tabindex="-1">PRB × UFKB</button>
+        <button class="problem-tab" data-view="ftp" role="tab" aria-selected="false" tabindex="-1">FTP-реестр</button>
+        <button class="problem-tab" data-view="ports" role="tab" aria-selected="false" tabindex="-1">Порты</button>
+        <button class="problem-tab" data-view="category" role="tab" aria-selected="false" tabindex="-1">Категории</button>
       </div>
       <div id="portfolio-view"></div>
     </section>
@@ -8323,8 +8337,10 @@ pre.spec{font-size:12px;line-height:1.55;color:var(--code-ink)}
     renderProfileEditor();
     var host = $("portfolio-view"); clear(host);
     document.querySelectorAll(".problem-tab").forEach(function (t) {
-      t.classList.toggle("active", t.getAttribute("data-view") === state.view);
-      t.setAttribute("aria-selected", t.getAttribute("data-view") === state.view ? "true" : "false");
+      var active = t.getAttribute("data-view") === state.view;
+      t.classList.toggle("active", active);
+      t.setAttribute("aria-selected", active ? "true" : "false");
+      t.tabIndex = active ? 0 : -1;
     });
     if (state.view === "list") renderList(host);
     else if (state.view === "graph") renderGraph(host);
@@ -9351,7 +9367,7 @@ pre.spec{font-size:12px;line-height:1.55;color:var(--code-ink)}
       host.appendChild(note("Вердикт: " + eligibility.verdict + ". Бесплатный прототип ограничен трассированным подграфом; остальное не входит в scope."));
       var pet = el("table", "problem-table");
       var pethead = el("thead"), petr = el("tr");
-      petr.appendChild(el("th", null, "проверка")); petr.appendChild(el("th", null, "результат")); petr.appendChild(el("th", null, "детали"));
+      petr.appendChild(el("th", null, "проверка")); petr.appendChild(el("th", null, "результат")); petr.appendChild(el("th", null, "подробности"));
       pethead.appendChild(petr); pet.appendChild(pethead);
       var petbody = el("tbody");
       eligibility.checks.forEach(function (c) {
@@ -9458,6 +9474,19 @@ pre.spec{font-size:12px;line-height:1.55;color:var(--code-ink)}
     $("atlas-clear-btn").addEventListener("click", function () { $("atlas-search").value = ""; clear($("atlas-results")); });
     document.querySelectorAll(".problem-tab").forEach(function (t) {
       t.addEventListener("click", function () { state.view = t.getAttribute("data-view"); renderPortfolio(); });
+      t.addEventListener("keydown", function (e) {
+        var tabs = Array.prototype.slice.call(document.querySelectorAll(".problem-tab"));
+        var i = tabs.indexOf(t), next = -1;
+        if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
+        if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+        if (e.key === "Home") next = 0;
+        if (e.key === "End") next = tabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        state.view = tabs[next].getAttribute("data-view");
+        renderPortfolio();
+        tabs[next].focus();
+      });
     });
     $("new-btn").addEventListener("click", function () {
       if (!global.confirm || global.confirm("Создать новый пустой портфель? Текущий будет заменён.")) {

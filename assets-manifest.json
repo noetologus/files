@@ -1,14 +1,14 @@
 {
   "artifacts": [
     {
-      "bytes": 2091870,
+      "bytes": 2091860,
       "path": "u3ve-mathesis-standalone.html",
-      "sha256": "d055b5d072c8a1c3f0cd5c9ed95b4f76a15177a806d1141f6ca55ec7a0135f03"
+      "sha256": "27c435557a65d3721b6d4fa4920f26f6ef651aa551e22ed7bc0b776d4bf3f609"
     },
     {
-      "bytes": 3581703,
+      "bytes": 3581797,
       "path": "u3ve-standalone.html",
-      "sha256": "df7f380209d37cb1eee368e3870cadba89132aefd21641e2fd03a474ebbae566"
+      "sha256": "1bfc89957cf64002f466897e90da783528846e21e759225c8fc5cfcaa29d38d6"
     },
     {
       "bytes": 4278308,
@@ -1576,6 +1576,16 @@
     },
     {
       "artifacts": [],
+      "bytes": 21946,
+      "pages": [
+        "irmi.html",
+        "problem.html"
+      ],
+      "path": "assets/problem/category.js",
+      "sha256": "1d851acce5eb549cf67e6c122e24b9d41c5f0bb9250003250a0d162ff1454576"
+    },
+    {
+      "artifacts": [],
       "bytes": 17311,
       "pages": [
         "problem.html"
@@ -1666,6 +1676,16 @@
     },
     {
       "artifacts": [],
+      "bytes": 24318,
+      "pages": [
+        "irmi.html",
+        "problem.html"
+      ],
+      "path": "assets/problem/ports.js",
+      "sha256": "c9bbcb381a364dad130193676f09554753acbb4d69b8033b8debb08ff3c240a9"
+    },
+    {
+      "artifacts": [],
       "bytes": 22056,
       "pages": [
         "problem.html"
@@ -1702,12 +1722,12 @@
     },
     {
       "artifacts": [],
-      "bytes": 112274,
+      "bytes": 112916,
       "pages": [
         "problem.html"
       ],
       "path": "assets/problem/ui.js",
-      "sha256": "31c04bec613a4a9235ea4f068885b9365c046d46fb1be93151d796309ee75d27"
+      "sha256": "d3a921d343877252e15d0a253e3dd8c33fee22f04cebe6f1ef1f1e3417422853"
     },
     {
       "artifacts": [],
@@ -2609,8 +2629,10 @@
       "pages": [
         "atlas.html",
         "index.html",
+        "irmi.html",
         "mathesis.html",
         "nexus.html",
+        "problem.html",
         "solver.html",
         "synthesis.html",
         "workbench.html"

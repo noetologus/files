@@ -7,10 +7,11 @@
 <title>U3VE Problem Space — от атласа проблем к портфелю и ТЗ</title>
 <meta name="theme-color" content="#071018"/>
 <meta name="description" content="Problem Ontology Engineering Environment: canonical atlas nodes, enterprise problem instances, typed portfolio graph, ranking, engineering gates and traceability."/>
+<script src="assets/version.js?v=d677d07bbc"></script>
 <script src="assets/theme-boot.js?v=0dd95838b1"></script>
 <link rel="stylesheet" href="assets/style.css?v=7217c23b02"/>
 <link rel="stylesheet" href="assets/themes.css?v=4f9819d445"/>
-<link rel="stylesheet" href="assets/problem/problem.css?v=4a23bd61f0"/>
+<link rel="stylesheet" href="assets/problem/problem.css?v=82f7681c22"/>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%235ef2ff' stroke-width='2'/%3E%3Cpath d='M16 5v22M5 16h22' stroke='%23ffb15c' stroke-width='1'/%3E%3C/svg%3E"/>
 </head>
 <body class="problem-body">
@@ -25,7 +26,7 @@
       </svg>
     </div>
     <div class="brand-text">
-      <div class="wordmark">U3VE <span>PROBLEM SPACE</span> <em>v26.0</em></div>
+      <div class="wordmark">U3VE <span>v32.6</span> <em>PROBLEM SPACE</em></div>
       <div class="tagline">онтологизация проблем · портфель · типизированный граф · ТЗ</div>
     </div>
   </div>
@@ -110,13 +111,13 @@
       <div id="portfolio-profile" style="margin-top:8px"></div>
       <div class="problem-tabs" role="tablist" aria-label="Режимы портфеля" style="margin-top:12px">
         <button class="problem-tab active" data-view="list" role="tab" aria-selected="true">Список</button>
-        <button class="problem-tab" data-view="graph" role="tab" aria-selected="false">Граф</button>
-        <button class="problem-tab" data-view="lab" role="tab" aria-selected="false">Лаборатория</button>
-        <button class="problem-tab" data-view="basis" role="tab" aria-selected="false">POCS-базис</button>
-        <button class="problem-tab" data-view="dual" role="tab" aria-selected="false">PRB × UFKB</button>
-        <button class="problem-tab" data-view="ftp" role="tab" aria-selected="false">FTP-реестр</button>
-        <button class="problem-tab" data-view="ports" role="tab" aria-selected="false">Порты</button>
-        <button class="problem-tab" data-view="category" role="tab" aria-selected="false">Категории</button>
+        <button class="problem-tab" data-view="graph" role="tab" aria-selected="false" tabindex="-1">Граф</button>
+        <button class="problem-tab" data-view="lab" role="tab" aria-selected="false" tabindex="-1">Лаборатория</button>
+        <button class="problem-tab" data-view="basis" role="tab" aria-selected="false" tabindex="-1">POCS-базис</button>
+        <button class="problem-tab" data-view="dual" role="tab" aria-selected="false" tabindex="-1">PRB × UFKB</button>
+        <button class="problem-tab" data-view="ftp" role="tab" aria-selected="false" tabindex="-1">FTP-реестр</button>
+        <button class="problem-tab" data-view="ports" role="tab" aria-selected="false" tabindex="-1">Порты</button>
+        <button class="problem-tab" data-view="category" role="tab" aria-selected="false" tabindex="-1">Категории</button>
       </div>
       <div id="portfolio-view"></div>
     </section>
@@ -160,7 +161,7 @@
 <script src="assets/problem/export.js?v=39bc694413"></script>
 <script src="assets/problem/import.js?v=05240a05de"></script>
 <script src="assets/problem/ai.js?v=71f6054c3b"></script>
-<script src="assets/problem/ui.js?v=31c04bec61"></script>
+<script src="assets/problem/ui.js?v=d3a921d343"></script>
 <script>U3VE.Theme.init(); U3VE.ProblemSpace.UI.start();</script>
 </body>
 </html>

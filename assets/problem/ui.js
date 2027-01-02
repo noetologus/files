@@ -436,8 +436,10 @@
     renderProfileEditor();
     var host = $("portfolio-view"); clear(host);
     document.querySelectorAll(".problem-tab").forEach(function (t) {
-      t.classList.toggle("active", t.getAttribute("data-view") === state.view);
-      t.setAttribute("aria-selected", t.getAttribute("data-view") === state.view ? "true" : "false");
+      var active = t.getAttribute("data-view") === state.view;
+      t.classList.toggle("active", active);
+      t.setAttribute("aria-selected", active ? "true" : "false");
+      t.tabIndex = active ? 0 : -1;
     });
     if (state.view === "list") renderList(host);
     else if (state.view === "graph") renderGraph(host);
@@ -1464,7 +1466,7 @@
       host.appendChild(note("Вердикт: " + eligibility.verdict + ". Бесплатный прототип ограничен трассированным подграфом; остальное не входит в scope."));
       var pet = el("table", "problem-table");
       var pethead = el("thead"), petr = el("tr");
-      petr.appendChild(el("th", null, "проверка")); petr.appendChild(el("th", null, "результат")); petr.appendChild(el("th", null, "детали"));
+      petr.appendChild(el("th", null, "проверка")); petr.appendChild(el("th", null, "результат")); petr.appendChild(el("th", null, "подробности"));
       pethead.appendChild(petr); pet.appendChild(pethead);
       var petbody = el("tbody");
       eligibility.checks.forEach(function (c) {
@@ -1571,6 +1573,19 @@
     $("atlas-clear-btn").addEventListener("click", function () { $("atlas-search").value = ""; clear($("atlas-results")); });
     document.querySelectorAll(".problem-tab").forEach(function (t) {
       t.addEventListener("click", function () { state.view = t.getAttribute("data-view"); renderPortfolio(); });
+      t.addEventListener("keydown", function (e) {
+        var tabs = Array.prototype.slice.call(document.querySelectorAll(".problem-tab"));
+        var i = tabs.indexOf(t), next = -1;
+        if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
+        if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+        if (e.key === "Home") next = 0;
+        if (e.key === "End") next = tabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        state.view = tabs[next].getAttribute("data-view");
+        renderPortfolio();
+        tabs[next].focus();
+      });
     });
     $("new-btn").addEventListener("click", function () {
       if (!global.confirm || global.confirm("Создать новый пустой портфель? Текущий будет заменён.")) {

@@ -69,6 +69,18 @@
     "workbench.html": {
       "raw": 561351,
       "gz": 161422
+    },
+    "irmi.html": {
+      "raw": 305342,
+      "gz": 80429
+    },
+    "problem.html": {
+      "raw": 685155,
+      "gz": 183043
+    },
+    "u3ve-problem-standalone.html": {
+      "raw": 0,
+      "gz": 0
     }
   }
 }
